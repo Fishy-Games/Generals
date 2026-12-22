@@ -34,6 +34,6 @@ Open http://localhost:8080. three.js loads from jsDelivr, so you need to be onli
 ## Take the units into a game engine
 
     npm install
-    npm run export
+    npm run export -- m1a2-abrams
 
-This writes each unit to `export/` as a `.glb` that Godot, Unity, Unreal and Blender can open. Paint and camouflage are shaders and need rebuilding in the engine; [AGENTS.md](AGENTS.md) explains how.
+This writes the unit as a `.glb` that Godot, Unity, Unreal and Blender can open. See [godot/README.md](godot/README.md).

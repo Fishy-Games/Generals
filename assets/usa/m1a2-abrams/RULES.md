@@ -26,4 +26,5 @@ Shared rules apply: the camera returns to the command view, and the player selec
 ## What the model needs first
 
 - Wheels and tracks split from the hull so they can turn
+- The SD-21 number on the hull sides, which is made in the code but never attached
 - A larger gap after the first pair of road wheels, as on the real tank

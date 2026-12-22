@@ -6,7 +6,7 @@ Read this whole file before changing anything. If a request conflicts with a rul
 
 A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer. The mouse wheel zooms in one continuous move from the command view into a unit's first-person view, so every unit must hold up at both distances.
 
-**Where it's heading:** an installable desktop game in a full engine, with battles of about 100 against 100 units. The engine isn't chosen yet. The browser viewer is a showcase for checking units, not the final game.
+**Where it's heading:** an installable desktop game in a full engine, with battles of about 100 against 100 units. Godot is being tested in `godot/`; the project owner has the final say on the engine. The browser viewer is a showcase for checking units, not the final game.
 
 **Current stage: units one at a time.** Each unit is finished to full quality on its own in the viewer. Gameplay, bases and networking come later, in the engine. Don't build them in the browser unless the project owner asks.
 
@@ -63,9 +63,8 @@ Don't give one of these keys a different meaning on one unit without asking the 
 ## Built to move to a game engine
 
 - **The code that builds a unit is the original.** Exported files are copies; never edit a `.glb` by hand.
-- `npm run export` writes each unit as a `.glb`, the standard format Godot, Unity, Unreal and Blender read. It must report `ok` for every unit.
-- The export keeps every triangle, vertex colour, marking, and the names `turret`, `gun`, `head`, `weapon`, `eye` and `muzzle`. It turns the unit to face +z, glTF's front.
-- **Paint and camouflage are shaders, so they don't travel inside the `.glb`.** Their inputs do: `uv` holds edge and roughness, `uv1` holds metalness and surface type. The shaders get rebuilt once in the engine, one for vehicles and one for soldiers. This is why no unit may have its own shader.
+- `npm run export -- <unit-id>` writes a unit as a `.glb`, the standard format Godot, Unity, Unreal and Blender read. See `godot/README.md`.
+- **Paint and camouflage are shaders, so they don't travel inside the `.glb`.** Their inputs do, packed into the two UV sets. The shaders get rebuilt once in the engine, one for vehicles and one for soldiers. This is why no unit may have its own shader.
 - Keep game logic out of `unit.js`. It builds the model and nothing else.
 - Soldier skeletons use standard humanoid bone names, so engines can share animations between them: `Hips`, `Spine`, `Chest`, `Neck`, `Head`, and `Left` or `Right` with `Shoulder`, `UpperArm`, `LowerArm`, `Hand`, `UpperLeg`, `LowerLeg`, `Foot`.
 
@@ -92,7 +91,7 @@ Build so detail can be dropped cleanly: big shapes first, small fittings as sepa
 | `core/parts.js` | Shared colours, camouflage, bolts, markings |
 | `core/world.js` | Light, sky, sea, terrain, plants, vehicle paint and soldier materials |
 | `core/viewer.js` | Camera, zoom, input, post-processing |
-| `tools/` | Checker, screenshot renderer and `.glb` exporter |
+| `tools/` | Checker and screenshot renderer |
 
 Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-90m` or `ah-64-apache`.
 
@@ -168,7 +167,7 @@ export function build() {
 6. Run `npm install`, then `npx playwright install chromium` once. After that:
    - `npm run shot -- <unit-id>` renders the five standard views.
    - `npm run check` must pass.
-   - `npm run export -- <unit-id>` must say `ok`.
+   - `npm run export -- <unit-id>` must finish without errors.
 7. Open all five renders beside the Abrams ones and fix what looks weaker.
 8. Open a pull request with one unit in it. The project owner approves the look before it merges.
 
@@ -176,7 +175,7 @@ To see a unit live, run `npm start` and open `http://localhost:8080/#<unit-id>`.
 
 ## Ready to merge
 
-- [ ] `npm run check` passes and `npm run export` says `ok`
+- [ ] `npm run check` passes and `npm run export` finishes without errors
 - [ ] `RULES.md` is written, with every value marked Decided or Proposed
 - [ ] All five renders are current: hero, side, rear, command, first-person
 - [ ] No floating, overlapping or see-through parts in any view
