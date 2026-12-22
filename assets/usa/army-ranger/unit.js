@@ -39,14 +39,14 @@ function uniform(b){
   const trunk=(x,y,z)=>smin(smin(smin(chest(x,y,z),abd(x,y,z),.06),pel(x,y,z),.05),yoke(x,y,z),.05)-.003*Math.sin(y*62+3*Math.sin(z*14+x*9))*Math.exp(-(((y-1.06)/.09)**2));
   const f=(x,y,z)=>{let d=y<1.02?smin(trunk(x,y,z),leg(x,y,z),.045):trunk(x,y,z);if(y>.95)d=smin(d,smin(aR(x,y,z),aL(x,y,z),.01),.028);return d};
   const inv=T.clone().invert(),v=new THREE.Vector3(),C=camo(0);
-  sculpt(b,f,[-.46,.17,-.42],[.78,1.50,.48],.0192,C,(x,y,z)=>{v.set(x,y,z).applyMatrix4(inv);return v.y>-.13&&v.y<.12&&Math.abs(v.z)<.115&&Math.abs(v.x)<.125&&Math.abs(v.x)>.04});
+  sculpt(b,f,[-.46,.17,-.42],[.78,1.50,.48],.0209,C,(x,y,z)=>{v.set(x,y,z).applyMatrix4(inv);return v.y>-.13&&v.y<.12&&Math.abs(v.z)<.115&&Math.abs(v.x)<.125&&Math.abs(v.x)>.04});
 }
 
 function boots(b){for(const i of[0,1]){const m=E(ank[i][0],0,ank[i][2],0,yaw[i],0);b.push(m);
-    const sh=limb([-.002,.10,0],[-.012,.24,0],.049,.056),heel=ellipsoid([-.045,.048,0],[.044,.046,.036]),mid=limb([-.01,.066,0],[.095,.046,0],.046,.039),toe=ellipsoid([.135,.040,0],[.054,.036,.046]),so=roundBox([.044,.015,0],[.142,.015,.041],.012);
-    const f=(x,y,z)=>Math.min(smin(smin(smin(sh(x,y,z),mid(x,y,z),.04),heel(x,y,z),.03),toe(x,y,z),.03)+.0015*Math.sin(x*150)*(y>.07&&y<.18?1:0),so(x,y,z)+.002*(Math.sin(x*190)>0&&y<.012?1:0));
-    sculpt(b,f,[-.12,-.012,-.075],[.215,.25,.075],.0146,(x,y)=>y<.029?SOLE:BOOT);
-    for(let k=0;k<5;k++)b.at(.040-k*.012+(k<2?.022-k*.012:0),.105+k*.023,0,0,0,-.35).box(0,0,0,.007,.006,.052,.002,WEBD).pop();
+    const up=go(m.clone().invert(),lerp(ank[i],knee[i],.36)),sh=limb([-.002,.095,0],up,.047,.050),heel=ellipsoid([-.045,.048,0],[.044,.046,.036]),mid=limb([-.01,.066,0],[.095,.046,0],.046,.039),toe=ellipsoid([.135,.040,0],[.054,.036,.046]),so=roundBox([.044,.015,0],[.142,.015,.041],.012);
+    const f=(x,y,z)=>Math.min(smin(smin(smin(sh(x,y,z),mid(x,y,z),.04),heel(x,y,z),.03),toe(x,y,z),.03)-.0035*(x<-.045&&y>.03&&y<.085?1:0)-.003*(x>.128&&y<.06?1:0)-.003*Math.exp(-(((y-.125)/.012)**2)),so(x,y,z)+.002*(Math.sin(x*190)>0&&y<.012?1:0));
+    sculpt(b,f,[-.135,-.012,-.095],[.215,.262,.095],.0128,(x,y)=>y<.031?SOLE:BOOT);
+    const LC=[[.092,.092,-1.0],[.074,.101,-.9],[.058,.114,-.7],[.047,.132,-.35],[.045,.152,-.1]];for(const[x,y,a]of LC){const k=Math.max(0,(y-.105)/(up[1]-.105));b.at(x+up[0]*k*.8,y,up[2]*k,0,0,a).box(0,0,0,.005,.007,.046,.0015,WEBD);b.pop()}
     b.pop()}}
 
 function limbFrame(a,c,out){const y=new THREE.Vector3(...a).sub(new THREE.Vector3(...c)).normalize(),z=new THREE.Vector3(...out);z.addScaledVector(y,-z.dot(y)).normalize();const x=y.clone().cross(z);return new THREE.Matrix4().makeBasis(x,y,z).setPosition(...a)}
@@ -56,7 +56,7 @@ function legKit(b){
   for(const i of[0,1]){const s=i?1:-1,m=limbFrame(hip[i],knee[i],[0,0,s]);b.push(m); // y runs up the thigh from the knee, z points outward
     b.at(.005,-.250,.068,.075,0,0).box(0,0,0,.106,.150,.036,.016,camo(2+i)).box(0,.056,.013,.112,.046,.014,.006,camo(4+i)).box(.032,.043,.021,.018,.018,.004,.002,WEB).box(-.032,.043,.021,.018,.018,.004,.002,WEB).pop();
     b.pop();
-    const d=i?[.88,-.12,.46]:[.99,-.12,-.08],k=add(knee[i],d.map(v=>v*.046));b.at(...k,0,Math.atan2(-d[2],d[0]),-.18).push(new THREE.Matrix4().makeScale(1,1.16,.92));
+    const d=i?[.88,-.12,.46]:[.99,-.12,-.08],k=add(knee[i],d.map(v=>v*.063));b.at(...k,0,Math.atan2(-d[2],d[0]),-.18).push(new THREE.Matrix4().makeScale(1,1.16,.92));
     b.lathe([[-.030,.064],[.000,.062],[.020,.050],[.028,.030],[.030,0]],18,HARD).pop();b.box(.028,0,0,.008,.052,.034,.004,HARD);b.box(.022,.044,0,.012,.014,.052,.004,HARD);b.box(.022,-.044,0,.012,.014,.052,.004,HARD);b.pop();
     for(const o of[.042,-.050]){const c=add(knee[i],[0,o,0]);b.at(...c);strap(b,ring(.080,.080,0,10),.020,.004,WEBD,radial,true,14);b.pop()}}
 }
