@@ -1,0 +1,70 @@
+# SVDM Sniper: unit rules
+
+Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this unit.
+
+**Status:** the model is waiting for the owner's approval. It uses the shared skeleton and movements. Player control isn't built yet.
+
+## Unit
+
+| Rule | Value | State |
+|---|---|---|
+| Role | Kills single soldiers from far away and spots for other units | Proposed |
+| Members | 1 | Proposed |
+| Size | True to scale, never enlarged | Decided |
+| Player controls | The soldier himself | Proposed |
+
+## What makes it different
+
+| Item | Value | State |
+|---|---|---|
+| Hiding | Hard to see when still and crouched or prone. Moving or firing gives him away | Proposed |
+| Right click | Looks through the telescopic sight. Hold Shift to steady it for a few seconds | Proposed |
+| Damage | One shot kills most soldiers | Proposed |
+| Sees | Further than any other soldier | Proposed |
+| Weak point | Nearly useless against vehicles, and helpless up close | Proposed |
+
+## Controls
+
+Mouse, W A S D, left click, right click, Space, C and Z work as they do for every soldier. R reloads (Proposed).
+
+## When he dies
+
+Shared rules apply: the camera returns to the command view, and the unit is lost.
+
+## Values to test
+
+All proposed. Walking, crouching, prone and jump are the same as the Motor Rifleman's.
+
+| Item | Value |
+|---|---|
+| Weapon | SVDM, 7.62 mm, 10 rounds, not silenced |
+| Fire rate | One aimed shot every 1.5 seconds |
+| After firing | Visible for 4 seconds, but hits harder than the M110 |
+
+## Movements
+
+All proposed until the owner approves them. Pick them from the menu in the viewer.
+
+| Situation | Clip | Game speed |
+|---|---|---|
+| Standing, rifle lowered | `idle` | |
+| Standing, rifle up | `aim` | |
+| Moving while aiming | `walk_forward`, `_back`, `_left`, `_right` | 1.6 m/s forward, 1.4 other ways |
+| Moving normally | `run_forward`, `_back`, `_left`, `_right` | 3.2 m/s forward, 2.4 back, 2.6 sideways |
+| Crouched | `crouch`, `crouch_forward`, `_back`, `_left`, `_right` | 1.4 m/s forward, 1.2 other ways |
+| Prone | `prone`, `prone_forward`, `prone_back` | 0.6 m/s forward, 0.5 back |
+| Jump | `jump` | The game adds the 0.45 m of height between 0.20 s and 0.81 s |
+| Shot | `fire` | One shot, 0.12 s |
+| Reload | `reload` | 2.2 s |
+| Killed | `death` | 1.6 s, then hold the last frame |
+
+Blend over about 0.3 seconds between clips. `fire` and `reload` can be played on the upper body only, over any leg movement.
+
+Squad members start each clip at a different point and run up to 7% faster or slower, so they never move in step.
+
+## Still to do
+
+- Opening the bipod when prone
+- Strips that move with the wind
+- Moving sideways while prone
+- Dying from crouched or prone

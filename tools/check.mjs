@@ -1,5 +1,5 @@
 // Checks every unit against AGENTS.md. Run: npm run check
-import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas} from './fingerprint.mjs';
+import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas} from './fingerprint.mjs';
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'];
 // size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
 const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
@@ -55,13 +55,13 @@ for(const[id,load]of Object.entries(UNITS)){
       ok(!hit(q.clone().addScaledVector(n,.001),n,.6),`a marking at ${q.toArray().map(v=>v.toFixed(2)).join(', ')} is hidden behind something`);if(!man)ok(hit(q.clone().addScaledVector(n,.02),n.clone().negate(),.06),`a marking at ${q.toArray().map(v=>v.toFixed(2)).join(', ')} is floating off the surface`)});
     if(man){
       ok(u.head&&meta.view,'infantry must return head and set meta.view');ok(meta.squad>=1&&meta.squad<=8,'infantry must set meta.squad (1 to 8)');
-      const names=(u.clips||[]).map(c=>c.name),gone=Object.keys(CLIPS).filter(n=>!names.includes(n)),bones=BONES.filter(([n])=>!u.root.getObjectByName(n)?.isBone);
+      const names=(u.clips||[]).map(c=>c.name),gone=clipNames(u).filter(n=>!names.includes(n)),bones=BONES.filter(([n])=>!u.root.getObjectByName(n)?.isBone);
       ok(!gone.length,'missing movements: '+gone.join(', '));ok(!bones.length,'missing bones: '+bones.map(b=>b[0]).join(', '));ok(u.sight&&u.magazine,'infantry must return sight and magazine');
-      ok(u.launcher&&u.rocketMuzzle&&u.rocketSight,'infantry must return launcher, rocketMuzzle and rocketSight');ok(!u.launcher?.visible,'the launcher must start hidden; the upgrade shows it');
+      if(u.launcher){ok(u.rocketMuzzle&&u.rocketSight,'a soldier with a launcher must return rocketMuzzle and rocketSight');ok(['always','upgrade'].includes(meta.launcher),"set meta.launcher to 'always' or 'upgrade'");ok(u.launcher.visible===(meta.launcher==='always'),'an upgrade launcher must start hidden, and a missile team must show theirs')}if(u.tool)ok(!u.tool.visible,'the tool must start hidden; the work movement shows it');
       if(u.launcher&&names.includes('rocket_aim')){const mx=new THREE.AnimationMixer(u.root);mx.clipAction(u.clips.find(c=>c.name==='rocket_aim')).play();mx.update(0);u.root.updateMatrixWorld(true);ok(ahead(u.rocketMuzzle)>.99,'the launcher must point along +x in rocket_aim');mx.stopAllAction();u.root.updateMatrixWorld(true)}
       for(const c of u.clips||[]){ok(c.userData.miss<.035,`${c.name}: a hand is ${(c.userData.miss*100).toFixed(1)} cm short of where it should be`);ok(c.userData.legMiss<.03,`${c.name}: a foot is ${(c.userData.legMiss*100).toFixed(1)} cm short`)}}
     // renders: all there, and taken of the unit as it is now
-    const views=[...VIEWS,...(man?['squad','movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
+    const views=[...VIEWS,...(meta.squad>1?['squad']:[]),...(man?['movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
     const missing=views.filter(v=>!fs.existsSync(`${dir}/${v}.jpg`)),old=views.filter(v=>!missing.includes(v)&&rec[v]!==print);ok(!missing.length,`missing renders: ${missing.join(', ')} (npm run shot -- ${id})`);ok(!old.length,`out of date renders: ${old.join(', ')} (npm run shot -- ${id})`);
     console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${shapes.size} different meshes in ${parts} parts, ${s.x.toFixed(2)} m long, ${hs.z.toFixed(2)} m wide`)}
   else console.log(`FAIL ${id}`);

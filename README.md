@@ -18,6 +18,14 @@ It runs in the browser on a computer or phone and shows whatever is on the `main
 | [T-90M](assets/russia/t-90m) | Russia | Waiting for approval. Wheels and tracks turn. Doesn't drive or fire yet |
 | [AH-64E Apache](assets/usa/ah-64-apache) | USA | Waiting for approval. Rotors turn and the chin gun follows your view. Doesn't fly or fire yet |
 | [Motor Rifleman](assets/russia/motor-rifleman) | Russia | Waiting for approval. Squad of 5, shares the Ranger's 26 movements and anti-tank upgrade |
+| [Javelin Team](assets/usa/javelin-team) | USA | Waiting for approval. Two men. Raises and aims the missile |
+| [Kornet Team](assets/russia/kornet-team) | Russia | Waiting for approval. Two men. Sets the missile up on its stand |
+| [Sniper](assets/usa/sniper) | USA | Waiting for approval. One man with the M110 |
+| [SVDM Sniper](assets/russia/svdm-sniper) | Russia | Waiting for approval. One man with the SVDM |
+| [Combat Engineer](assets/usa/combat-engineer) | USA | Waiting for approval. Three men. Kneels and works |
+| [Sapper](assets/russia/sapper) | Russia | Waiting for approval. Three men. Kneels and works |
+| [Combat Medic](assets/usa/combat-medic) | USA | Waiting for approval. Two men. Kneels and heals |
+| [Field Medic](assets/russia/field-medic) | Russia | Waiting for approval. Two men. Kneels and heals |
 
 ## Joining in
 

@@ -6,4 +6,12 @@ export const UNITS={
   'motor-rifleman':()=>import('./russia/motor-rifleman/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'uh-60-black-hawk':()=>import('./usa/uh-60-black-hawk/unit.js'),
+  'javelin-team':()=>import('./usa/javelin-team/unit.js'),
+  'sniper':()=>import('./usa/sniper/unit.js'),
+  'combat-engineer':()=>import('./usa/combat-engineer/unit.js'),
+  'combat-medic':()=>import('./usa/combat-medic/unit.js'),
+  'kornet-team':()=>import('./russia/kornet-team/unit.js'),
+  'svdm-sniper':()=>import('./russia/svdm-sniper/unit.js'),
+  'sapper':()=>import('./russia/sapper/unit.js'),
+  'field-medic':()=>import('./russia/field-medic/unit.js'),
 };

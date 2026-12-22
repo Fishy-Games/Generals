@@ -71,10 +71,12 @@ export const JOINTS={Hips:[0,.90,0],Spine:go(T,[-.02,-.175,0]),Chest:go(T,[-.02,
 // launcher: drawn in its own frame (core/soldier.js). back: where that frame sits on the chest while carried
 // rocket: only for launchers whose rocket sticks out of the tube, so the game can hide it once fired.
 // tube: where the launcher's hands, front end and sight are, when they differ from the plain tube
-export function dress({meta,parts,head,rifle,magazine,launcher,rocket,tube:fit={},back,patch,muzzle:mz=[.746,0,0],sight:sg=[-.100,.068,0]}){
-  const LM=T.clone().multiply(back),lq=new THREE.Quaternion(),l1=new THREE.Vector3(),rq=new THREE.Quaternion();LM.decompose(l1,lq,new THREE.Vector3());rq.setFromRotationMatrix(R);const Ri=R.clone().invert();
-  const J={...JOINTS,Weapon:JOINTS.RightHand,Launcher:l1.toArray(),launcher:{q:lq.toArray(),rifleQ:rq.toArray(),rest:go(T,[.0,.287,.160]),
-    gripR:go(Ri,wrR),gripL:go(Ri,wrL),offR:fit.right||[.200,.018,0],offL:fit.left||[.070,-.012,0]}};
+// tripod: a stand that unfolds under a heavy launcher. tool: what engineers and medics work with. marks: extra badges [{make, bone, at}]
+export function dress({meta,parts,head,rifle,magazine,tripod,tool,marks=[],launcher,rocket,tube:fit={},back,patch,muzzle:mz=[.746,0,0],sight:sg=[-.100,.068,0]}){
+  const LM=launcher?T.clone().multiply(back):new THREE.Matrix4(),lq=new THREE.Quaternion(),l1=new THREE.Vector3(),rq=new THREE.Quaternion();LM.decompose(l1,lq,new THREE.Vector3());rq.setFromRotationMatrix(R);const Ri=R.clone().invert();
+  const grips={rifleQ:rq.toArray(),gripR:go(Ri,wrR),gripL:go(Ri,wrL)};
+  const J={...JOINTS,Weapon:JOINTS.RightHand,Launcher:launcher?l1.toArray():JOINTS.Chest,...(tool?{tool:grips}:{}),...(launcher?{launcher:{q:lq.toArray(),...grips,rest:go(T,fit.rest||[.0,.287,.160]),
+    offR:fit.right||[.200,.018,0],offL:fit.left||[.070,-.012,0],leftAt:fit.leftAt,tripod:fit.tripod,controls:fit.controls,under:fit.under}}:{})};
   let made; // geometry, material and movements are built once and shared by the whole squad
   return()=>{
     if(!made){
@@ -82,7 +84,7 @@ export function dress({meta,parts,head,rifle,magazine,launcher,rocket,tube:fit={
       // the patch sits on the right sleeve, bent round the arm
       const flag=patch(),{width:w,height:h}=flag.geometry.parameters,r=.071,g=new THREE.PlaneGeometry(w,h,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/r;p.setXYZ(i,Math.sin(a)*r,p.getY(i),Math.cos(a)*r-r)}g.computeVertexNormals();flag.geometry=g;
       const c=lerp(shR,elR,.36),m=limbFrame(shR,elR,[-.15,.2,1]),z=new THREE.Vector3().setFromMatrixColumn(m,2);m.setPosition(c[0]+z.x*r-shR[0],c[1]+z.y*r-shR[1],c[2]+z.z*r-shR[2]);flag.applyMatrix4(m);flag.name='flag';
-      made={mat:infantryMat(meta),flag,body:geo(parts),head:geo([[head,'headKit']]),rifle:geo([[rifle,'rigid']]),magazine:geo([[magazine,'rigid']]),launcher:geo([[b=>{b.push(LM);launcher(b);b.pop()},'rigid']]),rocket:rocket&&geo([[b=>{b.push(LM);rocket(b);b.pop()},'rigid']]),clips:soldierClips(new Poser(J))}}
+      made={mat:infantryMat(meta),flag,body:geo(parts),head:geo(head),rifle:geo([[rifle,'rigid']]),magazine:geo([[magazine,'rigid']]),launcher:launcher&&geo([[b=>{b.push(LM);launcher(b);b.pop()},'rigid']]),tripod:tripod&&geo([[tripod,'rigid']]),tool:tool&&geo([[b=>{b.push(R);tool(b);b.pop()},'rigid']]),marks:marks.map(k=>k.make()),rocket:rocket&&geo([[b=>{b.push(LM);rocket(b);b.pop()},'rigid']]),clips:soldierClips(new Poser(J))}}
     const root=new THREE.Group(),bones=skeleton(J),bone=n=>bones.find(b=>b.name===n),shade=o=>{o.castShadow=o.receiveShadow=true;return o};
     root.add(bones[0]);root.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
     const wear=(g,n)=>{const o=shade(new THREE.SkinnedMesh(g,made.mat));o.name=n;o.frustumCulled=false;root.add(o);o.bind(sk,new THREE.Matrix4());return o};
@@ -93,8 +95,13 @@ export function dress({meta,parts,head,rifle,magazine,launcher,rocket,tube:fit={
     bone('RightUpperArm').add(made.flag.clone());
     const eye=hang(empty('eye'),'Head',go(HD,[-.035,.016,.012])),muzzle=empty('muzzle'),sight=empty('sight');
     muzzle.position.set(...go(R,mz));sight.position.set(...go(R,sg));for(const o of[muzzle,sight])o.rotation.set(...RD,'YXZ');weapon.add(muzzle,sight);
-    // the launcher stays hidden until the squad has the anti-tank upgrade
-    const tube=hang(new THREE.Group(),'Launcher'),tm=shade(new THREE.Mesh(made.launcher,made.mat)),rocketMuzzle=empty('rocket_muzzle'),rocketSight=empty('rocket_sight');tube.name='launcher';tm.name='launcher_mesh';tube.visible=false;
+    marks.forEach((k,i)=>{const o=made.marks[i].clone(),m=k.at.clone(),e=new THREE.Vector3().setFromMatrixPosition(m);m.setPosition(e.x-J[k.bone][0],e.y-J[k.bone][1],e.z-J[k.bone][2]);o.applyMatrix4(m);o.name='badge_'+(i+1);bone(k.bone).add(o)});
+    let hand;if(made.tool){hand=hang(shade(new THREE.Mesh(made.tool,made.mat)),'RightHand');hand.name='tool';hand.visible=false}
+    const man={root,head:H,weapon,eye,muzzle,sight,magazine:mg,tool:hand,clips:made.clips};if(!made.launcher)return man;
+    // an upgrade launcher stays hidden until the squad has bought it; a missile team always shows theirs
+    const tube=hang(new THREE.Group(),'Launcher'),tm=shade(new THREE.Mesh(made.launcher,made.mat)),rocketMuzzle=empty('rocket_muzzle'),rocketSight=empty('rocket_sight');tube.name='launcher';tm.name='launcher_mesh';tube.visible=meta.launcher==='always';
     for(const[o,p]of[[rocketMuzzle,fit.muzzle||[.49,0,0]],[rocketSight,fit.sight||[.02,.075,-.045]]]){o.position.set(...go(LM,p));o.quaternion.copy(lq)}tube.add(tm,rocketMuzzle,rocketSight);
     let round;if(made.rocket){round=shade(new THREE.Mesh(made.rocket,made.mat));round.name='rocket';tube.add(round)}
-    return{root,head:H,weapon,eye,muzzle,sight,magazine:mg,launcher:tube,rocket:round,rocketMuzzle,rocketSight,clips:made.clips}}}
+    // the stand is modelled where it stands on the ground, so it keeps true heights for the paint. Its size runs from nothing to full in the movements
+    let stand;if(made.tripod){stand=new THREE.Group();stand.name='tripod';stand.position.set(fit.tripod[0],0,fit.tripod[2]);const m=shade(new THREE.Mesh(made.tripod,made.mat));m.name='tripod_mesh';stand.add(m);stand.scale.setScalar(.001);root.add(stand)}
+    return{...man,launcher:tube,rocket:round,tripod:stand,rocketMuzzle,rocketSight}}}
