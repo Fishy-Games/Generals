@@ -9,6 +9,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rule | Value | State |
 |---|---|---|
 | Role | USA transport helicopter | Decided |
+| Colour | Black, so it stands out on the desert map | Decided |
 | Rappel | Soldiers can rappel from it into buildings | Decided |
 | Members | 1 helicopter, no squad of its own | Proposed |
 | Carries | 1 squad of 5 | Proposed |
