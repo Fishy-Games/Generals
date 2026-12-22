@@ -8,7 +8,7 @@ Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a cont
 
 It runs in the browser on a computer or phone and shows whatever is on the `main` branch. The first load takes a few seconds.
 
-**Status: building units one at a time.** There is no gameplay or multiplayer yet.
+**Status: building units one at a time.** There is no gameplay or multiplayer yet. Design intention: units are built in the browser now (targeting up to 100 per team) and kept portable for a later standalone migration — see [DESIGN.md](DESIGN.md) for the decision and evidence.
 
 | Unit | Faction | State |
 |---|---|---|
