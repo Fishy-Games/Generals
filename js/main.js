@@ -1,0 +1,70 @@
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import * as W from './world.js';
+import {makeTank} from './tank.js';
+
+const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
+const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still'),LOW=touch&&!still||q.has('low');
+const wide=()=>innerWidth/innerHeight;
+async function boot(){
+  const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
+  r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
+  await step('Mixing the paint');W.initNoise(512);
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);
+  S.environment=W.makeEnv(r);S.environmentIntensity=1.05;const sky=W.makeSky();S.add(sky);
+  const sun=new THREE.DirectionalLight('#ffcf9a',5.1);sun.position.copy(W.SUN).multiplyScalar(90);sun.castShadow=true;
+  const sc=sun.shadow.camera;sc.left=-17;sc.right=17;sc.top=17;sc.bottom=-17;sc.near=10;sc.far=190;sun.shadow.mapSize.setScalar(LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.shadow.radius=1.6;S.add(sun,sun.target);
+  await step('Laying the coast');S.add(W.makeGround(LOW?300:460),W.makeSea());
+  await step('Growing the grass');S.add(W.makeGrass(LOW?11000:32000,LOW?42:72),W.makeScrub(LOW),W.makeRocks(W.rockMat()));
+  await step('Assembling the tank');const tk=makeTank(W.tankMat());tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
+
+  const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(S,C));
+  let ao;if(!LOW){ao=new GTAOPass(S,C,4,4);ao.updateGtaoMaterial({radius:.55,distanceExponent:1.4,thickness:1.2,scale:1.25,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}
+  const bl=new UnrealBloomPass(new THREE.Vector2(4,4),.12,.6,1.4);comp.addPass(bl);comp.addPass(new OutputPass());
+  const gr=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},a:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`uniform sampler2D tDiffuse;uniform float t,a;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    void main(){vec2 d=v-.5;float r2=dot(d*vec2(min(a,1.6),1.)/1.2,d*vec2(min(a,1.6),1.)/1.2);vec2 o=d*r2*.0035;vec3 c=vec3(texture2D(tDiffuse,v+o).r,texture2D(tDiffuse,v).g,texture2D(tDiffuse,v-o).b);
+    float l=dot(c,vec3(.3,.59,.11));c=mix(c,c*c*(3.-2.*c),.26);c+=mix(vec3(-.004,.006,.020),vec3(.022,.008,-.018),smoothstep(.05,.75,l));c=mix(vec3(l),c,1.06);c*=1.-.45*r2;c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.020;gl_FragColor=vec4(c,1.);}`});comp.addPass(gr);
+  let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=still?+q.get('still')||1:Math.min(devicePixelRatio||1,LOW?1.35:1.5);r.setPixelRatio(dpr);r.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();gr.uniforms.a.value=w/h;dirty=1};
+
+  // ---- one continuous zoom: 0 command view, .72 beside the tank, 1 in the commander's seat
+  let dirty=1,z=.60,zt=.60,yaw=.52,yt=.52,pit=0,pt=0,ty=-.13,tt=-.13,gp=.03,gt=.03,T=0;
+  const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),M4=new THREE.Matrix4(),up=new THREE.Vector3(0,1,0);
+  function view(){
+    tk.turret.rotation.y=ty;tk.gun.rotation.z=gp;tk.root.updateMatrixWorld(true);
+    const o=Math.min(1,z/.84),port=Math.max(1,1.35/wide());
+    const dist=Math.exp(mix(Math.log(105),Math.log(6.6),Math.pow(o,.92)))*port,ph=mix(.98,.055,ss(.0,.86,o))+pit,look=mix(.5,1.42,ss(.3,.9,o));
+    A.set(Math.sin(yaw)*Math.cos(ph)*dist,look+Math.sin(ph)*dist,Math.cos(yaw)*Math.cos(ph)*dist);A.y=Math.max(A.y,W.H(A.x,A.z)+.45);
+    M4.lookAt(A,B.set(0,look,0),up);Q.setFromRotationMatrix(M4);
+    const f=ss(.85,.98,z);let fov=mix(34,31,ss(.2,.8,o));
+    if(f>0){const eye=new THREE.Vector3(-.95,3.14,.10).applyMatrix4(tk.turret.matrixWorld),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection(tk.turret.matrixWorld).add(eye);
+      M4.lookAt(eye,d,up);Q2.setFromRotationMatrix(M4);A.lerp(eye,f);A.y+=Math.sin(f*Math.PI)*1.6;Q.slerp(Q2,f);fov=mix(fov,wide()<1?72:52,f)}
+    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);const hs=Math.max(15,Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
+    if(ao)ao.enabled=z>.28;
+    document.body.classList.toggle('fp',f>.9);for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
+  r.shadowMap.autoUpdate=false;let sT=9;
+  function frame(dt){T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
+    if(sT<3||m>1e-4){r.shadowMap.needsUpdate=true}sT++;view();comp.render()}
+  addEventListener('resize',size);size();sT=0;
+  if(still){window.shot=(a,b,c,d=-.13,e=.03)=>{z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.C=C;window.tk=tk;window.ready=1;$('load').remove();return}
+
+  // ---- input
+  const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max(-.14,Math.min(.32,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
+  const zoom=d=>{zt=Math.max(0,Math.min(1,zt+d));if(zt>.84&&zt<.99)zt=d>0?1:.82};
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.07,Math.abs(e.deltaY)*.0009))},{passive:false});
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
+  cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
+    if(P.size==1)drag(dx,dy);else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom((d-pd)*.0028);pd=d}});
+  for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>{P.delete(x.pointerId);pd=0});
+  addEventListener('keydown',e=>{const k={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,30],ArrowDown:[0,-30]}[e.key];if(k)drag(...k);else if(e.key=='+'||e.key=='=')zoom(.06);else if(e.key=='-')zoom(-.06)});
+  $('b0').onclick=()=>{zt=0;pt=0};$('b1').onclick=()=>{zt=.6;pt=0};$('b2').onclick=()=>{zt=1};
+  // drop resolution if the device can't hold a smooth rate
+  let last=performance.now(),acc=0,n=0,sc_=1;
+  r.setAnimationLoop(t=>{const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;frame(dt);acc+=dt;if(++n==45){const f=acc/n;if(f>.030&&sc_>.55){sc_*=.82;if(ao&&f>.045){comp.removePass(ao);ao=null}comp.setPixelRatio(dpr*sc_);r.setPixelRatio(dpr*sc_);r.setSize(innerWidth,innerHeight,false)}acc=n=0}});
+  $('load').classList.add('gone');setTimeout(()=>$('load').remove(),900)}
+boot().catch(e=>{console.error(e);$('load').firstElementChild.textContent='This browser could not start the 3D view. Try a current version of Chrome, Edge or Safari.'});

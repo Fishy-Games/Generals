@@ -1,0 +1,10 @@
+{
+  "name": "generals",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server . -p 8080 -c-1",
+    "shot": "node tools/screenshot.mjs preview,.62,.50,.02"
+  },
+  "devDependencies": { "playwright": "*", "three": "0.187.0" }
+}
