@@ -1,9 +1,7 @@
 // US Army Ranger rifleman in fighting stance. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {MAT,CLOTH,camo,flagPatch} from '../../../core/parts.js';
-import {infantryMat} from '../../../core/world.js';
-import {skin,skeleton,Poser,soldierClips} from '../../../core/soldier.js';
+import {T,HD,R,RD,shR,shL,elR,elL,wrR,wrL,hip,knee,E,go,add,lerp,limbFrame,ring,radial,uniform,boots,gloves,dress} from '../../../core/body.js';
 import {smin,smax,limb,ellipsoid,roundBox,placed,folds,sculpt,strap,joint} from '../../../core/sculpt.js';
 
 export const meta={
@@ -15,44 +13,6 @@ export const meta={
   known:['Fingers do not move on their own; each hand moves as one piece','The resting pose is the aiming stance, not the arms-out pose some engines expect when sharing animations between characters','Face is covered by eyewear and a neck gaiter','Kit is generic rather than exact brands']
 };
 const {webbing:WEB,webbingDark:WEBD,glove:GLV,gaiter:GAI,boot:BOOT,sole:SOLE,skin:SKIN,hard:HARD,black:BLK,lens:LENS,polymer:POLY,earth:EARTH}=CLOTH,{gunmetal:GUN,steel:STEEL,hole:HOLE,glass:GLASS,optic:OPT}=MAT;
-const E=(x,y,z,rx=0,ry=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(1,1,1));
-const go=(m,p)=>new THREE.Vector3(...p).applyMatrix4(m).toArray(),add=(a,b)=>a.map((v,i)=>v+b[i]),lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-
-// ---------- pose
-const T=E(.03,1.195,0,0,-.20,-.13);                                   // chest: leaning in, right shoulder back
-const HD=E(...go(T,[.050,.378,.020]),.07,.02,-.06);                   // head, tilted to the rifle
-const shR=go(T,[-.005,.175,.180]),shL=go(T,[.005,.175,-.180]);
-const RD=[0,.035,-.055],butt=add(shR,[.095,.030,-.066]),rot=E(0,0,0,...RD),R=E(...add(butt,go(rot,[.24,0,0])),...RD); // rifle
-const wrR=go(R,[-.060,-.118,.036]),wrL=go(R,[.212,-.090,-.048]);
-const elR=joint(shR,wrR,.285,.255,[-.25,-1,.75]),elL=joint(shL,wrL,.285,.255,[.1,-1,-.42]);
-const hip=[[0,.885,-.092],[0,.885,.092]],ank=[[.22,.10,-.145],[-.27,.10,.155]],yaw=[.07,-.62],knee=[joint(hip[0],ank[0],.43,.41,[1,0,-.12]),joint(hip[1],ank[1],.43,.41,[1,0,.55])];
-
-function uniform(b){
-  const bump=(c,w)=>t=>Math.exp(-(((t-c)/w)**2)),parts=[],F=[];
-  const L=(a,c,ra,rb,amp,wave,env,seed)=>{const l=limb(a,c,ra,rb),f=folds(l,amp,wave,env,seed);return(x,y,z)=>{const d=l(x,y,z);return d>.03?d:d+f(x,y,z)}};
-  for(const i of[0,1]){const h=hip[i],k=knee[i],a=ank[i],bl=lerp(k,a,.70),s=i*2.1+.4;
-    const th=L(h,k,.098,.073,.0085,.085,t=>.25+.75*bump(.05,.22)(t)+.9*bump(.95,.2)(t),s),sh=L(k,bl,.071,.069,.0095,.07,t=>.3+.8*bump(.0,.2)(t)+1.1*bump(.95,.35)(t),s+1),cuff=ellipsoid(add(bl,[0,-.012,0]),[.078,.052,.078]);
-    parts.push((x,y,z)=>smin(smin(th(x,y,z),sh(x,y,z),.03),cuff(x,y,z),.03))}
-  const leg=(x,y,z)=>smin(parts[0](x,y,z),parts[1](x,y,z),.02);
-  const pel=ellipsoid([-.005,.915,0],[.122,.13,.165]),chest=placed(ellipsoid([0,.05,0],[.118,.20,.172]),T),abd=placed(ellipsoid([0,-.13,0],[.112,.19,.152]),T),yoke=placed(limb([0,.175,-.13],[0,.175,.13],.066,.066),T);
-  const arm=(s,e,w,q)=>{const u=L(s,e,.069,.056,.0075,.06,t=>.3+.5*bump(.1,.2)(t)+1.0*bump(.95,.22)(t),q),f=L(e,lerp(e,w,.90),.055,.040,.0065,.05,t=>.35+.9*bump(.02,.25)(t)+.6*bump(.95,.2)(t),q+1);return(x,y,z)=>smin(u(x,y,z),f(x,y,z),.022)};
-  const aR=arm(shR,elR,wrR,1.2),aL=arm(shL,elL,wrL,3.1);
-  const trunk=(x,y,z)=>smin(smin(smin(chest(x,y,z),abd(x,y,z),.06),pel(x,y,z),.05),yoke(x,y,z),.05)-.003*Math.sin(y*62+3*Math.sin(z*14+x*9))*Math.exp(-(((y-1.06)/.09)**2));
-  const f=(x,y,z)=>{let d=y<1.02?smin(trunk(x,y,z),leg(x,y,z),.045):trunk(x,y,z);if(y>.95)d=smin(d,smin(aR(x,y,z),aL(x,y,z),.01),.028);return d};
-  const inv=T.clone().invert(),v=new THREE.Vector3(),C=camo(0);
-  sculpt(b,f,[-.46,.17,-.42],[.78,1.50,.48],.0209,C,(x,y,z)=>{v.set(x,y,z).applyMatrix4(inv);return v.y>-.13&&v.y<.12&&Math.abs(v.z)<.115&&Math.abs(v.x)<.125&&Math.abs(v.x)>.04});
-}
-
-function boots(b){for(const i of[0,1]){const m=E(ank[i][0],0,ank[i][2],0,yaw[i],0);b.push(m);
-    const up=go(m.clone().invert(),lerp(ank[i],knee[i],.36)),sh=limb([-.002,.095,0],up,.047,.050),heel=ellipsoid([-.045,.048,0],[.044,.046,.036]),mid=limb([-.01,.066,0],[.095,.046,0],.046,.039),toe=ellipsoid([.135,.040,0],[.054,.036,.046]),so=roundBox([.044,.015,0],[.142,.015,.041],.012);
-    const f=(x,y,z)=>Math.min(smin(smin(smin(sh(x,y,z),mid(x,y,z),.04),heel(x,y,z),.03),toe(x,y,z),.03)-.0035*(x<-.045&&y>.03&&y<.085?1:0)-.003*(x>.128&&y<.06?1:0)-.003*Math.exp(-(((y-.125)/.012)**2)),so(x,y,z)+.002*(Math.sin(x*190)>0&&y<.012?1:0));
-    sculpt(b,f,[-.135,-.012,-.095],[.215,.262,.095],.0128,(x,y)=>y<.031?SOLE:BOOT);
-    const LC=[[.092,.092,-1.0],[.074,.101,-.9],[.058,.114,-.7],[.047,.132,-.35],[.045,.152,-.1]];for(const[x,y,a]of LC){const k=Math.max(0,(y-.105)/(up[1]-.105));b.at(x+up[0]*k*.8,y,up[2]*k,0,0,a).box(0,0,0,.005,.007,.046,.0015,WEBD);b.pop()}
-    b.pop()}}
-
-function limbFrame(a,c,out){const y=new THREE.Vector3(...a).sub(new THREE.Vector3(...c)).normalize(),z=new THREE.Vector3(...out);z.addScaledVector(y,-z.dot(y)).normalize();const x=y.clone().cross(z);return new THREE.Matrix4().makeBasis(x,y,z).setPosition(...a)}
-const ring=(rx,rz,y,n=14)=>Array.from({length:n},(_,i)=>{const a=i/n*6.283;return[Math.cos(a)*rx,y,Math.sin(a)*rz]}),radial=p=>[p.x,0,p.z];
-
 function legKit(b){
   for(const i of[0,1]){const s=i?1:-1,m=limbFrame(hip[i],knee[i],[0,0,s]);b.push(m); // y runs up the thigh from the knee, z points outward
     b.at(.005,-.250,.068,.075,0,0).box(0,0,0,.106,.150,.036,.016,camo(2+i)).box(0,.056,.013,.112,.046,.014,.006,camo(4+i)).box(.032,.043,.021,.018,.018,.004,.002,WEB).box(-.032,.043,.021,.018,.018,.004,.002,WEB).pop();
@@ -104,22 +64,6 @@ function carrier(b){b.push(T);
   for(const z of[-.088,.088]){strap(b,[[-.150,.232,z],[-.235,.236,z],[-.312,.190,z],[-.362,.060,z],[-.378,-.060,z],[-.345,-.170,z],[-.250,-.205,z]],.022,.004,WEB,p=>[p.x+.2,p.y*.8,0],false,14);}
   for(const s of[-1,1]){b.at(-.235,-.115,s*.158).post(0,-.075,0,.034,.150,s>0?HARD:camo(5),14,.010).pop();strap(b,[[-.150,.040,s*.130],[-.235,.040,s*.150],[-.320,.040,s*.112]],.020,.004,WEB,p=>[p.x+.2,0,p.z],false,8)}
   b.pop()}
-
-function gloves(b){b.push(R); // both hands are shaped round the rifle, in the rifle's own frame
-  const chain=(ps,rs)=>{const l=ps.slice(1).map((p,i)=>limb(ps[i],p,rs[i],rs[i+1]));return(x,y,z)=>{let d=9;for(const f of l)d=Math.min(d,f(x,y,z));return d}};
-  const mk=(fingers,palm,k)=>(x,y,z)=>{let d=9;for(const f of fingers)d=smin(d,f(x,y,z),.0045);return smin(d,palm(x,y,z),k)};
-  const wl=go(R.clone().invert(),lerp(wrL,elL,.18)),wr=go(R.clone().invert(),lerp(wrR,elR,.18)),k3=[.0125,.0118,.0108,.0098];
-  const fr=[-.088,-.110,-.131].map((y,i)=>{const o=-.006*i;return chain([[-.018+o,y,.034],[.030+o,y,.036],[.050+o,y,.006],[.026+o,y,-.026]],k3)});
-  fr.push(chain([[-.012,-.066,.036],[.036,-.052,.034],[.070,-.045,.029],[.098,-.043,.027]],k3),chain([[-.040,-.080,.018],[-.040,-.058,-.012],[-.008,-.056,-.031],[.020,-.060,-.031]],[.016,.0145,.0125,.0105]));
-  const pr=limb([-.026,-.078,.026],[-.036,-.122,.026],.024,.021),wrl=limb([-.040,-.105,.028],wr,.026,.030);
-  sculpt(b,mk(fr,(x,y,z)=>smin(pr(x,y,z),wrl(x,y,z),.02),.012),[-.15,-.20,-.055],[.125,-.025,.125],.0094,GLV);
-  const X=[.262,.284,.306,.327],fl=X.map((x,i)=>chain([[x-.006,-.054,-.020],[x,-.048,.014],[x+.002,-.022,.0375],[x+.002,.008,.0365]],k3));
-  fl.push(chain([[.246,-.050,-.034],[.262,-.022,-.043],[.292,.004,-.040],[.322,.013,-.036]],[.017,.015,.013,.011]));
-  const pl=limb([.256,-.058,-.022],[.318,-.054,-.016],.021,.017),wll=limb([.240,-.066,-.030],wl,.026,.030);
-  sculpt(b,mk(fl,(x,y,z)=>smin(pl(x,y,z),wll(x,y,z),.02),.012),[.09,-.19,-.16],[.352,.034,.062],.0094,GLV);
-  // knuckle guards and cuffs
-  b.box(-.004,-.108,.052,.030,.062,.010,.004,EARTH);b.pop();
-  for(const[w,e]of[[wrR,elR],[wrL,elL]]){const m=limbFrame(lerp(w,e,.10),w,[0,0,1]);b.push(m);strap(b,ring(.040,.040,0,10),.034,.007,WEBD,radial,true,12);b.pop()}}
 
 function rifle(b){b.push(R);const by=(a,c,r,m,s=16)=>b.cyl(a,c,r,m,s,.0015);
   // receivers
@@ -189,29 +133,5 @@ function head(b){b.push(HD);
   b.at(-.131,.070,0,0,0,-.22).box(0,0,0,.030,.062,.084,.008,camo(7)).box(-.016,.012,0,.004,.026,.076,.0015,WEBD).pop();b.at(-.018,.158,0,0,0,-.05).box(0,0,0,.052,.012,.030,.004,BLK).box(-.008,.008,0,.020,.008,.018,.003,HARD).pop();
   b.pop()}
 
-// joints of the pose the soldier is modelled in. core/soldier.js turns these into the skeleton and all movements
-const S2=(k,a,b)=>({['Left'+k]:a,['Right'+k]:b}),NECK=go(T,[.012,.235,.006]);
-const JOINTS={Hips:[0,.90,0],Spine:go(T,[-.02,-.175,0]),Chest:go(T,[-.02,-.01,0]),Neck:NECK,Head:go(HD,[-.022,-.055,0]),
-  ...S2('Shoulder',go(T,[0,.19,-.05]),go(T,[0,.19,.05])),...S2('UpperArm',shL,shR),...S2('LowerArm',elL,elR),...S2('Hand',wrL,wrR),...S2('UpperLeg',...hip),...S2('LowerLeg',...knee),...S2('Foot',...ank),
-  butt,magazine:go(R,[.128,-.150,0]),pouch:go(T,[.185,.040,-.150]),sling0:go(R,[.225,-.014,-.026]),sling1:go(R,[-.150,-.020,.022]),footYaw:yaw};
-let made; // geometry, material and movements are built once and shared by the whole squad
-
-export function build(){
-  if(!made){
-    const geo=list=>{const b=new Builder(),parts=[];b.tag=n=>parts.push([b.p.length/3,n]);for(const[f,n]of list){f(b);b.tag(n)}const g=b.geometry();return list[0][1]==='rigid'?g:skin(g,parts,JOINTS)};
-    // flag on the right sleeve, bent round the arm
-    const flag=flagPatch(.074,.044,true),r=.071,g=new THREE.PlaneGeometry(.074,.044,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/r;p.setXYZ(i,Math.sin(a)*r,p.getY(i),Math.cos(a)*r-r)}g.computeVertexNormals();flag.geometry=g;
-    const c=lerp(shR,elR,.36),m=limbFrame(shR,elR,[-.15,.2,1]),z=new THREE.Vector3().setFromMatrixColumn(m,2);m.setPosition(c[0]+z.x*r-shR[0],c[1]+z.y*r-shR[1],c[2]+z.z*r-shR[2]);flag.applyMatrix4(m);flag.name='flag';
-    made={mat:infantryMat(meta),flag,body:geo([[uniform,'uniform'],[boots,'boots'],[legKit,'legKit'],[belt,'holster'],[carrier,'kit'],[sling,'sling'],[gloves,'hands']]),head:geo([[head,'headKit']]),
-      rifle:geo([[rifle,'rigid']]),magazine:geo([[magazine,'rigid']]),clips:soldierClips(new Poser(JOINTS))}}
-  const root=new THREE.Group(),bones=skeleton(JOINTS),bone=n=>bones.find(b=>b.name===n),shade=o=>{o.castShadow=o.receiveShadow=true;return o};
-  root.add(bones[0]);root.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
-  const wear=(g,n)=>{const o=shade(new THREE.SkinnedMesh(g,made.mat));o.name=n;o.frustumCulled=false;root.add(o);o.bind(sk,new THREE.Matrix4());return o};
-  wear(made.body,'body');const H=wear(made.head,'head');
-  // hang(o, bone): attach something modelled in place, keeping its ground-level coordinates for the shader
-  const hang=(o,n,at=[0,0,0])=>{o.position.set(...at.map((v,i)=>v-JOINTS[n][i]));bone(n).add(o);return o},empty=(n)=>{const o=new THREE.Object3D();o.name=n;return o};
-  const weapon=hang(new THREE.Group(),'RightHand'),rf=shade(new THREE.Mesh(made.rifle,made.mat)),mg=shade(new THREE.Mesh(made.magazine,made.mat));weapon.name='weapon';rf.name='rifle';mg.name='magazine';weapon.add(rf,mg);
-  bone('RightUpperArm').add(made.flag.clone());
-  const eye=hang(empty('eye'),'Head',go(HD,[-.035,.016,.012])),muzzle=empty('muzzle'),sight=empty('sight');
-  muzzle.position.set(...go(R,[.746,0,0]));sight.position.set(...go(R,[-.100,.068,0]));for(const o of[muzzle,sight])o.rotation.set(...RD,'YXZ');weapon.add(muzzle,sight);
-  return{root,head:H,weapon,eye,muzzle,sight,magazine:mg,clips:made.clips}}
+export const build=dress({meta,head,rifle,magazine,patch:()=>flagPatch(.074,.044,true),
+  parts:[[uniform,'uniform'],[boots(),'boots'],[legKit,'legKit'],[belt,'holster'],[carrier,'kit'],[sling,'sling'],[gloves(),'hands']]});

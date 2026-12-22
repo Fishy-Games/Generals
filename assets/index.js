@@ -2,4 +2,5 @@
 export const UNITS={
   'm1a2-abrams':()=>import('./usa/m1a2-abrams/unit.js'),
   'army-ranger':()=>import('./usa/army-ranger/unit.js'),
+  't-90m':()=>import('./russia/t-90m/unit.js'),
 };
