@@ -8,10 +8,10 @@ import {smin,smax,limb,ellipsoid,roundBox,placed,folds,sculpt,strap,joint} from 
 export const meta={
   id:'army-ranger',name:'Army Ranger',faction:'usa',kind:'infantry',
   size:{weapon:.838},            // M4A1 with the stock extended, without the suppressor
-  contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
+  squad:5,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://en.wikipedia.org/wiki/M4_carbine','https://en.wikipedia.org/wiki/75th_Ranger_Regiment','https://soldiersystems.net/2019/06/25/patrolling-is-better-when-youre/'],
-  known:['One fixed pose; not rigged for walking yet','In first person the rifle turns with the whole body and does not tilt up or down','Face is covered by eyewear and a neck gaiter','Kit is generic rather than exact brands']
+  known:['All five squad members hold the same pose','One fixed pose; not rigged for walking yet','In first person the rifle turns with the whole body and does not tilt up or down','Face is covered by eyewear and a neck gaiter','Kit is generic rather than exact brands']
 };
 const {webbing:WEB,webbingDark:WEBD,glove:GLV,gaiter:GAI,boot:BOOT,sole:SOLE,skin:SKIN,hard:HARD,black:BLK,lens:LENS,polymer:POLY,earth:EARTH}=CLOTH,{gunmetal:GUN,steel:STEEL,hole:HOLE,glass:GLASS,optic:OPT}=MAT;
 const E=(x,y,z,rx=0,ry=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(1,1,1));
