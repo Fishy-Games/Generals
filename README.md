@@ -13,6 +13,7 @@ It runs in the browser on a computer or phone and shows whatever is on the `main
 | Unit | Faction | State |
 |---|---|---|
 | [M1A2 Abrams](assets/usa/m1a2-abrams) | USA | Look approved. Doesn't drive or fire yet |
+| [Army Ranger](assets/usa/army-ranger) | USA | Awaiting look approval. One fixed pose, not animated yet |
 
 ## Joining in
 
