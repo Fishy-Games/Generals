@@ -43,6 +43,7 @@ Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-9
 - Shape the hands round the weapon. No mitten hands, no gaps between fingers and grip.
 - A new faction needs its camouflage colours added to `CAMO` first, as a `core/` change.
 - `build()` returns `{ root, head, weapon, eye, muzzle }`. `head` is hidden in first person.
+- Soldiers are true to scale and appear as a squad, normally five. Set `meta.squad`. All members share one set of meshes, and the player zooms into the leader. A squad adds a sixth standard render, `squad.jpg`.
 - `meta.view` is `{ close, look, soft }`: nearest camera distance, height the camera looks at, and softness of the ground shade.
 
 ## Hard rules
