@@ -9,6 +9,7 @@ Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a cont
 | Unit | Faction | State |
 |---|---|---|
 | [M1A2 Abrams](assets/usa/m1a2-abrams) | USA | Look approved. Doesn't drive or fire yet |
+| [Army Ranger](assets/usa/army-ranger) | USA | Awaiting look approval. One fixed pose, not animated yet |
 
 ## Joining in
 
