@@ -58,6 +58,21 @@ All proposed:
 | Rate of fire | 800 rounds a minute, held to keep firing |
 | Reload | 2.2 seconds |
 
+## Anti-tank upgrade
+
+The owner's idea: the player pays to give a squad rockets. The details below are all proposed.
+
+| Item | Value | State |
+|---|---|---|
+| How to get it | Paid upgrade, bought for one squad at a time | Proposed |
+| Who carries it | 2 of the 5 soldiers | Proposed |
+| Launcher | Light shoulder-fired rocket, not modelled yet | Proposed |
+| Shots | One for each launcher, then a slow reload | Proposed |
+| Range | Shorter than a dedicated anti-tank squad | Proposed |
+| If a carrier dies | Another member picks the launcher up | Proposed |
+| How it looks | The launcher shows on the back only after the upgrade | Proposed |
+| Price | Set when the economy is built, the same for both sides | Proposed |
+
 ## Movements
 
 All proposed until the owner approves them. Pick them from the menu in the viewer.
@@ -85,3 +100,4 @@ Squad members start each clip at a different point and run up to 7% faster or sl
 - Elbows that reach forward in the crawl; they stay planted under the rifle for now
 - Looking up and down: bend `Spine`, `Chest` and the arms together
 - Dying from crouched or prone
+- A rocket launcher model and a movement for firing it
