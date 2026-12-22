@@ -9,6 +9,7 @@ import * as W from './world.js';
 import {UNITS} from '../assets/index.js';
 import {CLIPS} from './soldier.js';
 import {roll} from './running.js';
+import {spin} from './airframe.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
@@ -49,8 +50,10 @@ async function boot(){
   if(tk.launcher){for(const n of['Standard kit','Anti-tank upgrade'])kit.add(new Option(n));kit.hidden=false;kit.onchange=()=>{arm(kit.selectedIndex===1);if(!kit.selectedIndex&&/^rocket/.test(choice))choice=clipBox.value='';kit.blur()}}
   const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n in CLIPS)clipBox.add(new Option(n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^rocket/.test(choice)&&!kit.selectedIndex){kit.selectedIndex=1;arm(true)}clipBox.blur()}}
   // tracked vehicles: run the wheels and tracks on the spot, each side at its own speed in metres a second
+  const gaze=new THREE.Object3D();if(tk.rotors)tk.root.add(gaze);let turned=0,speed=0;
   const DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]},went=[0,0];
   if(tk.running){for(const n in DRIVE)clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;clipBox.blur()}}
+  if(tk.rotors){for(const n of['Rotors stopped','Rotors turning'])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   const pose=(a,name,t)=>{a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
@@ -66,28 +69,31 @@ async function boot(){
   let dirty=1,z=.60,zt=.60,yaw=.52,yt=.52,pit=0,pt=0,ty=-.13,tt=-.13,gp=.03,gt=.03,T=0;
   const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),M4=new THREE.Matrix4(),up=new THREE.Vector3(0,1,0);
   function view(){
-    if(tk.turret){tk.turret.rotation.y=ty;tk.gun.rotation.z=gp}else tk.root.rotation.y=ty-W.HEAD;tk.root.updateMatrixWorld(true);
+    // aircraft: the pilot looks round without turning the aircraft, and a gun that follows his head turns as far as it can
+    const lim=meta.turnLimit?meta.turnLimit*.01745:9;if(tk.rotors){gaze.rotation.y=ty;if(tk.turret){tk.turret.rotation.y=Math.max(-lim,Math.min(lim,ty));tk.gun.rotation.z=gp}}else if(tk.turret){tk.turret.rotation.y=ty;tk.gun.rotation.z=gp}else tk.root.rotation.y=ty-W.HEAD;tk.root.updateMatrixWorld(true);
     const o=Math.min(1,z/.84),port=Math.max(1,1.35/wide());
     const dist=Math.exp(mix(Math.log(105),Math.log(close),Math.pow(o,.92)))*port,ph=mix(.98,.055,ss(.0,.86,o))+pit,look=mix(.5,lookY,ss(.3,.9,o));
     A.set(Math.sin(yaw)*Math.cos(ph)*dist,look+Math.sin(ph)*dist,Math.cos(yaw)*Math.cos(ph)*dist);A.y=Math.max(A.y,W.H(A.x,A.z)+.45);
     M4.lookAt(A,B.set(0,look,0),up);Q.setFromRotationMatrix(M4);
     const f=ss(.85,.98,z);let fov=mix(34,31,ss(.2,.8,o));
-    if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection((tk.turret||tk.root).matrixWorld).add(eye);
+    if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection((tk.rotors?gaze:tk.turret||tk.root).matrixWorld).add(eye);
       M4.lookAt(eye,d,up);Q2.setFromRotationMatrix(M4);A.lerp(eye,f);A.y+=Math.sin(f*Math.PI)*1.6;Q.slerp(Q2,f);fov=mix(fov,wide()<1?72:52,f)}
-    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;const hs=Math.max(Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
+    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6;const hs=Math.max(Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
     document.body.classList.toggle('fp',f>.9);for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
   r.shadowMap.autoUpdate=false;let seen='';
   function frame(dt){T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
     const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle'));if(live){move(dt,z>.9);shown=T}
     const driving=tk.running&&choice;if(driving){DRIVE[choice].forEach((v,i)=>went[i]+=v*dt);roll(tk.running,...went);shown=T}
-    if(sT<3||m>1e-4||live||driving){r.shadowMap.needsUpdate=true}sT++;view();
+    // rotors run up to a watchable speed and down again; real speed would flicker on a screen
+    if(tk.rotors&&!still){speed+=((clipBox.selectedIndex===1?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
+    if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
   if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.roll=(l,r)=>roll(tk.running,l,r);window.ready=1;$('load').remove();return}
 
   // ---- input
-  const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max(meta.gunLimits[0]*.01745,Math.min(meta.gunLimits[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
+  const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max((meta.gunLimits||[-20,20])[0]*.01745,Math.min((meta.gunLimits||[-20,20])[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
   const zoom=d=>{zt=Math.max(0,Math.min(1,zt+d));if(zt>.84&&zt<.99)zt=d>0?1:.82};
   cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.07,Math.abs(e.deltaY)*.0009))},{passive:false});
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
