@@ -4,9 +4,11 @@ Read this whole file before changing anything. If a request conflicts with a rul
 
 ## The game
 
-A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer. The mouse wheel zooms in one continuous move from the command view into a unit's first-person view, so every unit must hold up at both distances.
+A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer, up to **100 units per team**. The mouse wheel zooms in one continuous move from the command view into a unit's first-person view, so every unit must hold up at both distances.
 
 **Current stage: units one at a time.** Each unit is finished to full quality on its own in the viewer. Gameplay, bases and networking come later, when the units are brought together. Don't start on those unless the project owner asks.
+
+**Platform intention (owner decision, 2026-12-23): keep building units in the browser for now, migrate to standalone later.** Godot is the tested migration candidate (see `godot/` and [DESIGN.md](DESIGN.md) for the evidence and reasoning). Until the owner decides otherwise, the browser viewer is the asset lab and quality gate — but every asset must stay portable, so migration is an export, not a rewrite. The rules that keep it that way are under "Platform and portability" below; they are not optional.
 
 ## The quality bar
 
@@ -32,6 +34,7 @@ A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer. The mous
 | `core/viewer.js` | Camera, zoom, input, post-processing |
 | `tools/` | Checker, screenshot renderer and glTF exporter (`npm run export`) |
 | `godot/` | Godot pivot test: exported units, paint shader, 200-unit stress scene (see `godot/README.md`) |
+| `DESIGN.md` | Design intention and decision record: platform, scale, performance architecture, known issues. Read before proposing platform or gameplay changes |
 
 Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-90m` or `ah-64-apache`.
 
@@ -57,7 +60,7 @@ Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-9
 6. **Vehicles use `vehicleMat(meta)`**, which adds the shared dust, streaks, chips and edge wear. **Soldiers use `infantryMat(meta)`.** Don't write a separate paint shader for one unit.
 7. **Don't change light, sky, camera, exposure or colour grading to flatter a unit.** Fix the unit.
 8. **A unit change stays in that unit's folder**, plus its line in `assets/index.js`. Changes to `core/` affect every unit, so they go in a separate pull request with new renders of all units.
-9. **No `Math.random` in a unit.** The same code must build the same unit for both players.
+9. **No unseeded `Math.random` in a unit, or in any core helper a unit calls.** The same code must build the same unit for both players, and export identically every time. (Known breach: decal wear in `core/parts.js` — the exporter seeds it, the viewer doesn't yet. Fixing it is welcome; adding more is not.)
 10. **three.js stays at 0.187.0** in both `index.html` and `package.json`. No other runtime libraries and no build step.
 11. **Moving parts are separate groups with the pivot in the real place:** turret on its ring, gun on its trunnion, rotors on the mast. New tracked or wheeled units also keep each wheel as its own mesh.
 12. **Never put keys, tokens or passwords in the repo.** It is public.
@@ -73,7 +76,7 @@ Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-9
 | `building` | 220,000 |
 | `ship` | 260,000 |
 
-At most 24 meshes per unit: merge everything that doesn't move. Lighter versions for distance will be added for all units together when the game is assembled.
+At most 24 meshes per unit: merge everything that doesn't move. These budgets are the **close-up (hero) model only** — the unit the player has zoomed into and its neighbours. At 100 units per team nobody renders 200 hero models: command-distance versions will be roughly 3,000–6,000 triangles, mid-range 20,000–40,000, added for all units together when the game is assembled. Author so simplification stays possible: clean silhouette, merged static parts, detail that can be dropped without the shape collapsing.
 
 ## What a unit exports
 
@@ -107,15 +110,30 @@ export function build() {
 6. Run `npm install`, then `npx playwright install chromium` once. After that:
    - `npm run shot -- <unit-id>` renders the five standard views.
    - `npm run check` must pass.
+   - `npm run export -- <unit-id>` must succeed. A unit that doesn't export cleanly to glTF blocks merge exactly like a checker failure — portability is the point of building in the browser now.
 7. Open all five renders beside the Abrams ones and fix what looks weaker.
 8. Open a pull request with one unit in it. The project owner approves the look before it merges.
 
 To see a unit live, run `npm start` and open `http://localhost:8080/#<unit-id>`.
 
+## Platform and portability
+
+The browser is where units are built; it may not be where the finished game runs. [DESIGN.md](DESIGN.md) records why, and the Godot test evidence. These rules keep the exit open:
+
+- **Every unit exports.** `npm run export -- <unit-id>` (`tools/export.mjs`) must succeed for new and changed units. It preserves hull/turret/gun pivots, `eye`/`muzzle` (and soldier `head`/`weapon`) anchors, vertex colour, the `aP` paint data and decals. If your change breaks the exporter, fix the change or extend the exporter in the same pull request — never quietly drop data.
+- **No browser-only tricks in a unit.** Paint and material data stays in the shared core materials and the `aP` attribute (edge, roughness, metalness, paint). No per-unit shaders, no effects that only exist in the viewer, nothing that can't be re-expressed in another engine's shader from the exported data.
+- **Decals only through the shared `decal()`** in `core/parts.js`, using the Canvas2D subset the exporter can rasterise (filled paths, circles, stencil text). A decal needing more means extending the exporter too, in the same pull request. And a decal that is built must actually be added to the scene — check the renders.
+- **Moving parts stay separate pivoted groups** (hard rule 11), anchors stay empty objects in the real places. The exporter and any future engine depend on that hierarchy.
+- **Unresolved: mesh limit vs separate wheels.** Rule 11 wants every wheel its own mesh; the 24-mesh limit can't fit 18 wheel meshes plus hull, turret, gun and decals, so the Abrams merges them (see its `meta.known`). Don't silently pick a side for a new tracked or wheeled unit — flag it and let the owner decide before the next one.
+- **When gameplay starts, simulation stays engine-free.** Units, orders, combat and pathing go in modules with no three.js imports, so a platform port is a renderer swap, not a rewrite. Rendering at scale means instancing — one instanced draw per unit-type part — not a `Group` per unit. Draw calls are the browser bottleneck long before triangles are.
+- **Phone-first workflow.** The owner directs and reviews from a phone, often offshore. Everything must be code-built and headless-scriptable: no editor-only state in any engine, one command each for check, renders and export, and pull requests carry the renders and numbers the owner needs to judge the look on a phone. A PC is only for real-GPU performance and input-feel verification.
+- **Decision gate.** The browser-vs-standalone call gets made on evidence, not opinion: prototype the smallest real match (15–20 units a side, pathing, shooting, one networked 1v1) and run the Godot stress scene on a real GPU first. Don't start a port, or gameplay that assumes a platform, before the owner makes that call.
+
 ## Ready to merge
 
 - [ ] `npm run check` passes
-- [ ] All five renders are current: hero, side, rear, command, first-person
+- [ ] `npm run export -- <unit-id>` succeeds for every new or changed unit
+- [ ] All five renders are current: hero, side, rear, command, first-person (plus `squad.jpg` for soldiers)
 - [ ] No floating, overlapping or see-through parts in any view
 - [ ] Turret and gun turn about the right points without cutting through the hull
 - [ ] Faction is clear from the command view
@@ -124,6 +142,7 @@ To see a unit live, run `npm start` and open `http://localhost:8080/#<unit-id>`.
 
 ## For AI assistants
 
+- Read [DESIGN.md](DESIGN.md) before proposing platform, scale or gameplay changes. Decisions recorded there are the owner's; don't relitigate them without new evidence, and say what the evidence is.
 - Look at the rendered images yourself before saying a unit is finished. Passing the checker is not proof that it looks right.
 - Report honestly: what you checked, what you didn't, and what is still weak.
 - Don't loosen a rule, budget or check to make your work pass. Explain the problem and ask.
