@@ -266,7 +266,7 @@ export function infantryMat(meta){
       k=mix(k,k*vec3(1.05,.90,.85),sk*smoothstep(.45,.8,b.g)*.5);tR-=sk*.10*b.a;
       float wr=vA.x*hd*smoothstep(.42,.66,b.g*.5+a.r*.5);k=mix(k,k*1.8+.02,wr*.55);tR=mix(tR,.40,wr*.4);
       float low=smoothstep(.62,.02,vO.y+(a.g-.5)*.35),up=smoothstep(.6,1.,n.y);
-      float du=clamp(low*.66+up*.16+smoothstep(.60,.85,a.g)*.15,0.,.8)*(1.-sk)*(1.-step(vA.y,.12)*.85);
+      float du=clamp(low*.66+up*.16+smoothstep(.60,.85,a.g)*.15,0.,.8)*(1.-sk)*(1.-step(vA.y,.12)*.85)*(1.-step(.98,vA.y)*.6);
       k=mix(k,mix(vec3(.36,.285,.195),vec3(.46,.37,.265),b.g),du*mix(.55,.72,cl));tR=mix(tR,.96,du);
       tH=cl*(a.g*.0040+b.g*.0016+c.a*.00035*fine)+hd*(c.a*.00012*fine)+sk*c.a*.00020*fine;
       tAO=mix(1.,.62,smoothstep(.1,.9,-n.y));tAO*=mix(1.,.80,cl*smoothstep(.55,.25,b.g));
