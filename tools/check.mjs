@@ -52,6 +52,8 @@ for(const[id,load]of Object.entries(UNITS)){
       ok(u.head&&meta.view,'infantry must return head and set meta.view');ok(meta.squad>=1&&meta.squad<=8,'infantry must set meta.squad (1 to 8)');
       const names=(u.clips||[]).map(c=>c.name),gone=Object.keys(CLIPS).filter(n=>!names.includes(n)),bones=BONES.filter(([n])=>!u.root.getObjectByName(n)?.isBone);
       ok(!gone.length,'missing movements: '+gone.join(', '));ok(!bones.length,'missing bones: '+bones.map(b=>b[0]).join(', '));ok(u.sight&&u.magazine,'infantry must return sight and magazine');
+      ok(u.launcher&&u.rocketMuzzle&&u.rocketSight,'infantry must return launcher, rocketMuzzle and rocketSight');ok(!u.launcher?.visible,'the launcher must start hidden; the upgrade shows it');
+      if(u.launcher&&names.includes('rocket_aim')){const mx=new THREE.AnimationMixer(u.root);mx.clipAction(u.clips.find(c=>c.name==='rocket_aim')).play();mx.update(0);u.root.updateMatrixWorld(true);ok(ahead(u.rocketMuzzle)>.99,'the launcher must point along +x in rocket_aim');mx.stopAllAction();u.root.updateMatrixWorld(true)}
       for(const c of u.clips||[]){ok(c.userData.miss<.035,`${c.name}: a hand is ${(c.userData.miss*100).toFixed(1)} cm short of where it should be`);ok(c.userData.legMiss<.03,`${c.name}: a foot is ${(c.userData.legMiss*100).toFixed(1)} cm short`)}}
     // renders: all there, and taken of the unit as it is now
     const views=[...VIEWS,...(man?['squad','movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};

@@ -60,17 +60,20 @@ All proposed:
 
 ## Anti-tank upgrade
 
-The owner's idea: the player pays to give a squad rockets. The details below are all proposed.
-
-| Item | Value | State |
+| Rule | Value | State |
 |---|---|---|
-| How to get it | Paid upgrade, bought for one squad at a time | Proposed |
-| Who carries it | 2 of the 5 soldiers | Proposed |
-| Launcher | Light shoulder-fired rocket, not modelled yet | Proposed |
+| How to get it | The player pays to upgrade the squad | Decided |
+| Who carries a launcher | 2 of the 5: the leader and one other | Decided |
+| Leader's launcher | Fired by the player in first person | Decided |
+| Second launcher | That soldier fires by himself at the leader's target | Proposed |
+| Bought for | One squad at a time | Proposed |
+| Switch weapon | 1 rifle, 2 launcher | Proposed |
+| Firing | Left click fires, right click looks through the launcher's sight | Proposed |
+| Launcher | Light shoulder-fired rocket carried across the pack | Proposed |
 | Shots | One for each launcher, then a slow reload | Proposed |
 | Range | Shorter than a dedicated anti-tank squad | Proposed |
-| If a carrier dies | Another member picks the launcher up | Proposed |
-| How it looks | The launcher shows on the back only after the upgrade | Proposed |
+| If a carrier dies | Another member picks the launcher up. A new leader always has one if any is left | Proposed |
+| How it looks | The launcher is hidden until the upgrade is bought | Proposed |
 | Price | Set when the economy is built, the same for both sides | Proposed |
 
 ## Movements
@@ -88,9 +91,13 @@ All proposed until the owner approves them. Pick them from the menu in the viewe
 | Jump | `jump` | The game adds the 0.45 m of height between 0.20 s and 0.81 s |
 | Shot | `fire` | One shot, 0.12 s |
 | Reload | `reload` | 2.2 s |
+| Launcher up | `rocket_ready` | 1.6 s. The rifle drops onto its sling |
+| Launcher on the shoulder | `rocket_aim` | |
+| Rocket fired | `rocket_fire` | 0.7 s |
+| Launcher away | `rocket_stow` | 1.6 s |
 | Killed | `death` | 1.6 s, then hold the last frame |
 
-Blend over about 0.3 seconds between clips. `fire` and `reload` can be played on the upper body only, over any leg movement.
+Blend over about 0.3 seconds between clips. `fire`, `reload` and the launcher clips can be played on the upper body only, over any leg movement.
 
 Squad members start each clip at a different point and run up to 7% faster or slower, so they never move in step.
 
@@ -100,4 +107,5 @@ Squad members start each clip at a different point and run up to 7% faster or sl
 - Elbows that reach forward in the crawl; they stay planted under the rifle for now
 - Looking up and down: bend `Spine`, `Chest` and the arms together
 - Dying from crouched or prone
-- A rocket launcher model and a movement for firing it
+- Using the launcher while crouched or prone
+- The rocket, smoke and back blast

@@ -26,7 +26,7 @@ function belt(b){
   b.at(.004,.985,0,0,-.08,-.06);strap(b,ring(.136,.176,0,16),.046,.010,camo(6),radial,true,26);strap(b,ring(.142,.182,0,16),.020,.004,WEB,radial,true,26);
   b.box(.146,0,0,.014,.040,.056,.004,BLK);
   for(const z of[-.075,-.118])b.at(Math.sqrt(1-(z/.18)**2)*.15,-.005,z,0,.55*(-z/.1),0).box(.012,0,0,.026,.095,.034,.006,camo(1-z*20)).box(.012,.045,0,.018,.030,.022,.003,POLY).pop();
-  b.bag(-.075,-.085,-.205,.17,.17,.075,WEBD,4,16);                                   // dump pouch
+  b.bag(-.075,-.085,-.205,.17,.17,.075,WEBD,4,12);                                   // dump pouch
   b.box(-.170,-.01,.01,.062,.115,.165,.014,camo(3));b.box(-.204,.02,.01,.010,.045,.150,.004,camo(5));b.box(-.210,.02,.01,.004,.020,.020,.001,WEBD); // medical pouch
   b.at(.118,-.030,.118).post(0,-.038,0,.026,.052,MAT.olive,14,.010).post(0,.014,0,.011,.022,STEEL,10,.002).box(.012,.012,0,.006,.052,.010,.002,STEEL).pop();
   b.box(.118,-.045,.118,.060,.050,.060,.010,camo(7));
@@ -60,7 +60,7 @@ function carrier(b){b.push(T);
   b.box(-.015,-.060,.216,.080,.120,.046,.010,camo(7));b.box(-.015,-.012,.222,.084,.042,.048,.007,camo(8));
   b.box(.158,.170,.070,.010,.016,.050,.003,WEB);
   // assault pack
-  b.bag(-.232,.015,0,.180,.430,.285,camo(4),1,22);b.bag(-.330,-.060,0,.090,.215,.215,camo(6),6,16);b.bag(-.300,.130,0,.090,.110,.200,camo(9),3,14);
+  b.bag(-.232,.015,0,.180,.430,.285,camo(4),1,18);b.bag(-.330,-.060,0,.090,.215,.215,camo(6),6,13);b.bag(-.300,.130,0,.090,.110,.200,camo(9),3,11);
   for(const z of[-.088,.088]){strap(b,[[-.150,.232,z],[-.235,.236,z],[-.312,.190,z],[-.362,.060,z],[-.378,-.060,z],[-.345,-.170,z],[-.250,-.205,z]],.022,.004,WEB,p=>[p.x+.2,p.y*.8,0],false,14);}
   for(const s of[-1,1]){b.at(-.235,-.115,s*.158).post(0,-.075,0,.034,.150,s>0?HARD:camo(5),14,.010).pop();strap(b,[[-.150,.040,s*.130],[-.235,.040,s*.150],[-.320,.040,s*.112]],.020,.004,WEB,p=>[p.x+.2,0,p.z],false,8)}
   b.pop()}
@@ -96,6 +96,14 @@ function rifle(b){b.push(R);const by=(a,c,r,m,s=16)=>b.cyl(a,c,r,m,s,.0015);
 function magazine(b){b.push(R); // a separate mesh, so the reload can take it out
   const mg=[[.088,-.070],[.090,-.110],[.096,-.150],[.106,-.190],[.121,-.232]];b.prism([...mg,...mg.map(([x,y],i)=>[x+.060,y+.002+i*.0035]).reverse()],-.0112,.0112,.0035,EARTH);for(const o of[.014,.030,.046])b.tube(mg.slice(1).map(([x,y],i)=>[x+o,y+.006,.0112]),.0016,EARTH,4,6);b.at(.153,-.232,0,0,0,.28).box(0,0,0,.068,.010,.027,.003,POLY).pop();b.pop()}
 
+function launcher(b){ // light single-shot rocket: slim tube, square end covers, sights and a grip
+  b.at(-.280,0,0).lathe([[0,.029],[0,.0345],[.40,.0345],[.404,.039],[.725,.039],[.730,.034],[.730,.029],[.60,.029]],14,MAT.olive,[BLK,,,,,BLK,HOLE]).pop();
+  b.at(-.220,0,0).lathe([[0,.029],[0,0]].reverse(),14,HOLE).pop();b.at(.360,0,0).lathe([[0,.029],[0,0]],14,HOLE).pop();
+  for(const x of[-.272,.425])b.at(x,0,0).lathe([[0,.036],[0,.044],[.022,.044],[.022,.036]],8,BLK).pop();for(const x of[-.05,.19])b.at(x,0,0).lathe([[0,.036],[0,.0415],[.014,.0415],[.014,.036]],12,WEBD).pop();
+  b.loft([[.176,-.034,-.0125],[.212,-.034,-.0125],[.212,-.034,.0125],[.176,-.034,.0125]],[[.150,-.140,-.012],[.184,-.144,-.012],[.184,-.144,.012],[.150,-.140,.012]],.005,POLY);b.box(.205,-.038,0,.085,.014,.024,.003,POLY);b.tube([[.214,-.042,0],[.222,-.072,0],[.250,-.070,0],[.254,-.042,0]],.003,GUN,4,6);
+  for(const x of[.08,.34]){b.box(x,.036,-.028,.020,.012,.050,.003,BLK);for(const z of[-.0335,-.0515])b.box(x,.062,z,.004,.044,.003,.0008,BLK);b.box(x,.0845,-.0425,.004,.003,.021,.0008,BLK)}b.box(.12,.041,0,.12,.010,.022,.003,BLK);b.box(.02,0,.0352,.14,.030,.0015,.0005,CLOTH.webbing)}
+const back=E(-.402,.030,0,0,0,.05).multiply(E(0,0,0,.62,0,0)).multiply(E(0,-.08,0,0,0,Math.PI/2)).multiply(E(0,0,0,-1.85,0,0));
+
 function sling(b){
   // sling: handguard, chest, left shoulder, behind the back, right side, stock
   const i=T.clone().invert(),a=go(i,go(R,[.225,-.014,-.026])),z=go(i,go(R,[-.150,-.020,.022]));b.push(T);
@@ -110,7 +118,7 @@ function head(b){b.push(HD);
   b.tag('head');
   // helmet
   const o=ellipsoid([-.006,.036,0],[.131,.119,.110]),st=(a,c,x)=>{x=Math.max(0,Math.min(1,(x-a)/(c-a)));return x*x*(3-2*x)},cut=(x,z)=>.050-.066*st(-.028,-.075,x)+.006*st(.03,.11,x);
-  sculpt(b,(x,y,z)=>smax(o(x,y,z),cut(x,z)-y,.007),[-.150,-.035,-.125],[.138,.168,.125],.0128,camo(2),(x,y,z)=>y<cut(x,z)+.004&&(x*x/.0085+z*z/.0062)<1);
+  sculpt(b,(x,y,z)=>smax(o(x,y,z),cut(x,z)-y,.007),[-.150,-.035,-.125],[.138,.168,.125],.0136,camo(2),(x,y,z)=>y<cut(x,z)+.004&&(x*x/.0085+z*z/.0062)<1);
   for(const s of[-1,1]){
     b.at(-.004,.062,s*.1085,s*-.20,0,0).box(0,0,0,.128,.024,.010,.003,BLK).box(-.040,-.008,s*.006,.030,.010,.008,.002,BLK).box(.040,.004,s*.006,.034,.009,.006,.002,BLK).pop();
     // headset cups on rail arms
@@ -133,5 +141,5 @@ function head(b){b.push(HD);
   b.at(-.131,.070,0,0,0,-.22).box(0,0,0,.030,.062,.084,.008,camo(7)).box(-.016,.012,0,.004,.026,.076,.0015,WEBD).pop();b.at(-.018,.158,0,0,0,-.05).box(0,0,0,.052,.012,.030,.004,BLK).box(-.008,.008,0,.020,.008,.018,.003,HARD).pop();
   b.pop()}
 
-export const build=dress({meta,head,rifle,magazine,patch:()=>flagPatch(.074,.044,true),
+export const build=dress({meta,head,rifle,magazine,launcher,back,patch:()=>flagPatch(.074,.044,true),
   parts:[[uniform,'uniform'],[boots(),'boots'],[legKit,'legKit'],[belt,'holster'],[carrier,'kit'],[sling,'sling'],[gloves(),'hands']]});

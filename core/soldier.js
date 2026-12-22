@@ -10,13 +10,15 @@ export const turn=(z=0,y=0,x=0)=>Q().setFromEuler(new THREE.Euler(x,y,z,'YZX'));
 
 // name, parent. Standard humanoid names, so engines recognise them
 export const BONES=[['Hips',null],['Spine','Hips'],['Chest','Spine'],['Neck','Chest'],['Head','Neck'],
-  ...['Left','Right'].flatMap(s=>[[s+'Shoulder','Chest'],[s+'UpperArm',s+'Shoulder'],[s+'LowerArm',s+'UpperArm'],[s+'Hand',s+'LowerArm'],[s+'UpperLeg','Hips'],[s+'LowerLeg',s+'UpperLeg'],[s+'Foot',s+'LowerLeg']])];
+  ...['Left','Right'].flatMap(s=>[[s+'Shoulder','Chest'],[s+'UpperArm',s+'Shoulder'],[s+'LowerArm',s+'UpperArm'],[s+'Hand',s+'LowerArm'],[s+'UpperLeg','Hips'],[s+'LowerLeg',s+'UpperLeg'],[s+'Foot',s+'LowerLeg']]),
+  // carried weapons: the rifle rides in the right hand or hangs on its sling, the launcher rides on the back or the shoulder
+  ['Weapon','RightHand'],['Launcher','Chest']];
 export const BONE=Object.fromEntries(BONES.map(([n],i)=>[n,i]));
 
 // ---------- skin: how strongly each bone pulls each vertex
 // parts: [[vertex count so far, tag], ...] from the unit; J: joint positions in the modelled pose
 export function skin(geo,parts,J){
-  const p=geo.attributes.position,n=p.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),j=Object.fromEntries(Object.entries(J).map(([k,a])=>[k,v(a)])),P=V(),t=V(),d=V();
+  const p=geo.attributes.position,n=p.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),j=Object.fromEntries(Object.entries(J).filter(([,a])=>Array.isArray(a)).map(([k,a])=>[k,v(a)])),P=V(),t=V(),d=V();
   const near=(a,b)=>{d.copy(b).sub(a);const L=d.lengthSq(),u=max(0,min(1,t.copy(P).sub(a).dot(d)/L));return[t.copy(a).addScaledVector(d,u).distanceTo(P),u*Math.sqrt(L)]};
   const past=(k,a,c,w)=>{const A=k.clone().sub(a).normalize().add(c.clone().sub(k).normalize()).normalize();return ss(-w,w,t.copy(P).sub(k).dot(A))}; // 0 before the joint, 1 after it
   const leg=(s,o)=>{const h=j[s+'UpperLeg'],k=j[s+'LowerLeg'],a=j[s+'Foot'],w=past(k,h,a,.055);o[s+'UpperLeg']=1-w;o[s+'LowerLeg']=w;return o};
@@ -27,7 +29,7 @@ export function skin(geo,parts,J){
     holster:()=>({RightUpperLeg:1}),belt:()=>({Hips:1}),kit:()=>({Chest:1}),
     hands(){const s=P.distanceTo(j.RightHand)<P.distanceTo(j.LeftHand)?'Right':'Left',h=j[s+'Hand'],e=j[s+'LowerArm'],w=ss(-.035,.012,t.copy(P).sub(h).dot(d.copy(h).sub(e).normalize()));return{[s+'Hand']:w,[s+'LowerArm']:1-w}},
     // the sling is sewn to the chest and pulled by the rifle at both ends
-    sling(){const w=1-ss(.02,.26,min(P.distanceTo(j.sling0),P.distanceTo(j.sling1)));return{RightHand:w,Chest:1-w}},
+    sling(){const w=1-ss(.02,.26,min(P.distanceTo(j.sling0),P.distanceTo(j.sling1)));return{Weapon:w,Chest:1-w}},
     head(){const w=ss(-.075,.0,P.y-j.Head.y);return{Head:w,Neck:(1-w)*ss(-.15,-.09,P.y-j.Head.y),Chest:(1-w)*(1-ss(-.15,-.09,P.y-j.Head.y))}},
     headKit:()=>({Head:1}),
     uniform(){
@@ -54,7 +56,8 @@ export class Poser{
     for(const s of['Left','Right'])for(const[a,m,e]of[['UpperArm','LowerArm','Hand'],['UpperLeg','LowerLeg','Foot']]){const D=j[s+e].clone().sub(j[s+a]).normalize(),pole=j[s+m].clone().sub(j[s+a]);pole.addScaledVector(D,-pole.dot(D)).normalize();
       this.lim[s+a]={l1:j[s+a].distanceTo(j[s+m]),l2:j[s+m].distanceTo(j[s+e]),pole,f1:frame(j[s+m].clone().sub(j[s+a]),pole).invert(),f2:frame(j[s+e].clone().sub(j[s+m]),pole).invert()}}}
   // s: hips (position), hipsQ, spineQ, chestQ, neckQ, headQ, aimQ (rifle turn), butt (stock offset from its place in the shoulder),
-  //    feet [{at,q,pole}], elbows [left,right], left {at,q} when that hand is off the rifle, mag {at} or null
+  //    feet [{at,q,pole}], elbows [left,right], left {at,q} when that hand is off the rifle, mag {at} or null,
+  //    right(w) {at,q} when that hand is off the rifle, launcher(w) {p,q} when it is off the back
   solve(s){const j=this.j,w={},put=(n,p,q)=>w[n]={p,q},from=(n,parent)=>j[n].clone().sub(j[parent]).applyQuaternion(w[parent].q).add(w[parent].p),I=Q();
     put('Hips',v(s.hips),s.hipsQ||I);put('Spine',from('Spine','Hips'),s.spineQ||I);put('Chest',from('Chest','Spine'),s.chestQ||I);put('Neck',from('Neck','Chest'),s.neckQ||I);put('Head',from('Head','Neck'),s.headQ||I);
     const C=w.Chest.q,A=s.aimQ||I;for(const q of['Left','Right']){put(q+'Shoulder',from(q+'Shoulder','Chest'),C);put(q+'UpperArm',from(q+'UpperArm',q+'Shoulder'),C)}
@@ -63,10 +66,12 @@ export class Poser{
     const limb=(S,U,M,E,at,q,pole)=>{const L=this.lim[S+U],a=w[S+U].p,r=bend(a,at,L.l1,L.l2,pole);this.miss=max(this.miss,U==='UpperArm'?r.miss:0);this.legMiss=max(this.legMiss||0,U==='UpperLeg'?r.miss:0);
       w[S+U].q=Q().setFromRotationMatrix(frame(r.mid.clone().sub(a),pole).multiply(L.f1));put(S+M,r.mid,Q().setFromRotationMatrix(frame(r.end.clone().sub(r.mid),pole).multiply(L.f2)));put(S+E,r.end,q)};
     const pole=(S,i)=>s.elbows?.[i]?v(s.elbows[i]).normalize():this.lim[S+'UpperArm'].pole.clone().applyQuaternion(C);
-    limb('Right','UpperArm','LowerArm','Hand',on(j.RightHand),A,pole('Right',1));
+    const rh=s.right?.(w,on,A);limb('Right','UpperArm','LowerArm','Hand',rh?rh.at:on(j.RightHand),rh?.q||A,pole('Right',1));
+    w.Weapon=rh?{p:on(j.RightHand),q:A}:w.RightHand;w.Launcher=s.launcher?.(w)||{p:from('Launcher','Chest'),q:C};
     const l=s.left?.(on,w,A);limb('Left','UpperArm','LowerArm','Hand',l?l.at:on(j.LeftHand),l?.q||A,pole('Left',0));
     ['Left','Right'].forEach((S,i)=>{const f=s.feet[i];put(S+'UpperLeg',from(S+'UpperLeg','Hips'),I);limb(S,'UpperLeg','LowerLeg','Foot',v(f.at),f.q,v(f.pole).normalize())});
     const out={'Hips.position':w.Hips.p.toArray()};BONES.forEach(([n,p])=>out[n+'.quaternion']=(p?w[p].q.clone().invert().multiply(w[n].q):w[n].q.clone()).normalize().toArray());
+    const local=(n,p)=>out[n+'.position']=w[n].p.clone().sub(w[p].p).applyQuaternion(w[p].q.clone().invert()).toArray();local('Weapon','RightHand');local('Launcher','Chest');
     out['magazine.position']=l?.mag?l.mag.toArray():[0,0,0];out['magazine.scale']=l?.hide?[.001,.001,.001]:[1,1,1];this.w=w;return out}
   bake(name,dur,loop,fn,fps=30){const n=Math.round(dur*fps),keys={},T=[];this.miss=this.legMiss=0;
     for(let i=0;i<=n;i++){const o=this.solve(fn(loop&&i===n?0:i/n));T.push(i/n*dur);for(const k in o)(keys[k]||=[]).push(o[k])}
@@ -81,7 +86,9 @@ export const CLIPS={aim:{loop:1},idle:{loop:1},
   run_forward:{loop:1,speed:3.2},run_back:{loop:1,speed:2.4},run_left:{loop:1,speed:2.6},run_right:{loop:1,speed:2.6},
   crouch:{loop:1},crouch_forward:{loop:1,speed:1.4},crouch_back:{loop:1,speed:1.2},crouch_left:{loop:1,speed:1.2},crouch_right:{loop:1,speed:1.2},
   prone:{loop:1},prone_forward:{loop:1,speed:.6},prone_back:{loop:1,speed:.5},
-  jump:{loop:0,air:[.2,.806],height:.45},fire:{loop:0},reload:{loop:0},death:{loop:0}};
+  jump:{loop:0,air:[.2,.806],height:.45},fire:{loop:0},reload:{loop:0},death:{loop:0},
+  // anti-tank upgrade: bring the launcher up, hold it, fire it, put it back
+  rocket_ready:{loop:0},rocket_aim:{loop:1},rocket_fire:{loop:0},rocket_stow:{loop:0}};
 const DIR={forward:[1,0],back:[-1,0],left:[0,-1],right:[0,1]};
 export function soldierClips(P){
   const j=P.j,fy=P.J.footYaw,foot=(i,y=0,p=0)=>turn(p,y).multiply(turn(0,-fy[i])),stand=(i,dy=0)=>({at:[j[S[i]+'Foot'].x,j[S[i]+'Foot'].y+dy,j[S[i]+'Foot'].z],q:turn(0,0),pole:P.lim[S[i]+'UpperLeg'].pole.toArray()}),S=['Left','Right'];
@@ -137,4 +144,20 @@ export function soldierClips(P){
     hit={...base,hips:[-.03,H[1]-.02,.01],chestQ:turn(.12,-.12),spineQ:turn(.06,-.05),neckQ:turn(-.05),headQ:turn(.10,-.1),aimQ:turn(.12,-.05)};
   const D=[[0,base],[.10,hit],[.52,knees],[1.02,down],[1.14,{...down,hips:[-.36,.278,.03]}],[1.24,down],[1.6,down]];
   add('death',1.6,t=>{t*=1.6;let i=0;while(i<D.length-2&&t>D[i+1][0])i++;const k=(t-D[i][0])/(D[i+1][0]-D[i][0]),e=i==2?k*k:ss(0,1,k);return blend(D[i][1],D[i+1][1],e)});
+  // rocket launcher. Its own frame: origin where it rests on the shoulder, x along the tube, y up.
+  // P.J.launcher says where it sits on the back (q), where it rests on the shoulder, and where each hand goes
+  const G=P.J.launcher,Lq=new THREE.Quaternion(...G.q),Rq=new THREE.Quaternion(...G.rifleQ),flat=turn(-1.28,.62,.0),hang=[.035,-.13,-.075];
+  const place=(w,k,aimQ,kick=0)=>{const C=w.Chest,at=p=>v(p).sub(j.Chest).applyQuaternion(C.q).add(C.p),a=at(P.J.Launcher),b=at(G.rest),m=sin(k*PI);
+    return{p:a.lerp(b,k).add(V(-.10*m-kick,.16*m,.20*m)),q:C.q.clone().multiply(Lq).slerp(aimQ,k)}};
+  // where a hand sits on the launcher: the same grip it has on the rifle, moved along the tube
+  const hold=(F,hand,off)=>({at:v(off).add(v(hand==='Right'?G.gripR:G.gripL)).applyQuaternion(F.q).add(F.p),q:F.q.clone().multiply(Rq.clone().invert())});
+  const rocket=(o={})=>{const{low=1,grab=1,up=1,fore=1,kick=0,b=0}=o,a=aim(0),aq=turn(.004*b+.05*kick),F=w=>place(w,up,aq,kick*.03);
+    return{...a,hips:[H[0]-.01*kick,H[1]-.012*up+.002*b,H[2]],spineQ:turn(.02*up-.03*kick),chestQ:turn(.05*up+.006*b+.05*kick,-.30*sin(grab*PI*.5)*(1-up)-.05*up),neckQ:turn(-.03*up,.05*up),headQ:turn(.003*b-.02*up,.04*up,.10*up),
+      aimQ:Q().slerp(flat,low),butt:hang.map(x=>x*low),elbows:[up>.5?[.1,-1,-.45]:null,grab>.3?[-.25*(1-up),-1+.6*(1-up)*grab,.75]:null],
+      launcher:w=>{const f=F(w);return{p:f.p,q:f.q.clone().multiply(Lq.clone().invert())}},
+      right:(w,on,A)=>{const h=hold(F(w),'Right',G.offR),p=on(j.RightHand).lerp(h.at,grab);p.add(V(0,.07*sin(grab*PI),.12*sin(grab*PI)));return{at:p,q:A.clone().slerp(h.q,grab)}},
+      left:(on,w,A)=>{const h=hold(F(w),'Left',G.offL);return{at:on(j.LeftHand.clone().add(V(-.07*low,0,0))).lerp(h.at,fore),q:A.clone().slerp(h.q,fore)}}}};
+  const ready=t=>rocket({low:ss(0,.34,t),grab:ss(.10,.40,t),up:ss(.42,.84,t),fore:ss(.46,.94,t)});
+  add('rocket_ready',1.6,ready);add('rocket_aim',3.2,t=>rocket({b:breathe(t)}));
+  add('rocket_fire',.7,t=>rocket({kick:t<.07?t/.07:(1-(t-.07)/.93)**3}));add('rocket_stow',1.6,t=>ready(1-t));
   return out}

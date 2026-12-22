@@ -1,7 +1,7 @@
 // Russian motor rifleman in fighting stance. x forward, y up, z right, metres.
 import * as THREE from 'three';
 import {MAT,CLOTH_RUSSIA,camo,flagRussia} from '../../../core/parts.js';
-import {T,HD,R,shR,elR,shL,elL,hip,knee,go,add,lerp,limbFrame,ring,radial,uniform,boots,gloves,dress} from '../../../core/body.js';
+import {T,HD,R,shR,elR,shL,elL,hip,knee,E,go,add,lerp,limbFrame,ring,radial,uniform,boots,gloves,dress} from '../../../core/body.js';
 import {smin,smax,limb,ellipsoid,sculpt,strap} from '../../../core/sculpt.js';
 
 export const meta={
@@ -10,7 +10,7 @@ export const meta={
   squad:5,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://rostec.ru/en/directions/weapons/products-projects/ak-12-ak-15-ak-19-assault-rifles/','https://en.wikipedia.org/wiki/Ratnik_(program)','https://en.wikipedia.org/wiki/6B47_helmet'],
-  known:['Fingers do not move on their own; each hand moves as one piece','Face is covered by goggles and a balaclava','Kit follows the Ratnik set in general shape, not piece by piece','The rocket launcher on the back is carried only; it cannot be fired yet']
+  known:['Fingers do not move on their own; each hand moves as one piece','Face is covered by goggles and a balaclava','Kit follows the Ratnik set in general shape, not piece by piece','The rocket launcher has a fixed grip and sights; the real ones fold']
 };
 const {webbing:WEB,webbingDark:WEBD,glove:GLV,gaiter:GAI,boot:BOOT,sole:SOLE,hard:HARD,black:BLK,lens:LENS,polymer:POLY,earth:FURN}=CLOTH_RUSSIA,{gunmetal:GUN,steel:STEEL,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvasDark:CAN2}=MAT;
 
@@ -55,13 +55,16 @@ function elbows(b){
 function pack(b){b.push(T);
   b.bag(-.232,.010,0,.185,.400,.310,camo(4),1,20);b.box(-.300,-.075,0,.085,.185,.225,.030,camo(6));b.box(-.335,-.005,0,.030,.050,.220,.012,camo(8));b.box(-.235,.205,0,.165,.040,.270,.018,camo(9));
   for(const z of[-.095,.095])strap(b,[[-.150,.225,z],[-.235,.236,z],[-.325,.180,z],[-.362,.050,z],[-.362,-.110,z],[-.330,-.185,z],[-.240,-.200,z]],.024,.004,WEB,p=>[p.x+.2,p.y*.8,0],false,14);
-  // disposable rocket launcher strapped across the pack
-  b.at(-.374,.040,0,0,0,.09).at(0,0,0,.62,0,0).at(0,-.385,0,0,0,Math.PI/2);
-  b.lathe([[0,0],[0,.036],[.012,.041],[.060,.041],[.066,.037],[.690,.037],[.696,.041],[.752,.041],[.764,.036],[.764,0]],20,OLV,[BLK,BLK,BLK,BLK,,BLK,BLK,BLK,BLK]);
-  for(const x of[.20,.30,.52])b.at(x,0,0).lathe([[0,.037],[0,.0395],[.016,.0395],[.016,.037]],20,BLK).pop();b.box(.40,.041,0,.12,.014,.018,.003,BLK);b.box(.27,.045,0,.030,.022,.012,.003,BLK);b.box(.56,.046,0,.012,.028,.014,.002,BLK);
-  b.pop().pop().pop();
-  for(const y of[-.075,.125]){const z=y*.70-.03;strap(b,[[-.300,y+.045,z-.075],[-.375,y+.045,z-.046],[-.422,y,z],[-.375,y-.045,z+.046],[-.300,y-.045,z+.075]],.024,.004,WEBD,p=>[p.x+.36,0,0],false,12)}
   b.pop()}
+
+function launcher(b){ // single-shot tube with end caps, sights and a grip
+  b.at(-.300,0,0).lathe([[0,.030],[0,.036],[.012,.041],[.060,.041],[.066,.037],[.690,.037],[.696,.041],[.752,.041],[.764,.036],[.764,.030],[.60,.030]],20,OLV,[BLK,BLK,BLK,BLK,,BLK,BLK,BLK,BLK,HOLE]).pop();
+  b.at(-.240,0,0).lathe([[0,0],[0,.030]].reverse(),16,HOLE).pop();b.at(.380,0,0).lathe([[0,.030],[0,0]],16,HOLE).pop();
+  for(const x of[-.10,.02,.27])b.at(x,0,0).lathe([[0,.037],[0,.0395],[.016,.0395],[.016,.037]],20,BLK).pop();
+  b.loft([[.176,-.034,-.0125],[.212,-.034,-.0125],[.212,-.034,.0125],[.176,-.034,.0125]],[[.150,-.140,-.012],[.184,-.144,-.012],[.184,-.144,.012],[.150,-.140,.012]],.005,BLK);b.box(.205,-.038,0,.085,.014,.024,.003,BLK);b.tube([[.214,-.042,0],[.222,-.072,0],[.250,-.070,0],[.254,-.042,0]],.003,GUN,5,8);
+  for(const x of[.10,.36]){b.box(x,.038,-.030,.020,.016,.050,.003,BLK);for(const z of[-.0315,-.0585])b.box(x,.066,z,.005,.046,.0035,.001,BLK);b.box(x,.088,-.045,.005,.004,.0305,.001,BLK)}b.box(.36,.060,-.045,.004,.034,.003,.0008,BLK);
+  b.box(.16,.040,.004,.10,.010,.020,.003,BLK)}
+const back=E(-.364,.040,0,0,0,.09).multiply(E(0,0,0,.62,0,0)).multiply(E(0,-.08,0,0,0,Math.PI/2)).multiply(E(0,0,0,-1.85,0,0));
 
 function sling(b){
   const i=T.clone().invert(),a=go(i,go(R,[.215,-.020,-.026])),z=go(i,go(R,[-.190,-.020,.022]));b.push(T);
@@ -125,5 +128,5 @@ function head(b){b.push(HD);
   b.at(-.142,.045,0,0,0,-.12).box(0,0,0,.022,.050,.080,.008,camo(7)).pop();
   b.pop()}
 
-export const build=dress({meta,head,rifle,magazine,patch:()=>flagRussia(.074,.048),muzzle:[.650,0,0],
+export const build=dress({meta,head,rifle,magazine,launcher,back,patch:()=>flagRussia(.074,.048),muzzle:[.650,0,0],
   parts:[[uniform,'uniform'],[boots(BOOT,SOLE),'boots'],[legKit,'legKit'],[belt,'belt'],[vest,'kit'],[elbows,'uniform'],[pack,'kit'],[sling,'sling'],[gloves(GLV,HARD),'hands']]});

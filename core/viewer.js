@@ -36,14 +36,17 @@ async function boot(){
   const mates=[],squad=new THREE.Group(),WEDGE=[[-1.9,-2.2,.10],[-2.3,2.0,-.14],[-4.4,-3.9,.22],[-4.9,.5,-.05],[-4.1,4.3,-.24],[-6.6,-1.9,.08],[-6.9,2.6,-.10]],count=meta.squad||1;
   for(const[x,z,a]of WEDGE.slice(0,count-1)){const u2=tk.clips?unit.build():null,m=u2?u2.root:tk.root.clone(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),X=x*c-z*s,Z=x*s+z*c;m.position.set(X,W.H(X,Z)-.012,Z);m.rotation.y=-W.HEAD+a;squad.add(m);if(u2)mates.push(u2)}S.add(squad);
   // baked movements: each man runs slightly out of step with the others
-  const actors=(tk.clips?[tk,...mates]:[]).map((u,i)=>({u,i,mx:new THREE.AnimationMixer(u.root),y:u.root.position.y,off:(i*.381966)%1,rate:[1,.96,1.05,.93,1.02,.98,1.04,.95][i]})),AUTO=['aim','idle','crouch','idle','aim','idle','crouch','idle'];
-  let choice='',shown='',changed=0;
+  const actors=(tk.clips?[tk,...mates]:[]).map((u,i)=>({u,i,rocket:i<2,mx:new THREE.AnimationMixer(u.root),y:u.root.position.y,off:(i*.381966)%1,rate:[1,.96,1.05,.93,1.02,.98,1.04,.95][i]})),AUTO=['aim','idle','crouch','idle','aim','idle','crouch','idle'];
+  let choice='',shown='',changed=0,sT=9;
   const act=(a,name,fade=.28)=>{if(a.name===name)return;const c=a.u.clips.find(c=>c.name===name),n=a.mx.clipAction(c);n.reset();n.time=CLIPS[name].loop?a.off*c.duration:0;n.setLoop(CLIPS[name].loop?THREE.LoopRepeat:THREE.LoopOnce);n.clampWhenFinished=true;n.timeScale=a.rate;n.play();if(a.cur&&fade)a.cur.crossFadeTo(n,fade);else a.cur?.stop();a.cur=n;a.name=name;a.wait=0;changed=T};
   // the leader raises his rifle when the player is in first person; a movement picked from the menu plays on everyone
-  const move=(dt,fp)=>{for(const a of actors){const want=choice||(a.i?AUTO[a.i]:fp?'aim':'idle');act(a,want);a.mx.update(dt);const c=CLIPS[a.name],D=a.cur.getClip().duration;
+  const move=(dt,fp)=>{for(const a of actors){const want=choice&&(a.rocket||!/^rocket/.test(choice))?choice:(a.i?AUTO[a.i]:fp?'aim':'idle');act(a,want);a.mx.update(dt);const c=CLIPS[a.name],D=a.cur.getClip().duration;
       if(!c.loop&&a.cur.time>=D){a.wait+=dt;if(a.wait>(a.name==='fire'?.05:a.name==='death'?1.4:.5)+a.off*.4)a.cur.reset().play(),a.wait=0}
       const h=c.air?Math.max(0,1-((a.cur.time-(c.air[0]+c.air[1])/2)/((c.air[1]-c.air[0])/2))**2)*c.height:0;a.u.root.position.y=a.y+(a.cur.time>c.air?.[0]&&a.cur.time<c.air?.[1]?h:0)}};
-  const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n in CLIPS)clipBox.add(new Option(n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;clipBox.blur()}}
+  // anti-tank upgrade: the leader and one other carry a launcher
+  const kit=$('kit'),arm=on=>{actors.forEach(a=>{if(a.u.launcher)a.u.launcher.visible=on&&a.rocket});changed=T;sT=0};
+  if(tk.launcher){for(const n of['Standard kit','Anti-tank upgrade'])kit.add(new Option(n));kit.hidden=false;kit.onchange=()=>{arm(kit.selectedIndex===1);if(!kit.selectedIndex&&/^rocket/.test(choice))choice=clipBox.value='';kit.blur()}}
+  const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n in CLIPS)clipBox.add(new Option(n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^rocket/.test(choice)&&!kit.selectedIndex){kit.selectedIndex=1;arm(true)}clipBox.blur()}}
   // tracked vehicles: run the wheels and tracks on the spot, each side at its own speed in metres a second
   const DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]},went=[0,0];
   if(tk.running){for(const n in DRIVE)clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;clipBox.blur()}}
@@ -73,14 +76,14 @@ async function boot(){
     C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;const hs=Math.max(Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
     document.body.classList.toggle('fp',f>.9);for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
-  r.shadowMap.autoUpdate=false;let sT=9,seen='';
+  r.shadowMap.autoUpdate=false;let seen='';
   function frame(dt){T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
     const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle'));if(live){move(dt,z>.9);shown=T}
     const driving=tk.running&&choice;if(driving){DRIVE[choice].forEach((v,i)=>went[i]+=v*dt);roll(tk.running,...went);shown=T}
     if(sT<3||m>1e-4||live||driving){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
-  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.tk=tk;window.roll=(l,r)=>roll(tk.running,l,r);window.ready=1;$('load').remove();return}
+  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.roll=(l,r)=>roll(tk.running,l,r);window.ready=1;$('load').remove();return}
 
   // ---- input
   const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max(meta.gunLimits[0]*.01745,Math.min(meta.gunLimits[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
