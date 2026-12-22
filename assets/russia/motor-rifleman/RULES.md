@@ -4,7 +4,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 **Status:** the model is waiting for the owner's approval. It uses the shared skeleton and movements. Player control isn't built yet.
 
-The squad behaves like the Army Ranger's. What differs is the weapon and the rocket launcher.
+The squad behaves like the Army Ranger's. What differs is the weapon.
 
 ## Squad
 
@@ -61,14 +61,20 @@ All proposed:
 | Rate of fire | 700 rounds a minute, held to keep firing |
 | Reload | 2.2 seconds |
 
-## Rocket launcher
+## Anti-tank upgrade
 
-Each soldier carries one single-shot launcher on the pack. It is part of the model only.
+The owner's idea: the player pays to give a squad rockets. The details below are all proposed.
 
 | Item | Value | State |
 |---|---|---|
-| Can it be fired | Owner to decide | Proposed: not at first |
-| If it can | One shot for each soldier, slow to ready, strong against vehicles | Proposed |
+| How to get it | Paid upgrade, bought for one squad at a time | Proposed |
+| Who carries it | 2 of the 5 soldiers | Proposed |
+| Launcher | The tube already modelled on the pack | Proposed |
+| Shots | One for each launcher, then a slow reload | Proposed |
+| Range | Shorter than a dedicated anti-tank squad | Proposed |
+| If a carrier dies | Another member picks the launcher up | Proposed |
+| How it looks | The launcher shows on the back only after the upgrade | Proposed |
+| Price | Set when the economy is built, the same for both sides | Proposed |
 
 ## Movements
 
@@ -97,4 +103,5 @@ Squad members start each clip at a different point and run up to 7% faster or sl
 - Elbows that reach forward in the crawl; they stay planted under the rifle for now
 - Looking up and down: bend `Spine`, `Chest` and the arms together
 - Dying from crouched or prone
-- A movement for firing the launcher, if the owner wants it
+- Make the launcher a separate part, so it can be hidden until the upgrade is bought. Every soldier shows one for now
+- A movement for firing the launcher
