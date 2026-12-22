@@ -13,4 +13,9 @@ const p=await b.newPage({viewport:{width:w,height:h}});let failed=0;p.on('pageer
 await p.route('https://cdn.jsdelivr.net/npm/three@*/**',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/three/'+new URL(r.request().url()).pathname.replace(/^.*three@[^/]+\//,''))}));await p.route('https://fonts.*/**',r=>r.abort());
 await p.goto(`http://127.0.0.1:${srv.address().port}/?still=1&unit=${id}`);await p.waitForFunction(()=>window.ready,null,{timeout:200000});
 for(const[n,v]of Object.entries(VIEWS)){if(only&&n!==only)continue;const d=await p.evaluate(v=>{shot(...v);return document.getElementById('c').toDataURL('image/jpeg',.88)},v);fs.writeFileSync(`${out}/${n}.jpg`,Buffer.from(d.split(',')[1],'base64'));console.log(`${out}/${n}.jpg`)}
+// soldiers: one sheet with a frame from each movement
+if(meta.kind==='infantry'&&(!only||only==='movements')){await p.setViewportSize({width:480,height:480});await p.waitForFunction(()=>window.C.aspect===1);
+  const S=[['aim',0],['idle',.1],['walk_forward',.1],['run_forward',.35],['crouch',0],['crouch_forward',.2],['prone',0],['prone_forward',.35],['jump',.37],['reload',.27],['death',.33],['death',1]];
+  const d=await p.evaluate(S=>{const o=document.createElement('canvas');o.width=1920;o.height=1440;const g=o.getContext('2d'),c=document.getElementById('c');S.forEach(([n,t],i)=>{anim(n,t,1);const low=/prone|death/.test(n)&&t!==.33;shot(low?.70:.77,-.62,low?.25:.05,0,.03,0);const x=i%4*480,y=(i>>2)*480;g.drawImage(c,x,y,480,480);g.fillStyle='#fff';g.font='600 24px Arial';g.shadowColor='#000';g.shadowBlur=8;g.fillText(n.replace('_',' '),x+16,y+34)});return o.toDataURL('image/jpeg',.88)},S);
+  fs.writeFileSync(`${out}/movements.jpg`,Buffer.from(d.split(',')[1],'base64'));console.log(`${out}/movements.jpg`)}
 await b.close();srv.close();process.exit(failed);
