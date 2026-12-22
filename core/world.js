@@ -1,6 +1,6 @@
 // Coast at last light: sky, sea, terrain, grass, scrub, rocks and the shared surface shaders.
 import * as THREE from 'three';
-import {CAMO} from './parts.js';
+import {CAMO,CAMO_PIXEL} from './parts.js';
 export const SUN=new THREE.Vector3(-.93,.27,.16).normalize();
 export const SEA=-26;
 const rnd=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(77);
@@ -243,6 +243,7 @@ export function vehicleMat(meta){
 // ---------- people: camouflage, cloth, webbing, skin and hard kit in one material
 export function infantryMat(meta){
   const pal=CAMO[meta.faction];if(!pal)throw new Error('Add camouflage colours for '+meta.faction+' to core/parts.js');
+  const px=CAMO_PIXEL[meta.faction]; // square size for a pixelled pattern, or undefined for a printed one
   const col=pal.map(h=>{const c=new THREE.Color(h);return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`});
   const m=new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:1});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
@@ -250,12 +251,22 @@ export function infantryMat(meta){
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
       varying vec4 vA;varying vec3 vO;varying vec3 vNo;uniform sampler2D uN;float tR,tM,tH,tAO;
       vec4 tp(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=w.x+w.y+w.z;return texture2D(uN,p.zy)*w.x+texture2D(uN,p.xz)*w.y+texture2D(uN,p.xy)*w.z;}
+      ${px?`
+      // squares: snap the position to a grid and use one flat projection, so the edges stay sharp. They melt together with distance
+      vec4 tq(vec3 p,vec3 n){vec3 a=abs(n);return textureLod(uN,a.x>=a.y&&a.x>=a.z?p.zy:a.y>=a.z?p.xz:p.xy,0.);}
+      vec3 camo(vec3 p,vec3 n){vec3 g=(floor(p/${px})+.5)*${px},q=g*vec3(1.35,1.9,1.35);vec4 a=tq(q*.9,n),b=tq(q*1.6+.37,n),c=tq(q*3.1+.71,n);
+        vec3 k=mix(${col[0]},${col[1]},step(.50,a.r*.6+c.g*.4));
+        k=mix(k,${col[2]},step(.535,b.r*.62+c.a*.38));
+        k=mix(k,${col[3]},step(.585,a.g*.55+c.r*.45));
+        k=mix(k,${col[4]},step(.610,b.a*.45+c.b*.55));
+        k=mix(k,${col[5]},step(.625,b.g*.5+(1.-c.r)*.5));
+        return mix(k,mix(${col[1]},${col[2]},.45),smoothstep(5.,16.,length(vViewPosition))*.55);}`:`
       vec3 camo(vec3 p,vec3 n){vec3 q=p*vec3(1.,1.75,1.);vec4 a=tp(q*.62,n),b=tp(q*1.15+.37,n),c=tp(q*2.0+.71,n);
         vec3 k=mix(${col[0]},${col[1]},smoothstep(.40,.60,a.r));
         k=mix(k,${col[2]},smoothstep(.535,.600,b.r*.72+a.g*.28)*.88);
         k=mix(k,${col[3]},smoothstep(.585,.615,c.r*.70+b.g*.30)*.85);
         k=mix(k,${col[4]},smoothstep(.690,.708,a.g*.55+c.r*.45)*.85);
-        k=mix(k,${col[5]},smoothstep(.690,.708,b.g*.60+(1.-c.r)*.40)*.7);return k;}`)
+        k=mix(k,${col[5]},smoothstep(.690,.708,b.g*.60+(1.-c.r)*.40)*.7);return k;}`}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
       {vec3 n=normalize(vNo);float w=vA.w,isC=step(.9,w),cl=step(.4,w),sk=step(.2,w)*(1.-cl),hd=1.-cl-sk;
       vec4 a=tp(vO*1.3,n),b=tp(vO*4.3+.3,n),c=tp(vO*13.,n);float far=length(vViewPosition),fine=1.-smoothstep(2.2,6.,far);

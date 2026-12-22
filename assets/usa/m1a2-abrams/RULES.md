@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Abrams.
 
-**Status:** the model is approved. In the viewer the turret and gun can be aimed. It doesn't drive or fire yet.
+**Status:** the model is approved. In the viewer the turret and gun can be aimed, and the wheels and tracks run on the spot. It doesn't drive or fire yet.
 
 ## Unit
 
@@ -23,8 +23,17 @@ Speed, reload, machine guns, armour and damage still need the project owner's de
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit.
 
-## What the model needs first
+## Wheels and tracks
 
-- Wheels and tracks split from the hull so they can turn
-- The SD-21 number on the hull sides, which is made in the code but never attached
-- A larger gap after the first pair of road wheels, as on the real tank
+Built, and playable from the movement menu in the viewer. For each side, with `d` as the metres it has moved forward:
+
+- Turn each wheel by `d` divided by its radius
+- Set the track's `roll` shape to the fraction left over from `d` divided by the link pitch, 0.1825 m
+- To turn on the spot, run the two sides in opposite directions
+
+The exported `.json` lists every wheel, radius and track.
+
+## Still to do
+
+- Wheels that rise and fall over bumps
+- More detail on the front of the hull

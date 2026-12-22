@@ -1,7 +1,7 @@
 // Renders the standard views of a unit into its folder. Run: npm run shot -- m1a2-abrams
-import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import {UNITS} from '../assets/index.js';
+import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas} from './fingerprint.mjs';
 const id=process.argv[2]||Object.keys(UNITS)[0];if(!UNITS[id]){console.error('Unknown unit '+id);process.exit(1)}
-const {meta}=await UNITS[id](),out=process.env.OUT||`assets/${meta.faction}/${id}`;
+fakeCanvas();const {meta,build}=await UNITS[id](),print=fingerprint(build()),out=process.env.OUT||`assets/${meta.faction}/${id}`;
 // zoom, camera yaw, pitch offset, turret yaw, gun elevation, show the squad. Fixed for every unit so they can be compared.
 const VIEWS={hero:[.62,.50,.02,-.13,.03,0],side:[.70,-.62,.06,0,.03,0],rear:[.70,3.3,.25,-.13,.03,0],command:[0,.52,0,-.13,.03],'first-person':[1,.52,0,-.13,.03]};
 if(meta.squad>1)VIEWS.squad=[.46,.95,-.12,0,.03];
@@ -18,4 +18,6 @@ if(meta.kind==='infantry'&&(!only||only==='movements')){await p.setViewportSize(
   const S=[['aim',0],['idle',.1],['walk_forward',.1],['run_forward',.35],['crouch',0],['crouch_forward',.2],['prone',0],['prone_forward',.35],['jump',.37],['reload',.27],['death',.33],['death',1]];
   const d=await p.evaluate(S=>{const o=document.createElement('canvas');o.width=1920;o.height=1440;const g=o.getContext('2d'),c=document.getElementById('c');S.forEach(([n,t],i)=>{anim(n,t,1);const low=/prone|death/.test(n)&&t!==.33;shot(low?.70:.77,-.62,low?.25:.05,0,.03,0);const x=i%4*480,y=(i>>2)*480;g.drawImage(c,x,y,480,480);g.fillStyle='#fff';g.font='600 24px Arial';g.shadowColor='#000';g.shadowBlur=8;g.fillText(n.replace('_',' '),x+16,y+34)});return o.toDataURL('image/jpeg',.88)},S);
   fs.writeFileSync(`${out}/movements.jpg`,Buffer.from(d.split(',')[1],'base64'));console.log(`${out}/movements.jpg`)}
+// note which version of the unit each picture shows, so npm run check can spot old ones
+if(!failed&&!process.env.OUT){const f=out+'/renders.json',r=fs.existsSync(f)?JSON.parse(fs.readFileSync(f)):{};for(const v of[...Object.keys(VIEWS),...(meta.kind==='infantry'?['movements']:[])])if(!only||only===v)r[v]=print;fs.writeFileSync(f,JSON.stringify(r,null,2)+'\n')}
 await b.close();srv.close();process.exit(failed);
