@@ -1,11 +1,22 @@
 // M1A2-class main battle tank. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from './builder.js';
-const lin=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},M=(h,r,m=0,p=0)=>({c:lin(h),r,m,p});
-const TAN=M('#998668',.72,0,1),TAN2=M('#8c795a',.78,0,1),DARK=M('#2b2a27',.6,.35),STEEL=M('#56504a',.45,.8),TRK=M('#4a4038',.62,.55),RUB=M('#211f1d',.92),
- GUNM=M('#232425',.42,.7),HOLE=M('#050505',1),GLASS=M('#0c1a22',.06,.1),OPT=M('#3a1c12',.05,.4),OLV=M('#4c4d34',.95),CANV=M('#7d6c4b',.97),CAN2=M('#5b5642',.96),STRAP=M('#2e2c22',.9),RED=M('#5d0f0a',.25),WHT=M('#cfcabb',.35),BRASS=M('#8a6a2c',.35,.9),PANEL=M('#8d7852',.85,0,1);
+import {Builder} from '../../../core/builder.js';
+import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
+import {vehicleMat} from '../../../core/world.js';
 
-function bolts(b,list,mat=TAN2,r=.018,h=.014){for(const[x,y,z,rx=0,rz=0]of list)b.at(x,y,z,rx,0,rz).post(0,0,0,r,h,mat,6,.003).pop()}
+export const meta={
+  id:'m1a2-abrams',name:'M1A2 Abrams',faction:'usa',kind:'tank',
+  // published size in metres: hull length, width over skirts, height to turret roof, length with gun forward
+  size:{hull:7.93,width:3.66,roof:2.44,overall:9.77},
+  contact:[3.5,1.5],            // half length and half width of the shaded ground patch underneath
+  shelter:[1.76,1.5],           // running gear inside this half width and below this height is kept dark
+  gunLimits:[-10,20],           // depression and elevation, degrees
+  sources:['https://en.wikipedia.org/wiki/M1_Abrams','https://www.globalsecurity.org/military/systems/ground/m1-intro.htm'],
+  known:['Wheels and tracks are part of the hull mesh, so they cannot turn yet','Road wheels are evenly spaced; the real tank has a gap after the first pair','Front hull is plainer than the real vehicle']
+};
+const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,track:TRK,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+const bolts=(b,list,mat=TAN2)=>rawBolts(b,list,mat);
+
 
 function wheel(b,x,y,z,r,s){ // s = outward side
   b.at(x,y,z,0,s>0?-Math.PI/2:Math.PI/2,0); // +x now points outward
@@ -199,12 +210,9 @@ function gun(){ // pivot at trunnion; barrel along x
   for(const x of[1.32,2.05,3.18,3.98])for(const a of[.5,-.5])b.at(x,0,0,a,0,0).box(0,.125-(x-1)*.009,0,.05,.02,.03,.004,STEEL).pop();
   return b.geometry()}
 
-function decal(draw,w,h,pw=256){const c=document.createElement('canvas');c.width=pw;c.height=pw*h/w;const g=c.getContext('2d');draw(g,c.width,c.height);
-  g.globalCompositeOperation='destination-out';for(let i=0;i<260;i++){g.globalAlpha=Math.random()*.5;g.beginPath();g.arc(Math.random()*c.width,Math.random()*c.height,Math.random()**3*5,0,7);g.fill()}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false}));m.receiveShadow=true;return m}
 
-export function makeTank(mat){
+export function build(){
+  const mat=vehicleMat(meta);
   const root=new THREE.Group(),mk=g=>{const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m};
   const H=mk(hull()),T=new THREE.Group(),G=new THREE.Group();T.position.set(.05,0,0);T.add(mk(turret()));G.position.set(1.22,1.99,0);const gg=gun();gg.translate(0,1.99,0);const gm=mk(gg);gm.position.y=-1.99;G.add(gm);T.add(G);root.add(H,T);
   const chev=(g,w,h)=>{g.fillStyle='#1c1b18';g.beginPath();for(const[x,y]of[[.06,.9],[.5,.1],[.94,.9],[.74,.9],[.5,.46],[.26,.9]])g.lineTo(w*x,h*y);g.fill()};
@@ -216,4 +224,6 @@ export function makeTank(mat){
   const nm=decal((g,w,h)=>{g.fillStyle='#1c1b18';g.font=`700 ${h*.72}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('LAST LIGHT',w/2,h/2)},.62,.11,512);
   for(const s of[-1,1]){const g=new THREE.CylinderGeometry(.1495,.1505,.62,24,1,true,-.40,.8),m=nm.clone();m.geometry=g;m.rotation.set(0,0,0);
     const h=new THREE.Group();h.add(m);m.rotation.z=s>0?Math.PI/2:-Math.PI/2;m.geometry=new THREE.PlaneGeometry(.46,.085,1,8);const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=p.getY(i)/.15;p.setXYZ(i,p.getX(i),Math.sin(a)*.1515,Math.cos(a)*.1515)}m.geometry.computeVertexNormals();m.rotation.set(0,s>0?0:Math.PI,0);h.position.set(2.75,0,0);G.add(h)}
-  return{root,turret:T,gun:G}}
+  // anchors: where the first-person camera sits, and where shells leave the barrel (+x is forward)
+  const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.95,3.14,.10);T.add(eye);muzzle.position.set(4.80,0,0);G.add(muzzle);
+  return{root,turret:T,gun:G,eye,muzzle}}

@@ -15,7 +15,7 @@ function noiseTex(S){
     for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const c=pt[((cy+q+N)%N)*N+(cx+p+N)%N],dx=cx+p+c[0]-X,dy=cy+q+c[1]-Y;m=Math.max(m,1-(dx*dx+dy*dy)/(c[2]*c[2]*.42))}
     const st=v=>Math.max(0,Math.min(255,((v-.5)*1.7+.5)*255));d[i]=st(r(x,y));d[i+1]=st(g(x,y));d[i+2]=Math.sqrt(Math.max(0,m))*255;d[i+3]=st(a(x,y))}
   const t=new THREE.DataTexture(d,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
-export const U={uN:{value:null},uT:{value:0},uSun:{value:SUN}};
+export const U={uN:{value:null},uT:{value:0},uSun:{value:SUN},uFoot:{value:new THREE.Vector2(3.5,1.5)}};
 
 // ---------- haze: warm toward the sun, blue away from it, shared by every material
 const v3=v=>`vec3(${v.x.toFixed(5)},${v.y.toFixed(5)},${v.z.toFixed(5)})`;
@@ -101,7 +101,7 @@ export function makeGround(n){
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vGN=normal;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vW;varying vec3 vGN;uniform sampler2D uN;float gRuf,gAO;
+      varying vec3 vW;varying vec3 vGN;uniform sampler2D uN;uniform vec2 uFoot;float gRuf,gAO;
       const vec2 kH=vec2(${cH.toFixed(5)},${sH.toFixed(5)});
       vec2 rd(vec2 p){float S=dot(p,kH);return vec2(S,-p.x*kH.y+p.y*kH.x-9.*(1.-cos(S/46.)));}
       vec4 T(vec2 p,float f){return texture2D(uN,p*f);}
@@ -122,7 +122,7 @@ export function makeGround(n){
       float sy=vW.y*.9+a2*5.;vec3 rk=mix(vec3(.16,.13,.10),vec3(.40,.32,.235),clamp(texture2D(uN,vec2(P.x*.03+P.y*.02,sy*.05)).g*1.3-.2+.3*a3,0.,1.));c=mix(c,rk,st);
       float wet=smoothstep(${(SEA+4).toFixed(1)},${(SEA+.5).toFixed(1)},vW.y);c*=1.-.6*wet;
       // vehicle contact shade
-      vec2 q=vec2(dot(P,kH),-P.x*kH.y+P.y*kH.x);vec2 bx=max(abs(q)-vec2(3.5,1.5),0.);gAO=mix(1.,smoothstep(-.1,1.5,length(bx)),.82);
+      vec2 q=vec2(dot(P,kH),-P.x*kH.y+P.y*kH.x);vec2 bx=max(abs(q)-uFoot,0.);gAO=mix(1.,smoothstep(-.1,1.5,length(bx)),.82);
       gAO*=mix(.72+.28*a4,1.,d);
       gRuf=mix(.96,.86,d)-.5*wet;diffuseColor.rgb=c;`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRuf;')
@@ -203,7 +203,8 @@ export function makeScrub(low){
   o.add(inst(T,new THREE.MeshStandardMaterial({color:'#3a2c20',roughness:.95}),trunk,true));return o}
 
 // ---------- weathered vehicle paint, driven by object-space position so no unwrap is needed
-export function tankMat(){
+export function vehicleMat(meta){
+  const [sw,sh]=meta.shelter.map(v=>v.toFixed(3));
   const m=new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:1});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aP;varying vec4 vA;varying vec3 vO;varying vec3 vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvA=aP;vO=position;vNo=normal;');
@@ -232,7 +233,7 @@ export function tankMat(){
       vec3 dc=mix(vec3(.35,.275,.19),vec3(.47,.375,.265),c.g);k=mix(k,dc*(.78+.35*c.a),du*mix(.70,.78,pt));tR=mix(tR,.95,du);tM*=1.-du*.85;
       tH=c.a*.0011*pt+c.g*.0010+du*b.a*.0020-ch*.0012+b.g*.0016*pt;
       // sheltered running gear and undersides
-      float in_=smoothstep(1.76,1.25,abs(vO.z))*smoothstep(1.5,.9,vO.y);tAO=mix(1.,.26,in_);tAO*=mix(1.,.55,smoothstep(.2,.9,-n.y));
+      float in_=smoothstep(${sw},${sw}-.51,abs(vO.z))*smoothstep(${sh},${sh}-.6,vO.y);tAO=mix(1.,.26,in_);tAO*=mix(1.,.55,smoothstep(.2,.9,-n.y));
       k*=mix(1.,.72,in_);diffuseColor.rgb=k;}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(tR,.04,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=tM;')
     .replace('#include <normal_fragment_maps>','{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float a=dFdx(tH),b=dFdy(tH);vec3 q=cross(dy,normal),r=cross(normal,dx);float dt=dot(dx,q);float fd=1.-smoothstep(9.,26.,length(vViewPosition));normal=normalize(abs(dt)*normal-sign(dt)*(a*q+b*r)*fd);}')

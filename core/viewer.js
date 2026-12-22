@@ -6,13 +6,16 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as W from './world.js';
-import {makeTank} from './tank.js';
+import {UNITS} from '../assets/index.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still'),LOW=touch&&!still||q.has('low');
 const wide=()=>innerWidth/innerHeight;
 async function boot(){
-  const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
+  // choose a unit with #its-id; the first one in assets/index.js is the default
+  const id=q.get('unit')||location.hash.slice(1),unit=await UNITS[UNITS[id]?id:Object.keys(UNITS)[0]](),meta=unit.meta;
+  document.title=`Generals: ${meta.name}`;$('unit').textContent=meta.name;W.U.uFoot.value.set(...meta.contact);
+  addEventListener('hashchange',()=>location.reload());const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
   r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
   await step('Mixing the paint');W.initNoise(512);
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);
@@ -21,7 +24,7 @@ async function boot(){
   const sc=sun.shadow.camera;sc.left=-17;sc.right=17;sc.top=17;sc.bottom=-17;sc.near=10;sc.far=190;sun.shadow.mapSize.setScalar(LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.shadow.radius=1.6;S.add(sun,sun.target);
   await step('Laying the coast');S.add(W.makeGround(LOW?300:460),W.makeSea());
   await step('Growing the grass');S.add(W.makeGrass(LOW?11000:32000,LOW?42:72),W.makeScrub(LOW),W.makeRocks(W.rockMat()));
-  await step('Assembling the tank');const tk=makeTank(W.tankMat());tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
+  await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(S,C));
   let ao;if(!LOW){ao=new GTAOPass(S,C,4,4);ao.updateGtaoMaterial({radius:.55,distanceExponent:1.4,thickness:1.2,scale:1.25,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}
@@ -42,7 +45,7 @@ async function boot(){
     A.set(Math.sin(yaw)*Math.cos(ph)*dist,look+Math.sin(ph)*dist,Math.cos(yaw)*Math.cos(ph)*dist);A.y=Math.max(A.y,W.H(A.x,A.z)+.45);
     M4.lookAt(A,B.set(0,look,0),up);Q.setFromRotationMatrix(M4);
     const f=ss(.85,.98,z);let fov=mix(34,31,ss(.2,.8,o));
-    if(f>0){const eye=new THREE.Vector3(-.95,3.14,.10).applyMatrix4(tk.turret.matrixWorld),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection(tk.turret.matrixWorld).add(eye);
+    if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection(tk.turret.matrixWorld).add(eye);
       M4.lookAt(eye,d,up);Q2.setFromRotationMatrix(M4);A.lerp(eye,f);A.y+=Math.sin(f*Math.PI)*1.6;Q.slerp(Q2,f);fov=mix(fov,wide()<1?72:52,f)}
     C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);const hs=Math.max(15,Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
@@ -54,7 +57,7 @@ async function boot(){
   if(still){window.shot=(a,b,c,d=-.13,e=.03)=>{z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.C=C;window.tk=tk;window.ready=1;$('load').remove();return}
 
   // ---- input
-  const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max(-.14,Math.min(.32,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
+  const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max(meta.gunLimits[0]*.01745,Math.min(meta.gunLimits[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
   const zoom=d=>{zt=Math.max(0,Math.min(1,zt+d));if(zt>.84&&zt<.99)zt=d>0?1:.82};
   cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.07,Math.abs(e.deltaY)*.0009))},{passive:false});
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
