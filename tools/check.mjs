@@ -10,7 +10,7 @@ for(const[id,load]of Object.entries(UNITS)){
   ok(meta.sources?.length>1,'list at least two sources in meta.sources');ok(Array.isArray(meta.known),'meta.known must list known gaps (it may be empty)');
   const src=fs.readFileSync(dir+'/unit.js','utf8');ok(!/new THREE\.Color|mat\('#/.test(src),'take colours from core/parts.js');ok(!/TextureLoader|GLTFLoader|OBJLoader|FBXLoader/.test(src),'no imported models or textures');ok(!/Math\.random/.test(src),'no Math.random in a unit');
   for(const v of VIEWS)ok(fs.existsSync(`${dir}/${v}.jpg`),`missing ${v}.jpg (npm run shot -- ${id})`);
-  const u=build();ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(meta.kind==='tank')ok(u.turret&&u.gun,'a tank must also return turret and gun');
+  const u=build();ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(meta.kind==='infantry')ok(u.head&&meta.view,'infantry must return head and set meta.view');if(meta.kind==='tank')ok(u.turret&&u.gun,'a tank must also return turret and gun');
   u.root.updateMatrixWorld(true);let tris=0,meshes=0,nan=0;
   u.root.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position;tris+=(o.geometry.index?o.geometry.index.count:p.count)/3*(o.count||1);for(const v of p.array)if(!Number.isFinite(v))nan++});
   ok(!nan,`${nan} broken vertex values`);ok(tris<=BUDGET[meta.kind],`${tris} triangles, budget ${BUDGET[meta.kind]}`);ok(meshes<=24,`${meshes} meshes, limit 24`);

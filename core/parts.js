@@ -16,6 +16,19 @@ export const MAT={
 
 export function bolts(b,list,mat=MAT.steel,r=.018,h=.014){for(const[x,y,z,rx=0,rz=0]of list)b.at(x,y,z,rx,0,rz).post(0,0,0,r,h,mat,6,.003).pop()}
 
+// People: uniform, kit and skin. The last number picks the surface: 1 to 1.9 camouflage (the fraction shifts the pattern
+// so pouches don't line up with the shirt), .5 plain cloth or webbing, .25 skin, 0 hard kit.
+export const camo=(shift=0)=>mat('#ffffff',.93,0,1+shift%10*.09);
+export const CLOTH={
+  webbing:mat('#665a3f',.95,0,.5),webbingDark:mat('#4a4431',.95,0,.5),glove:mat('#5e4f38',.88,0,.5),gaiter:mat('#5a553c',.97,0,.5),
+  boot:mat('#6b5236',.86,0,.5),sole:mat('#2c241c',.95,0,.5),skin:mat('#8f6a54',.52,0,.25),
+  hard:mat('#6d6146',.66,0,0),black:mat('#1d1d1c',.62,0,0),lens:mat('#0a0c0e',.07,.2,0),polymer:mat('#25241f',.55,0,0),earth:mat('#6a573c',.6,0,0)};
+// camouflage colours: ground, second, green, brown, twig, light fleck
+export const CAMO={usa:['#8d8163','#787255','#646549','#66563f','#443a2c','#a0957a']};
+// subdued flag patch for the sleeve; back = mirrored, as worn on the right arm
+export const flagPatch=(w,h,back)=>decal((g,W,H)=>{const a='#3a3527',b='#94866a';g.fillStyle=b;g.fillRect(0,0,W,H);g.fillStyle=a;for(let i=0;i<13;i+=2)g.fillRect(0,i*H/13,W,H/13);const u=W*.4;g.fillRect(back?W-u:0,0,u,H*7/13);
+  g.fillStyle=b;for(let r=0;r<9;r++)for(let c=0;c<(r%2?5:6);c++){g.beginPath();g.arc((back?W-u:0)+u*(c+(r%2?1:.5))/6,H*7/13*(r+.5)/9,W*.011,0,7);g.fill()}},w,h);
+
 // Worn stencil marking on a flat plane
 export function decal(draw,w,h,pw=256){const c=document.createElement('canvas');c.width=pw;c.height=pw*h/w;const g=c.getContext('2d');draw(g,c.width,c.height);
   g.globalCompositeOperation='destination-out';for(let i=0;i<260;i++){g.globalAlpha=Math.random()*.5;g.beginPath();g.arc(Math.random()*c.width,Math.random()*c.height,Math.random()**3*5,0,7);g.fill()}
