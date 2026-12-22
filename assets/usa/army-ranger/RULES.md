@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Ranger squad.
 
-**Status:** the model is approved. None of the behaviour below is built yet.
+**Status:** the model is approved. The skeleton and movements are built and waiting for approval. Player control isn't built yet.
 
 ## Squad
 
@@ -58,8 +58,30 @@ All proposed:
 | Rate of fire | 800 rounds a minute, held to keep firing |
 | Reload | 2.2 seconds |
 
-## What the model needs first
+## Movements
 
-- A skeleton, using the bone names in AGENTS.md
-- The magnifier swung to the side and an open sight window, so aiming down sights isn't blocked
-- Idle, walk, crouch, prone, jump, reload and death movements, with each man slightly out of step
+All proposed until the owner approves them. Pick them from the menu in the viewer.
+
+| Situation | Clip | Game speed |
+|---|---|---|
+| Standing, rifle lowered | `idle` | |
+| Standing, rifle up | `aim` | |
+| Moving while aiming | `walk_forward`, `_back`, `_left`, `_right` | 1.6 m/s forward, 1.4 other ways |
+| Moving normally | `run_forward`, `_back`, `_left`, `_right` | 3.2 m/s forward, 2.4 back, 2.6 sideways |
+| Crouched | `crouch`, `crouch_forward`, `_back`, `_left`, `_right` | 1.4 m/s forward, 1.2 other ways |
+| Prone | `prone`, `prone_forward`, `prone_back` | 0.6 m/s forward, 0.5 back |
+| Jump | `jump` | The game adds the 0.45 m of height between 0.20 s and 0.81 s |
+| Shot | `fire` | One shot, 0.12 s |
+| Reload | `reload` | 2.2 s |
+| Killed | `death` | 1.6 s, then hold the last frame |
+
+Blend over about 0.3 seconds between clips. `fire` and `reload` can be played on the upper body only, over any leg movement.
+
+Squad members start each clip at a different point and run up to 7% faster or slower, so they never move in step.
+
+## Still to do
+
+- Moving sideways while prone
+- Elbows that reach forward in the crawl; they stay planted under the rifle for now
+- Looking up and down: bend `Spine`, `Chest` and the arms together
+- Dying from crouched or prone

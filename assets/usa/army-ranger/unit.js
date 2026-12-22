@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {MAT,CLOTH,camo,flagPatch} from '../../../core/parts.js';
 import {infantryMat} from '../../../core/world.js';
+import {skin,skeleton,Poser,soldierClips} from '../../../core/soldier.js';
 import {smin,smax,limb,ellipsoid,roundBox,placed,folds,sculpt,strap,joint} from '../../../core/sculpt.js';
 
 export const meta={
@@ -11,7 +12,7 @@ export const meta={
   squad:5,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://en.wikipedia.org/wiki/M4_carbine','https://en.wikipedia.org/wiki/75th_Ranger_Regiment','https://soldiersystems.net/2019/06/25/patrolling-is-better-when-youre/'],
-  known:['All five squad members hold the same pose','One fixed pose; not rigged for walking yet','In first person the rifle turns with the whole body and does not tilt up or down','Face is covered by eyewear and a neck gaiter','Kit is generic rather than exact brands']
+  known:['Fingers do not move on their own; each hand moves as one piece','The resting pose is the aiming stance, not the arms-out pose some engines expect when sharing animations between characters','Face is covered by eyewear and a neck gaiter','Kit is generic rather than exact brands']
 };
 const {webbing:WEB,webbingDark:WEBD,glove:GLV,gaiter:GAI,boot:BOOT,sole:SOLE,skin:SKIN,hard:HARD,black:BLK,lens:LENS,polymer:POLY,earth:EARTH}=CLOTH,{gunmetal:GUN,steel:STEEL,hole:HOLE,glass:GLASS,optic:OPT}=MAT;
 const E=(x,y,z,rx=0,ry=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(1,1,1));
@@ -70,6 +71,7 @@ function belt(b){
   b.at(.118,-.030,.118).post(0,-.038,0,.026,.052,MAT.olive,14,.010).post(0,.014,0,.011,.022,STEEL,10,.002).box(.012,.012,0,.006,.052,.010,.002,STEEL).pop();
   b.box(.118,-.045,.118,.060,.050,.060,.010,camo(7));
   b.pop();
+  b.tag('belt');
   // drop holster and pistol
   const m=limbFrame(hip[1],knee[1],[0,0,1]);b.push(m).at(-.005,-.085,.112);
   b.box(0,.02,-.010,.085,.17,.012,.005,POLY);b.loft([[-.032,-.085,0],[.030,-.085,0],[.034,.060,0],[-.036,.060,0]],[[-.028,-.082,.034],[.026,-.082,.034],[.030,.056,.036],[-.032,.056,.036]],.007,POLY);
@@ -127,8 +129,6 @@ function rifle(b){b.push(R);const by=(a,c,r,m,s=16)=>b.cyl(a,c,r,m,s,.0015);
   b.at(.030,-.040,-.0155).push(new THREE.Matrix4().makeRotationY(Math.PI/2)).cyl(0,.006,.005,GUN,10,.001).pop().pop();b.box(.038,-.036,-.019,.022,.006,.004,.001,GUN);
   b.box(-.012,.022,0,.026,.008,.044,.002,GUN);b.tube([[.022,-.060,0],[.026,-.082,0],[.052,-.086,0],[.074,-.076,0]],.003,GUN,5,10);b.at(.046,-.068,0,0,0,.25).box(0,0,0,.005,.020,.006,.001,GUN).pop();
   b.loft([[-.006,-.056,-.013],[.028,-.056,-.013],[.028,-.056,.013],[-.006,-.056,.013]],[[-.040,-.158,-.013],[-.004,-.163,-.013],[-.004,-.163,.013],[-.040,-.158,.013]],.006,POLY);
-  // curved magazine
-  const mg=[[.088,-.070],[.090,-.110],[.096,-.150],[.106,-.190],[.121,-.232]];b.prism([...mg,...mg.map(([x,y],i)=>[x+.060,y+.002+i*.0035]).reverse()],-.0112,.0112,.0035,EARTH);for(const o of[.014,.030,.046])b.tube(mg.slice(1).map(([x,y],i)=>[x+o,y+.006,.0112]),.0016,EARTH,4,6);b.at(.153,-.232,0,0,0,.28).box(0,0,0,.068,.010,.027,.003,POLY).pop();
   // stock
   by(-.170,.004,.0148,GUN);b.prism([[-.240,.024],[-.236,.028],[-.110,.022],[-.100,.006],[-.108,-.018],[-.170,-.030],[-.214,-.102],[-.240,-.106]],-.0175,.0175,.005,EARTH);b.box(-.243,-.038,0,.010,.130,.034,.004,MAT.rubber);b.box(-.165,.012,0,.110,.022,.046,.007,EARTH);
   // free-float handguard with slots, full-length top rail
@@ -139,14 +139,20 @@ function rifle(b){b.push(R);const by=(a,c,r,m,s=16)=>b.cyl(a,c,r,m,s,.0015);
   by(.500,.585,.0092,GUN,14);b.at(.572,0,0).lathe([[0,.012],[.003,.0185],[.018,.0195],[.168,.0195],[.172,.0175],[.172,.0045],[.120,.0045],[.120,0]],20,EARTH,[,,,,,HOLE,HOLE]).pop();for(let i=0;i<3;i++)b.at(.592+i*.006,0,0).lathe([[0,.0195],[.001,.0205],[.003,.0205],[.004,.0195]],20,GUN).pop();
   // holographic sight and flip magnifier
   b.box(.098,.040,0,.092,.014,.030,.003,GUN);b.box(.066,.054,0,.034,.020,.034,.004,GUN);
-  for(const s of[-1,1])b.box(.118,.066,s*.0185,.042,.046,.004,.0015,GUN);b.box(.118,.090,0,.042,.004,.041,.0015,GUN);b.box(.128,.066,0,.0016,.040,.032,.0004,GLASS);
-  b.at(.004,.068,0).lathe([[0,.012],[0,.0170],[.012,.0175],[.016,.0155],[.046,.0155],[.050,.0175],[.062,.0175],[.062,.013]],16,GUN).lathe([[.004,0],[.004,.0128]].reverse(),16,GLASS).lathe([[.058,.0135],[.058,0]],16,OPT).pop();b.box(.034,.044,0,.030,.022,.018,.002,GUN);
+  for(const s of[-1,1])b.box(.118,.066,s*.0185,.042,.046,.004,.0015,GUN);b.box(.118,.090,0,.042,.004,.041,.0015,GUN);
+  // the magnifier is flipped to the right so the sight picture is clear
+  b.at(.004,.052,.040).lathe([[0,.012],[0,.0170],[.012,.0175],[.016,.0155],[.046,.0155],[.050,.0175],[.062,.0175],[.062,.013]],16,GUN).lathe([[.004,0],[.004,.0128]].reverse(),16,GLASS).lathe([[.058,.0135],[.058,0]],16,OPT).pop();b.box(.034,.040,.018,.030,.012,.030,.002,GUN);
   // laser module, light, switch, folded front sight, foregrip stop
   b.box(.434,.046,.002,.070,.022,.040,.003,EARTH);b.box(.434,.060,-.004,.040,.008,.022,.002,BLK);for(const z of[-.010,.012])b.at(.468,.046,z).lathe([[0,.0072],[.004,.0072],[.004,.004],[.001,.004],[.001,0]],10,BLK,[,,,LENS]).pop();
   b.at(.420,.008,-.036).lathe([[0,0],[0,.0105],[.060,.0105],[.066,.0145],[.092,.0145],[.092,.0120],[.086,.0115],[.086,0]],14,GUN,[,,,,,,LENS]).pop();b.box(.452,.006,-.0255,.030,.014,.010,.002,GUN);
   b.box(.500,.038,0,.026,.008,.016,.002,GUN);b.box(.372,.0375,0,.034,.007,.020,.002,BLK);b.tube([[.390,.040,-.004],[.402,.044,-.012],[.420,.046,-.014]],.0022,BLK,5,6);
   b.box(.350,-.030,0,.018,.022,.018,.004,POLY);
-  b.pop();
+  b.pop();}
+
+function magazine(b){b.push(R); // a separate mesh, so the reload can take it out
+  const mg=[[.088,-.070],[.090,-.110],[.096,-.150],[.106,-.190],[.121,-.232]];b.prism([...mg,...mg.map(([x,y],i)=>[x+.060,y+.002+i*.0035]).reverse()],-.0112,.0112,.0035,EARTH);for(const o of[.014,.030,.046])b.tube(mg.slice(1).map(([x,y],i)=>[x+o,y+.006,.0112]),.0016,EARTH,4,6);b.at(.153,-.232,0,0,0,.28).box(0,0,0,.068,.010,.027,.003,POLY).pop();b.pop()}
+
+function sling(b){
   // sling: handguard, chest, left shoulder, behind the back, right side, stock
   const i=T.clone().invert(),a=go(i,go(R,[.225,-.014,-.026])),z=go(i,go(R,[-.150,-.020,.022]));b.push(T);
   strap(b,[a,[.225,.075,-.085],[.150,.190,-.118],[.050,.268,-.118],[-.050,.262,-.110],[-.130,.190,-.090]],.026,.004,WEBD,p=>[p.x+.03,p.y-.05,p.z*.3],false,20);
@@ -157,6 +163,7 @@ function head(b){b.push(HD);
     ne=go(HD.clone().invert(),go(T,[-.004,.215,.002])),neck=limb([-.016,-.050,0],ne,.060,.068),roll=ellipsoid(lerp([-.016,-.05,0],ne,.62),[.078,.034,.076]);
   const f=(x,y,z)=>{const d=smin(smin(smin(smin(sk(x,y,z),jaw(x,y,z),.03),brow(x,y,z),.015),nose(x,y,z),.018),smin(neck(x,y,z),roll(x,y,z),.02),.03);return y<-.006?d-.003-.0028*Math.sin(y*150+2.2*Math.sin(Math.atan2(z,x)*3)+x*20)*Math.min(1,(-.006-y)*22):d};
   sculpt(b,f,[-.125,-.205,-.105],[.135,.075,.105],.0108,(x,y)=>y<-.006?GAI:SKIN,(x,y,z)=>y>.05&&x<.05);
+  b.tag('head');
   // helmet
   const o=ellipsoid([-.006,.036,0],[.131,.119,.110]),st=(a,c,x)=>{x=Math.max(0,Math.min(1,(x-a)/(c-a)));return x*x*(3-2*x)},cut=(x,z)=>.050-.066*st(-.028,-.075,x)+.006*st(.03,.11,x);
   sculpt(b,(x,y,z)=>smax(o(x,y,z),cut(x,z)-y,.007),[-.150,-.035,-.125],[.138,.168,.125],.0128,camo(2),(x,y,z)=>y<cut(x,z)+.004&&(x*x/.0085+z*z/.0062)<1);
@@ -182,14 +189,29 @@ function head(b){b.push(HD);
   b.at(-.131,.070,0,0,0,-.22).box(0,0,0,.030,.062,.084,.008,camo(7)).box(-.016,.012,0,.004,.026,.076,.0015,WEBD).pop();b.at(-.018,.158,0,0,0,-.05).box(0,0,0,.052,.012,.030,.004,BLK).box(-.008,.008,0,.020,.008,.018,.003,HARD).pop();
   b.pop()}
 
+// joints of the pose the soldier is modelled in. core/soldier.js turns these into the skeleton and all movements
+const S2=(k,a,b)=>({['Left'+k]:a,['Right'+k]:b}),NECK=go(T,[.012,.235,.006]);
+const JOINTS={Hips:[0,.90,0],Spine:go(T,[-.02,-.175,0]),Chest:go(T,[-.02,-.01,0]),Neck:NECK,Head:go(HD,[-.022,-.055,0]),
+  ...S2('Shoulder',go(T,[0,.19,-.05]),go(T,[0,.19,.05])),...S2('UpperArm',shL,shR),...S2('LowerArm',elL,elR),...S2('Hand',wrL,wrR),...S2('UpperLeg',...hip),...S2('LowerLeg',...knee),...S2('Foot',...ank),
+  butt,magazine:go(R,[.128,-.150,0]),pouch:go(T,[.185,.040,-.150]),sling0:go(R,[.225,-.014,-.026]),sling1:go(R,[-.150,-.020,.022]),footYaw:yaw};
+let made; // geometry, material and movements are built once and shared by the whole squad
+
 export function build(){
-  const mat=infantryMat(meta),root=new THREE.Group(),mk=f=>{const b=new Builder();[].concat(f).forEach(g=>g(b));const m=new THREE.Mesh(b.geometry(),mat);m.castShadow=m.receiveShadow=true;return m};
-  root.add(mk([uniform,boots,legKit,belt,carrier,gloves]));
-  const weapon=new THREE.Group();weapon.add(mk(rifle));root.add(weapon);
-  // the head turns about the base of the neck; its mesh keeps ground-level coordinates for the shader
-  const pv=go(HD,[-.015,-.07,0]),H=new THREE.Group(),hm=mk(head);H.position.set(...pv);hm.position.set(...pv.map(v=>-v));H.add(hm);root.add(H);
-  // flag on the right sleeve, bent round the arm
-  const fl=flagPatch(.074,.044,true),r=.071,g=new THREE.PlaneGeometry(.074,.044,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/r;p.setXYZ(i,Math.sin(a)*r,p.getY(i),Math.cos(a)*r-r)}g.computeVertexNormals();fl.geometry=g;
-  const c=lerp(shR,elR,.36),m=limbFrame(shR,elR,[-.15,.2,1]),z=new THREE.Vector3().setFromMatrixColumn(m,2);m.setPosition(c[0]+z.x*r,c[1]+z.y*r,c[2]+z.z*r);fl.applyMatrix4(m);root.add(fl);
-  const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(...go(HD,[-.035,.016,.012]));muzzle.position.set(...go(R,[.746,0,0]));muzzle.rotation.set(...RD,'YXZ');root.add(eye,muzzle);
-  return{root,head:H,weapon,eye,muzzle}}
+  if(!made){
+    const geo=list=>{const b=new Builder(),parts=[];b.tag=n=>parts.push([b.p.length/3,n]);for(const[f,n]of list){f(b);b.tag(n)}const g=b.geometry();return list[0][1]==='rigid'?g:skin(g,parts,JOINTS)};
+    // flag on the right sleeve, bent round the arm
+    const flag=flagPatch(.074,.044,true),r=.071,g=new THREE.PlaneGeometry(.074,.044,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/r;p.setXYZ(i,Math.sin(a)*r,p.getY(i),Math.cos(a)*r-r)}g.computeVertexNormals();flag.geometry=g;
+    const c=lerp(shR,elR,.36),m=limbFrame(shR,elR,[-.15,.2,1]),z=new THREE.Vector3().setFromMatrixColumn(m,2);m.setPosition(c[0]+z.x*r-shR[0],c[1]+z.y*r-shR[1],c[2]+z.z*r-shR[2]);flag.applyMatrix4(m);flag.name='flag';
+    made={mat:infantryMat(meta),flag,body:geo([[uniform,'uniform'],[boots,'boots'],[legKit,'legKit'],[belt,'holster'],[carrier,'kit'],[sling,'sling'],[gloves,'hands']]),head:geo([[head,'headKit']]),
+      rifle:geo([[rifle,'rigid']]),magazine:geo([[magazine,'rigid']]),clips:soldierClips(new Poser(JOINTS))}}
+  const root=new THREE.Group(),bones=skeleton(JOINTS),bone=n=>bones.find(b=>b.name===n),shade=o=>{o.castShadow=o.receiveShadow=true;return o};
+  root.add(bones[0]);root.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
+  const wear=(g,n)=>{const o=shade(new THREE.SkinnedMesh(g,made.mat));o.name=n;o.frustumCulled=false;root.add(o);o.bind(sk,new THREE.Matrix4());return o};
+  wear(made.body,'body');const H=wear(made.head,'head');
+  // hang(o, bone): attach something modelled in place, keeping its ground-level coordinates for the shader
+  const hang=(o,n,at=[0,0,0])=>{o.position.set(...at.map((v,i)=>v-JOINTS[n][i]));bone(n).add(o);return o},empty=(n)=>{const o=new THREE.Object3D();o.name=n;return o};
+  const weapon=hang(new THREE.Group(),'RightHand'),rf=shade(new THREE.Mesh(made.rifle,made.mat)),mg=shade(new THREE.Mesh(made.magazine,made.mat));weapon.name='weapon';rf.name='rifle';mg.name='magazine';weapon.add(rf,mg);
+  bone('RightUpperArm').add(made.flag.clone());
+  const eye=hang(empty('eye'),'Head',go(HD,[-.035,.016,.012])),muzzle=empty('muzzle'),sight=empty('sight');
+  muzzle.position.set(...go(R,[.746,0,0]));sight.position.set(...go(R,[-.100,.068,0]));for(const o of[muzzle,sight])o.rotation.set(...RD,'YXZ');weapon.add(muzzle,sight);
+  return{root,head:H,weapon,eye,muzzle,sight,magazine:mg,clips:made.clips}}
