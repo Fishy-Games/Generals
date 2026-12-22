@@ -1,6 +1,6 @@
 // Russian motor rifleman in fighting stance. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {MAT,CLOTH_RUSSIA,camo,flagRussia} from '../../../core/parts.js';
+import {MAT,CLOTH,CLOTH_RUSSIA,camo,flagRussia} from '../../../core/parts.js';
 import {T,HD,R,shR,elR,shL,elL,hip,knee,E,go,add,lerp,limbFrame,ring,radial,uniform,boots,gloves,dress} from '../../../core/body.js';
 import {smin,smax,limb,ellipsoid,sculpt,strap} from '../../../core/sculpt.js';
 
@@ -9,8 +9,8 @@ export const meta={
   size:{weapon:.90},             // AK-12, 0.875 to 0.935 m depending on the stock
   squad:5,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
-  sources:['https://rostec.ru/en/directions/weapons/products-projects/ak-12-ak-15-ak-19-assault-rifles/','https://en.wikipedia.org/wiki/Ratnik_(program)','https://en.wikipedia.org/wiki/6B47_helmet'],
-  known:['Fingers do not move on their own; each hand moves as one piece','Face is covered by goggles and a balaclava','Kit follows the Ratnik set in general shape, not piece by piece','The rocket launcher has a fixed grip and sights; the real ones fold']
+  sources:['https://rostec.ru/en/directions/weapons/products-projects/ak-12-ak-15-ak-19-assault-rifles/','https://en.wikipedia.org/wiki/Ratnik_(program)','https://en.wikipedia.org/wiki/6B47_helmet','https://en.wikipedia.org/wiki/RPG-7'],
+  known:['Fingers do not move on their own; each hand moves as one piece','Face is covered by goggles and a balaclava','Kit follows the Ratnik set in general shape, not piece by piece','The RPG-7 is carried loaded; no spare rockets are shown yet']
 };
 const {webbing:WEB,webbingDark:WEBD,glove:GLV,gaiter:GAI,boot:BOOT,sole:SOLE,hard:HARD,black:BLK,lens:LENS,polymer:POLY,earth:FURN}=CLOTH_RUSSIA,{gunmetal:GUN,steel:STEEL,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvasDark:CAN2}=MAT;
 
@@ -53,18 +53,32 @@ function elbows(b){
   for(const[s,e]of[[shR,elR],[shL,elL]]){const m=limbFrame(s,e,[-1,-.4,0]);m.setPosition(...e);b.push(m);for(const y of[.045])strap(b,ring(.064,.064,y,10),.022,.004,WEBD,radial,true,12);b.at(0,0,.052,0,-Math.PI/2,0).push(new THREE.Matrix4().makeScale(1,1.25,1)).lathe([[-.022,.046],[.004,.044],[.016,.030],[.019,0]],14,HARD).pop().pop();b.pop()}}
 
 function pack(b){b.push(T);
-  b.bag(-.232,.010,0,.185,.400,.310,camo(4),1,20);b.box(-.300,-.075,0,.085,.185,.225,.030,camo(6));b.box(-.335,-.005,0,.030,.050,.220,.012,camo(8));b.box(-.235,.205,0,.165,.040,.270,.018,camo(9));
+  b.bag(-.232,.010,0,.185,.400,.310,camo(4),1,17);b.box(-.300,-.075,0,.085,.185,.225,.030,camo(6));b.box(-.335,-.005,0,.030,.050,.220,.012,camo(8));b.box(-.235,.205,0,.165,.040,.270,.018,camo(9));
   for(const z of[-.095,.095])strap(b,[[-.150,.225,z],[-.235,.236,z],[-.325,.180,z],[-.362,.050,z],[-.362,-.110,z],[-.330,-.185,z],[-.240,-.200,z]],.024,.004,WEB,p=>[p.x+.2,p.y*.8,0],false,14);
   b.pop()}
 
-function launcher(b){ // single-shot tube with end caps, sights and a grip
-  b.at(-.300,0,0).lathe([[0,.030],[0,.036],[.012,.041],[.060,.041],[.066,.037],[.690,.037],[.696,.041],[.752,.041],[.764,.036],[.764,.030],[.60,.030]],20,OLV,[BLK,BLK,BLK,BLK,,BLK,BLK,BLK,BLK,HOLE]).pop();
-  b.at(-.240,0,0).lathe([[0,0],[0,.030]].reverse(),16,HOLE).pop();b.at(.380,0,0).lathe([[0,.030],[0,0]],16,HOLE).pop();
-  for(const x of[-.10,.02,.27])b.at(x,0,0).lathe([[0,.037],[0,.0395],[.016,.0395],[.016,.037]],20,BLK).pop();
-  b.loft([[.176,-.034,-.0125],[.212,-.034,-.0125],[.212,-.034,.0125],[.176,-.034,.0125]],[[.150,-.140,-.012],[.184,-.144,-.012],[.184,-.144,.012],[.150,-.140,.012]],.005,BLK);b.box(.205,-.038,0,.085,.014,.024,.003,BLK);b.tube([[.214,-.042,0],[.222,-.072,0],[.250,-.070,0],[.254,-.042,0]],.003,GUN,5,8);
-  for(const x of[.10,.36]){b.box(x,.038,-.030,.020,.016,.050,.003,BLK);for(const z of[-.0315,-.0585])b.box(x,.066,z,.005,.046,.0035,.001,BLK);b.box(x,.088,-.045,.005,.004,.0305,.001,BLK)}b.box(.36,.060,-.045,.004,.034,.003,.0008,BLK);
-  b.box(.16,.040,.004,.10,.010,.020,.003,BLK)}
-const back=E(-.364,.040,0,0,0,.09).multiply(E(0,0,0,.62,0,0)).multiply(E(0,-.08,0,0,0,Math.PI/2)).multiply(E(0,0,0,-1.85,0,0));
+// RPG-7: steel tube with a wooden heat guard over the shoulder, a wide rear cone, two grips and a sight on the left. 0.95 m
+function launcher(b){
+  b.at(-.450,0,0).lathe([[.012,.040],[0,.050],[0,.056],[.010,.058],[.030,.054],[.105,.031],[.130,.026],[.200,.0245],[.500,.0245],[.520,.029],[.600,.029],[.622,.0235],[.930,.0235],[.934,.027],[.950,.027],[.950,.0205],[.900,.0205]],22,GUN,[HOLE,,,,,,,,,,,,,,,HOLE]).pop();
+  b.at(-.438,0,0).lathe([[.050,.012],[0,.040]].reverse(),18,HOLE).lathe([[.05,0],[.05,.012]].reverse(),12,HOLE).pop();
+  // wooden guard in two halves, held by steel bands
+  b.at(-.245,0,0).lathe([[0,.0245],[0,.033],[.010,.0365],[.150,.0375],[.270,.0365],[.280,.033],[.280,.0245]],18,CLOTH.earth).pop();for(const x of[-.215,-.105,.005])b.at(x,0,0).lathe([[0,.0365],[0,.0392],[.012,.0392],[.012,.0365]],18,GUN).pop();for(const s of[-1,1])b.box(-.105,0,s*.0368,.26,.004,.003,.001,HOLE);
+  // trigger grip with hammer and guard, second grip behind it
+  b.box(.196,-.032,0,.088,.022,.026,.004,GUN);b.loft([[.170,-.040,-.0125],[.206,-.040,-.0125],[.206,-.040,.0125],[.170,-.040,.0125]],[[.146,-.140,-.012],[.180,-.144,-.012],[.180,-.144,.012],[.146,-.140,.012]],.005,CLOTH.earth);
+  b.tube([[.208,-.042,0],[.216,-.074,0],[.244,-.072,0],[.250,-.042,0]],.003,GUN,5,8);b.at(.222,-.054,0,0,0,.25).box(0,0,0,.005,.022,.006,.001,GUN).pop();b.at(.148,-.034,0,0,0,.7).box(0,0,0,.026,.010,.010,.002,GUN).pop();
+  b.box(.066,-.034,0,.050,.016,.026,.003,GUN);b.loft([[.048,-.040,-.0125],[.084,-.040,-.0125],[.084,-.040,.0125],[.048,-.040,.0125]],[[.044,-.130,-.012],[.078,-.130,-.012],[.078,-.130,.012],[.044,-.130,.012]],.005,CLOTH.earth);
+  // folded iron sights
+  b.box(.300,.028,0,.050,.010,.016,.002,GUN);b.box(.446,.028,0,.044,.010,.014,.002,GUN);b.box(.128,.030,0,.030,.012,.022,.002,GUN);
+  // optical sight on its side bracket
+  b.box(.128,.020,-.034,.050,.030,.026,.003,GUN);b.box(.128,.052,-.052,.090,.044,.036,.005,GUN);b.at(.066,.060,-.052).lathe([[-.030,.012],[-.030,.018],[.000,.019],[.004,.014],[.020,.014]],14,BLK).lathe([[-.024,0],[-.024,.013]].reverse(),12,GLASS).pop();
+  b.at(.170,.060,-.052).lathe([[0,.014],[.014,.014],[.022,.018],[.052,.018],[.052,.015]],14,GUN).lathe([[.046,.016],[.046,0]],12,OPT).pop();b.at(.128,.074,-.052).post(0,0,0,.009,.012,GUN,10,.002).pop();b.box(.128,.052,-.073,.016,.018,.008,.002,GUN);
+  // carrying sling along the underside
+  strap(b,[[-.250,-.040,.012],[-.120,-.075,.020],[.000,-.068,.018],[.050,-.040,.012]],.024,.004,WEBD,[0,-1,.2],false,8)}
+// the loaded rocket: a separate part, so it can leave the tube
+function rocket(b){
+  b.at(.480,0,0).lathe([[0,.0190],[.030,.0190],[.034,.0205],[.075,.0205],[.090,.0245],[.150,.0420],[.158,.0425],[.196,.0425],[.206,.0405],[.330,.0135],[.334,.0110],[.362,.0095],[.380,.0060],[.384,0]],22,OLV,[STEEL,STEEL,STEEL,,,,,,,GUN,GUN,GUN,GUN]).pop();
+  b.at(.640,0,0).lathe([[0,.0425],[0,.0432],[.010,.0432],[.010,.0425]],22,BLK).pop();for(let i=0;i<6;i++)b.at(.515,0,0,i/6*6.283,0,0).box(0,.0200,0,.010,.004,.005,.001,HOLE).pop()}
+const back=E(-.380,.060,0,0,0,.06).multiply(E(0,0,0,.66,0,0)).multiply(E(0,-.130,0,0,0,Math.PI/2)).multiply(E(0,0,0,2.4,0,0));
 
 function sling(b){
   const i=T.clone().invert(),a=go(i,go(R,[.215,-.020,-.026])),z=go(i,go(R,[-.190,-.020,.022]));b.push(T);
@@ -128,5 +142,5 @@ function head(b){b.push(HD);
   b.at(-.142,.045,0,0,0,-.12).box(0,0,0,.022,.050,.080,.008,camo(7)).pop();
   b.pop()}
 
-export const build=dress({meta,head,rifle,magazine,launcher,back,patch:()=>flagRussia(.074,.048),muzzle:[.650,0,0],
+export const build=dress({meta,head,rifle,magazine,launcher,rocket,back,tube:{left:[.080,.002,0],right:[.196,.012,0],muzzle:[.88,0,0],sight:[-.010,.060,-.052]},patch:()=>flagRussia(.074,.048),muzzle:[.650,0,0],
   parts:[[uniform,'uniform'],[boots(BOOT,SOLE),'boots'],[legKit,'legKit'],[belt,'belt'],[vest,'kit'],[elbows,'uniform'],[pack,'kit'],[sling,'sling'],[gloves(GLV,HARD),'hands']]});

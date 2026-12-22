@@ -69,10 +69,12 @@ export const JOINTS={Hips:[0,.90,0],Spine:go(T,[-.02,-.175,0]),Chest:go(T,[-.02,
 
 // parts: [[draw, tag], ...] for the body mesh. patch: the sleeve marking. muzzle and sight: positions in the rifle's own frame
 // launcher: drawn in its own frame (core/soldier.js). back: where that frame sits on the chest while carried
-export function dress({meta,parts,head,rifle,magazine,launcher,back,patch,muzzle:mz=[.746,0,0],sight:sg=[-.100,.068,0]}){
+// rocket: only for launchers whose rocket sticks out of the tube, so the game can hide it once fired.
+// tube: where the launcher's hands, front end and sight are, when they differ from the plain tube
+export function dress({meta,parts,head,rifle,magazine,launcher,rocket,tube:fit={},back,patch,muzzle:mz=[.746,0,0],sight:sg=[-.100,.068,0]}){
   const LM=T.clone().multiply(back),lq=new THREE.Quaternion(),l1=new THREE.Vector3(),rq=new THREE.Quaternion();LM.decompose(l1,lq,new THREE.Vector3());rq.setFromRotationMatrix(R);const Ri=R.clone().invert();
   const J={...JOINTS,Weapon:JOINTS.RightHand,Launcher:l1.toArray(),launcher:{q:lq.toArray(),rifleQ:rq.toArray(),rest:go(T,[.0,.287,.160]),
-    gripR:go(Ri,wrR),gripL:go(Ri,wrL),offR:[.200,.018,0],offL:[.070,-.012,0]}};
+    gripR:go(Ri,wrR),gripL:go(Ri,wrL),offR:fit.right||[.200,.018,0],offL:fit.left||[.070,-.012,0]}};
   let made; // geometry, material and movements are built once and shared by the whole squad
   return()=>{
     if(!made){
@@ -80,7 +82,7 @@ export function dress({meta,parts,head,rifle,magazine,launcher,back,patch,muzzle
       // the patch sits on the right sleeve, bent round the arm
       const flag=patch(),{width:w,height:h}=flag.geometry.parameters,r=.071,g=new THREE.PlaneGeometry(w,h,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/r;p.setXYZ(i,Math.sin(a)*r,p.getY(i),Math.cos(a)*r-r)}g.computeVertexNormals();flag.geometry=g;
       const c=lerp(shR,elR,.36),m=limbFrame(shR,elR,[-.15,.2,1]),z=new THREE.Vector3().setFromMatrixColumn(m,2);m.setPosition(c[0]+z.x*r-shR[0],c[1]+z.y*r-shR[1],c[2]+z.z*r-shR[2]);flag.applyMatrix4(m);flag.name='flag';
-      made={mat:infantryMat(meta),flag,body:geo(parts),head:geo([[head,'headKit']]),rifle:geo([[rifle,'rigid']]),magazine:geo([[magazine,'rigid']]),launcher:geo([[b=>{b.push(LM);launcher(b);b.pop()},'rigid']]),clips:soldierClips(new Poser(J))}}
+      made={mat:infantryMat(meta),flag,body:geo(parts),head:geo([[head,'headKit']]),rifle:geo([[rifle,'rigid']]),magazine:geo([[magazine,'rigid']]),launcher:geo([[b=>{b.push(LM);launcher(b);b.pop()},'rigid']]),rocket:rocket&&geo([[b=>{b.push(LM);rocket(b);b.pop()},'rigid']]),clips:soldierClips(new Poser(J))}}
     const root=new THREE.Group(),bones=skeleton(J),bone=n=>bones.find(b=>b.name===n),shade=o=>{o.castShadow=o.receiveShadow=true;return o};
     root.add(bones[0]);root.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
     const wear=(g,n)=>{const o=shade(new THREE.SkinnedMesh(g,made.mat));o.name=n;o.frustumCulled=false;root.add(o);o.bind(sk,new THREE.Matrix4());return o};
@@ -93,5 +95,6 @@ export function dress({meta,parts,head,rifle,magazine,launcher,back,patch,muzzle
     muzzle.position.set(...go(R,mz));sight.position.set(...go(R,sg));for(const o of[muzzle,sight])o.rotation.set(...RD,'YXZ');weapon.add(muzzle,sight);
     // the launcher stays hidden until the squad has the anti-tank upgrade
     const tube=hang(new THREE.Group(),'Launcher'),tm=shade(new THREE.Mesh(made.launcher,made.mat)),rocketMuzzle=empty('rocket_muzzle'),rocketSight=empty('rocket_sight');tube.name='launcher';tm.name='launcher_mesh';tube.visible=false;
-    for(const[o,p]of[[rocketMuzzle,[.49,0,0]],[rocketSight,[.02,.075,-.045]]]){o.position.set(...go(LM,p));o.quaternion.copy(lq)}tube.add(tm,rocketMuzzle,rocketSight);
-    return{root,head:H,weapon,eye,muzzle,sight,magazine:mg,launcher:tube,rocketMuzzle,rocketSight,clips:made.clips}}}
+    for(const[o,p]of[[rocketMuzzle,fit.muzzle||[.49,0,0]],[rocketSight,fit.sight||[.02,.075,-.045]]]){o.position.set(...go(LM,p));o.quaternion.copy(lq)}tube.add(tm,rocketMuzzle,rocketSight);
+    let round;if(made.rocket){round=shade(new THREE.Mesh(made.rocket,made.mat));round.name='rocket';tube.add(round)}
+    return{root,head:H,weapon,eye,muzzle,sight,magazine:mg,launcher:tube,rocket:round,rocketMuzzle,rocketSight,clips:made.clips}}}

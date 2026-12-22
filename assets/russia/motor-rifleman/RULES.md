@@ -72,8 +72,8 @@ All proposed:
 | Bought for | One squad at a time | Proposed |
 | Switch weapon | 1 rifle, 2 launcher | Proposed |
 | Firing | Left click fires, right click looks through the launcher's sight | Proposed |
-| Launcher | Shoulder-fired tube carried across the pack | Proposed |
-| Shots | One for each launcher, then a slow reload | Proposed |
+| Launcher | RPG-7, carried loaded across the pack | Decided |
+| Shots | One loaded, then a slow reload. The Rangers' upgrade should be about as strong overall | Proposed |
 | Range | Shorter than a dedicated anti-tank squad | Proposed |
 | If a carrier dies | Another member picks the launcher up. A new leader always has one if any is left | Proposed |
 | How it looks | The launcher is hidden until the upgrade is bought | Proposed |
@@ -96,7 +96,7 @@ All proposed until the owner approves them. Pick them from the menu in the viewe
 | Reload | `reload` | 2.2 s |
 | Launcher up | `rocket_ready` | 1.6 s. The rifle drops onto its sling |
 | Launcher on the shoulder | `rocket_aim` | |
-| Rocket fired | `rocket_fire` | 0.7 s |
+| Rocket fired | `rocket_fire` | 0.7 s. Hide the `rocket` part 0.04 s in, and show it again after reloading |
 | Launcher away | `rocket_stow` | 1.6 s |
 | Killed | `death` | 1.6 s, then hold the last frame |
 
@@ -111,4 +111,5 @@ Squad members start each clip at a different point and run up to 7% faster or sl
 - Looking up and down: bend `Spine`, `Chest` and the arms together
 - Dying from crouched or prone
 - Using the launcher while crouched or prone
-- The rocket, smoke and back blast
+- The rocket in flight, smoke and back blast
+- A movement for loading a new rocket

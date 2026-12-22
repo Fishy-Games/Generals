@@ -41,6 +41,7 @@ async function boot(){
   const act=(a,name,fade=.28)=>{if(a.name===name)return;const c=a.u.clips.find(c=>c.name===name),n=a.mx.clipAction(c);n.reset();n.time=CLIPS[name].loop?a.off*c.duration:0;n.setLoop(CLIPS[name].loop?THREE.LoopRepeat:THREE.LoopOnce);n.clampWhenFinished=true;n.timeScale=a.rate;n.play();if(a.cur&&fade)a.cur.crossFadeTo(n,fade);else a.cur?.stop();a.cur=n;a.name=name;a.wait=0;changed=T};
   // the leader raises his rifle when the player is in first person; a movement picked from the menu plays on everyone
   const move=(dt,fp)=>{for(const a of actors){const want=choice&&(a.rocket||!/^rocket/.test(choice))?choice:(a.i?AUTO[a.i]:fp?'aim':'idle');act(a,want);a.mx.update(dt);const c=CLIPS[a.name],D=a.cur.getClip().duration;
+      if(a.u.rocket)a.u.rocket.visible=!(a.name==='rocket_fire'&&a.cur.time>.04);
       if(!c.loop&&a.cur.time>=D){a.wait+=dt;if(a.wait>(a.name==='fire'?.05:a.name==='death'?1.4:.5)+a.off*.4)a.cur.reset().play(),a.wait=0}
       const h=c.air?Math.max(0,1-((a.cur.time-(c.air[0]+c.air[1])/2)/((c.air[1]-c.air[0])/2))**2)*c.height:0;a.u.root.position.y=a.y+(a.cur.time>c.air?.[0]&&a.cur.time<c.air?.[1]?h:0)}};
   // anti-tank upgrade: the leader and one other carry a launcher
@@ -50,7 +51,7 @@ async function boot(){
   // tracked vehicles: run the wheels and tracks on the spot, each side at its own speed in metres a second
   const DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]},went=[0,0];
   if(tk.running){for(const n in DRIVE)clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;clipBox.blur()}}
-  const pose=(a,name,t)=>{a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;a.mx.update(0)};
+  const pose=(a,name,t)=>{a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
   let ao;if(!LOW){ao=new GTAOPass(S,C,4,4);ao.updateGtaoMaterial({radius:Math.min(.55,close*.11),distanceExponent:1.4,thickness:1.2,scale:1.25,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}
