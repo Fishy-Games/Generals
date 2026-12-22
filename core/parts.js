@@ -21,7 +21,7 @@ export function bolts(b,list,mat=MAT.steel,r=.018,h=.014){for(const[x,y,z,rx=0,r
 export const camo=(shift=0)=>mat('#ffffff',.93,0,1+shift%10*.09);
 export const CLOTH={
   webbing:mat('#665a3f',.95,0,.5),webbingDark:mat('#4a4431',.95,0,.5),glove:mat('#5e4f38',.88,0,.5),gaiter:mat('#5a553c',.97,0,.5),
-  boot:mat('#6b5236',.86,0,.5),sole:mat('#2c241c',.95,0,.5),skin:mat('#8f6a54',.52,0,.25),
+  boot:mat('#5f4930',.86,0,.5),sole:mat('#2a231c',.99,0,.5),skin:mat('#8f6a54',.52,0,.25),
   hard:mat('#6d6146',.66,0,0),black:mat('#1d1d1c',.62,0,0),lens:mat('#0a0c0e',.07,.2,0),polymer:mat('#25241f',.55,0,0),earth:mat('#6a573c',.6,0,0)};
 // camouflage colours: ground, second, green, brown, twig, light fleck
 export const CAMO={usa:['#8d8163','#787255','#646549','#66563f','#443a2c','#a0957a']};
