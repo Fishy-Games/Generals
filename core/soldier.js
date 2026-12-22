@@ -1,0 +1,140 @@
+// The shared skeleton and movements for every foot soldier.
+// Movements are worked out here with inverse kinematics, then baked into ordinary bone keyframes,
+// so the browser, Godot, Unity or Unreal all play the same finished animation. All clips stay on the spot:
+// the game moves the soldier at the speed given in CLIPS and the feet will not slide.
+import * as THREE from 'three';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),{sin,cos,PI,min,max,abs}=Math,TAU=PI*2;
+const v=a=>a.isVector3?a.clone():V(...a),ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,fr=x=>x-Math.floor(x);
+// rotation from turns about x, y and z in radians: z tips forward (negative) or back, y turns, x leans sideways
+export const turn=(z=0,y=0,x=0)=>Q().setFromEuler(new THREE.Euler(x,y,z,'YZX'));
+
+// name, parent. Standard humanoid names, so engines recognise them
+export const BONES=[['Hips',null],['Spine','Hips'],['Chest','Spine'],['Neck','Chest'],['Head','Neck'],
+  ...['Left','Right'].flatMap(s=>[[s+'Shoulder','Chest'],[s+'UpperArm',s+'Shoulder'],[s+'LowerArm',s+'UpperArm'],[s+'Hand',s+'LowerArm'],[s+'UpperLeg','Hips'],[s+'LowerLeg',s+'UpperLeg'],[s+'Foot',s+'LowerLeg']])];
+export const BONE=Object.fromEntries(BONES.map(([n],i)=>[n,i]));
+
+// ---------- skin: how strongly each bone pulls each vertex
+// parts: [[vertex count so far, tag], ...] from the unit; J: joint positions in the modelled pose
+export function skin(geo,parts,J){
+  const p=geo.attributes.position,n=p.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),j=Object.fromEntries(Object.entries(J).map(([k,a])=>[k,v(a)])),P=V(),t=V(),d=V();
+  const near=(a,b)=>{d.copy(b).sub(a);const L=d.lengthSq(),u=max(0,min(1,t.copy(P).sub(a).dot(d)/L));return[t.copy(a).addScaledVector(d,u).distanceTo(P),u*Math.sqrt(L)]};
+  const past=(k,a,c,w)=>{const A=k.clone().sub(a).normalize().add(c.clone().sub(k).normalize()).normalize();return ss(-w,w,t.copy(P).sub(k).dot(A))}; // 0 before the joint, 1 after it
+  const leg=(s,o)=>{const h=j[s+'UpperLeg'],k=j[s+'LowerLeg'],a=j[s+'Foot'],w=past(k,h,a,.055);o[s+'UpperLeg']=1-w;o[s+'LowerLeg']=w;return o};
+  const torso=o=>{const y=P.y,a=ss(.92,1.02,y),b=ss(1.03,1.19,y);o.Hips=1-a;o.Spine=a*(1-b);o.Chest=a*b;return o};
+  const R={
+    boots(){const s=P.z<0?'Left':'Right',w=ss(.15,.225,P.y);return{[s+'Foot']:1-w,[s+'LowerLeg']:w}},
+    legKit(){const s=P.z<0?'Left':'Right',k=j[s+'LowerLeg'];return k.distanceTo(P)<.11?{[s+'UpperLeg']:.5,[s+'LowerLeg']:.5}:leg(s,{})},
+    holster:()=>({RightUpperLeg:1}),belt:()=>({Hips:1}),kit:()=>({Chest:1}),
+    hands(){const s=P.distanceTo(j.RightHand)<P.distanceTo(j.LeftHand)?'Right':'Left',h=j[s+'Hand'],e=j[s+'LowerArm'],w=ss(-.035,.012,t.copy(P).sub(h).dot(d.copy(h).sub(e).normalize()));return{[s+'Hand']:w,[s+'LowerArm']:1-w}},
+    // the sling is sewn to the chest and pulled by the rifle at both ends
+    sling(){const w=1-ss(.02,.26,min(P.distanceTo(j.sling0),P.distanceTo(j.sling1)));return{RightHand:w,Chest:1-w}},
+    head(){const w=ss(-.075,.0,P.y-j.Head.y);return{Head:w,Neck:(1-w)*ss(-.15,-.09,P.y-j.Head.y),Chest:(1-w)*(1-ss(-.15,-.09,P.y-j.Head.y))}},
+    headKit:()=>({Head:1}),
+    uniform(){
+      let s='Left',best=9,b;for(const q of['Left','Right']){const u=near(j[q+'UpperArm'],j[q+'LowerArm']),f=near(j[q+'LowerArm'],j[q+'Hand']);const m=min(u[0],f[0]);if(m<best){best=m;s=q;b=u}}
+      const a=(1-ss(.066,.105,best))*ss(-.02,.09,t.copy(P).sub(j[s+'UpperArm']).dot(d.copy(j[s+'LowerArm']).sub(j[s+'UpperArm']).normalize()));
+      const o={};if(a>.001){const w=past(j[s+'LowerArm'],j[s+'UpperArm'],j[s+'Hand'],.045);o[s+'UpperArm']=a*(1-w);o[s+'LowerArm']=a*w}
+      if(a<.999){const down=1-ss(.79,.935,P.y),r=P.y>.70?ss(-.03,.03,P.z):+(P.z>0),T=torso({});for(const k in T)o[k]=(o[k]||0)+T[k]*(1-a)*(1-down);if(down>0)for(const[q,x]of[['Left',1-r],['Right',r]]){const l=leg(q,{});for(const k in l)o[k]=(o[k]||0)+l[k]*(1-a)*down*x}}
+      return o}};
+  let k=0;for(let i=0;i<n;i++){while(i>=parts[k][0])k++;P.fromBufferAttribute(p,i);
+    const o=Object.entries(R[parts[k][1]]()).filter(e=>e[1]>.003).sort((a,b)=>b[1]-a[1]).slice(0,4),S=o.reduce((a,e)=>a+e[1],0);o.forEach(([b,w],q)=>{I[i*4+q]=BONE[b];W[i*4+q]=w/S})}
+  geo.setAttribute('skinIndex',new THREE.BufferAttribute(I,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));return geo}
+
+export function skeleton(J){
+  const b=BONES.map(([n])=>{const o=new THREE.Bone();o.name=n;return o});
+  BONES.forEach(([n,p],i)=>{const a=v(J[n]);if(p){a.sub(v(J[p]));b[BONE[p]].add(b[i])}b[i].position.copy(a)});return b}
+
+// ---------- posing
+const frame=(dir,pole)=>{const y=dir.clone().normalize().negate(),x=pole.clone().addScaledVector(y,-pole.dot(y)).normalize();return new THREE.Matrix4().makeBasis(x,y,x.clone().cross(y))};
+const bend=(a,c,l1,l2,pole)=>{const D=c.clone().sub(a),L=D.length(),d=min(L,(l1+l2)*.9985);D.normalize();const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(max(0,l1*l1-x*x)),o=pole.clone().addScaledVector(D,-pole.dot(D)).normalize();
+  return{mid:a.clone().addScaledVector(D,x).addScaledVector(o,h),end:a.clone().addScaledVector(D,d),miss:max(0,L-d)}};
+export class Poser{
+  // J: joints of the modelled pose, plus butt (rifle stock), footYaw, magazine (centre of the magazine)
+  constructor(J){this.J=J;this.j=Object.fromEntries(Object.entries(J).filter(([,a])=>a.length===3).map(([k,a])=>[k,v(a)]));this.bones=BONES.map(([n])=>n);this.lim={};this.miss=0;const j=this.j;
+    for(const s of['Left','Right'])for(const[a,m,e]of[['UpperArm','LowerArm','Hand'],['UpperLeg','LowerLeg','Foot']]){const D=j[s+e].clone().sub(j[s+a]).normalize(),pole=j[s+m].clone().sub(j[s+a]);pole.addScaledVector(D,-pole.dot(D)).normalize();
+      this.lim[s+a]={l1:j[s+a].distanceTo(j[s+m]),l2:j[s+m].distanceTo(j[s+e]),pole,f1:frame(j[s+m].clone().sub(j[s+a]),pole).invert(),f2:frame(j[s+e].clone().sub(j[s+m]),pole).invert()}}}
+  // s: hips (position), hipsQ, spineQ, chestQ, neckQ, headQ, aimQ (rifle turn), butt (stock offset from its place in the shoulder),
+  //    feet [{at,q,pole}], elbows [left,right], left {at,q} when that hand is off the rifle, mag {at} or null
+  solve(s){const j=this.j,w={},put=(n,p,q)=>w[n]={p,q},from=(n,parent)=>j[n].clone().sub(j[parent]).applyQuaternion(w[parent].q).add(w[parent].p),I=Q();
+    put('Hips',v(s.hips),s.hipsQ||I);put('Spine',from('Spine','Hips'),s.spineQ||I);put('Chest',from('Chest','Spine'),s.chestQ||I);put('Neck',from('Neck','Chest'),s.neckQ||I);put('Head',from('Head','Neck'),s.headQ||I);
+    const C=w.Chest.q,A=s.aimQ||I;for(const q of['Left','Right']){put(q+'Shoulder',from(q+'Shoulder','Chest'),C);put(q+'UpperArm',from(q+'UpperArm',q+'Shoulder'),C)}
+    // the rifle hangs from the right shoulder; both hands follow it
+    const butt=j.butt.clone().sub(j.RightUpperArm).applyQuaternion(s.buttQ||C).add(w.RightUpperArm.p).add(v(s.butt||[0,0,0])),on=p=>p.clone().sub(j.butt).applyQuaternion(A).add(butt);this.on=on;
+    const limb=(S,U,M,E,at,q,pole)=>{const L=this.lim[S+U],a=w[S+U].p,r=bend(a,at,L.l1,L.l2,pole);this.miss=max(this.miss,U==='UpperArm'?r.miss:0);this.legMiss=max(this.legMiss||0,U==='UpperLeg'?r.miss:0);
+      w[S+U].q=Q().setFromRotationMatrix(frame(r.mid.clone().sub(a),pole).multiply(L.f1));put(S+M,r.mid,Q().setFromRotationMatrix(frame(r.end.clone().sub(r.mid),pole).multiply(L.f2)));put(S+E,r.end,q)};
+    const pole=(S,i)=>s.elbows?.[i]?v(s.elbows[i]).normalize():this.lim[S+'UpperArm'].pole.clone().applyQuaternion(C);
+    limb('Right','UpperArm','LowerArm','Hand',on(j.RightHand),A,pole('Right',1));
+    const l=s.left?.(on,w,A);limb('Left','UpperArm','LowerArm','Hand',l?l.at:on(j.LeftHand),l?.q||A,pole('Left',0));
+    ['Left','Right'].forEach((S,i)=>{const f=s.feet[i];put(S+'UpperLeg',from(S+'UpperLeg','Hips'),I);limb(S,'UpperLeg','LowerLeg','Foot',v(f.at),f.q,v(f.pole).normalize())});
+    const out={'Hips.position':w.Hips.p.toArray()};BONES.forEach(([n,p])=>out[n+'.quaternion']=(p?w[p].q.clone().invert().multiply(w[n].q):w[n].q.clone()).normalize().toArray());
+    out['magazine.position']=l?.mag?l.mag.toArray():[0,0,0];out['magazine.scale']=l?.hide?[.001,.001,.001]:[1,1,1];this.w=w;return out}
+  bake(name,dur,loop,fn,fps=30){const n=Math.round(dur*fps),keys={},T=[];this.miss=this.legMiss=0;
+    for(let i=0;i<=n;i++){const o=this.solve(fn(loop&&i===n?0:i/n));T.push(i/n*dur);for(const k in o)(keys[k]||=[]).push(o[k])}
+    const tr=[];for(const k in keys){const a=keys[k];if(k.endsWith('quaternion'))for(let i=1;i<a.length;i++)if(a[i].reduce((q,x,m)=>q+x*a[i-1][m],0)<0)a[i]=a[i].map(x=>-x);
+      const still=a.every(f=>f.every((x,m)=>abs(x-a[0][m])<1e-5));tr.push(new(k.endsWith('quaternion')?THREE.QuaternionKeyframeTrack:THREE.VectorKeyframeTrack)(k,still?[0]:T,(still?[a[0]]:a).flat()))}
+    const c=new THREE.AnimationClip(name,dur,tr);c.userData={loop,miss:this.miss,legMiss:this.legMiss,game:CLIPS[name]};return c}}
+
+// ---------- the movements
+// speed in m/s is how fast the game must move the soldier while the clip plays
+export const CLIPS={aim:{loop:1},idle:{loop:1},
+  walk_forward:{loop:1,speed:1.6},walk_back:{loop:1,speed:1.4},walk_left:{loop:1,speed:1.4},walk_right:{loop:1,speed:1.4},
+  run_forward:{loop:1,speed:3.2},run_back:{loop:1,speed:2.4},run_left:{loop:1,speed:2.6},run_right:{loop:1,speed:2.6},
+  crouch:{loop:1},crouch_forward:{loop:1,speed:1.4},crouch_back:{loop:1,speed:1.2},crouch_left:{loop:1,speed:1.2},crouch_right:{loop:1,speed:1.2},
+  prone:{loop:1},prone_forward:{loop:1,speed:.6},prone_back:{loop:1,speed:.5},
+  jump:{loop:0,air:[.2,.806],height:.45},fire:{loop:0},reload:{loop:0},death:{loop:0}};
+const DIR={forward:[1,0],back:[-1,0],left:[0,-1],right:[0,1]};
+export function soldierClips(P){
+  const j=P.j,fy=P.J.footYaw,foot=(i,y=0,p=0)=>turn(p,y).multiply(turn(0,-fy[i])),stand=(i,dy=0)=>({at:[j[S[i]+'Foot'].x,j[S[i]+'Foot'].y+dy,j[S[i]+'Foot'].z],q:turn(0,0),pole:P.lim[S[i]+'UpperLeg'].pole.toArray()}),S=['Left','Right'];
+  const H=[j.Hips.x,j.Hips.y,j.Hips.z],LOW=turn(-.62,.42),out=[],breathe=t=>sin(t*TAU);
+  // ready stance with the rifle up, exactly as modelled, plus breathing
+  const aim=t=>({hips:[H[0],H[1]-.002+.002*breathe(t),H[2]],chestQ:turn(.006*breathe(t)),headQ:turn(.003*breathe(t)),aimQ:turn(.004*breathe(t+.1),.003*sin(t*TAU*2)),feet:[stand(0),stand(1)]});
+  // relaxed, rifle lowered across the body, looking about
+  const idle=t=>{const b=breathe(t*2),l=sin(t*TAU);return{hips:[H[0]-.01,H[1]-.004+.003*b,H[2]+.012*l],hipsQ:turn(.02,0,.012*l),spineQ:turn(.05,.03*l),chestQ:turn(.07+.008*b,.05*l),neckQ:turn(.06,.12*l),headQ:turn(-.02,.34*sin(t*TAU+.6)+.06*sin(t*TAU*2)),aimQ:LOW.clone().multiply(turn(.012*b)),butt:[.012,-.075+.003*b,.012],feet:[stand(0),stand(1)]}};
+  // walking, running and crouch-walking share one gait
+  const gait=(d,v0,o)=>t=>{const[fx,fz]=d,c=o.crouch||0,run=ss(1.7,3,v0),L=o.L,duty=o.duty,reach=min(L*duty,o.max),sw=sin(t*TAU),bob=cos(t*TAU*2),lead=[.0,.5];
+    const feet=[0,1].map(i=>{const u=fr(t+lead[i]),z=(i?1:-1)*(.105+.03*c)*(abs(fz)?.95:1);let x,y=0,p=0;
+      if(u<duty){const k=u/duty;x=reach*(.5-k);p=-.55*ss(.68,1,k)*max(0,fx)*(1-.4*c)+.16*(1-ss(0,.16,k))*max(0,fx);y=.075*ss(.68,1,k)*max(0,fx)*(1-.4*c)}
+      else{const k=(u-duty)/(1-duty);x=reach*(-.5+ss(0,1,k)*.75+k*.25);const up=sin(k*PI);y=(.055+.07*run-.02*c)*up+.075*(1-ss(0,.4,k))*max(0,fx)*(1-.4*c);p=(-.55*(1-ss(.0,.55,k))+.16*ss(.6,1,k))*max(0,fx)*(1-.4*c)-.25*run*up*max(0,fx)}
+      const yaw=(i?-.14:.06)+(abs(fz)?-fz*.12:0);
+      return{at:[fx*x+(o.fwd?.[i]||0),.10+y,z+fz*x],q:foot(i,yaw,p),pole:[1,0,(i?.22:-.10)+(c?(i?.18:-.12):0)]}});
+    const lean=-(o.lean||0)*fx,hy=o.hip+(run?.022:.014)*bob*-1*(1-.4*c);
+    return{hips:[-.01+.012*run*fx,hy,.016*sw*(1-.5*c)],hipsQ:turn(lean*.4,.09*sw*fx,.03*sw),spineQ:turn(lean*.7-.2*c,.02*sw*fx),chestQ:turn(lean-.30*c,-.06*sw*fx*(1+run),-.01*sw),neckQ:turn(lean*.4-.12*c),headQ:turn(.01*bob),
+      aimQ:o.low?turn(-.42+.03*bob,.40-.04*sw):turn(.010*bob,-.012*sw),butt:o.low?[.02,-.055+.012*bob,.006*sw]:[0,-.004+.004*bob,0],feet}};
+  // low crouch on the back foot
+  const crouchFeet=[{at:[.27,.10,-.15],q:foot(0,.06),pole:[1,.1,-.10]},{at:[-.27,.193,.16],q:foot(1,-.35,-.75),pole:[1,-.35,.42]}];
+  const crouch=t=>{const b=breathe(t);return{hips:[-.05,.525+.002*b,.02],hipsQ:turn(-.12),spineQ:turn(-.22),chestQ:turn(-.26+.006*b),neckQ:turn(-.12),headQ:turn(.003*b),aimQ:turn(.004*breathe(t+.1),.003*sin(t*TAU*2)),feet:crouchFeet}};
+  // flat on the ground, propped on the elbows
+  const prone=(d,amt)=>t=>{const b=amt?0:breathe(t),sw=sin(t*TAU)*amt,legs=[0,1].map(i=>{const u=fr(t+i*.5),k=amt*(u<.6?.5-u/.6:-.5+ss(0,1,(u-.6)/.4))*.40*d,z=i?1:-1;return{at:[-1.285+.23*amt+k,.205+(u>=.6?.03*amt*sin((u-.6)/.4*PI):0),z*(.17+.06*amt)+sw*.02],q:foot(i,z*-.30,-1.32),pole:[.12,-.25,z]}});
+    return{hips:[-.455+.01*sin(t*TAU*2)*amt,.232,.02*sw],hipsQ:turn(-1.36,0,.10*sw),spineQ:turn(-1.27,.04*sw),chestQ:turn(-1.17+.006*b,.05*sw,.05*sw),neckQ:turn(-.55),headQ:turn(-.02+.003*b),aimQ:turn(.004*b,.02*sw),buttQ:turn(-.35),butt:[.0,.030,0],elbows:[[-.15,-1,-.55],[-.15,-1,.75]],feet:legs}};
+  const add=(n,dur,fn)=>out.push(Object.assign(P.bake(n,dur,!!CLIPS[n].loop,fn),{}));
+  add('aim',3.2,aim);add('idle',7,idle);
+  for(const k in DIR){const d=DIR[k],side=!!d[1];
+    let v0=CLIPS['walk_'+k].speed,o={L:side?1.02:1.10,duty:.60,max:.66,hip:.868,lean:.05};add('walk_'+k,o.L/v0,gait(d,v0,o));
+    v0=CLIPS['run_'+k].speed;o={L:side?1.55:k=='back'?1.6:2.05,duty:side?.40:.36,max:.80,hip:side?.835:.838,lean:.17,low:1};add('run_'+k,o.L/v0,gait(d,v0,o));
+    v0=CLIPS['crouch_'+k].speed;o={L:side?.84:.98,duty:.60,max:.60,hip:.60,lean:.04,crouch:1,fwd:[.03,-.03]};add('crouch_'+k,o.L/v0,gait(d,v0,o))}
+  add('crouch',3.2,crouch);add('prone',3.4,prone(1,0));add('prone_forward',.72/.6,prone(1,1));add('prone_back',.72/.5,prone(-1,1));
+  // blend two whole poses
+  const blend=(a,b,t)=>{if(t<=0)return a;if(t>=1)return b;const q=(k)=>(a[k]||Q()).clone().slerp(b[k]||Q(),t),l=(m,n)=>v(m||[0,0,0]).lerp(v(n||[0,0,0]),t).toArray();
+    return{hips:l(a.hips,b.hips),hipsQ:q('hipsQ'),spineQ:q('spineQ'),chestQ:q('chestQ'),neckQ:q('neckQ'),headQ:q('headQ'),aimQ:q('aimQ'),butt:l(a.butt,b.butt),feet:[0,1].map(i=>({at:l(a.feet[i].at,b.feet[i].at),q:a.feet[i].q.clone().slerp(b.feet[i].q,t),pole:l(a.feet[i].pole,b.feet[i].pole)}))}};
+  // jump: dip, push off, tuck, land. The game adds the height; CLIPS.jump.air says when the feet are off the ground
+  const base=aim(0),dip=(y,c)=>({...base,hips:[-.02,H[1]-y,0],hipsQ:turn(-.10*c),spineQ:turn(-.16*c),chestQ:turn(-.18*c),neckQ:turn(-.08*c),feet:base.feet}),off={...base,hips:[.02,H[1]+.012,0],feet:[{at:[.10,.180,-.12],q:foot(0,.05,-.55),pole:[1,0,-.1]},{at:[-.12,.185,.13],q:foot(1,-.2,-.6),pole:[1,0,.25]}]},
+    tuck={...dip(.0,.8),hips:[0,H[1],0],butt:[0,-.01,0],feet:[{at:[.16,.33,-.12],q:foot(0,.05,-.18),pole:[1,.1,-.1]},{at:[-.16,.30,.13],q:foot(1,-.2,-.5),pole:[1,0,.25]}]},pre={...base,hips:[.0,H[1]-.01,0],feet:[{at:[.13,.12,-.13],q:foot(0,.05,.06),pole:[1,0,-.1]},{at:[-.12,.12,.14],q:foot(1,-.3,.0),pole:[1,0,.25]}]};
+  const J=[[0,base],[.12,dip(.15,1)],[.2,off],[.44,tuck],[.78,pre],[.806,pre],[.90,dip(.17,1.1)],[1.2,base]];
+  add('jump',1.2,t=>{t*=1.2;let i=0;while(i<J.length-2&&t>J[i+1][0])i++;return blend(J[i][1],J[i+1][1],ss(J[i][0],J[i+1][0],t))});
+  add('fire',.12,t=>{const k=t<.18?t/.18:(1-(t-.18)/.82)**2,a=aim(0);return{...a,chestQ:turn(.010*k),headQ:turn(.004*k),aimQ:turn(.013*k,-.004*k),butt:[-.013*k,.002*k,0]}});
+  // reload: rifle canted in, left hand strips the magazine, drops it, fetches a new one from the chest, seats it, slaps the bolt catch
+  const well=j.magazine.clone().add(V(-.035,-.115,-.040)),bolt=j.magazine.clone().add(V(-.095,.115,-.075)),steps=[[0,'grip'],[.13,'well'],[.21,'well'],[.29,'low'],[.40,'pouch'],[.48,'pouch'],[.62,'under'],[.70,'well'],[.75,'well'],[.83,'bolt'],[.87,'bolt'],[1,'grip']];
+  add('reload',2.2,t=>{const c=ss(0,.12,t)*(1-ss(.86,1,t)),slap=.03*Math.exp(-(((t-.71)/.02)**2)),a=aim(0);
+    return{...a,chestQ:turn(-.05*c),neckQ:turn(-.10*c),headQ:turn(-.30*c*(1-.4*ss(.5,.7,t)),-.05*c),aimQ:turn(.20*c+slap,.10*c,-.42*c),butt:[.02*c,-.03*c,-.01*c],
+      left:(on,w,A)=>{const spot={grip:()=>on(j.LeftHand),well:()=>on(well),low:()=>on(well.clone().add(V(-.06,-.07,-.07))),under:()=>on(well.clone().add(V(-.03,-.05,-.02))),bolt:()=>on(bolt),
+          pouch:()=>j.pouch.clone().sub(j.Chest).applyQuaternion(w.Chest.q).add(w.Chest.p)};
+        let i=0;while(i<steps.length-2&&t>steps[i+1][0])i++;const k=ss(steps[i][0],steps[i+1][0],t),at=spot[steps[i][1]]().lerp(spot[steps[i+1][1]](),k);
+        const palm=ss(.05,.13,t)*(1-ss(.90,1,t)),q=A.clone().multiply(turn(-.10*palm,.15*palm,.30*palm)),held=t>.19&&t<.72,mag=held?at.clone().sub(on(well)).applyQuaternion(A.clone().invert()):null;
+        return{at,q,mag,hide:t>.40&&t<.47}}}});
+  // death: knees go, falls onto the back
+  const down={hips:[-.36,.262,.03],hipsQ:turn(1.30,.10),spineQ:turn(1.18,.12),chestQ:turn(1.05,.16,.05),neckQ:turn(1.10,.30),headQ:turn(1.22,.55),aimQ:turn(-.13,.42,-.9),butt:[-.02,.05,-.05],feet:[{at:[.33,.115,-.24],q:foot(0,.35,1.15),pole:[.35,1,-.55]},{at:[.42,.125,.22],q:foot(1,-.45,1.25),pole:[.25,1,.8]}]},
+    knees={hips:[-.12,.56,.02],hipsQ:turn(.16,.05),spineQ:turn(.10,.10),chestQ:turn(.02,.14,.06),neckQ:turn(-.15),headQ:turn(-.35,.1),aimQ:turn(-.35,.35),butt:[0,-.06,0],feet:[{at:[.24,.10,-.15],q:foot(0,.15,.0),pole:[1,.3,-.35]},{at:[-.14,.12,.17],q:foot(1,-.55,-.25),pole:[1,.2,.7]}]},
+    hit={...base,hips:[-.03,H[1]-.02,.01],chestQ:turn(.12,-.12),spineQ:turn(.06,-.05),neckQ:turn(-.05),headQ:turn(.10,-.1),aimQ:turn(.12,-.05)};
+  const D=[[0,base],[.10,hit],[.52,knees],[1.02,down],[1.14,{...down,hips:[-.36,.278,.03]}],[1.24,down],[1.6,down]];
+  add('death',1.6,t=>{t*=1.6;let i=0;while(i<D.length-2&&t>D[i+1][0])i++;const k=(t-D[i][0])/(D[i+1][0]-D[i][0]),e=i==2?k*k:ss(0,1,k);return blend(D[i][1],D[i+1][1],e)});
+  return out}

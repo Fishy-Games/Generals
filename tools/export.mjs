@@ -21,6 +21,10 @@
 // both unsigned-byte normalised. Godot exposes those as UV and UV2 in shaders,
 // which is verified by godot/vehicle.gdshader actually using them. Decal
 // meshes keep their real UVs in TEXCOORD_0 and a textured material instead.
+//
+// Soldiers: a unit whose build() returns skinned meshes and clips also gets a glTF skin (JOINTS_0, WEIGHTS_0,
+// inverse bind matrices, standard humanoid bone names) and one glTF animation per clip. Clips are plain bone
+// keyframes, so nothing from core/soldier.js is needed in the engine.
 import fs from 'fs';
 import zlib from 'zlib';
 import {UNITS} from '../assets/index.js';
@@ -320,6 +324,8 @@ function weld(geo, kind) {
   const col = geo.attributes.color?.array;
   const ap = geo.attributes.aP?.array;
   const uv = geo.attributes.uv?.array;
+  const si = geo.attributes.skinIndex?.array, sw = geo.attributes.skinWeight?.array;
+  const outJoints = [], outWeights = [];
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   const vertex = i => {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
@@ -330,6 +336,7 @@ function weld(geo, kind) {
       u0 = [toByte(ap[i * 4]), toByte(ap[i * 4 + 1])];       // edge, roughness
       u1 = [toByte(ap[i * 4 + 2]), toByte(ap[i * 4 + 3] / 2)]; // metalness, paint/2 (camo shifts paint past 1)
       key = [x, y, z, nx, ny, nz, ...c, ...u0, ...u1].join(',');
+      if (si) for (let a = 0; a < 4; a++) key += `,${si[i * 4 + a]},${sw[i * 4 + a]}`;
     } else {
       u0 = [uv[i * 2], 1 - uv[i * 2 + 1]]; // glTF UV origin is top-left
       key = [x, y, z, nx, ny, nz, u0[0], u0[1]].join(',');
@@ -342,6 +349,7 @@ function weld(geo, kind) {
       if (c) outCol.push(...c);
       outUv0.push(...u0);
       if (u1) outUv1.push(...u1);
+      if (si) for (let a = 0; a < 4; a++) { outJoints.push(si[i * 4 + a]); outWeights.push(sw[i * 4 + a]); }
       for (let a = 0; a < 3; a++) {
         const v = [x, y, z][a];
         if (v < min[a]) min[a] = v;
@@ -356,7 +364,7 @@ function weld(geo, kind) {
     const c = srcIndex ? srcIndex[t * 3 + 2] : t * 3 + 2;
     outIndex.push(vertex(a), vertex(b), vertex(c));
   }
-  return {outPos, outNor, outCol, outUv0, outUv1, outIndex, min, max, triCount};
+  return {outPos, outNor, outCol, outUv0, outUv1, outJoints, outWeights, outIndex, min, max, triCount};
 }
 
 function meshPrimitive(glb, geo, kind, material) {
@@ -378,6 +386,12 @@ function meshPrimitive(glb, geo, kind, material) {
   } else {
     attrs.TEXCOORD_0 = glb.addAccessor(
       Buffer.from(new Float32Array(w.outUv0).buffer), 5126, 'VEC2', w.outUv0.length / 2,
+      {target: 34962});
+  }
+  if (w.outJoints.length) {
+    attrs.JOINTS_0 = glb.addAccessor(Buffer.from(new Uint16Array(w.outJoints).buffer), 5123, 'VEC4', w.outJoints.length / 4,
+      {target: 34962});
+    attrs.WEIGHTS_0 = glb.addAccessor(Buffer.from(new Float32Array(w.outWeights).buffer), 5126, 'VEC4', w.outWeights.length / 4,
       {target: 34962});
   }
   const indices = glb.addAccessor(
@@ -433,18 +447,22 @@ function decalMaterial(mesh) {
   return material;
 }
 
+// Node index of every exported object, and the skinned meshes still waiting for their skin.
+const nodeOf = new Map(), skinned = [];
+
 function convert(obj, fallbackName) {
-  const node = {name: roleName.get(obj) || fallbackName};
+  const node = {name: roleName.get(obj) || obj.name || fallbackName};
   const p = obj.position, q = obj.quaternion, s = obj.scale;
   if (p.x || p.y || p.z) node.translation = [p.x, p.y, p.z];
   if (q.x || q.y || q.z || q.w !== 1) node.rotation = [q.x, q.y, q.z, q.w];
   if (s.x !== 1 || s.y !== 1 || s.z !== 1) node.scale = [s.x, s.y, s.z];
+  if (obj.isSkinnedMesh) skinned.push([node, obj.skeleton]);
   if (obj.isMesh) {
     const kind = obj.geometry.attributes.aP ? 'vehicle' : 'decal';
     const material = kind === 'vehicle' ? vehicleMaterial : decalMaterial(obj);
     const {primitive, tris, verts} = meshPrimitive(glb, obj.geometry, kind, material);
     totalTris += tris; totalVerts += verts; meshCount++;
-    if (!roleName.has(obj)) node.name = kind === 'vehicle' ? fallbackName : `decal-${decalCount - 1}`;
+    if (!roleName.has(obj) && !obj.name) node.name = kind === 'vehicle' ? fallbackName : `decal-${decalCount - 1}`;
     node.mesh = glb.json.meshes.push({name: node.name, primitives: [primitive]}) - 1;
   }
   const children = obj.children.map((child, i) => {
@@ -457,7 +475,9 @@ function convert(obj, fallbackName) {
     return convert(child, name);
   });
   if (children.length) node.children = children;
-  return glb.json.nodes.push(node) - 1;
+  const index = glb.json.nodes.push(node) - 1;
+  nodeOf.set(obj, index);
+  return index;
 }
 
 // Name the three vehicle meshes by role for the Godot side: the hull mesh is
@@ -465,6 +485,40 @@ function convert(obj, fallbackName) {
 const rootIndex = convert(unit.root, meta.id);
 glb.json.scenes[0].nodes = [rootIndex];
 glb.json.nodes[rootIndex].extras = {generals: {meta}};
+
+// ---------- skeleton and animations ----------
+const skins = new Map();
+for (const [node, skeleton] of skinned) {
+  if (!skins.has(skeleton)) {
+    const inverse = new Float32Array(skeleton.bones.length * 16);
+    skeleton.boneInverses.forEach((m, i) => m.toArray(inverse, i * 16));
+    glb.json.skins ||= [];
+    skins.set(skeleton, glb.json.skins.push({
+      name: 'soldier',
+      joints: skeleton.bones.map(b => nodeOf.get(b)),
+      skeleton: nodeOf.get(skeleton.bones[0]),
+      inverseBindMatrices: glb.addAccessor(Buffer.from(inverse.buffer), 5126, 'MAT4', skeleton.bones.length),
+    }) - 1);
+  }
+  node.skin = skins.get(skeleton);
+}
+const PATHS = {position: 'translation', quaternion: 'rotation', scale: 'scale'};
+for (const clip of unit.clips || []) {
+  const anim = {name: clip.name, samplers: [], channels: []}, times = new Map();
+  for (const track of clip.tracks) {
+    const dot = track.name.lastIndexOf('.'), target = unit.root.getObjectByName(track.name.slice(0, dot));
+    if (!target) throw new Error(`${clip.name}: nothing called ${track.name}`);
+    const key = track.times.join();
+    if (!times.has(key)) times.set(key, glb.addAccessor(Buffer.from(new Float32Array(track.times).buffer), 5126, 'SCALAR', track.times.length,
+      {min: [Math.min(...track.times)], max: [Math.max(...track.times)]}));
+    const path = PATHS[track.name.slice(dot + 1)];
+    const output = glb.addAccessor(Buffer.from(new Float32Array(track.values).buffer), 5126, path === 'rotation' ? 'VEC4' : 'VEC3', track.times.length);
+    const sampler = anim.samplers.push({input: times.get(key), output, interpolation: 'LINEAR'}) - 1;
+    anim.channels.push({sampler, target: {node: nodeOf.get(target), path}});
+  }
+  glb.json.animations ||= [];
+  glb.json.animations.push(anim);
+}
 
 fs.mkdirSync('godot/assets', {recursive: true});
 const glbPath = `godot/assets/${id}.glb`;
@@ -475,11 +529,13 @@ const metaOut = {
   export: {
     tool: 'tools/export.mjs',
     triangles: totalTris, meshes: meshCount, weldedVertices: totalVerts,
+    ...(unit.clips ? {bones: skinned[0][1].bones.length, animations: Object.fromEntries(unit.clips.map(c => [c.name, {seconds: +c.duration.toFixed(3), ...c.userData.game}]))} : {}),
     axes: '+x forward, +y up, +z right, unchanged from authoring (right-handed)',
     paintData: 'TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint/2), ubyte normalised; COLOR_0 linear vertex colour',
   },
 };
 fs.writeFileSync(`godot/assets/${id}.json`, JSON.stringify(metaOut, null, 2) + '\n');
 console.log(`${glbPath}: ${(data.length / 1048576).toFixed(2)} MiB, ${totalTris} triangles, ` +
-  `${meshCount} meshes, ${totalVerts} welded vertices, ${decalCount} decal texture(s)`);
+  `${meshCount} meshes, ${totalVerts} welded vertices, ${decalCount} decal texture(s)` +
+  (unit.clips ? `, ${skinned[0][1].bones.length} bones, ${unit.clips.length} animations` : ''));
 console.log(`godot/assets/${id}.json: meta + export record`);

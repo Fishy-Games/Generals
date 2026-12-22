@@ -80,6 +80,7 @@ The triangle budgets further down are for the closest view only. Working targets
 | `assets/index.js` | The list of units, one line each |
 | `core/builder.js` | Mesh builder: bevelled solids, turned parts, tubes, bags |
 | `core/sculpt.js` | Organic shapes: bodies, clothing folds, gloves, boots, webbing straps |
+| `core/soldier.js` | Skeleton and movements shared by every soldier |
 | `core/parts.js` | Shared colours, camouflage, bolts, markings |
 | `core/world.js` | Light, sky, sea, terrain, plants, vehicle paint and soldier materials |
 | `core/viewer.js` | Camera, zoom, input, post-processing |
@@ -97,8 +98,11 @@ Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-9
 - Sculpt bodies, sleeves, gloves and boots with `core/sculpt.js`. Build hard kit with `core/builder.js`.
 - Shape the hands round the weapon. No mitten hands, no gaps between fingers and grip.
 - A new faction needs its camouflage colours added to `CAMO` first, as a `core/` change.
-- `build()` returns `{ root, head, weapon, eye, muzzle }`. `head` is hidden in first person.
-- Soldiers are true to scale and appear as a squad, normally five. Set `meta.squad`. All members share one set of meshes, and the player zooms into the leader. A squad adds a sixth standard render, `squad.jpg`.
+- `build()` returns `{ root, head, weapon, eye, muzzle, sight, magazine, clips }`. `head` is hidden in first person, and `sight` is where the camera goes when aiming down sights.
+- **Every soldier uses the skeleton and movements in `core/soldier.js`.** The unit only lists its joint positions in `JOINTS` and tags each part (`uniform`, `boots`, `hands`, `kit` and so on) so it follows the right bones. Never write a movement for one unit only.
+- Movements are baked into ordinary bone keyframes, so any engine can play them. They stay on the spot: the game moves the soldier at the speed listed in `CLIPS`, or the feet will slide.
+- Bones use standard humanoid names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, then `Left` or `Right` with `Shoulder`, `UpperArm`, `LowerArm`, `Hand`, `UpperLeg`, `LowerLeg`, `Foot`).
+- Soldiers are true to scale and appear as a squad, normally five. Set `meta.squad`. All members share one set of meshes, and the player zooms into the leader. Soldiers add two standard renders: `squad.jpg`, and `movements.jpg` with a frame from each movement.
 - `meta.view` is `{ close, look, soft }`: nearest camera distance, height the camera looks at, and softness of the ground shade.
 
 ## Hard rules
@@ -185,8 +189,9 @@ The browser is where units are built; it may not be where the finished game runs
 - [ ] `npm run check` passes
 - [ ] `npm run export -- <unit-id>` succeeds for every new or changed unit
 - [ ] `RULES.md` is written, with every value marked Decided or Proposed
-- [ ] All five renders are current: hero, side, rear, command, first-person (plus `squad.jpg` for soldiers)
+- [ ] All five renders are current: hero, side, rear, command, first-person (plus `squad.jpg` and `movements.jpg` for soldiers)
 - [ ] No floating, overlapping or see-through parts in any view
+- [ ] Soldiers: every movement looked at in the viewer, with no feet in the ground and hands on the weapon
 - [ ] Turret and gun turn about the right points without cutting through the hull
 - [ ] Faction is clear from the command view
 - [ ] First-person view isn't blocked
