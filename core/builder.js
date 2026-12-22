@@ -57,7 +57,7 @@ export class Builder{
   tube(pts,r,mat,seg=6,div=0,closed=false){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),closed,'catmullrom',div?.5:0.01);return this.geo(new THREE.TubeGeometry(c,div||pts.length*3,r,seg,closed),mat)}
   bar(a,b,r,mat,seg=7){return this.geo(new THREE.TubeGeometry(new THREE.LineCurve3(V(...a),V(...b)),1,r,seg),mat)}
   // soft stuffed bag
-  bag(x,y,z,sx,sy,sz,mat,seed=1){const g=new THREE.SphereGeometry(1,30,20),p=g.attributes.position,q=e=>Math.sign(e)*Math.abs(e)**.55;
+  bag(x,y,z,sx,sy,sz,mat,seed=1,seg=30){const g=new THREE.SphereGeometry(1,seg,Math.round(seg*2/3)),p=g.attributes.position,q=e=>Math.sign(e)*Math.abs(e)**.55;
     for(let i=0;i<p.count;i++){let X=q(p.getX(i)),Y=q(p.getY(i)),Z=q(p.getZ(i));const w=1+.035*Math.sin(X*9+seed+Z*3)+.03*Math.sin(Z*13+Y*5+seed*2)+.02*Math.sin(X*23+Y*17);p.setXYZ(i,X*sx/2*w,Y*sy/2*w,Z*sz/2*w)}
     g.computeVertexNormals();return this.at(x,y,z).geo(g,mat).pop()}
   geometry(){const g=new THREE.BufferGeometry(),f=(k,a,s)=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,s));f('position',this.p,3);f('normal',this.n,3);f('color',this.c,3);f('aP',this.a,4);return g}

@@ -26,21 +26,34 @@ A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer. The mous
 | `assets/<faction>/<unit-id>/*.jpg` | The five standard renders of that unit |
 | `assets/index.js` | The list of units, one line each |
 | `core/builder.js` | Mesh builder: bevelled solids, turned parts, tubes, bags |
-| `core/parts.js` | Shared colours, bolts, stencil markings |
-| `core/world.js` | Light, sky, sea, terrain, plants, vehicle paint shader |
+| `core/sculpt.js` | Organic shapes: bodies, clothing folds, gloves, boots, webbing straps |
+| `core/parts.js` | Shared colours, camouflage, bolts, markings |
+| `core/world.js` | Light, sky, sea, terrain, plants, vehicle paint and soldier materials |
 | `core/viewer.js` | Camera, zoom, input, post-processing |
 | `tools/` | Checker and screenshot renderer |
 
 Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-90m` or `ah-64-apache`.
+
+## Soldiers
+
+`assets/usa/army-ranger` is the standard for people.
+
+- Use `infantryMat(meta)`. Pick surfaces from `CLOTH` and `camo(n)` in `core/parts.js`; give each pouch a different `n` so the pattern breaks at the seams.
+- Sculpt bodies, sleeves, gloves and boots with `core/sculpt.js`. Build hard kit with `core/builder.js`.
+- Shape the hands round the weapon. No mitten hands, no gaps between fingers and grip.
+- A new faction needs its camouflage colours added to `CAMO` first, as a `core/` change.
+- `build()` returns `{ root, head, weapon, eye, muzzle }`. `head` is hidden in first person.
+- Soldiers are true to scale and appear as a squad, normally five. Set `meta.squad`. All members share one set of meshes, and the player zooms into the leader. A squad adds a sixth standard render, `squad.jpg`.
+- `meta.view` is `{ close, look, soft }`: nearest camera distance, height the camera looks at, and softness of the ground shade.
 
 ## Hard rules
 
 1. **Everything is built in code.** No downloaded models, textures, photos or sounds.
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine; build them from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground vehicles sit on y = 0 and are centred on the origin.
-4. **Real dimensions.** Record published sizes and at least two sources in `meta`. Overall width and length must be within 3%.
+4. **Real dimensions.** Record published sizes and at least two sources in `meta`. Vehicle width and length must be within 3%.
 5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green. Never define a colour inside a unit.
-6. **Painted parts use `vehicleMat(meta)`**, which adds the shared dust, streaks, chips and edge wear. Don't write a separate paint shader for one unit.
+6. **Vehicles use `vehicleMat(meta)`**, which adds the shared dust, streaks, chips and edge wear. **Soldiers use `infantryMat(meta)`.** Don't write a separate paint shader for one unit.
 7. **Don't change light, sky, camera, exposure or colour grading to flatter a unit.** Fix the unit.
 8. **A unit change stays in that unit's folder**, plus its line in `assets/index.js`. Changes to `core/` affect every unit, so they go in a separate pull request with new renders of all units.
 9. **No `Math.random` in a unit.** The same code must build the same unit for both players.
@@ -80,7 +93,7 @@ export function build() {
 
 - `eye` is an empty object where the first-person camera sits, looking along +x.
 - `muzzle` is an empty object where shots leave the weapon, with +x pointing out.
-- `turret` and `gun` are required for tanks. The viewer currently supports turreted ground vehicles only. The first aircraft, ship, building or soldier needs a `core/` change first.
+- `turret` and `gun` are required for tanks. The viewer currently supports turreted ground vehicles and soldiers. The first aircraft, ship or building needs a `core/` change first.
 - The paint shader reads height from the mesh's own coordinates. Keep mesh coordinates measured from the ground even when a part has its own pivot; the Abrams gun shows how.
 
 ## Adding a unit

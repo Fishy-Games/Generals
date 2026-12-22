@@ -1,5 +1,6 @@
 // Coast at last light: sky, sea, terrain, grass, scrub, rocks and the shared surface shaders.
 import * as THREE from 'three';
+import {CAMO} from './parts.js';
 export const SUN=new THREE.Vector3(-.93,.27,.16).normalize();
 export const SEA=-26;
 const rnd=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(77);
@@ -15,7 +16,7 @@ function noiseTex(S){
     for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const c=pt[((cy+q+N)%N)*N+(cx+p+N)%N],dx=cx+p+c[0]-X,dy=cy+q+c[1]-Y;m=Math.max(m,1-(dx*dx+dy*dy)/(c[2]*c[2]*.42))}
     const st=v=>Math.max(0,Math.min(255,((v-.5)*1.7+.5)*255));d[i]=st(r(x,y));d[i+1]=st(g(x,y));d[i+2]=Math.sqrt(Math.max(0,m))*255;d[i+3]=st(a(x,y))}
   const t=new THREE.DataTexture(d,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
-export const U={uN:{value:null},uT:{value:0},uSun:{value:SUN},uFoot:{value:new THREE.Vector2(3.5,1.5)}};
+export const U={uN:{value:null},uT:{value:0},uSun:{value:SUN},uFoot:{value:new THREE.Vector2(3.5,1.5)},uSoft:{value:1.5}};
 
 // ---------- haze: warm toward the sun, blue away from it, shared by every material
 const v3=v=>`vec3(${v.x.toFixed(5)},${v.y.toFixed(5)},${v.z.toFixed(5)})`;
@@ -101,7 +102,7 @@ export function makeGround(n){
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vGN=normal;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vW;varying vec3 vGN;uniform sampler2D uN;uniform vec2 uFoot;float gRuf,gAO;
+      varying vec3 vW;varying vec3 vGN;uniform sampler2D uN;uniform vec2 uFoot;uniform float uSoft;float gRuf,gAO;
       const vec2 kH=vec2(${cH.toFixed(5)},${sH.toFixed(5)});
       vec2 rd(vec2 p){float S=dot(p,kH);return vec2(S,-p.x*kH.y+p.y*kH.x-9.*(1.-cos(S/46.)));}
       vec4 T(vec2 p,float f){return texture2D(uN,p*f);}
@@ -122,7 +123,7 @@ export function makeGround(n){
       float sy=vW.y*.9+a2*5.;vec3 rk=mix(vec3(.16,.13,.10),vec3(.40,.32,.235),clamp(texture2D(uN,vec2(P.x*.03+P.y*.02,sy*.05)).g*1.3-.2+.3*a3,0.,1.));c=mix(c,rk,st);
       float wet=smoothstep(${(SEA+4).toFixed(1)},${(SEA+.5).toFixed(1)},vW.y);c*=1.-.6*wet;
       // vehicle contact shade
-      vec2 q=vec2(dot(P,kH),-P.x*kH.y+P.y*kH.x);vec2 bx=max(abs(q)-uFoot,0.);gAO=mix(1.,smoothstep(-.1,1.5,length(bx)),.82);
+      vec2 q=vec2(dot(P,kH),-P.x*kH.y+P.y*kH.x);vec2 bx=max(abs(q)-uFoot,0.);gAO=mix(1.,smoothstep(-.0667*uSoft,uSoft,length(bx)),.82);
       gAO*=mix(.72+.28*a4,1.,d);
       gRuf=mix(.96,.86,d)-.5*wet;diffuseColor.rgb=c;`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRuf;')
@@ -237,6 +238,41 @@ export function vehicleMat(meta){
       k*=mix(1.,.72,in_);diffuseColor.rgb=k;}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(tR,.04,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=tM;')
     .replace('#include <normal_fragment_maps>','{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float a=dFdx(tH),b=dFdy(tH);vec3 q=cross(dy,normal),r=cross(normal,dx);float dt=dot(dx,q);float fd=1.-smoothstep(9.,26.,length(vViewPosition));normal=normalize(abs(dt)*normal-sign(dt)*(a*q+b*r)*fd);}')
+    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=tAO;reflectedLight.indirectSpecular*=tAO;')};
+  return m}
+// ---------- people: camouflage, cloth, webbing, skin and hard kit in one material
+export function infantryMat(meta){
+  const pal=CAMO[meta.faction];if(!pal)throw new Error('Add camouflage colours for '+meta.faction+' to core/parts.js');
+  const col=pal.map(h=>{const c=new THREE.Color(h);return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`});
+  const m=new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:1});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aP;varying vec4 vA;varying vec3 vO;varying vec3 vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvA=aP;vO=position;vNo=normal;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec4 vA;varying vec3 vO;varying vec3 vNo;uniform sampler2D uN;float tR,tM,tH,tAO;
+      vec4 tp(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=w.x+w.y+w.z;return texture2D(uN,p.zy)*w.x+texture2D(uN,p.xz)*w.y+texture2D(uN,p.xy)*w.z;}
+      vec3 camo(vec3 p,vec3 n){vec3 q=p*vec3(1.,1.75,1.);vec4 a=tp(q*.62,n),b=tp(q*1.15+.37,n),c=tp(q*2.0+.71,n);
+        vec3 k=mix(${col[0]},${col[1]},smoothstep(.40,.60,a.r));
+        k=mix(k,${col[2]},smoothstep(.535,.600,b.r*.72+a.g*.28)*.88);
+        k=mix(k,${col[3]},smoothstep(.585,.615,c.r*.70+b.g*.30)*.85);
+        k=mix(k,${col[4]},smoothstep(.690,.708,a.g*.55+c.r*.45)*.85);
+        k=mix(k,${col[5]},smoothstep(.690,.708,b.g*.60+(1.-c.r)*.40)*.7);return k;}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+      {vec3 n=normalize(vNo);float w=vA.w,isC=step(.9,w),cl=step(.4,w),sk=step(.2,w)*(1.-cl),hd=1.-cl-sk;
+      vec4 a=tp(vO*1.3,n),b=tp(vO*4.3+.3,n),c=tp(vO*13.,n);float far=length(vViewPosition),fine=1.-smoothstep(2.2,6.,far);
+      vec3 k=diffuseColor.rgb;tR=vA.y;tM=vA.z;
+      if(isC>.5)k=camo(vO+(w-1.)*vec3(3.1,5.3,7.7),n);
+      k*=mix(1.,.80+.40*b.g,cl);k*=mix(1.,.86+.28*c.a,cl*fine);                 // sun-faded, uneven cloth
+      k=mix(k,k*1.35+.012,cl*vA.x*.30);                                          // frayed seams and strap edges
+      k=mix(k,k*vec3(1.05,.90,.85),sk*smoothstep(.45,.8,b.g)*.5);tR-=sk*.10*b.a;
+      float wr=vA.x*hd*smoothstep(.42,.66,b.g*.5+a.r*.5);k=mix(k,k*1.8+.02,wr*.55);tR=mix(tR,.40,wr*.4);
+      float low=smoothstep(.62,.02,vO.y+(a.g-.5)*.35),up=smoothstep(.6,1.,n.y);
+      float du=clamp(low*.66+up*.16+smoothstep(.60,.85,a.g)*.15,0.,.8)*(1.-sk)*(1.-step(vA.y,.12)*.85)*(1.-step(.98,vA.y)*.6);
+      k=mix(k,mix(vec3(.36,.285,.195),vec3(.46,.37,.265),b.g),du*mix(.55,.72,cl));tR=mix(tR,.96,du);
+      tH=cl*(a.g*.0040+b.g*.0016+c.a*.00035*fine)+hd*(c.a*.00012*fine)+sk*c.a*.00020*fine;
+      tAO=mix(1.,.62,smoothstep(.1,.9,-n.y));tAO*=mix(1.,.80,cl*smoothstep(.55,.25,b.g));
+      diffuseColor.rgb=k;}`)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(tR,.05,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=tM;')
+    .replace('#include <normal_fragment_maps>','{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float a=dFdx(tH),b=dFdy(tH);vec3 q=cross(dy,normal),r=cross(normal,dx);float dt=dot(dx,q);float fd=1.-smoothstep(6.,18.,length(vViewPosition));normal=normalize(abs(dt)*normal-sign(dt)*(a*q+b*r)*fd);}')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=tAO;reflectedLight.indirectSpecular*=tAO;')};
   return m}
 export function initNoise(S){U.uN.value=noiseTex(S)}
