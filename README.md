@@ -2,7 +2,11 @@
 
 Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a continuous mouse-wheel zoom from the command view into a unit's first-person view.
 
-![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)
+### [Open the live viewer](https://fishy-games.github.io/Generals/)
+
+[![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/)
+
+It runs in the browser on a computer or phone and shows whatever is on the `main` branch. The first load takes a few seconds.
 
 **Status: building units one at a time.** There is no gameplay or multiplayer yet.
 
