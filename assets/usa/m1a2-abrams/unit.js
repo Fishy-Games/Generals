@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
 import {vehicleMat} from '../../../core/world.js';
+import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 
 export const meta={
   id:'m1a2-abrams',name:'M1A2 Abrams',faction:'usa',kind:'tank',
@@ -12,7 +13,7 @@ export const meta={
   shelter:[1.76,1.5],           // running gear inside this half width and below this height is kept dark
   gunLimits:[-10,20],           // depression and elevation, degrees
   sources:['https://en.wikipedia.org/wiki/M1_Abrams','https://www.globalsecurity.org/military/systems/ground/m1-intro.htm'],
-  known:['Wheels and tracks are part of the hull mesh, so they cannot turn yet','Road wheels are evenly spaced; the real tank has a gap after the first pair','Front hull is plainer than the real vehicle']
+  known:['Wheels and suspension do not rise and fall over bumps yet','Front hull is plainer than the real vehicle']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,track:TRK,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const bolts=(b,list,mat=TAN2)=>rawBolts(b,list,mat);
@@ -37,26 +38,14 @@ function sprocket(b,x,y,z,r,s){
   for(let i=0;i<10;i++){const a=i/10*6.283;b.at(.225,Math.cos(a)*r*.42,Math.sin(a)*r*.42).cyl(0,.026,.015,STEEL,6,.004).pop()}
   b.pop()}
 
-const WX=[2.36,1.60,.84,.08,-.68,-1.44,-2.2],WR=.315,WY=.40,ZC=1.43;
-function trackPath(){
-  const R=.05,cs=[[3.16,.84,.30],[-3.18,.82,.32],...WX.map(x=>[x,WY,WR])],pts=[];
-  for(const[x,y,r]of cs)for(let i=0;i<72;i++){const a=i/72*6.283;pts.push([x+Math.cos(a)*(r+R),y+Math.sin(a)*(r+R)])}
-  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
-  const h=ps=>{const o=[];for(const p of ps){while(o.length>1&&cr(o.at(-2),o.at(-1),p)<=0)o.pop();o.push(p)}o.pop();return o};
-  const hull=[...h(pts),...h([...pts].reverse())],out=[],n=hull.length;let L=0;const seg=hull.map((p,i)=>{const q=hull[(i+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);L+=l;return l});
-  const N=Math.round(L/.182);let i=0,acc=0;
-  for(let k=0;k<N;k++){const d=k/N*L;while(acc+seg[i]<d){acc+=seg[i];i++}const p=hull[i],q=hull[(i+1)%n],t=(d-acc)/seg[i];let x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t;
-    const top=y>1.0&&Math.abs(x)<3;if(top)y-=.045*Math.abs(Math.sin((x+3)*2.05));out.push([x,y,Math.atan2(q[1]-p[1],q[0]-p[0])])}
-  return out}
-
-function track(b,z){
-  for(const[x,y,a]of trackPath()){ // local -y is outward (ground side)
-    b.at(x,y,z,0,0,a);
-    for(const o of[-.155,.155]){b.box(0,0,o,.135,.052,.262,.01,TRK);b.box(0,-.038,o,.118,.04,.235,.012,RUB);
-      for(const e of[-.068,.068])b.at(e,0,o-.13).push(new THREE.Matrix4().makeRotationY(-Math.PI/2)).cyl(0,.26,.021,STEEL,8,.004).pop().pop()}
-    b.loft([[-.045,.02,-.028],[.045,.02,-.028],[.045,.02,.028],[-.045,.02,.028]],[[-.018,.125,-.012],[.018,.125,-.012],[.018,.125,.012],[-.018,.125,.012]],.006,TRK);
-    for(const s of[-1,1])b.box(.09,0,s*.302,.14,.058,.034,.01,TRK);
-    b.pop()}}
+// the real tank leaves a wider gap behind the first road wheel
+const WX=[2.40,1.50,.76,.02,-.72,-1.46,-2.2],WR=.315,WY=.40,ZC=1.43;
+const IDLER=[3.16,.84,.29],SPROCKET=[-3.18,.82,.32];
+const link=b=>{ // one link, ground side down
+  for(const o of[-.155,.155]){b.box(0,0,o,.135,.052,.262,.01,TRK);b.box(0,-.038,o,.118,.04,.235,.012,RUB);
+    for(const e of[-.068,.068])b.at(e,0,o-.13).push(new THREE.Matrix4().makeRotationY(-Math.PI/2)).cyl(0,.26,.021,STEEL,8,.004).pop().pop()}
+  b.loft([[-.045,.02,-.028],[.045,.02,-.028],[.045,.02,.028],[-.045,.02,.028]],[[-.018,.125,-.012],[.018,.125,-.012],[.018,.125,.012],[-.018,.125,.012]],.006,TRK);
+  for(const s of[-1,1])b.box(.09,0,s*.302,.14,.058,.034,.01,TRK)};
 
 function hull(){
   const b=new Builder();
@@ -78,7 +67,8 @@ function hull(){
       b.prism(i==0?[[x0,lo],[x1-.32,lo],[x1,.88],[x1,tp(x1)],[x0,tp(x0)]]:[[x0,lo],[x1,lo],[x1,tp(x1)],[x0,tp(x0)]],1.755,1.755+t,.012,TAN);
       const zz=1.755+t;
       for(const u of[.14,.5,.86])bolts(b,[[x0+(x1-x0)*u,tp(x0+(x1-x0)*u)-.065,zz,Math.PI/2],[x0+(x1-x0)*u,.72+(i==6?.14:0),zz,Math.PI/2]]);
-      b.box((x0+x1)/2,1.10,zz+.012,.22,.03,.024,.006,TAN2);b.box(x0+.03,tp(x0),zz-.02,.09,.10,.05,.01,TAN2);
+      if(i!==2)b.box((x0+x1)/2,1.10,zz+.012,.22,.03,.024,.006,TAN2); // the third panel carries the chevron
+      b.box(x0+.03,tp(x0),zz-.02,.09,.10,.05,.01,TAN2);
       if(i>1)b.box((x0+x1)/2,.665+(i==6?.15:0),zz+.004,(x1-x0)*.9,.035,.012,.004,TAN2)}
     // rear mudguard + sponson lip
     b.box(-.45,1.465,1.715,4.9,.03,.19,.008,TAN);
@@ -93,11 +83,9 @@ function hull(){
     b.box(-3.80,.80,.72,.2,.13,.055,.015,TAN2);b.at(-3.92,.79,.72,Math.PI/2,0,0).geo(new THREE.TorusGeometry(.062,.018,8,18),STEEL).pop();
     // tail lights
     b.box(-3.955,1.43,1.42,.05,.12,.26,.01,TAN2);b.box(-3.985,1.43,1.36,.02,.05,.07,.006,RED);b.box(-3.985,1.43,1.47,.02,.05,.07,.006,RED);
-    // running gear
-    for(const x of WX){wheel(b,x,WY,ZC,WR,1);b.at(x+.17,.60,1.05,0,0,.75).box(0,0,0,.52,.15,.12,.03,TAN2).pop()}
-    wheel(b,3.16,.84,ZC,.29,1);sprocket(b,-3.18,.82,ZC,.32,1);
+    // suspension arms and return rollers
+    for(const x of WX){b.at(x+.17,.60,1.05,0,0,.75).box(0,0,0,.52,.15,.12,.03,TAN2).pop()}
     for(const x of[1.9,-.2])b.at(x,1.06,1.2,0,-Math.PI/2,0).cyl(0,.3,.09,RUB,18).pop();
-    track(b,ZC);
     // stowed tow cable on the deck edge
     b.tube([[1.9,1.50,1.50],[1.0,1.505,1.58],[-.3,1.50,1.56],[-1.2,1.52,1.58],[-2.2,1.60,1.53],[-3.2,1.62,1.55],[-3.5,1.62,1.40],[-3.2,1.63,1.28],[-2.4,1.60,1.30]],.017,STEEL,8,90);
     for(const x of[1.2,-.6,-2.0,-3.0])b.box(x,x<-1.4?1.58:1.50,1.56,.05,.07,.09,.008,TAN2);
@@ -197,6 +185,7 @@ function turret(){
   bolts(b,[-.9,-.45,0,.45,.9].map(z=>[-1.02,2.40,z]));
   return b.geometry()}
 
+const barrel=x=>x>.9?.9+(x-.9)*.9305:x;
 function gun(){ // pivot at trunnion; barrel along x
   const b=new Builder();
   b.loft([[-.10,-.27,-.47],[-.10,-.27,.47],[-.10,.27,.47],[-.10,.27,-.47]],[[.34,-.19,-.36],[.34,-.19,.36],[.34,.22,.36],[.34,.22,-.36]],.025,TAN);
@@ -208,22 +197,26 @@ function gun(){ // pivot at trunnion; barrel along x
     .lathe([[4.235,.061],[3.5,.060],[3.5,0]],32,HOLE).pop();
   b.box(4.70,.112,0,.085,.055,.06,.012,DARK);
   for(const x of[1.32,2.05,3.18,3.98])for(const a of[.5,-.5])b.at(x,0,0,a,0,0).box(0,.125-(x-1)*.009,0,.05,.02,.03,.004,STEEL).pop();
-  return b.geometry()}
+  // published length with the gun forward is 9.77 m; bring the barrel to it
+  const g=b.geometry(),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,barrel(p.getX(i)));return g}
 
 
 export function build(){
   const mat=vehicleMat(meta);
   const root=new THREE.Group(),mk=g=>{const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m};
   const H=mk(hull()),T=new THREE.Group(),G=new THREE.Group();T.position.set(.05,0,0);T.add(mk(turret()));G.position.set(1.22,1.99,0);const gg=gun();gg.translate(0,1.99,0);const gm=mk(gg);gm.position.y=-1.99;G.add(gm);T.add(G);root.add(H,T);
+  const running=new RunningGear(root,mat,ZC),shape=f=>{const b=new Builder();f(b);return b.geometry()},road=shape(b=>wheel(b,0,WY,ZC,WR,1)),loop=trackLoop([[IDLER[0],IDLER[1],.30],SPROCKET,...WX.map(x=>[x,WY,WR])]);
+  WX.forEach((x,i)=>running.wheel(road,'road_wheel_'+(i+1),x,WY,WR));running.wheel(shape(b=>wheel(b,0,IDLER[1],ZC,IDLER[2],1)),'idler',IDLER[0],IDLER[1],IDLER[2]);
+  running.wheel(shape(b=>sprocket(b,0,SPROCKET[1],ZC,SPROCKET[2],1)),'sprocket',SPROCKET[0],SPROCKET[1],11*loop.pitch/(2*Math.PI));running.track(trackGeometry(new Builder(),loop,ZC,link),loop.pitch);
   const chev=(g,w,h)=>{g.fillStyle='#1c1b18';g.beginPath();for(const[x,y]of[[.06,.9],[.5,.1],[.94,.9],[.74,.9],[.5,.46],[.26,.9]])g.lineTo(w*x,h*y);g.fill()};
   const num=(g,w,h)=>{g.fillStyle='#1c1b18';g.font=`700 ${h*.8}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('SD-21',w/2,h/2)};
   for(const s of[-1,1]){const d=decal(chev,.34,.34);d.position.set(1.18,1.10,s*1.812);if(s<0)d.rotation.y=Math.PI;root.add(d);
-    const n=decal(num,.52,.15);n.position.set(-3.42,1.33,s*1.803);if(s<0)n.rotation.y=Math.PI;}
-  const f=decal(num,.40,.11);f.position.set(3.985,.93,-1.44);f.rotation.set(0,Math.PI/2,0);root.add(f);
+    const n=decal(num,.52,.15,256,2+s);n.position.set(-2.31,1.255,s*1.812);if(s<0)n.rotation.y=Math.PI;root.add(n)}
+  const f=decal(num,.40,.11);f.position.set(4.0065,.92,-1.44);f.rotation.set(0,Math.PI/2,.172,'ZYX');root.add(f);
   // name along the thermal sleeve
   const nm=decal((g,w,h)=>{g.fillStyle='#1c1b18';g.font=`700 ${h*.72}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('LAST LIGHT',w/2,h/2)},.62,.11,512);
   for(const s of[-1,1]){const g=new THREE.CylinderGeometry(.1495,.1505,.62,24,1,true,-.40,.8),m=nm.clone();m.geometry=g;m.rotation.set(0,0,0);
-    const h=new THREE.Group();h.add(m);m.rotation.z=s>0?Math.PI/2:-Math.PI/2;m.geometry=new THREE.PlaneGeometry(.46,.085,1,8);const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=p.getY(i)/.15;p.setXYZ(i,p.getX(i),Math.sin(a)*.1515,Math.cos(a)*.1515)}m.geometry.computeVertexNormals();m.rotation.set(0,s>0?0:Math.PI,0);h.position.set(2.75,0,0);G.add(h)}
+    const h=new THREE.Group();h.add(m);m.rotation.z=s>0?Math.PI/2:-Math.PI/2;m.geometry=new THREE.PlaneGeometry(.46,.085,1,8);const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=p.getY(i)/.15;p.setXYZ(i,p.getX(i),Math.sin(a)*.1515,Math.cos(a)*.1515)}m.geometry.computeVertexNormals();m.rotation.set(0,s>0?0:Math.PI,0);h.position.set(barrel(2.75),0,0);G.add(h)}
   // anchors: where the first-person camera sits, and where shells leave the barrel (+x is forward)
-  const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.95,3.14,.10);T.add(eye);muzzle.position.set(4.80,0,0);G.add(muzzle);
-  return{root,turret:T,gun:G,eye,muzzle}}
+  const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.95,3.14,.10);T.add(eye);muzzle.position.set(barrel(4.80),0,0);G.add(muzzle);
+  return{root,turret:T,gun:G,eye,muzzle,running}}

@@ -1,25 +1,62 @@
 // Checks every unit against AGENTS.md. Run: npm run check
-import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS} from '../core/soldier.js';import {UNITS} from '../assets/index.js';
-const g=new Proxy({},{get:(t,k)=>k in t?t[k]:()=>{},set:(t,k,v)=>(t[k]=v,1)});globalThis.document={createElement:()=>({getContext:()=>g})};
+import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas} from './fingerprint.mjs';
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'];
-let bad=0;
+// size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
+const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
+let bad=0;const V=THREE.Vector3,canvases=fakeCanvas();
+// Math.random is refused while a unit builds, wherever the call comes from. three.js may still use it for its own internal ids
+const noRandom=f=>{const r=Math.random;Math.random=()=>{const w=new Error().stack.split('\n').slice(2,4);if(w[0].includes('generateUUID'))return r();throw new Error('Math.random was used while building the unit, in: '+w.map(s=>s.trim()).join(' < '))};try{return f()}finally{Math.random=r}};
+const index=fs.readFileSync('assets/index.js','utf8'),ids=[...index.matchAll(/^\s*'([^']+)'\s*:/gm)].map(m=>m[1]);for(const id of new Set(ids))if(ids.filter(x=>x===id).length>1){bad++;console.log(`FAIL ${id} is listed twice in assets/index.js`)}
 for(const[id,load]of Object.entries(UNITS)){
-  const er=[],ok=(c,m)=>c||er.push(m),{meta,build}=await load(),dir=`assets/${meta.faction}/${id}`;
+  const er=[],ok=(c,m)=>c||er.push(m),{meta,build}=await load(),dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry';
+  // files and record
   ok(meta.id===id,'meta.id must match the id in assets/index.js');ok(['usa','russia'].includes(meta.faction),'meta.faction must be usa or russia');
   ok(fs.existsSync(dir+'/unit.js'),`the unit must live in ${dir}`);ok(BUDGET[meta.kind],'meta.kind must be one of '+Object.keys(BUDGET).join(', '));
   const rb=fs.existsSync(dir+'/RULES.md')?fs.readFileSync(dir+'/RULES.md','utf8'):'';ok(rb,'missing RULES.md');ok(!rb||/Decided|Proposed/.test(rb),'mark the values in RULES.md as Decided or Proposed');
-  ok(meta.sources?.length>1,'list at least two sources in meta.sources');ok(Array.isArray(meta.known),'meta.known must list known gaps (it may be empty)');
-  const src=fs.readFileSync(dir+'/unit.js','utf8');ok(!/new THREE\.Color|mat\('#/.test(src),'take colours from core/parts.js');ok(!/TextureLoader|GLTFLoader|OBJLoader|FBXLoader/.test(src),'no imported models or textures');ok(!/Math\.random/.test(src),'no Math.random in a unit');
-  for(const v of meta.squad>1?[...VIEWS,'squad']:VIEWS)ok(fs.existsSync(`${dir}/${v}.jpg`),`missing ${v}.jpg (npm run shot -- ${id})`);
-  const u=build();ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(meta.kind==='infantry')ok(u.head&&meta.view,'infantry must return head and set meta.view');if(meta.kind==='infantry')ok(meta.squad>=1&&meta.squad<=8,'infantry must set meta.squad (1 to 8)');
-  if(meta.kind==='infantry'){const names=(u.clips||[]).map(c=>c.name),lost=Object.keys(CLIPS).filter(n=>!names.includes(n)),bones=BONES.filter(([n])=>!u.root.getObjectByName(n)?.isBone);
-    ok(!lost.length,'missing movements: '+lost.join(', '));ok(!bones.length,'missing bones: '+bones.map(b=>b[0]).join(', '));ok(u.sight&&u.magazine,'infantry must return sight and magazine');
-    for(const c of u.clips||[]){ok(c.userData.miss<.035,`${c.name}: a hand is ${(c.userData.miss*100).toFixed(1)} cm short of where it should be`);ok(c.userData.legMiss<.03,`${c.name}: a foot is ${(c.userData.legMiss*100).toFixed(1)} cm short`)}}if(meta.kind==='tank')ok(u.turret&&u.gun,'a tank must also return turret and gun');
-  u.root.updateMatrixWorld(true);let tris=0,meshes=0,nan=0;
-  u.root.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position;tris+=(o.geometry.index?o.geometry.index.count:p.count)/3*(o.count||1);for(const v of p.array)if(!Number.isFinite(v))nan++});
-  ok(!nan,`${nan} broken vertex values`);ok(tris<=BUDGET[meta.kind],`${tris} triangles, budget ${BUDGET[meta.kind]}`);ok(meshes<=24,`${meshes} meshes, limit 24`);
-  const b=new THREE.Box3().setFromObject(u.root),s=b.getSize(new THREE.Vector3()),near=(a,w,n)=>ok(Math.abs(a/w-1)<=.03,`${n} is ${a.toFixed(2)} m, published ${w} m (3% allowed)`);
-  // published width is the hull over its skirts, so turret fittings don't count
-  const hb=new THREE.Box3();for(const c of u.root.children)if(c!==u.turret)hb.expandByObject(c);const w=hb.max.z-hb.min.z;if(meta.size.width)near(w,meta.size.width,'width');if(meta.size.overall)near(s.x,meta.size.overall,'overall length');if(['tank','vehicle','infantry'].includes(meta.kind))ok(Math.abs(b.min.y)<.05,`lowest point is ${b.min.y.toFixed(3)} m, should sit on y=0`);
-  console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${meshes} meshes, ${s.x.toFixed(2)} m long, ${w.toFixed(2)} m wide`);er.forEach(e=>console.log('     - '+e));bad+=er.length}
+  ok(new Set(meta.sources||[]).size>1,'list at least two different sources in meta.sources');for(const s of meta.sources||[])ok(/^https:\/\/[^\s/]+\.[^\s/]+\/\S+/.test(s),`not a full source address: ${s}`);
+  ok(Array.isArray(meta.known),'meta.known must list known gaps (it may be empty)');
+  const src=fs.readFileSync(dir+'/unit.js','utf8');ok(!/new THREE\.Color|mat\('#/.test(src),'take colours from core/parts.js');ok(!/(Texture|GLTF|OBJ|FBX|Image|File)Loader/.test(src),'no imported models or textures');ok(!/ShaderMaterial|onBeforeCompile/.test(src),'no shader of its own; use the shared materials');
+  let u;canvases.length=0;try{u=noRandom(build)}catch(e){er.push(e.message)}
+  if(u){
+    ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(tank)ok(u.turret&&u.gun&&u.running,'a tank must also return turret, gun and running');
+    u.root.updateMatrixWorld(true);const made=[...canvases],drawn=made.map(c=>JSON.stringify(c.drawn)).join();
+    // the same code must give the same unit every time
+    const print=fingerprint(u);canvases.length=0;const again=noRandom(build);ok(fingerprint(again)===print&&canvases.map(c=>JSON.stringify(c.drawn)).join()===(man?'':drawn),'two builds came out different');
+    // size and budget. Meshes that share one shape count once: the game draws them together
+    let tris=0,parts=0,nan=0;const shapes=new Set(),maps=new Set(),solid=[];
+    u.root.traverse(o=>{if(!o.isMesh)return;parts++;shapes.add(o.geometry.uuid);const p=o.geometry.attributes.position;tris+=(o.geometry.index?o.geometry.index.count:p.count)/3*(o.count||1);for(const v of p.array)if(!Number.isFinite(v))nan++;if(o.material.map)maps.add(o.material.map.image);else solid.push(o)});
+    ok(!nan,`${nan} broken vertex values`);ok(tris<=BUDGET[meta.kind],`${tris} triangles, budget ${BUDGET[meta.kind]}`);ok(shapes.size<=24,`${shapes.size} different meshes, limit 24`);
+    const box=measure(u.root),s=box.getSize(new V()),near=(a,w,n)=>ok(Math.abs(a/w-1)<=.03,`${n} is ${a.toFixed(2)} m, published ${w} m (3% allowed)`);
+    // published width and hull length are the hull's own, so turret fittings don't count
+    const hb=new THREE.Box3();for(const c of u.root.children)if(c!==u.turret)measure(c,hb);const hs=hb.getSize(new V());
+    if(meta.size.width)near(hs.z,meta.size.width,'width');if(meta.size.hull)near(hs.x,meta.size.hull,'hull length');if(meta.size.overall)near(s.x,meta.size.overall,'overall length');
+    if(['tank','vehicle','infantry'].includes(meta.kind))ok(Math.abs(box.min.y)<.05,`lowest point is ${box.min.y.toFixed(3)} m, should sit on y=0`);
+    // straight ahead is +x for the camera and the muzzle. Soldiers are modelled a few degrees off, so they get more room
+    const ahead=o=>new V(1,0,0).transformDirection(o.matrixWorld).x;ok(ahead(u.eye)>.99,'eye must look along +x');ok(ahead(u.muzzle)>(man?.99:.999),'muzzle must point along +x');
+    const ray=new THREE.Raycaster(),hit=(o,d,far)=>{ray.set(o,d);ray.near=0;ray.far=far;return ray.intersectObjects(solid,false)[0]},at=o=>o.getWorldPosition(new V());solid.forEach(o=>o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+    if(!man){ok(!hit(at(u.muzzle),new V(1,0,0),30),'something is in front of the muzzle');ok(!hit(at(u.eye),new V(1,0,0),1),'the first-person camera is inside or behind something')}
+    if(tank){
+      // roof: the most common height of upward-facing turret plate
+      const h={},t=u.turret.children.find(c=>c.isMesh),p=t.geometry.attributes.position,a=new V,b=new V,c=new V;for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1).sub(a);c.fromBufferAttribute(p,i+2).sub(a);b.cross(c);if(b.y/(b.length()||1)>.98){const k=a.y.toFixed(1);h[k]=(h[k]||0)+b.length()/2}}
+      const roof=+Object.entries(h).sort((x,y)=>y[1]-x[1])[0][0];if(meta.size.roof)ok(Math.abs(roof-meta.size.roof)<=.1,`turret roof is about ${roof} m, published ${meta.size.roof} m`);
+      // the turret turns on its ring and the gun tips on its trunnion
+      const tp=at(u.turret),gp=at(u.gun);ok(Math.abs(tp.z)<.05&&Math.abs(gp.z)<.05,'turret and gun pivots must be on the centre line');ok(Math.abs(gp.y-at(u.muzzle).y)<.1,'the gun must tip about a point level with the barrel');
+      const[lo,hi]=meta.gunLimits;ok(lo<0&&hi>0&&lo>=-20&&hi<=70,'meta.gunLimits must be [lowest, highest] in degrees');
+      for(const w of u.running?.wheels||[])ok(Math.abs(at(w.node).y)>w.radius*.9,`${w.node.name} is not on its axle`);for(const k of u.running?.tracks||[])ok(k.node.geometry.morphAttributes.position?.length===1,`${k.node.name} can't roll`)}
+    // markings: every one that is drawn must be on the unit, and not buried in it
+    const stray=made.filter(c=>!maps.has(c)).length;ok(!stray,`${stray} marking(s) are drawn but never added to the unit`);
+    u.root.traverse(o=>{if(!o.isMesh||!o.material.map)return;const g=o.geometry.attributes,p=g.position,i=p.count>>1,c=new THREE.Box3().setFromBufferAttribute(p).getCenter(new V());let best=0,bd=9;for(let k=0;k<p.count;k++){const d=c.distanceTo(new V().fromBufferAttribute(p,k));if(d<bd){bd=d;best=k}}
+      const n=new V().fromBufferAttribute(g.normal,best).transformDirection(o.matrixWorld),q=(p.count===4?c:new V().fromBufferAttribute(p,best)).applyMatrix4(o.matrixWorld);
+      ok(!hit(q.clone().addScaledVector(n,.001),n,.6),`a marking at ${q.toArray().map(v=>v.toFixed(2)).join(', ')} is hidden behind something`);if(!man)ok(hit(q.clone().addScaledVector(n,.02),n.clone().negate(),.06),`a marking at ${q.toArray().map(v=>v.toFixed(2)).join(', ')} is floating off the surface`)});
+    if(man){
+      ok(u.head&&meta.view,'infantry must return head and set meta.view');ok(meta.squad>=1&&meta.squad<=8,'infantry must set meta.squad (1 to 8)');
+      const names=(u.clips||[]).map(c=>c.name),gone=Object.keys(CLIPS).filter(n=>!names.includes(n)),bones=BONES.filter(([n])=>!u.root.getObjectByName(n)?.isBone);
+      ok(!gone.length,'missing movements: '+gone.join(', '));ok(!bones.length,'missing bones: '+bones.map(b=>b[0]).join(', '));ok(u.sight&&u.magazine,'infantry must return sight and magazine');
+      for(const c of u.clips||[]){ok(c.userData.miss<.035,`${c.name}: a hand is ${(c.userData.miss*100).toFixed(1)} cm short of where it should be`);ok(c.userData.legMiss<.03,`${c.name}: a foot is ${(c.userData.legMiss*100).toFixed(1)} cm short`)}}
+    // renders: all there, and taken of the unit as it is now
+    const views=[...VIEWS,...(man?['squad','movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
+    const missing=views.filter(v=>!fs.existsSync(`${dir}/${v}.jpg`)),old=views.filter(v=>!missing.includes(v)&&rec[v]!==print);ok(!missing.length,`missing renders: ${missing.join(', ')} (npm run shot -- ${id})`);ok(!old.length,`out of date renders: ${old.join(', ')} (npm run shot -- ${id})`);
+    console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${shapes.size} different meshes in ${parts} parts, ${s.x.toFixed(2)} m long, ${hs.z.toFixed(2)} m wide`)}
+  else console.log(`FAIL ${id}`);
+  er.forEach(e=>console.log('     - '+e));bad+=er.length}
 process.exit(bad?1:0);

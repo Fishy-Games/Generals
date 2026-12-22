@@ -342,32 +342,34 @@ Until then: no port, and no gameplay that assumes a platform.
 - [ ] Browser viewer kept as the asset lab and shareable demo, or
       formally retired by the owner.
 
-## Known issues (recorded 2026-12-23)
+## Settled on 2026-12-23
 
-Honest list, so nobody rediscovers these the hard way:
+- **The master ruleset is settled.** `AGENTS.md` is the owner's approved version. Where this file and
+  `AGENTS.md` differ, `AGENTS.md` wins.
+- **Mesh limit vs separate wheels:** copies of one mesh count once. The Abrams now has separate wheels
+  and rolling tracks and uses 14 of its 24.
+- **Fixed on the Abrams:** SD-21 numbers added and visible, barrel shortened so overall length is 9.78 m
+  against 9.77 m published, a skirt handle that crossed the chevron removed.
+- **Fixed in shared code:** marking wear no longer uses random numbers.
+- **Checker:** now covers hull length, roof height, pivots, camera and muzzle direction, repeat builds,
+  random numbers anywhere in a build, missing or hidden markings, source addresses, duplicate ids and
+  out-of-date renders.
+- **Automatic checks:** `.github/workflows/check.yml` runs the checker and exporter on every pull request.
 
-- **SD-21 decals missing on the Abrams.** The side number decals are
-  built in `unit.js` but never added to the scene, and the front one is
-  embedded inside the fender geometry. The chevron and barrel name made
-  it; the numbers did not. Same absence in browser and export.
-- **`Math.random` decal wear** in `core/parts.js` breaks the determinism
-  rule in the viewer (the exporter seeds it). Fix by seeding or a
-  deterministic wear pattern in core.
-- **No CI and no licence.** `npm run check` must pass by rule, but
-  nothing enforces it on a pull request yet. The repo is public with no
-  LICENSE, so reuse/contribution rights are undefined until the owner
-  picks one.
-- **Abrams overall length** measures about 10.04–10.05 m against
-  9.77 m published — inside the 3% tolerance, but only just. Hull length
-  and roof height are not checked by the checker.
-- **Mesh limit vs separate wheels** (see AGENTS.md): unresolved, owner
-  to decide before the next tracked or wheeled unit.
-- **Checker limits:** it does not verify renders are current,
-  `eye`/`muzzle` orientation, turret pivots, or export success. Export
-  is a manual merge gate until CI exists.
-- **Viewer dependencies:** three.js and fonts load from CDNs, so the
-  viewer does not run offline despite three being in the lockfile;
-  `npm start` pulls an unpinned `http-server` via npx.
+## Known issues
+
+- **Godot stress scene needs updating.** It draws only the hull, turret and gun. Wheels and tracks are now
+  separate, so it has to draw `road_wheel_1_right_mesh`, `idler_right_mesh`, `sprocket_right_mesh` and
+  `track_right` as well, or its tanks have no running gear. The 20 draw calls measured earlier will rise.
+  `godot/main.gd` also puts the paint shader on those three meshes by name, so the new ones need adding there too.
+- **Soldiers can't use that method as it is.** Godot's MultiMesh doesn't play skeletons. 100 squads is 500
+  animated soldiers, so distant ones need their movements baked into a texture or played at a lower rate.
+  This is untested and may matter more than the tanks.
+- **No licence.** The repo is public without one, so nobody else has clear rights to reuse or contribute.
+  The owner has to choose.
+- **Scenery** is about 3.9 million triangles with no lighter versions.
+- **The viewer needs the internet:** three.js and the font load from outside.
+- **Fog** replaces part of three.js's own shader code. Safe while the version stays pinned.
 
 ## Undecided
 
