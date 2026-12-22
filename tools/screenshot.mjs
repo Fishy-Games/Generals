@@ -1,9 +1,10 @@
-// Renders the five standard views of a unit into its folder. Run: npm run shot -- m1a2-abrams
+// Renders the standard views of a unit into its folder. Run: npm run shot -- m1a2-abrams
 import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import {UNITS} from '../assets/index.js';
 const id=process.argv[2]||Object.keys(UNITS)[0];if(!UNITS[id]){console.error('Unknown unit '+id);process.exit(1)}
 const {meta}=await UNITS[id](),out=process.env.OUT||`assets/${meta.faction}/${id}`;
-// zoom, camera yaw, pitch offset, turret yaw, gun elevation. Fixed for every unit so they can be compared.
-const VIEWS={hero:[.62,.50,.02,-.13,.03],side:[.70,-.62,.06,0,.03],rear:[.70,3.3,.25,-.13,.03],command:[0,.52,0,-.13,.03],'first-person':[1,.52,0,-.13,.03]};
+// zoom, camera yaw, pitch offset, turret yaw, gun elevation, show the squad. Fixed for every unit so they can be compared.
+const VIEWS={hero:[.62,.50,.02,-.13,.03,0],side:[.70,-.62,.06,0,.03,0],rear:[.70,3.3,.25,-.13,.03,0],command:[0,.52,0,-.13,.03],'first-person':[1,.52,0,-.13,.03]};
+if(meta.squad>1)VIEWS.squad=[.46,.95,-.12,0,.03];
 const only=process.argv[3],[w,h]=(process.env.SIZE||'1920x1080').split('x').map(Number);
 const srv=http.createServer((q,s)=>{const f='.'+q.url.split('?')[0].replace(/\/$/,'/index.html');if(!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('js')?'text/javascript':'text/html'});s.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');
 await new Promise(r=>srv.on('listening',r));
