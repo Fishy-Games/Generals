@@ -4,4 +4,5 @@ export const UNITS={
   'army-ranger':()=>import('./usa/army-ranger/unit.js'),
   'motor-rifleman':()=>import('./russia/motor-rifleman/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
+  'uh-60-black-hawk':()=>import('./usa/uh-60-black-hawk/unit.js'),
 };
