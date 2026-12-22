@@ -9,12 +9,12 @@ export const meta={
   id:'uh-60-black-hawk',name:'UH-60M Black Hawk',faction:'usa',kind:'aircraft',
   // published size in metres: fuselage length and width, height to the top of the tail rotor, length with rotors turning
   size:{hull:15.26,width:2.36,height:5.13,overall:19.76},
-  contact:[4.6,1.1],shelter:[0,0],gunLimits:[-35,25],
+  contact:[4.6,1.1],shelter:[0,0],dust:.08,gunLimits:[-35,25],
   view:{close:11.5,look:2.0,soft:1.8},
   sources:['https://www.globalsecurity.org/military/systems/aircraft/uh-60a-specs.htm','https://man.fas.org/dod-101/sys/ac/uh-60.htm','https://www.armyrecognition.com/military-products/air/helicopters/transport-helicopters/uh-60m-black-hawk'],
-  known:['Painted desert tan like the rest of the USA; the real aircraft is dark olive','Windows are dark from outside and clear from the pilot\'s seat','Rotor blades hang as if parked; they do not flex or change pitch yet','Door guns do not turn separately yet','Shapes between the published sizes are judged by eye']
+  known:['Painted black so it stands out on the desert map; the real aircraft is dark olive','Windows are dark from outside and clear from the pilot\'s seat','Rotor blades hang as if parked; they do not flex or change pitch yet','Door guns do not turn separately yet','Shapes between the published sizes are judged by eye']
 };
-const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT,{black:BLK}=CLOTH;
+const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usaAir,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT,{black:BLK}=CLOTH;
 const {PI,sin,cos,abs,sign}=Math,mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s)),bolts=(b,l,m=TAN2)=>rawBolts(b,l,m);
 const V=(...a)=>new THREE.Vector3(...a);
 
@@ -216,7 +216,7 @@ function doorGun(b){ // 7.62 mm machine gun on its window mount, drawn pointing 
 
 // text that follows the skin. yc: height of its middle; side: 1 right, -1 left
 function marking(text,xc,yc,w,h,side,seed){
-  const d=decal((g,W,H)=>{g.fillStyle='#1c1b18';g.font=`700 ${H*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,W/2,H/2)},w,h,text.length>8?1024:256,seed),g=new THREE.PlaneGeometry(w,h,14,4),p=g.attributes.position,n=g.attributes.normal;
+  const d=decal((g,W,H)=>{g.fillStyle='#8f918a';g.font=`700 ${H*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,W/2,H/2)},w,h,text.length>8?1024:256,seed),g=new THREE.PlaneGeometry(w,h,14,4),p=g.attributes.position,n=g.attributes.normal;
   for(let i=0;i<p.count;i++){const x=xc+side*p.getX(i),a=side*ang(S,x,yc+p.getY(i)),q=S(x,a,.0065),m=S.normal(x,a);p.setXYZ(i,q.x,q.y,q.z);n.setXYZ(i,m.x,m.y,m.z)}d.geometry=g;return d}
 
 export function build(){
