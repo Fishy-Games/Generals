@@ -9,7 +9,9 @@ import * as W from './world.js';
 import {UNITS} from '../assets/index.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
-const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still'),LOW=touch&&!still||q.has('low');
+const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
+// no graphics card: the browser draws on the processor, so use the lightest settings and only redraw when something moves
+const SOFT=!still&&(q.has('soft')||(()=>{try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info');return/swiftshader|basic render|llvmpipe|software/i.test(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER))}catch{return false}})()),LOW=touch&&!still||SOFT||q.has('low');
 const wide=()=>innerWidth/innerHeight;
 async function boot(){
   // choose a unit with #its-id; the first one in assets/index.js is the default
@@ -24,22 +26,22 @@ async function boot(){
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);
   S.environment=W.makeEnv(r);S.environmentIntensity=1.05;const sky=W.makeSky();S.add(sky);
   const sun=new THREE.DirectionalLight('#ffcf9a',5.1);sun.position.copy(W.SUN).multiplyScalar(90);sun.castShadow=true;
-  const sc=sun.shadow.camera;sc.left=-17;sc.right=17;sc.top=17;sc.bottom=-17;sc.near=10;sc.far=190;sun.shadow.mapSize.setScalar(LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.shadow.radius=1.6;S.add(sun,sun.target);
-  await step('Laying the coast');S.add(W.makeGround(LOW?300:460),W.makeSea());
-  await step('Growing the grass');S.add(W.makeGrass(LOW?11000:32000,LOW?42:72),W.makeScrub(LOW),W.makeRocks(W.rockMat()));
+  const sc=sun.shadow.camera;sc.left=-17;sc.right=17;sc.top=17;sc.bottom=-17;sc.near=10;sc.far=190;sun.shadow.mapSize.setScalar(SOFT?1024:LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.shadow.radius=1.6;S.add(sun,sun.target);
+  await step('Laying the coast');S.add(W.makeGround(SOFT?180:LOW?300:460),W.makeSea());
+  await step('Growing the grass');S.add(W.makeGrass(SOFT?3500:LOW?11000:32000,SOFT?26:LOW?42:72),W.makeScrub(LOW),W.makeRocks(W.rockMat()));
   await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
   // soldiers appear as a squad: the leader is the unit you zoom into, the rest share his meshes in a loose wedge
   const squad=new THREE.Group(),WEDGE=[[-1.9,-2.2,.10],[-2.3,2.0,-.14],[-4.4,-3.9,.22],[-4.9,.5,-.05],[-4.1,4.3,-.24],[-6.6,-1.9,.08],[-6.9,2.6,-.10]],count=meta.squad||1;
   for(const[x,z,a]of WEDGE.slice(0,count-1)){const m=tk.root.clone(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),X=x*c-z*s,Z=x*s+z*c;m.position.set(X,W.H(X,Z)-.012,Z);m.rotation.y=-W.HEAD+a;squad.add(m)}S.add(squad);
 
-  const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(S,C));
+  const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
   let ao;if(!LOW){ao=new GTAOPass(S,C,4,4);ao.updateGtaoMaterial({radius:Math.min(.55,close*.11),distanceExponent:1.4,thickness:1.2,scale:1.25,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}
-  const bl=new UnrealBloomPass(new THREE.Vector2(4,4),.12,.6,1.4);comp.addPass(bl);comp.addPass(new OutputPass());
+  const bl=new UnrealBloomPass(new THREE.Vector2(4,4),.12,.6,1.4);if(!SOFT)comp.addPass(bl);comp.addPass(new OutputPass());
   const gr=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},a:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`uniform sampler2D tDiffuse;uniform float t,a;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     void main(){vec2 d=v-.5;float r2=dot(d*vec2(min(a,1.6),1.)/1.2,d*vec2(min(a,1.6),1.)/1.2);vec2 o=d*r2*.0035;vec3 c=vec3(texture2D(tDiffuse,v+o).r,texture2D(tDiffuse,v).g,texture2D(tDiffuse,v-o).b);
     float l=dot(c,vec3(.3,.59,.11));c=mix(c,c*c*(3.-2.*c),.26);c+=mix(vec3(-.004,.006,.020),vec3(.022,.008,-.018),smoothstep(.05,.75,l));c=mix(vec3(l),c,1.06);c*=1.-.45*r2;c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.020;gl_FragColor=vec4(c,1.);}`});comp.addPass(gr);
-  let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=still?+q.get('still')||1:Math.min(devicePixelRatio||1,LOW?1.35:1.5);r.setPixelRatio(dpr);r.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();gr.uniforms.a.value=w/h;dirty=1};
+  let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=still?+q.get('still')||1:SOFT?Math.min(.6,620/w):Math.min(devicePixelRatio||1,LOW?1.35:1.5);r.setPixelRatio(dpr);r.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();gr.uniforms.a.value=w/h;dirty=1};
 
   // ---- one continuous zoom: 0 command view, .72 beside the tank, 1 in the commander's seat
   let dirty=1,z=.60,zt=.60,yaw=.52,yt=.52,pit=0,pt=0,ty=-.13,tt=-.13,gp=.03,gt=.03,T=0;
@@ -56,9 +58,10 @@ async function boot(){
     C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;const hs=Math.max(Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
     document.body.classList.toggle('fp',f>.9);for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
-  r.shadowMap.autoUpdate=false;let sT=9;
+  r.shadowMap.autoUpdate=false;let sT=9,seen='';
   function frame(dt){T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
-    if(sT<3||m>1e-4){r.shadowMap.needsUpdate=true}sT++;view();comp.render()}
+    if(sT<3||m>1e-4){r.shadowMap.needsUpdate=true}sT++;view();
+    const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
   if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.C=C;window.tk=tk;window.ready=1;$('load').remove();return}
 
@@ -74,6 +77,7 @@ async function boot(){
   $('b0').onclick=()=>{zt=0;pt=0};$('b1').onclick=()=>{zt=.6;pt=0};$('b2').onclick=()=>{zt=1};
   // drop resolution if the device can't hold a smooth rate
   let last=performance.now(),acc=0,n=0,sc_=1;
-  r.setAnimationLoop(t=>{const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;frame(dt);acc+=dt;if(++n==45){const f=acc/n;if(f>.030&&sc_>.55){sc_*=.82;if(ao&&f>.045){comp.removePass(ao);ao=null}comp.setPixelRatio(dpr*sc_);r.setPixelRatio(dpr*sc_);r.setSize(innerWidth,innerHeight,false)}acc=n=0}});
+  r.setAnimationLoop(t=>{const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;frame(dt);acc+=dt;if(++n==45){const f=acc/n;if(!SOFT&&f>.030&&sc_>.55){sc_*=.82;if(ao&&f>.045){comp.removePass(ao);ao=null}comp.setPixelRatio(dpr*sc_);r.setPixelRatio(dpr*sc_);r.setSize(innerWidth,innerHeight,false)}acc=n=0}});
+  if(SOFT){$('soft').hidden=false}
   $('load').classList.add('gone');setTimeout(()=>$('load').remove(),900)}
 boot().catch(e=>{console.error(e);$('load').firstElementChild.textContent='This browser could not start the 3D view. Try a current version of Chrome, Edge or Safari.'});

@@ -13,11 +13,11 @@ It runs in the browser on a computer or phone and shows whatever is on the `main
 | Unit | Faction | State |
 |---|---|---|
 | [M1A2 Abrams](assets/usa/m1a2-abrams) | USA | Look approved. Doesn't drive or fire yet |
-| [Army Ranger](assets/usa/army-ranger) | USA | Awaiting look approval. One fixed pose, not animated yet |
+| [Army Ranger](assets/usa/army-ranger) | USA | Look approved. One fixed pose, not animated yet |
 
 ## Joining in
 
-Read [AGENTS.md](AGENTS.md) first. It holds the rules for quality, scale, colour, files and pull requests. Most AI coding tools pick it up by themselves; if yours doesn't, start with: "Read AGENTS.md and follow it."
+Read [AGENTS.md](AGENTS.md) first. It holds the shared rules for quality, scale, colour, controls, files and pull requests. Each unit also has its own `RULES.md` beside it, covering how that unit behaves. Most AI coding tools pick it up by themselves; if yours doesn't, start with: "Read AGENTS.md and follow it."
 
 ## Run the unit viewer
 
@@ -30,3 +30,10 @@ Open http://localhost:8080. three.js loads from jsDelivr, so you need to be onli
 | Scroll or pinch | Zoom from command view to first person |
 | Drag | Look around the unit, or aim in first person |
 | Arrow keys, + and - | Same, from the keyboard |
+
+## Take the units into a game engine
+
+    npm install
+    npm run export -- m1a2-abrams
+
+This writes the unit as a `.glb` that Godot, Unity, Unreal and Blender can open. See [godot/README.md](godot/README.md).

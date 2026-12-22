@@ -20,11 +20,62 @@ A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer, up to **
 - **Bevelled edges.** Real metal has no razor edges, and the bevels catch the low sun.
 - **Detail where the eye goes:** weapons, optics, hatches, running gear, stowed kit. Leave some large plates calm.
 
+## Every unit has its own rulebook
+
+Each unit folder holds a `RULES.md` that says how the unit behaves: controls, squad, movement, weapons, death, and what makes it different. This file holds what is the same for everyone.
+
+- **Read both** before working on a unit. Where they differ, the unit's `RULES.md` wins on behaviour. This file wins on quality, files and hard rules.
+- Write behaviour in plain words and numbers, not browser code, so it can be built in any engine.
+- List only differences and unit-specific values. Don't copy shared rules into it.
+- Mark each value **Decided** (the project owner said so) or **Proposed** (a starting point to test). Never turn a proposal into a decision yourself.
+- Start from `assets/usa/army-ranger/RULES.md` for soldiers and `assets/usa/m1a2-abrams/RULES.md` for vehicles.
+
+## Shared behaviour
+
+These are decided and apply to every unit unless its `RULES.md` says otherwise.
+
+**Taking control**
+1. The player selects the unit in the command view.
+2. Scrolling in moves the camera down in one continuous move, into first person. The player now controls that unit directly.
+3. Scrolling out returns to the command view.
+4. An unselected unit can't be entered by scrolling.
+
+**Losing the unit you control**
+1. The camera returns to the command view by itself.
+2. Control never jumps straight into another unit. The player must select a unit again and scroll in.
+
+**Squads:** one member is the squad leader, and the player always controls the leader. If the leader dies, the next member in order becomes leader, but only once the camera is back in the command view.
+
+**Direct control keys**
+
+| Input | Soldiers | Vehicles and aircraft |
+|---|---|---|
+| Mouse | Look and aim | Set in the unit's `RULES.md` |
+| W A S D | Walk | Set in the unit's `RULES.md` |
+| Left click | Shoot | Fire |
+| Right click | Aim down sights | Set in the unit's `RULES.md` |
+| Space | Jump | Not used unless stated |
+| C | Crouch | Not used unless stated |
+| Z | Prone | Not used unless stated |
+
+Don't give one of these keys a different meaning on one unit without asking the project owner.
+
+## Distance versions
+
+The triangle budgets further down are for the closest view only. Working targets for the lighter versions, all proposed:
+
+| Seen from | Tank | Soldier |
+|---|---|---|
+| First person and close | up to 200,000 | up to 40,000 |
+| Middle distance | 20,000 to 40,000 | 5,000 |
+| Command view | 3,000 to 6,000 | 800 |
+
 ## Folders
 
 | Path | Holds |
 |---|---|
 | `assets/<faction>/<unit-id>/unit.js` | One unit: its `meta` and `build()` |
+| `assets/<faction>/<unit-id>/RULES.md` | How that unit behaves |
 | `assets/<faction>/<unit-id>/*.jpg` | The five standard renders of that unit |
 | `assets/index.js` | The list of units, one line each |
 | `core/builder.js` | Mesh builder: bevelled solids, turned parts, tubes, bags |
@@ -106,7 +157,7 @@ export function build() {
 2. Collect published dimensions and reference for all sides. Note where sources disagree.
 3. Copy the structure of `assets/usa/m1a2-abrams/unit.js`, not its shapes.
 4. Build large to small: silhouette, main plates, running gear, weapons, optics, then bolts and stowage. Look at renders after each stage.
-5. Add its line to `assets/index.js`.
+5. Write its `RULES.md` and add its line to `assets/index.js`.
 6. Run `npm install`, then `npx playwright install chromium` once. After that:
    - `npm run shot -- <unit-id>` renders the five standard views.
    - `npm run check` must pass.
@@ -133,6 +184,7 @@ The browser is where units are built; it may not be where the finished game runs
 
 - [ ] `npm run check` passes
 - [ ] `npm run export -- <unit-id>` succeeds for every new or changed unit
+- [ ] `RULES.md` is written, with every value marked Decided or Proposed
 - [ ] All five renders are current: hero, side, rear, command, first-person (plus `squad.jpg` for soldiers)
 - [ ] No floating, overlapping or see-through parts in any view
 - [ ] Turret and gun turn about the right points without cutting through the hull

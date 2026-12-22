@@ -7,6 +7,7 @@ for(const[id,load]of Object.entries(UNITS)){
   const er=[],ok=(c,m)=>c||er.push(m),{meta,build}=await load(),dir=`assets/${meta.faction}/${id}`;
   ok(meta.id===id,'meta.id must match the id in assets/index.js');ok(['usa','russia'].includes(meta.faction),'meta.faction must be usa or russia');
   ok(fs.existsSync(dir+'/unit.js'),`the unit must live in ${dir}`);ok(BUDGET[meta.kind],'meta.kind must be one of '+Object.keys(BUDGET).join(', '));
+  const rb=fs.existsSync(dir+'/RULES.md')?fs.readFileSync(dir+'/RULES.md','utf8'):'';ok(rb,'missing RULES.md');ok(!rb||/Decided|Proposed/.test(rb),'mark the values in RULES.md as Decided or Proposed');
   ok(meta.sources?.length>1,'list at least two sources in meta.sources');ok(Array.isArray(meta.known),'meta.known must list known gaps (it may be empty)');
   const src=fs.readFileSync(dir+'/unit.js','utf8');ok(!/new THREE\.Color|mat\('#/.test(src),'take colours from core/parts.js');ok(!/TextureLoader|GLTFLoader|OBJLoader|FBXLoader/.test(src),'no imported models or textures');ok(!/Math\.random/.test(src),'no Math.random in a unit');
   for(const v of meta.squad>1?[...VIEWS,'squad']:VIEWS)ok(fs.existsSync(`${dir}/${v}.jpg`),`missing ${v}.jpg (npm run shot -- ${id})`);
