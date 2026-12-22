@@ -3,12 +3,12 @@ import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS} from '..
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'];
 // size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
 const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
-let bad=0;const V=THREE.Vector3,canvases=fakeCanvas();
+let bad=0;const V=THREE.Vector3,canvases=fakeCanvas(),at0=o=>o.getWorldPosition(new V());
 // Math.random is refused while a unit builds, wherever the call comes from. three.js may still use it for its own internal ids
 const noRandom=f=>{const r=Math.random;Math.random=()=>{const w=new Error().stack.split('\n').slice(2,4);if(w[0].includes('generateUUID'))return r();throw new Error('Math.random was used while building the unit, in: '+w.map(s=>s.trim()).join(' < '))};try{return f()}finally{Math.random=r}};
 const index=fs.readFileSync('assets/index.js','utf8'),ids=[...index.matchAll(/^\s*'([^']+)'\s*:/gm)].map(m=>m[1]);for(const id of new Set(ids))if(ids.filter(x=>x===id).length>1){bad++;console.log(`FAIL ${id} is listed twice in assets/index.js`)}
 for(const[id,load]of Object.entries(UNITS)){
-  const er=[],ok=(c,m)=>c||er.push(m),{meta,build}=await load(),dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry';
+  const er=[],ok=(c,m)=>c||er.push(m),{meta,build}=await load(),dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry',air=meta.kind==='aircraft';
   // files and record
   ok(meta.id===id,'meta.id must match the id in assets/index.js');ok(['usa','russia'].includes(meta.faction),'meta.faction must be usa or russia');
   ok(fs.existsSync(dir+'/unit.js'),`the unit must live in ${dir}`);ok(BUDGET[meta.kind],'meta.kind must be one of '+Object.keys(BUDGET).join(', '));
@@ -18,7 +18,7 @@ for(const[id,load]of Object.entries(UNITS)){
   const src=fs.readFileSync(dir+'/unit.js','utf8');ok(!/new THREE\.Color|mat\('#/.test(src),'take colours from core/parts.js');ok(!/(Texture|GLTF|OBJ|FBX|Image|File)Loader/.test(src),'no imported models or textures');ok(!/ShaderMaterial|onBeforeCompile/.test(src),'no shader of its own; use the shared materials');
   let u;canvases.length=0;try{u=noRandom(build)}catch(e){er.push(e.message)}
   if(u){
-    ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(tank)ok(u.turret&&u.gun&&u.running,'a tank must also return turret, gun and running');
+    ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(tank)ok(u.turret&&u.gun&&u.running,'a tank must also return turret, gun and running');if(air)ok(u.body&&u.rotors?.length,'an aircraft must also return body (the fuselage the published length and width describe) and rotors');
     u.root.updateMatrixWorld(true);const made=[...canvases],drawn=made.map(c=>JSON.stringify(c.drawn)).join();
     // the same code must give the same unit every time
     const print=fingerprint(u);canvases.length=0;const again=noRandom(build);ok(fingerprint(again)===print&&canvases.map(c=>JSON.stringify(c.drawn)).join()===(man?'':drawn),'two builds came out different');
@@ -28,13 +28,23 @@ for(const[id,load]of Object.entries(UNITS)){
     ok(!nan,`${nan} broken vertex values`);ok(tris<=BUDGET[meta.kind],`${tris} triangles, budget ${BUDGET[meta.kind]}`);ok(shapes.size<=24,`${shapes.size} different meshes, limit 24`);
     const box=measure(u.root),s=box.getSize(new V()),near=(a,w,n)=>ok(Math.abs(a/w-1)<=.03,`${n} is ${a.toFixed(2)} m, published ${w} m (3% allowed)`);
     // published width and hull length are the hull's own, so turret fittings don't count
-    const hb=new THREE.Box3();for(const c of u.root.children)if(c!==u.turret)measure(c,hb);const hs=hb.getSize(new V());
-    if(meta.size.width)near(hs.z,meta.size.width,'width');if(meta.size.hull)near(hs.x,meta.size.hull,'hull length');if(meta.size.overall)near(s.x,meta.size.overall,'overall length');
-    if(['tank','vehicle','infantry'].includes(meta.kind))ok(Math.abs(box.min.y)<.05,`lowest point is ${box.min.y.toFixed(3)} m, should sit on y=0`);
+    const hb=new THREE.Box3();if(u.body)measure(u.body,hb);else for(const c of u.root.children)if(c!==u.turret)measure(c,hb);const hs=hb.getSize(new V());
+    if(meta.size.width)near(hs.z,meta.size.width,'width');if(meta.size.hull)near(hs.x,meta.size.hull,'hull length');
+    if(air){
+      // overall length is quoted with the rotors turning, so it is the span of the rotor discs, not of the parked blades
+      let lo=hb.min.x,hi=hb.max.x;
+      for(const r of u.rotors){const c=at0(r.node),rad=r.diameter/2;lo=Math.min(lo,c.x-rad);hi=Math.max(hi,c.x+rad);
+        const rb=measure(r.node),rs=rb.getSize(new V()),disc=Math.max(rs.x,rs.y,rs.z);
+        ok(disc>rad*1.2&&disc<=r.diameter*1.03,`${r.name} parked span is ${disc.toFixed(2)} m, disc diameter ${r.diameter} m`)}
+      if(meta.size.overall)near(hi-lo,meta.size.overall,'overall length, rotors turning');
+      if(meta.size.height)near(Math.max(box.max.y,...u.rotors.map(r=>at0(r.node).y+(r.axis==='y'?0:r.diameter/2))),meta.size.height,'height, rotors turning');
+    }else if(meta.size.overall)near(s.x,meta.size.overall,'overall length');
+    if(['tank','vehicle','infantry','aircraft'].includes(meta.kind))ok(Math.abs(box.min.y)<.05,`lowest point is ${box.min.y.toFixed(3)} m, should sit on y=0`);
     // straight ahead is +x for the camera and the muzzle. Soldiers are modelled a few degrees off, so they get more room
     const ahead=o=>new V(1,0,0).transformDirection(o.matrixWorld).x;ok(ahead(u.eye)>.99,'eye must look along +x');ok(ahead(u.muzzle)>(man?.99:.999),'muzzle must point along +x');
     const ray=new THREE.Raycaster(),hit=(o,d,far)=>{ray.set(o,d);ray.near=0;ray.far=far;return ray.intersectObjects(solid,false)[0]},at=o=>o.getWorldPosition(new V());solid.forEach(o=>o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
-    if(!man){ok(!hit(at(u.muzzle),new V(1,0,0),30),'something is in front of the muzzle');ok(!hit(at(u.eye),new V(1,0,0),1),'the first-person camera is inside or behind something')}
+    if(!man){ok(!hit(at(u.muzzle),new V(1,0,0),30),'something is in front of the muzzle');const opaque=solid.filter(o=>o.name!=='glazing'&&!(air&&o===u.body)); // an aircraft eye sits inside the fuselage, behind its glazing
+      ray.set(at(u.eye),new V(1,0,0));ray.near=0;ray.far=1;ok(!ray.intersectObjects(opaque,false)[0],'the first-person camera is inside or behind something (glazing excepted)')}
     if(tank){
       // roof: the most common height of upward-facing turret plate
       const h={},t=u.turret.children.find(c=>c.isMesh),p=t.geometry.attributes.position,a=new V,b=new V,c=new V;for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1).sub(a);c.fromBufferAttribute(p,i+2).sub(a);b.cross(c);if(b.y/(b.length()||1)>.98){const k=a.y.toFixed(1);h[k]=(h[k]||0)+b.length()/2}}

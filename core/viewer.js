@@ -70,20 +70,22 @@ async function boot(){
     const f=ss(.85,.98,z);let fov=mix(34,31,ss(.2,.8,o));
     if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection((tk.turret||tk.root).matrixWorld).add(eye);
       M4.lookAt(eye,d,up);Q2.setFromRotationMatrix(M4);A.lerp(eye,f);A.y+=Math.sin(f*Math.PI)*1.6;Q.slerp(Q2,f);fov=mix(fov,wide()<1?72:52,f)}
-    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;const hs=Math.max(Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
+    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6; // from the pilot's seat you look through itconst hs=Math.max(Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
     document.body.classList.toggle('fp',f>.9);for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
   r.shadowMap.autoUpdate=false;let sT=9,seen='';
   function frame(dt){T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
     const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle'));if(live){move(dt,z>.9);shown=T}
     const driving=tk.running&&choice;if(driving){DRIVE[choice].forEach((v,i)=>went[i]+=v*dt);roll(tk.running,...went);shown=T}
+    // aircraft rotors turn whenever the view is live; stills keep the parked pose the renders were taken in
+    if(tk.rotors&&!still){for(const r of tk.rotors)r.node.rotation[r.axis]+=dt*(r.speed||20);shown=T}
     if(sT<3||m>1e-4||live||driving){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
   if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.tk=tk;window.roll=(l,r)=>roll(tk.running,l,r);window.ready=1;$('load').remove();return}
 
   // ---- input
-  const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max(meta.gunLimits[0]*.01745,Math.min(meta.gunLimits[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
+  const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max((meta.gunLimits?.[0]??-10)*.01745,Math.min((meta.gunLimits?.[1]??20)*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
   const zoom=d=>{zt=Math.max(0,Math.min(1,zt+d));if(zt>.84&&zt<.99)zt=d>0?1:.82};
   cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.07,Math.abs(e.deltaY)*.0009))},{passive:false});
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0});

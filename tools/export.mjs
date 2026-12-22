@@ -436,7 +436,9 @@ const vehicleMaterial = glb.json.materials.push({
 
 const roleName = new Map([
   [unit.root, meta.id], [unit.turret, 'turret'], [unit.gun, 'gun'],
-  [unit.eye, 'eye'], [unit.muzzle, 'muzzle'],
+  [unit.eye, 'eye'], [unit.muzzle, 'muzzle'], [unit.body, 'fuselage'],
+  ...(unit.rotors || []).map(r => [r.node, r.name]),
+  ...(unit.doors || []).map(d => [d, d.name]),
 ]);
 let totalTris = 0, totalVerts = 0, meshCount = 0, decalCount = 0;
 const decalMaterials = new Map();
@@ -550,6 +552,8 @@ const metaOut = {
     tool: 'tools/export.mjs',
     triangles: totalTris, meshes: meshCount, weldedVertices: totalVerts,
     ...(unit.clips ? {bones: skinned[0][1].bones.length, animations: Object.fromEntries(unit.clips.map(c => [c.name, {seconds: +c.duration.toFixed(3), ...c.userData.game}]))} : {}),
+    ...(unit.rotors ? {rotors: unit.rotors.map(r => ({node: r.name, axis: r.axis, diameter: r.diameter, speed: r.speed})),
+      how_rotors: 'rotate each rotor node about its axis; speed is radians a second at flight idle'} : {}),
     ...(unit.running ? {running: {
       wheels: unit.running.wheels.map(w => ({node: w.node.name, side: w.side, radius: w.radius})),
       tracks: unit.running.tracks.map(t => ({node: t.node.name, side: t.side, pitch: t.pitch, blendShape: 'roll'})),
