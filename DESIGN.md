@@ -23,6 +23,166 @@ changes, with the date and the evidence that changed it.
   viewer. No gameplay, bases or networking yet, and none starts until the
   owner asks.
 
+## Game feel and match structure (owner decisions, 2026-12-23)
+
+- **Decided:** the feel sits somewhere between realistic combined arms
+  and arcade RTS. Realistic: the look, proportions, roles and counters —
+  an anti-tank team is a genuine threat to a tank, close air support
+  kills armour, anti-air keeps helicopters honest, and first-person skill
+  matters. Arcade: compressed ranges and speeds so the map stays
+  readable, and damage in hits-to-kill a player can count, so units
+  survive long enough to react and zoom in. The test for every number:
+  could a player understand why they won or lost that fight?
+- **Decided:** base building and unit production. Not a fixed army, and
+  not capture-point reinforcements.
+
+## Unit roster
+
+Every unit needs an equivalent in the rival force. The USA list below is
+the owner's (**Decided**, 2026-12-23); the Russian equivalents are
+**Proposed** until the owner marks them decided. The M1A2 Abrams and
+Army Ranger are already built.
+
+| Role | USA (Decided) | Russia (Proposed) |
+|---|---|---|
+| Main battle tank | M1A2 Abrams (built) | T-90M |
+| Infantry fighting vehicle | M3 Bradley | BMP-3 |
+| Light utility / scout | Humvee | GAZ Tigr |
+| Medical vehicle | US military medical vehicle | BMM-80 ambulance |
+| Heavy-lift helicopter | Chinook | Mi-26 |
+| Attack helicopter | Apache | Ka-52 |
+| Transport helicopter | Black Hawk | Mi-8/17 |
+| Fighter | F-22 Raptor | Su-57 |
+| Heavy support aircraft | AC-130 gunship | Tu-95 Bear bomber |
+| Rifle squad | Army Ranger (built) | Motor Rifle squad |
+| Anti-tank soldier | Anti-tank team | Kornet team |
+| Sniper | Sniper | SVD sniper |
+| Engineer | Engineer | Sapper |
+| Medic | Medic | Medic |
+
+Notes:
+
+- **Decided:** the F-35B and V-22 Osprey are cut — neither has a
+  Russian equivalent.
+- **Decided:** the AC-130 is kept, with the Tu-95 Bear as its opposite.
+  This pair is deliberately asymmetric: **Proposed** balance is the
+  AC-130 as a slow orbit with continuous precision fire, vulnerable
+  because it hangs around, against the Bear making bombing passes with
+  area damage, then leaving to reload — harder to shoot down, less
+  precise.
+- **Proposed** specific variants where the owner named a role: the
+  medical vehicle as an M997 Humvee ambulance, and the anti-tank team
+  as a Javelin team.
+- **Proposed:** the Mi-26 inherits the Chinook's resource-carrying and
+  undersling-lift roles by equivalence (below), and the Mi-8/17
+  inherits the Black Hawk's rappel role.
+
+### Proposed additions
+
+Not yet decided by the owner:
+
+- **Close air support pair:** A-10 Warthog (USA) and Su-25 Frogfoot
+  (Russia) — designed for the same job, and slow low-level gun runs
+  suit first-person control.
+- **Gap-fillers:** artillery (M109 Paladin / 2S19 Msta-S), rocket
+  artillery (HIMARS / Tornado-S), ground anti-air (Stryker SHORAD /
+  Pantsir-S1), wheeled APC (Stryker / BTR-82A), logistics truck
+  (HEMTT / KamAZ-6560 — a logistics truck of some kind is required by
+  the decided supply economy below; the specific vehicles are
+  proposed), recon drone (RQ-7 Shadow / Orlan-10), mortar team and
+  machine-gun team.
+
+### Proposed build order and counters
+
+- **Wave 1 (first playable match):** Abrams/T-90M, Bradley/BMP-3,
+  Ranger/Motor Rifle, anti-tank teams, Apache/Ka-52, and one
+  anti-air unit each — armour, infantry, anti-tank and air countering
+  each other.
+- **Wave 2:** Humvee/Tigr, Stryker/BTR-82A, Black Hawk/Mi-8/17,
+  sniper, engineer, medic, artillery.
+- **Wave 3:** Chinook/Mi-26, A-10/Su-25, F-22/Su-57,
+  HIMARS/Tornado-S, logistics, drones, ambulance. Where the
+  AC-130/Tu-95 pair sits in the waves is unspecified.
+- **Counter loop (Proposed):** tanks beat IFVs, anti-tank infantry
+  beats tanks, rifle squads beat anti-tank teams, IFVs shred infantry,
+  helicopters kill armour, anti-air kills helicopters, artillery kills
+  anything sitting still, close air support kills anti-air and armour
+  but dies to fighters and anti-air. Every unit should have something
+  it beats and something that beats it.
+- **Overlaps to watch (Proposed):** Bradley, Stryker and Humvee need
+  distinct jobs (fighting vehicle / fast transport / cheap scout) or
+  one gets cut; Chinook and Black Hawk are separated by the mechanics
+  below (bulk lift vs fast troop insertion); medic squad, ambulance
+  vehicle and engineer repair need one healing/repair system — proposed
+  split is medics heal infantry, engineers repair vehicles, and the
+  ambulance is a mobile heal point.
+
+## Buildings
+
+**Decided:** bases are built and units are produced from them. The
+building list itself is **Proposed** — the same buildings both sides,
+with a faction look:
+
+- Command centre, barracks (infantry squads), war factory (vehicles),
+  airfield (helicopters and jets, heavy support aircraft as a
+  top-tier unlock), supply depot, power plant, defence and anti-air
+  turrets, repair bay, field hospital, radar.
+- **Proposed:** engineers build and repair, rather than a separate
+  builder/dozer unit — fewer units to make, and the engineer squad
+  does double duty.
+
+## Economy (owner decisions, 2026-12-23)
+
+- **Decided:** supply trucks run to multiple supply points around the
+  map. Supply points in the middle get contested, trucks need escorts,
+  and raiding the enemy supply line is a real strategy.
+- **Decided:** capturable oil derricks around the map pay an upfront
+  sum on capture, then further money per tick while held.
+- **Decided:** the Chinook can carry resources. Its balance is that it
+  is fast to fly but slow to load, and it carries more than the land
+  vehicle. It loads at supply points only, not at derricks.
+
+Proposed tuning shape, numbers to test:
+
+| | Supply truck | Chinook |
+|---|---|---|
+| Capacity | 1× | ~2.5× |
+| Travel | Slow, terrain-bound | Fast, straight line |
+| Load/unload | Quick | Slow — landed and vulnerable |
+| Cost | Cheap | Expensive, needs airfield |
+| Counter | Ground ambush | Anti-air and fighters |
+
+- **Proposed:** derricks are captured by an engineer, need no trucks,
+  and are a fixed target the enemy can raid or recapture — the
+  map-control incentive, worth fighting over early.
+
+## Signature mechanics (owner decisions, 2026-12-23)
+
+- **Decided:** Chinooks can undersling-lift vehicles.
+  **Proposed** limits: light vehicles only (Humvee/Tigr, ambulance,
+  supply truck, anti-air vehicle) — the real Chinook sling limit is
+  about 11 tonnes, so not a Bradley and not an Abrams, which keeps
+  tanks road-bound. Slow to hook up and release, slower flying loaded,
+  a big vulnerable target; used to drop a vehicle behind enemy lines
+  or rescue a stranded one.
+- **Decided:** Black Hawk soldiers can rappel out into buildings.
+  **Proposed** shape: fast-rope a squad onto a rooftop or into a
+  street with no landing needed, so it works in a town; hovering still
+  while they rope down is the vulnerable moment, punishable by
+  anti-air and rifle fire. It pairs with garrisoning — rappel onto a
+  building and the squad goes straight inside.
+- **Decided:** map buildings can garrison troops and provide cover,
+  similar to Company of Heroes, and buildings are destructible in that
+  style, with ruins giving cover.
+  **Proposed** shape: neutral map buildings hold 1–2 squads firing
+  from windows or rooftops, with a cover bonus and longer sight from
+  upper floors; counters are grenades, flame, artillery and engineer
+  demolition. The implementation is proposed as damage states plus
+  collapse into cover-giving rubble, rather than full Company of
+  Heroes section-by-section physics destruction — the same gameplay
+  decisions at a fraction of the build cost. If the owner wants
+  literal physics destruction, that is a separate decision to record.
+
 ## Platform decision: browser now, standalone later
 
 **Decision (owner, 2026-12-23): keep building units in the browser, and
@@ -214,6 +374,8 @@ Until then: no port, and no gameplay that assumes a platform.
 ## Undecided
 
 Not decided, and not to be assumed by contributors: Steam release,
-monetisation, consoles, networking model, map size, unit roster beyond
-the current Abrams and Army Ranger, and whether the finished game is
-browser or standalone. The decision gate above settles the last one.
+monetisation, consoles, networking model, map size, and whether the
+finished game is browser or standalone. The decision gate above settles
+the last one. The roster, economy, game feel and base building were
+decided on 2026-12-23 and are recorded above; items there marked
+Proposed are still proposals, not decisions.
