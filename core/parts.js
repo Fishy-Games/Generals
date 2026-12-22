@@ -30,7 +30,9 @@ export const flagPatch=(w,h,back)=>decal((g,W,H)=>{const a='#3a3527',b='#94866a'
   g.fillStyle=b;for(let r=0;r<9;r++)for(let c=0;c<(r%2?5:6);c++){g.beginPath();g.arc((back?W-u:0)+u*(c+(r%2?1:.5))/6,H*7/13*(r+.5)/9,W*.011,0,7);g.fill()}},w,h);
 
 // Worn stencil marking on a flat plane
-export function decal(draw,w,h,pw=256){const c=document.createElement('canvas');c.width=pw;c.height=pw*h/w;const g=c.getContext('2d');draw(g,c.width,c.height);
-  g.globalCompositeOperation='destination-out';for(let i=0;i<260;i++){g.globalAlpha=Math.random()*.5;g.beginPath();g.arc(Math.random()*c.width,Math.random()*c.height,Math.random()**3*5,0,7);g.fill()}
+// wear is worked out from the size and seed, never at random, so every player and every export gets the same marking
+export function decal(draw,w,h,pw=256,seed=1){let q=(seed*7919+Math.round(w*1e4)*31+Math.round(h*1e4))|0;const rnd=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const c=document.createElement('canvas');c.width=pw;c.height=pw*h/w;const g=c.getContext('2d');draw(g,c.width,c.height);
+  g.globalCompositeOperation='destination-out';for(let i=0;i<260;i++){g.globalAlpha=rnd()*.5;g.beginPath();g.arc(rnd()*c.width,rnd()*c.height,rnd()**3*5,0,7);g.fill()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false}));m.receiveShadow=true;return m}

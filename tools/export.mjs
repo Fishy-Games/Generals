@@ -326,6 +326,8 @@ function weld(geo, kind) {
   const uv = geo.attributes.uv?.array;
   const si = geo.attributes.skinIndex?.array, sw = geo.attributes.skinWeight?.array;
   const outJoints = [], outWeights = [];
+  const mp = geo.morphAttributes.position?.[0].array, mn = geo.morphAttributes.normal?.[0].array;
+  const outMorphPos = [], outMorphNor = [];
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   const vertex = i => {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
@@ -337,6 +339,7 @@ function weld(geo, kind) {
       u1 = [toByte(ap[i * 4 + 2]), toByte(ap[i * 4 + 3] / 2)]; // metalness, paint/2 (camo shifts paint past 1)
       key = [x, y, z, nx, ny, nz, ...c, ...u0, ...u1].join(',');
       if (si) for (let a = 0; a < 4; a++) key += `,${si[i * 4 + a]},${sw[i * 4 + a]}`;
+      if (mp) for (let a = 0; a < 3; a++) key += `,${mp[i * 3 + a]},${mn[i * 3 + a]}`;
     } else {
       u0 = [uv[i * 2], 1 - uv[i * 2 + 1]]; // glTF UV origin is top-left
       key = [x, y, z, nx, ny, nz, u0[0], u0[1]].join(',');
@@ -350,6 +353,7 @@ function weld(geo, kind) {
       outUv0.push(...u0);
       if (u1) outUv1.push(...u1);
       if (si) for (let a = 0; a < 4; a++) { outJoints.push(si[i * 4 + a]); outWeights.push(sw[i * 4 + a]); }
+      if (mp) for (let a = 0; a < 3; a++) { outMorphPos.push(mp[i * 3 + a]); outMorphNor.push(mn[i * 3 + a]); }
       for (let a = 0; a < 3; a++) {
         const v = [x, y, z][a];
         if (v < min[a]) min[a] = v;
@@ -364,7 +368,7 @@ function weld(geo, kind) {
     const c = srcIndex ? srcIndex[t * 3 + 2] : t * 3 + 2;
     outIndex.push(vertex(a), vertex(b), vertex(c));
   }
-  return {outPos, outNor, outCol, outUv0, outUv1, outJoints, outWeights, outIndex, min, max, triCount};
+  return {outPos, outNor, outCol, outUv0, outUv1, outJoints, outWeights, outMorphPos, outMorphNor, outIndex, min, max, triCount};
 }
 
 function meshPrimitive(glb, geo, kind, material) {
@@ -397,7 +401,14 @@ function meshPrimitive(glb, geo, kind, material) {
   const indices = glb.addAccessor(
     Buffer.from(new Uint32Array(w.outIndex).buffer), 5125, 'SCALAR', w.outIndex.length,
     {target: 34963});
-  return {primitive: {attributes: attrs, indices, material}, tris: w.triCount, verts: w.outPos.length / 3};
+  const primitive = {attributes: attrs, indices, material};
+  if (w.outMorphPos.length) {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    w.outMorphPos.forEach((v, i) => { v = Math.fround(v); lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v); });
+    const add = (a, extra) => glb.addAccessor(Buffer.from(new Float32Array(a).buffer), 5126, 'VEC3', a.length / 3, {target: 34962, ...extra});
+    primitive.targets = [{POSITION: add(w.outMorphPos, {min: lo, max: hi}), NORMAL: add(w.outMorphNor)}];
+  }
+  return {primitive, tris: w.triCount, verts: w.outPos.length / 3};
 }
 
 // ---------- main ----------
@@ -449,6 +460,8 @@ function decalMaterial(mesh) {
 
 // Node index of every exported object, and the skinned meshes still waiting for their skin.
 const nodeOf = new Map(), skinned = [];
+// Meshes that share a shape (road wheels, both tracks) are stored once and referenced by every node.
+const shared = new Map();
 
 function convert(obj, fallbackName) {
   const node = {name: roleName.get(obj) || obj.name || fallbackName};
@@ -460,10 +473,17 @@ function convert(obj, fallbackName) {
   if (obj.isMesh) {
     const kind = obj.geometry.attributes.aP ? 'vehicle' : 'decal';
     const material = kind === 'vehicle' ? vehicleMaterial : decalMaterial(obj);
-    const {primitive, tris, verts} = meshPrimitive(glb, obj.geometry, kind, material);
-    totalTris += tris; totalVerts += verts; meshCount++;
+    const seen = shared.get(obj.geometry);
+    const {primitive, tris, verts} = seen || meshPrimitive(glb, obj.geometry, kind, material);
+    totalTris += tris; if (!seen) totalVerts += verts; meshCount++;
     if (!roleName.has(obj) && !obj.name) node.name = kind === 'vehicle' ? fallbackName : `decal-${decalCount - 1}`;
-    node.mesh = glb.json.meshes.push({name: node.name, primitives: [primitive]}) - 1;
+    if (seen) node.mesh = seen.mesh;
+    else {
+      const mesh = {name: node.name, primitives: [primitive]};
+      if (primitive.targets) { mesh.weights = [0]; mesh.extras = {targetNames: obj.geometry.morphAttributes.position.map(a => a.name)}; }
+      node.mesh = glb.json.meshes.push(mesh) - 1;
+      if (kind === 'vehicle') shared.set(obj.geometry, {primitive, tris, verts, mesh: node.mesh});
+    }
   }
   const children = obj.children.map((child, i) => {
     let name = `${node.name}-child-${i}`;
@@ -530,6 +550,11 @@ const metaOut = {
     tool: 'tools/export.mjs',
     triangles: totalTris, meshes: meshCount, weldedVertices: totalVerts,
     ...(unit.clips ? {bones: skinned[0][1].bones.length, animations: Object.fromEntries(unit.clips.map(c => [c.name, {seconds: +c.duration.toFixed(3), ...c.userData.game}]))} : {}),
+    ...(unit.running ? {running: {
+      wheels: unit.running.wheels.map(w => ({node: w.node.name, side: w.side, radius: w.radius})),
+      tracks: unit.running.tracks.map(t => ({node: t.node.name, side: t.side, pitch: t.pitch, blendShape: 'roll'})),
+      how: 'd = metres that side has moved forward. Wheel: rotate about +z by -d/radius. Track: blend shape = fraction part of d/pitch',
+    }} : {}),
     axes: '+x forward, +y up, +z right, unchanged from authoring (right-handed)',
     paintData: 'TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint/2), ubyte normalised; COLOR_0 linear vertex colour',
   },
