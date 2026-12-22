@@ -10,12 +10,12 @@ export const meta={
   // published size in metres: hull is the length without rotors, height is to the top of the radar dome (4.72 is to the tail fin),
   // overall is with both rotors turning, span is over the stub wings
   size:{hull:14.68,height:4.95,overall:17.73,span:5.23},
-  contact:[3.2,.9],shelter:[0,0],view:{close:13.6,look:2.15,soft:2.2},
+  contact:[3.2,.9],shelter:[0,0],dust:.08,view:{close:13.6,look:2.15,soft:2.2},
   gunLimits:[-60,11],turnLimit:86,   // the gun's lowest and highest angle, and how far it turns to each side
   sources:['https://aerospaceweb.org/aircraft/helicopter-m/ah64/','https://migflug.com/afterburner/aircraft/ah-64-apache/','https://www.globalsecurity.org/military/world/europe/wah-64d-specs.htm','https://www.boeing.com/defense/military-rotorcraft/ah-64-apache'],
-  known:['Sources disagree on the length without rotors (14.68 to 15.06 m); 14.68 is used','The sensor turret on the nose does not turn yet','Rotor blades are rigid: they droop but do not flap or change pitch','Panel, sensor and antenna positions are approximate; only the overall sizes are published','Windows are dark glass from outside, so the crew seats only show in first person','Painted desert tan for the USA side; the real aircraft is dark green']
+  known:['Sources disagree on the length without rotors (14.68 to 15.06 m); 14.68 is used','The sensor turret on the nose does not turn yet','Rotor blades are rigid: they droop but do not flap or change pitch','Panel, sensor and antenna positions are approximate; only the overall sizes are published','Windows are dark glass from outside, so the crew seats only show in first person','Painted black so it stands out on the desert map; the real aircraft is dark green']
 };
-const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usaAir,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs}=Math,H=PI/2,SHIFT=1.35;
 const mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s)),sides=(b,f)=>{for(const s of[1,-1]){mirror(b,s);f(s);b.pop()}};
 
@@ -236,7 +236,7 @@ export function build(){
   // stores: eight missiles and two rocket pods, each its own part so the game can take them away
   const mg=geo(missile),pg=geo(pod);let n=0;for(const s of[1,-1]){for(const dy of[-.335,0])for(const dz of[0,.38]){const m=mesh(mg,'missile_'+(++n));m.position.set(0,dy-.09,s>0?dz:-2*MISSILE[2]-dz);craft.add(m)}const p=mesh(pg,'rocket_pod_'+(s>0?'right':'left'));p.position.z=s>0?0:-2*PODP[2];craft.add(p)}
   // worn markings, laid on the skin of the tail boom and fin
-  const ink='#1c1b18',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
+  const ink='#8f918a',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const drape=(t,x,y,w,h,s,seed,sk=BODY)=>{const d=decal(text(t),w,h,512,seed),N=12,M=3,g=new THREE.PlaneGeometry(w,h,N,M),p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++){const X=x+s*p.getX(i),a=s*angleAt(sk,X,y+p.getY(i)),c=sk(X,a,.006),k=sk.normal(X,a);p.setXYZ(i,c.x,c.y,c.z);q.setXYZ(i,k.x,k.y,k.z)}d.geometry=g;d.name='marking';craft.add(d)};
   drape('UNITED STATES ARMY',-5.05,1.93,1.75,.135,1,3);drape('UNITED STATES ARMY',-5.05,1.93,1.75,.135,-1,4);
   const sg=new THREE.PlaneGeometry(.50,.105);for(const s of[1,-1]){const d=decal(text('09-07054'),.50,.105,256,5+s);d.geometry=sg;d.name='marking';d.position.set(-8.36,2.44,s*.1075);d.rotation.set(s*-.055,s>0?-.075:PI+.075,0);craft.add(d)}

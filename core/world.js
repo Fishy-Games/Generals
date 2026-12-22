@@ -205,7 +205,8 @@ export function makeScrub(low){
 
 // ---------- weathered vehicle paint, driven by object-space position so no unwrap is needed
 export function vehicleMat(meta){
-  const [sw,sh]=meta.shelter.map(v=>v.toFixed(3));
+  // meta.dust: how much road dust the unit carries. 1 (the default) suits a vehicle that drives, aircraft stay far cleaner
+  const [sw,sh]=meta.shelter.map(v=>v.toFixed(3)),dust=(meta.dust??1).toFixed(3);
   const m=new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:1});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aP;varying vec4 vA;varying vec3 vO;varying vec3 vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvA=aP;vO=position;vNo=normal;');
@@ -220,7 +221,7 @@ export function vehicleMat(meta){
       vec3 k=diffuseColor.rgb;tR=vA.y;tM=vA.z;
       k*=mix(1.,.80+.40*a.r,pt);k=mix(k,k*vec3(1.10,1.05,.95)*1.10,pt*smoothstep(.5,.8,b.r)*.5);
       k*=1.-pt*side*smoothstep(.52,.80,str)*.42;
-      k=mix(k,vec3(.52,.42,.29),pt*side*smoothstep(.60,.36,str)*.16);
+      k=mix(k,vec3(.52,.42,.29),pt*side*smoothstep(.60,.36,str)*.16*${dust});
       // oil and soot blotches
       float oil=smoothstep(.66,.80,b.g*.6+a.g*.45)*pt;k*=1.-.35*oil;tR-=.16*oil;
       // worn edges: dusted paint first, bare steel where the noise bites
@@ -229,7 +230,7 @@ export function vehicleMat(meta){
       float ch=smoothstep(.73,.77,c.a*.55+b.g*.5)*pt;k=mix(k,vec3(.13,.105,.085),ch*.7);
       // dust settles on top faces and climbs from the ground
       float lowr=smoothstep(1.55,.25,vO.y+(a.g-.5)*.9),up=smoothstep(.55,.95,n.y);
-      float du=clamp(up*(.25+.5*smoothstep(.35,.7,b.r))+lowr*(.38+.6*smoothstep(.3,.7,b.g)),0.,.92);
+      float du=clamp(up*(.25+.5*smoothstep(.35,.7,b.r))+lowr*(.38+.6*smoothstep(.3,.7,b.g)),0.,.92)*${dust};
       du*=1.-smoothstep(.0,.1,.12-vA.y)*.8;du*=1.-.55*smoothstep(.90,.915,vA.y)*step(vA.y,.93);
       vec3 dc=mix(vec3(.35,.275,.19),vec3(.47,.375,.265),c.g);k=mix(k,dc*(.78+.35*c.a),du*mix(.70,.78,pt));tR=mix(tR,.95,du);tM*=1.-du*.85;
       tH=c.a*.0011*pt+c.g*.0010+du*b.a*.0020-ch*.0012+b.g*.0016*pt;

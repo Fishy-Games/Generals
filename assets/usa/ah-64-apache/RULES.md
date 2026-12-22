@@ -9,6 +9,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rule | Value | State |
 |---|---|---|
 | Role | USA attack helicopter | Decided |
+| Colour | Black, so it stands out on the desert map | Decided |
 | Members | 1 helicopter, no squad | Proposed |
 | First-person view | From the gunner's seat at the front (works in the viewer) | Proposed |
 | Mouse | Looks around. The chin gun follows (works in the viewer) | Proposed |

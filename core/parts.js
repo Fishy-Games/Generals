@@ -6,6 +6,7 @@ const mat=(h,r,m=0,p=0)=>({c:lin(h),r,m,p});
 
 export const PAINT={
   usa:{main:mat('#998668',.72,0,1),dark:mat('#8c795a',.78,0,1),panel:mat('#8d7852',.85,0,1)},   // desert tan
+  usaAir:{main:mat('#171d21',.70,0,1),dark:mat('#11161a',.76,0,1),panel:mat('#0d1114',.82,0,1)}, // matte black, for USA helicopters
   russia:{main:mat('#47533a',.76,0,1),dark:mat('#3b4631',.82,0,1),panel:mat('#343e2c',.87,0,1)} // olive green
 };
 export const MAT={
