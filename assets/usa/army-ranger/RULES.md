@@ -32,7 +32,7 @@ Right click held or pressed once, and C and Z held or toggled, are still open. P
 
 ## When the leader dies
 
-All decided:
+Steps 1 to 4 are decided. Step 5 is proposed.
 
 1. The leader falls and the player loses control.
 2. The camera returns to the command view.
