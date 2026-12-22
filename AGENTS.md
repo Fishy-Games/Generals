@@ -30,7 +30,8 @@ A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer. The mous
 | `core/parts.js` | Shared colours, camouflage, bolts, markings |
 | `core/world.js` | Light, sky, sea, terrain, plants, vehicle paint and soldier materials |
 | `core/viewer.js` | Camera, zoom, input, post-processing |
-| `tools/` | Checker and screenshot renderer |
+| `tools/` | Checker, screenshot renderer and glTF exporter (`npm run export`) |
+| `godot/` | Godot pivot test: exported units, paint shader, 200-unit stress scene (see `godot/README.md`) |
 
 Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-90m` or `ah-64-apache`.
 

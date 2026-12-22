@@ -1,0 +1,485 @@
+// Exports a code-built unit to binary glTF (.glb) + meta JSON for the Godot test.
+// Run: npm run export -- m1a2-abrams   (default: first unit in assets/index.js)
+//
+// Why pure Node: the unit geometry is already plain arrays (position, normal,
+// colour, aP), so no browser or new dependency is needed. The only browser API
+// build() touches is the decal canvas in core/parts.js; below is a small
+// recording canvas that captures the draw calls decal() makes (filled paths,
+// circles, text) and rasterises them to PNG. It is a subset of Canvas2D: if a
+// future decal uses more (gradients, images, transforms), extend it here.
+//
+// Determinism: Math.random is replaced with a seeded generator while build()
+// runs, so decal wear (core/parts.js) is identical on every export.
+//
+// Axes: units are authored +x forward, +y up, +z right. That is already
+// right-handed (forward x up = right), so coordinates export unchanged and
+// Godot sees the same axes: +x is the tank's forward there too.
+//
+// Paint data: the aP attribute (edge, roughness, metalness, paint) is packed
+// into TEXCOORD_0 = (edge, roughness) and TEXCOORD_1 = (metalness, paint/2)
+// (paint exceeds 1 for camouflage shifts in core/parts.js),
+// both unsigned-byte normalised. Godot exposes those as UV and UV2 in shaders,
+// which is verified by godot/vehicle.gdshader actually using them. Decal
+// meshes keep their real UVs in TEXCOORD_0 and a textured material instead.
+import fs from 'fs';
+import zlib from 'zlib';
+import {UNITS} from '../assets/index.js';
+
+// ---------- deterministic random ----------
+function seededRandom(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- recording canvas (the subset core/parts.js decal() uses) ----------
+// 5x7 stencil font, rows top to bottom, for decal text.
+const FONT = {
+  A: ['01110','10001','10001','11111','10001','10001','10001'],
+  B: ['11110','10001','10001','11110','10001','10001','11110'],
+  C: ['01110','10001','10000','10000','10000','10001','01110'],
+  D: ['11100','10010','10001','10001','10001','10010','11100'],
+  E: ['11111','10000','10000','11110','10000','10000','11111'],
+  F: ['11111','10000','10000','11110','10000','10000','10000'],
+  G: ['01110','10001','10000','10111','10001','10001','01111'],
+  H: ['10001','10001','10001','11111','10001','10001','10001'],
+  I: ['01110','00100','00100','00100','00100','00100','01110'],
+  J: ['00111','00010','00010','00010','00010','10010','01100'],
+  K: ['10001','10010','10100','11000','10100','10010','10001'],
+  L: ['10000','10000','10000','10000','10000','10000','11111'],
+  M: ['10001','11011','10101','10101','10001','10001','10001'],
+  N: ['10001','11001','10101','10011','10001','10001','10001'],
+  O: ['01110','10001','10001','10001','10001','10001','01110'],
+  P: ['11110','10001','10001','11110','10000','10000','10000'],
+  Q: ['01110','10001','10001','10001','10101','10010','01101'],
+  R: ['11110','10001','10001','11110','10100','10010','10001'],
+  S: ['01111','10000','10000','01110','00001','00001','11110'],
+  T: ['11111','00100','00100','00100','00100','00100','00100'],
+  U: ['10001','10001','10001','10001','10001','10001','01110'],
+  V: ['10001','10001','10001','10001','10001','01010','00100'],
+  W: ['10001','10001','10001','10101','10101','11011','10001'],
+  X: ['10001','01010','00100','00100','00100','01010','10001'],
+  Y: ['10001','01010','00100','00100','00100','00100','00100'],
+  Z: ['11111','00001','00010','00100','01000','10000','11111'],
+  0: ['01110','10001','10011','10101','11001','10001','01110'],
+  1: ['00100','01100','00100','00100','00100','00100','01110'],
+  2: ['01110','10001','00001','00010','00100','01000','11111'],
+  3: ['11111','00010','00100','00010','00001','10001','01110'],
+  4: ['00010','00110','01010','10010','11111','00010','00010'],
+  5: ['11111','10000','11110','00001','00001','10001','01110'],
+  6: ['00110','01000','10000','11110','10001','10001','01110'],
+  7: ['11111','00001','00010','00100','01000','01000','01000'],
+  8: ['01110','10001','10001','01110','10001','10001','01110'],
+  9: ['01110','10001','10001','01111','00001','00010','01100'],
+  '-': ['00000','00000','00000','11111','00000','00000','00000'],
+  '.': ['00000','00000','00000','00000','00000','01100','01100'],
+  '/': ['00001','00010','00010','00100','01000','01000','10000'],
+  ' ': ['00000','00000','00000','00000','00000','00000','00000'],
+};
+
+class RecContext {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.fillStyle = '#000000';
+    this.font = '10px sans-serif';
+    this.textAlign = 'left';
+    this.textBaseline = 'alphabetic';
+    this.globalAlpha = 1;
+    this.globalCompositeOperation = 'source-over';
+    this.path = [];
+  }
+  beginPath() { this.path = []; }
+  moveTo(x, y) { this.path.push({t: 'poly', pts: [[x, y]]}); }
+  lineTo(x, y) {
+    const last = this.path[this.path.length - 1];
+    if (last && last.t === 'poly') last.pts.push([x, y]);
+    else this.path.push({t: 'poly', pts: [[x, y]]});
+  }
+  arc(x, y, r) { this.path.push({t: 'circle', x, y, r}); }
+  fillRect(x, y, w, h) {
+    this.canvas.ops.push({
+      shapes: [{t: 'rect', x, y, w, h}], style: this.fillStyle,
+      alpha: this.globalAlpha, op: this.globalCompositeOperation,
+    });
+  }
+  fill() {
+    this.canvas.ops.push({
+      shapes: this.path, style: this.fillStyle,
+      alpha: this.globalAlpha, op: this.globalCompositeOperation,
+    });
+    this.path = [];
+  }
+  fillText(text, x, y) {
+    const size = parseFloat(this.font) || 10;
+    this.canvas.ops.push({
+      shapes: [{t: 'text', text: String(text).toUpperCase(), x, y, size,
+                align: this.textAlign, baseline: this.textBaseline}],
+      style: this.fillStyle, alpha: this.globalAlpha, op: this.globalCompositeOperation,
+    });
+  }
+}
+class RecCanvas {
+  constructor() { this.width = 0; this.height = 0; this.ops = []; }
+  getContext() { return new RecContext(this); }
+}
+
+function parseColour(style) {
+  const m = /^#([0-9a-f]{6})$/i.exec(style || '');
+  if (!m) return [0, 0, 0];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function inPoly(pts, x, y) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function shapeCovers(shape, x, y) {
+  if (shape.t === 'poly') return inPoly(shape.pts, x, y);
+  if (shape.t === 'circle') return (x - shape.x) ** 2 + (y - shape.y) ** 2 <= shape.r ** 2;
+  if (shape.t === 'rect') return x >= shape.x && x < shape.x + shape.w && y >= shape.y && y < shape.y + shape.h;
+  if (shape.t === 'text') {
+    const cell = shape.size / 7;               // glyph height = font size
+    const advance = cell * 6;                  // 5 cells + 1 spacing
+    const width = advance * shape.text.length - cell;
+    let x0 = shape.x;
+    if (shape.align === 'center') x0 -= width / 2;
+    else if (shape.align === 'right' || shape.align === 'end') x0 -= width;
+    let y0 = shape.y;
+    if (shape.baseline === 'middle') y0 -= shape.size / 2;
+    else if (shape.baseline === 'bottom') y0 -= shape.size;
+    const col = Math.floor((x - x0) / advance);
+    if (col < 0 || col >= shape.text.length) return false;
+    const glyph = FONT[shape.text[col]] || FONT[' '];
+    const gx = Math.floor((x - x0 - col * advance) / cell);
+    const gy = Math.floor((y - y0) / cell);
+    if (gx < 0 || gx > 4 || gy < 0 || gy > 6) return false;
+    return glyph[gy][gx] === '1';
+  }
+  return false;
+}
+function rasterise(canvas) {
+  const w = Math.max(1, Math.round(canvas.width));
+  const h = Math.max(1, Math.round(canvas.height));
+  const rgba = new Float32Array(w * h * 4); // premultiplied-ish accumulation
+  const SS = 3; // supersamples per axis
+  for (const op of canvas.ops) {
+    const [r, g, b] = parseColour(op.style);
+    // Only scan the op's bounding box; wear circles would otherwise cost a
+    // full-canvas pass each.
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (const s of op.shapes) {
+      const pts = s.t === 'poly' ? s.pts
+        : s.t === 'circle' ? [[s.x - s.r, s.y - s.r], [s.x + s.r, s.y + s.r]]
+        : s.t === 'rect' ? [[s.x, s.y], [s.x + s.w, s.y + s.h]]
+        : [[0, 0], [w, h]];
+      for (const [px, py] of pts) {
+        x0 = Math.min(x0, Math.floor(px)); y0 = Math.min(y0, Math.floor(py));
+        x1 = Math.max(x1, Math.ceil(px)); y1 = Math.max(y1, Math.ceil(py));
+      }
+    }
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0);
+    x1 = Math.min(w, x1); y1 = Math.min(h, y1);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      let cover = 0;
+      for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
+        const px = x + (sx + 0.5) / SS, py = y + (sy + 0.5) / SS;
+        if (op.shapes.some(s => shapeCovers(s, px, py))) cover++;
+      }
+      if (!cover) continue;
+      const a = op.alpha * cover / (SS * SS);
+      const i = (y * w + x) * 4;
+      if (op.op === 'destination-out') {
+        rgba[i + 3] *= (1 - a);
+      } else {
+        const da = rgba[i + 3], out = a + da * (1 - a);
+        if (out > 0) {
+          rgba[i] = (r / 255 * a + rgba[i] * da * (1 - a)) / out;
+          rgba[i + 1] = (g / 255 * a + rgba[i + 1] * da * (1 - a)) / out;
+          rgba[i + 2] = (b / 255 * a + rgba[i + 2] * da * (1 - a)) / out;
+        }
+        rgba[i + 3] = out;
+      }
+    }
+  }
+  const bytes = Buffer.alloc(w * h * 4);
+  for (let i = 0; i < rgba.length; i++) bytes[i] = Math.round(Math.min(1, Math.max(0, rgba[i])) * 255);
+  return {width: w, height: h, bytes};
+}
+
+// ---------- minimal PNG encoder ----------
+const CRC_TABLE = (() => {
+  const t = new Int32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (const byte of buf) c = CRC_TABLE[(c ^ byte) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function pngChunk(type, data) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([len, body, crc]);
+}
+function encodePng({width, height, bytes}) {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; ihdr[9] = 6; // 8-bit RGBA
+  const raw = Buffer.alloc((width * 4 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    raw[y * (width * 4 + 1)] = 0; // filter: none
+    bytes.copy(raw, y * (width * 4 + 1) + 1, y * width * 4, (y + 1) * width * 4);
+  }
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', zlib.deflateSync(raw, {level: 9})),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+// ---------- glTF binary writer ----------
+class Glb {
+  constructor() {
+    this.json = {
+      asset: {version: '2.0', generator: 'Generals tools/export.mjs'},
+      scene: 0, scenes: [{nodes: []}], nodes: [], meshes: [], materials: [],
+      accessors: [], bufferViews: [], buffers: [{byteLength: 0}],
+      textures: [], images: [], samplers: [{magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071}],
+    };
+    this.chunks = [];
+    this.length = 0;
+  }
+  addBuffer(buf, target) {
+    const pad = (4 - (this.length % 4)) % 4;
+    if (pad) { this.chunks.push(Buffer.alloc(pad)); this.length += pad; }
+    const view = {buffer: 0, byteOffset: this.length, byteLength: buf.length};
+    if (target) view.target = target;
+    this.json.bufferViews.push(view);
+    this.chunks.push(buf);
+    this.length += buf.length;
+    return this.json.bufferViews.length - 1;
+  }
+  addAccessor(buf, componentType, type, count, opts = {}) {
+    const view = this.addBuffer(buf, opts.target);
+    const acc = {bufferView: view, componentType, type, count};
+    if (opts.normalized) acc.normalized = true;
+    if (opts.min) acc.min = opts.min;
+    if (opts.max) acc.max = opts.max;
+    this.json.accessors.push(acc);
+    return this.json.accessors.length - 1;
+  }
+  finish() {
+    this.json.buffers[0].byteLength = this.length;
+    if (!this.json.textures.length) { delete this.json.textures; delete this.json.images; delete this.json.samplers; }
+    let jsonBuf = Buffer.from(JSON.stringify(this.json), 'utf8');
+    const jsonPad = (4 - (jsonBuf.length % 4)) % 4;
+    if (jsonPad) jsonBuf = Buffer.concat([jsonBuf, Buffer.alloc(jsonPad, 0x20)]);
+    const bin = Buffer.concat(this.chunks);
+    const binPad = (4 - (bin.length % 4)) % 4;
+    const binChunk = binPad ? Buffer.concat([bin, Buffer.alloc(binPad)]) : bin;
+    const header = Buffer.alloc(12);
+    header.writeUInt32LE(0x46546C67, 0); // 'glTF'
+    header.writeUInt32LE(2, 4);
+    header.writeUInt32LE(12 + 8 + jsonBuf.length + 8 + binChunk.length, 8);
+    const jsonHead = Buffer.alloc(8);
+    jsonHead.writeUInt32LE(jsonBuf.length, 0); jsonHead.writeUInt32LE(0x4E4F534A, 4); // JSON
+    const binHead = Buffer.alloc(8);
+    binHead.writeUInt32LE(binChunk.length, 0); binHead.writeUInt32LE(0x004E4942, 4); // BIN\0
+    return Buffer.concat([header, jsonHead, jsonBuf, binHead, binChunk]);
+  }
+}
+
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const toByte = v => Math.round(clamp01(v) * 255);
+
+// Weld identical vertices (position+normal+colour+paint, or position+normal+uv
+// for decals) and build an index. Returns typed arrays ready for accessors.
+function weld(geo, kind) {
+  const pos = geo.attributes.position.array;
+  const nor = geo.attributes.normal.array;
+  const count = geo.attributes.position.count;
+  const srcIndex = geo.index ? geo.index.array : null;
+  const triCount = (srcIndex ? srcIndex.length : count) / 3;
+  const map = new Map();
+  const outPos = [], outNor = [], outCol = [], outUv0 = [], outUv1 = [], outIndex = [];
+  const col = geo.attributes.color?.array;
+  const ap = geo.attributes.aP?.array;
+  const uv = geo.attributes.uv?.array;
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  const vertex = i => {
+    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    const nx = nor[i * 3], ny = nor[i * 3 + 1], nz = nor[i * 3 + 2];
+    let key, c, u0, u1;
+    if (kind === 'vehicle') {
+      c = [toByte(col[i * 3]), toByte(col[i * 3 + 1]), toByte(col[i * 3 + 2])];
+      u0 = [toByte(ap[i * 4]), toByte(ap[i * 4 + 1])];       // edge, roughness
+      u1 = [toByte(ap[i * 4 + 2]), toByte(ap[i * 4 + 3] / 2)]; // metalness, paint/2 (camo shifts paint past 1)
+      key = [x, y, z, nx, ny, nz, ...c, ...u0, ...u1].join(',');
+    } else {
+      u0 = [uv[i * 2], 1 - uv[i * 2 + 1]]; // glTF UV origin is top-left
+      key = [x, y, z, nx, ny, nz, u0[0], u0[1]].join(',');
+    }
+    let idx = map.get(key);
+    if (idx === undefined) {
+      idx = outPos.length / 3;
+      map.set(key, idx);
+      outPos.push(x, y, z); outNor.push(nx, ny, nz);
+      if (c) outCol.push(...c);
+      outUv0.push(...u0);
+      if (u1) outUv1.push(...u1);
+      for (let a = 0; a < 3; a++) {
+        const v = [x, y, z][a];
+        if (v < min[a]) min[a] = v;
+        if (v > max[a]) max[a] = v;
+      }
+    }
+    return idx;
+  };
+  for (let t = 0; t < triCount; t++) {
+    const a = srcIndex ? srcIndex[t * 3] : t * 3;
+    const b = srcIndex ? srcIndex[t * 3 + 1] : t * 3 + 1;
+    const c = srcIndex ? srcIndex[t * 3 + 2] : t * 3 + 2;
+    outIndex.push(vertex(a), vertex(b), vertex(c));
+  }
+  return {outPos, outNor, outCol, outUv0, outUv1, outIndex, min, max, triCount};
+}
+
+function meshPrimitive(glb, geo, kind, material) {
+  const w = weld(geo, kind);
+  const attrs = {};
+  attrs.POSITION = glb.addAccessor(
+    Buffer.from(new Float32Array(w.outPos).buffer), 5126, 'VEC3', w.outPos.length / 3,
+    {target: 34962, min: w.min, max: w.max});
+  attrs.NORMAL = glb.addAccessor(
+    Buffer.from(new Float32Array(w.outNor).buffer), 5126, 'VEC3', w.outNor.length / 3,
+    {target: 34962});
+  if (kind === 'vehicle') {
+    attrs.COLOR_0 = glb.addAccessor(Buffer.from(w.outCol), 5121, 'VEC3', w.outCol.length / 3,
+      {target: 34962, normalized: true});
+    attrs.TEXCOORD_0 = glb.addAccessor(Buffer.from(w.outUv0), 5121, 'VEC2', w.outUv0.length / 2,
+      {target: 34962, normalized: true});
+    attrs.TEXCOORD_1 = glb.addAccessor(Buffer.from(w.outUv1), 5121, 'VEC2', w.outUv1.length / 2,
+      {target: 34962, normalized: true});
+  } else {
+    attrs.TEXCOORD_0 = glb.addAccessor(
+      Buffer.from(new Float32Array(w.outUv0).buffer), 5126, 'VEC2', w.outUv0.length / 2,
+      {target: 34962});
+  }
+  const indices = glb.addAccessor(
+    Buffer.from(new Uint32Array(w.outIndex).buffer), 5125, 'SCALAR', w.outIndex.length,
+    {target: 34963});
+  return {primitive: {attributes: attrs, indices, material}, tris: w.triCount, verts: w.outPos.length / 3};
+}
+
+// ---------- main ----------
+const id = process.argv[2] || Object.keys(UNITS)[0];
+if (!UNITS[id]) { console.error('Unknown unit ' + id); process.exit(1); }
+
+// build() reaches for document (decals) and Math.random (decal wear).
+globalThis.document = {createElement: () => new RecCanvas()};
+const realRandom = Math.random;
+Math.random = seededRandom(0xF15E1);
+let meta, unit;
+try {
+  ({meta, build: unit} = await UNITS[id]());
+  unit = unit();
+} finally {
+  Math.random = realRandom;
+}
+
+const glb = new Glb();
+const vehicleMaterial = glb.json.materials.push({
+  name: 'vehicle',
+  pbrMetallicRoughness: {baseColorFactor: [1, 1, 1, 1], metallicFactor: 1, roughnessFactor: 1},
+  extras: {generals: 'vertex colour + TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint); see godot/vehicle.gdshader'},
+}) - 1;
+
+const roleName = new Map([
+  [unit.root, meta.id], [unit.turret, 'turret'], [unit.gun, 'gun'],
+  [unit.eye, 'eye'], [unit.muzzle, 'muzzle'],
+]);
+let totalTris = 0, totalVerts = 0, meshCount = 0, decalCount = 0;
+const decalMaterials = new Map();
+
+function decalMaterial(mesh) {
+  const canvas = mesh.material.map.image;
+  if (decalMaterials.has(canvas)) return decalMaterials.get(canvas);
+  const png = encodePng(rasterise(canvas));
+  const view = glb.addBuffer(png);
+  const image = glb.json.images.push({bufferView: view, mimeType: 'image/png', name: `decal-${decalCount}`}) - 1;
+  const texture = glb.json.textures.push({sampler: 0, source: image}) - 1;
+  const material = glb.json.materials.push({
+    name: `decal-${decalCount++}`,
+    pbrMetallicRoughness: {baseColorTexture: {index: texture}, metallicFactor: 0, roughnessFactor: 0.85},
+    alphaMode: 'BLEND',
+    doubleSided: true,
+  }) - 1;
+  decalMaterials.set(canvas, material);
+  return material;
+}
+
+function convert(obj, fallbackName) {
+  const node = {name: roleName.get(obj) || fallbackName};
+  const p = obj.position, q = obj.quaternion, s = obj.scale;
+  if (p.x || p.y || p.z) node.translation = [p.x, p.y, p.z];
+  if (q.x || q.y || q.z || q.w !== 1) node.rotation = [q.x, q.y, q.z, q.w];
+  if (s.x !== 1 || s.y !== 1 || s.z !== 1) node.scale = [s.x, s.y, s.z];
+  if (obj.isMesh) {
+    const kind = obj.geometry.attributes.aP ? 'vehicle' : 'decal';
+    const material = kind === 'vehicle' ? vehicleMaterial : decalMaterial(obj);
+    const {primitive, tris, verts} = meshPrimitive(glb, obj.geometry, kind, material);
+    totalTris += tris; totalVerts += verts; meshCount++;
+    if (!roleName.has(obj)) node.name = kind === 'vehicle' ? fallbackName : `decal-${decalCount - 1}`;
+    node.mesh = glb.json.meshes.push({name: node.name, primitives: [primitive]}) - 1;
+  }
+  const children = obj.children.map((child, i) => {
+    let name = `${node.name}-child-${i}`;
+    if (child.isMesh && child.geometry.attributes.aP) {
+      if (obj === unit.root) name = 'hull';
+      else if (obj === unit.turret) name = 'turret_mesh';
+      else if (obj === unit.gun) name = 'gun_mesh';
+    }
+    return convert(child, name);
+  });
+  if (children.length) node.children = children;
+  return glb.json.nodes.push(node) - 1;
+}
+
+// Name the three vehicle meshes by role for the Godot side: the hull mesh is
+// the root's direct mesh child, turret/gun meshes sit under their pivots.
+const rootIndex = convert(unit.root, meta.id);
+glb.json.scenes[0].nodes = [rootIndex];
+glb.json.nodes[rootIndex].extras = {generals: {meta}};
+
+fs.mkdirSync('godot/assets', {recursive: true});
+const glbPath = `godot/assets/${id}.glb`;
+const data = glb.finish();
+fs.writeFileSync(glbPath, data);
+const metaOut = {
+  ...meta,
+  export: {
+    tool: 'tools/export.mjs',
+    triangles: totalTris, meshes: meshCount, weldedVertices: totalVerts,
+    axes: '+x forward, +y up, +z right, unchanged from authoring (right-handed)',
+    paintData: 'TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint/2), ubyte normalised; COLOR_0 linear vertex colour',
+  },
+};
+fs.writeFileSync(`godot/assets/${id}.json`, JSON.stringify(metaOut, null, 2) + '\n');
+console.log(`${glbPath}: ${(data.length / 1048576).toFixed(2)} MiB, ${totalTris} triangles, ` +
+  `${meshCount} meshes, ${totalVerts} welded vertices, ${decalCount} decal texture(s)`);
+console.log(`godot/assets/${id}.json: meta + export record`);
