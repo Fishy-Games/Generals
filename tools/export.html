@@ -1,0 +1,34 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Exporter</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module">
+// Turns a unit into a standard .glb. Opened by tools/export.mjs, not by hand.
+import * as THREE from 'three';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {UNITS} from '../assets/index.js';
+import {CAMO} from '../core/parts.js';
+const count=o=>{let t=0,v=0;o.traverse(m=>{if(m.isMesh){const g=m.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3;v+=g.attributes.position.count}});return[t,v]};
+const size=o=>new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).toArray().map(n=>+n.toFixed(3));
+window.exportUnit=async id=>{
+  const {meta,build}=await UNITS[id](),u=build(),done=new Map(),camo=new THREE.Color((CAMO[meta.faction]||['#888888'])[0]);
+  // plain names, so every engine shows the same tree: turret, gun, head, weapon, eye, muzzle
+  for(const[k,o]of Object.entries(u))if(o?.isObject3D)o.name=k==='root'?id:k;
+  const before=count(u.root)[0],mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,name:meta.kind==='infantry'?'soldier':'vehicle'});let n=0;
+  u.root.traverse(m=>{if(!m.isMesh)return;m.name||=(m.material.map?'marking':m.parent===u.root||m.parent.name===id?'body':m.parent.name+'-mesh')+(n++||'');
+    if(!m.geometry.attributes.aP)return;
+    if(!done.has(m.geometry)){let g=m.geometry.clone();const a=g.attributes.aP,c=g.attributes.color,N=a.count,e=new Float32Array(N*2),f=new Float32Array(N*2);
+      // the shader inputs travel as two ordinary UV sets: (edge, roughness) and (metalness, surface)
+      for(let i=0;i<N;i++){e[i*2]=a.getX(i);e[i*2+1]=a.getY(i);f[i*2]=a.getZ(i);f[i*2+1]=a.getW(i);if(meta.kind==='infantry'&&a.getW(i)>.9)c.setXYZ(i,camo.r,camo.g,camo.b)}
+      g.deleteAttribute('aP');g.setAttribute('uv',new THREE.BufferAttribute(e,2));g.setAttribute('uv1',new THREE.BufferAttribute(f,2));done.set(m.geometry,mergeVertices(g,1e-5))}
+    m.geometry=done.get(m.geometry);m.material=mat});
+  // glTF's front is +z, ours is +x
+  const top=new THREE.Group();top.name=id+'-unit';u.root.rotation.set(0,-Math.PI/2,0);u.root.position.set(0,0,0);top.add(u.root);top.userData={meta};top.updateMatrixWorld(true);
+  const s0=size(top),buf=await new GLTFExporter().parseAsync(top,{binary:true,onlyVisible:false});
+  // read the file back and compare, so a bad export can't pass quietly
+  const back=(await new GLTFLoader().parseAsync(buf.slice(0),'')).scene;back.updateMatrixWorld(true);const names=[];back.traverse(o=>names.push(o.name));window.back=back;
+  const need=Object.entries(u).filter(([k,o])=>o?.isObject3D&&k!=='root').map(([k])=>k);
+  const B=new Uint8Array(buf);let t='';for(let i=0;i<B.length;i+=32768)t+=String.fromCharCode(...B.subarray(i,i+32768));
+  return{file:btoa(t),before,after:count(back)[0],vertices:count(back)[1],size:s0,sizeBack:size(back),missing:need.filter(k=>!names.includes(k)),faction:meta.faction}};
+window.ready=1;
+</script>

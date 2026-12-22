@@ -5,7 +5,8 @@
   "scripts": {
     "start": "npx --yes http-server . -p 8080 -c-1",
     "check": "node tools/check.mjs",
-    "shot": "node tools/screenshot.mjs"
+    "shot": "node tools/screenshot.mjs",
+    "export": "node tools/export.mjs"
   },
   "devDependencies": { "playwright": "^1.50.0", "three": "0.187.0" }
 }

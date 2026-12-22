@@ -6,7 +6,9 @@ Read this whole file before changing anything. If a request conflicts with a rul
 
 A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer. The mouse wheel zooms in one continuous move from the command view into a unit's first-person view, so every unit must hold up at both distances.
 
-**Current stage: units one at a time.** Each unit is finished to full quality on its own in the viewer. Gameplay, bases and networking come later, when the units are brought together. Don't start on those unless the project owner asks.
+**Where it's heading:** an installable desktop game in a full engine, with battles of about 100 against 100 units. The engine isn't chosen yet. The browser viewer is a showcase for checking units, not the final game.
+
+**Current stage: units one at a time.** Each unit is finished to full quality on its own in the viewer. Gameplay, bases and networking come later, in the engine. Don't build them in the browser unless the project owner asks.
 
 ## The quality bar
 
@@ -18,11 +20,71 @@ A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer. The mous
 - **Bevelled edges.** Real metal has no razor edges, and the bevels catch the low sun.
 - **Detail where the eye goes:** weapons, optics, hatches, running gear, stowed kit. Leave some large plates calm.
 
+## Every unit has its own rulebook
+
+Each unit folder holds a `RULES.md` that says how the unit behaves: controls, squad, movement, weapons, death, and what makes it different. This file holds what is the same for everyone.
+
+- **Read both** before working on a unit. Where they differ, the unit's `RULES.md` wins on behaviour. This file wins on quality, files and hard rules.
+- Write behaviour in plain words and numbers, not browser code, so it can be built in any engine.
+- List only differences and unit-specific values. Don't copy shared rules into it.
+- Mark each value **Decided** (the project owner said so) or **Proposed** (a starting point to test). Never turn a proposal into a decision yourself.
+- Start from `assets/usa/army-ranger/RULES.md` for soldiers and `assets/usa/m1a2-abrams/RULES.md` for vehicles.
+
+## Shared behaviour
+
+These are decided and apply to every unit unless its `RULES.md` says otherwise.
+
+**Taking control**
+1. The player selects the unit in the command view.
+2. Scrolling in moves the camera down in one continuous move, into first person. The player now controls that unit directly.
+3. Scrolling out returns to the command view.
+4. An unselected unit can't be entered by scrolling.
+
+**Losing the unit you control**
+1. The camera returns to the command view by itself.
+2. Control never jumps straight into another unit. The player must select a unit again and scroll in.
+
+**Squads:** one member is the squad leader, and the player always controls the leader. If the leader dies, the next member in order becomes leader, but only once the camera is back in the command view.
+
+**Direct control keys**
+
+| Input | Soldiers | Vehicles and aircraft |
+|---|---|---|
+| Mouse | Look and aim | Set in the unit's `RULES.md` |
+| W A S D | Walk | Set in the unit's `RULES.md` |
+| Left click | Shoot | Fire |
+| Right click | Aim down sights | Set in the unit's `RULES.md` |
+| Space | Jump | Not used unless stated |
+| C | Crouch | Not used unless stated |
+| Z | Prone | Not used unless stated |
+
+Don't give one of these keys a different meaning on one unit without asking the project owner.
+
+## Built to move to a game engine
+
+- **The code that builds a unit is the original.** Exported files are copies; never edit a `.glb` by hand.
+- `npm run export` writes each unit as a `.glb`, the standard format Godot, Unity, Unreal and Blender read. It must report `ok` for every unit.
+- The export keeps every triangle, vertex colour, marking, and the names `turret`, `gun`, `head`, `weapon`, `eye` and `muzzle`. It turns the unit to face +z, glTF's front.
+- **Paint and camouflage are shaders, so they don't travel inside the `.glb`.** Their inputs do: `uv` holds edge and roughness, `uv1` holds metalness and surface type. The shaders get rebuilt once in the engine, one for vehicles and one for soldiers. This is why no unit may have its own shader.
+- Keep game logic out of `unit.js`. It builds the model and nothing else.
+- Soldier skeletons use standard humanoid bone names, so engines can share animations between them: `Hips`, `Spine`, `Chest`, `Neck`, `Head`, and `Left` or `Right` with `Shoulder`, `UpperArm`, `LowerArm`, `Hand`, `UpperLeg`, `LowerLeg`, `Foot`.
+
+**Large battles.** The budgets below are for the closest view only. At full detail, 100 tanks and 100 squads of five would be about 39 million triangles, so distance versions are required in the engine. Proposed targets:
+
+| Seen from | Tank | Soldier |
+|---|---|---|
+| First person and close | up to 200,000 | up to 40,000 |
+| Middle distance | 25,000 | 5,000 |
+| Command view | 3,000 | 800 |
+
+Build so detail can be dropped cleanly: big shapes first, small fittings as separate `box`, `post` or `bolts` calls on top.
+
 ## Folders
 
 | Path | Holds |
 |---|---|
 | `assets/<faction>/<unit-id>/unit.js` | One unit: its `meta` and `build()` |
+| `assets/<faction>/<unit-id>/RULES.md` | How that unit behaves |
 | `assets/<faction>/<unit-id>/*.jpg` | The five standard renders of that unit |
 | `assets/index.js` | The list of units, one line each |
 | `core/builder.js` | Mesh builder: bevelled solids, turned parts, tubes, bags |
@@ -30,7 +92,7 @@ A browser RTS. One map, two factions (USA and Russia), 1v1 multiplayer. The mous
 | `core/parts.js` | Shared colours, camouflage, bolts, markings |
 | `core/world.js` | Light, sky, sea, terrain, plants, vehicle paint and soldier materials |
 | `core/viewer.js` | Camera, zoom, input, post-processing |
-| `tools/` | Checker and screenshot renderer |
+| `tools/` | Checker, screenshot renderer and `.glb` exporter |
 
 Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-90m` or `ah-64-apache`.
 
@@ -72,7 +134,7 @@ Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-9
 | `building` | 220,000 |
 | `ship` | 260,000 |
 
-At most 24 meshes per unit: merge everything that doesn't move. Lighter versions for distance will be added for all units together when the game is assembled.
+At most 24 meshes per unit: merge everything that doesn't move. Distance versions are covered above.
 
 ## What a unit exports
 
@@ -102,10 +164,11 @@ export function build() {
 2. Collect published dimensions and reference for all sides. Note where sources disagree.
 3. Copy the structure of `assets/usa/m1a2-abrams/unit.js`, not its shapes.
 4. Build large to small: silhouette, main plates, running gear, weapons, optics, then bolts and stowage. Look at renders after each stage.
-5. Add its line to `assets/index.js`.
+5. Write its `RULES.md` and add its line to `assets/index.js`.
 6. Run `npm install`, then `npx playwright install chromium` once. After that:
    - `npm run shot -- <unit-id>` renders the five standard views.
    - `npm run check` must pass.
+   - `npm run export -- <unit-id>` must say `ok`.
 7. Open all five renders beside the Abrams ones and fix what looks weaker.
 8. Open a pull request with one unit in it. The project owner approves the look before it merges.
 
@@ -113,7 +176,8 @@ To see a unit live, run `npm start` and open `http://localhost:8080/#<unit-id>`.
 
 ## Ready to merge
 
-- [ ] `npm run check` passes
+- [ ] `npm run check` passes and `npm run export` says `ok`
+- [ ] `RULES.md` is written, with every value marked Decided or Proposed
 - [ ] All five renders are current: hero, side, rear, command, first-person
 - [ ] No floating, overlapping or see-through parts in any view
 - [ ] Turret and gun turn about the right points without cutting through the hull
