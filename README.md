@@ -15,6 +15,7 @@ It runs in the browser on a computer or phone and shows whatever is on the `main
 | [M1A2 Abrams](assets/usa/m1a2-abrams) | USA | Look approved. Wheels and tracks turn. Doesn't drive or fire yet |
 | [Army Ranger](assets/usa/army-ranger) | USA | Look approved. Skeleton, 26 movements and the anti-tank upgrade waiting for approval |
 | [T-90M](assets/russia/t-90m) | Russia | Waiting for approval. Wheels and tracks turn. Doesn't drive or fire yet |
+| [AH-64E Apache](assets/usa/ah-64-apache) | USA | Waiting for approval. Rotors turn and the chin gun follows your view. Doesn't fly or fire yet |
 | [Motor Rifleman](assets/russia/motor-rifleman) | Russia | Waiting for approval. Squad of 5, shares the Ranger's 26 movements and anti-tank upgrade |
 
 ## Joining in
