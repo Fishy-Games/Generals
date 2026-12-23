@@ -24,7 +24,7 @@ async function boot(){
   // framing: how near the close view gets, and the height it looks at. meta.view overrides the vehicle values
   const {close=6.6,look:lookY=1.42,soft=1.5}=meta.view||{};W.U.uSoft.value=soft;
   // the unit list, one group for each army. Names come from the ids, so no other unit has to load
-  const title=u=>u.replace(/^([a-z]{1,2})-(\d+)/,'$1$2').split('-').map((w,i)=>/\d/.test(w)||/^(pkp|svdm|bmp)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ').replace(/^(AH|UH|F|T)(\d)|^(BMP)\s/,(m,a,b,c)=>c?c+'-':a+'-'+b);
+  const title=u=>u.replace(/^([a-z]{1,2})-(\d+)/,'$1$2').split('-').map((w,i)=>/^ka\d/.test(w)?'Ka-'+w.slice(2):/\d/.test(w)||/^(pkp|svdm|bmp|shorad)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ').replace(/^(AH|UH|F|T)(\d)|^(BMP)\s/,(m,a,b,c)=>c?c+'-':a+'-'+b);
   const pick=$('pick');for(const side of['usa','russia']){const g=document.createElement('optgroup');g.label=side==='usa'?'USA':'Russia';for(const u in UNITS)if(String(UNITS[u]).includes(`/${side}/`))g.append(new Option(title(u),u,false,u===meta.id));if(g.children.length)pick.add(g)}pick.hidden=pick.options.length<2;pick.onchange=()=>{location.hash=pick.value};
   addEventListener('hashchange',()=>location.reload());const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
   r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
@@ -56,7 +56,7 @@ async function boot(){
   const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n of clipNames(tk))clipBox.add(new Option({pinned:'Pinned down',suppress:'Suppressing fire'}[n]||n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^rocket/.test(choice)&&!kit.selectedIndex&&kit.options.length){kit.selectedIndex=1;arm(true)}clipBox.blur()}}
   // tracked vehicles: run the wheels and tracks on the spot, each side at its own speed in metres a second
   const gaze=new THREE.Object3D();if(tk.rotors)tk.root.add(gaze);const levers={},hinged=tk.moving?.length,jet=hinged&&!tk.running;let turned=0,speed=0;
-  const DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]},went=[0,0];
+  const steers=tk.running?.wheels.some(w=>w.steerNode),DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],...steers?{'Turn left':[1.5,2,1],'Turn right':[2,1.5,-1]}:{'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]}},went=[0,0];let lock=0;
   if(tk.running){for(const n of[...Object.keys(DRIVE),...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^Doors/.test(choice)&&zt<=.9){yt=3.75;pt=.12;zt=Math.max(zt,.72)}clipBox.blur()}} // troop doors are at the back, so swing round to see them
   if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning'])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
@@ -91,14 +91,16 @@ async function boot(){
   r.shadowMap.autoUpdate=false;let seen='';
   function frame(dt){T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
     const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle'));if(live){move(dt,z>.9);shown=T}
-    const driving=tk.running&&choice&&DRIVE[choice];if(driving){DRIVE[choice].forEach((v,i)=>went[i]+=v*dt);roll(tk.running,...went);shown=T}
+    const drive=tk.running&&DRIVE[choice],aim=drive?.[2]||0,driving=drive&&(choice||Math.abs(lock)>.002);if(steers)lock+=(aim-lock)*(1-Math.exp(-dt*3));if(driving){went[0]+=drive[0]*dt;went[1]+=drive[1]*dt;roll(tk.running,...went,lock);shown=T}
+    // search radars turn all the time, unless folded for the road
+    if(tk.radars?.length&&!still&&!(levers.travel>.01)&&choice!=='Packed for travel'){for(const a of tk.radars)a.node.rotation[a.axis]+=a.speed*dt;r.shadowMap.needsUpdate=true;shown=T}else if(tk.radars)for(const a of tk.radars)a.node.rotation[a.axis]=0;
     // rotors run up to a watchable speed and down again; real speed would flicker on a screen
     if(hinged&&!still&&runMoves(tk.moving,levers,clipBox.value,dt)){r.shadowMap.needsUpdate=true;shown=T}
     if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
-  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.roll=(l,r)=>roll(tk.running,l,r);window.ready=1;$('load').remove();return}
+  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
 
   // ---- input
   const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max((meta.gunLimits||[-20,20])[0]*.01745,Math.min((meta.gunLimits||[-20,20])[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
