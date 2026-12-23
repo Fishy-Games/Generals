@@ -45,7 +45,7 @@ const slope=(b,face,u,f)=>{const[p,r,x,z]={right:[-tilt,0,u,B0[3]],front:[-tilt,
 function slab(b){
   b.prism([[-10.05,-.7],[10.05,-.7],[10.05,.02],[9.45,S],[-10.05,S]].map(([x,y])=>[x-1,y]),-8.6,8.6,.03,CONCRETE);
   // precast road plates in front, each with lifting loops
-  for(let i=0;i<2;i++)for(let j=0;j<6;j++){const x=5.35+i*2.03+.45,z=-7.0+j*2.83;b.box(x,S+.012,z,2.0,.03,2.80,.012,shade(CONCRETE,.90+((i*3+j*5)%7)*.03));for(const s of[-1,1])b.box(x+s*.7,S+.028,z+s*1.1,.16,.006,.09,.002,DARK)}
+  for(let i=0;i<2;i++)for(let j=0;j<6;j++){const x=5.40+i*1.99,z=-7.0+j*2.83;b.box(x,S+.012,z,1.97,.03,2.80,.012,shade(CONCRETE,.90+((i*3+j*5)%7)*.03));for(const s of[-1,1])b.box(x+s*.7,S+.028,z+s*1.1,.16,.006,.09,.002,DARK)}
   for(const x of[-8.2,-3,1.6])b.box(x,S+.001,6.0,.03,.006,5,.001,CONCRETE_DARK);
 }
 
@@ -212,6 +212,6 @@ export function build(){
   // markings
   const ink='#c9c4b2',star=(g,w,h)=>{g.fillStyle=ink;g.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,r=i%2?.19:.48;g.lineTo(w/2+cos(a)*r*w,h/2+sin(a)*r*h)}g.fill()},text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
-  put(text('КП-1'),1.15,.52,-6.2+.0,2.35,6.35+2.45/2+.0015-0,0,3);put(text('1'),.40,.55,PX+.0015,2.95,DZ-DW/2-.62,PI/2,5);put(star,.62,.62,-7.6-2.5-.0015,2.35,6.35,-PI/2,9);
+  put(text('КП-1'),1.0,.46,-4.61,3.9,4.7715,0,3);put(text('1'),.40,.55,PX+.0015,2.95,DZ-DW/2-.62,PI/2,5);put(star,.62,.62,-7.6-2.5-.0015,2.35,6.35,-PI/2,9);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.6,0,DZ);root.add(spawn);centre();
   return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.63}]}}
