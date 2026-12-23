@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Ranger squad.
 
-**Status:** the model is approved. The skeleton and movements are built and waiting for approval. Player control isn't built yet.
+**Status:** the model is approved. The skeleton and movements are built and approved. Player control isn't built yet.
 
 ## Squad
 

@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Black Hawk.
 
-**Status:** the model is waiting for the owner's approval. In the viewer the rotors turn and you can look round from the pilot's seat. It doesn't fly, carry soldiers or fire yet.
+**Status:** the model is approved. In the viewer the rotors turn and you can look round from the pilot's seat. It doesn't fly, carry soldiers or fire yet.
 
 ## Unit
 

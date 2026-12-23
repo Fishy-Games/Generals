@@ -78,7 +78,7 @@ Built, and playable from the movement menu in the viewer. For each side, with `d
 - Set the track's `roll` shape to the fraction left over from `d` divided by the link pitch, 0.1507 m
 - To turn on the spot, run the two sides in opposite directions
 
-The exported `.json` lists every wheel, radius and track and the hinges of the doors, hatches and steps. The point where soldiers step out is in the `.glb` as `exit`.
+The exported `.json` lists every wheel, radius and track, and the hinges of the doors, hatches and steps. It also gives the point where soldiers step out, which is `exit` in the `.glb`.
 
 ## Still to do
 

@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Russian motor rifle squad.
 
-**Status:** the model is waiting for the owner's approval. It uses the shared skeleton and movements. Player control isn't built yet.
+**Status:** the model is approved. It uses the shared skeleton and movements. Player control isn't built yet.
 
 The squad behaves like the Army Ranger's. What differs is the weapon.
 

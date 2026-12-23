@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the T-90M.
 
-**Status:** the model is waiting for the owner's approval. In the viewer the turret and gun can be aimed, and the wheels and tracks run on the spot. It doesn't drive or fire yet.
+**Status:** the model is approved. In the viewer the turret and gun can be aimed, and the wheels and tracks run on the spot. It doesn't drive or fire yet.
 
 ## Unit
 

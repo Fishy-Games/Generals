@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Raptor.
 
-**Status:** the model is waiting for the owner's approval. In the viewer the control surfaces and nozzles move, the weapon bays and canopy open, and the landing gear folds. It doesn't fly or fire yet.
+**Status:** the model is approved. In the viewer the control surfaces and nozzles move, the weapon bays and canopy open, and the landing gear folds. It doesn't fly or fire yet.
 
 ## Unit
 

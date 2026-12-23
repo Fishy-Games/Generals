@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this unit.
 
-**Status:** the model is waiting for the owner's approval. It uses the shared skeleton and movements. Player control isn't built yet.
+**Status:** the model is approved. It uses the shared skeleton and movements. Player control isn't built yet.
 
 ## Unit
 
