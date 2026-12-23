@@ -200,3 +200,85 @@ export function turf(b,f,n,mats,seed=1){const R=dice(seed*4513);for(let i=0;i<n;
 // curved corrugated steel shelter, r high, L long on x, open at both ends
 export function archShed(b,L,r,mat,dark,ribs=44){for(let i=0;i<ribs;i++){const x0=-L/2+i*L/ribs,x1=x0+L/ribs,xm=(x0+x1)/2,o=.028,ring=(x,R)=>u=>[x,sin(u*PI)*R,cos(u*PI)*R];for(const[a,c,p,q]of[[x0,xm,r-o,r+o],[xm,x1,r+o,r-o]]){const A=ring(a,p),C=ring(c,q);surface(b,(u,v)=>{const P=A(v),Q=C(v);return P.map((t,k)=>t+(Q[k]-t)*(1-u))},1,14,mat,true)}}
   for(const x of[-L/2,0,L/2])b.tube([...Array(15).keys()].map(i=>[x,sin(i/14*PI)*(r+.01),cos(i/14*PI)*(r+.01)]),.045,dark,6,28);for(const s of[-1,1])b.box(0,.05,s*r,L,.12,.16,.012,dark);return b}
+
+// ---------- added for the Supply Centre
+// flat board or plate with plain edges: 12 triangles, for the many small boards in pallets and crates
+export const board=(b,x,y,z,sx,sy,sz,mat)=>b.at(x,y,z).geo(new THREE.BoxGeometry(sx,sy,sz),mat,.25).pop();
+// profiled sheet steel in the wall frame, from u0 to u1 and v0 up to v1 (a number, or a function of u for a gable). inside: also seen from behind
+export function profiled(b,u0,u1,v0,v1,mat,{pitch=.28,depth=.036,inside=false}={}){const n=max(1,round((u1-u0)/pitch)),p=(u1-u0)/n,top=typeof v1==='function'?v1:()=>v1,q=[[0,.006],[.22,.006],[.36,depth],[.78,depth],[.92,.006],[1,.006]];
+  for(let i=0;i<n;i++)for(let k=0;k<5;k++){const a=u0+(i+q[k][0])*p,c=u0+(i+q[k+1][0])*p,za=q[k][1],zc=q[k+1][1],N=V(za-zc,0,c-a).normalize(),P=[V(a,v0,za),V(c,v0,zc),V(c,top(c),zc),V(a,top(a),za)];b.fan(P,[N,N,N,N],mat,k%2?.5:0);if(inside){const M=N.clone().negate();b.fan([...P].reverse(),[M,M,M,M],mat,0)}}
+  return b}
+// wall of profiled sheet over a solid core, with openings [u0,u1,v0,v1]
+export function cladWall(b,L,y0,y1,{holes=[],t=.16,mat,core,pitch=.30,depth=.04}={}){const cut=pieces([0,L,...holes.flatMap(h=>[h[0],h[1]])],[y0,y1,...holes.flatMap(h=>[h[2],h[3]])],holes);
+  for(const[u0,u1,v0,v1]of cut){b.box((u0+u1)/2,(v0+v1)/2,-t/2,u1-u0,v1-v0,t,.001,core);profiled(b,u0,u1,v0,v1,mat,{pitch,depth})}return b}
+// Freight container on y=0, door on the +x end. Standard 20-foot size by default; L 2.991 gives the 10-foot one. open: how far the doors stand open, in radians
+export function freightContainer(b,mat,dark,{L=6.058,W=2.438,H=2.591,open=0,rods=2}={}){const x=L/2,z=W/2,e=.10;
+  if(!open)b.box(-.03,H/2,0,L-.16,H-.16,W-.14,.004,dark);
+  else{b.box(-.03,.13,0,L-.16,.05,W-.14,.004,shade(CANV,.45));for(const[Y,k]of[[H-.10,.35]])b.box(-.03,Y,0,L-.16,.04,W-.14,.004,shade(mat,k));for(const s of[-1,1])b.box(-.03,H/2,s*(z-.085),L-.16,H-.2,.03,.004,shade(mat,.5));b.box(-x+.09,H/2,0,.04,H-.2,W-.16,.004,shade(mat,.4))}
+  for(const s of[-1,1])for(const q of[-1,1]){b.box(s*(x-.06),H/2,q*(z-.06),.12,H-.22,.12,.014,mat);for(const y of[.059,H-.059]){b.box(s*(x-.089),y,q*(z-.081),.178,.118,.162,.012,dark);board(b,s*(x-.089),y,q*(z-.0005),.08,.05,.006,HOLE);board(b,s*(x-.0005),y,q*(z-.081),.006,.05,.075,HOLE)}}
+  for(const q of[-1,1])for(const y of[.075,H-.05])b.box(0,y,q*(z-.05),L-.34,y<1?.15:.09,.09,.010,mat);for(const s of[-1,1])for(const y of[.075,H-.055])b.box(s*(x-.05),y,0,.09,y<1?.15:.11,W-.32,.010,mat);
+  // ribbed sides, end and roof
+  for(const[f,l,X,Z]of[['right',L-.24,-(L-.24)/2,z-.055],['left',L-.24,(L-.24)/2,-z+.055],['back',W-.24,-x+.055,-(W-.24)/2]])onWall(b,f,X,0,Z,b=>profiled(b,0,l,.14,H-.09,mat));
+  b.at(-(L-.2)/2,H-.045,z-.10,-PI/2,0,0);profiled(b,0,L-.2,0,W-.2,mat,{pitch:.36,depth:.022});b.pop();
+  // doors with their locking rods
+  for(const s of[-1,1]){const w=W/2-.09;b.at(x-.045,0,s*(z-.10),0,s*open*-1,0);b.at(0,0,-s*w/2);b.box(0,H/2,0,.05,H-.28,w-.012,.010,mat);b.box(.028,H/2,0,.012,H-.46,w-.16,.004,shade(mat,.93));
+    for(const y of[.45,H/2,H-.45])b.box(.02,y,s*(w/2-.015),.075,.13,.10,.010,dark);
+    for(let i=0;i<rods;i++){const r=rods>1?(i?.29:-.21):0;b.bar([.058,.16,s*r],[.058,H-.16,s*r],.017,STEEL,6);for(const y of[.20,.75,H-.75,H-.20])board(b,.048,y,s*r,.05,.06,.09,dark);b.box(.082,1.05,s*(r-.12),.016,.035,.30,.004,STEEL)}
+    if(s>0)b.box(.036,H*.72,.02,.004,.26,.36,.001,shade(WHT,.6));b.pop();b.pop()}
+  return b}
+// wooden pallet, 1.2 x 1.0 m and 0.144 m high, on y=0
+export function pallet(b,mat=shade(CANV,1.05)){for(let i=0;i<7;i++)board(b,0,.133,-.455+i*.1517,1.2,.022,.10,shade(mat,.86+(i*5%7)*.04));for(const x of[-.5475,0,.5475]){board(b,x,.111,0,.10,.022,1.0,shade(mat,.8));for(const z of[-.43,0,.43])board(b,x,.061,z,.10,.078,.14,shade(mat,.75))}for(const z of[-.43,0,.43])board(b,0,.011,z,1.2,.022,.10,shade(mat,.8));return b}
+// timber packing case with battens and corner straps, on y=0
+export function packingCase(b,w,h,d,mat=shade(CANV,1.1),seed=1){const R=dice(seed*617),n=max(3,round(h/.16)),t=.022;b.box(0,h/2,0,w-.05,h-.02,d-.05,.004,shade(mat,.45));
+  for(const s of[-1,1]){for(let i=0;i<n;i++){const y=(i+.5)*h/n;board(b,0,y,s*(d/2-t),w-.03,h/n-.012,t,shade(mat,.82+R()*.34));board(b,s*(w/2-t),y,0,t,h/n-.012,d-.03,shade(mat,.82+R()*.34))}
+    for(const u of[-1,1]){b.box(u*(w/2-.05),h/2,s*(d/2-.003),.09,h,.024,.004,mat);b.box(s*(w/2-.003),h/2,u*(d/2-.05),.024,h,.09,.004,mat)}for(const y of[.045,h-.045]){b.box(0,y,s*(d/2-.003),w-.19,.09,.024,.004,mat);b.box(s*(w/2-.003),y,0,.024,.09,d-.19,.004,mat)}
+    const a=w/2-.10,c=h-.10;beam(b,[-a*s,.09,s*(d/2-.002)],[a*s,c,s*(d/2-.002)],.08,.02,shade(mat,.92),[0,0,s],.004)}
+  const m=max(4,round(d/.16));for(let i=0;i<m;i++)board(b,0,h-.004,-d/2+(i+.5)*d/m,w-.01,t,d/m-.012,shade(mat,.84+R()*.32));for(const u of[-1,1])b.box(u*w*.3,h+.014,0,.09,.022,d,.004,mat);return b}
+// a loaded pallet. kind: cartons, ammo, drums, sacks, tarp, empty (a pile of pallets)
+export function palletLoad(b,kind,{mats=[OLV,CAN2],seed=1}={}){const R=dice(seed*449),pick=()=>shade(mats[(R()*mats.length)|0],.85+R()*.3);pallet(b);const y=.146;
+  if(kind==='cartons'){for(let j=0;j<4;j++)for(let i=0;i<3;i++)for(const s of[-1,1])if(j<3||i<2)b.box(-.39+i*.39+(R()-.5)*.012,y+.15+j*.302,s*.245+(R()-.5)*.012,.38,.295,.475,.012,pick());for(const x of[-.39,0])for(const s of[-1,1])b.box(x,y+.60-(x?0:0),s*.492,.03,1.21,.006,.001,STRAP);for(const x of[-.39,0])b.box(x,y+1.212,0,.03,.006,.98,.001,STRAP)}
+  if(kind==='ammo'){for(let j=0;j<3;j++)for(const s of[-1,1]){b.at((R()-.5)*.02,y+j*.33,s*.245);crate(b,1.08,.32,.44,pick());b.pop()}}
+  if(kind==='drums')for(const x of[-.29,.29])for(const z of[-.24,.24]){const m=pick();b.at(x,y,z,0,0,PI/2).lathe([[0,.27],[.30,.282],[.31,.294],[.33,.294],[.34,.282],[.58,.282],[.59,.294],[.61,.294],[.62,.282],[.87,.282],[.88,.272],[.86,.26],[.86,0]],16,m).pop();b.post(x+.14,y+.86,z,.03,.022,STEEL,6,.004)}
+  if(kind==='drums')for(const h of[.36,.70])for(const q of[-1,1]){b.box(0,y+h,q*.537,.826,.03,.008,.001,STRAP);b.box(q*.587,y+h,0,.008,.03,.726,.001,STRAP);for(const u of[-1,1])b.at(u*.29,y+h,q*.24,0,u*q*PI/4,0).box(0,0,q*.297,.25,.03,.008,.001,STRAP).pop()}
+  if(kind==='sacks')for(let j=0;j<5;j++)for(let i=0;i<2;i++)for(let k=0;k<2;k++){const t=j%2;b.at((i-.5)*(t?.56:.60),y+.075+j*.135,(k-.5)*.49,0,(R()-.5)*.08,0).bag(0,0,0,.62,.17,.52,pick(),seed+j*5+i*2+k,8).pop()}
+  if(kind==='tarp'){const m=pick(),q=(w,d,h)=>[[-w,h,-d],[w,h,-d],[w,h,d],[-w,h,d]];b.loft(q(.60,.50,y-.03),q(.57,.47,y+.70),.03,m);b.loft(q(.57,.47,y+.69),q(.48,.38,y+.94),.07,shade(m,1.08));for(const x of[-.28,.28]){for(const s of[-1,1]){beam(b,[x,y-.02,s*.505],[x,y+.72,s*.478],.035,.010,STRAP,[0,0,s],.002);beam(b,[x,y+.72,s*.478],[x,y+.95,s*.375],.035,.010,STRAP,[0,.5,s],.002)}b.box(x,y+.947,0,.035,.010,.76,.002,STRAP)}for(let i=0;i<5;i++)for(const s of[-1,1])beam(b,[-.5+i*.25,y-.01,s*.512],[-.5+i*.25+.03,y+.55,s*.488],.02,.014,shade(m,.72),[0,0,s],.003)}
+  if(kind==='empty')for(let i=1;i<7;i++){b.at((R()-.5)*.05,i*.146,(R()-.5)*.05,0,(R()-.5)*.08,0);pallet(b,shade(CANV,.85+R()*.4));b.pop()}
+  return b}
+// tall storage rack along x, backs at z=0, 1.1 m deep. bays 2.7 m wide, a full pallet on every shelf. k darkens everything
+export function palletRack(b,bays,levels,{gap=1.5,k=1,mats=[OLV,CAN2,CANV],seed=1,cases=false}={}){const L=bays*2.7,R=dice(seed*733),D=m=>shade(m,k),H=(levels-1)*gap+1.1;
+  for(let i=0;i<=bays;i++){const x=-L/2+i*2.7;for(const z of[.06,1.04]){b.box(x,H/2,z,.09,H,.08,.006,D(shade(DARK,1.4)));board(b,x,.01,z,.16,.02,.14,D(DARK))}for(let y=.3;y<H-.5;y+=.75)b.bar([x,y,.06],[x,y+.7,1.04],.014,D(STEEL),4)}
+  for(let j=0;j<levels;j++){const y=j*gap;for(let i=0;i<bays;i++){const x=-L/2+(i+.5)*2.7;if(j)for(const z of[.06,1.04])b.box(x,y-.06,z,2.61,.12,.05,.006,D(mix(RED,BRASS,.35,{m:0,r:.7})));
+      for(const s of[-1,1]){if(R()<.10)continue;b.at(x+s*.64,y,.55,0,(R()-.5)*.05,0);board(b,0,.07,0,1.2,.14,.98,D(shade(CANV,.62)));const m=D(shade(mats[(R()*mats.length)|0],.8+R()*.45)),t=R(),h=.55+R()*(gap>1.3?.45:.2);
+        if(t<.35){for(const q of[-1,1])for(const u of[-1,1])for(const v of[0,1])b.box(q*.29,.15+h*(.25+v*.5),u*.24,.56,h*.49,.46,.012,shade(m,.88+R()*.24))}
+        else if(t<.72){if(cases){b.at(0,.14,0);packingCase(b,1.12,h,.92,D(shade(CANV,.8+R()*.4)),seed+i+j*7);b.pop()}else for(let v=0;v<2;v++){b.at(0,.14+v*h*.5,0);crate(b,1.08,h*.49,.88,m);b.pop()}}
+        else for(const q of[-1,1])for(const u of[-1,1])b.post(q*.28,.14,u*.24,.255,.84,shade(m,.9+R()*.2),12,.02);b.pop()}}}
+  return b}
+// Forklift for 2.5 t, facing +x, on y=0, centred between its axles: 2.65 m to the face of the forks, 1.16 m wide, 2.13 m to the top of the guard. lift: height of the forks
+export function forkliftTruck(b,mat,dark,{lift=.10}={}){const seat=shade(RUB,1.3);
+  for(const[x,r,w,s]of[[.84,.34,.24,.46],[-.84,.27,.18,.47]])for(const q of[-1,1])b.at(x,r,q*s,0,PI/2,0),tyre(b,r,w),b.pop();
+  // chassis, counterweight, engine cover, floor and dash
+  b.box(.05,.40,0,1.75,.30,.72,.03,dark);b.prism([[-1.33,.42],[-1.27,.26],[-1.08,.26],[-1.08,.60],[-.62,.60],[-.62,1.02],[-1.20,1.02],[-1.33,.86]],-.56,.56,.05,dark);b.box(-.26,.78,0,.78,.44,.86,.05,mat);b.box(.38,.46,0,.62,.05,.98,.012,DARK);
+  for(const s of[-1,1]){b.prism([[.44,.42],[.56,.74],[1.10,.74],[1.20,.55],[1.20,.42],[1.12,.71],[.60,.71]].slice(0,4),s*.46-.11,s*.46+.11,.02,mat);b.box(-.05,.52,s*.50,.9,.18,.10,.02,mat);b.box(.30,.27,s*.52,.34,.04,.14,.008,DARK)}
+  b.prism([[.70,.48],[.98,.48],[.90,1.06],[.72,1.10]],-.40,.40,.03,mat);b.at(.60,1.16,0,0,0,.45);b.post(0,-.22,0,.022,.24,DARK,8);torus(b,0,.03,0,.17,.016,RUB,PI/2,0,0,18);b.pop();for(const z of[.20,.27,.34])b.bar([.80,1.05,z],[.77,1.24,z],.010,DARK,5);
+  b.box(-.24,1.05,0,.46,.12,.48,.045,seat);b.at(-.46,1.30,0,0,0,.14).box(0,0,0,.12,.50,.46,.045,seat).pop();
+  // overhead guard, gas bottle, lamps
+  for(const s of[-1,1]){line(b,[[.86,.95,s*.42],[.52,2.08,s*.44],[-.72,2.08,s*.44],[-.98,1.00,s*.44]],.030,dark,8)}for(let i=0;i<8;i++)b.box(.48-i*.165,2.105,0,.045,.045,.90,.008,dark);
+  b.at(-1.0,1.19,0,0,PI/2,0).lathe([[-.38,0],[-.38,.08],[-.33,.14],[.33,.14],[.38,.08],[.38,0]],16,shade(WHT,.55)).pop();for(const z of[-.2,.2])torus(b,-1.0,1.19,z,.145,.012,DARK,0,0,0,14);
+  for(const s of[-1,1]){b.box(.58,1.98,s*.40,.10,.12,.14,.02,DARK);board(b,.635,1.98,s*.40,.008,.09,.11,WHT);b.box(-1.325,.90,s*.44,.02,.09,.13,.006,RED)}b.post(-.60,2.10,.25,.05,.10,mix(RED,BRASS,.6,{r:.3,m:0}),10,.02);
+  // mast, chains, carriage, backrest and forks
+  for(const s of[-1,1]){b.box(1.13,1.10,s*.33,.13,2.04,.07,.008,DARK);b.box(1.15,1.08,s*.255,.09,1.98,.05,.006,STEEL);b.post(1.05,.16,s*.20,.038,1.75,STEEL,10,.004);b.bar([.55,.55,s*.30],[1.08,1.05,s*.33],.030,STEEL,7);b.bar([1.19,lift+.45,s*.08],[1.19,2.05,s*.08],.010,STRAP,4)}for(const y of[.28,1.15,2.08])b.box(1.10,y,0,.08,.10,.72,.010,DARK);
+  for(const y of[.16,.56])b.box(1.25,lift+y,0,.06,.10,1.02,.008,DARK);for(const z of[-.48,-.24,0,.24,.48])b.box(1.25,lift+.90,z,.03,.66,.03,.005,DARK);b.box(1.25,lift+1.22,0,.035,.04,1.0,.005,DARK);
+  for(const s of[-1,1]){b.box(1.30,lift+.30,s*.27,.045,.62,.12,.006,STEEL);b.prism([[1.28,lift-.045],[2.20,lift-.040],[2.39,lift-.020],[2.39,lift-.008],[1.28,lift+.005]],s*.27-.06,s*.27+.06,.004,STEEL)}
+  return b}
+// A door or crane part that slides in a straight line, made only from hinges so every tool that knows hinges can move it. Two equal links fold like an elbow:
+// the first turns by a, the second back by 2a, the part itself by a again, so it never tilts. dir: way it slides, axis: across it, at: a point on the part.
+// Returns the entries for moving
+export function slidingPart(root,mesh,name,at,dir,axis,travel,control='doors'){const L=travel*.65,p0=80*PI/180,p1=Math.acos(cos(p0)+travel/(2*L)),turn=(p1-p0)*180/PI,n=V(...axis),d=V(...dir),u=a=>d.clone().applyAxisAngle(n,a).multiplyScalar(L),C=V(...at),E=C.clone().sub(u(-p0)),P=E.clone().sub(u(p0));
+  const g=(nm,pos,parent,from)=>{const o=new THREE.Group();o.name=nm;o.position.copy(pos).sub(from);parent.add(o);return o},A=g(name+'_link_1',P,root,V(0,0,0)),B=g(name+'_link_2',E,A,P),D=g(name,C,B,E);mesh.name=name+'_mesh';mesh.position.copy(C).negate();D.add(mesh);
+  const e=(node,t)=>({node,name:node.name,axis,limits:[min(0,t),max(0,t)],moves:{[control]:[[0,0],[1,t]]}});return[e(A,turn),e(B,-2*turn),e(D,turn)]}
+// brick facing in the wall frame, laid in running bond, each brick its own shade, over a solid core t thick. holes: openings [u0,u1,v0,v1]
+export function brickWall(b,L,y0,y1,{holes=[],t=.38,mat,mortar,seed=1,bw=.26,bh=.077,top}={}){const R=dice(seed*577),n=V(0,0,1),J=.011;
+  for(const[u0,u1,v0,v1]of pieces([0,L,...holes.flatMap(h=>[h[0],h[1]])],[y0,y1,...holes.flatMap(h=>[h[2],h[3]])],holes))b.box((u0+u1)/2,(v0+v1)/2,-t/2,u1-u0,v1-v0,t,.001,mortar);
+  const put=(a,c,v,w)=>{if(c-a<.04)return;const P=[V(a+J/2,v+J/2,.009),V(c-J/2,v+J/2,.009),V(c-J/2,w-J/2,.009),V(a+J/2,w-J/2,.009)],k=R();b.fan(P,[n,n,n,n],shade(mat,k<.06?.62:.80+k*.34),.12)};
+  const rows=round((y1-y0)/bh),h=(y1-y0)/rows;for(let j=0;j<rows;j++){const v=y0+j*h,m=v+h/2,H=holes.filter(q=>m>q[2]&&m<q[3]).sort((p,q)=>p[0]-q[0]);let u=j%2?-bw/2:0;for(;u<L;u+=bw){let a=max(0,u),c=min(L,u+bw);for(const q of H){if(a>=q[0]&&c<=q[1]){c=a;break}if(a<q[0]&&c>q[0])c=q[0];else if(a<q[1]&&c>q[1]&&a>=q[0])a=q[1]}put(a,c,v,v+h)}}
+  return b}
