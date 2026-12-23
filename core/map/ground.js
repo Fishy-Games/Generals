@@ -160,7 +160,9 @@ vec2 side=abs(gn.x)>abs(gn.z)?vW.zy:vW.xy;col=mix(col,lay(uRock,side*${f(1/LAYER
 float rut=(1.-smoothstep(.16,.42,abs(ar-1.43)))*road;col*=1.-.20*rut;float wet=smoothstep(${f(SEA+4)},${f(SEA+.8)},vW.y+(b2-.5)*1.5);col*=1.-.58*wet;
 gN=gn;gRuf=mix(.92,.40,wet);vec2 q=vec2(S,-P.x*kH.y+P.y*kH.x),bx=max(abs(q)-uFoot,vec2(0.));gAO=mix(1.,smoothstep(-.0667*uSoft,uSoft,length(bx)),.82);diffuseColor.rgb=max(col,vec3(.002));}
 `;
-async function plain(base){const L=new THREE.TextureLoader(),out={};await Promise.all(LAYERS.map(async([n])=>{const t=await L.loadAsync(`${base}ground/${n}-low-color.webp`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;out['u'+n[0].toUpperCase()+n.slice(1)]={value:t}}));return out}
+async function plain(base){const L=new THREE.TextureLoader(),out={};await Promise.all(LAYERS.map(async([n],i)=>{const u=`${base}ground/${n}-low-color.webp`;
+  // a picture that won't load is tried again, then replaced by its average colour: never a hole in the ground
+  const t=await L.loadAsync(u).catch(()=>L.loadAsync(u+'?again')).catch(()=>{console.warn('no picture for',n);const c=[[141,118,88],[150,126,98],[139,128,114],[134,120,104],[52,46,42],[128,118,104]][i],d=new THREE.DataTexture(new Uint8Array([...c,255]),1,1);d.needsUpdate=true;return d});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;out['u'+n[0].toUpperCase()+n.slice(1)]={value:t}}));return out}
 function paintLow(tex){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,tex);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vGN=normal;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+PARSLOW).replace('#include <color_fragment>',BODYLOW).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRuf;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO*.6;')};

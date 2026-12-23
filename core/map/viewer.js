@@ -49,7 +49,7 @@ async function boot(){
   // for tests: go somewhere at once, and read what is being drawn
   window.go=(along,across,zoom,yaw,pit=0)=>{const[x,z]=spot(along,across);Object.assign(v,{x,z,zoom,yaw,pit});Object.assign(t,v)};window.map=map;window.info=()=>{r.info.autoReset=false;r.info.reset();comp.render();const i={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures};r.info.autoReset=true;return i};
   const menu=$('spot');menu.add(new Option('Go to...',''));for(const k in PLACES)menu.add(new Option(PLACES[k][0],k));const visit=()=>{const k=location.hash.slice(1);if(PLACES[k]){window.go(...PLACES[k].slice(1));menu.value=k}};menu.onchange=()=>{if(!menu.value)return;if(location.hash.slice(1)===menu.value)visit();else location.hash=menu.value;menu.blur()};addEventListener('hashchange',visit);visit();
-  if(map.failed.length)$('note').textContent='Some of the map did not load: '+map.failed.join(', ');
+  if(map.failed.length)$('note').textContent='Some of the map did not load: '+map.failed.map(n=>`${n} (${map.why[n]})`).join(', ');
   let last=performance.now(),acc=0,c=0,k=1;window.ms=[];r.setAnimationLoop(now=>{const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;frame(dt);window.ms.push(dt*1000);if(window.ms.length>600)window.ms.shift();acc+=dt;if(++c===45){if(!document.hidden&&acc/c>.030&&k>.55){k*=.82;comp.setPixelRatio(dpr*k);r.setPixelRatio(dpr*k);r.setSize(innerWidth,innerHeight,false)}acc=c=0}});
   $('load').classList.add('gone');setTimeout(()=>$('load').remove(),900);window.ready=1}
 boot().catch(e=>{console.error(e);$('load').firstElementChild.textContent='This browser could not start the 3D view. Try a current version of Chrome, Edge or Safari.'});
