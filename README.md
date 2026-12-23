@@ -6,29 +6,27 @@ Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a cont
 
 [![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/)
 
-It runs in the browser on a computer or phone and shows whatever is on the `main` branch. The first load takes a few seconds.
+It runs in the browser on a computer or phone. Choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status: building units one at a time.** There is no gameplay or multiplayer yet. Design intention: units are built in the browser now (targeting up to 100 per team) and kept portable for a later standalone migration — see [DESIGN.md](DESIGN.md) for the decision and evidence.
+**Status:** 19 units are built, 11 for the USA and 8 for Russia. They move on the spot in the viewer. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
-| Unit | Faction | State |
+## The units
+
+Tap a picture to open that unit in 3D.
+
+| | USA | Russia |
 |---|---|---|
-| [M1A2 Abrams](assets/usa/m1a2-abrams) | USA | Look approved. Wheels and tracks turn. Doesn't drive or fire yet |
-| [Army Ranger](assets/usa/army-ranger) | USA | Look approved. Skeleton, 27 movements and the anti-tank upgrade waiting for approval |
-| [UH-60M Black Hawk](assets/usa/uh-60-black-hawk) | USA | Waiting for approval. Rotors turn, doors open. Doesn't fly or carry soldiers yet |
-| [T-90M](assets/russia/t-90m) | Russia | Waiting for approval. Wheels and tracks turn. Doesn't drive or fire yet |
-| [AH-64E Apache](assets/usa/ah-64-apache) | USA | Waiting for approval. Rotors turn and the chin gun follows your view. Doesn't fly or fire yet |
-| [F-22A Raptor](assets/usa/f-22-raptor) | USA | Waiting for approval. Control surfaces, nozzles, weapon bays, canopy and landing gear move. Doesn't fly or fire yet |
-| [Motor Rifleman](assets/russia/motor-rifleman) | Russia | Waiting for approval. Squad of 5, shares the Ranger's 27 movements and anti-tank upgrade |
-| [Javelin Team](assets/usa/javelin-team) | USA | Waiting for approval. Three men: one Javelin, two rifles |
-| [Kornet Team](assets/russia/kornet-team) | Russia | Waiting for approval. Three men: one Kornet, two rifles |
-| [M249 Machine Gun Team](assets/usa/m249-team) | USA | Waiting for approval. Three men. Pins enemy soldiers down |
-| [PKP Machine Gun Team](assets/russia/pkp-team) | Russia | Waiting for approval. Three men. Pins enemy soldiers down |
-| [Sniper](assets/usa/sniper) | USA | Waiting for approval. One man with the M110 |
-| [SVDM Sniper](assets/russia/svdm-sniper) | Russia | Waiting for approval. One man with the SVDM |
-| [Combat Engineer](assets/usa/combat-engineer) | USA | Waiting for approval. Three men. Kneels and works |
-| [Sapper](assets/russia/sapper) | Russia | Waiting for approval. Three men. Kneels and works |
-| [Combat Medic](assets/usa/combat-medic) | USA | Waiting for approval. Two men. Kneels and heals |
-| [Field Medic](assets/russia/field-medic) | Russia | Waiting for approval. Two men. Kneels and heals |
+| Main battle tank | [![M1A2 Abrams](assets/usa/m1a2-abrams/thumb.jpg)](https://fishy-games.github.io/Generals/#m1a2-abrams)<br>**M1A2 Abrams**<br>[See it in 3D](https://fishy-games.github.io/Generals/#m1a2-abrams) · [Rules](assets/usa/m1a2-abrams/RULES.md) · [Pictures](assets/usa/m1a2-abrams) | [![T-90M](assets/russia/t-90m/thumb.jpg)](https://fishy-games.github.io/Generals/#t-90m)<br>**T-90M**<br>[See it in 3D](https://fishy-games.github.io/Generals/#t-90m) · [Rules](assets/russia/t-90m/RULES.md) · [Pictures](assets/russia/t-90m) |
+| Troop carrier, takes 6 | [![M2A3 Bradley](assets/usa/m2-bradley/thumb.jpg)](https://fishy-games.github.io/Generals/#m2-bradley)<br>**M2A3 Bradley**<br>[See it in 3D](https://fishy-games.github.io/Generals/#m2-bradley) · [Rules](assets/usa/m2-bradley/RULES.md) · [Pictures](assets/usa/m2-bradley) | [![BMP-3](assets/russia/bmp-3/thumb.jpg)](https://fishy-games.github.io/Generals/#bmp-3)<br>**BMP-3**<br>[See it in 3D](https://fishy-games.github.io/Generals/#bmp-3) · [Rules](assets/russia/bmp-3/RULES.md) · [Pictures](assets/russia/bmp-3) |
+| Attack helicopter | [![AH-64E Apache](assets/usa/ah-64-apache/thumb.jpg)](https://fishy-games.github.io/Generals/#ah-64-apache)<br>**AH-64E Apache**<br>[See it in 3D](https://fishy-games.github.io/Generals/#ah-64-apache) · [Rules](assets/usa/ah-64-apache/RULES.md) · [Pictures](assets/usa/ah-64-apache) | Not built yet |
+| Transport helicopter | [![UH-60M Black Hawk](assets/usa/uh-60-black-hawk/thumb.jpg)](https://fishy-games.github.io/Generals/#uh-60-black-hawk)<br>**UH-60M Black Hawk**<br>[See it in 3D](https://fishy-games.github.io/Generals/#uh-60-black-hawk) · [Rules](assets/usa/uh-60-black-hawk/RULES.md) · [Pictures](assets/usa/uh-60-black-hawk) | Not built yet |
+| Fighter jet | [![F-22A Raptor](assets/usa/f-22-raptor/thumb.jpg)](https://fishy-games.github.io/Generals/#f-22-raptor)<br>**F-22A Raptor**<br>[See it in 3D](https://fishy-games.github.io/Generals/#f-22-raptor) · [Rules](assets/usa/f-22-raptor/RULES.md) · [Pictures](assets/usa/f-22-raptor) | Not built yet |
+| Rifle squad, 5 men | [![Army Ranger](assets/usa/army-ranger/thumb.jpg)](https://fishy-games.github.io/Generals/#army-ranger)<br>**Army Ranger**<br>[See it in 3D](https://fishy-games.github.io/Generals/#army-ranger) · [Rules](assets/usa/army-ranger/RULES.md) · [Pictures](assets/usa/army-ranger) | [![Motor Rifleman](assets/russia/motor-rifleman/thumb.jpg)](https://fishy-games.github.io/Generals/#motor-rifleman)<br>**Motor Rifleman**<br>[See it in 3D](https://fishy-games.github.io/Generals/#motor-rifleman) · [Rules](assets/russia/motor-rifleman/RULES.md) · [Pictures](assets/russia/motor-rifleman) |
+| Machine gun team, 3 men | [![M249 Team](assets/usa/m249-team/thumb.jpg)](https://fishy-games.github.io/Generals/#m249-team)<br>**M249 Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#m249-team) · [Rules](assets/usa/m249-team/RULES.md) · [Pictures](assets/usa/m249-team) | [![PKP Team](assets/russia/pkp-team/thumb.jpg)](https://fishy-games.github.io/Generals/#pkp-team)<br>**PKP Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#pkp-team) · [Rules](assets/russia/pkp-team/RULES.md) · [Pictures](assets/russia/pkp-team) |
+| Anti-tank team, 3 men | [![Javelin Team](assets/usa/javelin-team/thumb.jpg)](https://fishy-games.github.io/Generals/#javelin-team)<br>**Javelin Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#javelin-team) · [Rules](assets/usa/javelin-team/RULES.md) · [Pictures](assets/usa/javelin-team) | [![Kornet Team](assets/russia/kornet-team/thumb.jpg)](https://fishy-games.github.io/Generals/#kornet-team)<br>**Kornet Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#kornet-team) · [Rules](assets/russia/kornet-team/RULES.md) · [Pictures](assets/russia/kornet-team) |
+| Sniper, 1 man | [![Sniper](assets/usa/sniper/thumb.jpg)](https://fishy-games.github.io/Generals/#sniper)<br>**Sniper**<br>[See it in 3D](https://fishy-games.github.io/Generals/#sniper) · [Rules](assets/usa/sniper/RULES.md) · [Pictures](assets/usa/sniper) | [![SVDM Sniper](assets/russia/svdm-sniper/thumb.jpg)](https://fishy-games.github.io/Generals/#svdm-sniper)<br>**SVDM Sniper**<br>[See it in 3D](https://fishy-games.github.io/Generals/#svdm-sniper) · [Rules](assets/russia/svdm-sniper/RULES.md) · [Pictures](assets/russia/svdm-sniper) |
+| Engineers, 3 men | [![Combat Engineer](assets/usa/combat-engineer/thumb.jpg)](https://fishy-games.github.io/Generals/#combat-engineer)<br>**Combat Engineer**<br>[See it in 3D](https://fishy-games.github.io/Generals/#combat-engineer) · [Rules](assets/usa/combat-engineer/RULES.md) · [Pictures](assets/usa/combat-engineer) | [![Sapper](assets/russia/sapper/thumb.jpg)](https://fishy-games.github.io/Generals/#sapper)<br>**Sapper**<br>[See it in 3D](https://fishy-games.github.io/Generals/#sapper) · [Rules](assets/russia/sapper/RULES.md) · [Pictures](assets/russia/sapper) |
+| Medics, 2 men | [![Combat Medic](assets/usa/combat-medic/thumb.jpg)](https://fishy-games.github.io/Generals/#combat-medic)<br>**Combat Medic**<br>[See it in 3D](https://fishy-games.github.io/Generals/#combat-medic) · [Rules](assets/usa/combat-medic/RULES.md) · [Pictures](assets/usa/combat-medic) | [![Field Medic](assets/russia/field-medic/thumb.jpg)](https://fishy-games.github.io/Generals/#field-medic)<br>**Field Medic**<br>[See it in 3D](https://fishy-games.github.io/Generals/#field-medic) · [Rules](assets/russia/field-medic/RULES.md) · [Pictures](assets/russia/field-medic) |
 
 ## Joining in
 

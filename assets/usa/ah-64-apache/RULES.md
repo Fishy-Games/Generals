@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Apache.
 
-**Status:** the model is waiting for the owner's approval. In the viewer the rotors turn, and the chin gun follows where you look. It doesn't fly or fire yet.
+**Status:** the model is approved. In the viewer the rotors turn, and the chin gun follows where you look. It doesn't fly or fire yet.
 
 ## Unit
 
