@@ -76,8 +76,8 @@ async function boot(){
   let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=still?+q.get('still')||1:SOFT?Math.min(.6,620/w):Math.min(devicePixelRatio||1,LOW?1.35:1.5);r.setPixelRatio(dpr);r.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();gr.uniforms.a.value=w/h;dirty=1};
 
   // ---- one continuous zoom: 0 command view, .72 beside the tank, 1 in the commander's seat
-  // on an upright phone aircraft and troop carriers are seen from further back, where a tree or bush stands in the usual line of sight, so start from a clear angle
-  const from=(tk.rotors||meta.carries)&&!still&&wide()<1?.28:.52;let dirty=1,z=.60,zt=.60,yaw=from,yt=from,pit=0,pt=0,ty=-.13,tt=-.13,gp=.03,gt=.03,T=0;
+  // on an upright phone vehicles, aircraft and buildings are seen from further back, where a tree or bush stands in the usual line of sight, so start from a clear angle
+  const from=still||wide()>=1||tk.clips?.52:house?.82:.28;let dirty=1,z=.60,zt=.60,yaw=from,yt=from,pit=0,pt=0,ty=-.13,tt=-.13,gp=.03,gt=.03,T=0;
   const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),M4=new THREE.Matrix4(),up=new THREE.Vector3(0,1,0);
   function view(){
     // aircraft: the pilot looks round without turning the aircraft, and a gun that follows his head turns as far as it can
