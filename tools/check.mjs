@@ -36,9 +36,11 @@ for(const[id,load]of Object.entries(UNITS)){
       if(meta.size.overall)near(hi-lo,meta.size.overall,'overall length, rotors turning');if(meta.size.height)near(top,meta.size.height,'height');if(meta.size.span){const g=new THREE.Box3();u.root.traverse(o=>{if(o.isMesh&&!(u.rotors||[]).some(r=>{let q=o;while(q){if(q===r.node)return true;q=q.parent}return false}))measure(o,g)});near(g.getSize(new V()).z,meta.size.span,'wing span')}
       ok(meta.size.hull&&meta.size.height&&meta.size.overall,'an aircraft needs hull, height and overall in meta.size')}
     if(u.moving){ // every hinged part: named, a proper axis, within its limits, and nothing touches the ground in any movement
+      // a building's foundations are meant to go into the ground, so only its moving parts are measured
+      const low=()=>house?Math.min(...u.moving.map(m=>measure(m.node).min.y)):measure(u.root).min.y;
       const set={};for(const m of u.moving){const n=m.name;ok(n&&m.node.name===n&&u.root.getObjectByName(n)===m.node,`${n}: node and name must match`);ok(Math.abs(Math.hypot(...m.axis)-1)<.001,`${n}: axis must be one unit long`);ok(m.limits?.[0]<=0&&m.limits[1]>=0&&m.limits[0]<m.limits[1],`${n}: limits must be [lowest, highest] degrees with 0 between`);ok(Object.keys(m.moves||{}).length,`${n}: nothing moves it`);for(const c in m.moves)set[c]=1}
-      for(const k of['pitch','roll','yaw'])for(const v of[-1,1]){if(set[k])setMoving(u.moving,{[k]:v});u.root.updateMatrixWorld(true);ok(measure(u.root).min.y>-.05,`${k} ${v}: a part goes into the ground`)}
-      const M=movesOf(u);for(const n in M)for(const t of[.25,.5,.75,1]){setMoving(u.moving,Object.fromEntries(Object.entries(M[n].to||{}).map(([k,v])=>[k,v*t])));u.root.updateMatrixWorld(true);ok(measure(u.root).min.y>-.05,`${n}: a part goes into the ground`)}
+      for(const k of['pitch','roll','yaw'])for(const v of[-1,1]){if(set[k])setMoving(u.moving,{[k]:v});u.root.updateMatrixWorld(true);ok(low()>-.05,`${k} ${v}: a part goes into the ground`)}
+      const M=movesOf(u);for(const n in M)for(const t of[.25,.5,.75,1]){setMoving(u.moving,Object.fromEntries(Object.entries(M[n].to||{}).map(([k,v])=>[k,v*t])));u.root.updateMatrixWorld(true);ok(low()>-.05,`${n}: a part goes into the ground`)}
       setMoving(u.moving,{});u.root.updateMatrixWorld(true)}
     if(['tank','vehicle','infantry','aircraft'].includes(meta.kind))ok(Math.abs(box.min.y)<.05,`lowest point is ${box.min.y.toFixed(3)} m, should sit on y=0`);
     // straight ahead is +x for the camera and the muzzle. Soldiers are modelled a few degrees off, so they get more room
