@@ -8,7 +8,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
-| Role | Builds, repairs vehicles, captures oil derricks and clears mines | Proposed |
+| Role | Builds, repairs vehicles and clears mines | Proposed |
 | Members | 3 | Decided |
 | Size | True to scale, never enlarged | Decided |
 | Player controls | The leader only. The others follow and copy his stance | Decided |

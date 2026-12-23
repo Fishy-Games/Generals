@@ -20,24 +20,34 @@ What is left to build, in order. Both sides get every building: the USA in deser
 | 9 | Watch tower | Sees far, warns of attacks | To do | To do | Decided |
 | 10 | Walls, sandbags and gates | A set of pieces that join up: straight, corner, end, gate | To do | To do | Decided |
 
-## Suggestions
+| 11 | Bunker | One squad goes inside and shoots out | To do | To do | Decided |
+| 12 | Machine gun nest | Sandbagged heavy machine gun, .50 calibre | M2 | Kord 12.7 mm | Decided, Russian gun Proposed |
+| 13 | Repair bay | Repairs vehicles | To do | To do | Decided |
+| 14 | Tank traps | Stop vehicles but let soldiers through | To do | To do | Decided |
+| 15 | Base radar | Lets the player send up a spy drone. That is all it does | To do | To do | Decided |
+| 16 | Spy drone | Circles a spot the player picks and clears the fog of war in a circle below it | Reaper | Orion | Decided, Russian type Proposed |
 
-| Building | Why | State |
+A squad in a bunker can't be pinned down (Proposed).
+
+**Still open:** nothing fixed in a base can stop a tank. The air defence site only hits aircraft, and a .50 calibre gun hurts soldiers and light vehicles. A gun turret or an anti-tank missile post would fill the gap (Proposed).
+
+## Money and the map
+
+| Rule | Value | State |
 |---|---|---|
-| Gun turret | The missile site can't hit anything on the ground, so a base would have no answer to tanks and soldiers | Proposed |
-| Repair bay | Does for vehicles what the hospital does for soldiers | Proposed |
-| Bunker | One squad goes inside and shoots out. Protects them from being pinned down | Proposed |
-| Tank traps | Stop vehicles but let soldiers through | Proposed |
-| Radar station | Shows the enemy on the small map, and can be raided to blind them | Proposed |
+| Supply points | Appear in random places on the map | Decided |
+| First supply point | One at each player's base, so money comes in straight away | Decided |
+| Fair start | The random places are matched for both sides, so neither has a shorter drive | Proposed |
+| Oil derricks | Out on the map, hidden by the fog of war. Players explore to find them | Decided |
+| Who captures them | Army Rangers, once their paid "capture point" upgrade is bought | Decided |
+| Russia | Motor Riflemen, with the same upgrade | Proposed |
+| Time to capture | 1 minute | Decided |
+| Reward | A sum at once, then $200 again and again while it is held | Decided |
+| How much at once, and how often the $200 comes | Set later, once the economy can be played | Decided |
+| If the squad is pinned, killed or leaves | The minute starts again | Proposed |
+| Taking one back | The enemy captures it the same way | Proposed |
 
-## On the map, not in a base
-
-| Item | What it does | State |
-|---|---|---|
-| Supply point | Where trucks and Chinooks pick up supplies | Decided |
-| Oil derrick | Captured by engineers. Pays at once, then a little all the time | Decided |
-
-They belong to nobody at the start, so one design does for both sides.
+Supply points and derricks belong to nobody at the start, so one design does for both sides. Both still have to be modelled.
 
 ## Same for every building
 
