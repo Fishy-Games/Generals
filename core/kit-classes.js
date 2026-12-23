@@ -58,3 +58,15 @@ export const satchelStrap=(cloth,side=1)=>b=>{b.push(T);strap(b,[[.02,-.30,-side
 const C=[-.023,-.10],D=[.308,.951],on=(t,o=0)=>[C[0]+D[0]*t+D[1]*o,C[1]+D[1]*t-D[0]*o];
 export function wrench(b){b.bar([...on(-.075),0],[...on(.185),0],.0105,STEEL,8);b.bar([...on(-.078),0],[...on(.055),0],.0140,BLK,9);const a=Math.atan2(D[1],D[0]);b.at(...on(.205),0,0,0,a);b.box(0,0,0,.050,.050,.020,.005,STEEL);for(const s of[-1,1])b.box(.040,s*.020,0,.045,.016,.018,.004,STEEL);b.pop()}
 export function shears(b){const a=Math.atan2(D[1],D[0]);b.bar([...on(-.055),0],[...on(.050),0],.0130,OLV,9);b.at(...on(.055),0,0,0,a);for(const s of[-1,1]){b.loft([[0,s*.002,-.002+s*.003],[0,s*.014,-.002+s*.003],[0,s*.014,.002+s*.003],[0,s*.002,.002+s*.003]],[[.105,s*.004,-.001+s*.002],[.105,s*.010,-.001+s*.002],[.105,s*.010,.001+s*.002],[.105,s*.004,.001+s*.002]],.001,STEEL)}b.at(.012,0,0,0,Math.PI/2,0).cyl(-.008,.008,.008,GUN,10,.002).pop();b.pop()}
+
+// ---------- machine gun teams
+// a belt of linked cartridges laid along a line. r: size of a case, len: length of a round, out(p): which way faces out
+export function beltOf(b,pts,r,len,n,out=p=>[0,0,p.z],fine=true){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+  for(let i=0;i<n;i++){const t=(i+.5)/n,p=c.getPointAt(t),d=c.getTangentAt(t),o=new THREE.Vector3(...out(p));o.addScaledVector(d,-o.dot(d)).normalize();const x=d.clone().cross(o).normalize();if(x.x<-.2)x.negate();const z=x.clone().cross(o);
+    b.push(new THREE.Matrix4().makeBasis(x,o,z).setPosition(p));if(!fine)b.lathe([[-len*.5,0],[-len*.5,r],[len*.20,r],[len*.5,r*.2]],5,BRASS);else b.lathe([[-len*.5,0],[-len*.5,r],[len*.22,r],[len*.29,r*.60],[len*.40,r*.50],[len*.5,0]],7,BRASS).box(-len*.10,0,0,len*.26,r*2.15,r*2.4,.0006,STEEL);b.pop()}}
+// spare barrel in a long bag strapped to the pack
+export const barrelBag=(cloth,side=1,c0=3)=>b=>{b.push(T);b.at(-.262,-.33,side*.205,side*-.06,0,.05).bag(0,.33,0,.088,.680,.084,camo(c0),4,13);for(const y of[.10,.33,.56])b.post(0,y,0,.0455,.022,cloth.webbingDark,9,.004);b.box(-.010,.665,0,.050,.024,.050,.008,cloth.webbing);b.pop().pop()};
+// two boxy ammunition pouches at the back of the belt
+export const ammoPouches=(cloth,c0=5)=>b=>{for(const s of[-1,1]){b.at(-.176,.905,s*.098,0,s*.28,0);b.box(0,0,0,.090,.150,.125,.016,camo(c0+(s>0)));b.box(-.004,.055,0,.096,.050,.131,.010,camo(c0+3));b.box(-.050,.012,0,.004,.090,.026,.001,cloth.webbing);b.box(-.053,.030,0,.005,.014,.030,.002,BLK);b.pop()}};
+// a loose belt of ammunition worn across the chest
+export const bandolier=(r=.0066,len=.054,n=59)=>b=>{b.push(T);const P=[[-.115,.215,.095],[-.045,.268,.108],[.040,.272,.104],[.118,.215,.074],[.186,.130,.010],[.208,.060,-.075],[.150,-.020,-.180],[.060,-.110,-.232],[-.030,-.170,-.238]],out=p=>[p.x*1.1+.02,p.y>.18?.9:.05,p.z];strap(b,P,len*.34,.004,STEEL,out,false,22);beltOf(b,P,r,len,n,out,false);b.pop()};
