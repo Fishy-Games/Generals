@@ -5,6 +5,7 @@ export const UNITS={
   'army-ranger':()=>import('./usa/army-ranger/unit.js'),
   'motor-rifleman':()=>import('./russia/motor-rifleman/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
+  'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'f-22-raptor':()=>import('./usa/f-22-raptor/unit.js'),
   'uh-60-black-hawk':()=>import('./usa/uh-60-black-hawk/unit.js'),
   'javelin-team':()=>import('./usa/javelin-team/unit.js'),

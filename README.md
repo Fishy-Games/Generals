@@ -16,6 +16,7 @@ It runs in the browser on a computer or phone and shows whatever is on the `main
 | [Army Ranger](assets/usa/army-ranger) | USA | Look approved. Skeleton, 27 movements and the anti-tank upgrade waiting for approval |
 | [UH-60M Black Hawk](assets/usa/uh-60-black-hawk) | USA | Waiting for approval. Rotors turn, doors open. Doesn't fly or carry soldiers yet |
 | [T-90M](assets/russia/t-90m) | Russia | Waiting for approval. Wheels and tracks turn. Doesn't drive or fire yet |
+| [BMP-3](assets/russia/bmp-3) | Russia | Waiting for approval. Carries 6. Wheels and tracks turn, the back doors, roof hatches and steps open. Doesn't drive, fire or load soldiers yet |
 | [AH-64E Apache](assets/usa/ah-64-apache) | USA | Waiting for approval. Rotors turn and the chin gun follows your view. Doesn't fly or fire yet |
 | [F-22A Raptor](assets/usa/f-22-raptor) | USA | Waiting for approval. Control surfaces, nozzles, weapon bays, canopy and landing gear move. Doesn't fly or fire yet |
 | [Motor Rifleman](assets/russia/motor-rifleman) | Russia | Waiting for approval. Squad of 5, shares the Ranger's 27 movements and anti-tank upgrade |
