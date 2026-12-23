@@ -21,21 +21,23 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rule | Value | State |
 |---|---|---|
 | Effect | Enemy soldiers under its fire take cover and can't shoot back | Decided |
-| How it ends | Only when the pinned squad retreats to base, or the units pinning it are killed | Decided |
+| How it ends | The squad is free 1 second after it stops being suppressed, whatever the reason: the gunners are killed, stop firing, reload, move away or turn to another squad | Decided |
+| The other way out | Retreating to base | Decided |
+| Gaps between bursts | Each new burst starts the 1 second again, so short gaps don't free the squad | Proposed |
 | Who can be pinned | Any squad on foot, snipers and other machine gun teams included | Proposed |
 | Who can't | Tanks, helicopters and anything else with armour | Proposed |
 | How long it takes | About 2 seconds of steady fire landing on or near the squad | Proposed |
 | The whole squad | Everyone is pinned together, not man by man | Proposed |
 | Pinned squads | Lie flat where they are. They take less damage, but can't move except to retreat | Proposed |
 | Retreat | One order. The squad runs to base, can't be controlled on the way, and is free again once it arrives | Proposed |
-| Two teams on one squad | Both have to be killed | Proposed |
-
-**Still open for the owner:** what happens if the gun stops firing, turns to another squad or moves away while its team is still alive. As decided, the squad stays pinned.
+| Two teams on one squad | It stays pinned while either one is firing on it | Proposed |
 
 ## What makes it different
 
 | Item | Value | State |
 |---|---|---|
+| Belt | 200 rounds, carried in a cloth pouch under the gun | Decided |
+| Longest burst of fire | About 16 seconds from one belt at the proposed rate of fire | Proposed |
 | Set up | Goes prone and rests the gun on its bipod. Only then can it pin a squad | Proposed |
 | Set-up time | 1.5 seconds, and 1 second to get up again | Proposed |
 | Firing arc once set up | 45 degrees to each side | Proposed |
@@ -55,7 +57,7 @@ Shared rules apply: the camera returns to the command view, and the next member 
 | Rule | Value | State |
 |---|---|---|
 | What happens | A machine gun team's fire forces the squad to take cover. It can't shoot back | Decided |
-| How it ends | Only by retreating to base, or when the units pinning it are killed | Decided |
+| How it ends | 1 second after the machine gun fire stops landing on it, or by retreating to base | Decided |
 | What the player sees | If he is controlling the leader, the camera drops to the ground with him. He can look round but not shoot | Proposed |
 
 The full rules are in the machine gun team's own file: [PKP Machine Gun Team](../../russia/pkp-team/RULES.md).
@@ -69,7 +71,6 @@ All proposed. Walking, crouching, prone and jump are the same as the Army Ranger
 | Machine gun | M249, 5.56 mm |
 | Rate of fire | 750 rounds a minute |
 | Pinning range | Further than a rifle squad can shoot |
-| Belt | 100 rounds in a cloth pouch |
 | Reload | 5 seconds. The movement shown is 2.2 seconds and will need slowing down |
 | Rifles | M4 carbine, 30 rounds |
 
