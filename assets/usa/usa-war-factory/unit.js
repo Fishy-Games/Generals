@@ -80,7 +80,7 @@ function roofKit(b){
   for(const x of VENTS){b.post(x,y1+.14,ZC,.26,.26,TAN2,20,.01);b.post(x,y1+.38,ZC,.31,.04,TAN2,20,.01)}
   // two exhaust stacks from the hose fans
   for(const[x,z]of[[-7.3,-3.5],[-3.5,-3.5]]){const y=RIDGE-slope*abs(z-ZC);b.box(x,y+.12,z,.72,.34,.72,.02,TAN2);b.post(x,y+.2,z,.20,1.9,TAN,20,.01);b.post(x,y+1.0,z,.215,.05,DARK,20,.006);b.post(x,y+2.22,z,.32,.05,TAN2,20,.012);for(let i=0;i<4;i++)b.bar([x+cos(i*PI/2)*.19,y+2.05,z+sin(i*PI/2)*.19],[x+cos(i*PI/2)*.19,y+2.24,z+sin(i*PI/2)*.19],.010,STEEL,4);for(const s of[-1,1])b.bar([x+s*.17,y+1.4,z],[x+s*.9,y+.12-.0,z],.008,STEEL,4)}
-  onWall(b,'back',X0-.04,0,3.85,b=>K.ladder(b,S+.4,EAVE+1.0,TAN2,{cage:2.6}));
+  onWall(b,'back',X0-.04,0,-4.5,b=>K.ladder(b,S+.4,EAVE+1.0,TAN2,{cage:2.6}));
   b.at(4.9,RIDGE-.05,ZC);K.whip(b,3.0,.05);b.pop();
 }
 const VENTS=[-7.6,-2.7,2.2];

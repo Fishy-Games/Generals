@@ -11,7 +11,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Role | Makes tanks and other vehicles | Decided |
 | Built by | Combat Engineers | Decided |
 | Each side | Has its own war factory | Decided |
-| Colour | Desert tan | Proposed |
+| Colour | Desert tan | Decided |
 | Price and time to build | 2,000, one engineer team needs 45 seconds | Proposed |
 | Needs first | A power plant | Proposed |
 | Size on the map | About 23 by 19 metres | Proposed |

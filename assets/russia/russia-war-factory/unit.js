@@ -26,7 +26,7 @@ export const meta={
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,SAFETY}=K,{PI,abs,cos,sin,min,max}=Math;
-const BRICK=[.30,.42,.52,.60].map(t=>mix(RED,CANV,t,{r:.93,m:0,p:.30})),MORTAR=shade(CONCRETE_DARK,.80),CAST=mix(CONCRETE,GRN,.30,{r:.93,p:.42}),PLINTH=mix(GRN,CONCRETE,.12,{r:.92,p:.35}),ROOF=mix(GRN,CONCRETE_DARK,.10,{r:.86,p:.45}),SOOT=shade(DARK,.42,{r:.97,m:0});
+const BRICK=[.46,.56,.65,.74].map(t=>shade(mix(RED,CANV,t),.80,{r:.93,m:0,p:.36})),MORTAR=shade(CONCRETE_DARK,.80),CAST=mix(CONCRETE,GRN,.46,{r:.93,p:.42}),PLINTH=mix(GRN,CONCRETE,.12,{r:.92,p:.35}),ROOF=shade(GRN,1.12,{r:.918,p:.40}),SOOT=shade(DARK,.42,{r:.97,m:0});
 
 // ---------- the main sizes
 const S=.16;                                           // top of the slab
@@ -78,7 +78,7 @@ function roof(b){
     // cowl ventilators on the slope
     for(const z of i%2?[ZC-2.9]:[ZC+2.6]){const[x,y]=at(.42);b.post(x,y-.1,z,.27,.95,GRN2,20,.01);b.at(x,y+.85,z,0,0,PI/2).lathe([[0,.27],[.10,.42],[.50,.42],[.60,.30]],22,GRN).lathe([[.60,.30],[.50,.41],[.10,.41]],22,HOLE).pop();b.at(x,y+1.52,z,0,0,PI/2).lathe([[0,0],[0,.46],[.03,.46],[.20,.05],[.20,0]],22,GRN).pop();for(let q=0;q<4;q++)b.bar([x+cos(q*PI/2+.4)*.34,y+1.42,z+sin(q*PI/2+.4)*.34],[x+cos(q*PI/2+.4)*.34,y+1.55,z+sin(q*PI/2+.4)*.34],.012,STEEL,4)}}
   for(const s of[-1,1])for(const x of XB.slice(1,-1)){const z=(s>0?Z1:Z0)+s*.17;b.box(x+.33,VA-.02,z+s*.10,.34,.34,.30,.02,GRN2);b.bar([x+.33,VA-.15,z+s*.08],[x+.33,s<0&&x<-4?3.9:S+.1,z+s*.08],.065,GRN2,9);for(const y of[2.6,4.6,6.6])if(s>0||y>4)b.box(x+.33,y,z+s*.03,.17,.05,.16,.006,DARK)}
-  onWall(b,'back',X0-.08,0,1.3,b=>K.ladder(b,S+.4,VA+1.0,GRN2,{cage:2.6}));
+  onWall(b,'back',X0-.08,0,3.75,b=>K.ladder(b,S+.4,VA+1.0,GRN2,{cage:2.6}));
 }
 
 // windows, small doors, lamps, pipes and boxes on the walls
