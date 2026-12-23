@@ -44,6 +44,14 @@ Steps 1 to 4 are decided. Step 5 is proposed.
 
 Control never passes to member 2 while the camera is still in first person.
 
+## Capturing oil derricks
+
+| Rule | Value | State |
+|---|---|---|
+| Needs | The paid "capture point" upgrade | Proposed |
+| Time | 1 minute beside the derrick | Decided |
+| Reward | A sum at once, then $200 again and again while it is held. Amounts are set later | Decided |
+
 ## Pinned down by machine guns
 
 | Rule | Value | State |

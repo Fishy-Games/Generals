@@ -8,7 +8,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
-| Role | Builds, repairs vehicles, captures oil derricks and clears mines | Proposed |
+| Role | Builds, repairs vehicles and clears mines | Proposed |
 | Members | 3 | Decided |
 | Size | True to scale, never enlarged | Decided |
 | Player controls | The leader only. The others follow and copy his stance | Decided |
@@ -20,7 +20,6 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Item | Value | State |
 |---|---|---|
 | Repair | Kneel beside a damaged vehicle or building. Three work faster than one | Proposed |
-| Capture | Takes an oil derrick by reaching it and working on it | Proposed |
 | Mines | Finds them nearby and clears them | Proposed |
 | Demolition charge | One, against buildings and parked vehicles | Proposed |
 | Armour | The same as a Ranger's | Proposed |

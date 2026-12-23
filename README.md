@@ -37,6 +37,8 @@ Tap a picture to open it in 3D.
 
 ## Joining in
 
+**Want to build something? Start with [TODO.md](TODO.md).** It lists every model still to make and how to finish one to the same standard.
+
 Read [AGENTS.md](AGENTS.md) first. It holds the shared rules for quality, scale, colour, controls, files and pull requests. Each unit also has its own `RULES.md` beside it, covering how that unit behaves. Most AI coding tools pick it up by themselves; if yours doesn't, start with: "Read AGENTS.md and follow it."
 
 ## Run the unit viewer
