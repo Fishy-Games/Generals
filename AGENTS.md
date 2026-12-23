@@ -26,7 +26,7 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 ## Hard rules
 
-1. **Everything is built in code.** No downloaded models, textures, photos or sounds.
+1. **Everything is built in code, except approved props.** No downloaded models, textures, photos or sounds. The one exception is in [Generated props](#generated-props).
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine, built from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground units stand on y = 0, centred on the origin.
 4. **Real dimensions.** Put published sizes and at least two full source addresses in `meta`. Width, hull length and overall length must be within 3%, and a tank's turret roof within 0.1 m.
@@ -62,7 +62,22 @@ These are for the closest view, the model the player has zoomed into.
 
 Build so detail drops away cleanly: big shapes first, small fittings on top as separate calls.
 
-**Scenery** is about 3.9 million triangles today. That's fine for looking at one unit and too heavy for a battle. Don't add to it. The target for a battle is 1.5 million in view, still to be tested.
+**Scenery** is about 3.9 million triangles today. That's fine for looking at one unit and too heavy for a battle. Don't add to it, except approved props, up to 100,000 triangles in total. The target for a battle is 1.5 million in view, still to be tested.
+
+## Generated props
+
+A prop is a one-off piece of scenery that never moves, such as a wrecked vehicle or a ruined wall. It may be made with an AI generator. Units, buildings players use, rocks, plants and ground stay in code.
+
+- **The owner approves each prop** before it is merged.
+- **Original only.** Hard rule 2 applies. No logos, badges or readable lettering, and never use someone else's picture or model as the source.
+- **Keep the record.** `assets/props/<prop-id>/` holds `prop.glb`, the source picture and `prop.json`: generator, prompt, date, real size, and proof that the generator's terms allow use in a public repo and a sold game.
+- **Say it was made by AI.** Never remove AI-origin marks from a source picture.
+- **Real size,** in metres, standing on y = 0.
+- **Limits:** 20,000 triangles, one mesh, one material, textures up to 1024 × 1024, and 2 MB a file. At most 10 different props on the map.
+- **Its own textures are allowed,** but no shader of its own. It must suit the scene's light without changing the scene.
+- **Lighter versions** are needed before large battles, as for units.
+
+`node tools/prop.mjs <raw.glb> <prop-id>` brings a generated model within these limits.
 
 ## Files
 
@@ -72,6 +87,7 @@ Build so detail drops away cleanly: big shapes first, small fittings on top as s
 | `assets/<faction>/<unit-id>/RULES.md` | How the unit behaves |
 | `assets/<faction>/<unit-id>/*.jpg`, `renders.json` | Standard renders, and which version of the unit they show |
 | `assets/index.js` | The list of units, one line each |
+| `assets/props/<prop-id>/` | Approved generated props and where they came from |
 | `core/builder.js` | Hard shapes: bevelled solids, turned parts, tubes, bags |
 | `core/sculpt.js` | Soft shapes: bodies, clothing, gloves, boots, straps |
 | `core/parts.js` | Colours, camouflage, bolts, markings |
@@ -149,7 +165,7 @@ These are decided for every unit.
 
 ## Staying portable
 
-- **The code is the original. Exported files are copies.** Never edit a `.glb` by hand.
+- **The code is the original. Exported files are copies.** Never edit a `.glb` by hand. For a generated prop, the `.glb` is the original. Change it only with a script kept in the repo.
 - Every unit must export with `npm run export -- <unit-id>`. If your change breaks the exporter, extend it in the same pull request. Never drop data quietly.
 - The paint and camouflage are shaders, so an engine rebuilds them once from the data in the file. That's why no unit may have its own.
 - When gameplay starts, orders, combat and pathfinding go in modules that never import three.js.

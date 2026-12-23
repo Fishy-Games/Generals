@@ -140,7 +140,7 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 - Change `core/parts.js` or `core/world.js` unless there is no other way. Any change there makes every unit's pictures out of date.
 - Change light, sky, camera or colours of the scene to flatter a unit.
 - Edit AGENTS.md, or another person's unit.
-- Use downloaded models, textures, photos or sounds, `Math.random`, or any new library.
+- Use downloaded models, textures, photos or sounds, `Math.random`, or any new library. Approved props are the one exception: see "Generated props" in AGENTS.md.
 - Use names, logos, designs or sounds from any other game.
 - Put keys, tokens or passwords in the repo. It is public.
 

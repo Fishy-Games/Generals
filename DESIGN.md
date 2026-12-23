@@ -16,8 +16,9 @@ changes, with the date and the evidence that changed it.
 - One continuous zoom from command view into a unit's first-person view.
   Every unit must hold up at both distances — recognisable by silhouette
   from above, convincing hardware in the foreground up close.
-- Realistic, not stylised. Everything built in code; no downloaded models,
-  textures, photos or sounds. Real vehicles from public reference, original
+- Realistic, not stylised. Everything built in code, except approved
+  generated props (see AGENTS.md); no downloaded models, textures, photos or
+  sounds. Real vehicles from public reference, original
   work only.
 - Current stage: units one at a time, finished to full quality in the
   viewer. No gameplay, bases or networking yet, and none starts until the
