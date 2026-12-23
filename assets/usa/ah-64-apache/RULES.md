@@ -19,7 +19,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Space and C | Climb and descend | Proposed |
 | Left click | Fire the selected weapon | Proposed |
 | Right click | Zoomed view through the nose sensor | Proposed |
-| 1, 2 and 3 | Gun, rockets, missiles | Proposed |
+| 1, 2, 3 and 4 | Gun, rockets, anti-tank missiles, anti-air missiles | Proposed |
 
 On the ground the gun must not go lower than about 15 degrees, or the barrel meets the dirt.
 
@@ -30,7 +30,10 @@ On the ground the gun must not go lower than about 15 degrees, or the barrel mee
 | 30 mm chain gun | 1,200 rounds, about 625 a minute | Soldiers, light vehicles | Proposed |
 | Rockets | 2 pods of 19, fired straight ahead | Groups, buildings | Proposed |
 | Guided missiles | 8, one target each | Tanks | Proposed |
+| Anti-air missiles | 4 Stingers, two on each wing tip, short range | Helicopters | Decided |
 | Reloading | At the base only | | Proposed |
+
+The Ka-52 carries the same number of anti-air missiles, with the same range and damage (Proposed), so neither helicopter has an edge over the other in the air.
 
 ## Values to test
 
@@ -58,6 +61,7 @@ Shared rules apply: the camera returns to the command view, and the player selec
 | `stabilator` | Tips up and down about its shaft |
 | `main_wheel_right`, `main_wheel_left`, `tail_wheel` | Roll on their axles |
 | `missile_1` to `missile_8` | Hide each one as it is fired. 1 to 4 are on the right |
+| `air_missile_1` to `air_missile_4` | Hide each one as it is fired. 1 and 2 are on the right |
 | `rocket_pod_right`, `rocket_pod_left` | Can be removed or swapped |
 
 The radar dome stays still while the rotor turns under it. The exported `.json` lists the rotors.

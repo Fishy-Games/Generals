@@ -31,7 +31,7 @@ The gun barely turns, so the player aims it by turning the whole helicopter. On 
 | 30 mm cannon, right side | 460 rounds, about 550 a minute | Soldiers, light vehicles | Proposed |
 | 80 mm rockets | 2 pods of 20, fired straight ahead | Groups, buildings | Proposed |
 | Anti-tank missiles | 12, one target at a time | Tanks | Proposed |
-| Anti-air missiles | 4, short range | Helicopters | Proposed |
+| Anti-air missiles | 4, short range, the same as the Apache | Helicopters | Decided |
 | Reloading | At the base only | | Proposed |
 
 The anti-tank missiles ride a beam: the player keeps the sight on the target until they hit. The Apache's missiles steer themselves, so it carries fewer.
@@ -55,7 +55,7 @@ Price and build time wait for the economy.
 | Against | Result | State |
 |---|---|---|
 | Tanks and troop carriers | Wins, if it can keep its sight on them | Proposed |
-| Apache | Even. The Ka-52 turns faster and has anti-air missiles; the Apache's gun turns to the side and its radar sees further | Proposed |
+| Apache | Even. Both carry 4 anti-air missiles. The Ka-52 turns faster; the Apache's gun turns to the side and its radar sees further | Proposed |
 | Stryker SHORAD and other anti-air vehicles | Loses. Stay low, or leave them to tanks and anti-tank teams | Proposed |
 | Jets | Loses | Proposed |
 | Soldiers | Wins against rifles. Machine gun suppression doesn't affect it | Proposed |
