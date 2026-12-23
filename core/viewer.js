@@ -24,7 +24,7 @@ async function boot(){
   // framing: how near the close view gets, and the height it looks at. meta.view overrides the vehicle values
   const {close=6.6,look:lookY=1.42,soft=1.5}=meta.view||{};W.U.uSoft.value=soft;
   // the unit list, one group for each army. Names come from the ids, so no other unit has to load
-  const title=u=>u.replace(/^(usa|russia)-/,'').replace(/^([a-z]{1,2})-(\d+)/,'$1$2').split('-').map((w,i)=>/^ka\d/.test(w)?'Ka-'+w.slice(2):/\d/.test(w)||/^(pkp|svdm|bmp|shorad)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ').replace(/^(AH|UH|F|T)(\d)|^(BMP)\s/,(m,a,b,c)=>c?c+'-':a+'-'+b);
+  const title=u=>u.replace(/^(usa|russia)-/,'').replace(/^([a-z]{1,2})-(\d+)/,'$1$2').split('-').map((w,i)=>/^ka\d/.test(w)?'Ka-'+w.slice(2):/\d/.test(w)||/^(pkp|svdm|bmp|shorad)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ').replace(/^(AH|UH|MQ|F|T)(\d)|^(BMP)\s/,(m,a,b,c)=>c?c+'-':a+'-'+b);
   const pick=$('pick');for(const side of['usa','russia']){const g=document.createElement('optgroup');g.label=side==='usa'?'USA':'Russia';for(const u in UNITS)if(String(UNITS[u]).includes(`/${side}/`))g.append(new Option(title(u),u,false,u===meta.id));if(g.children.length)pick.add(g)}pick.hidden=pick.options.length<2;pick.onchange=()=>{location.hash=pick.value};
   addEventListener('hashchange',()=>location.reload());const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
   r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;

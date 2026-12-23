@@ -79,7 +79,7 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 
 | Unit | Side | Kind | What it is for | Example to copy | State | Who |
 |---|---|---|---|---|---|---|
-| Spy drone, MQ-9 Reaper | USA | aircraft | Circles a spot the player picks and clears the fog of war below it | F-22 | Decided | Free |
+| Spy drone, MQ-9 Reaper | USA | aircraft | Circles a spot the player picks and clears the fog of war below it | F-22 | Decided | **Done** |
 | Spy drone, Orion | Russia | aircraft | The same | F-22 | Type Proposed | Free |
 | Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | Free |
 | Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | Free |
