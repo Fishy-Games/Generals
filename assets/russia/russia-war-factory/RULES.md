@@ -36,7 +36,7 @@ Both war factories have the same health, prices and times, so neither side start
 | Queue | Up to 5 vehicles, made one after another. Cancelling gives the money back | Proposed |
 | Where they appear | Inside the hall. They drive out through the main door under their own power | Proposed |
 | The door | Both leaves swing open in 3 seconds, let the vehicle out and close again | Proposed |
-| Room | The doorway is 5.9 m wide and 5.8 m high with the doors open. The hall is 15.7 m deep behind it. The longest vehicle, the Pantsir, is 10.2 m and stands 5.3 m high | Proposed |
+| Room | The doorway is 5.9 m wide and 5.7 m high with the doors open. The hall is 15.7 m deep behind it. The longest vehicle, the Pantsir, is 10.2 m and stands 5.3 m high | Proposed |
 | Rally point | The player picks a spot and new vehicles drive there by themselves | Proposed |
 | Something in the way | Keep 12 m in front of the door clear. Nothing can be built there, and units standing there move aside | Proposed |
 | Repairs | None here. That is the repair bay's job | Proposed |

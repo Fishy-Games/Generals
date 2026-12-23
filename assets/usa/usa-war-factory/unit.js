@@ -109,9 +109,9 @@ function inside(b){
   const xi=X0+T,xf=X1-T,zl=Z0+T,zr=Z1-T,n=8,st=(xf-xi)/n;
   for(let i=0;i<n;i++){const x=xi+(i+.5)*st,q=dim(x);b.box(x,S+.004,ZC,st-.004,.014,zr-zl,.002,shade(CONCRETE,q*.92,{r:.72}))}
   // lining of the long walls, left open at the windows
-  for(const[z,s]of[[zl,1],[zr,-1]]){const row=(a,c,y0,y1,m)=>b.box((a+c)/2,(y0+y1)/2,z+s*.02,c-a-.01,y1-y0,.04,.004,shade(m,dim((a+c)/2)*.92));
+  for(const[z,s]of[[zl,1],[zr,-1]]){const row=(a,c,y0,y1,m)=>b.box((a+c)/2,(y0+y1)/2,z+s*.02,c-a-.01,y1-y0+.02,.04,.004,shade(m,dim((a+c)/2)*.92));
     for(let i=0;i<4;i++){const a=FR[i]-(i?0:.03),c=FR[i+1]+(i>2?.16:0),w0=WX[i]-WW/2,w1=WX[i]+WW/2;row(a,c,S,1.5,OLV);row(a,c,1.5,WY[0],shade(WHT,.55,{p:.4,r:.9}));row(a,c,WY[1],EAVE,shade(WHT,.50,{p:.4,r:.9}));row(a,w0,...WY,shade(WHT,.52,{p:.4,r:.9}));row(w1,c,...WY,shade(WHT,.52,{p:.4,r:.9}))}}
-  const back=(z0,z1,y0,y1,m)=>b.box(xi+.02,(y0+y1)/2,(z0+z1)/2,.04,y1-y0,z1-z0,.004,shade(m,.46)),pale=shade(WHT,.55,{p:.4,r:.9});
+  const back=(z0,z1,y0,y1,m)=>b.box(xi+.02,(y0+y1)/2,(z0+z1)/2,.04,y1-y0+.02,z1-z0+.02,.004,shade(m,.46)),pale=shade(WHT,.55,{p:.4,r:.9});
   back(zl,ZC-2.2,S,1.5,OLV);back(ZC+2.2,zr,S,1.5,OLV);back(zl,ZC-2.2,1.5,5.4,pale);back(ZC+2.2,zr,1.5,5.4,pale);back(ZC-2.2,ZC+2.2,4.3,5.4,pale);back(zl,ZC-1.5,5.4,6.8,pale);back(ZC+1.5,zr,5.4,6.8,pale);back(zl,zr,6.8,EAVE,pale);
   b.box(X0+.03+T*.6,2.2,ZC,.02,4.2,4.4,.002,shade(TAN,.30));
   // the back shutter from inside, and the backs of the front wall
@@ -220,6 +220,6 @@ export function build(){
   // markings
   const ink='#1c1b18',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
-  put('BAY 1',1.9,.60,X1+.1615,7.35,DZ,PI/2,3);put('5.8 M',.62,.26,X1+.1515,3.32,3.72,PI/2,7);put('MAX',.55,.24,X1+.1515,3.0,3.72,PI/2,8);put('DIESEL',1.3,.40,7.9,S+1.23,7.65-.8415,PI,5);
+  put('BAY 1',1.9,.60,X1+.1615,7.35,DZ,PI/2,3);put('5.6 M',.62,.26,X1+.1515,3.32,3.72,PI/2,7);put('MAX',.55,.24,X1+.1515,3.0,3.72,PI/2,8);put('DIESEL',1.3,.40,7.9,S+1.23,7.65-.8415,PI,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(11.9,0,DZ);root.add(spawn);
   return{root,spawn,moving,radars}}
