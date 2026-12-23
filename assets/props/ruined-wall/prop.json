@@ -1,0 +1,35 @@
+{
+  "id": "ruined-wall",
+  "name": "Ruined wall corner",
+  "longest": 2.3,
+  "turn": 0,
+  "madeByAI": true,
+  "picture": {
+    "generator": "GPT Image 2.6 through Higgsfield",
+    "date": "2026-12-23",
+    "prompt": "Single freestanding broken corner of a mud-brick and concrete wall, about two metres tall, exposed bent rebar, crumbled top edge, a little rubble at its foot, desert dust, photorealistic, whole object in frame, three-quarter view from slightly above, soft even overcast light, no cast shadow, plain light grey background"
+  },
+  "model": {
+    "generator": "Hyper3D Rodin Gen-2.5 Fast, picture to 3D, through Higgsfield",
+    "date": "2026-12-23",
+    "from": "source.png",
+    "settings": "Gen-2.5-Low, 20K Triangle, PBR",
+    "job": "f4255deb-39a8-49cc-8343-5f6205a9aa5d"
+  },
+  "licence": {
+    "checked": "2026-12-24",
+    "commercialUse": "Allowed. Higgsfield terms section 4.4 does not restrict commercial use of outputs, and Hyper3D terms section 5 does not limit use of Rodin outputs. No ban on publishing outputs was found in either",
+    "terms": [
+      "https://higgsfield.ai/terms-of-use-agreement",
+      "https://hyper3d.ai/legal/terms"
+    ],
+    "termsDate": "Higgsfield: 16 December 2026. Hyper3D: undated",
+    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.png. Outputs may not be unique",
+    "note": "Our reading of the terms, not legal advice"
+  },
+  "known": [
+    "Surfaces look soft up close",
+    "No lighter version yet",
+    "Not placed on the map yet"
+  ]
+}
