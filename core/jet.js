@@ -57,11 +57,11 @@ export const angleOf=(m,set)=>max(m.limits[0],min(m.limits[1],Object.entries(m.m
 export function setMoving(moving,set){for(const m of moving)m.node.quaternion.setFromAxisAngle(V(...m.axis),angleOf(m,set)*PI/180)}
 // what the viewer's menu shows. to: where each lever ends up. sweep: levers that swing to and fro
 export const JET_MOVES={'Parked':{},'Control check':{sweep:true},'Weapon bays open':{to:{bays:1}},'Canopy open':{to:{canopy:1}},'Gear up':{to:{gear:1}}};
-// ground vehicles. travel: folds a radar or mast down for the road. jacks: legs that steady the vehicle. doors: every ramp, door and hatch the troops use. missiles: a launcher that swings out to fire
-export const CARRIER_MOVES={'Doors open':{to:{doors:1}},'Missiles ready':{to:{missiles:1}},'Packed for travel':{to:{travel:1}},'Jacks down':{to:{jacks:1}}};
+// ground vehicles and buildings. travel: folds a radar or mast down for the road. jacks: legs that steady the vehicle. doors: every ramp, door and hatch the troops use. missiles: a launcher that swings out to fire
+export const CARRIER_MOVES={'Standing by':{to:{}},'Doors open':{to:{doors:1}},'Missiles ready':{to:{missiles:1}},'Packed for travel':{to:{travel:1}},'Jacks down':{to:{jacks:1}}};
 const MOVES={...JET_MOVES,...CARRIER_MOVES};
 // the movements this unit's own hinges can make
-export const movesOf=u=>u.running?Object.fromEntries(Object.entries(CARRIER_MOVES).filter(([,m])=>Object.keys(m.to).some(c=>u.moving.some(p=>c in p.moves)))):JET_MOVES;
+export const movesOf=u=>u.running||u.spawn?Object.fromEntries(Object.entries(CARRIER_MOVES).filter(([,m])=>u.spawn&&!Object.keys(m.to).length||Object.keys(m.to).some(c=>u.moving.some(p=>c in p.moves)))):JET_MOVES;
 const TIME={travel:4,jacks:3,doors:3,missiles:2,gear:6,bays:2.5,canopy:6,pitch:.5,roll:.5,yaw:.5}; // seconds from one end to the other
 // moves the levers towards the chosen movement for dt seconds. True while anything is still turning
 export function runMoves(moving,state,name,dt){const m=MOVES[name]||{},to={...m.to},s=state.t=m.sweep?(state.t||0)+dt:0;

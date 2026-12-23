@@ -1,6 +1,6 @@
 // Checks every unit against AGENTS.md. Run: npm run check
 import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas,members} from './fingerprint.mjs';import {movesOf,setMoving} from '../core/jet.js';
-const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'];
+const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'],HOUSE=VIEWS.slice(0,4);
 // size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
 const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
 let bad=0;const V=THREE.Vector3,canvases=fakeCanvas();
@@ -8,7 +8,7 @@ let bad=0;const V=THREE.Vector3,canvases=fakeCanvas();
 const noRandom=f=>{const r=Math.random;Math.random=()=>{const w=new Error().stack.split('\n').slice(2,4);if(w[0].includes('generateUUID'))return r();throw new Error('Math.random was used while building the unit, in: '+w.map(s=>s.trim()).join(' < '))};try{return f()}finally{Math.random=r}};
 const index=fs.readFileSync('assets/index.js','utf8'),ids=[...index.matchAll(/^\s*'([^']+)'\s*:/gm)].map(m=>m[1]);for(const id of new Set(ids))if(ids.filter(x=>x===id).length>1){bad++;console.log(`FAIL ${id} is listed twice in assets/index.js`)}
 for(const[id,load]of Object.entries(UNITS)){
-  const er=[],ok=(c,m)=>c||er.push(m),unit=await load(),{meta,build}=unit,dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry',air=meta.kind==='aircraft';
+  const er=[],ok=(c,m)=>c||er.push(m),unit=await load(),{meta,build}=unit,dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry',air=meta.kind==='aircraft',house=meta.kind==='building';
   // files and record
   ok(meta.id===id,'meta.id must match the id in assets/index.js');ok(['usa','russia'].includes(meta.faction),'meta.faction must be usa or russia');
   ok(fs.existsSync(dir+'/unit.js'),`the unit must live in ${dir}`);ok(BUDGET[meta.kind],'meta.kind must be one of '+Object.keys(BUDGET).join(', '));
@@ -18,7 +18,7 @@ for(const[id,load]of Object.entries(UNITS)){
   const src=fs.readFileSync(dir+'/unit.js','utf8');ok(!/new THREE\.Color|mat\('#/.test(src),'take colours from core/parts.js');ok(!/(Texture|GLTF|OBJ|FBX|Image|File)Loader/.test(src),'no imported models or textures');ok(!/ShaderMaterial|onBeforeCompile/.test(src),'no shader of its own; use the shared materials');
   let u;canvases.length=0;try{u=noRandom(build)}catch(e){er.push(e.message)}
   if(u){const armed=tank||meta.kind==='vehicle'&&u.turret; // a fighting vehicle's turret, gun and tracks meet the same rules as a tank's
-    ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(armed)ok(u.turret&&u.gun&&u.running,'a tank or fighting vehicle must also return turret, gun and running');if(meta.carries)ok(u.exit?.isObject3D&&u.moving?.some(m=>m.moves.doors),'a unit that carries troops must return exit (where they step out) and moving, with doors that open');if(air)ok(u.body&&(u.rotors?.length||u.rotors&&u.moving?.length)&&u.glazing,'an aircraft must also return body (the fuselage the published length and width describe), glazing and rotors. A jet returns an empty rotors list and moving, the parts that turn on hinges');
+    ok(u.root&&(house||u.eye&&u.muzzle),'build() must return root, eye and muzzle');if(house)ok(u.spawn?.isObject3D&&!u.eye,'a building must return spawn (where new units step out) and no eye: nobody climbs into it');if(armed)ok(u.turret&&u.gun&&u.running,'a tank or fighting vehicle must also return turret, gun and running');if(meta.carries)ok(u.exit?.isObject3D&&u.moving?.some(m=>m.moves.doors),'a unit that carries troops must return exit (where they step out) and moving, with doors that open');if(air)ok(u.body&&(u.rotors?.length||u.rotors&&u.moving?.length)&&u.glazing,'an aircraft must also return body (the fuselage the published length and width describe), glazing and rotors. A jet returns an empty rotors list and moving, the parts that turn on hinges');
     u.root.updateMatrixWorld(true);const made=[...canvases],drawn=made.map(c=>JSON.stringify(c.drawn)).join();
     // the same code must give the same unit every time
     const print=fingerprint(u);canvases.length=0;const again=noRandom(build);ok(fingerprint(again)===print&&canvases.map(c=>JSON.stringify(c.drawn)).join()===(man?'':drawn),'two builds came out different');
@@ -42,9 +42,9 @@ for(const[id,load]of Object.entries(UNITS)){
       setMoving(u.moving,{});u.root.updateMatrixWorld(true)}
     if(['tank','vehicle','infantry','aircraft'].includes(meta.kind))ok(Math.abs(box.min.y)<.05,`lowest point is ${box.min.y.toFixed(3)} m, should sit on y=0`);
     // straight ahead is +x for the camera and the muzzle. Soldiers are modelled a few degrees off, so they get more room
-    const ahead=o=>new V(1,0,0).transformDirection(o.matrixWorld).x;ok(ahead(u.eye)>.99,'eye must look along +x');ok(ahead(u.muzzle)>(man?.99:.999),'muzzle must point along +x');
+    const ahead=house?()=>1:o=>new V(1,0,0).transformDirection(o.matrixWorld).x;if(!house)ok(ahead(u.eye)>.99,'eye must look along +x');if(!house)ok(ahead(u.muzzle)>(man?.99:.999),'muzzle must point along +x');
     const ray=new THREE.Raycaster(),hit=(o,d,far)=>{ray.set(o,d);ray.near=0;ray.far=far;return ray.intersectObjects(solid,false)[0]},at=o=>o.getWorldPosition(new V());solid.forEach(o=>o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
-    if(!man){ok(!hit(at(u.muzzle),new V(1,0,0),30),'something is in front of the muzzle');if(u.glazing)u.glazing.traverse(o=>{const i=solid.indexOf(o);if(i>=0)solid.splice(i,1)});ok(!hit(at(u.eye),new V(1,0,0),1),'the first-person camera is inside or behind something')}
+    if(house){const p=at(u.spawn),f=new V(1,0,0).transformDirection(u.spawn.matrixWorld);ok(Math.abs(p.y)<.05,'spawn must be on the ground');ok(!hit(p.clone().setY(1),f,8),'something blocks the way out from spawn')}else if(!man){ok(!hit(at(u.muzzle),new V(1,0,0),30),'something is in front of the muzzle');if(u.glazing)u.glazing.traverse(o=>{const i=solid.indexOf(o);if(i>=0)solid.splice(i,1)});ok(!hit(at(u.eye),new V(1,0,0),1),'the first-person camera is inside or behind something')}
     if(armed){
       // roof: the most common height of upward-facing turret plate
       const h={},t=u.turret.children.find(c=>c.isMesh),p=t.geometry.attributes.position,a=new V,b=new V,c=new V;for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1).sub(a);c.fromBufferAttribute(p,i+2).sub(a);b.cross(c);if(b.y/(b.length()||1)>.98){const k=a.y.toFixed(1);h[k]=(h[k]||0)+b.length()/2}}
@@ -72,7 +72,7 @@ for(const[id,load]of Object.entries(UNITS)){
         ok(m.head&&m.sight&&m.magazine&&m.eye&&m.muzzle,`team member kind ${i+1} must return head, sight, magazine, eye and muzzle`);const gone=clipNames(m).filter(n=>!m.clips.some(c=>c.name===n));ok(!gone.length,`team member kind ${i+1} is missing: ${gone.join(', ')}`);for(const c of m.clips)ok(c.userData.miss<.035&&c.userData.legMiss<.03,`team member kind ${i+1}, ${c.name}: a hand or foot falls short`)});
       ok(all.size<=24,`${all.size} different meshes across the team, limit 24`)}
     // renders: all there, and taken of the unit as it is now
-    const views=[...VIEWS,...(meta.squad>1?['squad']:[]),...(man||u.moving?['movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
+    const views=[...(house?HOUSE:VIEWS),...(meta.squad>1?['squad']:[]),...(man||u.moving?['movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
     const still=fingerprint(team,true),moving=fingerprint(team),missing=views.filter(v=>!fs.existsSync(`${dir}/${v}.jpg`)),old=views.filter(v=>!missing.includes(v)&&rec[v]!==(v==='movements'?moving:still));ok(!missing.length,`missing renders: ${missing.join(', ')} (npm run shot -- ${id})`);ok(!old.length,`out of date renders: ${old.join(', ')} (npm run shot -- ${id})`);
     console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${shapes.size} different meshes in ${parts} parts, ${s.x.toFixed(2)} m long, ${hs.z.toFixed(2)} m wide`)}
   else console.log(`FAIL ${id}`);
