@@ -153,7 +153,7 @@ function body(){
     b.loft([C.t0,C.t1,C.t3,C.r].map(p=>[p[0],p[1]-.012,p[2]]),[C.t0,C.t1,C.t3,C.r].map(p=>[p[0],p[1]+.018,p[2]]),.006,GRN);b.loft([C.t1,C.t2,C.t3].map(p=>[p[0],p[1]-.012,p[2]]),[C.t1,C.t2,C.t3].map(p=>[p[0],p[1]+.018,p[2]]),.004,GRN);
     for(const[p,q,n,o]of[[C.b,C.d,10,[0,.02,.032]],[C.b,C.t2,7,[0,.01,.028]],[C.t2,C.t3,7,[0,.022,.012]],[C.a1,C.t1,8,[.02,.018,.02]],[C.a0,C.a1,6,[.01,.027,0]]])for(let i=0;i<n;i++){const u=(i+.5)/n,m=V(...p).lerp(V(...q),u).add(V(...o));aim(b,m.toArray(),V(...o).toArray(),()=>b.lathe(RV,5,GRN2))}
     // wiper, and air speed probe on the nose
-    const on2=(u,v)=>V(...C.a0).lerp(V(...C.a1),u).lerp(V(...C.t0).lerp(V(...C.t1),u),v).add(V(.024,.030,.008)).toArray();b.tube([[C.a0[0]-.08,2.045,.16],on2(.30,.10),on2(.36,.38),on2(.42,.66)],.008,DARK,5,10);beam(b,on2(.30,.20),on2(.48,.86),.012,.012,DARK);b.box(C.a0[0]-.10,2.02,.16,.07,.05,.07,.012,DARK);
+    const on2=(u,v)=>V(...C.a0).lerp(V(...C.a1),u).lerp(V(...C.t0).lerp(V(...C.t1),u),v).add(V(.024,.030,.008)).toArray();b.tube([[C.a0[0]-.08,2.045,.16],on2(.23,.10),on2(.18,.38),on2(.14,.66)],.008,DARK,5,10);beam(b,on2(.23,.20),on2(.09,.86),.012,.012,DARK);b.box(C.a0[0]-.10,2.02,.16,.07,.05,.07,.012,DARK);
     b.tube([[4.02,1.94,.22],[4.06,2.08,.24],[4.20,2.12,.24],[4.36,2.12,.24]],.013,DARK,7,10)});
   plate(b,HOUSE,[1.52,1.60],[-1.45,1.45],.010,GRN2,{nx:1,na:26,bevel:.01});hoop(b,HOUSE,1.56,-1.4,1.4,26,.010);
 
@@ -244,7 +244,7 @@ export function build(){
   const T=hang(geo(turret),'turret',TURRET),G=hang(geo(gun),'gun',GUN,T,TURRET);hang(geo(ball),'sensor_ball',BALL);
   // two rotors on one mast, turning opposite ways, so their blades are mirror images. The three blades of a rotor share one shape
   const rotor=(name,p,top,rest)=>{const R=hang(geo(b=>hub(b,p[1],top)),name,p),g=geo(b=>blade(b,p[1],top?-1:1));for(let i=0;i<3;i++){const h=new THREE.Group(),m=mesh(g,`${name}_blade_${i+1}`);m.position.y=-p[1];h.rotation.y=i*TAU/3;h.add(m);R.add(h)}R.rotation.y=rest;return R};
-  const lower=rotor('lower_rotor',LOW,false,1.75),upper=rotor('upper_rotor',TOP,true,.42);
+  const lower=rotor('lower_rotor',LOW,false,.35),upper=rotor('upper_rotor',TOP,true,.96);
   // wheels: the two main wheels share a shape, and so do the two small ones on the nose leg
   const wheels=(g,p,n)=>{for(const s of[1,-1]){const w=new THREE.Group(),m=mesh(g,n+'_mesh');w.name=n+'_'+(s>0?'right':'left');w.position.set(p[0],p[1],s*p[2]);if(s<0)m.rotation.y=PI;m.position.set(-s*p[0],-p[1],-s*p[2]);w.add(m);craft.add(w)}};
   wheels(geo(b=>tyre(b,WHEEL,.35,.24)),WHEEL,'main_wheel');wheels(geo(b=>tyre(b,NWHEEL,.205,.12)),NWHEEL,'nose_wheel');
@@ -252,10 +252,10 @@ export function build(){
   const tg=geo(tube),pg=geo(pod),ig=geo(igla);let n=0,k=0;for(const s of[1,-1]){const put=(g,name,p,dy,dz)=>{const m=mesh(g,name);m.position.set(0,dy,(s>0?0:-2*p[2])+dz);craft.add(m)};
     for(const dy of[-.235,0])for(const dz of[-.19,0,.19])put(tg,'missile_'+(++n),TUBE,dy,dz);put(pg,'rocket_pod_'+(s>0?'right':'left'),PODP,0,0);for(const dz of[-.10,.10])put(ig,'air_missile_'+(++k),IGLA,0,dz)}
   // worn markings, laid on the skin
-  const ink='#b9a24a',grey='#8f918a',text=(t,c)=>(g,w,h)=>{g.fillStyle=c;g.font=`700 ${h*.92}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h*.54)},star=(g,w,h)=>{const p=(R,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=i*PI/5-H,r=i%2?R*.382:R;g[i?'lineTo':'moveTo'](w/2+cos(a)*r,h*.53+sin(a)*r)}g.closePath();g.fill()};p(w*.48,grey);p(w*.39,'#5c1f1a')};
+  const ink='#b9a24a',grey='#8f918a',text=(t,c)=>(g,w,h)=>{g.fillStyle=c;g.font=`700 ${h*.92}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h*.54)},star=(g,w,h)=>{const p=(R,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=i*PI/5-H,r=i%2?R*.382:R;g[i?'lineTo':'moveTo'](w/2+cos(a)*r,h*.53+sin(a)*r)}g.fill()};p(w*.48,grey);p(w*.39,'#5c1f1a')};
   const drape=(d,x,y,w,h,s,sk,oz=0,out=.006)=>{const N=12,M=6,g=new THREE.PlaneGeometry(w,h,N,M),p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++){const X=x+s*p.getX(i),a=s*angleAt(sk,X,y+p.getY(i)),c=sk(X,a,out),k=sk.normal(X,a);p.setXYZ(i,c.x,c.y,c.z+s*oz);q.setXYZ(i,k.x,k.y,k.z)}d.geometry=g;d.name='marking';craft.add(d)};
   const sg=new THREE.PlaneGeometry(.34,.34);for(const s of[1,-1]){drape(decal(text('52',ink),.40,.32,256,3+s),.03,2.13,.40,.32,s,POD,PZ,.017);
     const d=decal(star,.34,.34,256,8+s);d.geometry=sg;d.name='marking';d.position.set(-7.93,2.72,s*.0665);d.rotation.set(-s*.045,s>0?-.055:PI+.055,0);craft.add(d)}
   // anchors: the pilot's eye in the left seat, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(2.18,2.41,-.36);craft.add(eye);muzzle.position.set(2.28,0,0);G.add(muzzle);
-  return{root,body:hull,glazing:glass,rotors:[{node:lower,name:'lower_rotor',axis:'y',diameter:14.5,speed:29,rest:1.75},{node:upper,name:'upper_rotor',axis:'y',diameter:14.5,speed:-29,rest:.42}],turret:T,gun:G,eye,muzzle}}
+  return{root,body:hull,glazing:glass,rotors:[{node:lower,name:'lower_rotor',axis:'y',diameter:14.5,speed:29,rest:.35},{node:upper,name:'upper_rotor',axis:'y',diameter:14.5,speed:-29,rest:.96}],turret:T,gun:G,eye,muzzle}}
