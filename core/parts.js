@@ -7,6 +7,7 @@ const mat=(h,r,m=0,p=0)=>({c:lin(h),r,m,p});
 export const PAINT={
   usa:{main:mat('#998668',.72,0,1),dark:mat('#8c795a',.78,0,1),panel:mat('#8d7852',.85,0,1)},   // desert tan
   usaAir:{main:mat('#171d21',.70,0,1),dark:mat('#11161a',.76,0,1),panel:mat('#0d1114',.82,0,1)}, // matte black, for USA helicopters
+  usaJet:{main:mat('#636c72',.56,.12,.22),dark:mat('#434b51',.60,.12,.22),panel:mat('#525b61',.62,.10,.22),light:mat('#818a8e',.58,.08,.22)}, // two-tone grey with pale edges, for USA jets. Low paint number: a smooth skin with few chips
   russia:{main:mat('#47533a',.76,0,1),dark:mat('#3b4631',.82,0,1),panel:mat('#343e2c',.87,0,1)} // olive green
 };
 export const MAT={

@@ -8,7 +8,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
-| Colour | Black, so it stands out on the desert map | Decided |
+| Colour | Grey, like the real jet. Two tones with paler edges | Decided |
 | Taking control | Select it, then scroll in to the cockpit. Scroll out to leave | Decided |
 | Role | USA fighter jet: clears the sky of enemy aircraft | Proposed |
 | Members | 1 jet, no squad | Proposed |
