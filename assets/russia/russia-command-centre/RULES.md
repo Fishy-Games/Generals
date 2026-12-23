@@ -1,0 +1,80 @@
+# Russian Command Centre: unit rules
+
+Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
+
+**Status:** the model is waiting for approval. In the viewer the door opens and closes and the radar turns. It doesn't make engineers or take damage yet.
+
+## Building
+
+| Rule | Value | State |
+|---|---|---|
+| Role | The building each player starts the match with | Decided |
+| Makes | Sappers | Decided |
+| Other structures | Built by engineers, not by this building | Decided |
+| Each side | Has its own command centre | Decided |
+| Colour | Olive green | Decided |
+| Size on the map | About 20 by 17 metres. Units drive round it, not through it | Proposed |
+| First-person view | None. Nobody climbs into a building, so the zoom stops outside | Proposed |
+| How many | One at the start. Only one at a time for each player | Proposed |
+| Vision | Sees 150 m all round | Proposed |
+| Power | Makes its own, enough for itself and the first two structures | Proposed |
+
+Both command centres have the same health, prices and times, so neither side starts ahead.
+
+## Making engineers
+
+| Rule | Value | State |
+|---|---|---|
+| Cost | 500 for a team of 3 | Proposed |
+| Time | 15 seconds | Proposed |
+| Queue | Up to 5 teams, made one after another. Cancelling gives the money back | Proposed |
+| At the start of a match | One engineer team is already standing outside | Proposed |
+| Where they appear | On the ground in front of the big door, walking away from it | Proposed |
+| The door | Both leaves swing open in 3 seconds, let the team out and close again | Proposed |
+| Rally point | The player picks a spot and new teams walk there by themselves | Proposed |
+| Something in the way | Keep 8 m in front of the door clear. Nothing can be built there, and units standing there step aside | Proposed |
+
+## Damage
+
+| Rule | Value | State |
+|---|---|---|
+| Health | 5,000, against about 1,000 for a tank | Proposed |
+| Rifles and machine guns | Almost no damage | Proposed |
+| Tank guns and anti-tank missiles | Normal damage. Four tanks need about a minute | Proposed |
+| Demolition charge | Takes a quarter of its health | Proposed |
+| Repair | Engineers repair it. A team brings it from half to full health in about 60 seconds | Proposed |
+| Suppression | Machine guns don't pin buildings, only the soldiers near them | Proposed |
+| Soldiers inside | It can't be garrisoned, so it can't shoot back. It needs units to guard it | Proposed |
+| Capture | It can't be captured, only destroyed | Proposed |
+
+## When it is destroyed
+
+| Rule | Value | State |
+|---|---|---|
+| Engineers being made | Lost, and the money is not returned | Proposed |
+| Building another | An engineer team can build a new one for 2,500 in 60 seconds | Proposed |
+| Losing the match | A player who has lost every building has lost | Proposed |
+| What is left | A burnt-out shell that blocks the way for 30 seconds, then sinks to rubble units can cross | Proposed |
+
+## Controls
+
+| Input | Action | State |
+|---|---|---|
+| Left click on it | Select it and show what it can make | Proposed |
+| Right click on the ground | Set the rally point | Proposed |
+
+## Moving parts
+
+Built, and playable from the movement menu in the viewer.
+
+- **Blast doors:** two steel leaves, hinged on the outer edges of the portal. Each swings 105 degrees outwards.
+- **Aerial:** two rows of eight, turning all the time, once in about 10 seconds.
+
+The exported `.json` lists every hinge, the radar, and the point where engineers appear.
+
+## Still to do
+
+- Damaged, destroyed and half-built versions
+- Lamps that light up at night
+- Sounds
+- A flag and netting that move in the wind

@@ -200,7 +200,7 @@ export function build(){
   copies('container',shape(b=>K.shelter(b,TAN,TAN2)),[[-6.67,S+.14,4.72],[-8.5,S+.14,-1.7,PI/2]]);
   copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-10.45,S,-5.7,PI/2],[-10.45,S,-.12,PI/2],[-10.45,S,5.46,PI/2],[-10.45,S+1.40,-5.6,PI/2],[-10.45,S+1.40,0,PI/2],[-7.1,S,8.02],[-1.52,S,8.02,PI],[-7.1,S,-8.02],[-1.52,S,-8.02,PI],[-7.0,S+1.40,-8.02,PI]]);
   copies('blast_wall',shape(b=>K.blastWall(b)),[[4.62,S-.02,-7.98],[6.13,S-.02,-7.98],[7.64,S-.02,-7.98]]);
-  copies('air_conditioner',shape(b=>K.acUnit(b,TAN,TAN2)),[[-6.25,RF,-2.9,-PI/2],[-6.25,RF,-1.5,-PI/2],[-4.6,TOP,.95,0],[-5.6,S+2.75,4.9,0],[-4.3,S+2.75,4.9,0],[.55,TOP,-.55-1.4,PI/2]]);
+  copies('air_conditioner',shape(b=>{b.at(0,RF,0);K.acUnit(b,TAN,TAN2);b.pop()}),[[-6.25,0,-2.9,-PI/2],[-6.25,0,-1.5,-PI/2],[-4.6,TOP-RF,.95,0],[-5.6,S+2.75-RF,4.9,0],[-4.3,S+2.75-RF,4.9,0],[.55,TOP-RF,-.55-1.4,PI/2]]);
   copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-5.4,S,-6.75,PI],[-1.5,S,-6.75,PI],[-7.2,S,6.75]]);
   copies('floodlight',shape(b=>K.floodlight(b,4.6,TAN2)),[[5.6,S,-5.1,.5],[3.6,S,7.9,-.7],[-9.3,S,7.0,PI-.5],[-9.3,S,-7.0,PI+.5]]);
   root.add(mk(shape(b=>{const X=[-9.7,-3.3],f=(u,v)=>[X[0]+(X[1]-X[0])*u,S+3.35-.95*v+.16*Math.cos(u*4*PI)-.34*Math.sin(PI*v)*(1-.4*Math.abs(Math.sin(u*2*PI))),5.65+v*2.95];K.camoNet(b,f,[CAN2,CANV,TAN2,OLV],{n:3000});
