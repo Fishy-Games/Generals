@@ -2,6 +2,7 @@
 export const UNITS={
   'm1a2-abrams':()=>import('./usa/m1a2-abrams/unit.js'),
   'm2-bradley':()=>import('./usa/m2-bradley/unit.js'),
+  'stryker-shorad':()=>import('./usa/stryker-shorad/unit.js'),
   'ah-64-apache':()=>import('./usa/ah-64-apache/unit.js'),
   'uh-60-black-hawk':()=>import('./usa/uh-60-black-hawk/unit.js'),
   'f-22-raptor':()=>import('./usa/f-22-raptor/unit.js'),
