@@ -1,92 +1,80 @@
 [
- {
-  "name": "Ground073",
-  "files": [
-   "soil-color.webp",
-   "soil-normal.webp",
-   "soil-data.webp",
-   "soil-low-color.webp",
-   "soil-low-normal.webp",
-   "soil-low-data.webp"
-  ],
-  "source": "https://ambientcg.com/view?id=Ground073",
-  "author": "ambientCG (Lennart Demes)",
-  "licence": "CC0",
-  "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
- },
- {
-  "name": "Ground103",
-  "files": [
-   "track-color.webp",
-   "track-normal.webp",
-   "track-data.webp",
-   "track-low-color.webp",
-   "track-low-normal.webp",
-   "track-low-data.webp"
-  ],
-  "source": "https://ambientcg.com/view?id=Ground103",
-  "author": "ambientCG (Lennart Demes)",
-  "licence": "CC0",
-  "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
- },
- {
-  "name": "Ground062S",
-  "files": [
-   "gravel-color.webp",
-   "gravel-normal.webp",
-   "gravel-data.webp",
-   "gravel-low-color.webp",
-   "gravel-low-normal.webp",
-   "gravel-low-data.webp"
-  ],
-  "source": "https://ambientcg.com/view?id=Ground062S",
-  "author": "ambientCG (Lennart Demes)",
-  "licence": "CC0",
-  "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
- },
- {
-  "name": "Ground108",
-  "files": [
-   "rubble-color.webp",
-   "rubble-normal.webp",
-   "rubble-data.webp",
-   "rubble-low-color.webp",
-   "rubble-low-normal.webp",
-   "rubble-low-data.webp"
-  ],
-  "source": "https://ambientcg.com/view?id=Ground108",
-  "author": "ambientCG (Lennart Demes)",
-  "licence": "CC0",
-  "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Large slabs covered with gravel from the same picture. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
- },
- {
-  "name": "Burned Ground 01",
-  "files": [
-   "burnt-color.webp",
-   "burnt-normal.webp",
-   "burnt-data.webp",
-   "burnt-low-color.webp",
-   "burnt-low-normal.webp",
-   "burnt-low-data.webp"
-  ],
-  "source": "https://polyhaven.com/a/burned_ground_01",
-  "author": "Rob Tuytel",
-  "licence": "CC0",
-  "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
- },
- {
-  "name": "Rock Face 03",
-  "files": [
-   "rock-color.webp",
-   "rock-normal.webp",
-   "rock-data.webp",
-   "rock-low-color.webp",
-   "rock-low-normal.webp",
-   "rock-low-data.webp"
-  ],
-  "source": "https://polyhaven.com/a/rock_face_03",
-  "author": "Dario Barresi (photography), Rico Cilliers (processing)",
-  "licence": "CC0",
-  "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
- }
+  {
+    "name": "Ground073",
+    "files": [
+      "soil-color.webp",
+      "soil-normal.webp",
+      "soil-data.webp",
+      "soil-low-color.webp"
+    ],
+    "source": "https://ambientcg.com/view?id=Ground073",
+    "author": "ambientCG (Lennart Demes)",
+    "licence": "CC0",
+    "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
+  },
+  {
+    "name": "Ground103",
+    "files": [
+      "track-color.webp",
+      "track-normal.webp",
+      "track-data.webp",
+      "track-low-color.webp"
+    ],
+    "source": "https://ambientcg.com/view?id=Ground103",
+    "author": "ambientCG (Lennart Demes)",
+    "licence": "CC0",
+    "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
+  },
+  {
+    "name": "Ground062S",
+    "files": [
+      "gravel-color.webp",
+      "gravel-normal.webp",
+      "gravel-data.webp",
+      "gravel-low-color.webp"
+    ],
+    "source": "https://ambientcg.com/view?id=Ground062S",
+    "author": "ambientCG (Lennart Demes)",
+    "licence": "CC0",
+    "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
+  },
+  {
+    "name": "Ground108",
+    "files": [
+      "rubble-color.webp",
+      "rubble-normal.webp",
+      "rubble-data.webp",
+      "rubble-low-color.webp"
+    ],
+    "source": "https://ambientcg.com/view?id=Ground108",
+    "author": "ambientCG (Lennart Demes)",
+    "licence": "CC0",
+    "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Large slabs covered with gravel from the same picture. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
+  },
+  {
+    "name": "Burned Ground 01",
+    "files": [
+      "burnt-color.webp",
+      "burnt-normal.webp",
+      "burnt-data.webp",
+      "burnt-low-color.webp"
+    ],
+    "source": "https://polyhaven.com/a/burned_ground_01",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
+  },
+  {
+    "name": "Rock Face 03",
+    "files": [
+      "rock-color.webp",
+      "rock-normal.webp",
+      "rock-data.webp",
+      "rock-low-color.webp"
+    ],
+    "source": "https://polyhaven.com/a/rock_face_03",
+    "author": "Dario Barresi (photography), Rico Cilliers (processing)",
+    "licence": "CC0",
+    "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
+  }
 ]

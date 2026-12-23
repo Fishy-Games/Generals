@@ -34,10 +34,11 @@ export function shape(most,fine){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(I,1));g.computeVertexNormals();return g}
 
 // ---------- pictures: unpacked once into two stacks. Colour with height, and normal x, normal y, roughness, shade
-async function pictures(base,low,ren){
-  const S=low?1024:2048,A=S*S*4,col=new Uint8Array(A*LAYERS.length),dat=new Uint8Array(A*LAYERS.length),end=low?'-low':'';
-  const read=async(name,w,h,W=w,Hh=h)=>{const r=await fetch(`${base}ground/${name.replace('-',end+'-')}.webp`);if(!r.ok)throw new Error(`${name}: ${r.status}`);
-    const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=new OffscreenCanvas(W,Hh),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+const canvas=(w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c}; // older Safari has no OffscreenCanvas
+async function pictures(base){
+  const S=2048,A=S*S*4,col=new Uint8Array(A*LAYERS.length),dat=new Uint8Array(A*LAYERS.length);
+  const read=async(name,w,h,W=w,Hh=h)=>{const r=await fetch(`${base}ground/${name}.webp`);if(!r.ok)throw new Error(`${name}: ${r.status}`);
+    const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=canvas(W,Hh),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
     if(W===w)x.drawImage(b,0,0);else for(let i=0;i<3;i++)x.drawImage(b,i*w/3,0,w/3,h,i*W/3,0,W/3,Hh);b.close();return new Uint32Array(x.getImageData(0,0,W,Hh).data.buffer)};
   await Promise.all(LAYERS.map(async([n],k)=>{const[c,m,d]=await Promise.all([read(n+'-color',S,S),read(n+'-normal',S*2,S),read(n+'-data',S*1.5,S/2,S*3,S)]);
     const C=new Uint32Array(col.buffer,k*A,S*S),D=new Uint32Array(dat.buffer,k*A,S*S);
@@ -129,17 +130,45 @@ gRuf=mix(clamp(.80+(ruf-.55)*.45,.62,1.),.36,wet);
 vec2 q=vec2(dot(P,kH),-P.x*kH.y+P.y*kH.x),bx=max(abs(q)-uFoot,0.);float foot=mix(1.,smoothstep(-.0667*uSoft,uSoft,length(bx)),.82);
 gAO=ao*foot;diffuseColor.rgb=max(col,vec3(.002))*mix(1.,ao,.35);}
 `;
-function paint(tex,low){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});
+function paint(tex){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,tex);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vGN=normal;');
-    s.fragmentShader=(low?'':'#define FARMIX\n')+s.fragmentShader.replace('#include <common>','#include <common>\n'+PARS).replace('#include <color_fragment>',BODY)
+    s.fragmentShader='#define FARMIX\n'+s.fragmentShader.replace('#include <common>','#include <common>\n'+PARS).replace('#include <color_fragment>',BODY)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRuf;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);')
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO*.6;')};
-  m.customProgramCacheKey=()=>'map-ground'+low;return m}
+  m.customProgramCacheKey=()=>'map-ground';return m}
+
+// ---------- phones: the same surfaces in the same places, with plain pictures and short code that any phone can run
+const PARSLOW=`
+varying vec3 vW;varying vec3 vGN;uniform sampler2D uN,uMask,uSoil,uTrack,uGravel,uRubble,uBurnt,uRock;uniform vec2 uFoot;uniform float uSoft;float gRuf,gAO;vec3 gN;
+const vec2 kH=vec2(${f(kx,5)},${f(kz,5)});
+// two sizes at once, one of them turned, so the picture doesn't show as rows of tiles
+vec3 lay(sampler2D t,vec2 p,float far){return mix(texture2D(t,p).rgb,texture2D(t,vec2(p.x*.83-p.y*.557,p.x*.557+p.y*.83)*.37+.31).rgb,.30+.35*far);}
+`;
+const BODYLOW=`
+{vec2 P=vW.xz;float D=length(vViewPosition),far=smoothstep(16.,65.,D);vec3 gn=normalize(vGN+vec3(0.,1e-5,0.));
+float a2=texture2D(uN,P*.019).g,b1=texture2D(uN,P.yx*.031).r,b2=texture2D(uN,P*.13).g,key=texture2D(uN,P*.021).r;
+vec4 m=texture2D(uMask,(P+(vec2(b2,b1)-.5)*4.)/${f(SIZE,1)}+.5);
+float S=dot(P,kH),ry=-P.x*kH.y+P.y*kH.x-9.*(1.-cos(S/46.))+(b1-.5)*.35,ar=abs(ry);
+float st=smoothstep(.87,.66,gn.y+(b2-.5)*.10),road=1.-smoothstep(2.5,3.9,ar+(b2-.5)*2.2+(b1-.5)*1.4),town=smoothstep(.12,.62,m.r+(b2-.5)*.45);
+float bare=smoothstep(.56,.80,key*.7+b2*.35+.02)*.8,stones=smoothstep(.44,.60,b1*.55+b2*.45);
+float rubble=smoothstep(.22,.95,m.g*(.42+1.05*b1)+(b2-.5)*.75)*(.92-.70*road),burnt=smoothstep(.20,1.,m.b+(b2-.5)*.55)*.93,sea=smoothstep(${f(SEA+7,1)},${f(SEA+3.5,1)},vW.y+(b2-.5)*3.)*(1.-st);
+vec3 soil=lay(uSoil,P*${f(1/LAYERS[0][1])},far)*mix(vec3(.84,.82,.78),vec3(1.2,1.19,1.16),a2),track=lay(uTrack,P*${f(1/LAYERS[1][1])},far)*(.86+.30*a2),gravel=lay(uGravel,P*${f(1/LAYERS[2][1])},far)*(.84+.30*a2);
+vec3 col=mix(soil,gravel,bare);col=mix(col,mix(track,gravel,.25+.5*stones),town);col=mix(col,mix(track,gravel,.2*stones),road);
+col=mix(col,lay(uRubble,P*${f(1/LAYERS[3][1])},far)*(.88+.24*b1),rubble);col*=mix(vec3(1.),vec3(.50,.46,.43),smoothstep(0.,.75,m.b));col=mix(col,lay(uBurnt,P*${f(1/LAYERS[4][1])},far),burnt);col=mix(col,gravel,sea);
+vec2 side=abs(gn.x)>abs(gn.z)?vW.zy:vW.xy;col=mix(col,lay(uRock,side*${f(1/LAYERS[5][1])},far),st);
+float rut=(1.-smoothstep(.16,.42,abs(ar-1.43)))*road;col*=1.-.20*rut;float wet=smoothstep(${f(SEA+4)},${f(SEA+.8)},vW.y+(b2-.5)*1.5);col*=1.-.58*wet;
+gN=gn;gRuf=mix(.92,.40,wet);vec2 q=vec2(S,-P.x*kH.y+P.y*kH.x),bx=max(abs(q)-uFoot,vec2(0.));gAO=mix(1.,smoothstep(-.0667*uSoft,uSoft,length(bx)),.82);diffuseColor.rgb=max(col,vec3(.002));}
+`;
+async function plain(base){const L=new THREE.TextureLoader(),out={};await Promise.all(LAYERS.map(async([n])=>{const t=await L.loadAsync(`${base}ground/${n}-low-color.webp`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;out['u'+n[0].toUpperCase()+n.slice(1)]={value:t}}));return out}
+function paintLow(tex){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,tex);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vGN=normal;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+PARSLOW).replace('#include <color_fragment>',BODYLOW).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRuf;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO*.6;')};
+  m.customProgramCacheKey=()=>'map-ground-low';return m}
 
 export async function add(ctx){const low=!!ctx.low;if(!U.uN.value)initNoise(512);
-  const loading=pictures(ctx.base,low,ctx.renderer);loading.catch(()=>{});await wait();const g=shape(low?148000:345000,low?1.9:1);await wait();const n=low?512:1024,cov=mask(n),pic=await loading;
-  const o=new THREE.Mesh(g,paint({uCol:{value:pic.col},uDat:{value:pic.dat},uMask:{value:cov}},low));o.receiveShadow=true;o.name='ground';
+  const loading=low?plain(ctx.base):pictures(ctx.base);loading.catch(()=>{});await wait();const g=shape(low?148000:345000,low?1.9:1);await wait();const n=low?512:1024,cov=mask(n),pic=await loading;
+  const o=new THREE.Mesh(g,low?paintLow({...pic,uMask:{value:cov}}):paint({uCol:{value:pic.col},uDat:{value:pic.dat},uMask:{value:cov}}));o.receiveShadow=true;o.name='ground';
   // the card has its own copy after the first upload, so let the big arrays go
-  for(const t of[pic.col,pic.dat]){ctx.renderer?.initTexture(t);if(ctx.renderer){t.source.data.data=null}}
-  const G=new THREE.Group();G.add(o);G.userData.stats={triangles:g.index.count/3,drawCalls:1,textureMB:Math.round((pic.bytes+n*n*4)/1048576)};return G}
+  if(!low)for(const t of[pic.col,pic.dat]){ctx.renderer?.initTexture(t);if(ctx.renderer){t.source.data.data=null}}
+  const G=new THREE.Group();G.add(o);G.userData.stats={triangles:g.index.count/3,drawCalls:1,textureMB:Math.round(((low?LAYERS.length*1024*1024*4*4/3:pic.bytes)+n*n*4)/1048576)};return G}
