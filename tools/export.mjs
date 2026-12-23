@@ -412,7 +412,7 @@ function meshPrimitive(glb, geo, kind, material) {
 }
 
 // ---------- main ----------
-const id = process.argv[2] || Object.keys(UNITS)[0];
+const id = process.argv[2] || Object.keys(UNITS)[0], member = +process.argv[3] || 1; // member: which soldier of a mixed team
 if (!UNITS[id]) { console.error('Unknown unit ' + id); process.exit(1); }
 
 // build() reaches for document (decals) and Math.random (decal wear).
@@ -422,7 +422,7 @@ Math.random = seededRandom(0xF15E1);
 let meta, unit;
 try {
   ({meta, build: unit} = await UNITS[id]());
-  unit = unit();
+  unit = member === 1 ? unit() : unit(member);
 } finally {
   Math.random = realRandom;
 }
@@ -436,7 +436,8 @@ const vehicleMaterial = glb.json.materials.push({
 
 const roleName = new Map([
   [unit.root, meta.id], [unit.turret, 'turret'], [unit.gun, 'gun'],
-  [unit.eye, 'eye'], [unit.muzzle, 'muzzle'],
+  [unit.eye, 'eye'], [unit.muzzle, 'muzzle'], [unit.body, 'fuselage'], [unit.glazing, 'glazing'],
+  ...(unit.rotors || []).map(r => [r.node, r.name]),
 ]);
 let totalTris = 0, totalVerts = 0, meshCount = 0, decalCount = 0;
 const decalMaterials = new Map();
@@ -541,7 +542,7 @@ for (const clip of unit.clips || []) {
 }
 
 fs.mkdirSync('godot/assets', {recursive: true});
-const glbPath = `godot/assets/${id}.glb`;
+const role = member === 1 ? '' : '-' + meta.roles[member - 1], glbPath = `godot/assets/${id}${role}.glb`;
 const data = glb.finish();
 fs.writeFileSync(glbPath, data);
 const metaOut = {
@@ -550,6 +551,9 @@ const metaOut = {
     tool: 'tools/export.mjs',
     triangles: totalTris, meshes: meshCount, weldedVertices: totalVerts,
     ...(unit.clips ? {bones: skinned[0][1].bones.length, animations: Object.fromEntries(unit.clips.map(c => [c.name, {seconds: +c.duration.toFixed(3), ...c.userData.game}]))} : {}),
+    ...(unit.moving ? {moving: unit.moving.map(m => ({node: m.name, axis: m.axis, limits: m.limits, moves: m.moves})),
+      movingHow: 'Turn each node about axis by the right-hand rule, in degrees. moves: for each control, [setting, degrees] pairs with even change between them; add the controls up and stay within limits. gear, bays, canopy: 0 to 1. pitch, roll, yaw: -1 to 1'} : {}),
+    ...(unit.rotors?.length ? {rotors: unit.rotors.map(r => ({node: r.name, axis: r.axis, diameter: r.diameter, speed: r.speed}))} : {}),
     ...(unit.running ? {running: {
       wheels: unit.running.wheels.map(w => ({node: w.node.name, side: w.side, radius: w.radius})),
       tracks: unit.running.tracks.map(t => ({node: t.node.name, side: t.side, pitch: t.pitch, blendShape: 'roll'})),
@@ -559,8 +563,13 @@ const metaOut = {
     paintData: 'TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint/2), ubyte normalised; COLOR_0 linear vertex colour',
   },
 };
-fs.writeFileSync(`godot/assets/${id}.json`, JSON.stringify(metaOut, null, 2) + '\n');
+fs.writeFileSync(`godot/assets/${id}${role}.json`, JSON.stringify(metaOut, null, 2) + '\n');
 console.log(`${glbPath}: ${(data.length / 1048576).toFixed(2)} MiB, ${totalTris} triangles, ` +
   `${meshCount} meshes, ${totalVerts} welded vertices, ${decalCount} decal texture(s)` +
   (unit.clips ? `, ${skinned[0][1].bones.length} bones, ${unit.clips.length} animations` : ''));
-console.log(`godot/assets/${id}.json: meta + export record`);
+console.log(`godot/assets/${id}${role}.json: meta + export record`);
+// a mixed team is one file for each kind of soldier in it
+if (member === 1 && meta.roles) {
+  const {execFileSync} = await import('child_process');
+  meta.roles.forEach((r, i) => { if (meta.roles.indexOf(r) === i && i) execFileSync(process.execPath, [process.argv[1], id, String(i + 1)], {stdio: 'inherit'}); });
+}

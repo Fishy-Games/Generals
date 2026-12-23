@@ -10,13 +10,15 @@ export const turn=(z=0,y=0,x=0)=>Q().setFromEuler(new THREE.Euler(x,y,z,'YZX'));
 
 // name, parent. Standard humanoid names, so engines recognise them
 export const BONES=[['Hips',null],['Spine','Hips'],['Chest','Spine'],['Neck','Chest'],['Head','Neck'],
-  ...['Left','Right'].flatMap(s=>[[s+'Shoulder','Chest'],[s+'UpperArm',s+'Shoulder'],[s+'LowerArm',s+'UpperArm'],[s+'Hand',s+'LowerArm'],[s+'UpperLeg','Hips'],[s+'LowerLeg',s+'UpperLeg'],[s+'Foot',s+'LowerLeg']])];
+  ...['Left','Right'].flatMap(s=>[[s+'Shoulder','Chest'],[s+'UpperArm',s+'Shoulder'],[s+'LowerArm',s+'UpperArm'],[s+'Hand',s+'LowerArm'],[s+'UpperLeg','Hips'],[s+'LowerLeg',s+'UpperLeg'],[s+'Foot',s+'LowerLeg']]),
+  // carried weapons: the rifle rides in the right hand or hangs on its sling, the launcher rides on the back or the shoulder
+  ['Weapon','RightHand'],['Launcher','Chest']];
 export const BONE=Object.fromEntries(BONES.map(([n],i)=>[n,i]));
 
 // ---------- skin: how strongly each bone pulls each vertex
 // parts: [[vertex count so far, tag], ...] from the unit; J: joint positions in the modelled pose
 export function skin(geo,parts,J){
-  const p=geo.attributes.position,n=p.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),j=Object.fromEntries(Object.entries(J).map(([k,a])=>[k,v(a)])),P=V(),t=V(),d=V();
+  const p=geo.attributes.position,n=p.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),j=Object.fromEntries(Object.entries(J).filter(([,a])=>Array.isArray(a)).map(([k,a])=>[k,v(a)])),P=V(),t=V(),d=V();
   const near=(a,b)=>{d.copy(b).sub(a);const L=d.lengthSq(),u=max(0,min(1,t.copy(P).sub(a).dot(d)/L));return[t.copy(a).addScaledVector(d,u).distanceTo(P),u*Math.sqrt(L)]};
   const past=(k,a,c,w)=>{const A=k.clone().sub(a).normalize().add(c.clone().sub(k).normalize()).normalize();return ss(-w,w,t.copy(P).sub(k).dot(A))}; // 0 before the joint, 1 after it
   const leg=(s,o)=>{const h=j[s+'UpperLeg'],k=j[s+'LowerLeg'],a=j[s+'Foot'],w=past(k,h,a,.055);o[s+'UpperLeg']=1-w;o[s+'LowerLeg']=w;return o};
@@ -27,7 +29,7 @@ export function skin(geo,parts,J){
     holster:()=>({RightUpperLeg:1}),belt:()=>({Hips:1}),kit:()=>({Chest:1}),
     hands(){const s=P.distanceTo(j.RightHand)<P.distanceTo(j.LeftHand)?'Right':'Left',h=j[s+'Hand'],e=j[s+'LowerArm'],w=ss(-.035,.012,t.copy(P).sub(h).dot(d.copy(h).sub(e).normalize()));return{[s+'Hand']:w,[s+'LowerArm']:1-w}},
     // the sling is sewn to the chest and pulled by the rifle at both ends
-    sling(){const w=1-ss(.02,.26,min(P.distanceTo(j.sling0),P.distanceTo(j.sling1)));return{RightHand:w,Chest:1-w}},
+    sling(){const w=1-ss(.02,.26,min(P.distanceTo(j.sling0),P.distanceTo(j.sling1)));return{Weapon:w,Chest:1-w}},
     head(){const w=ss(-.075,.0,P.y-j.Head.y);return{Head:w,Neck:(1-w)*ss(-.15,-.09,P.y-j.Head.y),Chest:(1-w)*(1-ss(-.15,-.09,P.y-j.Head.y))}},
     headKit:()=>({Head:1}),
     uniform(){
@@ -54,7 +56,8 @@ export class Poser{
     for(const s of['Left','Right'])for(const[a,m,e]of[['UpperArm','LowerArm','Hand'],['UpperLeg','LowerLeg','Foot']]){const D=j[s+e].clone().sub(j[s+a]).normalize(),pole=j[s+m].clone().sub(j[s+a]);pole.addScaledVector(D,-pole.dot(D)).normalize();
       this.lim[s+a]={l1:j[s+a].distanceTo(j[s+m]),l2:j[s+m].distanceTo(j[s+e]),pole,f1:frame(j[s+m].clone().sub(j[s+a]),pole).invert(),f2:frame(j[s+e].clone().sub(j[s+m]),pole).invert()}}}
   // s: hips (position), hipsQ, spineQ, chestQ, neckQ, headQ, aimQ (rifle turn), butt (stock offset from its place in the shoulder),
-  //    feet [{at,q,pole}], elbows [left,right], left {at,q} when that hand is off the rifle, mag {at} or null
+  //    feet [{at,q,pole}], elbows [left,right], left {at,q} when that hand is off the rifle, mag {at} or null,
+  //    right(w) {at,q} when that hand is off the rifle, launcher(w) {p,q} when it is off the back
   solve(s){const j=this.j,w={},put=(n,p,q)=>w[n]={p,q},from=(n,parent)=>j[n].clone().sub(j[parent]).applyQuaternion(w[parent].q).add(w[parent].p),I=Q();
     put('Hips',v(s.hips),s.hipsQ||I);put('Spine',from('Spine','Hips'),s.spineQ||I);put('Chest',from('Chest','Spine'),s.chestQ||I);put('Neck',from('Neck','Chest'),s.neckQ||I);put('Head',from('Head','Neck'),s.headQ||I);
     const C=w.Chest.q,A=s.aimQ||I;for(const q of['Left','Right']){put(q+'Shoulder',from(q+'Shoulder','Chest'),C);put(q+'UpperArm',from(q+'UpperArm',q+'Shoulder'),C)}
@@ -63,11 +66,18 @@ export class Poser{
     const limb=(S,U,M,E,at,q,pole)=>{const L=this.lim[S+U],a=w[S+U].p,r=bend(a,at,L.l1,L.l2,pole);this.miss=max(this.miss,U==='UpperArm'?r.miss:0);this.legMiss=max(this.legMiss||0,U==='UpperLeg'?r.miss:0);
       w[S+U].q=Q().setFromRotationMatrix(frame(r.mid.clone().sub(a),pole).multiply(L.f1));put(S+M,r.mid,Q().setFromRotationMatrix(frame(r.end.clone().sub(r.mid),pole).multiply(L.f2)));put(S+E,r.end,q)};
     const pole=(S,i)=>s.elbows?.[i]?v(s.elbows[i]).normalize():this.lim[S+'UpperArm'].pole.clone().applyQuaternion(C);
-    limb('Right','UpperArm','LowerArm','Hand',on(j.RightHand),A,pole('Right',1));
+    const rh=s.right?.(w,on,A);limb('Right','UpperArm','LowerArm','Hand',rh?rh.at:on(j.RightHand),rh?.q||A,pole('Right',1));
+    w.Weapon=rh?{p:on(j.RightHand),q:A}:w.RightHand;if(j.Launcher)w.Launcher=s.launcher?.(w)||{p:from('Launcher','Chest'),q:C};else w.Launcher={p:w.Chest.p.clone(),q:C};
     const l=s.left?.(on,w,A);limb('Left','UpperArm','LowerArm','Hand',l?l.at:on(j.LeftHand),l?.q||A,pole('Left',0));
     ['Left','Right'].forEach((S,i)=>{const f=s.feet[i];put(S+'UpperLeg',from(S+'UpperLeg','Hips'),I);limb(S,'UpperLeg','LowerLeg','Foot',v(f.at),f.q,v(f.pole).normalize())});
-    const out={'Hips.position':w.Hips.p.toArray()};BONES.forEach(([n,p])=>out[n+'.quaternion']=(p?w[p].q.clone().invert().multiply(w[n].q):w[n].q.clone()).normalize().toArray());
-    out['magazine.position']=l?.mag?l.mag.toArray():[0,0,0];out['magazine.scale']=l?.hide?[.001,.001,.001]:[1,1,1];this.w=w;return out}
+    this.w0=w.Weapon;const out={'Hips.position':w.Hips.p.toArray()};BONES.forEach(([n,p])=>out[n+'.quaternion']=(p?w[p].q.clone().invert().multiply(w[n].q):w[n].q.clone()).normalize().toArray());
+    const local=(n,p)=>out[n+'.position']=w[n].p.clone().sub(w[p].p).applyQuaternion(w[p].q.clone().invert()).toArray();local('Weapon','RightHand');local('Launcher','Chest');
+    out['magazine.position']=l?.mag?l.mag.toArray():[0,0,0];out['magazine.scale']=l?.hide?[.001,.001,.001]:[1,1,1];const B=this.J.bipod;if(B){const a=(s.bipod||0)*this.legs(B),k=mix(B.fold||1,1,s.bipod||0),w=mix(.34,1,s.bipod||0);out['bipod.quaternion']=this.legTurn(B,a).toArray();out['bipod.scale']=[k,k,w]}
+    if(this.J.launcher?.tripod){const k=max(.001,s.tripod||0);out['tripod.scale']=[k,k,k]}this.w=w;return out}
+  // a bipod swings on its hinge until its feet touch the ground. legs: how far that is in the pose just solved
+  legTurn(B,a){const q=new THREE.Quaternion(...B.q);return q.clone().multiply(turn(a*B.way)).multiply(q.invert())}
+  legs(B){const W=this.w0,h=v(B.hinge).sub(this.j.RightHand),d=v(B.foot).sub(v(B.hinge)),y=a=>h.clone().add(d.clone().applyQuaternion(this.legTurn(B,a))).applyQuaternion(W.q).add(W.p).y;
+    let lo=0,hi=1.75;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(y(m)>.006)lo=m;else hi=m}return lo}
   bake(name,dur,loop,fn,fps=30){const n=Math.round(dur*fps),keys={},T=[];this.miss=this.legMiss=0;
     for(let i=0;i<=n;i++){const o=this.solve(fn(loop&&i===n?0:i/n));T.push(i/n*dur);for(const k in o)(keys[k]||=[]).push(o[k])}
     const tr=[];for(const k in keys){const a=keys[k];if(k.endsWith('quaternion'))for(let i=1;i<a.length;i++)if(a[i].reduce((q,x,m)=>q+x*a[i-1][m],0)<0)a[i]=a[i].map(x=>-x);
@@ -81,7 +91,17 @@ export const CLIPS={aim:{loop:1},idle:{loop:1},
   run_forward:{loop:1,speed:3.2},run_back:{loop:1,speed:2.4},run_left:{loop:1,speed:2.6},run_right:{loop:1,speed:2.6},
   crouch:{loop:1},crouch_forward:{loop:1,speed:1.4},crouch_back:{loop:1,speed:1.2},crouch_left:{loop:1,speed:1.2},crouch_right:{loop:1,speed:1.2},
   prone:{loop:1},prone_forward:{loop:1,speed:.6},prone_back:{loop:1,speed:.5},
-  jump:{loop:0,air:[.2,.806],height:.45},fire:{loop:0},reload:{loop:0},death:{loop:0}};
+  // under machine gun fire: flat on the ground, head down, unable to shoot
+  pinned:{loop:1},
+  jump:{loop:0,air:[.2,.806],height:.45},fire:{loop:0},reload:{loop:0},death:{loop:0},
+  // anti-tank upgrade: bring the launcher up, hold it, fire it, put it back
+  rocket_ready:{loop:0},rocket_aim:{loop:1},rocket_fire:{loop:0},rocket_stow:{loop:0},
+  // engineers and medics: kneel with the rifle on its sling and work with both hands
+  work:{loop:1},
+  // machine gunners: long bursts from the ground with the gun on its bipod
+  suppress:{loop:1}};
+// the movements a soldier has: the rocket ones need a launcher, work needs a tool, suppress needs a bipod
+export const clipNames=u=>Object.keys(CLIPS).filter(n=>(u.launcher||!n.startsWith('rocket'))&&(u.tool||n!=='work')&&(u.bipod||n!=='suppress'));
 const DIR={forward:[1,0],back:[-1,0],left:[0,-1],right:[0,1]};
 export function soldierClips(P){
   const j=P.j,fy=P.J.footYaw,foot=(i,y=0,p=0)=>turn(p,y).multiply(turn(0,-fy[i])),stand=(i,dy=0)=>({at:[j[S[i]+'Foot'].x,j[S[i]+'Foot'].y+dy,j[S[i]+'Foot'].z],q:turn(0,0),pole:P.lim[S[i]+'UpperLeg'].pole.toArray()}),S=['Left','Right'];
@@ -105,14 +125,20 @@ export function soldierClips(P){
   const crouch=t=>{const b=breathe(t);return{hips:[-.05,.525+.002*b,.02],hipsQ:turn(-.12),spineQ:turn(-.22),chestQ:turn(-.26+.006*b),neckQ:turn(-.12),headQ:turn(.003*b),aimQ:turn(.004*breathe(t+.1),.003*sin(t*TAU*2)),feet:crouchFeet}};
   // flat on the ground, propped on the elbows
   const prone=(d,amt)=>t=>{const b=amt?0:breathe(t),sw=sin(t*TAU)*amt,legs=[0,1].map(i=>{const u=fr(t+i*.5),k=amt*(u<.6?.5-u/.6:-.5+ss(0,1,(u-.6)/.4))*.40*d,z=i?1:-1;return{at:[-1.285+.23*amt+k,.205+(u>=.6?.03*amt*sin((u-.6)/.4*PI):0),z*(.17+.06*amt)+sw*.02],q:foot(i,z*-.30,-1.32),pole:[.12,-.25,z]}});
-    return{hips:[-.455+.01*sin(t*TAU*2)*amt,.232,.02*sw],hipsQ:turn(-1.36,0,.10*sw),spineQ:turn(-1.27,.04*sw),chestQ:turn(-1.17+.006*b,.05*sw,.05*sw),neckQ:turn(-.55),headQ:turn(-.02+.003*b),aimQ:turn(.004*b,.02*sw),buttQ:turn(-.35),butt:[.0,.030,0],elbows:[[-.15,-1,-.55],[-.15,-1,.75]],feet:legs}};
+    return{hips:[-.455+.01*sin(t*TAU*2)*amt,.232,.02*sw],hipsQ:turn(-1.36,0,.10*sw),spineQ:turn(-1.27,.04*sw),chestQ:turn(-1.17+.006*b,.05*sw,.05*sw),neckQ:turn(-.55),headQ:turn(-.02+.003*b),aimQ:turn(.004*b,.02*sw),buttQ:turn(-.35),butt:[.0,.030,0],elbows:[[-.15,-1,-.55],[-.15,-1,.75]],feet:legs,bipod:amt?0:1}};
+  // pinned down: face in the dirt, rifle lying on its side, one hand holding the helmet, flinching as shots pass
+  const pinned=t=>{const b=breathe(t*2),k=[.13,.21,.55,.84].reduce((s,c)=>s+Math.exp(-(((t-c)/.016)**2)),0);
+    return{hips:[-.455,.238,0],hipsQ:turn(-1.47),spineQ:turn(-1.47),chestQ:turn(-1.46+.008*b,.05),neckQ:turn(-1.50-.05*k),headQ:turn(-1.30-.07*k,.0,.16),aimQ:turn(-.02,-.12,1.25),buttQ:turn(-1.0),butt:[.02,-.115,.05],
+      elbows:[[-.1,.15,-1],[-.3,.05,1]],left:(on,w)=>({at:v([-.030,.170-.012*k,-.070]).applyQuaternion(w.Head.q).add(w.Head.p),q:turn(-.35,-.75,1.15)}),
+      feet:[0,1].map(i=>{const z=i?1:-1;return{at:[-1.30,.115,z*.20],q:foot(i,z*-.95,-1.45),pole:[.1,-.1,z]}})}};
   const add=(n,dur,fn)=>out.push(Object.assign(P.bake(n,dur,!!CLIPS[n].loop,fn),{}));
   add('aim',3.2,aim);add('idle',7,idle);
   for(const k in DIR){const d=DIR[k],side=!!d[1];
     let v0=CLIPS['walk_'+k].speed,o={L:side?1.02:1.10,duty:.60,max:.66,hip:.868,lean:.05};add('walk_'+k,o.L/v0,gait(d,v0,o));
     v0=CLIPS['run_'+k].speed;o={L:side?1.55:k=='back'?1.6:2.05,duty:side?.40:.36,max:.80,hip:side?.835:.838,lean:.17,low:1};add('run_'+k,o.L/v0,gait(d,v0,o));
     v0=CLIPS['crouch_'+k].speed;o={L:side?.84:.98,duty:.60,max:.60,hip:.60,lean:.04,crouch:1,fwd:[.03,-.03]};add('crouch_'+k,o.L/v0,gait(d,v0,o))}
-  add('crouch',3.2,crouch);add('prone',3.4,prone(1,0));add('prone_forward',.72/.6,prone(1,1));add('prone_back',.72/.5,prone(-1,1));
+  add('crouch',3.2,crouch);add('prone',3.4,prone(1,0));add('prone_forward',.72/.6,prone(1,1));add('prone_back',.72/.5,prone(-1,1));add('pinned',4,pinned);
+  if(P.J.bipod)add('suppress',3,t=>{const s=t*3,on=s<1.1||s>1.5&&s<2.2,k=on?1-.75*fr(s*10):0,a=prone(1,0)(0);return{...a,chestQ:a.chestQ.clone().multiply(turn(.007*k)),headQ:turn(-.02+.005*k),aimQ:turn(.004*k,.012*sin(t*TAU)),butt:[-.007*k,.030,0]}});
   // blend two whole poses
   const blend=(a,b,t)=>{if(t<=0)return a;if(t>=1)return b;const q=(k)=>(a[k]||Q()).clone().slerp(b[k]||Q(),t),l=(m,n)=>v(m||[0,0,0]).lerp(v(n||[0,0,0]),t).toArray();
     return{hips:l(a.hips,b.hips),hipsQ:q('hipsQ'),spineQ:q('spineQ'),chestQ:q('chestQ'),neckQ:q('neckQ'),headQ:q('headQ'),aimQ:q('aimQ'),butt:l(a.butt,b.butt),feet:[0,1].map(i=>({at:l(a.feet[i].at,b.feet[i].at),q:a.feet[i].q.clone().slerp(b.feet[i].q,t),pole:l(a.feet[i].pole,b.feet[i].pole)}))}};
@@ -137,4 +163,35 @@ export function soldierClips(P){
     hit={...base,hips:[-.03,H[1]-.02,.01],chestQ:turn(.12,-.12),spineQ:turn(.06,-.05),neckQ:turn(-.05),headQ:turn(.10,-.1),aimQ:turn(.12,-.05)};
   const D=[[0,base],[.10,hit],[.52,knees],[1.02,down],[1.14,{...down,hips:[-.36,.278,.03]}],[1.24,down],[1.6,down]];
   add('death',1.6,t=>{t*=1.6;let i=0;while(i<D.length-2&&t>D[i+1][0])i++;const k=(t-D[i][0])/(D[i+1][0]-D[i][0]),e=i==2?k*k:ss(0,1,k);return blend(D[i][1],D[i+1][1],e)});
+  // rocket launcher. Its own frame: origin where it rests on the shoulder, x along the tube, y up.
+  // P.J.launcher says where it sits on the back (q), where it rests on the shoulder, and where each hand goes
+  const flat=turn(-1.28,.62,.0),hang=[.035,-.13,-.075],G=P.J.launcher,C0=V(.286,-.002,0),C1=V(-.023,-.10,0); // C0, C1: what the left and right hands close round, in the rifle's frame
+  if(G){const Lq=new THREE.Quaternion(...G.q),Rq=new THREE.Quaternion(...G.rifleQ);
+  const place=(w,k,aimQ,kick=0)=>{const C=w.Chest,at=p=>v(p).sub(j.Chest).applyQuaternion(C.q).add(C.p),a=at(P.J.Launcher),b=at(G.rest),m=sin(k*PI);
+    return{p:a.lerp(b,k).add(V(-.10*m-kick,.16*m,.20*m)),q:C.q.clone().multiply(Lq).slerp(aimQ,k)}};
+  // where a hand sits on the launcher: the same grip it has on the rifle, moved along the tube
+  const hold=(F,hand,off)=>({at:v(off).add(v(hand==='Right'?G.gripR:G.gripL)).applyQuaternion(F.q).add(F.p),q:F.q.clone().multiply(Rq.clone().invert())});
+  // the left hand can also close round an upright handle: at, and how the hand is turned
+  const grab2=(F,at,tq,hand='Left')=>({at:v(hand==='Left'?G.gripL:G.gripR).sub(hand==='Left'?C0:C1).applyQuaternion(tq).add(v(at)).applyQuaternion(F.q).add(F.p),q:F.q.clone().multiply(tq).multiply(Rq.clone().invert())});
+  const upright=turn(0,2.1).multiply(turn(PI/2)),leftOn=F=>G.leftAt?grab2(F,G.leftAt,upright):hold(F,'Left',G.offL);
+  const rocket=(o={})=>{const{low=1,grab=1,up=1,fore=1,kick=0,b=0}=o,a=aim(0),aq=turn(.004*b+.05*kick),F=w=>place(w,up,aq,kick*.03);
+    return{...a,hips:[H[0]-.01*kick,H[1]-.012*up+.002*b,H[2]],spineQ:turn(.02*up-.03*kick),chestQ:turn(.05*up+.006*b+.05*kick,-.30*sin(grab*PI*.5)*(1-up)-.05*up),neckQ:turn(-.03*up,.05*up),headQ:turn(.003*b-.02*up,.04*up,.10*up),
+      aimQ:Q().slerp(flat,low),butt:hang.map(x=>x*low),elbows:[up>.5?[.1,-1,-.45]:null,grab>.3?[-.25*(1-up),-1+.6*(1-up)*grab,.75]:null],
+      launcher:w=>{const f=F(w);return{p:f.p,q:f.q.clone().multiply(Lq.clone().invert())}},
+      right:(w,on,A)=>{const h=hold(F(w),'Right',G.offR),p=on(j.RightHand).lerp(h.at,grab);p.add(V(0,.07*sin(grab*PI),.12*sin(grab*PI)));return{at:p,q:A.clone().slerp(h.q,grab)}},
+      left:(on,w,A)=>{const h=leftOn(F(w));return{at:on(j.LeftHand.clone().add(V(-.07*low,0,0))).lerp(h.at,fore),q:A.clone().slerp(h.q,fore)}}}};
+  // heavy missile on a tripod: take the tube off the back, kneel, set it on the tripod and take the controls
+  const crew=(o={})=>{const{low=1,grab=1,up=1,ctrl=1,kneel=1,fore=1,b=0,kick=0}=o,a=blend(aim(0),crouch(0),kneel),I=Q(),F=w=>{const C=w.Chest,A=v(P.J.Launcher).sub(j.Chest).applyQuaternion(C.q).add(C.p),m=sin(up*PI);
+      return{p:A.lerp(v(G.tripod),up).add(V(-.05*m,.34*m,.28*m)),q:C.q.clone().multiply(Lq).slerp(I,up)}};
+    return{...a,chestQ:(a.chestQ||Q()).clone().multiply(turn(.004*b+.012*kick,-.25*sin(grab*PI*.5)*(1-up))),neckQ:(a.neckQ||Q()).clone().multiply(turn(-.10*ctrl)),aimQ:Q().slerp(flat,low),butt:hang.map(x=>x*low),tripod:ss(.80,.98,up),
+      elbows:[fore>.5?[-.1,-1,-.5]:null,grab>.3?[-.25*(1-up),-1+.6*(1-up)*grab,.75]:null],
+      launcher:w=>{const f=F(w);return{p:f.p,q:f.q.clone().multiply(Lq.clone().invert())}},
+      right:(w,on,A)=>{const f=F(w),h=hold(f,'Right',[.02-.55*up,G.under,0]),c=grab2(f,G.controls[1],I,'Right'),q=h.q.clone().slerp(c.q,ctrl),at=h.at.lerp(c.at,ctrl),p=on(j.RightHand).lerp(at,grab).add(V(0,.07*sin(grab*PI),.12*sin(grab*PI)));return{at:p,q:A.clone().slerp(q,grab)}},
+      left:(on,w,A)=>{const c=grab2(F(w),G.controls[0],upright);return{at:on(j.LeftHand.clone().add(V(-.07*low,0,0))).lerp(c.at,fore),q:A.clone().slerp(c.q,fore)}}}};
+  const ready=G.tripod?t=>crew({low:ss(0,.24,t),grab:ss(.06,.28,t),up:ss(.30,.76,t),kneel:ss(.38,.74,t),ctrl:ss(.72,.92,t),fore:ss(.70,.97,t)}):t=>rocket({low:ss(0,.34,t),grab:ss(.10,.40,t),up:ss(.42,.84,t),fore:ss(.46,.94,t)});
+  const long=G.tripod?2.8:1.6,hold0=G.tripod?crew:rocket;add('rocket_ready',long,ready);add('rocket_aim',3.2,t=>hold0({b:breathe(t)}));
+  add('rocket_fire',.7,t=>hold0({kick:t<.07?t/.07:(1-(t-.07)/.93)**3}));add('rocket_stow',long,t=>ready(1-t))}
+  if(P.J.tool){const Rq=new THREE.Quaternion(...P.J.tool.rifleQ).invert();add('work',4,t=>{const s=sin(t*TAU*2),c=sin(t*TAU),a=crouch(0),grip=(g,C,at,tq)=>({at:v(g).sub(C).applyQuaternion(tq).add(v(at)),q:tq.clone().multiply(Rq)});
+    return{...a,hips:[-.05,.51,.02],spineQ:turn(-.30),chestQ:turn(-.42+.02*s,.05*c),neckQ:turn(-.42),headQ:turn(-.30+.03*c,.10*c),aimQ:flat,butt:hang,elbows:[[-.2,-1,-.6],[-.3,-1,.7]],
+      right:()=>grip(P.J.tool.gripR,C1,[.52+.025*s,.60+.03*s,.10+.02*c],turn(-.55+.25*s,.25)),left:()=>grip(P.J.tool.gripL,C0,[.55,.50+.008*c,-.09],turn(-.35,-.55,-.5))}})}
   return out}
