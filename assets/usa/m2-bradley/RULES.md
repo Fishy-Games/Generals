@@ -14,6 +14,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | First-person view | From the turret roof, behind the hatches (works in the viewer) | Proposed |
 | Mouse | Turns the turret and raises the gun, separately from the hull (works in the viewer) | Proposed |
 | Gun angle | 9 degrees down to 57 degrees up, as on the real vehicle | Proposed |
+| Gun over the back of the hull | Level or higher, so it clears the roof and the kit | Proposed |
 | W and S | Drive forward and back | Proposed |
 | A and D | Turn the hull, including on the spot | Proposed |
 | Left click | Fire the chosen weapon | Proposed |

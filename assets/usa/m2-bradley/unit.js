@@ -19,6 +19,7 @@ export const meta={
     'Built 3.28 m wide, the bare A3. With armour tiles fitted, sources give 3.6 m',
     'The small door in the ramp and the roof hatches are modelled shut and do not open by themselves',
     'The M2A3 has seven seats. This one has six, the number the owner chose',
+    'Nothing stops the gun dipping into the back of the hull roof when it points backwards. RULES.md gives the limit the game needs',
     'The crew and the inside of the turret are not modelled',
     'The missile launcher does not tip up and down with the target yet',
     'Wheels and suspension do not rise and fall over bumps yet']
@@ -115,9 +116,9 @@ function armour(b){
   b.bar([1.02,1.43,0],[-.28,1.43,0],.017,CANV,8);b.loft([[-.28,1.35,-.012],[-.28,1.51,-.012],[-.28,1.51,.012],[-.28,1.35,.012]],[[-.55,1.37,-.006],[-.55,1.49,-.006],[-.55,1.49,.006],[-.55,1.37,.006]],.004,DARK);
   b.bar([.95,1.30,0],[.02,1.30,0],.016,CANV,8);b.box(-.02,1.30,0,.07,.16,.045,.01,DARK);
   for(const x of[.80,.22])for(const y of[1.43,1.30])b.box(x,y,.004,.035,.055,.05,.006,TAN2);b.pop();
-  const cable=[[1.15,1.36],[.4,1.33],[-.6,1.345],[-1.5,1.33],[-2.32,1.36],[-2.44,1.42],[-2.32,1.485],[-1.5,1.46],[-.6,1.475],[.4,1.455],[1.15,1.48]].map(([x,y])=>[x,y,1.605]);
+  const cable=[[1.15,1.36],[.6,1.335],[0,1.345],[-.55,1.335],[-.95,1.36],[-1.07,1.42],[-.95,1.485],[-.55,1.462],[0,1.475],[.6,1.46],[1.15,1.48]].map(([x,y])=>[x,y,1.605]);
   b.tube(cable,.015,DARK,7,64);for(const y of[1.36,1.48]){torus(b,1.23,y,1.605,.042,.014,STEEL);b.at(1.12,y,1.605).cyl(0,.08,.024,STEEL,10,.005).pop()}
-  for(const x of[.75,-.25,-1.1,-1.95])b.box(x,1.41,1.605,.04,.20,.052,.008,TAN2);
+  for(const x of[.80,.10,-.62])b.box(x,1.41,1.605,.04,.20,.052,.008,TAN2);
 }
 
 function nose(b){
@@ -146,7 +147,7 @@ function roof(b){
   // driver's hatch, front left, with periscopes looking over the nose
   b.loft([[1.60,1.885,-1.17],[1.60,1.885,-.47],[1.00,1.885,-.47],[1.00,1.885,-1.17]],[[1.575,1.925,-1.14],[1.575,1.925,-.50],[1.03,1.925,-.50],[1.03,1.925,-1.14]],.014,TAN);
   b.loft([[1.50,1.92,-1.08],[1.50,1.92,-.56],[1.09,1.92,-.52],[1.09,1.92,-1.12]],[[1.45,1.965,-1.04],[1.45,1.965,-.60],[1.12,1.965,-.57],[1.12,1.965,-1.07]],.014,TAN);
-  b.at(1.07,1.945,-1.08,0,-PI/2,0).cyl(0,.5,.020,STEEL,10,.004).pop();b.tube([[1.22,1.96,-.92],[1.22,2.0,-.92],[1.22,2.0,-.74],[1.22,1.96,-.74]],.010,TAN2,6);
+  b.at(1.07,1.945,-1.08,0,-PI/2,0).cyl(0,.5,.020,STEEL,10,.004).pop();b.tube([[1.22,1.96,-.92],[1.22,1.985,-.92],[1.22,1.985,-.74],[1.22,1.96,-.74]],.010,TAN2,6);
   for(const[z,a]of[[-1.03,.5],[-.82,0],[-.61,-.5]])b.at(1.60-Math.abs(z+.82)*.28,1.945,z,0,a,0).box(0,0,0,.10,.085,.17,.010,TAN2).box(.047,.006,0,.012,.05,.13,.003,GLASS).pop();
   // engine air intake grille, front right, and the exhaust louvres outboard of it
   b.box(1.27,1.897,.62,.62,.014,.78,.003,HOLE);for(const x of[.955,1.585])b.box(x,1.905,.62,.035,.045,.84,.008,TAN);for(const z of[.215,.62,1.025])b.box(1.27,1.905,z,.62,.045,.035,.008,TAN);
@@ -184,7 +185,7 @@ function back(b){
     b.box(-2.99,1.70,.905,.06,.12,.055,.010,TAN2)});
   b.at(HINGE[0],HINGE[1],-.84,0,-PI/2,0).cyl(0,1.68,.022,STEEL,12,.004).pop();
   // jerry cans in a rack on the left bin, a bedroll on the right
-  for(const z of[-1.17,-1.37]){b.box(-3.05,1.985,z,.32,.40,.155,.03,OLV);b.box(-3.215,1.985,z,.014,.28,.03,.004,OLV);b.box(-3.05,2.20,z,.13,.04,.03,.01,OLV)}
+  for(const y of[1.86,2.02]){b.box(-3.05,y,-1.29,.32,.152,.36,.03,OLV);b.box(-3.215,y,-1.29,.014,.03,.25,.004,OLV);b.box(-3.05,y,-1.095,.13,.03,.035,.01,OLV)}
   for(const y of[1.88,2.06])b.tube([[-2.86,y,-1.07],[-3.235,y,-1.07],[-3.235,y,-1.475],[-2.86,y,-1.475]],.011,TAN2,6);
   for(const[x,z]of[[-2.86,-1.07],[-3.235,-1.07],[-3.235,-1.475],[-2.86,-1.475],[-3.235,-1.27]])b.bar([x,1.775,z],[x,2.06,z],.011,TAN2);
   b.at(-3.07,1.89,.98,0,-PI/2,0).lathe([[0,0],[0,.095],[.02,.11],[.16,.107],[.18,.098],[.20,.109],[.40,.106],[.42,.097],[.44,.108],[.56,.108],[.58,.09],[.58,0]],18,CANV).pop();
@@ -290,9 +291,9 @@ function roofKit(b){
   b.at(vx,0,vz,0,.18,0);b.loft([[.22,TR+.25,-.23],[.22,TR+.25,.23],[-.22,TR+.25,.21],[-.22,TR+.25,-.21]],[[.20,3.27,-.20],[.20,3.27,.20],[-.18,3.27,.18],[-.18,3.27,-.18]],.035,TAN);b.box(.205,3.05,-.055,.035,.25,.23,.010,DARK);b.box(.222,3.05,-.055,.010,.20,.185,.004,OPT);b.box(.205,3.05,.125,.035,.15,.085,.008,DARK);b.box(.222,3.05,.125,.010,.11,.06,.003,GLASS);
   b.box(.23,3.225,0,.10,.014,.39,.004,TAN2);bolts(b,[[-.12,3.268,-.11],[-.12,3.268,.11],[.12,3.268,-.11],[.12,3.268,.11]],TAN2,.012,.010);b.pop();
   // wind sensor, vent, roof seams, a strapped ammunition can
-  b.post(-1.12,TR-.01,0,.022,.36,TAN2,10);b.post(-1.12,TR+.34,0,.042,.08,DARK,14);b.post(-.95,TR-.01,-.25,.10,.05,TAN2,20,.012);
+  b.post(-1.12,TR-.01,0,.022,.36,TAN2,10);b.post(-1.12,TR+.34,0,.042,.08,DARK,14);b.post(-.95,TR-.01,-.20,.10,.05,TAN2,20,.012);
   b.box(-.70,TR+.001,0,.018,.010,1.7,.003,TAN2);b.box(.62,TR-.002,0,.16,.014,.60,.004,TAN2);
-  b.box(.30,TR+.085,.06,.28,.17,.14,.012,OLV);b.box(.30,TR+.175,.06,.29,.018,.15,.005,OLV);strap(b,.30,TR+.09,.06,.03,.19,.155);
+  b.box(-.95,TR+.085,-.62,.15,.17,.28,.012,OLV);b.box(-.95,TR+.175,-.62,.16,.018,.29,.005,OLV);strap(b,-.95,TR+.09,-.62,.165,.19,.03);
 }
 function bustle(b){
   // bins and a kit rack across the back
@@ -358,6 +359,6 @@ export function build(){
     const n=decal(num('B-36'),.44,.14,256,2+s);n.position.set(2.0,1.34,s*1.5795);if(s<0)n.rotation.y=PI;root.add(n)}
   const r=decal(num('B-36'),.34,.11,256,9);r.position.set(-3.2795,1.60,1.265);r.rotation.y=-PI/2;root.add(r);
   // anchors: first-person camera, where shots leave, and where the troops step out
-  const eye=new THREE.Object3D(),muzzle=new THREE.Object3D(),exit=new THREE.Object3D();eye.position.set(-.98,3.08,.06);T.add(eye);muzzle.position.set(2.22,0,0);A.add(muzzle);
+  const eye=new THREE.Object3D(),muzzle=new THREE.Object3D(),exit=new THREE.Object3D();eye.position.set(-.66,3.14,.02);T.add(eye);muzzle.position.set(2.22,0,0);A.add(muzzle);
   exit.name='exit';exit.position.set(-4.75,0,0);exit.rotation.y=PI;root.add(exit);
   return{root,turret:T,gun:A,eye,muzzle,running,moving,exit}}
