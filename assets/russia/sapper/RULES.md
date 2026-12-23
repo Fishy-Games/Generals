@@ -20,7 +20,6 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Item | Value | State |
 |---|---|---|
 | Repair | Kneel beside a damaged vehicle or building. Three work faster than one | Proposed |
-| Capture | Takes an oil derrick by reaching it and working on it | Proposed |
 | Mines | Finds them nearby and clears them | Proposed |
 | Demolition charge | One, against buildings and parked vehicles | Proposed |
 | Armour | Heavier than the Combat Engineer's, but slower | Proposed |
