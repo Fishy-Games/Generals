@@ -13,14 +13,16 @@ It runs in the browser on a computer or phone and shows whatever is on the `main
 | Unit | Faction | State |
 |---|---|---|
 | [M1A2 Abrams](assets/usa/m1a2-abrams) | USA | Look approved. Wheels and tracks turn. Doesn't drive or fire yet |
-| [Army Ranger](assets/usa/army-ranger) | USA | Look approved. Skeleton, 26 movements and the anti-tank upgrade waiting for approval |
+| [Army Ranger](assets/usa/army-ranger) | USA | Look approved. Skeleton, 27 movements and the anti-tank upgrade waiting for approval |
 | [UH-60M Black Hawk](assets/usa/uh-60-black-hawk) | USA | Waiting for approval. Rotors turn, doors open. Doesn't fly or carry soldiers yet |
 | [T-90M](assets/russia/t-90m) | Russia | Waiting for approval. Wheels and tracks turn. Doesn't drive or fire yet |
 | [AH-64E Apache](assets/usa/ah-64-apache) | USA | Waiting for approval. Rotors turn and the chin gun follows your view. Doesn't fly or fire yet |
 | [F-22A Raptor](assets/usa/f-22-raptor) | USA | Waiting for approval. Control surfaces, nozzles, weapon bays, canopy and landing gear move. Doesn't fly or fire yet |
-| [Motor Rifleman](assets/russia/motor-rifleman) | Russia | Waiting for approval. Squad of 5, shares the Ranger's 26 movements and anti-tank upgrade |
-| [Javelin Team](assets/usa/javelin-team) | USA | Waiting for approval. Two men. Raises and aims the missile |
-| [Kornet Team](assets/russia/kornet-team) | Russia | Waiting for approval. Two men. Sets the missile up on its stand |
+| [Motor Rifleman](assets/russia/motor-rifleman) | Russia | Waiting for approval. Squad of 5, shares the Ranger's 27 movements and anti-tank upgrade |
+| [Javelin Team](assets/usa/javelin-team) | USA | Waiting for approval. Three men: one Javelin, two rifles |
+| [Kornet Team](assets/russia/kornet-team) | Russia | Waiting for approval. Three men: one Kornet, two rifles |
+| [M249 Machine Gun Team](assets/usa/m249-team) | USA | Waiting for approval. Three men. Pins enemy soldiers down |
+| [PKP Machine Gun Team](assets/russia/pkp-team) | Russia | Waiting for approval. Three men. Pins enemy soldiers down |
 | [Sniper](assets/usa/sniper) | USA | Waiting for approval. One man with the M110 |
 | [SVDM Sniper](assets/russia/svdm-sniper) | Russia | Waiting for approval. One man with the SVDM |
 | [Combat Engineer](assets/usa/combat-engineer) | USA | Waiting for approval. Three men. Kneels and works |

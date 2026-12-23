@@ -36,13 +36,14 @@ async function boot(){
   await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
   // soldiers appear as a squad: the leader is the unit you zoom into, the rest share his meshes in a loose wedge
   const mates=[],squad=new THREE.Group(),WEDGE=[[-1.9,-2.2,.10],[-2.3,2.0,-.14],[-4.4,-3.9,.22],[-4.9,.5,-.05],[-4.1,4.3,-.24],[-6.6,-1.9,.08],[-6.9,2.6,-.10]],count=meta.squad||1;
-  for(const[x,z,a]of WEDGE.slice(0,count-1)){const u2=tk.clips?unit.build():null,m=u2?u2.root:tk.root.clone(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),X=x*c-z*s,Z=x*s+z*c;m.position.set(X,W.H(X,Z)-.012,Z);m.rotation.y=-W.HEAD+a;squad.add(m);if(u2)mates.push(u2)}S.add(squad);
+  for(const[x,z,a]of WEDGE.slice(0,count-1)){const u2=tk.clips?unit.build(mates.length+2):null,m=u2?u2.root:tk.root.clone(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),X=x*c-z*s,Z=x*s+z*c;m.position.set(X,W.H(X,Z)-.012,Z);m.rotation.y=-W.HEAD+a;squad.add(m);if(u2)mates.push(u2)}S.add(squad);
   // baked movements: each man runs slightly out of step with the others
-  const actors=(tk.clips?[tk,...mates]:[]).map((u,i)=>({u,i,rocket:meta.launcher==='always'||i<2,mx:new THREE.AnimationMixer(u.root),y:u.root.position.y,off:(i*.381966)%1,rate:[1,.96,1.05,.93,1.02,.98,1.04,.95][i]})),AUTO=['aim','idle','crouch','idle','aim','idle','crouch','idle'];
+  const actors=(tk.clips?[tk,...mates]:[]).map((u,i)=>({u,i,rocket:meta.launcher==='always'?!!u.launcher:i<2,mx:new THREE.AnimationMixer(u.root),y:u.root.position.y,off:(i*.381966)%1,rate:[1,.96,1.05,.93,1.02,.98,1.04,.95][i]})),STAND={rocket_ready:'crouch',rocket_aim:'crouch',rocket_fire:'crouch',rocket_stow:'crouch',suppress:'prone'},AUTO=['aim','idle','crouch','idle','aim','idle','crouch','idle'];
   let choice='',shown='',changed=0,sT=9;
   const act=(a,name,fade=.28)=>{if(a.name===name)return;const c=a.u.clips.find(c=>c.name===name),n=a.mx.clipAction(c);n.reset();n.time=CLIPS[name].loop?a.off*c.duration:0;n.setLoop(CLIPS[name].loop?THREE.LoopRepeat:THREE.LoopOnce);n.clampWhenFinished=true;n.timeScale=a.rate;n.play();if(a.cur&&fade)a.cur.crossFadeTo(n,fade);else a.cur?.stop();a.cur=n;a.name=name;a.wait=0;changed=T};
   // the leader raises his rifle when the player is in first person; a movement picked from the menu plays on everyone
-  const move=(dt,fp)=>{for(const a of actors){const want=choice&&(a.rocket||!/^rocket/.test(choice))?choice:(a.i?AUTO[a.i]:fp?'aim':'idle');act(a,want);a.mx.update(dt);const c=CLIPS[a.name],D=a.cur.getClip().duration;
+  const move=(dt,fp)=>{for(const a of actors){// a man without the team's special weapon covers the one who has it
+      const mine=choice&&(a.rocket||!/^rocket/.test(choice))&&a.u.clips.some(c=>c.name===choice),want=mine?choice:choice&&a.i&&meta.roles&&STAND[choice]||(a.i?AUTO[a.i]:fp?'aim':'idle');act(a,want);a.mx.update(dt);const c=CLIPS[a.name],D=a.cur.getClip().duration;
       if(a.u.tool)a.u.tool.visible=a.name==='work';
       if(a.u.rocket)a.u.rocket.visible=!(a.name==='rocket_fire'&&a.cur.time>.04);
       if(!c.loop&&a.cur.time>=D){a.wait+=dt;if(a.wait>(a.name==='fire'?.05:a.name==='death'?1.4:.5)+a.off*.4)a.cur.reset().play(),a.wait=0}
@@ -50,14 +51,14 @@ async function boot(){
   // anti-tank upgrade: the leader and one other carry a launcher
   const kit=$('kit'),arm=on=>{actors.forEach(a=>{if(a.u.launcher)a.u.launcher.visible=meta.launcher==='always'||on&&a.rocket});changed=T;sT=0};
   if(tk.launcher&&meta.launcher!=='always'){for(const n of['Standard kit','Anti-tank upgrade'])kit.add(new Option(n));kit.hidden=false;kit.onchange=()=>{arm(kit.selectedIndex===1);if(!kit.selectedIndex&&/^rocket/.test(choice))choice=clipBox.value='';kit.blur()}}
-  const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n of clipNames(tk))clipBox.add(new Option(n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^rocket/.test(choice)&&!kit.selectedIndex&&kit.options.length){kit.selectedIndex=1;arm(true)}clipBox.blur()}}
+  const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n of clipNames(tk))clipBox.add(new Option({pinned:'Pinned down',suppress:'Suppressing fire'}[n]||n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^rocket/.test(choice)&&!kit.selectedIndex&&kit.options.length){kit.selectedIndex=1;arm(true)}clipBox.blur()}}
   // tracked vehicles: run the wheels and tracks on the spot, each side at its own speed in metres a second
   const gaze=new THREE.Object3D();if(tk.rotors)tk.root.add(gaze);const levers={},jet=tk.moving?.length;let turned=0,speed=0;
   const DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]},went=[0,0];
   if(tk.running){for(const n in DRIVE)clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;clipBox.blur()}}
   if(jet){for(const n in JET_MOVES)clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning'])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
-  const pose=(a,name,t)=>{a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
+  const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
   let ao;if(!LOW){ao=new GTAOPass(S,C,4,4);ao.updateGtaoMaterial({radius:Math.min(.55,close*.11),distanceExponent:1.4,thickness:1.2,scale:1.25,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}

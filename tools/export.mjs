@@ -412,7 +412,7 @@ function meshPrimitive(glb, geo, kind, material) {
 }
 
 // ---------- main ----------
-const id = process.argv[2] || Object.keys(UNITS)[0];
+const id = process.argv[2] || Object.keys(UNITS)[0], member = +process.argv[3] || 1; // member: which soldier of a mixed team
 if (!UNITS[id]) { console.error('Unknown unit ' + id); process.exit(1); }
 
 // build() reaches for document (decals) and Math.random (decal wear).
@@ -422,7 +422,7 @@ Math.random = seededRandom(0xF15E1);
 let meta, unit;
 try {
   ({meta, build: unit} = await UNITS[id]());
-  unit = unit();
+  unit = member === 1 ? unit() : unit(member);
 } finally {
   Math.random = realRandom;
 }
@@ -542,7 +542,7 @@ for (const clip of unit.clips || []) {
 }
 
 fs.mkdirSync('godot/assets', {recursive: true});
-const glbPath = `godot/assets/${id}.glb`;
+const role = member === 1 ? '' : '-' + meta.roles[member - 1], glbPath = `godot/assets/${id}${role}.glb`;
 const data = glb.finish();
 fs.writeFileSync(glbPath, data);
 const metaOut = {
@@ -563,8 +563,13 @@ const metaOut = {
     paintData: 'TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint/2), ubyte normalised; COLOR_0 linear vertex colour',
   },
 };
-fs.writeFileSync(`godot/assets/${id}.json`, JSON.stringify(metaOut, null, 2) + '\n');
+fs.writeFileSync(`godot/assets/${id}${role}.json`, JSON.stringify(metaOut, null, 2) + '\n');
 console.log(`${glbPath}: ${(data.length / 1048576).toFixed(2)} MiB, ${totalTris} triangles, ` +
   `${meshCount} meshes, ${totalVerts} welded vertices, ${decalCount} decal texture(s)` +
   (unit.clips ? `, ${skinned[0][1].bones.length} bones, ${unit.clips.length} animations` : ''));
-console.log(`godot/assets/${id}.json: meta + export record`);
+console.log(`godot/assets/${id}${role}.json: meta + export record`);
+// a mixed team is one file for each kind of soldier in it
+if (member === 1 && meta.roles) {
+  const {execFileSync} = await import('child_process');
+  meta.roles.forEach((r, i) => { if (meta.roles.indexOf(r) === i && i) execFileSync(process.execPath, [process.argv[1], id, String(i + 1)], {stdio: 'inherit'}); });
+}

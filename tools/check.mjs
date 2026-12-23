@@ -1,5 +1,5 @@
 // Checks every unit against AGENTS.md. Run: npm run check
-import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas} from './fingerprint.mjs';import {JET_MOVES,setMoving} from '../core/jet.js';
+import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas,members} from './fingerprint.mjs';import {JET_MOVES,setMoving} from '../core/jet.js';
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'];
 // size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
 const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
@@ -8,7 +8,7 @@ let bad=0;const V=THREE.Vector3,canvases=fakeCanvas();
 const noRandom=f=>{const r=Math.random;Math.random=()=>{const w=new Error().stack.split('\n').slice(2,4);if(w[0].includes('generateUUID'))return r();throw new Error('Math.random was used while building the unit, in: '+w.map(s=>s.trim()).join(' < '))};try{return f()}finally{Math.random=r}};
 const index=fs.readFileSync('assets/index.js','utf8'),ids=[...index.matchAll(/^\s*'([^']+)'\s*:/gm)].map(m=>m[1]);for(const id of new Set(ids))if(ids.filter(x=>x===id).length>1){bad++;console.log(`FAIL ${id} is listed twice in assets/index.js`)}
 for(const[id,load]of Object.entries(UNITS)){
-  const er=[],ok=(c,m)=>c||er.push(m),{meta,build}=await load(),dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry',air=meta.kind==='aircraft';
+  const er=[],ok=(c,m)=>c||er.push(m),unit=await load(),{meta,build}=unit,dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry',air=meta.kind==='aircraft';
   // files and record
   ok(meta.id===id,'meta.id must match the id in assets/index.js');ok(['usa','russia'].includes(meta.faction),'meta.faction must be usa or russia');
   ok(fs.existsSync(dir+'/unit.js'),`the unit must live in ${dir}`);ok(BUDGET[meta.kind],'meta.kind must be one of '+Object.keys(BUDGET).join(', '));
@@ -65,9 +65,14 @@ for(const[id,load]of Object.entries(UNITS)){
       if(u.launcher){ok(u.rocketMuzzle&&u.rocketSight,'a soldier with a launcher must return rocketMuzzle and rocketSight');ok(['always','upgrade'].includes(meta.launcher),"set meta.launcher to 'always' or 'upgrade'");ok(u.launcher.visible===(meta.launcher==='always'),'an upgrade launcher must start hidden, and a missile team must show theirs')}if(u.tool)ok(!u.tool.visible,'the tool must start hidden; the work movement shows it');
       if(u.launcher&&names.includes('rocket_aim')){const mx=new THREE.AnimationMixer(u.root);mx.clipAction(u.clips.find(c=>c.name==='rocket_aim')).play();mx.update(0);u.root.updateMatrixWorld(true);ok(ahead(u.rocketMuzzle)>.99,'the launcher must point along +x in rocket_aim');mx.stopAllAction();u.root.updateMatrixWorld(true)}
       for(const c of u.clips||[]){ok(c.userData.miss<.035,`${c.name}: a hand is ${(c.userData.miss*100).toFixed(1)} cm short of where it should be`);ok(c.userData.legMiss<.03,`${c.name}: a foot is ${(c.userData.legMiss*100).toFixed(1)} cm short`)}}
+    // a mixed team: every kind of soldier has to meet the same limits, and together they share one set of meshes
+    const team=man&&meta.roles?noRandom(()=>members(unit)):[u];if(meta.roles){ok(meta.roles.length===meta.squad,'meta.roles must name every member of the squad');ok(fingerprint(noRandom(()=>members(unit)))===fingerprint(team),'two builds of the team came out different');const all=new Set();
+      team.forEach((m,i)=>{let n=0;m.root.updateMatrixWorld(true);m.root.traverse(o=>{if(o.isMesh){all.add(o.geometry.uuid);n+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3}});ok(n<=BUDGET.infantry,`team member kind ${i+1} has ${n} triangles, budget ${BUDGET.infantry}`);
+        ok(m.head&&m.sight&&m.magazine&&m.eye&&m.muzzle,`team member kind ${i+1} must return head, sight, magazine, eye and muzzle`);const gone=clipNames(m).filter(n=>!m.clips.some(c=>c.name===n));ok(!gone.length,`team member kind ${i+1} is missing: ${gone.join(', ')}`);for(const c of m.clips)ok(c.userData.miss<.035&&c.userData.legMiss<.03,`team member kind ${i+1}, ${c.name}: a hand or foot falls short`)});
+      ok(all.size<=24,`${all.size} different meshes across the team, limit 24`)}
     // renders: all there, and taken of the unit as it is now
     const views=[...VIEWS,...(meta.squad>1?['squad']:[]),...(man||u.moving?['movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
-    const missing=views.filter(v=>!fs.existsSync(`${dir}/${v}.jpg`)),old=views.filter(v=>!missing.includes(v)&&rec[v]!==print);ok(!missing.length,`missing renders: ${missing.join(', ')} (npm run shot -- ${id})`);ok(!old.length,`out of date renders: ${old.join(', ')} (npm run shot -- ${id})`);
+    const still=fingerprint(team,true),moving=fingerprint(team),missing=views.filter(v=>!fs.existsSync(`${dir}/${v}.jpg`)),old=views.filter(v=>!missing.includes(v)&&rec[v]!==(v==='movements'?moving:still));ok(!missing.length,`missing renders: ${missing.join(', ')} (npm run shot -- ${id})`);ok(!old.length,`out of date renders: ${old.join(', ')} (npm run shot -- ${id})`);
     console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${shapes.size} different meshes in ${parts} parts, ${s.x.toFixed(2)} m long, ${hs.z.toFixed(2)} m wide`)}
   else console.log(`FAIL ${id}`);
   er.forEach(e=>console.log('     - '+e));bad+=er.length}

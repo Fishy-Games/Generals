@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {MAT,CLOTH,CLOTH_RUSSIA,camo,flagRussia} from './parts.js';
 import {T,HD,R,shR,elR,shL,elL,hip,knee,E,go,add,lerp,limbFrame,ring,radial,uniform,boots,gloves} from './body.js';
 import {smin,smax,limb,ellipsoid,sculpt,strap} from './sculpt.js';
+import {beltOf} from './kit-classes.js';
 
 const {webbing:WEB,webbingDark:WEBD,glove:GLV,gaiter:GAI,boot:BOOT,sole:SOLE,hard:HARD,black:BLK,lens:LENS,polymer:POLY,earth:FURN}=CLOTH_RUSSIA,{gunmetal:GUN,steel:STEEL,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvasDark:CAN2}=MAT;
 
@@ -194,3 +195,31 @@ export function heavyArmour(b){
   for(const[s,e,q]of[[shR,elR,1],[shL,elL,-1]]){b.push(limbFrame(s,e,[-.1,.3,q]));for(let i=0;i<(q>0?1:3);i++)b.box(0,.028-i*.052,.076-i*.003,.128-i*.008,.060,.022,.008,camo(3+i)); // the right side stops above the flag
     strap(b,ring(.076,.076,q>0?-.150:-.125,10),.024,.004,WEBD,radial,true,12);b.pop()}}
 export function thighPlates(b){for(const i of[0,1]){const m=limbFrame(hip[i],knee[i],[.9,0,i?.45:-.45]);b.push(m);b.loft([[-.075,-.300,.070],[.075,-.300,.070],[.085,-.075,.092],[-.085,-.075,.092]],[[-.062,-.292,.096],[.062,-.292,.096],[.070,-.085,.120],[-.070,-.085,.120]],.012,camo(5+i));for(const y of[-.12,-.24])strap(b,ring(.103-.05*Math.abs(y+.10),.103-.05*Math.abs(y+.10),y,12),.024,.004,WEBD,radial,true,14);b.pop()}}
+
+// PKP Pecheneg machine gun: barrel inside a ribbed cooling jacket, skeleton stock, belt fed from a steel box on the right. 1.155 m
+export function pkp(b){b.push(R);const by=(a,c,r,m,s=16)=>b.cyl(a,c,r,m,s,.0015);
+  b.prism([[-.036,-.046],[.236,-.046],[.236,.016],[-.036,.016]],-.0225,.0225,.004,GUN);b.prism([[-.036,.014],[.190,.014],[.190,.030],[.176,.038],[-.020,.036],[-.036,.026]],-.0235,.0235,.006,GUN);for(let i=0;i<3;i++)b.box(.030+i*.045,.0385,0,.030,.004,.030,.0015,GUN);
+  // feed side on the right, spent cases leave on the left
+  b.box(.118,.006,.034,.086,.026,.026,.004,GUN);b.box(.118,.022,.034,.076,.008,.028,.002,GUN);b.box(.120,-.008,-.0232,.058,.022,.003,.001,HOLE);b.at(.120,.006,-.026,-.3,0,0).box(0,0,0,.062,.012,.003,.001,GUN).pop();b.box(.040,-.020,.0235,.120,.007,.006,.002,GUN);b.at(-.010,-.020,.032).box(0,0,0,.012,.012,.020,.003,GUN).pop();
+  for(const[x,y]of[[-.024,-.034],[.040,-.036],[.222,-.036],[.222,.004],[-.024,.006]])for(const s of[-1,1])b.at(x,y,s*.0222,0,s>0?-Math.PI/2:Math.PI/2,0).cyl(0,.0025,.0042,STEEL,9,.0008).pop();b.at(-.004,-.030,-.0225,0,Math.PI/2,0).cyl(0,.006,.008,GUN,10,.001).pop();
+  b.tube([[.018,-.046,0],[.022,-.076,0],[.050,-.084,0],[.076,-.078,0],[.084,-.046,0]],.0034,GUN,5,10);b.at(.046,-.062,0,0,0,.25).box(0,0,0,.005,.026,.006,.001,GUN).pop();
+  b.loft([[-.010,-.046,-.0140],[.027,-.046,-.0140],[.027,-.046,.0140],[-.010,-.046,.0140]],[[-.042,-.160,-.013],[-.006,-.165,-.013],[-.006,-.165,.013],[-.042,-.160,.013]],.006,FURN);
+  // skeleton stock with its open middle
+  b.prism([[-.236,.024],[-.036,.014],[-.036,-.014],[-.110,-.012],[-.236,-.006]],-.0165,.0165,.005,FURN);b.prism([[-.036,-.020],[-.036,-.044],[-.140,-.078],[-.206,-.120],[-.236,-.122],[-.236,-.092],[-.200,-.084],[-.130,-.050]],-.0165,.0165,.005,FURN);b.prism([[-.238,.024],[-.206,.018],[-.206,-.118],[-.238,-.122]],-.0170,.0170,.005,FURN);b.box(-.244,-.049,0,.012,.148,.034,.004,GUN);b.box(-.215,.030,0,.050,.008,.026,.003,GUN);
+  // gas tube below, cooling jacket above with its air windows and ribs
+  b.at(.236,-.0255,0).cyl(0,.300,.0105,GUN,14,.002).pop();b.box(.530,-.014,0,.034,.044,.026,.004,GUN);b.at(.546,-.0255,0).cyl(0,.016,.0130,STEEL,12,.002).pop();b.box(.240,-.012,0,.018,.056,.044,.004,GUN);
+  b.at(.236,0,0).lathe([[0,.014],[.002,.0220],[.012,.0232],[.590,.0232],[.600,.0215],[.600,.0125],[.560,.0125]],22,GUN,[,,,,,HOLE]).pop();for(let i=0;i<5;i++)for(const a of[.95,-.95,2.2,-2.2])b.at(.372+i*.030,0,0,a,0,0).box(0,.0224,0,.020,.004,.0085,.002,HOLE).pop();
+  for(let i=0;i<10;i++)b.at(.560+i*.0235,0,0).lathe([[0,.0230],[.0015,.0246],[.0065,.0246],[.008,.0230]],20,GUN).pop();
+  // carrying handle to the left of the sights
+  b.bar([.285,.014,-.016],[.292,.036,-.030],.0050,GUN,8);b.bar([.460,.014,-.016],[.452,.036,-.030],.0050,GUN,8);b.at(.282,.039,-.032).cyl(0,.180,.0088,FURN,12,.003).pop();
+  // sights: notch behind, hooded post in front
+  b.box(.200,.034,0,.050,.012,.022,.003,GUN);b.at(.196,.043,0,0,0,.10).box(0,0,0,.060,.004,.014,.001,GUN).pop();for(const s of[-1,1])b.box(.170,.051,s*.0055,.004,.012,.007,.001,GUN);
+  b.box(.798,.030,0,.026,.018,.018,.003,GUN);b.box(.798,.046,0,.005,.020,.0032,.0008,GUN);for(const s of[-1,1])b.at(.798,.050,s*.009,s*.20,0,0).box(0,0,0,.012,.026,.003,.001,GUN).pop();
+  // barrel end and long slotted flash hider
+  by(.780,.850,.0112,GUN,14);b.at(.838,0,0).lathe([[0,.0112],[.003,.0138],[.014,.0142],[.018,.0122],[.062,.0136],[.068,.0126],[.068,.0060],[.034,.0060],[.034,0]],16,GUN,[,,,,,,HOLE,HOLE]).pop();for(const a of[.6,1.86,3.14,-1.86,-.6])b.at(.876,0,0,a,0,0).box(0,.0122,0,.034,.004,.0042,.0005,HOLE).pop();
+  b.pop()}
+export const pkpMuzzle=[.907,0,0],pkpSight=[-.060,.059,0],pkpLegs={hinge:[.795,-.030,0],foot:[.478,-.037,0],way:1};
+export function pkpBipod(b){b.push(R);b.box(.795,-.024,0,.030,.018,.030,.004,GUN);b.at(.795,-.030,0,0,Math.PI/2,0).cyl(-.026,.026,.0085,GUN,12,.002).pop();for(const s of[-1,1]){b.loft([[.795,-.036,s*.020-.006],[.795,-.026,s*.020-.006],[.795,-.026,s*.020+.006],[.795,-.036,s*.020+.006]],[[.500,-.042,s*.098-.005],[.500,-.032,s*.098-.005],[.500,-.032,s*.098+.005],[.500,-.042,s*.098+.005]],.002,GUN);b.box(.488,-.037,s*.101,.022,.012,.036,.004,GUN);b.bar([.487,-.037,s*.101],[.472,-.037,s*.104],.0045,STEEL,7)}b.pop()}
+// steel box of 100 rounds with the belt running up into the feed
+export function pkpBelt(b){b.push(R);b.box(.129,-.114,.016,.098,.126,.074,.007,OLV);b.box(.129,-.051,.016,.104,.012,.080,.004,GUN);for(const x of[.100,.129,.158]){b.box(x,-.118,.0535,.012,.096,.003,.001,OLV);b.box(x,-.118,-.0215,.012,.096,.003,.001,OLV)}b.box(.0785,-.070,.016,.006,.026,.022,.002,GUN);b.box(.129,-.176,.016,.090,.005,.060,.002,GUN);
+  beltOf(b,[[.122,-.050,.050],[.122,-.030,.060],[.120,-.008,.060],[.118,.012,.046]],.0068,.068,6);b.pop()}

@@ -304,7 +304,7 @@ export function build(){
   const ML=hinge(geo(mainLeg),'main_gear',MG.p,[1,0,0],[-90,0],{gear:[[.0,0],[.75,-90]]}),NL=hinge(geo(noseLeg),'nose_gear',NG.p,[0,0,1],[0,92],{gear:[[0,0],[.75,92]]},{both:false}),wg=geo(wheel);
   hinge(wg,'main_wheel',MG.w,[0,0,1],null,null,{parent:ML,from:MG.p});{const G=new THREE.Group(),m=mesh(wg,'nose_wheel_mesh'),k=NG.r/MG.r;G.name='nose_wheel';G.position.set(NG.w[0]-NG.p[0],NG.w[1]-NG.p[1],0);m.scale.setScalar(k);m.position.set(...MG.w.map(v=>-v*k));G.add(m);NL[0].add(G)}
   const shut=a=>({gear:[[0,a],[.72,a],[1,0]]});
-  hinge(geo(doorWing),'gear_door_outer',under(11.55,2.955).toArray(),[1,0,0],[-80,0],shut(-80));hinge(geo(doorBelly),'gear_door_inner',belly(11.55,1).toArray(),[1,0,0],[0,120],shut(120));
+  hinge(geo(doorWing),'gear_door_outer',under(11.55,2.955).toArray(),[1,0,0],[-46,0],shut(-46));hinge(geo(doorBelly),'gear_door_inner',belly(11.55,1).toArray(),[1,0,0],[0,120],shut(120));
   {const p=foreBelly(5,NZ/.42);hinge(geo(doorNose),'nose_gear_door',[p.x,p.y,NZ],[1,0,0],[-92,0],shut(-92))}
   const can=hinge(geo(canopy),'canopy',[X(5.76),3.0,0],[0,0,1],[0,38],{canopy:[[0,0],[1,38]]},{both:false})[0],glass=mesh(geo(glazing),'glazing');glass.position.set(-X(5.76),-3.0,0);can.add(glass);
   // eight missiles, each its own part so the game can take them away

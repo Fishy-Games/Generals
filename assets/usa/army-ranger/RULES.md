@@ -42,6 +42,16 @@ Steps 1 to 4 are decided. Step 5 is proposed.
 
 Control never passes to member 2 while the camera is still in first person.
 
+## Pinned down by machine guns
+
+| Rule | Value | State |
+|---|---|---|
+| What happens | A machine gun team's fire forces the squad to take cover. It can't shoot back | Decided |
+| How it ends | Only by retreating to base, or when the units pinning it are killed | Decided |
+| What the player sees | If he is controlling the leader, the camera drops to the ground with him. He can look round but not shoot | Proposed |
+
+The full rules are in the machine gun team's own file: [PKP Machine Gun Team](../../russia/pkp-team/RULES.md).
+
 ## Values to test
 
 All proposed:
@@ -89,6 +99,7 @@ All proposed until the owner approves them. Pick them from the menu in the viewe
 | Crouched | `crouch`, `crouch_forward`, `_back`, `_left`, `_right` | 1.4 m/s forward, 1.2 other ways |
 | Prone | `prone`, `prone_forward`, `prone_back` | 0.6 m/s forward, 0.5 back |
 | Jump | `jump` | The game adds the 0.45 m of height between 0.20 s and 0.81 s |
+| Pinned down | `pinned` | Can't shoot. Retreating uses `run_forward` |
 | Shot | `fire` | One shot, 0.12 s |
 | Reload | `reload` | 2.2 s |
 | Launcher up | `rocket_ready` | 1.6 s. The rifle drops onto its sling |
