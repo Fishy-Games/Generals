@@ -67,6 +67,12 @@ async function boot(){
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
+  // edge smoothing on a real graphics card now and then leaves one invalid pixel, and bloom spreads it until the whole frame goes black. Fill it from its neighbours first
+  if(!SOFT)comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`uniform sampler2D tDiffuse;bool good(vec4 c){return all(notEqual(floatBitsToUint(c)&0x7f800000u,uvec4(0x7f800000u)));}
+    void main(){ivec2 p=ivec2(gl_FragCoord.xy),m=textureSize(tDiffuse,0)-1;vec4 c=texelFetch(tDiffuse,p,0);
+      if(!good(c)){vec4 s=vec4(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec4 k=texelFetch(tDiffuse,clamp(p+ivec2(x,y),ivec2(0),m),0);if(good(k))s+=vec4(k.rgb,1.);}c=vec4(s.rgb/max(s.a,1.),1.);}
+      gl_FragColor=c;}`}));
   let ao;if(!LOW){ao=new GTAOPass(S,C,4,4);ao.updateGtaoMaterial({radius:Math.min(.55,close*.11),distanceExponent:1.4,thickness:1.2,scale:1.25,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}
   const bl=new UnrealBloomPass(new THREE.Vector2(4,4),.12,.6,1.4);if(!SOFT)comp.addPass(bl);comp.addPass(new OutputPass());
   const gr=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},a:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
