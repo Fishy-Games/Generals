@@ -11,6 +11,7 @@ import {CLIPS,clipNames} from './soldier.js';
 import {roll} from './running.js';
 import {spin} from './airframe.js';
 import {movesOf,runMoves,setMoving} from './jet.js';
+import {addProps} from './props.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
@@ -111,6 +112,9 @@ async function boot(){
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
   if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
+
+  // props join once the map is up. The standard renders above stay without them: those show the unit alone
+  addProps(S,house?meta.contact:[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});
 
   // ---- input
   const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max((meta.gunLimits||[-20,20])[0]*.01745,Math.min((meta.gunLimits||[-20,20])[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};

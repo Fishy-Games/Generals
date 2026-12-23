@@ -1,5 +1,5 @@
 // Checks every unit against AGENTS.md. Run: npm run check
-import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas,members} from './fingerprint.mjs';import {movesOf,setMoving} from '../core/jet.js';
+import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas,members} from './fingerprint.mjs';import {movesOf,setMoving} from '../core/jet.js';import {PROPS} from '../assets/props/index.js';import {MAX,inspect} from './propfile.mjs';
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'],HOUSE=VIEWS.slice(0,4);
 // size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
 const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
@@ -79,4 +79,18 @@ for(const[id,load]of Object.entries(UNITS)){
     console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${shapes.size} different meshes in ${parts} parts, ${s.x.toFixed(2)} m long, ${hs.z.toFixed(2)} m wide`)}
   else console.log(`FAIL ${id}`);
   er.forEach(e=>console.log('     - '+e));bad+=er.length}
+// generated props: the record, the limits, and where they stand on the map
+{const home='assets/props/',found=fs.readdirSync(home,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name),used=[...new Set(PROPS.map(p=>p.id))],tris={};
+  for(const id of new Set([...found,...used])){const er=[],ok=(c,m)=>c||er.push(m),dir=home+id;let line='';try{
+    ok(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id),'prop ids are lower case with hyphens');for(const f of['prop.json','prop.glb'])if(!fs.existsSync(dir+'/'+f))throw Error('missing '+f);
+    const m=JSON.parse(fs.readFileSync(dir+'/prop.json','utf8')),b=fs.readFileSync(dir+'/prop.glb'),g=inspect(b),s=g.size;tris[id]=g.tris;
+    ok(m.id===id,'id in prop.json must match the folder');ok(m.name,'prop.json needs a name');ok(m.madeByAI===true,'say it was made by AI: madeByAI must be true');for(const k of['picture','model'])ok(m[k]?.generator&&m[k]?.date,`prop.json: ${k} needs a generator and a date`);ok(m.picture?.prompt||m.model?.prompt,'prop.json must keep the prompt');
+    ok(m.licence?.checked&&m.licence.commercialUse&&m.licence.terms?.length&&m.licence.terms.every(t=>/^https:\/\/\S+\.\S+/.test(t)),'prop.json: licence needs checked, commercialUse and the terms addresses');ok(Array.isArray(m.known),'prop.json: known must list known gaps (it may be empty)');ok(fs.existsSync(dir+'/source.png'),'missing the source picture, source.png');
+    ok(g.tris<=MAX.tris,`${g.tris} triangles, limit ${MAX.tris}`);ok(b.length<=MAX.bytes,`${(b.length/1e6).toFixed(2)} MB, limit ${MAX.bytes/1e6} MB`);ok(g.meshes===1&&g.nodes===1&&g.materials===1,'a prop is one mesh with one material');ok(!g.moving,'a prop never moves');ok(!g.needs.length,`needs glTF extensions: ${g.needs.join(', ')}`);ok(!g.broken,`${g.broken} broken vertex values`);
+    for(const t of g.textures)ok(t&&Math.max(...t)<=MAX.tex,t?`a texture is ${t.join(' x ')}, limit ${MAX.tex}`:'textures must be inside the file');
+    ok(Math.abs(Math.max(s.x,s.y,s.z)/m.longest-1)<=.03,`longest side is ${Math.max(s.x,s.y,s.z).toFixed(2)} m, prop.json says ${m.longest} m`);ok(Math.abs(g.box.min.y)<.02,`lowest point is ${g.box.min.y.toFixed(3)} m, should sit on y=0`);ok(Math.abs(g.box.min.x+g.box.max.x)<.1&&Math.abs(g.box.min.z+g.box.max.z)<.1,'must be centred on the origin');
+    for(const p of PROPS.filter(p=>p.id===id)){ok([p.along,p.across,p.turn].every(Number.isFinite),'assets/props/index.js: along, across and turn must be numbers');ok(Math.abs(p.across)-Math.hypot(s.x,s.z)/2>3.2,'stands on the track');ok(Math.hypot(p.along,p.across)>12,'stands where the units are shown, keep 12 m clear')}
+    line=`${g.tris} triangles, ${(b.length/1e6).toFixed(2)} MB, ${s.x.toFixed(2)} x ${s.z.toFixed(2)} x ${s.y.toFixed(2)} m, ${PROPS.filter(p=>p.id===id).length} on the map`}catch(e){er.push(e.message)}
+    console.log(`${er.length?'FAIL':'ok  '} prop ${id}: ${line}`);er.forEach(e=>console.log('     - '+e));bad+=er.length}
+  const all=PROPS.reduce((n,p)=>n+(tris[p.id]||0),0);if(used.length>MAX.different){bad++;console.log(`FAIL ${used.length} different props on the map, limit ${MAX.different}`)}if(all>MAX.total){bad++;console.log(`FAIL props on the map come to ${all} triangles, limit ${MAX.total}`)}}
 process.exit(bad?1:0);

@@ -413,6 +413,15 @@ function meshPrimitive(glb, geo, kind, material) {
 
 // ---------- main ----------
 const id = process.argv[2] || Object.keys(UNITS)[0], member = +process.argv[3] || 1; // member: which soldier of a mixed team
+// a generated prop is already a .glb, so it is copied as it is, with its record and where it stands on the map
+if (!UNITS[id] && fs.existsSync(`assets/props/${id}/prop.glb`)) {
+  const {PROPS} = await import('../assets/props/index.js'), rec = JSON.parse(fs.readFileSync(`assets/props/${id}/prop.json`, 'utf8'));
+  fs.mkdirSync('godot/assets', {recursive: true});
+  fs.copyFileSync(`assets/props/${id}/prop.glb`, `godot/assets/${id}.glb`);
+  fs.writeFileSync(`godot/assets/${id}.json`, JSON.stringify({...rec, export: {tool: 'tools/export.mjs', map: PROPS.filter(p => p.id === id).map(({along, across, turn}) => ({along, across, turn})), mapHow: 'metres along the track, metres to its right, degrees about +y'}}, null, 2) + '\n');
+  console.log(`godot/assets/${id}.glb: copied, with its record`);
+  process.exit(0);
+}
 if (!UNITS[id]) { console.error('Unknown unit ' + id); process.exit(1); }
 
 // build() reaches for document (decals) and Math.random (decal wear).
