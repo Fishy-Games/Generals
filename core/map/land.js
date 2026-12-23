@@ -17,8 +17,8 @@ export const PLOTS=[
 for(const p of PLOTS){[p.x,p.z]=spot(p.along,p.across);p.y=H(p.x,p.z);p.turn=trackTurn(p.along)}
 // one-off generated props. r is the radius of ground kept clear for each, and level ones stand on flattened ground
 // READY names the ones whose model is in assets/props; the others only keep their ground clear until it is
-export const READY=[];
-export const LANDMARKS=[['shelled-house',134,-17,7,-90,1],['collapsed-house',134,17,7,20,1],['burnt-bus',90,6.7,0,8,0],['burnt-car',57,-6.3,2.8,160,0],['rubble-heap',62,28,3.5,40,0],['stone-well',63,-26,2.2,0,0],['water-tower',29,31,6,50,0],['market-stall',52,6.6,2.2,-80,0]]
+export const READY=['burnt-car','burnt-bus','shelled-house','collapsed-house','rubble-heap','stone-well','water-tower','market-stall'];
+export const LANDMARKS=[['shelled-house',134,-17,7,-90,1],['collapsed-house',134,17,7,20,1],['burnt-bus',90,6.7,0,8,0],['burnt-car',57,-6.3,2.8,160,0],['rubble-heap',62,28,3.5,40,0],['stone-well',63,-26,2.2,0,1],['water-tower',29,31,6,50,0],['market-stall',52,6.6,2.2,-80,0]]
   .map(([id,along,across,rad,turn,level])=>{const[x,z]=spot(along,across);return{id,along,across,r:rad||6,turn,level:!!level,x,z,y:H(x,z)}});
 // shell craters: middle, radius, depth
 export const CRATERS=[[88,-5.5,3.4,.9],[70,7,2.6,.7],[106,4.6,3,.8],[34,-9,4,1.1],[-38,10,4.6,1.3],[24,12,2.4,.6],[92,27,3.6,1],[-52,-13,3.2,.9]].map(([a,b,r,d])=>{const[x,z]=spot(a,b);return{x,z,r,d}});
@@ -32,6 +32,6 @@ export function height(x,z){
 // what is underfoot: 0 to 1 for each. rubble is thick round ruins, town is trodden dirt between the houses
 export function cover(x,z){const[a,b]=town(x,z);let rubble=0,near=0,inside=0;
   for(const p of PLOTS){const o=Math.hypot(Math.max(Math.abs(a-p.along)-p.long/2,0),Math.max(Math.abs(b-p.across)-p.wide/2,0));near=Math.max(near,1-ss(1,9,o));if(o<.01)inside=1;if(p.state!=='normal')rubble=Math.max(rubble,(p.state==='ruined'?1:.55)*(1-ss(.5,7,o)))}
-  for(const p of LANDMARKS)if(p.level)rubble=Math.max(rubble,1-ss(-1,5,Math.hypot(a-p.along,b-p.across)-p.r));
+  for(const p of LANDMARKS)if(p.level&&p.r>5)rubble=Math.max(rubble,1-ss(-1,5,Math.hypot(a-p.along,b-p.across)-p.r));
   let burnt=0;for(const k of CRATERS)burnt=Math.max(burnt,1-ss(.7,2,Math.hypot(x-k.x,z-k.z)/k.r));
   return{track:1-ss(2.6,4.2,Math.abs(b)),town:near,rubble,burnt,inside}}
