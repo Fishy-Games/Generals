@@ -25,4 +25,5 @@ export const UNITS={
   'sapper':()=>import('./russia/sapper/unit.js'),
   'field-medic':()=>import('./russia/field-medic/unit.js'),
   'russia-command-centre':()=>import('./russia/russia-command-centre/unit.js'),
+  'russia-power-plant':()=>import('./russia/russia-power-plant/unit.js'),
 };
