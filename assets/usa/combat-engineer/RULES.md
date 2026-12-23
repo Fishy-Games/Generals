@@ -12,6 +12,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Members | 3 | Decided |
 | Size | True to scale, never enlarged | Decided |
 | Player controls | The leader only. The others follow and copy his stance | Decided |
+| Made at | Command centre | Decided |
+| Builds | All other structures | Decided |
 
 ## What makes it different
 

@@ -11,6 +11,7 @@ export const UNITS={
   'sniper':()=>import('./usa/sniper/unit.js'),
   'combat-engineer':()=>import('./usa/combat-engineer/unit.js'),
   'combat-medic':()=>import('./usa/combat-medic/unit.js'),
+  'usa-command-centre':()=>import('./usa/usa-command-centre/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'motor-rifleman':()=>import('./russia/motor-rifleman/unit.js'),
