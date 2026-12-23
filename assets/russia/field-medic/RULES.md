@@ -35,7 +35,7 @@ Shared rules apply: the camera returns to the command view, and the next member 
 | Rule | Value | State |
 |---|---|---|
 | What happens | A machine gun team's fire forces the squad to take cover. It can't shoot back | Decided |
-| How it ends | Only by retreating to base, or when the units pinning it are killed | Decided |
+| How it ends | 1 second after the machine gun fire stops landing on it, or by retreating to base | Decided |
 | What the player sees | If he is controlling the leader, the camera drops to the ground with him. He can look round but not shoot | Proposed |
 
 The full rules are in the machine gun team's own file: [M249 Machine Gun Team](../../usa/m249-team/RULES.md).

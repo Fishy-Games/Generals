@@ -21,16 +21,16 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rule | Value | State |
 |---|---|---|
 | Effect | Enemy soldiers under its fire take cover and can't shoot back | Decided |
-| How it ends | Only when the pinned squad retreats to base, or the units pinning it are killed | Decided |
+| How it ends | The squad is free 1 second after it stops being suppressed, whatever the reason: the gunners are killed, stop firing, reload, move away or turn to another squad | Decided |
+| The other way out | Retreating to base | Decided |
+| Gaps between bursts | Each new burst starts the 1 second again, so short gaps don't free the squad | Proposed |
 | Who can be pinned | Any squad on foot, snipers and other machine gun teams included | Proposed |
 | Who can't | Tanks, helicopters and anything else with armour | Proposed |
 | How long it takes | About 2 seconds of steady fire landing on or near the squad | Proposed |
 | The whole squad | Everyone is pinned together, not man by man | Proposed |
 | Pinned squads | Lie flat where they are. They take less damage, but can't move except to retreat | Proposed |
 | Retreat | One order. The squad runs to base, can't be controlled on the way, and is free again once it arrives | Proposed |
-| Two teams on one squad | Both have to be killed | Proposed |
-
-**Still open for the owner:** what happens if the gun stops firing, turns to another squad or moves away while its team is still alive. As decided, the squad stays pinned.
+| Two teams on one squad | It stays pinned while either one is firing on it | Proposed |
 
 ## What makes it different
 
@@ -55,7 +55,7 @@ Shared rules apply: the camera returns to the command view, and the next member 
 | Rule | Value | State |
 |---|---|---|
 | What happens | A machine gun team's fire forces the squad to take cover. It can't shoot back | Decided |
-| How it ends | Only by retreating to base, or when the units pinning it are killed | Decided |
+| How it ends | 1 second after the machine gun fire stops landing on it, or by retreating to base | Decided |
 | What the player sees | If he is controlling the leader, the camera drops to the ground with him. He can look round but not shoot | Proposed |
 
 The full rules are in the machine gun team's own file: [PKP Machine Gun Team](../../russia/pkp-team/RULES.md).
