@@ -220,6 +220,6 @@ export function pkp(b){b.push(R);const by=(a,c,r,m,s=16)=>b.cyl(a,c,r,m,s,.0015)
   b.pop()}
 export const pkpMuzzle=[.907,0,0],pkpSight=[-.060,.059,0],pkpLegs={hinge:[.795,-.030,0],foot:[.478,-.037,0],way:1};
 export function pkpBipod(b){b.push(R);b.box(.795,-.024,0,.030,.018,.030,.004,GUN);b.at(.795,-.030,0,0,Math.PI/2,0).cyl(-.026,.026,.0085,GUN,12,.002).pop();for(const s of[-1,1]){b.loft([[.795,-.036,s*.020-.006],[.795,-.026,s*.020-.006],[.795,-.026,s*.020+.006],[.795,-.036,s*.020+.006]],[[.500,-.042,s*.098-.005],[.500,-.032,s*.098-.005],[.500,-.032,s*.098+.005],[.500,-.042,s*.098+.005]],.002,GUN);b.box(.488,-.037,s*.101,.022,.012,.036,.004,GUN);b.bar([.487,-.037,s*.101],[.472,-.037,s*.104],.0045,STEEL,7)}b.pop()}
-// steel box of 100 rounds with the belt running up into the feed
+// steel ammunition box with the belt running up into the feed
 export function pkpBelt(b){b.push(R);b.box(.129,-.114,.016,.098,.126,.074,.007,OLV);b.box(.129,-.051,.016,.104,.012,.080,.004,GUN);for(const x of[.100,.129,.158]){b.box(x,-.118,.0535,.012,.096,.003,.001,OLV);b.box(x,-.118,-.0215,.012,.096,.003,.001,OLV)}b.box(.0785,-.070,.016,.006,.026,.022,.002,GUN);b.box(.129,-.176,.016,.090,.005,.060,.002,GUN);
   beltOf(b,[[.122,-.050,.050],[.122,-.030,.060],[.120,-.008,.060],[.118,.012,.046]],.0068,.068,6);b.pop()}
