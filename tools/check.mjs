@@ -1,5 +1,5 @@
 // Checks every unit against AGENTS.md. Run: npm run check
-import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas} from './fingerprint.mjs';
+import fs from 'fs';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas} from './fingerprint.mjs';import {JET_MOVES,setMoving} from '../core/jet.js';
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'];
 // size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
 const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
@@ -18,7 +18,7 @@ for(const[id,load]of Object.entries(UNITS)){
   const src=fs.readFileSync(dir+'/unit.js','utf8');ok(!/new THREE\.Color|mat\('#/.test(src),'take colours from core/parts.js');ok(!/(Texture|GLTF|OBJ|FBX|Image|File)Loader/.test(src),'no imported models or textures');ok(!/ShaderMaterial|onBeforeCompile/.test(src),'no shader of its own; use the shared materials');
   let u;canvases.length=0;try{u=noRandom(build)}catch(e){er.push(e.message)}
   if(u){
-    ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(tank)ok(u.turret&&u.gun&&u.running,'a tank must also return turret, gun and running');if(air)ok(u.body&&u.rotors?.length&&u.glazing,'an aircraft must also return body (the fuselage the published length and width describe), glazing and rotors');
+    ok(u.root&&u.eye&&u.muzzle,'build() must return root, eye and muzzle');if(tank)ok(u.turret&&u.gun&&u.running,'a tank must also return turret, gun and running');if(air)ok(u.body&&(u.rotors?.length||u.rotors&&u.moving?.length)&&u.glazing,'an aircraft must also return body (the fuselage the published length and width describe), glazing and rotors. A jet returns an empty rotors list and moving, the parts that turn on hinges');
     u.root.updateMatrixWorld(true);const made=[...canvases],drawn=made.map(c=>JSON.stringify(c.drawn)).join();
     // the same code must give the same unit every time
     const print=fingerprint(u);canvases.length=0;const again=noRandom(build);ok(fingerprint(again)===print&&canvases.map(c=>JSON.stringify(c.drawn)).join()===(man?'':drawn),'two builds came out different');
@@ -28,13 +28,18 @@ for(const[id,load]of Object.entries(UNITS)){
     ok(!nan,`${nan} broken vertex values`);ok(tris<=BUDGET[meta.kind],`${tris} triangles, budget ${BUDGET[meta.kind]}`);ok(shapes.size<=24,`${shapes.size} different meshes, limit 24`);
     const box=measure(u.root),s=box.getSize(new V()),near=(a,w,n)=>ok(Math.abs(a/w-1)<=.03,`${n} is ${a.toFixed(2)} m, published ${w} m (3% allowed)`);
     // published width and hull length are the hull's own, so turret fittings don't count
-    const hb=new THREE.Box3();if(air)measure(u.body,hb);else for(const c of u.root.children)if(c!==u.turret)measure(c,hb);const hs=hb.getSize(new V());
+    const hb=new THREE.Box3();if(air)measure(u.rotors?.length?u.body:u.root,hb);else for(const c of u.root.children)if(c!==u.turret)measure(c,hb);const hs=hb.getSize(new V());
     if(meta.size.width)near(hs.z,meta.size.width,'width');if(meta.size.hull)near(hs.x,meta.size.hull,'hull length');if(meta.size.overall&&!air)near(s.x,meta.size.overall,'overall length');
     if(air){ // overall length and height are published with the rotors turning, so they are measured over the rotor discs
       let lo=hb.min.x,hi=hb.max.x,top=box.max.y;const w=new V();for(const r of u.rotors||[]){const R=r.diameter/2,ax=new V(+(r.axis==='x'),+(r.axis==='y'),+(r.axis==='z')).transformDirection(r.node.matrixWorld),c=r.node.getWorldPosition(new V());lo=Math.min(lo,c.x-R*Math.sqrt(1-ax.x*ax.x));hi=Math.max(hi,c.x+R*Math.sqrt(1-ax.x*ax.x));top=Math.max(top,c.y+R*Math.sqrt(1-ax.y*ax.y));
         let far=0;r.node.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){w.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).sub(c);far=Math.max(far,w.addScaledVector(ax,-w.dot(ax)).length())}});near(far*2,r.diameter,`${r.name} diameter`)}
       if(meta.size.overall)near(hi-lo,meta.size.overall,'overall length, rotors turning');if(meta.size.height)near(top,meta.size.height,'height');if(meta.size.span){const g=new THREE.Box3();u.root.traverse(o=>{if(o.isMesh&&!(u.rotors||[]).some(r=>{let q=o;while(q){if(q===r.node)return true;q=q.parent}return false}))measure(o,g)});near(g.getSize(new V()).z,meta.size.span,'wing span')}
       ok(meta.size.hull&&meta.size.height&&meta.size.overall,'an aircraft needs hull, height and overall in meta.size')}
+    if(u.moving){ // every hinged part: named, a proper axis, within its limits, and nothing touches the ground in any movement
+      const set={};for(const m of u.moving){const n=m.name;ok(n&&m.node.name===n&&u.root.getObjectByName(n)===m.node,`${n}: node and name must match`);ok(Math.abs(Math.hypot(...m.axis)-1)<.001,`${n}: axis must be one unit long`);ok(m.limits?.[0]<=0&&m.limits[1]>=0&&m.limits[0]<m.limits[1],`${n}: limits must be [lowest, highest] degrees with 0 between`);ok(Object.keys(m.moves||{}).length,`${n}: nothing moves it`);for(const c in m.moves)set[c]=1}
+      for(const k of['pitch','roll','yaw'])for(const v of[-1,1]){if(set[k])setMoving(u.moving,{[k]:v});u.root.updateMatrixWorld(true);ok(measure(u.root).min.y>-.05,`${k} ${v}: a part goes into the ground`)}
+      for(const n in JET_MOVES)for(const t of[.25,.5,.75,1]){setMoving(u.moving,Object.fromEntries(Object.entries(JET_MOVES[n].to||{}).map(([k,v])=>[k,v*t])));u.root.updateMatrixWorld(true);ok(measure(u.root).min.y>-.05,`${n}: a part goes into the ground`)}
+      setMoving(u.moving,{});u.root.updateMatrixWorld(true)}
     if(['tank','vehicle','infantry','aircraft'].includes(meta.kind))ok(Math.abs(box.min.y)<.05,`lowest point is ${box.min.y.toFixed(3)} m, should sit on y=0`);
     // straight ahead is +x for the camera and the muzzle. Soldiers are modelled a few degrees off, so they get more room
     const ahead=o=>new V(1,0,0).transformDirection(o.matrixWorld).x;ok(ahead(u.eye)>.99,'eye must look along +x');ok(ahead(u.muzzle)>(man?.99:.999),'muzzle must point along +x');
@@ -61,7 +66,7 @@ for(const[id,load]of Object.entries(UNITS)){
       if(u.launcher&&names.includes('rocket_aim')){const mx=new THREE.AnimationMixer(u.root);mx.clipAction(u.clips.find(c=>c.name==='rocket_aim')).play();mx.update(0);u.root.updateMatrixWorld(true);ok(ahead(u.rocketMuzzle)>.99,'the launcher must point along +x in rocket_aim');mx.stopAllAction();u.root.updateMatrixWorld(true)}
       for(const c of u.clips||[]){ok(c.userData.miss<.035,`${c.name}: a hand is ${(c.userData.miss*100).toFixed(1)} cm short of where it should be`);ok(c.userData.legMiss<.03,`${c.name}: a foot is ${(c.userData.legMiss*100).toFixed(1)} cm short`)}}
     // renders: all there, and taken of the unit as it is now
-    const views=[...VIEWS,...(meta.squad>1?['squad']:[]),...(man?['movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
+    const views=[...VIEWS,...(meta.squad>1?['squad']:[]),...(man||u.moving?['movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
     const missing=views.filter(v=>!fs.existsSync(`${dir}/${v}.jpg`)),old=views.filter(v=>!missing.includes(v)&&rec[v]!==print);ok(!missing.length,`missing renders: ${missing.join(', ')} (npm run shot -- ${id})`);ok(!old.length,`out of date renders: ${old.join(', ')} (npm run shot -- ${id})`);
     console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${shapes.size} different meshes in ${parts} parts, ${s.x.toFixed(2)} m long, ${hs.z.toFixed(2)} m wide`)}
   else console.log(`FAIL ${id}`);
