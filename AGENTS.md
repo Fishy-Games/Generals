@@ -26,7 +26,7 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 ## Hard rules
 
-1. **Everything is built in code, except approved props.** No downloaded models, textures, photos or sounds. The one exception is in [Generated props](#generated-props).
+1. **Units and buildings are built in code.** No downloaded models, textures, photos or sounds, with two exceptions, both for the map only: [Generated props](#generated-props) and [Free map assets](#free-map-assets).
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine, built from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground units stand on y = 0, centred on the origin.
 4. **Real dimensions.** Put published sizes and at least two full source addresses in `meta`. Width, hull length and overall length must be within 3%, and a tank's turret roof within 0.1 m.
@@ -62,22 +62,34 @@ These are for the closest view, the model the player has zoomed into.
 
 Build so detail drops away cleanly: big shapes first, small fittings on top as separate calls.
 
-**Scenery** is about 3.9 million triangles today. That's fine for looking at one unit and too heavy for a battle. Don't add to it, except approved props, up to 100,000 triangles in total. The target for a battle is 1.5 million in view, still to be tested.
+**Scenery in the unit viewer** is about 3.9 million triangles today. That's fine for looking at one unit and too heavy for a battle. Don't add to it, except approved props, up to 100,000 triangles in total.
+
+**The map** (`map.html`) has its own lighter scenery, with generated props up to 250,000 triangles in total. The target for a battle is 1.5 million in view, still to be tested.
 
 ## Generated props
 
-A prop is a one-off piece of scenery that never moves, such as a wrecked vehicle or a ruined wall. It may be made with an AI generator. Units, buildings players use, rocks, plants and ground stay in code.
+A prop is a one-off piece of scenery that never moves, such as a wrecked vehicle or a ruined wall. It may be made with an AI generator. Units, buildings players use, rocks, plants and ground are never AI-generated.
 
 - **The owner approves each prop** before it is merged.
 - **Original only.** Hard rule 2 applies. No logos, badges or readable lettering, and never use someone else's picture or model as the source.
 - **Keep the record.** `assets/props/<prop-id>/` holds `prop.glb`, the source picture and `prop.json`: generator, prompt, date, real size, and proof that the generator's terms allow use in a public repo and a sold game.
 - **Say it was made by AI.** Never remove AI-origin marks from a source picture.
 - **Real size,** in metres, standing on y = 0.
-- **Limits:** 20,000 triangles, one mesh, one material, textures up to 1024 × 1024, and 2 MB a file. At most 10 different props on the map.
+- **Limits:** 20,000 triangles, one mesh, one material, textures up to 1024 × 1024, and 2 MB a file. A prop over 4 m long may have a 2048 × 2048 colour texture and be 4 MB. At most 10 different props on the map.
 - **Its own textures are allowed,** but no shader of its own. It must suit the scene's light without changing the scene.
 - **Lighter versions** are needed before large battles, as for units.
 
 `node tools/prop.mjs <raw.glb> <prop-id>` brings a generated model within these limits.
+
+## Free map assets
+
+Ground, plants, walls and street clutter on the map may use free textures and models from outside. Units never do. Buildings are still modelled in code, but map buildings may wear these textures.
+
+- **CC0 only,** checked on the asset's own page. Poly Haven and ambientCG are the sources used so far. Any other licence needs the owner's yes first.
+- **Keep the record.** Each folder in `assets/map/` has a `sources.json` with the name, page address, author, licence and what was changed. `npm run sources` writes `ASSETS.md` from these, and `npm run check` fails if a file has no record.
+- **No logos, brands or readable lettering.** Paint them out.
+- **Made for a browser.** Textures up to 2048 × 2048, or 4096 for a sheet many things share. Reduce models, give them lighter versions for distance, and supply a smaller set for phones.
+- **Same map for both players.** Placement uses a seeded generator, never `Math.random`, and heights come from `core/map/land.js`.
 
 ## Files
 
@@ -94,6 +106,9 @@ A prop is a one-off piece of scenery that never moves, such as a wrecked vehicle
 | `core/running.js` | Wheels and tracks that turn |
 | `core/soldier.js` | Skeleton and movements for every soldier |
 | `core/world.js` | Light, sky, sea, ground, plants and the shared materials |
+| `core/map/`, `map.html` | The map: layout, ground, plants, buildings, clutter, and its viewer |
+| `assets/map/` | Free textures and models for the map, with their sources |
+| `ASSETS.md` | Every outside asset, its source and licence. Written by `npm run sources` |
 | `core/viewer.js` | Camera, zoom, input |
 | `tools/` | Checker, renderer, exporter |
 | `godot/` | Godot test project |
