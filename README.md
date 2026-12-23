@@ -17,6 +17,7 @@ It runs in the browser on a computer or phone and shows whatever is on the `main
 | [UH-60M Black Hawk](assets/usa/uh-60-black-hawk) | USA | Waiting for approval. Rotors turn, doors open. Doesn't fly or carry soldiers yet |
 | [T-90M](assets/russia/t-90m) | Russia | Waiting for approval. Wheels and tracks turn. Doesn't drive or fire yet |
 | [AH-64E Apache](assets/usa/ah-64-apache) | USA | Waiting for approval. Rotors turn and the chin gun follows your view. Doesn't fly or fire yet |
+| [F-22A Raptor](assets/usa/f-22-raptor) | USA | Waiting for approval. Control surfaces, nozzles, weapon bays, canopy and landing gear move. Doesn't fly or fire yet |
 | [Motor Rifleman](assets/russia/motor-rifleman) | Russia | Waiting for approval. Squad of 5, shares the Ranger's 26 movements and anti-tank upgrade |
 | [Javelin Team](assets/usa/javelin-team) | USA | Waiting for approval. Two men. Raises and aims the missile |
 | [Kornet Team](assets/russia/kornet-team) | Russia | Waiting for approval. Two men. Sets the missile up on its stand |

@@ -20,7 +20,7 @@ if(meta.kind==='infantry'&&(!only||only==='movements')){await p.setViewportSize(
   fs.writeFileSync(`${out}/movements.jpg`,Buffer.from(d.split(',')[1],'base64'));console.log(`${out}/movements.jpg`)}
 // jets: one sheet with the hinged parts in use. Each frame: name, lever settings, camera
 if(first.moving&&(!only||only==='movements')){await p.setViewportSize({width:960,height:540});await p.waitForFunction(()=>Math.abs(window.C.aspect-16/9)<.01);
-  const S=[['Control check',{pitch:.8,roll:.5,yaw:.8},[.66,3.5,.30,0,.03,0]],['Weapon bays open',{bays:1},[.74,.95,-.02,0,.03,0]],['Canopy open',{canopy:1},[.80,.55,.42,0,.03,0]],['Gear up',{gear:1},[.70,.95,.02,0,.03,0]]];
+  const S=[['Control check',{pitch:.8,roll:.5,yaw:.8},[.66,3.5,.30,0,.03,0]],['Weapon bays open',{bays:1},[.80,-.10,-.03,0,.03,0]],['Canopy open',{canopy:1},[.76,.72,.30,0,.03,0]],['Gear up',{gear:1},[.70,.30,.0,0,.03,0]]];
   const d=await p.evaluate(S=>{const o=document.createElement('canvas');o.width=1920;o.height=1080;const g=o.getContext('2d'),c=document.getElementById('c');S.forEach(([n,l,v],i)=>{levers(l);shot(...v);const x=i%2*960,y=(i>>1)*540;g.drawImage(c,x,y,960,540);g.fillStyle='#fff';g.font='600 26px Arial';g.shadowColor='#000';g.shadowBlur=8;g.fillText(n,x+18,y+38);g.shadowBlur=0});levers({});return o.toDataURL('image/jpeg',.88)},S);
   fs.writeFileSync(`${out}/movements.jpg`,Buffer.from(d.split(',')[1],'base64'));console.log(`${out}/movements.jpg`)}
 // note which version of the unit each picture shows, so npm run check can spot old ones

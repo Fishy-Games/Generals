@@ -29,7 +29,7 @@ export function slab(b,top,bot,us,vs,mat,{under=mat,rim=mat}={}){
   const uc=us[us.length>>1],vc=vs[vs.length>>1],a=top(uc,vc),z=bot(uc,vc);sheet(b,top,us,vs,mat,{face:z.toArray()});sheet(b,bot,us,vs,under,{face:a.toArray()});
   const ring=[...us.map(u=>[u,vs[0]]),...vs.slice(1).map(v=>[us.at(-1),v]),...us.slice(0,-1).reverse().map(u=>[u,vs.at(-1)]),...vs.slice(1,-1).reverse().map(v=>[us[0],v])],T=ring.map(p=>top(...p)),B=ring.map(p=>bot(...p)),c=a.clone().add(z).multiplyScalar(.5);
   const Q=T.map((t,i)=>{const j=(i+1)%T.length,q=[t,T[j],B[j],B[i]],n=q[1].clone().add(q[2]).sub(q[0]).sub(q[3]).cross(q[3].clone().add(q[2]).sub(q[0]).sub(q[1]));return[q,n]});
-  let s=0;for(const[q,n]of Q)s+=n.dot(q[0].clone().sub(c));for(const[q,n]of Q){if(n.lengthSq()<1e-14)continue;n.normalize();if(s<0){n.negate();q.reverse()}b.fan(q,[n,n,n,n],rim,1)}return b}
+  let s=0;for(const[q,n]of Q)s+=n.dot(q[0].clone().sub(c));for(const[q,n]of Q){if(n.lengthSq()<1e-14)continue;n.normalize();if(s<0){n.negate();q.reverse()}b.fan(q,[n,n,n,n],rim,.3)}return b}
 
 // how far a sawtooth edge reaches at v (0 to 1 along the edge)
 export const teeth=(v,n)=>1-Math.abs((v*n)%1*2-1);
@@ -42,11 +42,11 @@ export function panel(b,f,[u0,u1],[v0,v1],inside,mat,{h=.006,back=.004,nu=8,nv=6
   const ring=[...is.map(i=>[i,0]),...if_.slice(1).map(j=>[1,j]),...is.slice(0,-1).reverse().map(i=>[i,1]),...if_.slice(1,-1).reverse().map(j=>[0,j])],t=ring.map(p=>T(...p)),q=ring.map(p=>B(...p));let s=0;const Q=t.map((p,i)=>{const j=(i+1)%t.length,k=[p,t[j],q[j],q[i]],n=t[j].clone().sub(q[i]).cross(q[j].clone().sub(p));s+=n.dot(p.clone().sub(mid));return[k,n]});
   for(const[k,n]of Q){n.normalize();if(s<0){n.negate();k.reverse()}b.fan(k,[n,n,n,n],mat,1)}return b}
 // A panel line: a narrow worn strip that follows a sheet through a list of [u,v] points. w: width
-export function seam(b,f,pts,inside,mat,{w=.012,h=.0035,step=.35,range=[-1e3,1e3,-1e3,1e3]}={}){const I=V(...inside);
+export function seam(b,f,pts,inside,mat,{w=.012,h=.0035,step=.14,range=[-1e3,1e3,-1e3,1e3]}={}){const I=V(...inside);
   for(let k=0;k<pts.length-1;k++){const[a,c]=[pts[k],pts[k+1]],n=max(1,Math.ceil(f(...a).distanceTo(f(...c))/step)),row=[];
     for(let i=0;i<=n;i++){const t=i/n,u=a[0]+(c[0]-a[0])*t,v=a[1]+(c[1]-a[1])*t,e=1e-3,F=(x,y)=>f(max(range[0],min(range[1],x)),max(range[2],min(range[3],y))),p=f(u,v),N=F(u+e,v).sub(F(u-e,v)).cross(F(u,v+e).sub(F(u,v-e))).normalize();if(N.dot(p.clone().sub(I))<0)N.negate();
       const d=F(u+(c[0]-a[0])*e,v+(c[1]-a[1])*e).sub(F(u-(c[0]-a[0])*e,v-(c[1]-a[1])*e)).normalize(),s=N.clone().cross(d).multiplyScalar(w/2);row.push([p.clone().addScaledVector(N,h).add(s),p.clone().addScaledVector(N,h).sub(s),N])}
-    for(let i=0;i<n;i++){const[A,B,N]=row[i],[C,D,M]=row[i+1];b.fan([A,B,D,C],[N,N,M,M],mat,1)}}return b}
+    for(let i=0;i<n;i++){const[A,B,N]=row[i],[C,D,M]=row[i+1];b.fan([A,B,D,C],[N,N,M,M],mat,.4)}}return b}
 
 // ---------- parts that move
 // moving: [{node, name, axis:[x,y,z], limits:[lowest,highest], moves:{control:[[setting,degrees],...]}}]. The node sits on the hinge and turns about
