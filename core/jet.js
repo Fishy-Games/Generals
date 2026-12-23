@@ -50,19 +50,19 @@ export function seam(b,f,pts,inside,mat,{w=.012,h=.0035,step=.14,range=[-1e3,1e3
 
 // ---------- parts that move
 // moving: [{node, name, axis:[x,y,z], limits:[lowest,highest], moves:{control:[[setting,degrees],...]}}]. The node sits on the hinge and turns about
-// axis by the right-hand rule. A control is one lever in the aircraft: gear, bays, canopy, doors and missiles run from 0 (parked) to 1; pitch, roll and yaw from -1 to 1.
+// axis by the right-hand rule. A control is one lever in the aircraft: gear, bays, canopy, doors, missiles, travel and jacks run from 0 (parked) to 1; pitch, roll and yaw from -1 to 1.
 // Between two settings the angle changes evenly, and where two controls move one part their angles add up, held within the limits
 const between=(k,x)=>{if(x<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(x<=k[i][0])return k[i-1][1]+(k[i][1]-k[i-1][1])*(x-k[i-1][0])/(k[i][0]-k[i-1][0]);return k.at(-1)[1]};
 export const angleOf=(m,set)=>max(m.limits[0],min(m.limits[1],Object.entries(m.moves).reduce((a,[c,k])=>a+between(k,set[c]||0),0)));
 export function setMoving(moving,set){for(const m of moving)m.node.quaternion.setFromAxisAngle(V(...m.axis),angleOf(m,set)*PI/180)}
 // what the viewer's menu shows. to: where each lever ends up. sweep: levers that swing to and fro
 export const JET_MOVES={'Parked':{},'Control check':{sweep:true},'Weapon bays open':{to:{bays:1}},'Canopy open':{to:{canopy:1}},'Gear up':{to:{gear:1}}};
-// vehicles that carry troops. doors: every ramp, door and hatch the troops use. missiles: a launcher that swings out to fire
-export const CARRIER_MOVES={'Doors open':{to:{doors:1}},'Missiles ready':{to:{missiles:1}}};
+// ground vehicles and buildings. travel: folds a radar or mast down for the road. jacks: legs that steady the vehicle. doors: every ramp, door and hatch the troops use. missiles: a launcher that swings out to fire
+export const CARRIER_MOVES={'Standing by':{to:{}},'Doors open':{to:{doors:1}},'Missiles ready':{to:{missiles:1}},'Packed for travel':{to:{travel:1}},'Jacks down':{to:{jacks:1}}};
 const MOVES={...JET_MOVES,...CARRIER_MOVES};
 // the movements this unit's own hinges can make
-export const movesOf=u=>u.running?Object.fromEntries(Object.entries(CARRIER_MOVES).filter(([,m])=>Object.keys(m.to).some(c=>u.moving.some(p=>c in p.moves)))):JET_MOVES;
-const TIME={doors:3,missiles:2,gear:6,bays:2.5,canopy:6,pitch:.5,roll:.5,yaw:.5}; // seconds from one end to the other
+export const movesOf=u=>u.running||u.spawn?Object.fromEntries(Object.entries(CARRIER_MOVES).filter(([,m])=>u.spawn&&!Object.keys(m.to).length||Object.keys(m.to).some(c=>u.moving.some(p=>c in p.moves)))):JET_MOVES;
+const TIME={travel:4,jacks:3,doors:3,missiles:2,gear:6,bays:2.5,canopy:6,pitch:.5,roll:.5,yaw:.5}; // seconds from one end to the other
 // moves the levers towards the chosen movement for dt seconds. True while anything is still turning
 export function runMoves(moving,state,name,dt){const m=MOVES[name]||{},to={...m.to},s=state.t=m.sweep?(state.t||0)+dt:0;
   if(m.sweep){const k=Math.floor(s/3)%3,w=Math.sin(s%3/3*2*PI);to[['pitch','roll','yaw'][k]]=w}

@@ -1,4 +1,4 @@
-// Running gear shared by every tracked vehicle: the track loop, wheels that turn, and how far each one rolls.
+// Running gear shared by every vehicle on tracks or wheels: the track loop, wheels that turn, and how far each one rolls.
 //
 // Wheels of one type share one shape, so 14 road wheels cost one mesh to store and one instanced draw in a large battle.
 // A track is one mesh with one stored shape change (a morph target called "roll") in which every link sits where the next
@@ -26,12 +26,13 @@ export function trackGeometry(b,loop,z,draw){
 export class RunningGear{
   constructor(root,mat,z){Object.assign(this,{root,mat,z,wheels:[],tracks:[]})}
   mesh(g,name){const m=new THREE.Mesh(g,this.mat);m.name=name;m.castShadow=m.receiveShadow=true;return m}
-  // geo is modelled at x = 0 and height y. radius is the rolling radius
-  wheel(geo,name,x,y,radius){for(const s of[1,-1]){const axle=new THREE.Group(),m=this.mesh(geo,`${name}_${s>0?'right':'left'}_mesh`);axle.name=`${name}_${s>0?'right':'left'}`;axle.position.set(x,y,s*this.z);
-      if(s<0)m.rotation.y=Math.PI;m.position.set(0,-y,-s*this.z);axle.add(m);this.root.add(axle);this.wheels.push({node:axle,side:s>0?'right':'left',radius})}}
+  // geo is modelled at x = 0 and height y. radius is the rolling radius. steer: most degrees this axle turns to steer, for vehicles without tracks
+  wheel(geo,name,x,y,radius,{steer=0}={}){for(const s of[1,-1]){const axle=new THREE.Group(),m=this.mesh(geo,`${name}_${s>0?'right':'left'}_mesh`);axle.name=`${name}_${s>0?'right':'left'}`;axle.position.set(x,y,s*this.z);
+      if(s<0)m.rotation.y=Math.PI;m.position.set(0,-y,-s*this.z);axle.add(m);let hub;if(steer){hub=new THREE.Group();hub.name=axle.name+'_steer';hub.position.copy(axle.position);axle.position.set(0,0,0);hub.add(axle);this.root.add(hub)}else this.root.add(axle);
+      this.wheels.push({node:axle,side:s>0?'right':'left',radius,...(hub?{steerNode:hub,steer}:{})})}}
   track(geo,pitch){for(const s of[1,-1]){const m=this.mesh(geo,`track_${s>0?'right':'left'}`);if(s<0)m.position.z=-2*this.z;this.root.add(m);this.tracks.push({node:m,side:s>0?'right':'left',pitch})}}
 }
-// metres each side has travelled forward since the start
-export function roll(gear,left,right){
-  for(const w of gear.wheels)w.node.rotation.z=-(w.side==='left'?left:right)/w.radius;
+// metres each side has travelled forward since the start. turn: steering from -1 (right) to 1 (left)
+export function roll(gear,left,right,turn=0){
+  for(const w of gear.wheels){w.node.rotation.z=-(w.side==='left'?left:right)/w.radius;if(w.steerNode)w.steerNode.rotation.y=turn*w.steer*Math.PI/180}
   for(const t of gear.tracks){const p=(t.side==='left'?left:right)/t.pitch;t.node.morphTargetInfluences[0]=p-Math.floor(p)}}
