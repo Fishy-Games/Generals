@@ -12,6 +12,9 @@ import '../fog.js';
 import {height,spot,trackTurn,SIZE} from './land.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),LOW=q.has('low')||matchMedia('(pointer:coarse)').matches&&!q.has('high');
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+// places to jump to, from the menu or with a link such as map.html#burnt-bus: name, metres along the track, metres across, zoom, direction, tilt
+const PLACES={town:['The whole town',78,0,.03,.9],street:['Main street',40,0,1,-2.2],checkpoint:['Checkpoint',33,0,.55,1],barricade:['Barricade',74,0,.6,.6],
+  'burnt-car':['Burnt car',57,-5.5,.72,1.2,.25],'burnt-bus':['Burnt bus',90,6.7,.5,.9],'market-stall':['Market stall',52,6.6,.62,1],'stone-well':['Stone well',63,-26,.68,.6],'rubble-heap':['Rubble heap',62,28,.62,3.6],'water-tower':['Fallen water tower',29,31,.45,.6],'shelled-house':['Shelled house',134,-17,.4,.6],'collapsed-house':['Collapsed house',134,17,.4,.6]};
 async function boot(){
   const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;
   W.initNoise(512);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);S.environment=W.makeEnv(r);S.environmentIntensity=1.05;const sky=W.makeSky();S.add(sky,W.makeSea());
@@ -43,6 +46,7 @@ async function boot(){
   $('b0').onclick=()=>{t.zoom=0;t.pit=0};$('b1').onclick=()=>{t.zoom=.55;t.pit=0};$('b2').onclick=()=>{t.zoom=1;t.pit=0};
   // for tests: go somewhere at once, and read what is being drawn
   window.go=(along,across,zoom,yaw,pit=0)=>{const[x,z]=spot(along,across);Object.assign(v,{x,z,zoom,yaw,pit});Object.assign(t,v)};window.map=map;window.info=()=>{r.info.autoReset=false;r.info.reset();comp.render();const i={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures};r.info.autoReset=true;return i};
+  const menu=$('spot');menu.add(new Option('Go to...',''));for(const k in PLACES)menu.add(new Option(PLACES[k][0],k));const visit=()=>{const k=location.hash.slice(1);if(PLACES[k]){window.go(...PLACES[k].slice(1));menu.value=k}};menu.onchange=()=>{if(!menu.value)return;if(location.hash.slice(1)===menu.value)visit();else location.hash=menu.value;menu.blur()};addEventListener('hashchange',visit);visit();
   if(map.failed.length)$('note').textContent='Some of the map did not load: '+map.failed.join(', ');
   let last=performance.now(),acc=0,c=0,k=1;window.ms=[];r.setAnimationLoop(now=>{const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;frame(dt);window.ms.push(dt*1000);if(window.ms.length>600)window.ms.shift();acc+=dt;if(++c===45){if(!document.hidden&&acc/c>.030&&k>.55){k*=.82;comp.setPixelRatio(dpr*k);r.setPixelRatio(dpr*k);r.setSize(innerWidth,innerHeight,false)}acc=c=0}});
   $('load').classList.add('gone');setTimeout(()=>$('load').remove(),900);window.ready=1}

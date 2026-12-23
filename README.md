@@ -2,13 +2,37 @@
 
 Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a continuous mouse-wheel zoom from the command view into a unit's first-person view.
 
-### [Open the live viewer](https://fishy-games.github.io/Generals/)
+### [Open the unit viewer](https://fishy-games.github.io/Generals/) · [Explore the map](https://fishy-games.github.io/Generals/map.html)
 
 [![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/)
 
 It runs in the browser on a computer or phone. Choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 23 units and 2 buildings are built. They move on the spot in the viewer. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 23 units, 2 buildings and a first version of the map are built. Units move on the spot in the viewer and are not on the map yet. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+
+## The map
+
+[![The main street](docs/map-street.jpg)](https://fishy-games.github.io/Generals/map.html)
+
+A small war-torn town on a dry coast, from the command view down to standing in the street. It has 16 buildings, some whole and some shelled or collapsed, with a checkpoint, a barricade, craters, trees, grass and street clutter. Use **Go to** in the corner to jump to a place.
+
+[![The town from above](docs/map-town.jpg)](https://fishy-games.github.io/Generals/map.html#town)
+
+It needs a decent graphics card at full detail. Phones get a lighter version by themselves, and adding `?low` to the address gives you the same one. It has not been tested on a real phone yet.
+
+### Landmarks
+
+Tap a picture to go there.
+
+| | | |
+|---|---|---|
+| [![Burnt bus](docs/burnt-bus.jpg)](https://fishy-games.github.io/Generals/map.html#burnt-bus)<br>**Burnt bus**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#burnt-bus) · [Record](assets/props/burnt-bus/prop.json) | [![Burnt car](docs/burnt-car.jpg)](https://fishy-games.github.io/Generals/map.html#burnt-car)<br>**Burnt car**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#burnt-car) · [Record](assets/props/burnt-car/prop.json) | [![Market stall](docs/market-stall.jpg)](https://fishy-games.github.io/Generals/map.html#market-stall)<br>**Market stall**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#market-stall) · [Record](assets/props/market-stall/prop.json) |
+| [![Stone well](docs/stone-well.jpg)](https://fishy-games.github.io/Generals/map.html#stone-well)<br>**Stone well**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#stone-well) · [Record](assets/props/stone-well/prop.json) | [![Rubble heap](docs/rubble-heap.jpg)](https://fishy-games.github.io/Generals/map.html#rubble-heap)<br>**Rubble heap**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#rubble-heap) · [Record](assets/props/rubble-heap/prop.json) | [![Fallen water tower](docs/water-tower.jpg)](https://fishy-games.github.io/Generals/map.html#water-tower)<br>**Fallen water tower**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#water-tower) · [Record](assets/props/water-tower/prop.json) |
+| [![Shelled house](docs/shelled-house.jpg)](https://fishy-games.github.io/Generals/map.html#shelled-house)<br>**Shelled house**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#shelled-house) · [Record](assets/props/shelled-house/prop.json) | [![Collapsed house](docs/collapsed-house.jpg)](https://fishy-games.github.io/Generals/map.html#collapsed-house)<br>**Collapsed house**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#collapsed-house) · [Record](assets/props/collapsed-house/prop.json) |  |
+
+These eight, and the truck wreck and ruined wall, were made with an AI generator. The town's buildings are built in code. Ground, plants and clutter use free CC0 textures and models.
+
+**[ASSETS.md](ASSETS.md) lists every outside asset, where it came from and what its licence allows.**
 
 ## The buildings
 
@@ -42,17 +66,28 @@ Tap a picture to open it in 3D.
 
 Read [AGENTS.md](AGENTS.md) first. It holds the shared rules for quality, scale, colour, controls, files and pull requests. Each unit also has its own `RULES.md` beside it, covering how that unit behaves. Most AI coding tools pick it up by themselves; if yours doesn't, start with: "Read AGENTS.md and follow it."
 
-## Run the unit viewer
+## Run it yourself
 
     npm start
 
-Open http://localhost:8080. three.js loads from jsDelivr, so you need to be online.
+Open http://localhost:8080 for the units, or http://localhost:8080/map.html for the map. three.js loads from jsDelivr, so you need to be online.
+
+In the unit viewer:
 
 | Input | Action |
 |---|---|
 | Scroll or pinch | Zoom from command view to first person |
 | Drag | Look around the unit, or aim in first person |
 | Arrow keys, + and - | Same, from the keyboard |
+
+On the map:
+
+| Input | Action |
+|---|---|
+| Scroll or pinch | Zoom from command view to the street |
+| Drag | Move across the map. Down in the street, look around |
+| Right-drag, or Q and E | Turn the view |
+| W A S D or arrow keys | Travel |
 
 ## Take the units into a game engine
 
