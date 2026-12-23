@@ -29,7 +29,7 @@ What is left to build, in order. Both sides get every building: the USA in deser
 
 A squad in a bunker can't be pinned down (Proposed).
 
-**Still open:** nothing fixed in a base can stop a tank. The air defence site only hits aircraft, and a .50 calibre gun hurts soldiers and light vehicles. A gun turret or an anti-tank missile post would fill the gap (Proposed).
+**No gun turrets for now (Decided).** Nothing fixed in a base stops a tank, so players defend with tanks and anti-tank teams. Matches should not last for hours, so bases must stay possible to break (Decided).
 
 ## Money and the map
 
