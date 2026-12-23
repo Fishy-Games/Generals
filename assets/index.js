@@ -13,6 +13,7 @@ export const UNITS={
   'combat-medic':()=>import('./usa/combat-medic/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
+  'ka-52':()=>import('./russia/ka-52/unit.js'),
   'motor-rifleman':()=>import('./russia/motor-rifleman/unit.js'),
   'pkp-team':()=>import('./russia/pkp-team/unit.js'),
   'kornet-team':()=>import('./russia/kornet-team/unit.js'),
