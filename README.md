@@ -8,17 +8,24 @@ Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a cont
 
 It runs in the browser on a computer or phone. Choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 19 units are built, 11 for the USA and 8 for Russia. They move on the spot in the viewer. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 22 units and 2 buildings are built. They move on the spot in the viewer. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+
+## The buildings
+
+Tap a picture to open it in 3D.
+
+| | USA | Russia |
+|---|---|---|
+| Command centre. You start with it, and it makes engineers | [![Command Centre](assets/usa/usa-command-centre/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-command-centre)<br>**Command Centre**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-command-centre) · [Rules](assets/usa/usa-command-centre/RULES.md) · [Pictures](assets/usa/usa-command-centre) | [![Command Centre](assets/russia/russia-command-centre/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-command-centre)<br>**Command Centre**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-command-centre) · [Rules](assets/russia/russia-command-centre/RULES.md) · [Pictures](assets/russia/russia-command-centre) |
 
 ## The units
-
-Tap a picture to open that unit in 3D.
 
 | | USA | Russia |
 |---|---|---|
 | Main battle tank | [![M1A2 Abrams](assets/usa/m1a2-abrams/thumb.jpg)](https://fishy-games.github.io/Generals/#m1a2-abrams)<br>**M1A2 Abrams**<br>[See it in 3D](https://fishy-games.github.io/Generals/#m1a2-abrams) · [Rules](assets/usa/m1a2-abrams/RULES.md) · [Pictures](assets/usa/m1a2-abrams) | [![T-90M](assets/russia/t-90m/thumb.jpg)](https://fishy-games.github.io/Generals/#t-90m)<br>**T-90M**<br>[See it in 3D](https://fishy-games.github.io/Generals/#t-90m) · [Rules](assets/russia/t-90m/RULES.md) · [Pictures](assets/russia/t-90m) |
 | Troop carrier, takes 6 | [![M2A3 Bradley](assets/usa/m2-bradley/thumb.jpg)](https://fishy-games.github.io/Generals/#m2-bradley)<br>**M2A3 Bradley**<br>[See it in 3D](https://fishy-games.github.io/Generals/#m2-bradley) · [Rules](assets/usa/m2-bradley/RULES.md) · [Pictures](assets/usa/m2-bradley) | [![BMP-3](assets/russia/bmp-3/thumb.jpg)](https://fishy-games.github.io/Generals/#bmp-3)<br>**BMP-3**<br>[See it in 3D](https://fishy-games.github.io/Generals/#bmp-3) · [Rules](assets/russia/bmp-3/RULES.md) · [Pictures](assets/russia/bmp-3) |
-| Attack helicopter | [![AH-64E Apache](assets/usa/ah-64-apache/thumb.jpg)](https://fishy-games.github.io/Generals/#ah-64-apache)<br>**AH-64E Apache**<br>[See it in 3D](https://fishy-games.github.io/Generals/#ah-64-apache) · [Rules](assets/usa/ah-64-apache/RULES.md) · [Pictures](assets/usa/ah-64-apache) | Not built yet |
+| Anti-air vehicle | [![Stryker SHORAD](assets/usa/stryker-shorad/thumb.jpg)](https://fishy-games.github.io/Generals/#stryker-shorad)<br>**Stryker SHORAD**<br>[See it in 3D](https://fishy-games.github.io/Generals/#stryker-shorad) · [Rules](assets/usa/stryker-shorad/RULES.md) · [Pictures](assets/usa/stryker-shorad) | [![Pantsir-S1](assets/russia/pantsir-s1/thumb.jpg)](https://fishy-games.github.io/Generals/#pantsir-s1)<br>**Pantsir-S1**<br>[See it in 3D](https://fishy-games.github.io/Generals/#pantsir-s1) · [Rules](assets/russia/pantsir-s1/RULES.md) · [Pictures](assets/russia/pantsir-s1) |
+| Attack helicopter | [![AH-64E Apache](assets/usa/ah-64-apache/thumb.jpg)](https://fishy-games.github.io/Generals/#ah-64-apache)<br>**AH-64E Apache**<br>[See it in 3D](https://fishy-games.github.io/Generals/#ah-64-apache) · [Rules](assets/usa/ah-64-apache/RULES.md) · [Pictures](assets/usa/ah-64-apache) | [![Ka-52 Alligator](assets/russia/ka-52/thumb.jpg)](https://fishy-games.github.io/Generals/#ka-52)<br>**Ka-52 Alligator**<br>[See it in 3D](https://fishy-games.github.io/Generals/#ka-52) · [Rules](assets/russia/ka-52/RULES.md) · [Pictures](assets/russia/ka-52) |
 | Transport helicopter | [![UH-60M Black Hawk](assets/usa/uh-60-black-hawk/thumb.jpg)](https://fishy-games.github.io/Generals/#uh-60-black-hawk)<br>**UH-60M Black Hawk**<br>[See it in 3D](https://fishy-games.github.io/Generals/#uh-60-black-hawk) · [Rules](assets/usa/uh-60-black-hawk/RULES.md) · [Pictures](assets/usa/uh-60-black-hawk) | Not built yet |
 | Fighter jet | [![F-22A Raptor](assets/usa/f-22-raptor/thumb.jpg)](https://fishy-games.github.io/Generals/#f-22-raptor)<br>**F-22A Raptor**<br>[See it in 3D](https://fishy-games.github.io/Generals/#f-22-raptor) · [Rules](assets/usa/f-22-raptor/RULES.md) · [Pictures](assets/usa/f-22-raptor) | Not built yet |
 | Rifle squad, 5 men | [![Army Ranger](assets/usa/army-ranger/thumb.jpg)](https://fishy-games.github.io/Generals/#army-ranger)<br>**Army Ranger**<br>[See it in 3D](https://fishy-games.github.io/Generals/#army-ranger) · [Rules](assets/usa/army-ranger/RULES.md) · [Pictures](assets/usa/army-ranger) | [![Motor Rifleman](assets/russia/motor-rifleman/thumb.jpg)](https://fishy-games.github.io/Generals/#motor-rifleman)<br>**Motor Rifleman**<br>[See it in 3D](https://fishy-games.github.io/Generals/#motor-rifleman) · [Rules](assets/russia/motor-rifleman/RULES.md) · [Pictures](assets/russia/motor-rifleman) |

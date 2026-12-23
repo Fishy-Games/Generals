@@ -436,7 +436,7 @@ const vehicleMaterial = glb.json.materials.push({
 
 const roleName = new Map([
   [unit.root, meta.id], [unit.turret, 'turret'], [unit.gun, 'gun'],
-  [unit.eye, 'eye'], [unit.muzzle, 'muzzle'], [unit.exit, 'exit'], [unit.body, 'fuselage'], [unit.glazing, 'glazing'],
+  [unit.eye, 'eye'], [unit.muzzle, 'muzzle'], [unit.exit, 'exit'], [unit.spawn, 'spawn'], [unit.body, 'fuselage'], [unit.glazing, 'glazing'],
   ...(unit.rotors || []).map(r => [r.node, r.name]),
 ]);
 let totalTris = 0, totalVerts = 0, meshCount = 0, decalCount = 0;
@@ -554,6 +554,7 @@ const metaOut = {
     ...(unit.moving ? {moving: unit.moving.map(m => ({node: m.name, axis: m.axis, limits: m.limits, moves: m.moves})),
       movingHow: 'Turn each node about axis by the right-hand rule, in degrees. moves: for each control, [setting, degrees] pairs with even change between them; add the controls up and stay within limits. gear, bays, canopy, doors, missiles, travel, jacks: 0 to 1. pitch, roll, yaw: -1 to 1'} : {}),
     ...(unit.rotors?.length ? {rotors: unit.rotors.map(r => ({node: r.name, axis: r.axis, diameter: r.diameter, speed: r.speed}))} : {}),
+    ...(unit.spawn ? {spawn: {node: 'spawn', position: (unit.root.updateMatrixWorld(true), unit.spawn.getWorldPosition(unit.spawn.position.clone()).toArray().map(v => +v.toFixed(3))), how: 'Where new units appear. The node faces the way they walk out'}} : {}),
     ...(unit.exit ? {exit: {node: 'exit', position: (unit.root.updateMatrixWorld(true), unit.exit.getWorldPosition(unit.exit.position.clone()).toArray().map(v => +v.toFixed(3))), how: 'Where troops step out. The node faces the way they walk'}} : {}),
     ...(unit.radars?.length ? {radars: unit.radars.map(r => ({node: r.name, axis: r.axis, speed: r.speed}))} : {}),
     ...(unit.running ? {running: {
