@@ -13,6 +13,7 @@ It runs in the browser on a computer or phone and shows whatever is on the `main
 | Unit | Faction | State |
 |---|---|---|
 | [M1A2 Abrams](assets/usa/m1a2-abrams) | USA | Look approved. Wheels and tracks turn. Doesn't drive or fire yet |
+| [M2A3 Bradley](assets/usa/m2-bradley) | USA | Waiting for approval. Carries 6. Ramp, missile launcher, turret, wheels and tracks move. Doesn't drive, fire or carry soldiers yet |
 | [Army Ranger](assets/usa/army-ranger) | USA | Look approved. Skeleton, 27 movements and the anti-tank upgrade waiting for approval |
 | [UH-60M Black Hawk](assets/usa/uh-60-black-hawk) | USA | Waiting for approval. Rotors turn, doors open. Doesn't fly or carry soldiers yet |
 | [T-90M](assets/russia/t-90m) | Russia | Waiting for approval. Wheels and tracks turn. Doesn't drive or fire yet |
