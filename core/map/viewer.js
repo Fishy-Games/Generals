@@ -8,6 +8,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as W from '../world.js';
 import {addMap} from './index.js';
+import '../fog.js';
 import {height,spot,trackTurn,SIZE} from './land.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),LOW=q.has('low')||matchMedia('(pointer:coarse)').matches&&!q.has('high');
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;

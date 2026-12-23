@@ -12,6 +12,7 @@ import {roll} from './running.js';
 import {spin} from './airframe.js';
 import {movesOf,runMoves,setMoving} from './jet.js';
 import {addProps} from './props.js';
+import './fog.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
