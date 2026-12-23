@@ -17,16 +17,16 @@ const slope=(f,u,v,r)=>{const hu=(r[1]-r[0])*1e-3,hv=(r[3]-r[2])*1e-3,c=(x,a,b)=
   g=(U,W)=>f(c(U+hu,r[0],r[1]),W).sub(f(c(U-hu,r[0],r[1]),W)).cross(f(U,c(W+hv,r[2],r[3])).sub(f(U,c(W-hv,r[2],r[3])))),n=g(u,v);
   return n.lengthSq()>1e-18?n.normalize():g(u+(r[1]+r[0]>2*u?20:-20)*hu,v+(r[3]+r[2]>2*v?20:-20)*hv).normalize()};
 // Draws a sheet on the grid us x vs. mat: a palette entry or (u,v)=>entry, null for an opening. face: a point the sheet looks away from,
-// or with toward set, the point it looks at (the inside of a duct or a bay)
-export function sheet(b,f,us,vs,mat,{face,toward,edge=0}={}){
+// or with toward set, the point it looks at (the inside of a duct or a bay). back: the other face of a thin solid, which it looks away from
+export function sheet(b,f,us,vs,mat,{face,toward,back,edge=0}={}){
   const r=[us[0],us.at(-1),vs[0],vs.at(-1)],m=typeof mat==='function'?mat:()=>mat,P=us.map(u=>vs.map(v=>f(u,v))),N=us.map(u=>vs.map(v=>slope(f,u,v,r))),o=V(...(face||toward||[0,0,0]));
-  let s=0;P.forEach((q,i)=>q.forEach((p,j)=>s+=N[i][j].dot(p.clone().sub(o))));const flip=(s<0)!==!!toward;if(flip)N.forEach(q=>q.forEach(n=>n.negate()));
+  let s=0;P.forEach((q,i)=>q.forEach((p,j)=>s+=N[i][j].dot(p.clone().sub(back?back(us[i],vs[j]):o))));const flip=(s<0)!==!!toward;if(flip)N.forEach(q=>q.forEach(n=>n.negate()));
   for(let i=0;i<us.length-1;i++)for(let j=0;j<vs.length-1;j++){const k=m((us[i]+us[i+1])/2,(vs[j]+vs[j+1])/2);if(!k)continue;
     const q=[P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]],n=[N[i][j],N[i+1][j],N[i+1][j+1],N[i][j+1]];if(q[0].distanceToSquared(q[2])<1e-10||q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).length()+q[2].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).length()<1e-8)continue;if(flip){q.reverse();n.reverse()}b.fan(q,n,k,edge)}
   return b}
 // A thin solid between two sheets with the same grid: a wing, a control surface, a door. The rim round it is worn paint
 export function slab(b,top,bot,us,vs,mat,{under=mat,rim=mat}={}){
-  const uc=us[us.length>>1],vc=vs[vs.length>>1],a=top(uc,vc),z=bot(uc,vc);sheet(b,top,us,vs,mat,{face:z.toArray()});sheet(b,bot,us,vs,under,{face:a.toArray()});
+  const uc=us[us.length>>1],vc=vs[vs.length>>1],a=top(uc,vc),z=bot(uc,vc);sheet(b,top,us,vs,mat,{back:bot});sheet(b,bot,us,vs,under,{back:top});
   const ring=[...us.map(u=>[u,vs[0]]),...vs.slice(1).map(v=>[us.at(-1),v]),...us.slice(0,-1).reverse().map(u=>[u,vs.at(-1)]),...vs.slice(1,-1).reverse().map(v=>[us[0],v])],T=ring.map(p=>top(...p)),B=ring.map(p=>bot(...p)),c=a.clone().add(z).multiplyScalar(.5);
   const Q=T.map((t,i)=>{const j=(i+1)%T.length,q=[t,T[j],B[j],B[i]],n=q[1].clone().add(q[2]).sub(q[0]).sub(q[3]).cross(q[3].clone().add(q[2]).sub(q[0]).sub(q[1]));return[q,n]});
   let s=0;for(const[q,n]of Q)s+=n.dot(q[0].clone().sub(c));for(const[q,n]of Q){if(n.lengthSq()<1e-14)continue;n.normalize();if(s<0){n.negate();q.reverse()}b.fan(q,[n,n,n,n],rim,.3)}return b}
