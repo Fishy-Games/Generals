@@ -1,0 +1,222 @@
+[
+ {
+  "name": "Island Tree 02",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "leaf.webp",
+   "leaf_a.webp",
+   "wood.webp",
+   "wood_n.webp"
+  ],
+  "source": "https://polyhaven.com/a/island_tree_02",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Trunk reduced from 27,000 triangles to 2,600 and 260. Leaves redrawn as pictures of small sprigs on cards. Branches rebuilt in our own script. Colours made drier and greyer. Used for the olive tree and the bare dead tree; its branch bark is also on the pine, the broken trunk and thin stems"
+ },
+ {
+  "name": "Jacaranda Tree",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "leaf.webp",
+   "leaf_a.webp",
+   "wood.webp",
+   "wood_n.webp"
+  ],
+  "source": "https://polyhaven.com/a/jacaranda_tree",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Made a third of the size with a flatter crown. Trunk reduced from 115,000 triangles to 2,600 and 260. Leaves thinned out and redrawn as sprig pictures. Branches rebuilt in our own script. Used for the acacia-like tree"
+ },
+ {
+  "name": "Pine Sapling Small",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "leaf.webp",
+   "leaf_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/pine_sapling_small",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Only the needles are used, redrawn as sprig pictures. The umbrella pine itself is our own shape"
+ },
+ {
+  "name": "Wild Rooibos Bush",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "leaf.webp",
+   "leaf_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/wild_rooibos_bush",
+  "author": "James Ray Cock, Jenelle van Heerden",
+  "licence": "CC0",
+  "changed": "Reduced and redrawn as sprig pictures on cards. Used for the low broom bush, and in dark green for the cypress, whose shape is our own"
+ },
+ {
+  "name": "Searsia Burchellii",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "leaf.webp",
+   "leaf_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/searsia_burchellii",
+  "author": "James Ray Cock, Jenelle van Heerden",
+  "licence": "CC0",
+  "changed": "Reduced from 210,000 triangles to about 2,400, with leaves redrawn as sprig pictures. Colours made drier"
+ },
+ {
+  "name": "Searsia Lucida",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "leaf.webp",
+   "leaf_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/searsia_lucida",
+  "author": "James Ray Cock, Jenelle van Heerden",
+  "licence": "CC0",
+  "changed": "Reduced from 78,000 triangles to about 2,400, with leaves redrawn as sprig pictures. Colours made drier"
+ },
+ {
+  "name": "Grass Medium 01",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "grass.webp",
+   "grass_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/grass_medium_01",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Tufts put together and drawn as pictures on cards, using the dry colours"
+ },
+ {
+  "name": "Grass Medium 02",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "grass.webp",
+   "grass_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/grass_medium_02",
+  "author": "Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Tufts put together and drawn as pictures on cards, using the dry colours and some of the green"
+ },
+ {
+  "name": "Shrub 03",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "weed.webp",
+   "weed_a.webp",
+   "grass.webp",
+   "grass_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/shrub_03",
+  "author": "Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Reduced, two plants to a clump, drier colours, and a picture of it for further off"
+ },
+ {
+  "name": "Nettle Plant",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "weed.webp",
+   "weed_a.webp",
+   "grass.webp",
+   "grass_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/nettle_plant",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Reduced, two plants to a clump, drier colours, and a picture of it for further off"
+ },
+ {
+  "name": "Weed Plant 02",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "weed.webp",
+   "weed_a.webp",
+   "grass.webp",
+   "grass_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/weed_plant_02",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Reduced, two plants to a clump, drier colours, and a picture of it for further off"
+ },
+ {
+  "name": "Shrub 04",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "weed.webp",
+   "weed_a.webp",
+   "grass.webp",
+   "grass_a.webp"
+  ],
+  "source": "https://polyhaven.com/a/shrub_04",
+  "author": "Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Reduced, plants grouped into a clump, drier colours, and a picture of it for further off"
+ },
+ {
+  "name": "Dead Tree Trunk",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "debris.webp",
+   "debris_n.webp"
+  ],
+  "source": "https://polyhaven.com/a/dead_tree_trunk",
+  "author": "Rob Tuytel",
+  "licence": "CC0",
+  "changed": "Reduced from 102,000 triangles to 800, warmer colours"
+ },
+ {
+  "name": "Dead Tree Trunk 02",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "debris.webp",
+   "debris_n.webp"
+  ],
+  "source": "https://polyhaven.com/a/dead_tree_trunk_02",
+  "author": "Jenelle van Heerden, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Reduced from 83,000 triangles to 1,100, warmer colours"
+ },
+ {
+  "name": "Dry Branches Medium 01",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "debris.webp",
+   "debris_n.webp"
+  ],
+  "source": "https://polyhaven.com/a/dry_branches_medium_01",
+  "author": "Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Two of the three branches, reduced to about 300 triangles each, warmer colours"
+ },
+ {
+  "name": "Tree Stump 01",
+  "files": [
+   "plants.bin",
+   "plants.json",
+   "debris.webp",
+   "debris_n.webp"
+  ],
+  "source": "https://polyhaven.com/a/tree_stump_01",
+  "author": "Rob Tuytel",
+  "licence": "CC0",
+  "changed": "Reduced from 41,000 triangles to 1,000 and made smaller, warmer colours"
+ }
+]

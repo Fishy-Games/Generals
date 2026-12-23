@@ -1,0 +1,48 @@
+// Walks round the map: command view, street view, and any height between. Same light and effects as core/viewer.js
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import * as W from '../world.js';
+import {addMap} from './index.js';
+import {height,spot,trackTurn,SIZE} from './land.js';
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),LOW=q.has('low')||matchMedia('(pointer:coarse)').matches&&!q.has('high');
+const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+async function boot(){
+  const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;
+  W.initNoise(512);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);S.environment=W.makeEnv(r);S.environmentIntensity=1.05;const sky=W.makeSky();S.add(sky,W.makeSea());
+  const sun=new THREE.DirectionalLight('#ffcf9a',5.1),sc=sun.shadow.camera;sun.castShadow=true;sc.near=10;sc.far=420;sun.shadow.mapSize.setScalar(LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.radius=1.6;S.add(sun,sun.target);
+  let n=0;const map=await addMap(S,{low:LOW,renderer:r,uT:W.U.uT},name=>{$('load').firstElementChild.textContent=`Loading the map, ${++n} of 5`});
+  const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(S,C));
+  // the same repair as core/viewer.js: one invalid pixel would turn the whole frame black in the bloom
+  comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`uniform sampler2D tDiffuse;bool good(vec4 c){return all(notEqual(floatBitsToUint(c)&0x7f800000u,uvec4(0x7f800000u)));}
+    void main(){ivec2 p=ivec2(gl_FragCoord.xy),m=textureSize(tDiffuse,0)-1;vec4 c=texelFetch(tDiffuse,p,0);if(!good(c)){vec4 s=vec4(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec4 k=texelFetch(tDiffuse,clamp(p+ivec2(x,y),ivec2(0),m),0);if(good(k))s+=vec4(k.rgb,1.);}c=vec4(s.rgb/max(s.a,1.),1.);}gl_FragColor=c;}`}));
+  let ao;if(!LOW){ao=new GTAOPass(S,C,4,4);ao.updateGtaoMaterial({radius:.55,distanceExponent:1.4,thickness:1.2,scale:1.25,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}
+  comp.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.12,.6,1.4));comp.addPass(new OutputPass());
+  let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(devicePixelRatio||1,LOW?1.35:1.5);r.setPixelRatio(dpr);r.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()};addEventListener('resize',size);size();
+  // the point looked at, which way, and the zoom: 0 is the command view, 1 stands in the street
+  const start=spot(78,0),v={x:start[0],z:start[1],yaw:-trackTurn(78)+Math.PI*.5+2.6,pit:0,zoom:.12},t={...v},keys=new Set();let gx=1e9,gz=1e9,gs=0;
+  function view(){const o=ss(0,1,v.zoom),d=Math.exp(mix(Math.log(105),Math.log(1.2),v.zoom)),ph=mix(.98,-.02,o)+v.pit,y=height(v.x,v.z)+mix(.5,1.7,o),a=C.position;
+    a.set(v.x+Math.sin(v.yaw)*Math.cos(ph)*d,y+Math.sin(ph)*d,v.z+Math.cos(v.yaw)*Math.cos(ph)*d);a.y=Math.max(a.y,height(a.x,a.z)+1.2);C.lookAt(v.x,y,v.z);C.fov=mix(34,55,o)*(C.aspect<1?1.25:1);C.near=mix(.6,.1,o);C.updateProjectionMatrix();sky.position.copy(a);
+    // shadows follow the view in steps, so they don't crawl
+    const hs=Math.max(26,Math.min(95,d*1.05)),fx=v.x-Math.sin(v.yaw)*(hs-26)*.3-(o>.7?Math.sin(v.yaw)*18:0),fz=v.z-Math.cos(v.yaw)*(hs-26)*.3-(o>.7?Math.cos(v.yaw)*18:0);
+    if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08){gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(W.SUN).multiplyScalar(200).add(sun.target.position);sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
+    if(ao)ao.enabled=v.zoom>.3;for(const[b,z]of[['b0',0],['b1',.55],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(t.zoom-z)<.13))}
+  let T=0;function frame(dt){T+=dt;W.U.uT.value=T;const sp=mix(42,5,ss(0,1,t.zoom))*dt,f=(keys.has('w')||keys.has('ArrowUp')?1:0)-(keys.has('s')||keys.has('ArrowDown')?1:0),g=(keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('ArrowLeft')?1:0);
+    if(f||g)pan(-g*sp,f*sp);const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();if(map.update(C))r.shadowMap.needsUpdate=true;comp.render()}
+  const pan=(a,b)=>{const c=Math.cos(t.yaw),s=Math.sin(t.yaw),m=SIZE/2-12;t.x=Math.max(-m,Math.min(m,t.x-a*c-b*s));t.z=Math.max(-m,Math.min(m,t.z+a*s-b*c))},zoom=d=>t.zoom=Math.max(0,Math.min(1,t.zoom+d)),turn=(a,b)=>{t.yaw-=a*.005;t.pit=Math.max(-.5,Math.min(.5,t.pit+b*.003))};
+  const P=new Map();let pd=0,mode=0;cv.oncontextmenu=e=>e.preventDefault();cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.06,Math.abs(e.deltaY)*.0007))},{passive:false});
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0;mode=e.button===2||e.shiftKey});
+  cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;if(P.size===1){if(mode||t.zoom>.8)turn(dx,dy);else{const m=Math.exp(mix(Math.log(105),Math.log(1.2),t.zoom))*.0011;pan(dx*m,dy*m*1.3)}}else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom((d-pd)*.0025);pd=d}});
+  for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>{P.delete(x.pointerId);pd=0});
+  addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='q')turn(-60,0);else if(k==='e')turn(60,0);else if(k==='+'||k==='=')zoom(.06);else if(k==='-')zoom(-.06);else keys.add(k)});addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));addEventListener('blur',()=>keys.clear());
+  $('b0').onclick=()=>{t.zoom=0;t.pit=0};$('b1').onclick=()=>{t.zoom=.55;t.pit=0};$('b2').onclick=()=>{t.zoom=1;t.pit=0};
+  // for tests: go somewhere at once, and read what is being drawn
+  window.go=(along,across,zoom,yaw,pit=0)=>{const[x,z]=spot(along,across);Object.assign(v,{x,z,zoom,yaw,pit});Object.assign(t,v)};window.map=map;window.info=()=>{r.info.autoReset=false;r.info.reset();comp.render();const i={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures};r.info.autoReset=true;return i};
+  if(map.failed.length)$('note').textContent='Some of the map did not load: '+map.failed.join(', ');
+  let last=performance.now(),acc=0,c=0,k=1;window.ms=[];r.setAnimationLoop(now=>{const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;frame(dt);window.ms.push(dt*1000);if(window.ms.length>600)window.ms.shift();acc+=dt;if(++c===45){if(!document.hidden&&acc/c>.030&&k>.55){k*=.82;comp.setPixelRatio(dpr*k);r.setPixelRatio(dpr*k);r.setSize(innerWidth,innerHeight,false)}acc=c=0}});
+  $('load').classList.add('gone');setTimeout(()=>$('load').remove(),900);window.ready=1}
+boot().catch(e=>{console.error(e);$('load').firstElementChild.textContent='This browser could not start the 3D view. Try a current version of Chrome, Edge or Safari.'});

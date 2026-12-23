@@ -1,0 +1,457 @@
+[
+ {
+  "name": "Concrete Road Barrier",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/concrete_road_barrier",
+  "author": "Amal Kumar",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Concrete Road Barrier 02",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/concrete_road_barrier_02",
+  "author": "Amal Kumar",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Barrel_01",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/Barrel_01",
+  "author": "Jorge Camacho",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; two warning signs painted out"
+ },
+ {
+  "name": "Barrel 02",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/Barrel_02",
+  "author": "Jorge Camacho",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; faint recycling marks painted out"
+ },
+ {
+  "name": "Barrel 03",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/barrel_03",
+  "author": "Serhii Khromov",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Old Tyre",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/old_tyre",
+  "author": "MP",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; faint marks painted out"
+ },
+ {
+  "name": "Wooden Crate 01",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/wooden_crate_01",
+  "author": "James Ray Cock",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Old Military Crate",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/old_military_crate",
+  "author": "Jack Mavar",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; stencilled lettering and signs painted out, one of the two crates used"
+ },
+ {
+  "name": "Wooden Military Crate",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/wooden_military_crate",
+  "author": "Prabhjinder Singh",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; stencilled lettering painted out, lid left off"
+ },
+ {
+  "name": "Ammo Box",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/ammo_box",
+  "author": "DanKit",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; lettering painted out"
+ },
+ {
+  "name": "Metal Jerrycan Green",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/metal_jerrycan_green",
+  "author": "Ulan Cabanilla",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; embossed lettering smoothed out"
+ },
+ {
+  "name": "Cement Bag",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/cement_bag",
+  "author": "PierreB3D",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; printed picture replaced with plain paper made from cardboard_box_01"
+ },
+ {
+  "name": "Metal Trash Can",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/metal_trash_can",
+  "author": "GurJas Studios",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; rusty can used, without its lid"
+ },
+ {
+  "name": "Trashbag",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/trashbag",
+  "author": "Benny Weimer",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Plastic Monobloc Chair 01",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+  "author": "Kuutti Siitonen",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Wooden Ladder 02",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/wooden_ladder_02",
+  "author": "JN_3DPRINTINGNERD",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Cardboard Box 01",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/cardboard_box_01",
+  "author": "Rahul Chaudhary",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; printed text and symbols painted out"
+ },
+ {
+  "name": "Propane Tank",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/propane_tank",
+  "author": "Slinc",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; logo painted out"
+ },
+ {
+  "name": "Plastic Crate 02",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/plastic_crate_02",
+  "author": "Fabi_G",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Painted Wooden Table",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/painted_wooden_table",
+  "author": "Kirill Sannikov",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Sofa 01",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/Sofa_01",
+  "author": "Kirill Sannikov",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Electric Stove",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/electric_stove",
+  "author": "Kuutti Siitonen",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down; maker name and dial marks painted out, inside parts left off"
+ },
+ {
+  "name": "Planter Pot Clay",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp",
+   "pieces.glb"
+  ],
+  "source": "https://polyhaven.com/a/planter_pot_clay",
+  "author": "Amal Kumar",
+  "licence": "CC0",
+  "changed": "Model reduced to a near and a far version, pictures shrunk and packed into the shared sheet, colours toned down"
+ },
+ {
+  "name": "Modular Electricity Poles",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/modular_electricity_poles",
+  "author": "James Ray Cock",
+  "licence": "CC0",
+  "changed": "Only its wood picture is used, shrunk and packed into the shared sheet. The poles on the map are modelled in code"
+ },
+ {
+  "name": "Worn Plaster Wall",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/worn_plaster_wall",
+  "author": "Dimitrios Savva",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Rubble",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/rubble",
+  "author": "Amal Kumar",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Hessian 230",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/hessian_230",
+  "author": "colormass, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Old Planks 02",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/old_planks_02",
+  "author": "Rob Tuytel",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Rusty Corrugated Iron",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/rusty_corrugated_iron",
+  "author": "Charlotte Baglioni",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Worn Corrugated Iron",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/worn_corrugated_iron",
+  "author": "Jenelle van Heerden, Dimitrios Savva",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "White Sandstone Bricks",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/white_sandstone_bricks",
+  "author": "Rob Tuytel",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Concrete Wall 008",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/concrete_wall_008",
+  "author": "Dario Barresi, Charlotte Baglioni",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Rusty Metal 04",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/rusty_metal_04",
+  "author": "Amal Kumar",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Rough Linen",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/rough_linen",
+  "author": "colormass, Rico Cilliers",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Cracked Concrete",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/cracked_concrete",
+  "author": "Dimitrios Savva",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ },
+ {
+  "name": "Concrete Debris",
+  "files": [
+   "atlas-color.webp",
+   "atlas-normal.webp",
+   "atlas-arm.webp"
+  ],
+  "source": "https://polyhaven.com/a/concrete_debris",
+  "author": "Amal Kumar",
+  "licence": "CC0",
+  "changed": "Pictures shrunk and packed into the shared sheet, some colours toned"
+ }
+]
