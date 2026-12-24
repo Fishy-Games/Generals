@@ -209,7 +209,7 @@ export function arch(w,h,ez=.75,ey=.72){const n=240,P=[],D=[0];for(let i=0;i<=n;
   const at=(s,out=0)=>{const t=max(0,min(1,s))*D[n];let i=1;while(i<n&&D[i]<t)i++;const a=P[i-1],c=P[i],k=(t-D[i-1])/(D[i]-D[i-1]),p=P[max(0,i-5)],q=P[min(n,i+4)],dy=q[0]-p[0],dz=q[1]-p[1],l=hypot(dy,dz);return[a[0]+(c[0]-a[0])*k-dz/l*out,a[1]+(c[1]-a[1])*k+dy/l*out]};
   return{w,h,length:D[n],at,top:z=>h*max(0,1-min(1,abs(z)*2/w)**(2/ez))**(ey/2)}}
 // flat end of a tent at x, seen from both sides. holes: doorways [z0,z1,y0,y1], drawn about the tent's middle line
-export function tentEnd(b,x,top,w,mat,holes=[],step=.16){const z=[-w/2,w/2,...holes.flatMap(h=>[h[0],h[1]])];for(let q=-w/2+step;q<w/2;q+=step)z.push(q);const Z=[...new Set(z.map(v=>+v.toFixed(3)))].sort((p,q)=>p-q);
+export function tentEnd(b,x,top,w,mat,holes=[],step=.16){const z=[-w/2,w/2,...holes.flatMap(h=>[h[0],h[1]])];for(let q=-w/2+step;q<w/2;q+=step)z.push(q);if(step<.3)for(const e of[.004,.013,.03,.06,.105])z.push(e-w/2,w/2-e);const Z=[...new Set(z.map(v=>+v.toFixed(3)))].sort((p,q)=>p-q);
   for(let i=1;i<Z.length;i++){const a=Z[i-1],c=Z[i],m=(a+c)/2,H=holes.filter(h=>m>h[0]&&m<h[1]).sort((p,q)=>p[2]-q[2]);let y=0;const part=(lo,hi)=>{const f=(q,v)=>{const t=hi??top(q);return[x,lo+(max(lo,t)-lo)*v,q]};surface(b,(u,v)=>f(c+(a-c)*u,v),1,1,mat,true)};for(const h of H){if(h[2]>y+.01)part(y,h[2]);y=h[3]}part(y)}
   return b}
 // ribbed hose for warm or cold air along a list of points
