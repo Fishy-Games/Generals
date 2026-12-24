@@ -7,6 +7,7 @@ import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 
 export const meta={
   id:'m1a2-abrams',name:'M1A2 Abrams',faction:'usa',kind:'tank',
+  what:'Main battle tank',place:10,
   // published size in metres: hull length, width over skirts, height to turret roof, length with gun forward
   size:{hull:7.93,width:3.66,roof:2.44,overall:9.77},
   contact:[3.5,1.5],            // half length and half width of the shaded ground patch underneath

@@ -7,6 +7,7 @@ import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 
 export const meta={
   id:'t-90m',name:'T-90M',faction:'russia',kind:'tank',
+  twin:'m1a2-abrams',
   // published size in metres: hull length, width over the side armour, height to turret roof, length with gun forward
   size:{hull:6.86,width:3.78,roof:2.23,overall:9.53},
   contact:[3.1,1.5],            // half length and half width of the shaded ground patch underneath

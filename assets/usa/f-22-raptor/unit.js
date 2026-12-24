@@ -7,6 +7,7 @@ import {curve,steps,sheet,slab,panel,seam,teeth,setMoving} from '../../../core/j
 
 export const meta={
   id:'f-22-raptor',name:'F-22A Raptor',faction:'usa',kind:'aircraft',
+  what:'Fighter jet',place:90,
   // published size in metres. A jet has no rotors, so hull and overall are the same length
   size:{hull:18.92,height:5.08,overall:18.92,span:13.56},
   contact:[7.2,1.6],shelter:[0,0],dust:.08,view:{close:15.6,look:2.05,soft:3},

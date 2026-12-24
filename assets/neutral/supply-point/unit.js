@@ -9,6 +9,7 @@ import * as N from '../../../core/base-neutral.js';
 
 export const meta={
   id:'supply-point',name:'Supply Point',faction:'neutral',kind:'building',
+  what:'Supply point. Holds the supplies trucks fetch',place:10,
   size:{hull:18.9,width:16.6},  // our own layout: the gravel yard
   contact:[8.0,6.9],
   shelter:[0,-5],               // no running gear to keep dark

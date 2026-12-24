@@ -7,6 +7,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
   id:'ah-64-apache',name:'AH-64E Apache',faction:'usa',kind:'aircraft',
+  what:'Attack helicopter',place:60,
   // published size in metres: hull is the length without rotors, height is to the top of the radar dome (4.72 is to the tail fin),
   // overall is with both rotors turning, span is over the stub wings
   size:{hull:14.68,height:4.95,overall:17.73,span:5.23},

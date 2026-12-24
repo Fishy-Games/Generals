@@ -6,6 +6,7 @@ import * as C from '../../../core/kit-classes.js';
 
 export const meta={
   id:'combat-engineer',name:'Combat Engineer',faction:'usa',kind:'infantry',
+  what:'Engineers, 3 men',place:160,
   size:{weapon:.838},
   squad:3,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],

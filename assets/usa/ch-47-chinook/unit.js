@@ -8,6 +8,7 @@ import {panel,seam,sheet,steps} from '../../../core/jet.js';
 
 export const meta={
   id:'ch-47-chinook',name:'CH-47 Chinook',faction:'usa',kind:'aircraft',
+  what:'Heavy transport helicopter',place:80,
   // published size in metres: fuselage length and width over the fuel tanks, height, length with rotors turning
   size:{hull:15.60,width:3.78,height:5.685,overall:30.14},
   contact:[6.6,1.5],shelter:[0,0],dust:.08,gunLimits:[-35,25],

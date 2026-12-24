@@ -11,6 +11,7 @@ import {crewman} from '../../../core/crew-chaborz.js';
 
 export const meta={
   id:'chaborz-m3',name:'Chaborz M-3',faction:'russia',kind:'vehicle',
+  twin:'dpv-buggy',
   size:{hull:3.1,width:1.9,overall:3.1},   // published metres. The frame is 1.5 m high; the rear gunner and his weapon stand above it
   contact:[1.25,.72],           // half length and half width of the shaded ground patch underneath
   shelter:[.50,.62],            // running gear inside this half width and below this height is kept dark

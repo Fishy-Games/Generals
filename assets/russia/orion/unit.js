@@ -8,6 +8,7 @@ import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 
 export const meta={
   id:'orion',name:'Orion',faction:'russia',kind:'aircraft',
+  twin:'mq-9-reaper',
   // published size in metres. The propeller sits inside the length, so hull and overall are the same
   size:{hull:8,height:3.1,overall:8,span:16.2},
   contact:[2.6,.7],shelter:[0,0],dust:.10,view:{close:10.5,look:1.35,soft:2.0},

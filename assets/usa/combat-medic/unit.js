@@ -7,6 +7,7 @@ import * as C from '../../../core/kit-classes.js';
 
 export const meta={
   id:'combat-medic',name:'Combat Medic',faction:'usa',kind:'infantry',
+  what:'Medics, 2 men',place:170,
   size:{weapon:.838},
   squad:2,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],

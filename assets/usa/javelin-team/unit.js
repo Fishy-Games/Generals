@@ -6,6 +6,7 @@ import * as C from '../../../core/kit-classes.js';
 
 export const meta={
   id:'javelin-team',name:'Javelin Team',faction:'usa',kind:'infantry',
+  what:'Anti-tank team, 3 men',place:140,
   size:{weapon:.838},
   squad:3,roles:['gunner','rifleman','rifleman'],launcher:'always',contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],

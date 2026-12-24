@@ -6,6 +6,7 @@ import * as C from '../../../core/kit-classes.js';
 
 export const meta={
   id:'kornet-team',name:'Kornet Team',faction:'russia',kind:'infantry',
+  twin:'javelin-team',
   size:{weapon:.90},
   squad:3,roles:['gunner','rifleman','rifleman'],launcher:'always',contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],

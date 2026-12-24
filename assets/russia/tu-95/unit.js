@@ -9,6 +9,7 @@ import {curve,steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js'
 
 export const meta={
   id:'tu-95',name:'Tu-95',faction:'russia',kind:'aircraft',
+  twin:'ac-130',
   // published size in metres. The refuelling probe sits inside the length, so hull and overall are the same
   size:{hull:49.13,height:12.12,overall:49.13,span:50.04},
   contact:[9,7.4],shelter:[0,0],dust:.06,gunLimits:[-25,40],

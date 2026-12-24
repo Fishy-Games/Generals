@@ -16,6 +16,7 @@ export {FRAMING as framing} from '../../../core/base-airfield.js';
 
 export const meta={
   id:'usa-airfield',name:'Airfield',faction:'usa',kind:'building',
+  what:'Airfield. Makes, keeps, rearms and repairs planes. Grows from 1 hangar to 4, then a big hall',place:70,
   size:{hull:98,width:150},     // our own design size: the whole site with every piece in place
   contact:[22.5,17.4],          // half length and half width of the smallest size, with one hangar
   shelter:[0,-5],               // no running gear to keep dark

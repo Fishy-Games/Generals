@@ -7,6 +7,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
   id:'ka-52',name:'Ka-52 Alligator',faction:'russia',kind:'aircraft',
+  twin:'ah-64-apache',
   // published size in metres: hull is the length without rotors, height is to the top of the upper rotor head,
   // overall is with both rotors turning, span is over the pods on the wing tips
   size:{hull:13.53,height:4.95,overall:16,span:7.34},

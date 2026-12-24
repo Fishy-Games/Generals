@@ -10,6 +10,7 @@ import * as K from '../../../core/base.js';
 
 export const meta={
   id:'usa-war-factory',name:'War Factory',faction:'usa',kind:'building',
+  what:'War factory. Makes tanks and other vehicles',place:40,
   size:{hull:22.6,width:19},    // our own design size: the concrete slab
   contact:[11.3,9.5],           // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

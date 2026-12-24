@@ -6,6 +6,7 @@ import * as C from '../../../core/kit-classes.js';
 
 export const meta={
   id:'pkp-team',name:'PKP Machine Gun Team',faction:'russia',kind:'infantry',
+  twin:'m249-team',
   size:{weapon:1.155},
   squad:3,roles:['gunner','rifleman','rifleman'],contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],

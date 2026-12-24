@@ -10,6 +10,7 @@ import * as W from '../../../core/base-walls.js';
 
 export const meta={
   id:'usa-walls',name:'Walls and Gate',faction:'usa',kind:'building',
+  what:'Walls and gate. Pieces that join up',place:80,
   size:{hull:9.27,width:18.17},  // our own layout: how much ground the stretch shown here covers
   contact:[4.7,9.2],
   shelter:[0,-5],                // no running gear to keep dark
