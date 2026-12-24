@@ -26,7 +26,7 @@ export const meta={
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,EARTH}=K,{PI,sin,cos,abs,min,max}=Math;
-const CAST=mix(GRN,CONCRETE,.30,{r:.92,p:.3}),CAP=mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),FELT=mix(GRN2,EARTH,.30,{r:.97,p:.4}),CRANE=shade(GRN,1.35);
+const CAST=mix(GRN,CONCRETE,.30,{r:.92,p:.3}),CAP=mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),FELT=shade(GRN,1.05,{r:.95,p:.08}),CRANE=shade(GRN,1.35);
 
 // ---------- the main sizes
 const S=.16,BZ=-1.7,CW=3.62,CX=[-8.5,-4.75,-1,2.75],RY=6.75;     // slab top, middle of the lane, half width between posts, posts, underside of the roof slabs
