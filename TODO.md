@@ -84,7 +84,7 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Unit | Side | Kind | What it is for | Example to copy | State | Who |
 |---|---|---|---|---|---|---|
 | Spy drone, MQ-9 Reaper | USA | aircraft | Circles a spot the player picks and clears the fog of war below it | F-22 | Decided | **Done** |
-| Spy drone, Orion | Russia | aircraft | The same | F-22 | Type Proposed | Free |
+| Spy drone, Orion | Russia | aircraft | The same | F-22 | Decided | Claimed: Claude |
 | Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | **Done** |
 | Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | **Done** |
 | Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | **Done** |
@@ -93,8 +93,8 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | BMM-80 ambulance | Russia | vehicle | The same | Stryker SHORAD | Proposed | Free |
 | CH-47 Chinook | USA | aircraft | Carries supplies, and light vehicles slung underneath | Black Hawk | Decided | **Done** |
 | Mi-26 | Russia | aircraft | The same | Black Hawk | Decided | **Done** |
-| Mi-8/17 | Russia | aircraft | Carries a squad | Black Hawk | Proposed | Free |
-| Su-57 | Russia | aircraft | Fighter jet | F-22 | Proposed | Free |
+| Mi-8/17 | Russia | aircraft | Carries a squad | Black Hawk | Decided | Claimed: Claude |
+| Su-57 | Russia | aircraft | Fighter jet | F-22 | Decided | Claimed: Claude |
 | AC-130 | USA | aircraft | Circles and fires down | F-22 | Decided | Free |
 | Tu-95 | Russia | aircraft | Bombing passes | F-22 | Proposed | Free |
 
