@@ -145,6 +145,8 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/viewer.js` | Camera, zoom, input |
 | `tools/` | Checker, renderer, exporter |
 | `godot/` | Godot test project |
+| `TODO.md` | How to pick up a job and finish it. The jobs are [issues](https://github.com/Fishy-Games/Generals/issues) |
+| `.github/ISSUE_TEMPLATE/` | The forms for a new idea and for something that is wrong |
 | `DESIGN.md` | Why decisions were made, and the open questions |
 
 Faction is `usa`, `russia`, or `neutral` for places on the map that belong to nobody. Unit ids are lower case with hyphens, such as `t-90m`.
@@ -218,6 +220,18 @@ These are decided for every unit.
 - The paint and camouflage are shaders, so an engine rebuilds them once from the data in the file. That's why no unit may have its own.
 - When gameplay starts, orders, combat and pathfinding go in modules that never import three.js.
 - No setting may exist only inside an engine's editor. Everything must be rebuilt from the repo by command.
+
+## Ideas and jobs
+
+Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-Games/Generals/issues), so anyone can pick one up and work through it at their own pace.
+
+- **One idea, one issue.** Two ideas in one issue get split.
+- **New ideas go there,** not in a list in a file and not in the text of a pull request. If you leave something for later, open an issue for it.
+- **An issue says** what should happen, where to look, and how we see that it is finished.
+- **Labels say what is settled:** `decided` means the owner asked for it, `proposed` is a suggestion, `needs the owner` waits for his choice. Only the owner turns a proposal into a decision.
+- **To take one,** say so in a comment before you start. There is no deadline. If you stop, say that too, so someone else can carry on.
+- **The pull request names its issue** with `Closes #12`, so the issue closes when it is merged.
+- `TODO.md` explains how to do a job. It doesn't list them.
 
 ## Adding or changing a unit
 

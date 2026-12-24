@@ -5,6 +5,7 @@ import {TYPES,spec} from './rules.js';
 import {alive,visible,men} from './match.js';
 import {at as onMap,done} from './base.js';
 import {least,has} from './ammo.js';
+import {riders} from './cabin.js';
 import {CLEAR} from './rules.js';
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const project=(p,C,w,h)=>{p.project(C);return p.z<1&&p.z>-1?[(p.x*.5+.5)*w,(.5-p.y*.5)*h]:null};
@@ -14,12 +15,13 @@ export function makeHud({sheet,mini,army,ground,point}){
   const ring=(C,u,l,r,colour,width)=>{g.beginPath();let pen=0;for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,x=l.X+Math.cos(a)*r,z=l.Z+Math.sin(a)*r,q=screen(C,x,(spec(u).height&&alive(u)?l.y:ground(x,z))+.25,z);if(q){g[pen?'lineTo':'moveTo'](...q);pen=1}else pen=0}g.lineWidth=width+1.6;g.strokeStyle='#14110d90';g.stroke();g.lineWidth=width;g.strokeStyle=colour;g.stroke()};
   // where every unit is on the screen now, for drawing and for picking: [{u, x, y, r}]
   let spots=[];
-  function draw(C,dt,{match,side,chosen,box,far,laying}){const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1);if(sheet.width!==Math.round(w*r)||sheet.height!==Math.round(h*r)){sheet.width=Math.round(w*r);sheet.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);spots=[];places=[];if(!match)return;
-    grounds(C,match,side,chosen,laying);
+  function draw(C,dt,{match,side,chosen,box,far,laying,plan}){const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1);if(sheet.width!==Math.round(w*r)||sheet.height!==Math.round(h*r)){sheet.width=Math.round(w*r);sheet.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);spots=[];places=[];if(!match)return;
+    grounds(C,match,side,chosen,laying);if(plan)planned(C,plan);
+    for(const id of chosen){const u=match.byId.get(id);if(u&&alive(u)&&u.side===side)duties(C,match,u)}
     // where the last orders sent them
     for(let i=calls.length;i--;){const c=calls[i];c.t+=dt;if(c.t>.9){calls.splice(i,1);continue}const q=screen(C,c.x,ground(c.x,c.z)+.3,c.z);if(!q)continue;const k=c.t/.9;g.globalAlpha=1-k;g.strokeStyle=c.hot?'#ff9a86':'#ffe3b0';g.lineWidth=2.5;for(let a=0;a<4;a++){const b=a*Math.PI/2+Math.PI/4,d=26-16*k;g.beginPath();g.moveTo(q[0]+Math.cos(b)*d,q[1]+Math.sin(b)*d*.6);g.lineTo(q[0]+Math.cos(b)*(d+9),q[1]+Math.sin(b)*(d+9)*.6);g.stroke()}g.globalAlpha=1}
-    const list=[];for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const T=spec(u),l=army.look(u);if(l.X===undefined)continue;const top=T.house?13:T.men?2.6:T.height?4.5:3.6,q=screen(C,l.X,l.y+top,l.Z);if(!q||q[0]<-40||q[0]>w+40||q[1]<-40||q[1]>h+40)continue;const m=screen(C,l.X,l.y+1,l.Z),e=C.matrixWorld.elements,d=Math.hypot(l.X-e[12],l.y-e[13],l.Z-e[14]),px=h/(2*Math.tan(C.fov*Math.PI/360)*d);
-      const s={u,T,l,x:q[0],y:q[1],mx:m?m[0]:q[0],my:m?m[1]:q[1],r:Math.max(20,T.radius*px*1.15),px,a:ss(T.men?110:170,T.men?190:270,d),sel:chosen.has(u.id)};spots.push(s);list.push(s)}
+    const list=[];for(const u of match.units){if(!alive(u)||u.in||!visible(match,u,side))continue;const T=spec(u),l=army.look(u);if(l.X===undefined)continue;const top=T.house?13:T.men?2.6:T.height?4.5:3.6,q=screen(C,l.X,l.y+top,l.Z);if(!q||q[0]<-40||q[0]>w+40||q[1]<-40||q[1]>h+40)continue;const m=screen(C,l.X,l.y+1,l.Z),e=C.matrixWorld.elements,d=Math.hypot(l.X-e[12],l.y-e[13],l.Z-e[14]),px=h/(2*Math.tan(C.fov*Math.PI/360)*d);
+      const s={u,T,l,x:q[0],y:q[1],mx:m?m[0]:q[0],my:m?m[1]:q[1],r:Math.max(20,T.radius*px*(u.type==='airfield'?.5:1.15)),px,a:ss(T.men?110:170,T.men?190:270,d),sel:chosen.has(u.id)};spots.push(s);list.push(s)}
     for(const s of list)if(s.sel)ring(C,s.u,s.l,s.T.radius*.82,'#ffe3b0',1.6);
     const t=match.byId.get(box?.over);if(t&&alive(t)&&t.side!==side){const l=army.look(t);ring(C,t,l,spec(t).radius+1,'#ff8d78',2)}
     list.sort((a,b)=>a.y-b.y);const k=Math.min(1.15,Math.max(.95,w/1200)),made=[];
@@ -29,6 +31,8 @@ export function makeHud({sheet,mini,army,ground,point}){
       if(T.house&&!done(u)){const b=Math.max(40,Math.min(90,T.radius*s.px*1.5));bar(s.x-b/2,y,b,u.built,0,0,foe);continue}const own=!foe&&T.weapons.length>0,empty=own&&low(u),fed=own&&filling(u);if(empty||fed)round(s.x+Math.max(26,Math.min(70,T.radius*s.px*1.5))/2+11,y,1,fed);if(own&&(s.sel||fed)){const b=Math.max(26,Math.min(70,T.radius*s.px*1.5));stores(s.x-b/2,y,b,u)}const hp=u.health/T.health;if(!s.sel&&!fed&&hp>.995&&(!foe||T.house))continue;const b=Math.max(26,Math.min(70,T.radius*s.px*1.5));bar(s.x-b/2,y,b,hp,T.men,men(u),foe)}
     for(const s of made){const foe=s.u.side!==side,T=s.T;g.globalAlpha=s.a;if(s.sel){g.beginPath();g.arc(s.x,s.y-10,20*k,0,7);g.fillStyle='#ffe3b03a';g.fill();g.lineWidth=2.4;g.strokeStyle='#ffe3b0';g.stroke()}sign(g,s.T.sign,s.x,s.y-10,k,foe?1:0,1.6);const up=s.T.house&&!done(s.u),hp=up?s.u.built:s.u.health/s.T.health;if(hp<.995||s.sel)bar(s.x-13*k,s.y+(foe?7:3)*k,26*k,hp,0,0,foe);if(!foe&&T.weapons.length){const u=s.u,fed=filling(u);if(s.sel||fed)stores(s.x-13*k,s.y+3*k,26*k,u);if(fed||low(u))round(s.x-19*k,s.y-9*k,k,fed)}
       if(s.n>1){g.font='600 16px "Barlow Condensed","Arial Narrow",sans-serif';g.textAlign='left';g.lineWidth=3;g.strokeStyle='#14110dcc';g.strokeText('×'+s.n,s.x+17*k,s.y-5);g.fillStyle='#fff';g.fillText('×'+s.n,s.x+17*k,s.y-5)}g.globalAlpha=1}
+    // how many soldiers ride in a carrier
+    for(const s of list)if(s.u.side===side&&s.u.riders?.length){const n=riders(match,s.u).reduce((a,u)=>a+men(u),0);if(!n)continue;const x=s.x+(s.a>.4?19*k:Math.max(26,Math.min(70,s.T.radius*s.px*1.5))/2+22),y=s.a>.4?s.y+5:s.y;g.fillStyle='#ffe3b0';g.strokeStyle='#14110de0';g.lineWidth=2.5;g.beginPath();g.arc(x,y-7,2.6,0,7);g.moveTo(x-4,y+2);g.quadraticCurveTo(x,y-7,x+4,y+2);g.closePath();g.stroke();g.fill();say(String(n),x+11,y+2,15,'#ffe3b0')}
     // money coming in
     for(let i=pays.length;i--;){const p=pays[i];if((p.t+=dt)<0)continue;if(p.t>2){pays.splice(i,1);continue}const q=screen(C,p.x,ground(p.x,p.z)+9+p.t*2,p.z);if(!q)continue;g.globalAlpha=Math.min(1,2-p.t);say(p.text,q[0],q[1],18,'#ffe3b0');g.globalAlpha=1}
     if(box?.on){const x=Math.min(box.x0,box.x1),y=Math.min(box.y0,box.y1),a=Math.abs(box.x1-box.x0),b=Math.abs(box.y1-box.y0);g.fillStyle='#ffe3b01f';g.fillRect(x,y,a,b);g.lineWidth=1.5;g.strokeStyle='#ffe3b0';g.strokeRect(x,y,a,b)}}
@@ -38,6 +42,11 @@ export function makeHud({sheet,mini,army,ground,point}){
   function round(x,y,k,full){g.beginPath();g.moveTo(x-3*k,y+7*k);g.lineTo(x-3*k,y-2*k);g.quadraticCurveTo(x-2.6*k,y-6*k,x,y-9*k);g.quadraticCurveTo(x+2.6*k,y-6*k,x+3*k,y-2*k);g.lineTo(x+3*k,y+7*k);g.closePath();g.lineWidth=3;g.strokeStyle='#14110de0';g.stroke();g.fillStyle=full?'#e9c48c':'#ff8d78';g.fill()}
   const say=(s,x,y,size,colour='#fff')=>{g.font=`600 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.lineWidth=3.5;g.strokeStyle='#14110de0';g.strokeText(s,x,y);g.fillStyle=colour;g.fillText(s,x,y)};
   const path=(C,pts,shut)=>{g.beginPath();let pen=0;for(const[x,z]of pts){const q=screen(C,x,ground(x,z)+.3,z);if(!q){pen=0;continue}g[pen?'lineTo':'moveTo'](...q);pen=1}if(shut)g.closePath()};
+  // an order that is being given, and the one a selected unit is carrying out
+  const dash=(C,pts,shut,colour,w=2)=>{path(C,pts,shut);g.setLineDash([9,7]);g.lineWidth=w+1.6;g.strokeStyle='#14110d80';g.stroke();g.lineWidth=w;g.strokeStyle=colour;g.stroke();g.setLineDash([])},dot=(C,[x,z],colour)=>{const q=screen(C,x,ground(x,z)+.3,z);if(!q)return;g.beginPath();g.ellipse(q[0],q[1],8,4.6,0,0,7);g.lineWidth=2.4;g.strokeStyle=colour;g.stroke()};
+  const span=(a,b)=>{const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/25));return Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n])},around=(x,z,r)=>Array.from({length:48},(_,i)=>[x+Math.cos(i/24*Math.PI)*r,z+Math.sin(i/24*Math.PI)*r]);
+  function planned(C,p){const c='#ffe3b0';if(p.a)dot(C,p.a,c);if(!p.to)return;if(p.kind==='patrol'&&p.a)dash(C,span(p.a,p.to),false,c);if(p.kind==='circle'&&p.a)dash(C,around(...p.a,p.r),true,c);else dot(C,p.to,c)}
+  function duties(C,match,u){const o=u.order,c='#ffe3b090';if(o.kind==='patrol'){dash(C,span(o.a,o.b),false,c,1.5);dot(C,o.a,c);dot(C,o.b,c)}else if(o.kind==='circle')dash(C,around(o.cx,o.cz,o.r),true,c,1.5);else if(o.kind==='guard'){dash(C,around(o.cx,o.cz,14),true,c,1.5)}else if(o.kind==='board'){const v=match.byId.get(o.target);if(v)dash(C,[[u.x,u.z],[v.x,v.z]],false,c,1.5)}}
   // what lies on the ground: caches, wells, meeting points, and the plan of a building about to go up
   function grounds(C,match,side,chosen,laying){const e=C.matrixWorld.elements,k=Math.min(1.15,Math.max(.95,innerWidth/1200));
     for(const s of match.sites){const y=ground(s.x,s.z),q=screen(C,s.x,y+8.5,s.z),m=screen(C,s.x,y+1,s.z);if(!q||q[0]<-30||q[0]>innerWidth+30||q[1]<-30||q[1]>innerHeight+30)continue;// low down, only the near ones: the rest would crowd the skyline
@@ -60,10 +69,10 @@ export function makeHud({sheet,mini,army,ground,point}){
   const turned=(m,side)=>{if(side){m.translate(M,M);m.rotate(Math.PI)}},fog=document.createElement('canvas');fog.width=fog.height=M;const fg=fog.getContext('2d');
   let next=0;function small(C,dt,{match,side,chosen,corners}){for(const p of pings)p.t+=dt;while(pings.length&&pings[0].t>3)pings.shift();if((next-=dt)>0)return;next=.1;if(!back)paint();const r=2;if(mini.width!==M*r){mini.width=mini.height=M*r}mg.setTransform(r,0,0,r,0,0);mg.fillStyle='#17130e';mg.fillRect(0,0,M,M);mg.save();turned(mg,side);mg.drawImage(back,0,0);
     // ground nobody on your side can see is darker
-    fg.globalCompositeOperation='source-over';fg.clearRect(0,0,M,M);fg.fillStyle='#120e0a8c';fg.fillRect(0,0,M,M);fg.globalCompositeOperation='destination-out';for(const u of match.units)if(u.side===side&&alive(u)){fg.beginPath();fg.arc(on(u.x),on(u.z),spec(u).sight/SIZE*M,0,7);fg.fill()}mg.drawImage(fog,0,0);
+    fg.globalCompositeOperation='source-over';fg.clearRect(0,0,M,M);fg.fillStyle='#120e0a8c';fg.fillRect(0,0,M,M);fg.globalCompositeOperation='destination-out';for(const u of match.units)if(u.side===side&&alive(u)&&!u.in){fg.beginPath();fg.arc(on(u.x),on(u.z),spec(u).sight/SIZE*M,0,7);fg.fill()}mg.drawImage(fog,0,0);
     if(corners.length===4){mg.beginPath();corners.forEach((c,i)=>mg[i?'lineTo':'moveTo'](on(c[0]),on(c[1])));mg.closePath();mg.lineWidth=2;mg.strokeStyle='#fff';mg.stroke()}
     for(const s of match.sites){mg.save();mg.translate(on(s.x),on(s.z));if(side)mg.rotate(Math.PI);spotSign(mg,s.kind,0,0,.52,s.flag[side],s.kind==='cache'?s.left/s.full:1);mg.restore()}
-    for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const x=on(u.x),z=on(u.z),s=u.type==='centre'?6:spec(u).house?3.8:3.2;mg.fillStyle=u.side!==side?'#f0604e':chosen.has(u.id)?'#ffe9bd':'#6fb7ee';mg.strokeStyle='#14110d';mg.lineWidth=1.3;mg.beginPath();if(spec(u).house){mg.save();mg.translate(x,z);mg.rotate(Math.PI/4);mg.rect(-s,-s,s*2,s*2);mg.restore()}else mg.arc(x,z,s,0,7);mg.fill();mg.stroke()}
+    for(const u of match.units){if(!alive(u)||u.in||!visible(match,u,side))continue;const x=on(u.x),z=on(u.z),s=u.type==='centre'?6:spec(u).house?3.8:3.2;mg.fillStyle=u.side!==side?'#f0604e':chosen.has(u.id)?'#ffe9bd':'#6fb7ee';mg.strokeStyle='#14110d';mg.lineWidth=1.3;mg.beginPath();if(spec(u).house){mg.save();mg.translate(x,z);mg.rotate(Math.PI/4);mg.rect(-s,-s,s*2,s*2);mg.restore()}else mg.arc(x,z,s,0,7);mg.fill();mg.stroke()}
     for(const p of pings){mg.beginPath();mg.arc(on(p.x),on(p.z),4+p.t%1*20,0,7);mg.lineWidth=2.5;mg.globalAlpha=1-p.t%1;mg.strokeStyle='#ff7d6a';mg.stroke();mg.globalAlpha=1}mg.restore()}
   // a tap on the small map, as a place in the world
   const place=(e,side)=>{const b=mini.getBoundingClientRect(),k=side?-1:1,f=(v,a,l)=>Math.max(-960,Math.min(960,((v-a)/l-.5)*SIZE*k));return[f(e.clientX,b.left,b.width),f(e.clientY,b.top,b.height)]};

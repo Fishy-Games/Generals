@@ -98,6 +98,8 @@ export const CLIPS={aim:{loop:1},idle:{loop:1},
   rocket_ready:{loop:0},rocket_aim:{loop:1},rocket_fire:{loop:0},rocket_stow:{loop:0},
   // engineers and medics: kneel with the rifle on its sling and work with both hands
   work:{loop:1},
+  // riding: ducked, with high steps, up a ramp and through a low door. Then sitting on the bench, rifle between the knees with its muzzle down
+  board:{loop:1,speed:1.6},sit:{loop:1},
   // machine gunners: long bursts from the ground with the gun on its bipod
   suppress:{loop:1}};
 // the movements a soldier has: the rocket ones need a launcher, work needs a tool, suppress needs a bipod
@@ -137,6 +139,8 @@ export function soldierClips(P){
     let v0=CLIPS['walk_'+k].speed,o={L:side?1.02:1.10,duty:.60,max:.66,hip:.868,lean:.05};add('walk_'+k,o.L/v0,gait(d,v0,o));
     v0=CLIPS['run_'+k].speed;o={L:side?1.55:k=='back'?1.6:2.05,duty:side?.40:.36,max:.80,hip:side?.835:.838,lean:.17,low:1};add('run_'+k,o.L/v0,gait(d,v0,o));
     v0=CLIPS['crouch_'+k].speed;o={L:side?.84:.98,duty:.60,max:.60,hip:.60,lean:.04,crouch:1,fwd:[.03,-.03]};add('crouch_'+k,o.L/v0,gait(d,v0,o))}
+  {const v0=CLIPS.board.speed,step=gait([1,0],v0,{L:1.02,duty:.60,max:.60,hip:.70,lean:.10,crouch:.85,low:1,fwd:[.02,-.02]});add('board',1.02/v0,t=>{const p=step(t);return{...p,feet:p.feet.map((f,i)=>{const u=fr(t+[0,.5][i]),up=u>.6?sin((u-.6)/.4*PI):0;return{...f,at:[f.at[0],f.at[1]+.10*up,f.at[2]]}})}});
+    add('sit',5,t=>{const b=breathe(t);return{hips:[-.06,.50,0],hipsQ:turn(.10),spineQ:turn(.02),chestQ:turn(-.10+.006*b),neckQ:turn(-.12),headQ:turn(-.10+.02*sin(t*TAU),.25*sin(t*TAU)),aimQ:turn(-.75,.30,.0),butt:[.05,-.09,-.02],feet:[0,1].map(i=>{const z=i?1:-1;return{at:[.40,.10,z*.15],q:foot(i,z*-.12),pole:[.7,1,z*.12]}})}})}
   add('crouch',3.2,crouch);add('prone',3.4,prone(1,0));add('prone_forward',.72/.6,prone(1,1));add('prone_back',.72/.5,prone(-1,1));add('pinned',4,pinned);
   if(P.J.bipod)add('suppress',3,t=>{const s=t*3,on=s<1.1||s>1.5&&s<2.2,k=on?1-.75*fr(s*10):0,a=prone(1,0)(0);return{...a,chestQ:a.chestQ.clone().multiply(turn(.007*k)),headQ:turn(-.02+.005*k),aimQ:turn(.004*k,.012*sin(t*TAU)),butt:[-.007*k,.030,0]}});
   // blend two whole poses

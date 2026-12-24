@@ -6,7 +6,7 @@ export const KINDS={shell:'Shell',bullet:'Bullets',burst:'Cannon rounds',missile
 export const FIELDS={
   health:['Hitpoints','',1,20000,10,'How much damage it takes before it is destroyed'],armour:['Armour type','',ARMOUR,'','','Decides which damage number of a weapon counts'],
   speed:['Speed','m/s',0,400,.1,'Across country. Vehicles are faster on roads'],accel:['Acceleration','m/s²',.1,60,.1,'How quickly it gets up to speed'],turn:['Turning','rad/s',.05,12,.05,'How fast the body turns. 3.14 is half a circle a second'],turret:['Turret turning','rad/s',.05,12,.05,'The same for the turret'],
-  sight:['Sight','m',10,2000,10,'How far it sees'],radar:['Radar','m',10,3000,10,'How far it finds aircraft'],height:['Flying height','m',5,400,1,'Above the ground'],men:['Soldiers','',1,12,1,'Men in the squad. Hitpoints are shared between them'],
+  sight:['Sight','m',10,2000,10,'How far it sees'],radar:['Radar','m',10,3000,10,'How far it finds aircraft'],height:['Flying height','m',5,400,1,'Above the ground'],fuel:['Time in the air','s',10,3600,10,'Then it flies home by itself'],seats:['Seats for soldiers','',1,40,1,'How many can ride in it'],men:['Soldiers','',1,12,1,'Men in the squad. Hitpoints are shared between them'],
   cost:['Price','$',0,50000,50,'Paid when it is ordered'],time:['Time to make','s',1,600,1,'With enough power'],power:['Power','',-50,50,1,'Above 0 makes power, below 0 uses it']};
 export const WEAPON={
   range:['Range','m',1,4000,5,'The furthest it can hit'],reload:['Reload between shots','s',.05,120,.05,'The wait after each shot. It varies by 8% either way'],velocity:['Projectile velocity','m/s',5,3000,5,'How fast the shot flies. Slow shots land later'],

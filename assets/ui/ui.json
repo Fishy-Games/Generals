@@ -259,5 +259,16 @@
     "termsDate": "16 December 2026",
     "conditions": "Never present them as made by a person. The AI-origin mark is written inside each file. Outputs may not be unique",
     "note": "Our reading of the terms, not legal advice. The terms of the two picture models were not read separately"
+  },
+  "ownRenders": {
+    "note": "Cut from the standard renders of our own models, not made by AI",
+    "files": [
+      "f-22-raptor.webp",
+      "su-57.webp",
+      "ac-130.webp",
+      "tu-95.webp",
+      "usa-airfield.webp",
+      "russia-airfield.webp"
+    ]
   }
 }

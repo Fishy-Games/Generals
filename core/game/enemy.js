@@ -3,16 +3,25 @@ import {SPECS,spec,LEVELS,MOST} from './rules.js';
 import {order,alive,visible} from './match.js';
 import {fits,at,done,count,owns} from './base.js';
 import {has,full} from './ammo.js';
+import {room} from './cabin.js';
+import {based,slots} from './planes.js';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides[side],home=m.units.find(u=>u.side===side&&u.type==='centre'),goal=m.units.find(u=>u.side!==side&&u.type==='centre'),sent=new Set(),groups=[],spot={x:home.x,z:home.z,turn:home.turn},there={x:goal.x,z:goal.z};let next=L.first,guard=0,wave=0,made=0,tried={};
   const give=o=>order(m,side,o),send=(us,to)=>us.length&&give({kind:'advance',ids:us.map(u=>u.id),x:to.x,z:to.z});
   // where an attack gathers: on its own side, short of the river. Each attack may take another way across
   const ways=[0,.42,-.42],rally=k=>{const a=ways[k%3],x=spot.x*.3,z=spot.z*.3;return{x:x+-z*a*2.2,z:z+x*a*2.2}};
   // looks for open ground, starting next to what the building should be near
-  const place=(type,to,least)=>{let best=null,b=1e9;for(let r=least;r<least+95;r+=9)for(let i=0;i<20;i++){const a=i/20*Math.PI*2,x=to.x+Math.cos(a)*r,z=to.z+Math.sin(a)*r,turn=spot.turn+(type==='supply'?Math.round(((Math.atan2(-(to.z-z),to.x-x)-spot.turn)/(Math.PI/4)))*Math.PI/4:0);
+  const place=(type,to,least)=>{let best=null,b=1e9;for(let r=least;r<least+(type==='airfield'?150:95);r+=9)for(let i=0;i<20;i++){const a=i/20*Math.PI*2,x=to.x+Math.cos(a)*r,z=to.z+Math.sin(a)*r,turn=type==='airfield'?spot.turn+(i%4)*Math.PI/2:spot.turn+(type==='supply'?Math.round(((Math.atan2(-(to.z-z),to.x-x)-spot.turn)/(Math.PI/4)))*Math.PI/4:0);
       const[fx,fz]=at({x,z,turn},22,0),score=r+Math.hypot(fx-to.x,fz-to.z)*.3+(type==='supply'?far({x,z},spot)*.25:Math.abs(far({x,z},spot)-70)*.3);if(score<b&&!fits(m,side,type,x,z,turn)){b=score;best={x,z,turn}}}return best};
-  return function think(){if(m.over||m.tick%5)return;const mine=m.units.filter(u=>u.side===side&&alive(u)),army=mine.filter(u=>spec(u).weapons.length),seen=m.units.filter(u=>u.side!==side&&alive(u)&&visible(m,u,side)),foes=seen.filter(u=>spec(u).weapons.length);
-    if(m.tick%20===0)fight(mine,army,seen,foes);if(m.tick%Math.round(L.think*10)===0)grow(mine,army,foes)};
+  return function think(){if(m.over||m.tick%5)return;const mine=m.units.filter(u=>u.side===side&&alive(u)),army=mine.filter(u=>spec(u).weapons.length&&!spec(u).plane&&!u.in),seen=m.units.filter(u=>u.side!==side&&alive(u)&&visible(m,u,side)),foes=seen.filter(u=>spec(u).weapons.length);
+    if(m.tick%20===0){ride(mine,foes,seen);sky(mine,seen)}if(m.tick%20===0)fight(mine,army,seen,foes);if(m.tick%Math.round(L.think*10)===0)grow(mine,army,foes)};
+
+  // squads ride to the front in the carriers that go there, and get out when the enemy is near
+  function ride(mine,foes,seen){for(const v of mine){if(v.goTo&&v.order.kind==='idle'&&v.door===0&&(v.riders.length||m.t-v.taxi>45)){give({kind:'advance',ids:[v.id],x:v.goTo.x,z:v.goTo.z});v.goTo=null}if(v.riders?.length&&!v.letOut&&(m.t-v.hurt<3||seen.some(f=>far(f,v)<230)))give({kind:'unload',ids:[v.id]})}}
+  function board(us,to){const cars=us.filter(u=>spec(u).seats&&room(m,u)>4),feet=us.filter(u=>u.type==='squad');for(let i=0;i<Math.min(cars.length,feet.length);i++)if(far(cars[i],feet[i])<250){give({kind:'load',ids:[feet[i].id,cars[i].id]});cars[i].taxi=m.t;cars[i].goTo=to}}
+  // planes: jets watch over the base, or go for an aircraft that was seen. The giant goes for the nearest building it knows
+  function sky(mine,seen){for(const u of mine){if(!spec(u).plane||u.back)continue;const calm=['idle','hold'].includes(u.order.kind);if(u.type==='jet'){const t=seen.filter(t=>spec(t).move==='air'&&!t.in).sort((a,b)=>far(a,spot)-far(b,spot))[0];if(t&&u.order.kind!=='attack')give({kind:'attack',ids:[u.id],target:t.id});else if(!t&&calm&&u.phase!=='rearm')give({kind:'circle',ids:[u.id],x:spot.x*.8,z:spot.z*.8,r:260})}
+      else if(calm&&u.phase!=='rearm'){const t=seen.filter(t=>spec(t).house||spec(t).move==='vehicle').sort((a,b)=>far(a,spot)-far(b,spot))[0];if(t)give({kind:'attack',ids:[u.id],target:t.id})}}}
 
   function fight(mine,army,seen,foes){const here=u=>mine.some(h=>spec(h).house&&far(u,h)<190),near=foes.filter(here);
     // a unit whose main weapon is empty goes to get more, unless it is in a fight
@@ -23,17 +32,17 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
     for(const g of groups){const us=army.filter(u=>g.ids.has(u.id));if(!us.length){g.done=true;continue}
       // wait until most have gathered. Soldiers set off first and helicopters last, so they arrive together
       if(!g.go){const near=us.filter(u=>far(u,g.at)<110);if(m.t-g.t<25||near.length<us.length*.85&&m.t-g.t<260)continue;g.go=m.t}
-      const late={soldier:0,vehicle:g.foot?60:0,air:g.foot?85:14},free=us.filter(u=>u.order.kind==='idle'&&!u.target&&!away(u)&&m.t-g.go>=late[spec(u).move]);if(free.length){const c=free[0],by=(l,d)=>l.filter(t=>far(t,c)<d).sort((a,b)=>far(a,c)-far(b,c)||a.id-b.id)[0];send(free,by(foes,420)||aim.slice().sort((a,b)=>far(a,c)-far(b,c))[0])}}
+      const late={soldier:0,vehicle:g.foot?60:0,air:g.foot?85:14},free=us.filter(u=>u.order.kind==='idle'&&!u.target&&!away(u)&&!(u.taxi&&m.t-u.taxi<45&&!u.riders?.length)&&m.t-g.go>=late[spec(u).move]);if(free.length){const c=free[0],by=(l,d)=>l.filter(t=>far(t,c)<d).sort((a,b)=>far(a,c)-far(b,c)||a.id-b.id)[0];send(free,by(foes,420)||aim.slice().sort((a,b)=>far(a,c)-far(b,c))[0])}}
     for(let i=groups.length;i--;)if(groups[i].done)groups.splice(i,1);
     if(m.t<next)return;const rest=army.filter(u=>!sent.has(u.id)&&u.order.kind!=='capture'&&!away(u)),size=Math.min(40,L.send[0]+wave*L.send[1]);if(rest.length<size&&m.t<next+L.gap*(level==='hard'?4:1.5))return;
     // a few stay at home
-    const stay=wave&&level!=='easy'?2:0,go=rest.sort((a,b)=>far(a,there)-far(b,there)||a.id-b.id).slice(0,Math.max(1,rest.length-stay));if(!go.length||rest.length<4)return;next=m.t+L.gap;for(const u of go)sent.add(u.id);const to=rally(wave++);groups.push({ids:new Set(go.map(u=>u.id)),at:to,t:m.t,foot:go.some(u=>spec(u).move==='soldier')});send(go,to)}
+    const stay=wave&&level!=='easy'?2:0,go=rest.sort((a,b)=>far(a,there)-far(b,there)||a.id-b.id).slice(0,Math.max(1,rest.length-stay));if(!go.length||rest.length<4)return;next=m.t+L.gap;for(const u of go)sent.add(u.id);const to=rally(wave++);groups.push({ids:new Set(go.map(u=>u.id)),at:to,t:m.t,foot:go.some(u=>spec(u).move==='soldier')});send(go,to);board(go,to)}
 
   function grow(mine,army,foes){const of=t=>mine.filter(u=>u.type===t),up=t=>of(t).filter(done),n=t=>of(t).length,coming=t=>mine.reduce((k,h)=>k+(h.queue||[]).filter(q=>q===t).length,0),train=(h,type)=>h&&h.queue.length<2&&give({kind:'train',from:h.id,type}),idle=u=>u.order.kind==='idle';
     const left=s=>s.kind==='cache'&&s.left>600,caches=m.sites.filter(left).sort((a,b)=>far(a,spot)-far(b,spot)),served=s=>of('supply').some(h=>far(h,s)<130),fresh=caches.find(s=>!served(s)&&!foes.some(f=>far(f,s)<200)),working=caches.filter(served),trucks=of('truck');
     // what to put up next, most needed first
     let want=null;const use=SPECS[side].centre.power;if(!n('centre'))want=['centre',spot,0];else if(!n('supply'))want=['supply',caches[0],26];else if(!n('barracks'))want=['barracks',spot,30];else if(!n('power'))want=['power',spot,30];else if(!n('factory'))want=['factory',spot,34];
-    else if(S.made-S.used<3)want=['power',spot,30];else if(fresh&&(!working.length||working.every(s=>s.left<6000)||n('supply')<L.centres&&m.t>200))want=['supply',fresh,26];else if(!n('heliport')&&m.t>300&&level!=='easy')want=['heliport',spot,46];else if(n('factory')<L.factories&&trucks.length>3)want=['factory',spot,34];else if(S.money>4000&&n('barracks')<2)want=['barracks',spot,30];
+    else if(S.made-S.used<3)want=['power',spot,30];else if(fresh&&(!working.length||working.every(s=>s.left<6000)||n('supply')<L.centres&&m.t>200))want=['supply',fresh,26];else if(!n('heliport')&&m.t>300&&level!=='easy')want=['heliport',spot,46];else if(n('factory')<L.factories&&trucks.length>3)want=['factory',spot,34];else if(level!=='easy'&&!n('airfield')&&m.t>660&&n('heliport'))want=['airfield',spot,90];else if(S.money>4000&&n('barracks')<2)want=['barracks',spot,30];
     const building=mine.some(h=>spec(h).house&&!done(h)),team=of('engineer');if(building&&S.money<2500)want=null;
     if(want&&want[1]&&team.length&&!(tried[want[0]]>m.t)){const[type,to,least]=want;if(S.money>=SPECS[side][type].cost&&(!SPECS[side][type].needs||owns(m,side,SPECS[side][type].needs))){const p=place(type,to,least);tried[type]=m.t+(p?2:30);if(p)give({kind:'build',type,...p})}}
     const keep=(want&&!building?SPECS[side][want[0]].cost:0)+(up('factory').length&&!S.has.has('flags')&&!coming('flags')?500:0),spare=S.money-keep-L.spare,centre=up('centre')[0];
@@ -49,4 +58,5 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
     // the army: mostly tanks, with a share of everything else
     if(count(m,side)>=MOST-4||army.length>=L.army||spare<300&&!foes.some(f=>far(f,spot)<220))return;let money=Math.max(spare,foes.some(f=>far(f,spot)<220)?S.money:0);const buy=(h,type)=>{if(h&&h.queue.length<2&&money>=SPECS[side][type].cost){money-=SPECS[side][type].cost;give({kind:'train',from:h.id,type});made++}};
     const air=foes.some(f=>f.type==='heli'),share=t=>n(t)+coming(t);
+    for(const h of up('airfield')){if(based(m,h).filter(u=>u.type==='jet').length+h.queue.filter(q=>q==='jet').length<Math.min(2,slots(h,'jet').length))buy(h,'jet');else if(level==='hard'&&h.size<4&&!h.queue.length&&money>9000){give({kind:'train',from:h.id,type:'grow'});money-=2500}else if(slots(h,'giant').length&&!based(m,h).some(u=>u.type==='giant')&&!h.queue.includes('giant'))buy(h,'giant')}
     for(const h of up('factory'))buy(h,(air?share('air')<3:share('air')<Math.floor(army.length/12))?'air':share('carrier')*2<share('tank')?'carrier':'tank');for(const h of up('heliport'))if(share('heli')<4)buy(h,'heli');for(const h of up('barracks'))if(share('squad')+share('rocket')<(up('factory').length?L.army*.4:5))buy(h,share('rocket')*2<share('squad')?'rocket':'squad')}}
