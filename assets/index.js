@@ -37,6 +37,7 @@ export const UNITS={
   'ka-52':()=>import('./russia/ka-52/unit.js'),
   'mi-26':()=>import('./russia/mi-26/unit.js'),
   'pantsir-s1':()=>import('./russia/pantsir-s1/unit.js'),
+  'orion':()=>import('./russia/orion/unit.js'),
   'kamaz-6350':()=>import('./russia/kamaz-6350/unit.js'),
   'chaborz-m3':()=>import('./russia/chaborz-m3/unit.js'),
   'motor-rifleman':()=>import('./russia/motor-rifleman/unit.js'),
