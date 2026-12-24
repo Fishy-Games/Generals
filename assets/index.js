@@ -14,6 +14,7 @@ export const UNITS={
   'combat-medic':()=>import('./usa/combat-medic/unit.js'),
   'usa-command-centre':()=>import('./usa/usa-command-centre/unit.js'),
   'usa-watch-tower':()=>import('./usa/usa-watch-tower/unit.js'),
+  'usa-machine-gun-nest':()=>import('./usa/usa-machine-gun-nest/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'ka-52':()=>import('./russia/ka-52/unit.js'),
@@ -26,4 +27,5 @@ export const UNITS={
   'field-medic':()=>import('./russia/field-medic/unit.js'),
   'russia-command-centre':()=>import('./russia/russia-command-centre/unit.js'),
   'russia-watch-tower':()=>import('./russia/russia-watch-tower/unit.js'),
+  'russia-machine-gun-nest':()=>import('./russia/russia-machine-gun-nest/unit.js'),
 };
