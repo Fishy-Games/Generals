@@ -142,7 +142,7 @@ function dock(b){
   // canopy over the dock: tapered brackets, sheet roof, a sign board on the edge
   const y0=5.10,y1=4.92,xe=.75;for(let i=0;i<6;i++){const z=Z0+.35+i*(L-.7)/5;b.prism([[X1,y0-.62],[X1+.10,y0-.62],[xe,y1-.14],[xe,y1-.02],[X1,y0-.02]],z-.06,z+.06,.010,TAN2)}
   b.at((X1+xe)/2,(y0+y1)/2+.02,(Z0+Z1)/2,0,0,-atan2(y0-y1,xe-X1)).box(0,0,0,xe-X1+.05,.05,L+.10,.008,TAN2).pop();b.at(xe+.05,y1+.045,Z1+.05,-(PI/2-atan2(y0-y1,xe-X1)),PI/2,0);K.profiled(b,0,L+.10,0,hypot(xe-X1,y0-y1)-.02,ROOF,{pitch:.42,depth:.045});b.pop();
-  b.box(xe+.06,y1-.02,(Z0+Z1)/2,.09,.26,L+.16,.012,TAN2);b.box(xe+.14,y1+.12,BZ,.07,.74,4.9,.012,PANEL);for(const s of[-1,1])b.box(xe+.09,y1+.12,BZ+s*2.0,.06,.5,.10,.008,DARK);
+  b.box(xe+.06,y1-.02,(Z0+Z1)/2,.09,.26,L+.16,.012,TAN2);b.box(xe+.14,y1+.12,BZ,.07,.74,4.9,.012,shade(DARK,1.1));for(const s of[-1,1])b.box(xe+.09,y1+.12,BZ+s*2.0,.06,.5,.10,.008,DARK);
   for(const z of[-6.6,-1.9,2.6]){b.at(-.7,y0-.12,z,0,PI/2,0);K.striplight(b,1.4);b.pop()}
   // rail the two doors hang from, stops, hood; door frames; lamps and boxes on the wall
   const xr=X1+.17,yr=DH+.17;b.box(X1+.11,yr+.10,-1.95,.24,.05,13.2,.008,TAN2);b.box(X1+.22,yr+.03,-1.95,.03,.17,13.2,.006,TAN2);b.box(xr-.03,yr,-1.95,.05,.05,13.1,.004,STEEL);for(let i=0;i<9;i++)b.box(X1+.08,yr+.02,-8.3+i*1.58,.10,.14,.08,.008,DARK);
@@ -202,7 +202,7 @@ export function build(){
   const g=ventilator(),radars=[-6.5,-2.2,2.1].map((z,i)=>{const s=new THREE.Group(),x=XR+2.35;s.name='ventilator_'+(i+1);s.position.set(x,RIDGE+.09-(x-XR)*Math.tan(pitch)+.20,z);s.add(mk(g,s.name+'_mesh'));root.add(s);return{node:s,name:s.name,axis:'y',speed:2.2+i*.35}});
   root.add(mk(shape(b=>{for(const z of[-6.5,-2.2,2.1]){const x=XR+2.35,y=RIDGE+.09-(x-XR)*Math.tan(pitch);b.post(x,y-.12,z,.27,.33,TAN2,20,.008);b.at(x,y+.03,z,0,0,-pitch).box(0,0,0,.95,.05,.90,.012,TAN2).pop()}}),'ventilator_bases'));
   // markings
-  const ink='#c9bd9c',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
+  const ink='#e2d8bc',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('SUPPLY',2.7,.62,.9265,5.04,BZ,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(11.9,0,BZ);root.add(spawn);

@@ -142,14 +142,14 @@ function crane(b){
   K.beam(b,[x-1.27,3.1,RAIL],[x+1.27,3.1,RAIL],.16,.13,G,[0,0,1],.012);b.box(x,S+.52,RAIL,4.1,.32,.30,.025,GRN2);for(const s of[-1,1]){b.at(x+s*1.72,S+.33,RAIL,0,PI/2,0).cyl(-.07,.07,.19,STEEL,22,.012).pop();b.at(x+s*1.72,S+.33,RAIL,0,PI/2,0).cyl(-.10,.10,.05,DARK,12,.006).pop();for(const q of[-1,1])b.box(x+s*1.72,S+.40,RAIL+q*.13,.34,.30,.04,.01,GRN2);b.box(x+s*2.07,S+.50,RAIL,.10,.16,.18,.03,RUB)}b.box(x+1.0,S+.80,RAIL,.52,.24,.24,.03,DARK);b.box(x,S+1.12,RAIL+.01,.62,.90,.22,.02,GRN);
   // ladder up one leg, walkway rail on the bridge
   b.at(x-1.62,0,RAIL+.02,0,0,0);b.push(new THREE.Matrix4().makeRotationZ(-.215).setPosition(0,S+.7,0));K.ladder(b,0,5.4,G,{w:.36});b.pop();b.pop();
-  // trolley with its drum, ropes, hook block, slings and a case of supplies
-  const zt=BZ+.15,yl=2.70;b.box(x,GY-.12,zt,1.35,.14,.90,.02,GRN2);for(const s of[-1,1])for(const q of[-1,1])b.at(x+s*h,GY-.045,zt+q*.32,0,0,0).cyl(-.12,.12,.05,STEEL,12,.004).pop();b.at(x,GY-.38,zt).cyl(-.40,.40,.19,shade(DARK,1.3),22,.02).pop();for(let i=0;i<8;i++)K.torus(b,x-.28+i*.08,GY-.38,zt,.195,.010,STEEL,0,PI/2,0,18);b.box(x+.56,GY-.36,zt,.28,.42,.44,.03,GRN);b.box(x-.52,GY-.36,zt,.18,.38,.40,.03,GRN2);
+  // trolley with its drum, ropes, hook block, slings and a case of supplies. It is parked over the yard, so the truck bay stays clear
+  const zt=4.55,yl=2.70;b.box(x,GY-.12,zt,1.35,.14,.90,.02,GRN2);for(const s of[-1,1])for(const q of[-1,1])b.at(x+s*h,GY-.045,zt+q*.32,0,0,0).cyl(-.12,.12,.05,STEEL,12,.004).pop();b.at(x,GY-.38,zt).cyl(-.40,.40,.19,shade(DARK,1.3),22,.02).pop();for(let i=0;i<8;i++)K.torus(b,x-.28+i*.08,GY-.38,zt,.195,.010,STEEL,0,PI/2,0,18);b.box(x+.56,GY-.36,zt,.28,.42,.44,.03,GRN);b.box(x-.52,GY-.36,zt,.18,.38,.40,.03,GRN2);
   for(const s of[-.12,.12])b.bar([x+s,GY-.5,zt],[x+s,yl+1.72,zt],.009,STEEL,5);b.box(x,yl+1.62,zt,.36,.30,.16,.03,AMBER);for(const s of[-1,1])b.at(x+s*.10,yl+1.64,zt,0,0,0).cyl(-.03,.03,.13,STEEL,16,.006).pop();b.tube([[x,yl+1.48,zt],[x+.01,yl+1.36,zt],[x+.10,yl+1.26,zt],[x+.02,yl+1.16,zt],[x-.09,yl+1.22,zt],[x-.09,yl+1.29,zt]],.026,STEEL,8,18);
   b.at(x,yl,zt,0,.12,0);K.packingCase(b,1.9,.80,1.05,WOOD,14);for(const s of[-1,1])for(const q of[-1,1]){b.bar([s*.62,.80,q*.535],[.0,1.20,0],.013,STEEL,5);b.bar([s*.62,-.02,q*.54],[s*.62,.82,q*.54],.013,STEEL,5)}for(const s of[-1,1]){b.bar([s*.62,-.015,-.54],[s*.62,-.015,.54],.013,STEEL,5)}b.pop();
   // driver's cabin hung under the bridge
   const zc=7.05;b.box(x,GY-1.98,zc,1.24,.10,1.30,.02,GRN2);b.box(x,GY-1.62,zc,1.20,.66,1.26,.02,GRN);b.box(x,GY-.84,zc,1.12,.94,1.18,.006,GLASS);b.box(x,GY-.28,zc,1.32,.20,1.38,.03,GRN2);for(const s of[-1,1])for(const q of[-1,1]){b.box(x+s*.58,GY-.84,zc+q*.61,.08,.96,.08,.01,GRN2);b.bar([x+s*.5,GY-.2,zc+q*.5],[x+s*.5,GY+.02,zc+q*.5],.04,GRN2,6)}for(const s of[-1,1])b.box(x+s*.575,GY-.84,zc,.05,.96,.05,.006,GRN2);b.box(x,GY-.84,zc-.60,.05,.96,.05,.006,GRN2);
   // cable loops under the bridge
-  for(let i=0;i<7;i++){const a=zt+.8+i*.66;b.tube([[x+h+.16,GY-.02,a],[x+h+.16,GY-.34,a+.33],[x+h+.16,GY-.02,a+.66]],.016,RUB,5,8)}
+  for(let i=0;i<7;i++){const q=(z1-zt-1.0)/7,a=zt+.8+i*q;b.tube([[x+h+.16,GY-.02,a],[x+h+.16,GY-.42,a+q/2],[x+h+.16,GY-.02,a+q]],.016,RUB,5,8)}
 }
 
 function yard(b){
