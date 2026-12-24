@@ -197,7 +197,7 @@ export function fencePanel(b,{w=3,h=2.5,mat=CONCRETE,cols=6,rows=5}={}){b.box(0,
 export function tooth(b,{h=.95,w=1.05,mat=CONCRETE}={}){const q=(k,y)=>[[-k,y,-k],[k,y,-k],[k,y,k],[-k,y,k]];b.loft(q(w/2,0),q(w/2,.14),.02,mat);b.loft(q(w/2-.05,.13),q(.13,h),.03,mat);torus(b,0,h+.02,0,.06,.014,STEEL,0,0,0,10);return b}
 // blades of dry grass on a bank of earth, following f(u,v)
 export function turf(b,f,n,mats,seed=1){const R=dice(seed*4513);for(let i=0;i<n;i++){const p=V(...f(R(),R())),a=R()*2*PI,h=.18+R()*.34,w=.012+R()*.014,m=shade(mats[(R()*mats.length)|0],.7+R()*.5),d=V(cos(a)*w,0,sin(a)*w),t=p.clone().add(V((R()-.5)*h*.9,h,(R()-.5)*h*.9)),A=p.clone().sub(d),B=p.clone().add(d);A.y-=.03;B.y-=.03;const n1=V(-sin(a)*.4,.9,cos(a)*.4).normalize(),n2=V(sin(a)*.4,.9,-cos(a)*.4).normalize();b.tri([A,B,t],[n1,n1,n1],m,0);b.tri([B,A,t],[n2,n2,n2],m,0)}return b}
-// curved corrugated steel shelter, r high, L long on x, open at both ends
+// curved hospitalSheet steel shelter, r high, L long on x, open at both ends
 export function archShed(b,L,r,mat,dark,ribs=44){for(let i=0;i<ribs;i++){const x0=-L/2+i*L/ribs,x1=x0+L/ribs,xm=(x0+x1)/2,o=.028,ring=(x,R)=>u=>[x,sin(u*PI)*R,cos(u*PI)*R];for(const[a,c,p,q]of[[x0,xm,r-o,r+o],[xm,x1,r+o,r-o]]){const A=ring(a,p),C=ring(c,q);surface(b,(u,v)=>{const P=A(v),Q=C(v);return P.map((t,k)=>t+(Q[k]-t)*(1-u))},1,14,mat,true)}}
   for(const x of[-L/2,0,L/2])b.tube([...Array(15).keys()].map(i=>[x,sin(i/14*PI)*(r+.01),cos(i/14*PI)*(r+.01)]),.045,dark,6,28);for(const s of[-1,1])b.box(0,.05,s*r,L,.12,.16,.012,dark);return b}
 // ---------- hospital: tents, ducts, ward furniture and the white cross on green. Added for the field hospitals
@@ -236,11 +236,11 @@ export function stretcher(b,cloth,{h=.78,legs=true}={}){const o=.24;for(const s 
 // folding cloth screen, n leaves along x, standing in a zigzag
 export function wardScreen(b,n,cloth,{w=.6,h=1.75}={}){const P=[...Array(n+1).keys()].map(i=>[(i-n/2)*w*.94,i%2?.11:-.11]);for(let i=0;i<=n;i++){const[x,z]=P[i];b.bar([x,.03,z],[x,h,z],.014,CLEAN,6);b.bar([x-.0,.03,z-.14],[x,.03,z+.14],.012,CLEAN,5);if(!i)continue;const[q,r]=P[i-1];for(const y of[.28,h-.02])b.bar([q,y,r],[x,y,z],.011,CLEAN,5);surface(b,(u,v)=>[q+(x-q)*u,.30+(h-.34)*v,r+(z-r)*u+.012*sin(u*19)*(1-v*.5)],8,1,cloth,true)}return b}
 // brick wall L long: raised bricks in running bond over a mortar face. holes: openings [u0,u1,v0,v1]. Each brick is one flat face, so a long wall stays cheap
-export function brickWall(b,L,y0,y1,{holes=[],t=.38,mat,mortar=CONCRETE_DARK,seed=1,bw=.25,bh=.065,joint=.012}={}){const R=dice(seed*613),n=V(0,0,1),N=[n,n,n,n];
+export function hospitalBrick(b,L,y0,y1,{holes=[],t=.38,mat,mortar=CONCRETE_DARK,seed=1,bw=.25,bh=.065,joint=.012}={}){const R=dice(seed*613),n=V(0,0,1),N=[n,n,n,n];
   for(const[u0,u1,v0,v1]of pieces([0,L,...holes.flatMap(h=>[h[0],h[1]])],[y0,y1,...holes.flatMap(h=>[h[2],h[3]])],holes))b.box((u0+u1)/2,(v0+v1)/2,-t/2,u1-u0,v1-v0,t,.001,mortar);
   const rows=max(1,round((y1-y0)/(bh+joint))),H=(y1-y0)/rows;for(let r=0;r<rows;r++){const v0=y0+r*H+joint/2,v1=v0+H-joint,vm=(v0+v1)/2;let runs=[[0,L]];for(const h of holes)if(vm>h[2]-.02&&vm<h[3]+.02)runs=runs.flatMap(([a,c])=>h[1]<=a||h[0]>=c?[[a,c]]:[[a,h[0]],[h[1],c]].filter(q=>q[1]-q[0]>.03));
     for(const[a,c]of runs){let u=a;const first=(Math.ceil((a+1e-6)/(bw+joint)-(r%2?.5:0))+(r%2?.5:0))*(bw+joint);let next=first;while(u<c-.02){const e=min(c,next),g=u+joint/2,q=e-joint/2;if(q-g>.015){const z=.006+R()*.006;b.fan([V(g,v0,z),V(q,v0,z),V(q,v1,z),V(g,v1,z)],N,shade(mat,.78+R()*.42),0)}u=e;next+=bw+joint}}}
   return b}
-// corrugated sheet over a flat four-sided patch, waves running from edge a-b to edge d-c. Seen from both sides
-export function corrugated(b,a,B,c,d,mat,{pitch=.15,depth=.018,under=mat}={}){const A=V(...a),P=V(...B),C=V(...c),D=V(...d),L=A.distanceTo(P),n=round(L/pitch)*4,N=P.clone().sub(A).cross(D.clone().sub(A)).normalize(),f=o=>(u,v)=>A.clone().lerp(P,u).lerp(D.clone().lerp(C,u),v).addScaledVector(N,o+depth*sin(u*n/4*2*PI)).toArray();
+// hospitalSheet sheet over a flat four-sided patch, waves running from edge a-b to edge d-c. Seen from both sides
+export function hospitalSheet(b,a,B,c,d,mat,{pitch=.15,depth=.018,under=mat}={}){const A=V(...a),P=V(...B),C=V(...c),D=V(...d),L=A.distanceTo(P),n=round(L/pitch)*4,N=P.clone().sub(A).cross(D.clone().sub(A)).normalize(),f=o=>(u,v)=>A.clone().lerp(P,u).lerp(D.clone().lerp(C,u),v).addScaledVector(N,o+depth*sin(u*n/4*2*PI)).toArray();
   surface(b,f(0),n,1,mat);const g=f(-.012);return surface(b,(u,v)=>g(1-u,v),n,1,under)}

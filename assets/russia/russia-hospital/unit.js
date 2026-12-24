@@ -49,7 +49,7 @@ function house(b){
   const PL=.62,W={mat:BRICK},win=(u,w=1.15)=>[u-w/2,u+w/2,1.35,2.45];
   // concrete base, brick above, cast frame at the corners and under the eaves
   const wall=(face,x,z,L,holes,seed)=>onWall(b,face,x,0,z,b=>{const low=holes.filter(h=>h[2]<.5),us=[0,...low.flatMap(h=>[h[0],h[1]]),L];for(let i=0;i<us.length;i+=2)b.box((us[i]+us[i+1])/2,(S+PL)/2-.01,-.14,us[i+1]-us[i],PL-S+.02,.44,.02,CAST);
-    K.brickWall(b,L,PL,WH-.20,{...W,seed,holes});b.box(L/2,WH-.09,-.16,L,.22,.44,.015,CAST);
+    K.hospitalBrick(b,L,PL,WH-.20,{...W,seed,holes});b.box(L/2,WH-.09,-.16,L,.22,.44,.015,CAST);
     for(const h of holes){const m=(h[0]+h[1])/2,w=h[1]-h[0];b.box(m,h[3]+.10,-.10,w+.40,.20,.27,.012,CAST);if(h[2]>.5){b.box(m,h[2]-.04,-.06,w+.24,.08,.36,.012,CAST);b.at(m,(h[2]+h[3])/2,-.10);K.windowUnit(b,GRN,shade(CLEAN,.85),{w:w-.10,h:h[3]-h[2]-.10,n:3,shutter:false});b.box(0,.16,.03,w-.12,.05,.07,.008,shade(CLEAN,.85));for(let i=0;i<7;i++)b.bar([-w/2+.12+i*(w-.24)/6,-(h[3]-h[2])/2+.03,.12],[-w/2+.12+i*(w-.24)/6,(h[3]-h[2])/2-.03,.12],.009,DARK,5);b.pop();
         for(const s of[-1,1]){b.box(m+s*(w/2+.32),(h[2]+h[3])/2,.045,.56,h[3]-h[2]+.04,.045,.010,GRN);for(const y of[-.34,.34])b.box(m+s*(w/2+.32),(h[2]+h[3])/2+y,.074,.50,.09,.02,.006,GRN2)}}}});
   const F=Z1-Z0,D=X1-X0;
@@ -72,7 +72,7 @@ function house(b){
     // barge boards
     for(const q of[-1,1]){const e=s<0?Z0-EV:Z1+.16;K.beam(b,[RX,RY+.03,e],[RX+q*(ex-RX),ey+.03,e],.20,.05,GRN2,[0,0,1],.008)}}
   // two brick chimneys with caps
-  for(const[x,z]of[[-5.9,-1.0],[-5.2,-6.6]]){const y0=slopeY(x)-.1,y1=RY+.95;b.at(x,0,z);for(const f of['front','right','back','left']){b.at(0,0,0,0,K.FACE[f],0);b.at(-.30,0,.30);K.brickWall(b,.60,y0,y1,{mat:BRICK,seed:z*7+K.FACE[f]*3|0,t:.02});b.pop().pop()}b.box(0,y1+.05,0,.76,.12,.76,.02,CAST);b.box(0,y1+.12,0,.40,.06,.40,.01,HOLE);for(const s of[-1,1])for(const q of[-1,1])b.bar([s*.27,y1+.1,q*.27],[s*.27,y1+.36,q*.27],.012,STEEL,5);b.loft([[-.42,y1+.36,-.42],[.42,y1+.36,-.42],[.42,y1+.36,.42],[-.42,y1+.36,.42]],[[-.05,y1+.54,-.05],[.05,y1+.54,-.05],[.05,y1+.54,.05],[-.05,y1+.54,.05]],.01,GRN2);b.box(0,y0+.12,0,.80,.10,.80,.012,GRN2);b.pop()}
+  for(const[x,z]of[[-5.9,-1.0],[-5.2,-6.6]]){const y0=slopeY(x)-.1,y1=RY+.95;b.at(x,0,z);for(const f of['front','right','back','left']){b.at(0,0,0,0,K.FACE[f],0);b.at(-.30,0,.30);K.hospitalBrick(b,.60,y0,y1,{mat:BRICK,seed:z*7+K.FACE[f]*3|0,t:.02});b.pop().pop()}b.box(0,y1+.05,0,.76,.12,.76,.02,CAST);b.box(0,y1+.12,0,.40,.06,.40,.01,HOLE);for(const s of[-1,1])for(const q of[-1,1])b.bar([s*.27,y1+.1,q*.27],[s*.27,y1+.36,q*.27],.012,STEEL,5);b.loft([[-.42,y1+.36,-.42],[.42,y1+.36,-.42],[.42,y1+.36,.42],[-.42,y1+.36,.42]],[[-.05,y1+.54,-.05],[.05,y1+.54,-.05],[.05,y1+.54,.05],[-.05,y1+.54,.05]],.01,GRN2);b.box(0,y0+.12,0,.80,.10,.80,.012,GRN2);b.pop()}
   // meter box, cable from the pole, lamps
   onWall(b,'back',X0-.02,0,-2.0,b=>{b.box(0,1.6,.10,.6,.8,.18,.016,GRN2);b.box(0,1.6,.195,.48,.66,.012,.006,GRN);K.line(b,[[0,2.0,.08],[0,WH-.1,.08]],.022,STEEL)});for(const z of[-6.0,-8.35])onWall(b,'front',X1+.02,2.72,z,b=>K.bulkhead(b));onWall(b,'left',-4.6,2.75,Z0-.01,b=>K.bulkhead(b));
 }
@@ -111,13 +111,13 @@ function ward(b){
 // short passage between the porch and the ward
 function passage(b){const x0=X1-.40,x1=PX-.02,xm=(x0+x1)/2,L=x1-x0;for(const s of[-1,1]){b.box(xm,(S+1.45)/2,DZ+s*(DW/2-.004),L,1.45-S,.03,.002,shade(mix(GRN,CLEAN,.30),.85));b.box(xm,(1.45+S+DH)/2,DZ+s*(DW/2-.004),L,S+DH-1.45,.03,.002,shade(SHEET,.8))}b.box(xm,S+DH-.01,DZ,L,.03,DW,.002,shade(SHEET,.6));b.box(xm+.5,S+.046,DZ,.9,.02,1.5,.006,shade(RUB,1.5))}
 
-// canopy for an ambulance: precast posts, steel beams, corrugated roof that falls to the outside
+// canopy for an ambulance: precast posts, steel beams, hospitalSheet roof that falls to the outside
 function canopy(b){
   const xs=[BX0+.45,(BX0+BX1)/2+.1,BX1-.35],hi=3.98,lo=3.56,y=z=>lo+(hi-lo)*(z-BZ0)/(BZ1-BZ0),zp=[BZ0+.03,BZ1-.03];
   for(const x of xs){for(const z of zp){b.box(x,(S+y(z))/2-.09,z,.17,y(z)-S-.18,.17,.022,CAST);b.box(x,S+.10,z,.30,.24,.24,.03,CONCRETE_DARK);for(let i=0;i<4;i++)b.box(x,S+.42+i*.22,z,.176,.11,.176,.006,i%2?DARK:shade(WHT,.8))}
     K.beam(b,[x,y(BZ0)-.10,BZ0-.2],[x,y(BZ1)-.10,BZ1+.2],.16,.09,GRN2,[1,0,0],.010);for(const[z,s]of[[zp[0],1],[zp[1],-1]])b.bar([x,y(z)-.62,z],[x,y(z+s*.5)-.16,z+s*.5],.025,GRN2,6)}
   for(const z of[BZ0-.05,(BZ0+BZ1)/2,BZ1+.05])b.box((BX0+BX1)/2,y(z)-.005,z,BX1-BX0,.07,.08,.008,GRN2);
-  K.corrugated(b,[BX0-.05,y(BZ1+.18)+.055,BZ1+.18],[BX0-.05,y(BZ0-.22)+.055,BZ0-.22],[BX1+.1,y(BZ0-.22)+.055,BZ0-.22],[BX1+.1,y(BZ1+.18)+.055,BZ1+.18],ROOF,{under:shade(ROOF,.65)});
+  K.hospitalSheet(b,[BX0-.05,y(BZ1+.18)+.055,BZ1+.18],[BX0-.05,y(BZ0-.22)+.055,BZ0-.22],[BX1+.1,y(BZ0-.22)+.055,BZ0-.22],[BX1+.1,y(BZ1+.18)+.055,BZ1+.18],ROOF,{under:shade(ROOF,.65)});
   // front beam with the height painted on it, lamps, bench, oxygen bottles
   b.box(BX1+.05,(hi+lo)/2-.10,(BZ0+BZ1)/2,.06,.34,BZ1-BZ0+.3,.012,GRN2);for(let i=0;i<8;i++)b.box(BX1+.085,(hi+lo)/2-.17,(BZ0+BZ1)/2-1.55+i*.44,.012,.15,.24,.003,i%2?DARK:shade(WHT,.75));
   for(const x of[3.0,6.2]){b.at(x,y(-7)-.02,-7.0);K.striplight(b,1.3);b.pop()}
