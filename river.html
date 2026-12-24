@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Generals: Dry River map</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&display=swap');
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#17130e;color:#fff;font:500 18px/1.3 "Barlow Condensed","Arial Narrow",sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+header{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 10px #0009}
+h1{margin:0;font-size:26px;font-weight:600;line-height:1.05}header p{margin:2px 0 0;opacity:.85}
+#soft{font-size:16px;opacity:.75}
+select{pointer-events:auto;margin:8px 8px 0 0;font:inherit;color:#fff;background:#1c1710b8;border:0;border-radius:6px;min-height:44px;padding:0 12px}select[hidden]{display:none}option{color:#1c1710;background:#fff}
+#go{position:fixed;right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));color:#1c1710;background:#e9c48c;border-radius:6px;min-height:44px;padding:0 16px;display:flex;align-items:center;text-decoration:none}#go:focus-visible{outline:2px solid #fff;outline-offset:2px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;background:#1c1710b8;border-radius:6px;padding:4px}
+button{font:inherit;color:#fff;background:none;border:0;border-radius:4px;min-height:44px;padding:0 18px;cursor:pointer;white-space:nowrap}button[aria-pressed=true]{background:#e9c48c;color:#1c1710}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#tools{position:fixed;right:max(18px,env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));display:flex;flex-direction:column;background:#1c1710b8;border-radius:6px;padding:4px}
+@media(max-width:700px){#tools{top:calc(134px + env(safe-area-inset-top))}}
+#hint{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));text-align:center;text-shadow:0 1px 8px #000c;pointer-events:none;opacity:.9}
+.touch{display:none}@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#17130e;transition:opacity .8s;padding:24px;text-align:center;font-size:22px}#load.gone{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Interactive 3D view of a dry river valley with a base at each end"></canvas>
+<header><h1>Generals</h1><p>Dry River map</p><p id="note"></p><select id="spot" aria-label="Go to a place on the map"></select></header>
+<a id="go" href="index.html">See the units</a>
+<div id="hint"><span class="mouse">Drag to move, right-drag to look, scroll to zoom, W A S D to travel</span><span class="touch">Drag to move, pinch to zoom</span></div>
+<nav aria-label="View"><button id="b0" aria-pressed="true">Plan</button><button id="bn" aria-pressed="false">Command</button><button id="b1" aria-pressed="false">Low</button><button id="b2" aria-pressed="false">Street</button></nav>
+<div id="tools"><button id="money" aria-pressed="true">Money</button><button id="routes" aria-pressed="true">Routes</button><button id="match">New match</button></div>
+<div id="load"><span>Loading</span></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module" src="core/map/river/viewer.js"></script>
+</body></html>

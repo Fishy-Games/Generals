@@ -63,9 +63,9 @@ function geometry(P,isMark){const g=new THREE.BufferGeometry();g.setAttribute('p
   g.setAttribute('info',isMark?new THREE.BufferAttribute(new Float32Array(P.q),4):new THREE.BufferAttribute(new Uint8ClampedArray(P.q),4,true));g.setIndex(P.count>65535?new THREE.BufferAttribute(new Uint32Array(P.i),1):new THREE.BufferAttribute(new Uint16Array(P.i),1));g.computeBoundingSphere();g.computeBoundingBox();return g}
 
 export async function add(ctx){
-  const{low=false,base='assets/map/'}=ctx,tex=await textures(base,low),{solid,marks}=materials(tex),group=new THREE.Group(),all=[];group.name='buildings';
+  const{low=false,base='assets/map/',plots=PLOTS}=ctx,tex=await textures(base,low),{solid,marks}=materials(tex),group=new THREE.Group(),all=[];group.name='buildings';
   const stats={triangles:0,trianglesFar:0,drawCalls:0,textureMB:Math.round(tex.mb),each:{}};
-  for(const p of PLOTS){const b=new THREE.Group();b.name='building:'+p.id;b.position.set(p.x,p.y,p.z);b.rotation.y=p.turn+(p.face<0?Math.PI:0);
+  for(const p of plots){const b=new THREE.Group();b.name='building:'+(p.name||p.id);b.position.set(p.x,p.y,p.z);b.rotation.y=p.turn+(p.face<0?Math.PI:0);
     const version=(fine)=>{const K=make(p,fine),v=new THREE.Group(),a=new THREE.Mesh(geometry(K.pile),solid),m=new THREE.Mesh(geometry(K.marks,1),marks);a.castShadow=a.receiveShadow=true;m.receiveShadow=true;m.renderOrder=2;v.add(a,m);v.userData.triangles=K.pile.triangles+K.marks.triangles;b.add(v);return v};
     const light=version(false),close=low?null:version(true);light.name='light';if(close){close.name='close';close.visible=false}
     b.updateMatrixWorld(true);const box=new THREE.Box3().copy((close||light).children[0].geometry.boundingBox).applyMatrix4(b.matrixWorld);b.userData={kind:p.kind,state:p.state,box};
