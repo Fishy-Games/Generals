@@ -10,6 +10,7 @@ import {bagRing,firingTable,duckboard,belt,cases,ammoCan,spade,TIMBER} from '../
 
 export const meta={
   id:'usa-machine-gun-nest',name:'Machine Gun Nest',faction:'usa',kind:'building',
+  what:'Machine gun nest. Heavy gun behind sandbags',place:140,
   size:{hull:5.6,width:5.6},   // our own design size: the packed earth with everything on it
   contact:[2.75,2.75],         // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark

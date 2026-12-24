@@ -7,6 +7,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
   id:'mi-26',name:'Mi-26',faction:'russia',kind:'aircraft',
+  twin:'ch-47-chinook',
   // published metres: hull is the fuselage, height is over the turning tail rotor, head is the top of the main rotor head,
   // overall is with rotors turning, span is over the main wheels
   size:{hull:33.73,height:11.6,head:8.145,overall:40.025,span:8.2},

@@ -7,6 +7,7 @@ import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 
 export const meta={
   id:'m2-bradley',name:'M2A3 Bradley',faction:'usa',kind:'vehicle',carries:6,
+  what:'Troop carrier, takes 6',place:20,
   // published size in metres, without the add-on armour tiles. The gun doesn't reach past the nose, so overall equals the hull
   size:{hull:6.55,width:3.28,overall:6.55},
   contact:[2.9,1.35],           // half length and half width of the shaded ground patch underneath

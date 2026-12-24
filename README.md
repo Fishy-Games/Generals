@@ -10,7 +10,7 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 It runs in the browser on a computer or phone. In the unit viewer, choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 34 units, 32 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, bring in supplies and oil, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 36 units, 32 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, bring in supplies and oil, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
 ## Wiki
 
@@ -136,6 +136,8 @@ These nine, and the truck wreck and ruined wall, were made with an AI generator.
 
 Tap a picture to open it in 3D. All of them are built. Command centre, supply centre, power plant, barracks, war factory, heliport, repair bay and base radar work in the battle. The others wait for their turn.
 
+<!-- buildings: npm run sources writes this table from the unit files. Don't edit it here -->
+
 | | USA | Russia |
 |---|---|---|
 | Command centre. You start with it, and it makes engineers | [![Command Centre](assets/usa/usa-command-centre/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-command-centre)<br>**Command Centre**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-command-centre) · [Rules](assets/usa/usa-command-centre/RULES.md) · [Pictures](assets/usa/usa-command-centre) | [![Command Centre](assets/russia/russia-command-centre/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-command-centre)<br>**Command Centre**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-command-centre) · [Rules](assets/russia/russia-command-centre/RULES.md) · [Pictures](assets/russia/russia-command-centre) |
@@ -155,15 +157,23 @@ Tap a picture to open it in 3D. All of them are built. Command centre, supply ce
 | Repair bay. Repairs vehicles | [![Repair Bay](assets/usa/usa-repair-bay/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-repair-bay)<br>**Repair Bay**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-repair-bay) · [Rules](assets/usa/usa-repair-bay/RULES.md) · [Pictures](assets/usa/usa-repair-bay) | [![Repair Bay](assets/russia/russia-repair-bay/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-repair-bay)<br>**Repair Bay**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-repair-bay) · [Rules](assets/russia/russia-repair-bay/RULES.md) · [Pictures](assets/russia/russia-repair-bay) |
 | Base radar. Sends up a spy drone | [![Base Radar](assets/usa/usa-base-radar/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-base-radar)<br>**Base Radar**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-base-radar) · [Rules](assets/usa/usa-base-radar/RULES.md) · [Pictures](assets/usa/usa-base-radar) | [![Base Radar](assets/russia/russia-base-radar/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-base-radar)<br>**Base Radar**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-base-radar) · [Rules](assets/russia/russia-base-radar/RULES.md) · [Pictures](assets/russia/russia-base-radar) |
 
+<!-- end of buildings -->
+
 ## Out on the map
 
 These belong to neither side.
+
+<!-- map places: npm run sources writes this table from the unit files. Don't edit it here -->
 
 | Supply point. Holds the supplies trucks fetch | Oil derrick. Pumps oil for whoever holds it |
 |---|---|
 | [![Supply Point](assets/neutral/supply-point/thumb.jpg)](https://fishy-games.github.io/Generals/#supply-point)<br>**Supply Point**<br>[See it in 3D](https://fishy-games.github.io/Generals/#supply-point) · [Rules](assets/neutral/supply-point/RULES.md) · [Pictures](assets/neutral/supply-point) | [![Oil Derrick](assets/neutral/oil-derrick/thumb.jpg)](https://fishy-games.github.io/Generals/#oil-derrick)<br>**Oil Derrick**<br>[See it in 3D](https://fishy-games.github.io/Generals/#oil-derrick) · [Rules](assets/neutral/oil-derrick/RULES.md) · [Pictures](assets/neutral/oil-derrick) |
 
+<!-- end of map places -->
+
 ## The units
+
+<!-- units: npm run sources writes this table from the unit files. Don't edit it here -->
 
 | | USA | Russia |
 |---|---|---|
@@ -180,11 +190,13 @@ These belong to neither side.
 | Giant, needs the big hall | [![AC-130 Ghostrider](assets/usa/ac-130/thumb.jpg)](https://fishy-games.github.io/Generals/#ac-130)<br>**AC-130 Ghostrider**<br>[See it in 3D](https://fishy-games.github.io/Generals/#ac-130) · [Rules](assets/usa/ac-130/RULES.md) · [Pictures](assets/usa/ac-130) | [![Tu-95](assets/russia/tu-95/thumb.jpg)](https://fishy-games.github.io/Generals/#tu-95)<br>**Tu-95**<br>[See it in 3D](https://fishy-games.github.io/Generals/#tu-95) · [Rules](assets/russia/tu-95/RULES.md) · [Pictures](assets/russia/tu-95) |
 | Spy drone | [![MQ-9 Reaper](assets/usa/mq-9-reaper/thumb.jpg)](https://fishy-games.github.io/Generals/#mq-9-reaper)<br>**MQ-9 Reaper**<br>[See it in 3D](https://fishy-games.github.io/Generals/#mq-9-reaper) · [Rules](assets/usa/mq-9-reaper/RULES.md) · [Pictures](assets/usa/mq-9-reaper) | [![Orion](assets/russia/orion/thumb.jpg)](https://fishy-games.github.io/Generals/#orion)<br>**Orion**<br>[See it in 3D](https://fishy-games.github.io/Generals/#orion) · [Rules](assets/russia/orion/RULES.md) · [Pictures](assets/russia/orion) |
 | Rifle squad, 5 men | [![Army Ranger](assets/usa/army-ranger/thumb.jpg)](https://fishy-games.github.io/Generals/#army-ranger)<br>**Army Ranger**<br>[See it in 3D](https://fishy-games.github.io/Generals/#army-ranger) · [Rules](assets/usa/army-ranger/RULES.md) · [Pictures](assets/usa/army-ranger) | [![Motor Rifleman](assets/russia/motor-rifleman/thumb.jpg)](https://fishy-games.github.io/Generals/#motor-rifleman)<br>**Motor Rifleman**<br>[See it in 3D](https://fishy-games.github.io/Generals/#motor-rifleman) · [Rules](assets/russia/motor-rifleman/RULES.md) · [Pictures](assets/russia/motor-rifleman) |
-| Machine gun team, 3 men | [![M249 Team](assets/usa/m249-team/thumb.jpg)](https://fishy-games.github.io/Generals/#m249-team)<br>**M249 Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#m249-team) · [Rules](assets/usa/m249-team/RULES.md) · [Pictures](assets/usa/m249-team) | [![PKP Team](assets/russia/pkp-team/thumb.jpg)](https://fishy-games.github.io/Generals/#pkp-team)<br>**PKP Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#pkp-team) · [Rules](assets/russia/pkp-team/RULES.md) · [Pictures](assets/russia/pkp-team) |
+| Machine gun team, 3 men | [![M249 Machine Gun Team](assets/usa/m249-team/thumb.jpg)](https://fishy-games.github.io/Generals/#m249-team)<br>**M249 Machine Gun Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#m249-team) · [Rules](assets/usa/m249-team/RULES.md) · [Pictures](assets/usa/m249-team) | [![PKP Machine Gun Team](assets/russia/pkp-team/thumb.jpg)](https://fishy-games.github.io/Generals/#pkp-team)<br>**PKP Machine Gun Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#pkp-team) · [Rules](assets/russia/pkp-team/RULES.md) · [Pictures](assets/russia/pkp-team) |
 | Anti-tank team, 3 men | [![Javelin Team](assets/usa/javelin-team/thumb.jpg)](https://fishy-games.github.io/Generals/#javelin-team)<br>**Javelin Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#javelin-team) · [Rules](assets/usa/javelin-team/RULES.md) · [Pictures](assets/usa/javelin-team) | [![Kornet Team](assets/russia/kornet-team/thumb.jpg)](https://fishy-games.github.io/Generals/#kornet-team)<br>**Kornet Team**<br>[See it in 3D](https://fishy-games.github.io/Generals/#kornet-team) · [Rules](assets/russia/kornet-team/RULES.md) · [Pictures](assets/russia/kornet-team) |
 | Sniper, 1 man | [![Sniper](assets/usa/sniper/thumb.jpg)](https://fishy-games.github.io/Generals/#sniper)<br>**Sniper**<br>[See it in 3D](https://fishy-games.github.io/Generals/#sniper) · [Rules](assets/usa/sniper/RULES.md) · [Pictures](assets/usa/sniper) | [![SVDM Sniper](assets/russia/svdm-sniper/thumb.jpg)](https://fishy-games.github.io/Generals/#svdm-sniper)<br>**SVDM Sniper**<br>[See it in 3D](https://fishy-games.github.io/Generals/#svdm-sniper) · [Rules](assets/russia/svdm-sniper/RULES.md) · [Pictures](assets/russia/svdm-sniper) |
 | Engineers, 3 men | [![Combat Engineer](assets/usa/combat-engineer/thumb.jpg)](https://fishy-games.github.io/Generals/#combat-engineer)<br>**Combat Engineer**<br>[See it in 3D](https://fishy-games.github.io/Generals/#combat-engineer) · [Rules](assets/usa/combat-engineer/RULES.md) · [Pictures](assets/usa/combat-engineer) | [![Sapper](assets/russia/sapper/thumb.jpg)](https://fishy-games.github.io/Generals/#sapper)<br>**Sapper**<br>[See it in 3D](https://fishy-games.github.io/Generals/#sapper) · [Rules](assets/russia/sapper/RULES.md) · [Pictures](assets/russia/sapper) |
 | Medics, 2 men | [![Combat Medic](assets/usa/combat-medic/thumb.jpg)](https://fishy-games.github.io/Generals/#combat-medic)<br>**Combat Medic**<br>[See it in 3D](https://fishy-games.github.io/Generals/#combat-medic) · [Rules](assets/usa/combat-medic/RULES.md) · [Pictures](assets/usa/combat-medic) | [![Field Medic](assets/russia/field-medic/thumb.jpg)](https://fishy-games.github.io/Generals/#field-medic)<br>**Field Medic**<br>[See it in 3D](https://fishy-games.github.io/Generals/#field-medic) · [Rules](assets/russia/field-medic/RULES.md) · [Pictures](assets/russia/field-medic) |
+
+<!-- end of units -->
 
 ## Joining in
 

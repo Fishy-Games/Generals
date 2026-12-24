@@ -10,6 +10,7 @@ import * as D from '../../../core/base-radar.js';
 
 export const meta={
   id:'usa-base-radar',name:'Base Radar',faction:'usa',kind:'building',
+  what:'Base radar. Sends up a spy drone',place:160,
   size:{hull:18,width:15},      // our own design size: the concrete slab
   contact:[9,7.5],              // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

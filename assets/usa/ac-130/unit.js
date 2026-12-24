@@ -8,6 +8,7 @@ import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 
 export const meta={
   id:'ac-130',name:'AC-130 Ghostrider',faction:'usa',kind:'aircraft',
+  what:'Giant, needs the big hall',place:100,
   // published size in metres. The propellers sit inside the length, so hull and overall are the same
   size:{hull:29.79,height:11.84,overall:29.79,span:40.41},
   contact:[9,2.2],shelter:[0,0],dust:.08,gunLimits:[-30,25],

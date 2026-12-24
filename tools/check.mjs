@@ -6,7 +6,7 @@ const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(
 let bad=0;const V=THREE.Vector3,canvases=fakeCanvas();
 // Math.random is refused while a unit builds, wherever the call comes from. three.js may still use it for its own internal ids
 const noRandom=f=>{const r=Math.random;Math.random=()=>{const w=new Error().stack.split('\n').slice(2,4);if(w[0].includes('generateUUID'))return r();throw new Error('Math.random was used while building the unit, in: '+w.map(s=>s.trim()).join(' < '))};try{return f()}finally{Math.random=r}};
-const index=fs.readFileSync('assets/index.js','utf8'),ids=[...index.matchAll(/^\s*'([^']+)'\s*:/gm)].map(m=>m[1]);for(const id of new Set(ids))if(ids.filter(x=>x===id).length>1){bad++;console.log(`FAIL ${id} is listed twice in assets/index.js`)}
+bad+=await(await import('./lists.mjs')).check(); // assets/index.js and the README tables fit the units
 for(const[id,load]of Object.entries(UNITS)){
   const er=[],ok=(c,m)=>c||er.push(m),unit=await load(),{meta,build}=unit,dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry',air=meta.kind==='aircraft',house=meta.kind==='building';
   // files and record

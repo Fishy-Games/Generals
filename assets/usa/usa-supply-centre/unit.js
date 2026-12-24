@@ -10,6 +10,7 @@ import * as K from '../../../core/base.js';
 
 export const meta={
   id:'usa-supply-centre',name:'Supply Centre',faction:'usa',kind:'building',
+  what:'Supply centre. Brings in supplies',place:50,
   size:{hull:23,width:19.2},    // our own design size: the concrete slab
   contact:[11.5,9.6],           // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

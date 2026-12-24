@@ -8,6 +8,7 @@ import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 
 export const meta={
   id:'mq-9-reaper',name:'MQ-9 Reaper',faction:'usa',kind:'aircraft',
+  what:'Spy drone',place:110,
   // published size in metres. The propeller sits inside the length, so hull and overall are the same
   size:{hull:10.97,height:3.8,overall:10.97,span:20.1},
   contact:[3.6,.9],shelter:[0,0],dust:.08,view:{close:13.5,look:1.75,soft:2.4},

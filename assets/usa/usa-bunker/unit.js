@@ -11,6 +11,7 @@ import * as F from '../../../core/base-bunker.js';
 
 export const meta={
   id:'usa-bunker',name:'Bunker',faction:'usa',kind:'building',
+  what:'Bunker. One squad goes inside and shoots out',place:130,
   size:{hull:8.45,width:7.0},   // our own design size: walls 7 x 6 m, with a concrete apron in front of the door
   contact:[4.05,3.3],           // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark

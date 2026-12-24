@@ -9,6 +9,7 @@ import {truck as T} from '../hemtt/unit.js';
 
 export const meta={
   id:'usa-command-post',name:'Mobile Command Post',faction:'usa',kind:'vehicle',
+  what:'Mobile command post. Unpacks once into a command centre',place:55,
   size:{hull:10.389,width:2.438,overall:10.389},   // the truck's published size, in metres
   contact:[4.7,1.15],shelter:[1.14,1.36],
   view:{close:9.4,look:1.85,soft:1.6,doors:[

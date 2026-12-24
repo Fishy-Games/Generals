@@ -9,6 +9,7 @@ import * as W from '../../../core/base-walls.js';
 
 export const meta={
   id:'usa-tank-traps',name:'Tank Traps',faction:'usa',kind:'building',
+  what:'Tank traps. Stop vehicles and let soldiers through',place:90,
   size:{hull:5.75,width:9.75},  // our own layout: how much ground the field covers
   contact:[2.95,5.0],
   shelter:[0,-5],           // no running gear to keep dark
