@@ -39,7 +39,7 @@ export async function add(ctx){
   for(let i=0,k=0;i<900&&k<70;i++){const x=R(-980,980),z=R(-315,540);if(!P.open(x,z,1.6)||under(x,z,5))continue;k++;fanPalm(x,z,R(.55,1.05))}
   // stout date palms round the landmarks
   const datePalm=(x,z)=>{const s=R(.88,1.12);grow('date',x,z,s,tone([1,1,1],.22,.1),{h:s*R(.8,1.2),rx:R(-.02,.02),rz:R(-.02,.02)});P.hold(x,z,1.1)};
-  for(const p of PLACES){const big={'city-hall':8,'union-station':9,observatory:11,'movie-palace':11,diner:9,'stadium-lot':16}[p.id];if(!big)continue;const w=p.wide/2+3.4,d=p.deep/2+3.4;for(const[a,b,n]of[[1,0,d],[-1,0,d],[0,1,w],[0,-1,w]])for(let t=-n;t<=n;t+=big){const x=p.x+(a?a*w:t+R(-.4,.4)),z=p.z+(b?b*d:t+R(-.4,.4));if(P.hit(x,z,3)||P.inLot(x,z,1.5)||onRoad(x,z,1)||inRiver(x,z,4)||under(x,z,4)||p.id==='observatory'&&(b>0&&Math.abs(t)<14||hillRoadAt(x,z)<7))continue;datePalm(x,z)}}
+  for(const p of PLACES){const big={'city-hall':8,'union-station':9,observatory:11,'movie-palace':11,'stadium-lot':16}[p.id];if(!big)continue;const w=p.wide/2+3.4,d=p.deep/2+3.4;for(const[a,b,n]of[[1,0,d],[-1,0,d],[0,1,w],[0,-1,w]])for(let t=-n;t<=n;t+=big){if(p.id==='movie-palace'&&b>0)break;const x=p.x+(a?a*w:t+R(-.4,.4)),z=p.z+(b?b*d:t+R(-.4,.4));if(P.hit(x,z,3)||P.inLot(x,z,1.5)||onRoad(x,z,1)||inRiver(x,z,4)||under(x,z,4)||p.id==='observatory'&&(b>0&&Math.abs(t)<14||hillRoadAt(x,z)<7))continue;datePalm(x,z)}}
   for(const b of BASES)for(const e of[-1,1])for(let t=-105;t<=105;t+=15){const x=b.x+t,z=b.z+e*(b.deep/2+3);if(!onRoad(x,z,1)&&!P.inLot(x,z,1.5)&&!P.hit(x,z,3))R()<.8&&datePalm(x,z)}
 
   // ================= street furniture

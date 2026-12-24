@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {PLACES,WAITING,height} from './land.js';
 // the generator paints for a grey studio. This brings each one down to the dusty stone and plaster of the streets around it
-const TONE={'city-hall':'#d6cbb7'};
+const TONE={'city-hall':'#d6cbb7','union-station':'#d6cbb7',observatory:'#d6cbb7',diner:'#ddd3c2'};
 // metres from the camera to the building's edge at which each weight takes over. A phone never draws the full one
 const NEAR={high:[45,220],low:[0,150]},SLACK=12; // slack: how far back past the line before it changes again, so it doesn't flicker
 const twice=async(load,...a)=>{try{return await load(...a,'')}catch{return await load(...a,'?again='+Date.now())}};

@@ -1,0 +1,37 @@
+{
+  "id": "observatory",
+  "name": "Shelled observatory",
+  "building": true,
+  "map": "la",
+  "longest": 47,
+  "turn": 0,
+  "madeByAI": true,
+  "picture": {
+    "generator": "GPT Image 2.6 through Higgsfield",
+    "date": "2026-12-24",
+    "prompt": "Single 1930s art deco white concrete observatory building, war damaged: long low symmetrical two storey building with plain fluted walls and tall narrow windows, one large central dome of weathered green copper on a round drum, one much smaller green copper dome on a round drum at each end, wide flat roof terraces with solid white parapets, broad central steps to tall double doors, a jagged shell hole torn in the big dome showing the steel ribs, chipped concrete and rust streaks, dusty, the building about twice as long as it is deep, original invented design, dusty worn realistic materials, no logos, no badges, no lettering, no numbers, no signs, no flags, no statues, no people, no cars, no trees, no plants, no street, photorealistic architectural scale model of one single complete building standing on a clean thin flat rectangular base, whole building in frame with space around it, front three-quarter view from slightly above, soft even overcast light, no cast shadow, plain light grey background"
+  },
+  "model": {
+    "generator": "Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield",
+    "date": "2026-12-24",
+    "from": "source.png",
+    "settings": "Gen-2.5-High, 20K Triangle, PBR",
+    "job": "0828f375-c45a-40e2-ae5d-fb88a1c3002c"
+  },
+  "licence": {
+    "checked": "2026-12-24",
+    "commercialUse": "Allowed. Higgsfield terms section 4.4 does not restrict commercial use of outputs, and Hyper3D terms section 5 does not limit use of Rodin outputs. No ban on publishing outputs was found in either",
+    "terms": [
+      "https://higgsfield.ai/terms-of-use-agreement",
+      "https://hyper3d.ai/legal/terms"
+    ],
+    "termsDate": "Higgsfield: 16 December 2026. Hyper3D: undated",
+    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.png. Outputs may not be unique",
+    "note": "Our reading of the terms, not legal advice"
+  },
+  "known": [
+    "Made from one picture, so the back is the generator's guess",
+    "An original design in the spirit of a real place, far smaller than the real one",
+    "middle.glb and light.glb are lighter versions for distance, made from prop.glb by tools/la-light.mjs"
+  ]
+}

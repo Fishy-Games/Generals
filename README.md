@@ -14,13 +14,11 @@ It runs in the browser on a computer or phone. Choose a unit and a movement from
 
 [![Los Angeles from above](docs/la-far.jpg)](https://fishy-games.github.io/Generals/la.html)
 
-A war-torn Los Angeles squeezed into 2 km, with a base at each end. It has more than 1,000 buildings, real hill heights from US survey data, a freeway junction, the concrete river, a pier and an oil field. It is LA-like, not a street-by-street copy: distances are squeezed and tall buildings are cut down so they don't hide units.
+A war-torn Los Angeles squeezed into 2 km, with a base at each end. It has more than 1,000 buildings, real hill heights from US survey data, a freeway junction, the concrete river, a pier and an oil field, plus a shelled city hall, railway station, observatory, cinema and diner. It is LA-like, not a street-by-street copy: distances are squeezed and tall buildings are cut down so they don't hide units.
 
 [![A street in the LA map](docs/la-street.jpg)](https://fishy-games.github.io/Generals/la.html#boulevard)
 
 From high up, units turn into markers: blue rectangles for one side, red diamonds for the other. Click or tap one to see its name and a proposed weapon range. The units are placed to show the scale. They don't move or fight yet. Use **Go to** to jump to a landmark. It is much bigger than the town map, so it takes longer to load.
-
-**Still to come:** the railway station, observatory, cinema and diner. Their ground is empty for now.
 
 ## The town map
 

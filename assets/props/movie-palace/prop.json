@@ -1,0 +1,37 @@
+{
+  "id": "movie-palace",
+  "name": "Abandoned movie palace",
+  "building": true,
+  "map": "la",
+  "longest": 48,
+  "turn": 0,
+  "madeByAI": true,
+  "picture": {
+    "generator": "GPT Image 2.6 through Higgsfield",
+    "date": "2026-12-24",
+    "prompt": "Single grand 1920s cinema building, war damaged: narrow ornate symmetrical street facade of cream and faded turquoise glazed terracotta with stepped plain fluted art deco piers and tall blind windows, every lintel, frieze and band above the windows completely smooth and plain with no carving, a deep wedge shaped entrance canopy with completely blank plain white panels, a tall slim vertical fin standing out from the middle of the facade with completely blank faded red panels, open dark doorways under the canopy with a small ticket booth, behind the facade a long plain windowless brick auditorium with a low pitched roof and one large shell hole in it, chipped tiles, soot stains, the building deeper than it is wide, original invented design, dusty worn realistic materials, no logos, no badges, no lettering, no numbers, no signs, no flags, no statues, no people, no cars, no trees, no plants, no street, photorealistic architectural scale model of one single complete building standing on a clean thin flat rectangular base, whole building in frame with space around it, front three-quarter view from slightly above, soft even overcast light, no cast shadow, plain light grey background"
+  },
+  "model": {
+    "generator": "Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield",
+    "date": "2026-12-24",
+    "from": "source.png",
+    "settings": "Gen-2.5-High, 20K Triangle, PBR",
+    "job": "d047c530-b673-49be-bb81-79c2c9eee54b"
+  },
+  "licence": {
+    "checked": "2026-12-24",
+    "commercialUse": "Allowed. Higgsfield terms section 4.4 does not restrict commercial use of outputs, and Hyper3D terms section 5 does not limit use of Rodin outputs. No ban on publishing outputs was found in either",
+    "terms": [
+      "https://higgsfield.ai/terms-of-use-agreement",
+      "https://hyper3d.ai/legal/terms"
+    ],
+    "termsDate": "Higgsfield: 16 December 2026. Hyper3D: undated",
+    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.png. Outputs may not be unique",
+    "note": "Our reading of the terms, not legal advice"
+  },
+  "known": [
+    "Made from one picture, so the back is the generator's guess",
+    "An original design in the spirit of a real place, far smaller than the real one",
+    "middle.glb and light.glb are lighter versions for distance, made from prop.glb by tools/la-light.mjs"
+  ]
+}

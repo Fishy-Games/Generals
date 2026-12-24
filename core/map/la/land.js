@@ -46,8 +46,10 @@ export const PLACES=[
   {id:'oil-field',name:'Oil pumps',x:600,z:380,wide:96,deep:90,turn:0,height:12,kind:'code'},
   {id:'container-yard',name:'Container yard',x:600,z:-135,wide:96,deep:100,turn:0,height:14,kind:'code'},
   {id:'stadium-lot',name:'Drive-in cinema',x:-600,z:255,wide:96,deep:100,turn:0,height:20,kind:'code'}];
+// The ground each finished landmark really covers, along x and z. Its plot above is bigger
+export const FOOT={'city-hall':[44.8,44],'union-station':[68,22],'movie-palace':[18.8,48],diner:[14,12.8]};
 // Landmarks whose model isn't made yet. Their ground is kept free, and the map leaves them out until the name is taken off this list
-export const WAITING=['union-station','observatory','movie-palace','diner'];
+export const WAITING=[];
 export const place=id=>PLACES.find(p=>p.id===id);
 
 // ---------- heights

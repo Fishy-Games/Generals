@@ -1,7 +1,7 @@
 // The paint for the LA ground: photographed surfaces, baked masks of what lies where, and street lines worked out exactly from land.js so they stay sharp up close.
 import * as THREE from 'three';
 import {U} from '../../world.js';
-import {AVENUES,STREETS,BRIDGES,LOTS,PLACES,WAITING,height,hillRoads,inRiver,seeded,place} from './land.js';
+import {AVENUES,STREETS,BRIDGES,LOTS,PLACES,WAITING,FOOT,height,hillRoads,inRiver,seeded,place} from './land.js';
 // photographed surfaces, and how many metres one picture covers. g: from ground/, already packed. The others keep nx, ny, roughness in one tall picture
 const LAYERS=[['ground/soil',2.3,1],['la/asphalt',4,0],['buildings/concrete',4.6,0],['ground/gravel',1.9,1],['ground/track',2.4,1],['ground/rock',3.2,1],['ground/burnt',1.7,1]];
 export const EDGE=4096; // half width of all the ground there is
@@ -65,7 +65,7 @@ export async function cityMask(w){const h=w/2,k=w/2048,d=new Uint8Array(w*h*4),R
   const pad=(id,m,...c)=>{const p=place(id);rect(p.x-p.wide/2-m,p.z-p.deep/2-m,p.x+p.wide/2+m,p.z+p.deep/2+m,...c)};
   {const p=place('city-hall');rect(p.x-46,p.z-38,p.x+46,p.z+38,95,0,0);pad('city-hall',7,...CON);rect(p.x-9,p.z-46,p.x+9,p.z+46,...CON);rect(p.x-46,p.z-3,p.x+46,p.z+3,...CON)}
   pad('union-station',9,...CON);pad('movie-palace',5,...CON);pad('diner',10,...YARD);pad('container-yard',6,...CON);pad('oil-field',5,...D);pad('stadium-lot',5,...YARD);
-  for(const l of[...LOTS,...PLACES.filter(p=>['city-hall','union-station','movie-palace','diner'].includes(p.id)&&!WAITING.includes(p.id))]){const r=3.6,a=Math.max(0,Math.floor((l.x-l.wide/2-r+1024)*k)),e=Math.min(w-1,(l.x+l.wide/2+r+1024)*k),c=Math.max(0,Math.floor((l.z-l.deep/2-r+384)*k)),f=Math.min(h-1,(l.z+l.deep/2+r+384)*k);
+  for(const l of[...LOTS,...PLACES.filter(p=>FOOT[p.id]&&!WAITING.includes(p.id)).map(p=>({...p,wide:FOOT[p.id][0],deep:FOOT[p.id][1]}))]){const r=3.6,a=Math.max(0,Math.floor((l.x-l.wide/2-r+1024)*k)),e=Math.min(w-1,(l.x+l.wide/2+r+1024)*k),c=Math.max(0,Math.floor((l.z-l.deep/2-r+384)*k)),f=Math.min(h-1,(l.z+l.deep/2+r+384)*k);
     for(let j=c;j<=f;j++)for(let i=a;i<=e;i++){const v=1-Math.hypot(Math.max(0,Math.abs((i+.5)/k-1024-l.x)-l.wide/2),Math.max(0,Math.abs((j+.5)/k-384-l.z)-l.deep/2))/r,q=(j*w+i)*4+3;if(v*255>d[q])d[q]=v*255}}
   return tex(d,w,h)}
 
