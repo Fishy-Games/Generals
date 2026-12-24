@@ -27,4 +27,5 @@ export const UNITS={
   'field-medic':()=>import('./russia/field-medic/unit.js'),
   'russia-command-centre':()=>import('./russia/russia-command-centre/unit.js'),
   'russia-repair-bay':()=>import('./russia/russia-repair-bay/unit.js'),
+  'russia-base-radar':()=>import('./russia/russia-base-radar/unit.js'),
 };

@@ -81,7 +81,7 @@ function room(b){
   for(const s of[-1,1]){const a=DZ+s*DW/2,c=s<0?z0:z1;b.box(x1-.01,(S+h)/2,(a+c)/2,.05,h-S,abs(c-a)+.02,.003,shade(TAN2,.7))}b.box(x1-.01,(DH+h)/2,DZ,.05,h-DH,DW,.003,shade(TAN2,.6));
   const F=S+.06;onWall(b,'front',x0+.03,0,DZ,b=>{b.at(0,2.02,.05);D.screen(b,2.0,1.05,{seed:5});b.pop();b.at(-1.55,2.1,.05);D.screen(b,.75,.75,{ring:true,seed:8});b.pop();b.at(1.52,2.1,.05);D.screen(b,.75,.75,{seed:9});b.pop();b.at(0,F,0);D.consoleDesk(b,2.2,2,Q(TAN2),{seed:20});b.pop();for(const s of[-1,1]){b.at(s*1.62,F,0);D.rack(b,Q(TAN2,.6),{seed:s+4});b.pop()}});
   onWall(b,'left',.75,F,z1-.03,b=>D.consoleDesk(b,3.0,2,Q(TAN2,.85),{seed:31}));onWall(b,'right',.75,F,z0+.03,b=>D.consoleDesk(b,3.0,3,Q(TAN2,.85),{ring:true,seed:47}));
-  for(const[x,z,r]of[[.05,z1-1.15,0],[1.5,z1-1.15,.3],[-.2,z0+1.15,PI],[.8,z0+1.18,PI+.25],[-.55,DZ-.55,-PI/2],[-.55,DZ+.55,-PI/2-.2]]){b.at(x,F,z,0,r,0);D.seat(b,Q(CAN2,.8));b.pop()}
+  for(const[x,z,r]of[[.05,z1-1.15,PI],[1.5,z1-1.15,PI+.3],[-.2,z0+1.15,0],[.8,z0+1.18,.25],[-.55,DZ-.55,PI/2],[-.55,DZ+.55,PI/2-.2]]){b.at(x,F,z,0,r,0);D.seat(b,Q(CAN2,.8));b.pop()}
   for(const z of[DZ-1.1,DZ+1.1]){b.at(.6,h-.06,z);K.striplight(b,2.2);b.pop()}b.box(.6,h-.20,DZ,3.9,.24,.34,.012,Q(STEEL));for(const s of[-1,1])K.line(b,[[x0+.1,2.65,DZ+s*2.10],[x1-.1,2.65,DZ+s*2.10]],.018,DARK,5);
 }
 
