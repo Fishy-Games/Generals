@@ -82,6 +82,7 @@ const MOVE=(sway)=>`vec3 ip=instanceMatrix[3].xyz;vFade=fadeAt(ip,uSpan);vA=aC;
   {float w=sin(uT*1.35+ip.x*.21+ip.z*.17)*.6+sin(uT*2.9+ip.x*.9)*.22,f=sin(uT*5.3+aC.b*37.+position.x*3.+position.z*2.);transformed.xz+=(vec2(.8,.35)*w+vec2(f,-f)*.16)*aC.g*${sway.toFixed(3)};}
   if(vFade.x+vFade.y<.5)transformed=vec3(0.);`;
 const HEAD=`uniform float uT;attribute vec3 aC;varying vec3 vA;`;
+// inA: on a blade thinner than a pixel, edge smoothing reads the shade from just outside the blade, where it can run to thousands. That made pale flashes in the grass
 // invalid pixels: bloom spreads a single one over the whole picture. Two things make them on thin limbs. Edge smoothing can read the depth just past a sliver's edge as less than nothing,
 // which the haze in world.js raises to a power, and two opposite normals can cancel out to nothing
 const haze=f=>f.replace('#include <fog_fragment>',THREE.ShaderChunk.fog_fragment.replace('vFogDepth*fogDensity','max(vFogDepth,0.)*fogDensity'));
@@ -91,10 +92,10 @@ function plantMat(kind,tex,span,sway,uT,low,glow=.4){const leaf=kind==='leaf',m=
   const uni={uT,uEye:EYE,uOld:OLD,uMix:MIXED,uMS:MS,uSpan:{value:span}};if(leaf)uni.uA={value:tex.alpha};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD+FADE).replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE(sway));
-    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\n${SAFE}uniform float uMix;varying vec2 vFade;varying vec3 vA;${leaf?'uniform sampler2D uA;uniform float uMS;':''}`).replace('#include <map_fragment>',`${DN}${CUT}${leaf?LEAF:''}
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\n${SAFE}uniform float uMix;varying vec2 vFade;varying vec3 vA;vec3 inA(){return clamp(vA,0.,1.);}${leaf?'uniform sampler2D uA;uniform float uMS;':''}`).replace('#include <map_fragment>',`${DN}${CUT}${leaf?LEAF:''}
       #include <map_fragment>
-      ${leaf?'diffuseColor.a=al;diffuseColor.rgb*=.86+.28*vA.b;':''}`)
-    .replace('#include <aomap_fragment>',`{float ao=vA.r;reflectedLight.indirectDiffuse*=mix(.25,1.,ao);reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directDiffuse*=mix(.45,1.,ao);
+      ${leaf?'diffuseColor.a=al;diffuseColor.rgb*=.86+.28*inA().b;':''}`)
+    .replace('#include <aomap_fragment>',`{float ao=inA().r;reflectedLight.indirectDiffuse*=mix(.25,1.,ao);reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directDiffuse*=mix(.45,1.,ao);
       ${leaf?`vec3 L=normalize((viewMatrix*vec4(${kSun},0.)).xyz);float t=pow(max(dot(-normalize(vViewPosition+vec3(0.,0.,1e-5)),L),0.),3.),sh=1.;
       #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS>0
         ${low?'':'sh=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowIntensity,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]);'}
