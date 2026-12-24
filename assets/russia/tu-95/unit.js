@@ -40,7 +40,7 @@ const pod=(d,a,o=0)=>POD(X(d),a,o);
 const BAY={f:hull,d:[-3.7,3.8],a:2.44,top:5.0,in:1},NW={f:hull,d:[-18.30,-14.55],slot:-17.45,a:2.74,top:3.86,in:1},MW={f:pod,d:[-3.35,1.75],slot:-2.35,a:2.08,top:4.22,in:.93};
 const inWell=(W,d,a)=>d>W.d[0]&&d<W.d[1]&&abs(a)>W.a;
 // cockpit windows on each side: [x from, x to, angle from, angle to]
-const PANES=[[18.27,18.86,.045,.46],[18.27,18.86,.53,.93],[17.42,18.14,.72,1.16],[16.72,17.33,.78,1.16]],inPane=(x,a)=>PANES.some(p=>x>p[0]&&x<p[1]&&abs(a)>p[2]&&abs(a)<p[3]);
+const PANES=[[18.27,18.86,.045,.46],[18.27,18.86,.53,.93],[17.42,18.14,.72,1.16],[16.72,17.33,.78,1.16]],inPane=(x,a,P=PANES)=>P.some(p=>x>p[0]&&x<p[1]&&abs(a)>p[2]&&abs(a)<p[3]);
 
 // ---------- thin surfaces: le(h), te(h), half thickness half(h) and place(h,d,q), where q is the distance off the middle plane
 const th=c=>c<=0||c>=1?0:max(0,(1.4845*sqrt(c)-.63*c-1.758*c*c+1.4215*c**3-.518*c**4)*2),one=r=>{const c=curve(r);return h=>c(h)[0]},line=r=>{const c=curve(r,true);return h=>c(h)[0]};
@@ -106,8 +106,8 @@ const PY=4.86,TT=[-22.72,4.14];
 
 // ---------- cockpit: seen only through the windows and from the pilot's seat
 const EYE=[17.28,5.19,-.52],FL=3.95;
-function cockpit(b){const x0=16.35,x1=18.93,c=[17.4,4.6,0],as=steps(-2.1,2.1,30,...PANES.flatMap(p=>[p[2],p[3],-p[2],-p[3]])),xs=steps(x0,x1,12,...PANES.flatMap(p=>[p[0],p[1]]));
-  sheet(b,(x,a)=>HULL(x,a,-.05),xs,as,(x,a)=>inPane(x,a)?null:x>18.2?DARK:OLV,{toward:c});sheet(b,(a,t)=>HULL(x0,a,-.05).lerp(V(x0,4.2,0),t),steps(-2.1,2.1,24),[0,1],OLV,{toward:c});
+function cockpit(b){const Q=PANES.map(([a,c,d,e])=>[a+.035,c-.035,d+.028,e-.028]),x0=16.35,x1=18.93,c=[17.4,4.6,0],as=steps(-2.1,2.1,30,...Q.flatMap(p=>[p[2],p[3],-p[2],-p[3]])),xs=steps(x0,x1,12,...Q.flatMap(p=>[p[0],p[1]]));
+  sheet(b,(x,a)=>HULL(x,a,-.05),xs,as,(x,a)=>inPane(x,a,Q)?null:x>18.2?DARK:OLV,{toward:c});sheet(b,(a,t)=>HULL(x0,a,-.05).lerp(V(x0,4.2,0),t),steps(-2.1,2.1,24),[0,1],OLV,{toward:c});
   b.box(17.6,FL-.04,0,2.6,.08,2.6,.01,DARK);
   for(const s of[1,-1]){for(const a of[.02,.495,1.0])b.tube(steps(18.2,18.92,4).map(x=>HULL(x,s*a,-.05).toArray()),.024,DARK,6,8);for(const x of[18.21,17.37,16.62])b.tube(steps(.02,1.5,8).map(a=>HULL(x,s*a,-.055).toArray()),.026,DARK,6,12)}
   // shelf over the instruments, the panel with its dials, middle stand with throttles
@@ -120,7 +120,7 @@ function cockpit(b){const x0=16.35,x1=18.93,c=[17.4,4.6,0],as=steps(-2.1,2.1,30,
   b.box(17.7,5.45,0,.62,.05,.44,.012,PAN);for(let i=0;i<6;i++)for(let j=0;j<5;j++)b.box(17.46+i*.095,5.415,-.16+j*.08,.022,.03,.014,.002,(i*j)%4?STEEL:AMBER);
   sides(b,()=>{const z=.52; // seat, control wheel on its column
     b.box(17.02,4.32,z,.52,.14,.50,.04,CAN2);b.loft([[16.80,4.38,z-.25],[16.92,4.38,z-.25],[16.92,4.38,z+.25],[16.80,4.38,z+.25]],[[16.62,5.0,z-.22],[16.74,5.0,z-.22],[16.74,5.0,z+.22],[16.62,5.0,z+.22]],.03,CAN2);b.box(16.65,5.14,z,.11,.2,.28,.03,CAN2);b.box(17.0,4.1,z,.40,.32,.40,.02,DARK);
-    b.bar([18.02,FL,z],[17.93,4.60,z],.032,DARK,10);b.box(17.92,4.63,z,.07,.10,.11,.015,DARK);b.tube([[17.86,4.83,z-.185],[17.87,4.72,z-.20],[17.88,4.62,z-.15],[17.89,4.61,z],[17.88,4.62,z+.15],[17.87,4.72,z+.20],[17.86,4.83,z+.185]],.018,DARK,8,22);
+    b.bar([18.02,FL,z],[17.93,4.74,z],.032,DARK,10);b.box(17.92,4.77,z,.07,.10,.11,.015,DARK);b.tube([[17.86,4.97,z-.185],[17.87,4.86,z-.20],[17.88,4.76,z-.15],[17.89,4.75,z],[17.88,4.76,z+.15],[17.87,4.86,z+.20],[17.86,4.97,z+.185]],.018,DARK,8,22);
     b.box(17.75,4.36,1.16,1.0,.34,.18,.02,PAN);for(let i=0;i<7;i++)b.box(17.4+i*.12,4.54,1.14,.03,.03,.02,.003,i%3?STEEL:AMBER)})}
 function glazing(b){for(const s of[1,-1])for(const[x0,x1,a0,a1]of PANES)plate(b,HULL,[x0-.01,x1+.01],[s*(a0-.008),s*(a1+.008)],.004,GLASS,{nx:5,na:5,bevel:.004,base:-.02})}
 
