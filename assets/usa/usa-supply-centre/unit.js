@@ -196,7 +196,7 @@ export function build(){
   P('drums','drums',{mats:[OLV,PAINT.usa.dark],seed:6},[[1.25,S,7.8,.03],[-4.0,S,8.2,.1]]);
   P('covered','tarp',{mats:[CAN2],seed:8},[[2.75,S,6.35,-.03],[-5.6,S,8.2,-.05],[2.0,S,9.0,-.06],[-1.0,F,-8.25,.02]]);
   P('empty','empty',{seed:9},[[-8.9,S,8.0,.06],[-7.3,S,8.1,-.04]]);
-  copies('floodlight',shape(b=>K.floodlight(b,5.6,TAN2)),[[4.0,S,9.35,.6],[.75,S,-9.4,-.5]]);
+  copies('floodlight',shape(b=>K.floodlight(b,5.6,TAN2)),[[4.0,S,9.35,.6],[.40,S,-9.38,-.5]]);
   // sliding doors: the left one goes left, the right one goes right
   const moving=DOORS.flatMap((z,i)=>K.slidingPart(root,mk(leaf(z),''),i?'door_right':'door_left',[X1+.17,F+1.5,z],[0,0,i?1:-1],[1,0,0],i?3.02:3.20));
   const g=ventilator(),radars=[-6.5,-2.2,2.1].map((z,i)=>{const s=new THREE.Group(),x=XR+2.35;s.name='ventilator_'+(i+1);s.position.set(x,RIDGE+.09-(x-XR)*Math.tan(pitch)+.20,z);s.add(mk(g,s.name+'_mesh'));root.add(s);return{node:s,name:s.name,axis:'y',speed:2.2+i*.35}});
