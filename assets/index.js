@@ -27,6 +27,8 @@ export const UNITS={
   'usa-watch-tower':()=>import('./usa/usa-watch-tower/unit.js'),
   'usa-machine-gun-nest':()=>import('./usa/usa-machine-gun-nest/unit.js'),
   'usa-bunker':()=>import('./usa/usa-bunker/unit.js'),
+  'usa-repair-bay':()=>import('./usa/usa-repair-bay/unit.js'),
+  'usa-base-radar':()=>import('./usa/usa-base-radar/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'ka-52':()=>import('./russia/ka-52/unit.js'),
@@ -51,4 +53,6 @@ export const UNITS={
   'russia-watch-tower':()=>import('./russia/russia-watch-tower/unit.js'),
   'russia-machine-gun-nest':()=>import('./russia/russia-machine-gun-nest/unit.js'),
   'russia-bunker':()=>import('./russia/russia-bunker/unit.js'),
+  'russia-repair-bay':()=>import('./russia/russia-repair-bay/unit.js'),
+  'russia-base-radar':()=>import('./russia/russia-base-radar/unit.js'),
 };
