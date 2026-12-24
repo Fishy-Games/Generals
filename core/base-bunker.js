@@ -28,7 +28,11 @@ export function castRing(b,lo,hi,inn,y0,y1,open,joints,mat,bevel=.014){const n=l
     for(const h of H){const o0=h.at-h.wo/2,o1=h.at+h.wo/2,i0=h.at-h.wi/2,i1=h.at+h.wi/2;solid(o0,i0);
       if(h.out[0]>y0)b.loft(quad(o0,o1,i0,i1,y0,y0),quad(o0,o1,i0,i1,h.out[0],h.inn[0]),bevel,mat);
       if(h.out[1]<y1)b.loft(quad(o0,o1,i0,i1,h.out[1],h.inn[1]),quad(o0,o1,i0,i1,y1,y1),bevel,mat);so=o1;si=i1}
-    solid('c','c')}
+    solid('c','c');
+    // unbroken blocks inside the wall, across the joints, so no light gets through them
+    const core=(so,to,si,ti,ya,yb)=>{const q=y=>{const[A,C,c,a]=quad(so,to,si,ti,y,y),m=(p,r,k)=>p.map((v,x)=>v+(r[x]-v)*k);return[m(A,a,.25),m(C,c,.25),m(C,c,.75),m(A,a,.75)]};b.loft(q(ya),q(yb),.001,mat)};
+    if(!H.some(h=>h.out[0]<=y0+.1)){core('a','c','a','c',y0+.02,Math.min(9,...H.map(h=>h.out[0]-.04),y1-.02));if(H.length)core('a','c','a','c',Math.max(...H.map(h=>h.out[1]+.04)),y1-.02)}
+    let ko='a',ki='a';for(const h of[...H,null]){core(ko,h?h.at-h.wo/2-.03:'c',ki,h?h.at-h.wi/2-.03:'c',y0+.03,y1-.03);if(h){ko=h.at+h.wo/2+.03;ki=h.at+h.wi/2+.03}}}
   return b}
 
 // ---------- kit for a small fighting room

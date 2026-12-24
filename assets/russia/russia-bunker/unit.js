@@ -53,12 +53,14 @@ function walls(b){
 }
 const frameUnit=b=>{F.slitFrame(b,V.wi,V.inn,.13,GRN2);const m=(V.inn[0]+V.inn[1])/2;for(const s of[-1,1])b.box(s*(V.wi/2+.035),m,.10,.07,.52,.035,.008,GRN2);for(const y of[V.inn[0]-.03,V.inn[1]+.03])b.box(0,y,.10,V.wi+.14,.06,.035,.008,GRN2);};
 
+// grass k times the usual height, so it doesn't cover the slits
+const low=(b,k,f,n,mats,seed)=>{b.at(0,0,0,0,0,0,[1,k,1]);K.turf(b,(u,v)=>{const p=f(u,v);p[1]/=k;return p},n,mats,seed);b.pop()};
 function roof(b){
   const r=(g,y,f=g)=>HI.map(([x,z])=>{const l=Math.hypot(x,z);return[x+(x>2.9?f:Math.sign(x)*g*(Math.abs(x)>2.6?1:.75)),y,z+Math.sign(z)*g*(Math.abs(z)>2?1:.75)]});
   b.loft(r(.04,C-.02,.02),r(.30,C+.17,.16),.02,CAP);b.loft(r(.30,C+.169,.16),r(.30,C+.30,.16),.022,CAP);b.loft(r(.30,C+.299,.16),r(-.28,C+.52,-.25),.03,CAP);
   // earth and grass thrown over the back half, held by a row of bags
   const y=C+.50,top=(u,v)=>{const x=-2.32+u*2.75,z=(.5-v)*3.75*(1-.16*max(0,.35-u)/.35);return[x,y+.02+.20*max(0,sin(PI*u)*sin(PI*v))**.6+.02*sin(x*4+z*2.3)-.05*(1-max(0,sin(PI*u)*sin(PI*v))**.5),z]};
-  K.surface(b,top,18,20,SOIL);K.turf(b,(u,v)=>top(.05+u*.9,.05+v*.9),620,[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2),shade(OLV,1.3)],9);
+  K.surface(b,top,18,20,SOIL);low(b,.45,(u,v)=>top(.05+u*.9,.05+v*.9),1000,[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2),shade(OLV,1.3)],9);
   K.sandbags(b,[[.52,-1.85],[.52,1.85]],2,{y:y-.02,seed:83,mat:shade(CAN2,1.15)});
   // periscope, vents, stove pipe, aerial, lifting loops
   b.at(1.45,y,-.95);b.post(0,0,0,.20,.06,GRN2,18,.012);b.post(0,.05,0,.12,.30,GRN,16,.01);b.box(.0,.42,0,.24,.17,.22,.022,GRN);b.box(-.122,.43,0,.01,.09,.15,.002,MAT.glass);b.pop();
@@ -71,7 +73,7 @@ const IN=[[2.3,-2.42],[-2.05,-2.42],[-2.82,-1.66],[-2.82,1.66],[-2.05,2.42],[2.3
 function bank(u,v){let i=0;while(i<4&&u>AT[i+1])i++;const t=(u-AT[i])/(AT[i+1]-AT[i]),p=P=>[P[i][0]+(P[i+1][0]-P[i][0])*t,P[i][1]+(P[i+1][1]-P[i][1])*t],a=p(IN),c=p(OUT),k=v*v*(3-2*v),n=.06*sin(u*41+v*5)+.05*sin(u*87+v*13)+.04*sin(v*23+u*60);
   return[a[0]+(c[0]-a[0])*v,1.10-1.50*(k*.62+v*.38)+n*sin(PI*min(1,v))-.04*(1-v)*(1+sin(u*52)),a[1]+(c[1]-a[1])*v]}
 function berm(b){
-  K.surface(b,(u,v)=>bank(1-u,v),56,12,SOIL);K.turf(b,(u,v)=>bank(u,.22+v*.74),3000,[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2),shade(OLV,1.3)],5);
+  K.surface(b,(u,v)=>bank(1-u,v),56,12,SOIL);low(b,.62,(u,v)=>bank(u,.22+v*.74),4000,[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2),shade(OLV,1.3)],5);
   // retaining walls at both ends of the bank
   for(const s of[-1,1])b.at(2.28,0,s*2.36,0,-s*PI/2,0).prism([[0,-.5],[1.32,-.5],[1.32,.22],[.95,.55],[.30,1.24],[0,1.24]],-.12,.12,.025,CAST).pop();
   K.sandbags(b,[[-2.94,-1.5],[-2.94,1.5]],1,{y:.98,seed:44,mat:shade(CAN2,1.1)});
