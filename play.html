@@ -9,7 +9,7 @@
 <div id="menu">
   <div id="art" aria-hidden="true"></div><div id="shade" aria-hidden="true"></div>
   <main>
-    <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units</a><a href="wiki.html">Wiki</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><a href="tune.html">Tuning</a></nav></section>
+    <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><a href="tune.html">Tuning</a></nav></section>
     <section id="setup" hidden><h2>Choose your side</h2>
       <div class="sides" role="radiogroup" aria-label="Side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
       <h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p>
@@ -24,7 +24,7 @@
       <h3 id="ss">Camera speed</h3><div class="pick" role="radiogroup" aria-labelledby="ss" data-set="speed"><button role="radio" data-v="0.6">Slow</button><button role="radio" data-v="1">Normal</button><button role="radio" data-v="1.7">Fast</button></div>
       <div class="mouse"><h3 id="es">Move the camera at the screen edge</h3><div class="pick" role="radiogroup" aria-labelledby="es" data-set="edge"><button role="radio" data-v="on">On</button><button role="radio" data-v="off">Off</button></div></div>
       <p class="fine">Menu pictures, portraits and icons were made with an AI generator.</p><div class="row"><button data-go="back">Back</button></div></section>
-  </main><p id="note" role="status"></p>
+  </main><p id="note" role="status"></p><p id="version"></p>
 </div>
 
 <div id="hud">
@@ -42,5 +42,5 @@
 <div id="end" hidden role="dialog" aria-modal="true" aria-labelledby="eh"><div><h2 id="eh"></h2><p id="why"></p><dl id="stats"></dl><div class="row"><button class="main" id="again">Play again</button><button id="tomenu">Main menu</button></div></div></div>
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Over the battle"><button aria-label="Close">×</button></div>
 <div id="load"><p>Loading the battlefield</p><div><b></b></div></div>
-<script type="module" src="core/game/main.js"></script>
+<script type="module" src="news/version.js"></script><script type="module" src="core/game/main.js"></script>
 </body></html>

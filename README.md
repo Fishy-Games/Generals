@@ -4,7 +4,7 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 [![Play the game](docs/play-button.svg)](https://fishy-games.github.io/Generals/play.html)
 
-### [Wiki](https://fishy-games.github.io/Generals/wiki.html) · [Tuning](https://fishy-games.github.io/Generals/tune.html) · [Open the unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
+### [Wiki](https://fishy-games.github.io/Generals/wiki.html) · [News](https://fishy-games.github.io/Generals/news.html) · [Tuning](https://fishy-games.github.io/Generals/tune.html) · [Open the unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
 
 [![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/index.html#m1a2-abrams)
 
