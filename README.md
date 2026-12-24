@@ -43,6 +43,9 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Move or attack | Right click | Tap |
 | Move, but stop to fight | F, then click | **Attack**, then tap |
 | Get more ammunition | G, or **Rearm** | **Rearm** |
+| Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
+| Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
+| Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
 | Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
 
@@ -50,13 +53,19 @@ Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, v
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 8 kinds of unit for each side, 6 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** planes and airfields, drones, transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 10 kinds of unit for each side, with planes and carriers that take soldiers, 7 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** drones, transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+
+## Soldiers ride, planes fly
+
+[![Rangers walking up a ramp, jets taking off and landing, and the AC-130 and Tu-95](docs/flying.jpg)](https://fishy-games.github.io/Generals/play.html)
+
+Squads walk into a Bradley or BMP-3, sit down, and get out where you send them. Planes roll out of their hangars, take off, and land on the same runway.
 
 ## The airfield grows
 
 [![Both airfields, from two hangars to the big hall](docs/airfields.jpg)](https://fishy-games.github.io/Generals/index.html#usa-airfield)
 
-It starts with one hangar and a 150 m runway. Each upgrade adds a hangar, up to four, and the last one builds a hall for the giants. Each hangar keeps one plane. Choose a size from the menu in the viewer.
+It starts with one hangar and a 150 m runway. Each upgrade adds a hangar, up to four, and the last one builds a hall for the giants. Each hangar keeps one plane. In the battle planes roll out, take off, patrol, fight and come home to rearm. Choose a size from the menu in the viewer.
 
 ## The Dry River map
 
@@ -177,7 +186,7 @@ These belong to neither side.
 
 ## Joining in
 
-**Want to build something? Start with [TODO.md](TODO.md).** It lists every model still to make and how to finish one to the same standard.
+**Want to build something? Pick an [issue](https://github.com/Fishy-Games/Generals/issues).** Each one is a single idea or job, and there is no deadline. [TODO.md](TODO.md) says how to finish it to the same standard. Got an idea? [Open an issue](https://github.com/Fishy-Games/Generals/issues/new/choose) for it.
 
 Read [AGENTS.md](AGENTS.md) first. It holds the shared rules for quality, scale, colour, controls, files and pull requests. Each unit also has its own `RULES.md` beside it, covering how that unit behaves. Most AI coding tools pick it up by themselves; if yours doesn't, start with: "Read AGENTS.md and follow it."
 

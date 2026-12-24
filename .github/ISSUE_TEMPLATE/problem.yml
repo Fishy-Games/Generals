@@ -1,0 +1,16 @@
+name: Something is wrong
+description: A bug, a unit that looks off, or a wrong fact in the wiki
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what should happen instead? A picture helps.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The page or unit, and your phone or browser

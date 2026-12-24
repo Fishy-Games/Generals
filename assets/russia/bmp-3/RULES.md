@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the BMP-3.
 
-**Status:** the model is waiting for the owner's approval. In the viewer the turret and guns can be aimed, the wheels and tracks run on the spot, and the doors open. It doesn't drive, fire or carry anyone yet.
+**Status:** the model is waiting for the owner's approval. In the viewer the turret and guns can be aimed, the wheels and tracks run on the spot, and the doors open. In the battle it drives, fires, and carries soldiers, who climb the steps, cross the engine cover and sit down. Driving it in first person comes later.
 
 ## Unit
 
@@ -62,7 +62,7 @@ Much thinner than a tank. It beats soldiers in the open, and loses to tanks and 
 | Driving off | Not until the doors are shut | Proposed |
 | While the hatches are up | The turret can't swing over the back | Proposed |
 | Shooting from inside | No, although the real one has firing ports | Proposed |
-| If it is destroyed | Soldiers inside are lost. With the doors open, half get out badly hurt | Proposed |
+| If it is destroyed | Half of the soldiers inside are lost. The rest climb out badly hurt, the same as with the Bradley | Proposed |
 
 The engine is low at the back, so soldiers leave over the top of it and are easier to see than behind a ramp.
 
