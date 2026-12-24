@@ -26,6 +26,7 @@ const STEPS = [
   ['engineer', 'factory'],
   ['factory', 'tank'],
 ];
+if (only && !SIZES[only]) throw Error(`There is no size called ${only}. Choose ${Object.keys(SIZES).join(' or ')}`);
 const srv = createServer({ root: '.', cache: -1 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const b = await chromium.launch({
@@ -34,7 +35,7 @@ const b = await chromium.launch({
 });
 let bad = 0;
 for (const [name, size] of Object.entries(SIZES)) {
-  if (!name.includes(only)) continue;
+  if (only && name !== only) continue;
   // reduced motion, or a picture is taken while the menu still fades away
   const p = await b.newPage({ ...size, reducedMotion: 'reduce' }),
     wrong = new Set();
@@ -46,7 +47,16 @@ for (const [name, size] of Object.entries(SIZES)) {
   );
   await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const say = s => console.log(`${name}: ${s}`),
-    press = q => (size.hasTouch ? p.tap(q) : p.click(q));
+    press = async (q, label) => {
+      try {
+        await p[size.hasTouch ? 'tap' : 'click'](q, { timeout: 30000 });
+      } catch (e) {
+        const why = e.message.split('\n').findLast(l => /intercepts|not (enabled|visible|stable)|outside/.test(l));
+        throw Error(
+          `the button "${label}" can't be pressed: ${(why || e.message.split('\n')[0]).replace(/^[\s-]+/, '')}`,
+        );
+      }
+    };
   const snap = async n => {
     await p.evaluate(() => window.game?.frame(0));
     await p.screenshot({ path: `${out}/${name}-${n}.jpg`, type: 'jpeg', quality: 80 });
@@ -80,9 +90,9 @@ for (const [name, size] of Object.entries(SIZES)) {
     await p.goto(`http://127.0.0.1:${srv.server.address().port}/play.html?low&still`);
     await p.waitForFunction(() => window.ready);
     await snap('menu');
-    await press('[data-go=setup]');
+    await press('[data-go=setup]', 'Play');
     await snap('setup');
-    await press('#start');
+    await press('#start', 'Start battle');
     const todo = [...STEPS];
     for (let t = await run(1), minute = 0; minute < 6; t = await run(5)) {
       if (t >= minute * 60) {
@@ -97,11 +107,11 @@ for (const [name, size] of Object.entries(SIZES)) {
       await run(1);
       if (card !== 'done') {
         if (!card || !(await p.locator(card).count())) continue;
-        await press(card);
+        await press(card, todo[0][1]);
         if (todo[0][0] === 'engineer') {
           await run(1);
           await snap(`place-${todo[0][1]}`);
-          await press('#pyes');
+          await press('#pyes', 'Build here');
         }
       }
       say(`${await p.innerText('#clock')}, ${todo.shift().join(' > ')}`);

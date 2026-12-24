@@ -13,8 +13,7 @@ description: Play the first five minutes of a battle in a real browser at comput
 
 In your own folder, after `npm ci` and `npx playwright install chromium`:
 
-    pictures="$(mktemp -d)"
-    echo "$pictures"
+    pictures="$(mktemp -d)"; echo "$pictures"
     PICTURES="$pictures" node .claude/skills/play-test/first-five.mjs
 
 It presses the real buttons at computer size, then taps them at phone size. It does what a new player does: engineers, a supply centre, a barracks, oil, power, a war factory. It keeps a picture of the menu, of each building before it is placed, and of every minute. It prints the clock, the money and the tip on the screen, and FAIL for every error on the page.

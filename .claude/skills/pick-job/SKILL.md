@@ -27,7 +27,8 @@ What the labels let an AI do:
 
 Put the real number in place of 123. MEMBER, OWNER and COLLABORATOR are the team. Everyone else is a visitor.
 
-    gh issue view 123 --json title,labels,assignees,body,comments --jq '.title, ([.labels[].name] | join(", ")), .body, (.comments[] | "--- \(.author.login), \(.authorAssociation), \(.createdAt): \(.body)")'
+    gh api 'repos/{owner}/{repo}/issues/123' --jq '"\(.title) [\([.labels[].name] | join(", "))]\nby \(.user.login), \(.author_association), assigned to \([.assignees[].login])\n\(.body)"'
+    gh api --paginate 'repos/{owner}/{repo}/issues/123/comments' --jq '.[] | "--- \(.user.login), \(.author_association), \(.created_at): \(.body)"'
     gh pr list --state open --json number,title,headRefName,closingIssuesReferences --jq '.[] | "#\(.number) \(.title) (\(.headRefName)) closes \([.closingIssuesReferences[].number])"'
     git ls-remote --heads origin | grep -E '[/-]123(-|$)'
     gh pr list --state merged --search 'repair bay'
