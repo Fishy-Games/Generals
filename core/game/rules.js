@@ -25,6 +25,8 @@ export const TYPES={
   barracks:{...house('Barracks','barracks','barracks',[18,19.6]),role:'Makes soldiers',makes:['squad','rocket','flags'],door:[[7,0],[7,0]]},
   factory:{...house('War Factory','war-factory','factory',[22.6,19]),role:'Makes vehicles',needs:['barracks','power'],makes:['tank','carrier','air'],door:[[-1.5,-.7],[-1.5,-.7]]},
   heliport:{...house('Heliport','heliport','heliport',[44,40]),role:'Makes helicopters',needs:['power'],makes:['heli'],door:[[2,-2.5],[2,-2.5]]},
+  // lane: where a vehicle stands while it is mended. front and back: ground kept open before and behind it, for driving in and out
+  repair:{...house('Repair Bay','repair-bay','repair',[19,16.8]),role:'Repairs vehicles',needs:['factory'],makes:[],lane:[[-2,0],[-2.6,-1.7]],front:20,back:14},
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield:{...house('Airfield','airfield','airfield',[98.6,150.6]),mid:[13,-40],rough:2.4,role:'Makes and keeps planes',needs:['factory'],makes:['jet','giant','grow']}};
 export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Object.keys(TYPES).filter(k=>TYPES[k].move&&!TYPES[k].works);
@@ -35,11 +37,11 @@ export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Obj
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees, moves and shoots by the same rules
 const FIRST=JSON.stringify(DATA);      // the numbers as they are in data.js, before any test numbers
 export const original=()=>JSON.parse(FIRST);
-export const MONEY={},UPGRADES={},HIT={},REARM={},LEVELS={},SPECS=[{},{}];
+export const MONEY={},UPGRADES={},HIT={},REARM={},MEND={},LEVELS={},SPECS=[{},{}];
 export let ROAD=1,REVEAL=1;            // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at you
 export const spec=u=>SPECS[u.side][u.type];
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
-export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[REARM,G.rearm],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;
+export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[REARM,G.rearm],[MEND,G.repair],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;
   for(const side of[0,1])for(const[k,T]of Object.entries(TYPES)){const n=D.units[T.ids[side]],S=SPECS[side][k]||={};Object.assign(S,T,n,{weapons:(n.weapons||[]).filter(w=>w.on)})}return bad}
 retune(typeof localStorage==='undefined'?{}:draft().on?draft().changes:{});
 export const MOST=100;                 // units for each side. Decided. A squad counts as one

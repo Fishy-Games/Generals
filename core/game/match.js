@@ -8,6 +8,7 @@ import {part,skin} from './zones.js';
 import {watch,duty,WATCH} from './duty.js';
 import {cabin,board,doors,wrecked,carries} from './cabin.js';
 import {fly,hangars,fieldLost} from './planes.js';
+import {hearMend,mend} from './repair.js';
 const {PI,hypot,cos,sin,atan2,min,max,abs,sign,ceil,floor,sqrt}=Math;
 export const wrap=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 export const facing=(dx,dz)=>atan2(-dz,dx);      // the turn that points a unit's +x along (dx, dz)
@@ -28,15 +29,15 @@ export function makeMatch({forces,sites=[],money=MONEY.start,oil=MONEY.oil,nav,h
   look(m);return m}
 
 // kinds: move, attack (needs target), advance (move, but stop to fight), stop, hold, and those in base.js: build, work, gather, capture, train, drop, rally, sell
-// patrol, circle and guard are in duty.js, load and unload in cabin.js, home (a plane flies back) in planes.js
+// patrol, circle and guard are in duty.js, load and unload in cabin.js, home (a plane flies back) in planes.js, mend (go to a repair bay) in repair.js
 // rearm (get more ammunition) is for units on the ground. A helicopter does it by itself. On the pad it first finishes, then does what it was told
 export const give=(m,u,ord)=>{if(grounded(u)){u.next=ord;return}u.order=ord;u.path=null;if(!u.legs?.out)u.legs=null;u.stuck=u.tries=0;m.waiting=m.waiting.filter(w=>w!==u.id)};
 export const order=(m,side,o)=>m.inbox.push({...o,side});
-function obey(m,o){if(hear(m,o)||!o.ids)return;let us=o.ids.map(id=>m.byId.get(id)).filter(u=>u&&u.side===o.side&&alive(u)&&spec(u).move);if(!us.length)return;
+function obey(m,o){if(hear(m,o)||hearMend(m,o)||!o.ids)return;let us=o.ids.map(id=>m.byId.get(id)).filter(u=>u&&u.side===o.side&&alive(u)&&spec(u).move);if(!us.length)return;
   if(cabin(m,us,o))return;us=us.filter(u=>!u.in||spec(u).plane);if(!us.length||watch(m,us,o))return;
   if(o.kind==='home'){for(const u of us)if(spec(u).plane)give(m,u,{kind:'home'});return}
   if(o.kind==='stop'||o.kind==='hold'){for(const u of us)give(m,u,{kind:o.kind==='hold'?'hold':'idle'});return}
-  if(o.kind==='rearm'){for(const u of us)if(spec(u).plane)give(m,u,{kind:'home'});const need=us.filter(u=>spec(u).move!=='air'&&u.left.length&&!full(u));if(need.length&&!need.filter(u=>fetch(m,u)).length)m.events.push({kind:'no',side:o.side,why:need.some(u=>spec(u).move==='soldier')?'Soldiers rearm at a barracks or beside a waiting supply truck':'Vehicles rearm at a supply point or a supply centre'});return}
+  if(o.kind==='rearm'){for(const u of us)if(spec(u).plane)give(m,u,{kind:'home'});const need=us.filter(u=>spec(u).move!=='air'&&u.left.length&&!full(u));if(need.length&&!need.filter(u=>fetch(m,u)).length)m.events.push({kind:'no',side:o.side,why:need.some(u=>spec(u).move==='soldier')?'Soldiers rearm at a barracks or beside a waiting supply truck':'Vehicles rearm at a supply point, a supply centre or a repair bay'});return}
   if(o.kind==='attack'){const t=m.byId.get(o.target);if(!t||!alive(t)||t.side===o.side)return;for(const u of us){if(spent(u)){if(us.length===1)m.events.push({kind:'no',side:o.side,why:'No ammunition left'});continue}if(best(u,t)){give(m,u,{kind:'attack',target:t.id});u.target=t.id}else if(spec(u).works)continue;else{give(m,u,{kind:'advance',x:t.x,z:t.z});m.waiting.push(u.id)}}return}
   if(!Number.isFinite(o.x)||!Number.isFinite(o.z)||o.kind!=='move'&&o.kind!=='advance')return;
   // a group keeps its shape: rows facing the way it is going, each unit taking the nearest place, big ones further apart
@@ -93,6 +94,7 @@ function route(m){let work=0;for(let n=0;n<4&&m.waiting.length&&work<9000;n++){c
 
 function arrive(u){const o=u.order;u.path=null;u.stuck=0;if(o.kind==='move'||o.kind==='advance'){u.order={kind:'idle'};if(o.face!==undefined)u.settle=o.face}}
 function drive(m,u){const T=spec(u),walk=T.move==='soldier',t=u.target&&m.byId.get(u.target);let want=null,go=0;
+  if(u.bay&&!u.legs?.length){u.speed=0;return} // standing in a repair bay
   // legs: short straight moves through a door, a lane or up to a dock, where the route-finding has no say. The third value means backwards
   if(u.legs?.length){const[x,z,back]=u.legs[0],d=hypot(x-u.x,z-u.z);if(d<.5||d<3&&(u.last||9)<d){u.legs.shift();u.last=9;if(!u.legs.length&&u.legs.out)u.legs=null;return}u.last=d;const way=facing(x-u.x,z-u.z),off=abs(wrap(way+(back?PI:0)-u.turn));u.turn=wrap(ease(u.turn,way+(back?PI:0),T.turn*DT));
     const v=off>.35?0:min(back?4:walk?T.speed:7,.8+d*1.2);u.speed+=max(-T.accel*2*DT,min(T.accel*DT,v-u.speed));const n=min(d,u.speed*DT);u.x+=cos(way)*n;u.z-=sin(way)*n;return}
@@ -112,8 +114,8 @@ function drive(m,u){const T=spec(u),walk=T.move==='soldier',t=u.target&&m.byId.g
     // held up somewhere new is a fresh start. Far from the end it keeps trying for longer before it gives up
     const e=u.path[u.path.length-1];if(!u.held||hypot(u.held[0]-u.x,u.held[1]-u.z)>25){u.held=[u.x,u.z];u.tries=0}if(++u.tries>(hypot(e[0]-u.x,e[1]-u.z)<40?5:30)){arrive(u);return}m.waiting.push(u.id)}}
 function slide(m,u,way,go){const T=spec(u);u.speed+=max(-T.accel*DT,min(T.accel*DT,go*.6-u.speed));u.way=way;u.x=max(-990,min(990,u.x+cos(way)*u.speed*DT));u.z=max(-990,min(990,u.z-sin(way)*u.speed*DT))}
-// moves a unit if the ground is open and no wall is in the way. One that was pushed somewhere tight may always move out
-function shift(m,u,x,z){if(u.legs?.length)return false;const who=spec(u).move,r=m.nav.room[who]*.55,shut=!m.nav.free(who,u.x,u.z),tight=m.nav.solid(who,u.x,u.z),ok=(a,b)=>(shut||m.nav.free(who,a,b))&&(tight||!m.nav.solid(who,a,b))&&!m.nav.wall(u.x,u.z,a,b,m.nav.wall(u.x,u.z,u.x,u.z,r)?0:r);
+// moves a unit if the ground is open and no wall is in the way. One that was pushed somewhere tight, or walled in by a new building, may always move out
+function shift(m,u,x,z){if(u.legs?.length||u.bay)return false;const who=spec(u).move,r=m.nav.room[who]*.55,shut=!m.nav.free(who,u.x,u.z)||m.nav.pocket(who,u.x,u.z),tight=m.nav.solid(who,u.x,u.z),ok=(a,b)=>(shut||m.nav.free(who,a,b))&&(tight||!m.nav.solid(who,a,b))&&!m.nav.wall(u.x,u.z,a,b,m.nav.wall(u.x,u.z,u.x,u.z,r)?0:r);
   if(ok(x,z)){u.x=x;u.z=z;return true}if(ok(x,u.z)){u.x=x;return true}if(ok(u.x,z)){u.z=z;return true}return false}
 // units keep apart, and go round parked cars
 function apart(m){const us=m.units.filter(u=>out(u)&&spec(u).move&&!spec(u).plane&&!u.boarding);for(let i=0;i<us.length;i++){const a=us[i],A=spec(a);
@@ -128,4 +130,4 @@ const move=(m,u,dx,dz)=>{if(spec(u).move==='air'){u.x+=dx;u.z+=dz}else shift(m,u
 function judge(m){if(m.over)return;const out=[0,1].map(s=>!m.units.some(u=>u.side===s&&alive(u)&&spec(u).house));if(out[0]||out[1])m.over={winner:out[0]&&out[1]?null:out[0]?1:0,t:m.t}}
 export function step(m){m.tick++;m.t=m.tick*DT;for(const o of m.inbox.splice(0))obey(m,o);if(m.tick%5===0)look(m);route(m);
   run(m);for(const u of m.units){const T=spec(u);if(T.plane){if(alive(u))fly(m,u);else if(u.alt>0&&m.t-u.died<6){u.speed=max(20,u.speed-15*DT);u.vy=(u.vy||0)-12*DT;u.alt=max(0,u.alt+u.vy*DT);u.x+=cos(u.turn)*u.speed*DT;u.z-=sin(u.turn)*u.speed*DT;if(u.alt<=0)m.events.push({kind:'crash',id:u.id})}continue}
-    if(u.type==='airfield'&&alive(u))hangars(m,u);if(!out(u)||!T.move||u.boarding)continue;const stay=carries(u)&&doors(m,u);if(u.order.kind==='board')board(m,u);else if(WATCH.includes(u.order.kind))duty(m,u);if(spec(u).move==='air'&&pad(m,u)){u.target=0;for(let i=0;i<u.cool.length;i++)u.cool[i]=max(0,u.cool[i]-DT);continue}supply(m,u);if(u.order.kind==='attack'&&spent(u)){u.order={kind:'idle'};u.path=null}if((m.tick+u.id)%4===0&&spec(u).weapons.length)choose(m,u);if(!stay){plan(m,u);drive(m,u)}shoot(m,u)}apart(m);land(m);judge(m)}
+    if(u.type==='airfield'&&alive(u))hangars(m,u);if(!out(u)||!T.move||u.boarding)continue;const stay=!u.bay&&carries(u)&&doors(m,u);if(u.order.kind==='board')board(m,u);else if(WATCH.includes(u.order.kind))duty(m,u);if(spec(u).move==='air'&&pad(m,u)){u.target=0;for(let i=0;i<u.cool.length;i++)u.cool[i]=max(0,u.cool[i]-DT);continue}if(T.move==='vehicle'&&!stay)mend(m,u);supply(m,u);if(u.order.kind==='attack'&&spent(u)){u.order={kind:'idle'};u.path=null}if((m.tick+u.id)%4===0&&spec(u).weapons.length)choose(m,u);if(!stay){plan(m,u);drive(m,u)}shoot(m,u)}apart(m);land(m);judge(m)}

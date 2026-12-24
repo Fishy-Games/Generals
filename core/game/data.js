@@ -311,7 +311,7 @@ export const DATA={units:{
     note:"One squad fires from inside and can't be pinned."},
   "usa-machine-gun-nest":{battle:false,health:500,armour:"house",sight:60,cost:300,time:12,
     weapons:[{name:"Heavy machine gun",kind:"bullet",range:260,reload:1,velocity:900,damage:{heavy:2,light:28,foot:45,air:14,house:5},ready:100,rounds:10,how:"New belt. Never runs out while a soldier is in the nest"}]},
-  "usa-repair-bay":{battle:false,health:2000,armour:"house",sight:60,cost:1000,time:30},
+  "usa-repair-bay":{battle:true,health:2000,armour:"house",sight:60,cost:1000,time:30,power:-2},
   "usa-tank-traps":{battle:false,health:400,armour:"house",sight:60,cost:200,time:5},
   "usa-base-radar":{battle:false,health:1500,armour:"house",sight:300,cost:1500,time:40},
   "russia-command-centre":{battle:true,health:5000,armour:"house",sight:150,cost:2500,time:60,power:4},
@@ -336,7 +336,7 @@ export const DATA={units:{
     note:"One squad fires from inside and can't be pinned."},
   "russia-machine-gun-nest":{battle:false,health:500,armour:"house",sight:60,cost:300,time:12,
     weapons:[{name:"Heavy machine gun",kind:"bullet",range:260,reload:1,velocity:900,damage:{heavy:2,light:28,foot:45,air:14,house:5},ready:100,rounds:10,how:"New belt. Never runs out while a soldier is in the nest"}]},
-  "russia-repair-bay":{battle:false,health:2000,armour:"house",sight:60,cost:1000,time:30},
+  "russia-repair-bay":{battle:true,health:2000,armour:"house",sight:60,cost:1000,time:30,power:-2},
   "russia-tank-traps":{battle:false,health:400,armour:"house",sight:60,cost:200,time:5},
   "russia-base-radar":{battle:false,health:1500,armour:"house",sight:300,cost:1500,time:40}},
 game:{
@@ -346,6 +346,7 @@ game:{
   road:1.45,
   reveal:3,
   rearm:{plane:300,helicopter:60,vehicle:40,infantry:10},
+  repair:{full:40,share:0.2},
   hangars:4,
   levels:{
     easy:{name:"Easy",think:8,trucks:2,wells:0,centres:1,factories:1,army:12,first:480,gap:200,send:[5,1],spare:800,note:"Builds slowly, stays small and attacks late"},

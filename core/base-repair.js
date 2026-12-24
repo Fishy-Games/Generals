@@ -75,7 +75,7 @@ export function ramp(b,mat,dark,{l=3.2,w=.72,h=.5}={}){const s=1.25;b.prism([[l/
   b.box(-l/2+.03,h+.08,0,.06,.16,w,.01,YELLOW);const a=Math.atan(h/s);for(let i=0;i<6;i++)b.at(l/2-(i+.6)*s/6.3,(i+.6)*h/6.3+.022,0,0,0,-a).box(0,0,0,.04,.02,w-.06,.004,dark).pop();for(let i=0;i<9;i++)b.box(-l/2+.18+i*(l-s-.2)/9,h+.004,0,.05,.012,w-.1,.003,dark);return b}
 
 // ---------- brick and lattice work
-export const BRICK=K.mix(shade(RED,.95,{r:.95,m:0,p:.25}),CANV,.40,{r:.95,m:0,p:.3}),MORTAR=shade(WHT,.34,{r:.97,p:.3});
+export const BRICK=K.mix(shade(RED,.95,{r:.95,m:0,p:.25}),CANV,.40,{r:.95,m:0,p:.3,sheet:5}),MORTAR=shade(WHT,.34,{r:.97,p:.3});
 // brick wall in the wall frame: real bricks 0.25 x 0.065 m in running bond, each its own shade. holes as in K.wall
 export function brickWall(b,L,y0,y1,{holes=[],t=.38,mat=BRICK,seed=1}={}){K.wall(b,L,y0,y1,{holes,t,mat:MORTAR,core:MORTAR,pitch:99,gap:0,skin:.012,bolt:false,bevel:.002});
   const R=K.dice(seed*2203),n=new THREE.Vector3(0,0,1),z=.019,c=.0775,m=.262;let j=0;for(let y=y0+.006;y+.066<=y1;y+=c,j++)for(let u=(j%2?-m/2:0);u<L;u+=m){let a=max(.004,u+.005),e=min(L-.004,u+m-.005);const k=R(),d=R();for(const h of holes)if(y+.066>h[2]&&y<h[3]&&e>h[0]&&a<h[1]){if(a<h[0]-.03)e=min(e,h[0]);else if(e>h[1]+.03)a=max(a,h[1]);else e=a}if(e-a<.03)continue;

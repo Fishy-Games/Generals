@@ -5,6 +5,7 @@ import {fits,at,done,count,lacks} from './base.js';
 import {has,full} from './ammo.js';
 import {room} from './cabin.js';
 import {based,slots} from './planes.js';
+import {worn} from './repair.js';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides[side],home=m.units.find(u=>u.side===side&&u.type==='centre'),goal=m.units.find(u=>u.side!==side&&u.type==='centre'),sent=new Set(),groups=[],spot={x:home.x,z:home.z,turn:home.turn},there={x:goal.x,z:goal.z};let next=L.first,guard=0,wave=0,made=0,tried={};
   const give=o=>order(m,side,o),send=(us,to)=>us.length&&give({kind:'advance',ids:us.map(u=>u.id),x:to.x,z:to.z});
@@ -25,7 +26,8 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
 
   function fight(mine,army,seen,foes){const here=u=>mine.some(h=>spec(h).house&&far(u,h)<190),near=foes.filter(here);
     // a unit whose main weapon is empty goes to get more, unless it is in a fight
-    const dry=army.filter(u=>spec(u).move!=='air'&&!has(u,0)&&!u.target&&!full(u)&&['idle','advance','hold'].includes(u.order.kind));if(dry.length)give({kind:'rearm',ids:dry.map(u=>u.id)});const away=u=>u.order.kind==='rearm'||dry.includes(u);
+    const dry=army.filter(u=>spec(u).move!=='air'&&!has(u,0)&&!u.target&&!full(u)&&['idle','advance','hold'].includes(u.order.kind));if(dry.length)give({kind:'rearm',ids:dry.map(u=>u.id)});// what is badly damaged and not too far away goes to the repair bay
+    const shop=mine.some(h=>h.type==='repair'&&done(h))&&S.money>60,line=mine.filter(u=>u.order.kind==='mend').length,weak=shop&&line<4?army.filter(u=>worn(u)&&!u.target&&!dry.includes(u)&&['idle','advance','hold'].includes(u.order.kind)&&(u.health<spec(u).health*.5?far(u,spot)<500:u.health<spec(u).health*.85&&far(u,spot)<250)).slice(0,4-line):[];if(weak.length)give({kind:'mend',ids:weak.map(u=>u.id)});const away=u=>['rearm','mend'].includes(u.order.kind)||dry.includes(u)||weak.includes(u);
     // someone is at the gates: everyone at home turns out
     if(near.length&&m.t>guard){guard=m.t+12;send(army.filter(u=>!sent.has(u.id)&&!u.target&&u.order.kind!=='capture'&&!away(u)),near[0])}
     const houses=seen.filter(u=>spec(u).house),aim=houses.length?houses:[there];
@@ -42,7 +44,7 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
     const left=s=>s.kind==='cache'&&s.left>900,caches=m.sites.filter(left).sort((a,b)=>far(a,spot)-far(b,spot)),served=s=>of('supply').some(h=>far(h,s)<130),fresh=caches.find(s=>!served(s)&&!foes.some(f=>far(f,s)<200)),working=caches.filter(served),trucks=of('truck');
     // what to put up next, most needed first
     let want=null;const use=SPECS[side].centre.power;if(!n('centre'))want=['centre',spot,0];else if(!n('supply'))want=['supply',caches[0],26];else if(!n('barracks'))want=['barracks',spot,30];else if(!n('power'))want=['power',spot,30];else if(!n('factory'))want=['factory',spot,34];
-    else if(S.made-S.used<3&&up('power').length===n('power'))want=['power',spot,30];else if(fresh&&(!working.length||working.every(s=>s.left<9000)||n('supply')<L.centres&&m.t>200))want=['supply',fresh,26];else if(!n('heliport')&&m.t>300&&level!=='easy')want=['heliport',spot,46];else if(n('factory')<L.factories&&trucks.length>3)want=['factory',spot,34];else if(level!=='easy'&&!n('airfield')&&m.t>660&&n('heliport')&&S.oil>SPECS[side].jet.oil*1.4&&S.money>3000)want=['airfield',spot,90];else if(S.money>4000&&n('barracks')<2)want=['barracks',spot,30];
+    else if(S.made-S.used<3&&up('power').length===n('power'))want=['power',spot,30];else if(!n('repair')&&m.t>600&&level!=='easy'&&army.filter(u=>spec(u).move==='vehicle').length>2)want=['repair',spot,34];else if(fresh&&(!working.length||working.every(s=>s.left<9000)||n('supply')<L.centres&&m.t>200))want=['supply',fresh,26];else if(!n('heliport')&&m.t>300&&level!=='easy')want=['heliport',spot,46];else if(n('factory')<L.factories&&trucks.length>3)want=['factory',spot,34];else if(level!=='easy'&&!n('airfield')&&m.t>660&&n('heliport')&&S.oil>SPECS[side].jet.oil*1.4&&S.money>3000)want=['airfield',spot,90];else if(S.money>4000&&n('barracks')<2)want=['barracks',spot,30];
     const building=mine.some(h=>spec(h).house&&!done(h)),team=of('engineer');if(building&&S.money<2500)want=null;
     if(want&&want[1]&&team.length&&!(tried[want[0]]>m.t)){const[type,to,least]=want;if(!lacks(m,side,type)){const p=place(type,to,least);tried[type]=m.t+(p?2:30);if(p)give({kind:'build',type,...p})}}
     const keep=(want&&!building?SPECS[side][want[0]].cost:0)+(up('barracks').length&&!S.has.has('flags')&&!coming('flags')?UPGRADES.flags.cost:0),spare=S.money-keep-L.spare,centre=up('centre')[0];
