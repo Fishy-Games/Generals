@@ -28,7 +28,7 @@ Both command centres have the same health, prices and times, so neither side sta
 | Cost | 500 for a team of 3 | Proposed |
 | Time | 15 seconds | Proposed |
 | Queue | Up to 5 teams, made one after another. Cancelling gives the money back | Proposed |
-| At the start of a match | One engineer team is already standing outside | Proposed |
+| At the start of a match | No engineers and no other units. The player makes the first team here | Decided |
 | Where they appear | On the ground in front of the big door, walking away from it | Proposed |
 | The door | Folds up in 3 seconds, lets the team out and closes again | Proposed |
 | Rally point | The player picks a spot and new teams walk there by themselves | Proposed |

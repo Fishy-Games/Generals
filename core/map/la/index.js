@@ -1,6 +1,6 @@
 // The LA map: every part loads by itself, so one that fails leaves the rest standing. Same loader as core/map/index.js
 import {loadLand} from './land.js';
-const PARTS={ground:()=>import('./ground.js'),buildings:()=>import('./buildings.js'),structures:()=>import('./structures.js'),landmarks:()=>import('./landmarks.js'),dressing:()=>import('./dressing.js'),units:()=>import('./units.js')};
+const PARTS={ground:()=>import('./ground.js'),buildings:()=>import('./buildings.js'),structures:()=>import('./structures.js'),landmarks:()=>import('./landmarks.js'),dressing:()=>import('./dressing.js')};
 export const COUNT=Object.keys(PARTS).length;
 export async function addMap(scene,ctx,step=()=>{}){
   await loadLand();ctx={base:new URL('../../../assets/map/',import.meta.url).href,...ctx};const got={},failed=[],why={};

@@ -167,11 +167,11 @@ export async function add(ctx){
   {const all=[],ks=[];pics.forEach((n,i)=>L[n].forEach(t=>{all.push(t);ks.push(i)}));const g=new THREE.PlaneGeometry(2,2);g.setAttribute('aK',new THREE.InstancedBufferAttribute(new Float32Array(ks),1));const f=fill(all),last=pics.map(n=>steps[n][1]*k),o=make(g,farMat(ph,last,uT),all.length,true,false);o.name='far trees';o.instanceMatrix.array.set(f.M);o.instanceColor.array.set(f.C);o.count=all.length;o.userData.tris=2}
 
   // grass is laid out square by square, the first time the camera comes near a square
-  const CELL=12,cells=new Map(),G=low?[9,34]:[15,58],per=low?110:330,cap=[low?1100:4400,low?6400:34000],gm=[];
+  let mown=[];const CELL=12,cells=new Map(),G=low?[9,34]:[15,58],per=low?110:330,cap=[low?1100:4400,low?6400:34000],gm=[];
   const gl=(name,lod,n)=>{const p=models[name][0],o=make(p.geo,plantMat('leaf',p.tex,span(lod?G[0]:0,G[lod]),SW.grass,uT,low,.34),n,lod===0&&!low);o.name=name;o.userData.tris=p.tris;return o};
   for(const n of['grassA','grassB'])gm.push([gl(n+'_0',0,cap[0]),gl(n+'_1',1,cap[1])]);
   const tuft=(x,z,r,wide)=>{const y=height(x,z),mid=track(x,z);if(mid&&wide>1||y<dry||Math.abs(height(x+.7,z)-y)>.75)return null;const green=.6*ss(.54,.72,vn(x*.028+70,z*.028)*.7+vn(x*.11,z*.11+9)*.3),g=.46+r()*.28,s=(.62+r()*.75)*wide*(mid?.36:1);return{green,t:{x,y:y-.02,z,r:r()*TAU,s,h:s*(.72+r()*.62)/wide**.75,rx:0,rz:0,c:[g*(1.02-.26*green),g*(.97+.02*green),g*(.70-.12*green)]}}};
-  const cellAt=(i,j)=>{const key=i+','+j;let c=cells.get(key);if(c)return c;const r=seeded(i*7919+j*104729+13),A=[],B=[];if(Math.abs(i*CELL)<SIZE/2+CELL&&Math.abs(j*CELL)<SIZE/2+CELL)for(let q=0;q<per;q++){const x=(i+r())*CELL,z=(j+r())*CELL,keep=r(),kind=r();if(Math.abs(x)>SIZE/2||Math.abs(z)>SIZE/2||keep>grassAt(x,z))continue;const t=tuft(x,z,r,1);if(t)(kind<.10+t.green*.5?B:A).push(t.t)}
+  const cellAt=(i,j)=>{const key=i+','+j;let c=cells.get(key);if(c)return c;const r=seeded(i*7919+j*104729+13),A=[],B=[];if(Math.abs(i*CELL)<SIZE/2+CELL&&Math.abs(j*CELL)<SIZE/2+CELL)for(let q=0;q<per;q++){const x=(i+r())*CELL,z=(j+r())*CELL,keep=r(),kind=r();if(Math.abs(x)>SIZE/2||Math.abs(z)>SIZE/2||keep>grassAt(x,z)||mown.some(f=>f(x,z)))continue;const t=tuft(x,z,r,1);if(t)(kind<.10+t.green*.5?B:A).push(t.t)}
     c=[fill(A),fill(B)];cells.set(key,c);return c};
   {const r=seeded(808),l=[];for(let i=0,n=low?30000:100000;i<n;i++){const x=(r()*2-1)*SIZE/2,z=(r()*2-1)*SIZE/2;if(r()>grassAt(x,z)*1.15)continue;const t=tuft(x,z,r,1.2);if(t)l.push(t.t)}
     const p=models.grass_2[0],m=plantMat('leaf',p.tex,span(G[1],1e7),0,uT,true,.34),f=fill(l),o=make(p.geo,m,l.length,false);o.name='far grass';o.instanceMatrix.array.set(f.M);o.instanceColor.array.set(f.C);o.count=l.length;o.userData.tris=p.tris}
@@ -194,4 +194,7 @@ export async function add(ctx){
         for(let a=0;a<2;a++)for(let l=0;l<2;l++){if(l?hi<G[0]*.91:lo>G[0]*1.09)continue;const o=gm[a][l],n=Math.min(c[a].n,o.instanceMatrix.count-cnt[a][l]);if(n<=0)continue;o.instanceMatrix.array.set(c[a].M.subarray(0,n*16),cnt[a][l]*16);o.instanceColor.array.set(c[a].C.subarray(0,n*3),cnt[a][l]*3);cnt[a][l]+=n}}}
     for(let a=0;a<2;a++)for(let l=0;l<2;l++){const o=gm[a][l];o.count=cnt[a][l];o.visible=o.count>0;mark(o)}
     stats.triangles=stats.drawCalls=0;for(const o of group.children)if(o.visible&&o.count){stats.triangles+=o.count*o.userData.tris;stats.drawCalls++}};
+  // clears the ground where a building goes up. inside(x,z) says which ground; nothing puts it all back
+  const cut=[];group.userData.mow=inside=>{const all=[...near.map(g=>g.data.M),...group.children.filter(o=>o.name.startsWith('far ')).map(o=>o.instanceMatrix.array)];if(!inside){for(const[M,i]of cut.splice(0))M[i]+=5000;mown=[]}else{mown.push(inside);for(const M of all)for(let i=12;i<M.length;i+=16)if(M[i+1]>-999&&inside(M[i],M[i+2])){M[i+1]-=5000;cut.push([M,i+1])}}
+    cells.clear();for(const o of group.children)if(o.name.startsWith('far '))o.instanceMatrix.needsUpdate=true;first=true;began=-1e9};
   const c=new THREE.PerspectiveCamera(34);c.position.set(0,90,60);c.updateMatrixWorld();group.userData.update(c);first=true;group.userData.counts=Object.fromEntries(Object.entries(L).map(([n,l])=>[n,l.length]));return group}

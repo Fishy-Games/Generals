@@ -35,12 +35,13 @@ export function shape(most,fine,own={}){
 
 // ---------- pictures: unpacked once into two stacks. Colour with height, and normal x, normal y, roughness, shade
 const canvas=(w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c}; // older Safari has no OffscreenCanvas
-export async function pictures(base){
+// names: the six to use, in the same order as LAYERS, for a map that has other ground
+export async function pictures(base,names=LAYERS.map(l=>l[0])){
   const S=2048,A=S*S*4,col=new Uint8Array(A*LAYERS.length),dat=new Uint8Array(A*LAYERS.length);
   const read=async(name,w,h,W=w,Hh=h)=>{const r=await fetch(`${base}ground/${name}.webp`);if(!r.ok)throw new Error(`${name}: ${r.status}`);
     const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=canvas(W,Hh),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
     if(W===w)x.drawImage(b,0,0);else for(let i=0;i<3;i++)x.drawImage(b,i*w/3,0,w/3,h,i*W/3,0,W/3,Hh);b.close();return new Uint32Array(x.getImageData(0,0,W,Hh).data.buffer)};
-  await Promise.all(LAYERS.map(async([n],k)=>{const[c,m,d]=await Promise.all([read(n+'-color',S,S),read(n+'-normal',S*2,S),read(n+'-data',S*1.5,S/2,S*3,S)]);
+  await Promise.all(names.map(async(n,k)=>{const[c,m,d]=await Promise.all([read(n+'-color',S,S),read(n+'-normal',S*2,S),read(n+'-data',S*1.5,S/2,S*3,S)]);
     const C=new Uint32Array(col.buffer,k*A,S*S),D=new Uint32Array(dat.buffer,k*A,S*S);
     for(let y=0,i=0;y<S;y++){const a=y*S*2,b=y*S*3;for(let x=0;x<S;x++,i++){C[i]=c[i]&0xffffff|(d[b+x]&255)<<24;D[i]=m[a+x]&255|(m[a+S+x]&255)<<8|(d[b+S+x]&255)<<16|(d[b+S*2+x]&255)<<24}}}));
   const make=(d,srgb)=>{const t=new THREE.DataArrayTexture(d,S,S,LAYERS.length);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
@@ -143,7 +144,7 @@ const PARSLOW=`
 varying vec3 vW;varying vec3 vGN;uniform sampler2D uN,uMask,uSoil,uTrack,uGravel,uRubble,uBurnt,uRock;uniform vec2 uFoot;uniform float uSoft;float gRuf,gAO;vec3 gN;
 const vec2 kH=vec2(${f(kx,5)},${f(kz,5)});
 // two sizes at once, one of them turned, so the picture doesn't show as rows of tiles
-vec3 lay(sampler2D t,vec2 p,float far){return mix(texture2D(t,p).rgb,texture2D(t,vec2(p.x*.83-p.y*.557,p.x*.557+p.y*.83)*.37+.31).rgb,.30+.35*far);}
+vec3 lay(sampler2D t,vec2 p,float far){return mix(texture2D(t,p).rgb,texture2D(t,vec2(p.x*.83-p.y*.557,p.x*.557+p.y*.83)*.37+.31).rgb,.20+.42*far);}
 `;
 const BODYLOW=`
 {vec2 P=vW.xz;float D=length(vViewPosition),far=smoothstep(16.,65.,D);vec3 gn=normalize(vGN+vec3(0.,1e-5,0.));
@@ -158,9 +159,11 @@ vec3 col=mix(soil,gravel,bare);col=mix(col,mix(track,gravel,.25+.5*stones),town)
 col=mix(col,lay(uRubble,P*${f(1/LAYERS[3][1])},far)*(.88+.24*b1),rubble);col*=mix(vec3(1.),vec3(.50,.46,.43),smoothstep(0.,.75,m.b));col=mix(col,lay(uBurnt,P*${f(1/LAYERS[4][1])},far),burnt);col=mix(col,gravel,sea);
 vec2 side=abs(gn.x)>abs(gn.z)?vW.zy:vW.xy;col=mix(col,lay(uRock,side*${f(1/LAYERS[5][1])},far),st);
 float rut=(1.-smoothstep(.16,.42,abs(ar-1.43)))*road;col*=1.-.20*rut;float wet=smoothstep(${f(SEA+4)},${f(SEA+.8)},vW.y+(b2-.5)*1.5);col*=1.-.58*wet;
-gN=gn;gRuf=mix(.92,.40,wet);vec2 q=vec2(S,-P.x*kH.y+P.y*kH.x),bx=max(abs(q)-uFoot,vec2(0.));gAO=mix(1.,smoothstep(-.0667*uSoft,uSoft,length(bx)),.82);diffuseColor.rgb=max(col,vec3(.002));}
+// relief from the picture itself: light parts stand up a little. Only close to, where it can be seen
+float rise_=(1.-smoothstep(25.,90.,D))*.13;gN=gn;if(rise_>.0005){vec3 px=dFdx(vW),py=dFdy(vW),r1=cross(py,gn),r2=cross(gn,px);float h_=dot(col,vec3(.35,.45,.2)),det=dot(px,r1);gN=normalize(abs(det)*gn-sign(det)*clamp(rise_*(dFdx(h_)*r1+dFdy(h_)*r2),-abs(det)*.8,abs(det)*.8));}
+gRuf=mix(.92,.40,wet);vec2 q=vec2(S,-P.x*kH.y+P.y*kH.x),bx=max(abs(q)-uFoot,vec2(0.));gAO=mix(1.,smoothstep(-.0667*uSoft,uSoft,length(bx)),.82);diffuseColor.rgb=max(col,vec3(.002));}
 `;
-export async function plain(base){const L=new THREE.TextureLoader(),out={};await Promise.all(LAYERS.map(async([n],i)=>{const u=`${base}ground/${n}-low-color.webp`;
+export async function plain(base,names=LAYERS.map(l=>l[0])){const L=new THREE.TextureLoader(),out={};await Promise.all(LAYERS.map(async([n],i)=>{const u=`${base}ground/${names[i]}-low-color.webp`;
   // a picture that won't load is tried again, then replaced by its average colour: never a hole in the ground
   const t=await L.loadAsync(u).catch(()=>L.loadAsync(u+'?again')).catch(()=>{console.warn('no picture for',n);const c=[[141,118,88],[150,126,98],[139,128,114],[134,120,104],[52,46,42],[128,118,104]][i],d=new THREE.DataTexture(new Uint8Array([...c,255]),1,1);d.needsUpdate=true;return d});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;out['u'+n[0].toUpperCase()+n.slice(1)]={value:t}}));return out}
 export function paintLow(tex,own=x=>x,name=''){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,tex);

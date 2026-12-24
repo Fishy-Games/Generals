@@ -41,7 +41,7 @@
   "source": "https://polyhaven.com/a/painted_plaster_wall",
   "author": "Amal Kumar",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.12, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1.12, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
  },
  {
   "name": "brick_wall_006",
@@ -52,7 +52,7 @@
   "source": "https://polyhaven.com/a/brick_wall_006",
   "author": "Jan Burghardt",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x0.98, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x0.98, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
  },
  {
   "name": "concrete_block_wall",
@@ -63,7 +63,7 @@
   "source": "https://polyhaven.com/a/concrete_block_wall",
   "author": "Charlotte Baglioni",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x2.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x2.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
  },
  {
   "name": "floor_tiles_08",

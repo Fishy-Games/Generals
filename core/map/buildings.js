@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {PLOTS} from './land.js';
 import {make} from './buildings-types.js';
 import {noise} from './buildings-geo.js';
-// file, metres one tile covers. The first three are 2048 pixels
-const WALLS=[['stained',3],['damaged',1.85],['concrete',3],['plaster',2],['brick',3],['block',2],['tiles',1.5],['section',2.12],['debris',2],['rooftiles',2.5],['corrugated',1.8],['rust',2],['shutter',1.9],['planks',2],['paintwood',1.6],['roof',5],['stone',2]],BIG=3;
+// file, metres one tile covers. The first six are 2048 pixels
+const WALLS=[['stained',3],['damaged',1.85],['concrete',3],['plaster',2],['brick',3],['block',2],['tiles',1.5],['section',2.12],['debris',2],['rooftiles',2.5],['corrugated',1.8],['rust',2],['shutter',1.9],['planks',2],['paintwood',1.6],['roof',5],['stone',2]],BIG=6;
 const NEAR=44,FAR=50; // metres from a building's walls: closer than NEAR shows the detailed one, past FAR the light one
 const picture=url=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Missing building texture '+url));i.src=url});
 const pixels=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);const d=g.getImageData(0,0,w,h).data;c.width=0;return d};

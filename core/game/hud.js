@@ -1,33 +1,49 @@
 // What is drawn flat over the battle: unit markers, health, selection rings, the drag box and the small map
-import {sign} from '../map/signs.js';
+import {sign,place as spotSign} from '../map/signs.js';
 import {SIZE,ROADS,PLOTS,RIVER,along,ahead,riverAt,pool} from '../map/river/land.js';
 import {TYPES} from './rules.js';
 import {alive,visible,men} from './match.js';
+import {at as onMap,done} from './base.js';
+import {CLEAR} from './rules.js';
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const project=(p,C,w,h)=>{p.project(C);return p.z<1&&p.z>-1?[(p.x*.5+.5)*w,(.5-p.y*.5)*h]:null};
 export function makeHud({sheet,mini,army,ground,point}){
-  const g=sheet.getContext('2d'),mg=mini.getContext('2d');let back=null;const pings=[],calls=[];
+  const g=sheet.getContext('2d'),mg=mini.getContext('2d');let back=null;const pings=[],calls=[],pays=[];let places=[];
   const screen=(C,x,y,z)=>project(point.set(x,y,z),C,innerWidth,innerHeight);
   const ring=(C,u,l,r,colour,width)=>{g.beginPath();let pen=0;for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,x=l.X+Math.cos(a)*r,z=l.Z+Math.sin(a)*r,q=screen(C,x,(TYPES[u.type].height&&alive(u)?l.y:ground(x,z))+.25,z);if(q){g[pen?'lineTo':'moveTo'](...q);pen=1}else pen=0}g.lineWidth=width+1.6;g.strokeStyle='#14110d90';g.stroke();g.lineWidth=width;g.strokeStyle=colour;g.stroke()};
   // where every unit is on the screen now, for drawing and for picking: [{u, x, y, r}]
   let spots=[];
-  function draw(C,dt,{match,side,chosen,box,far}){const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1);if(sheet.width!==Math.round(w*r)||sheet.height!==Math.round(h*r)){sheet.width=Math.round(w*r);sheet.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);spots=[];if(!match)return;
+  function draw(C,dt,{match,side,chosen,box,far,laying}){const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1);if(sheet.width!==Math.round(w*r)||sheet.height!==Math.round(h*r)){sheet.width=Math.round(w*r);sheet.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);spots=[];places=[];if(!match)return;
+    grounds(C,match,side,chosen,laying);
     // where the last orders sent them
     for(let i=calls.length;i--;){const c=calls[i];c.t+=dt;if(c.t>.9){calls.splice(i,1);continue}const q=screen(C,c.x,ground(c.x,c.z)+.3,c.z);if(!q)continue;const k=c.t/.9;g.globalAlpha=1-k;g.strokeStyle=c.hot?'#ff9a86':'#ffe3b0';g.lineWidth=2.5;for(let a=0;a<4;a++){const b=a*Math.PI/2+Math.PI/4,d=26-16*k;g.beginPath();g.moveTo(q[0]+Math.cos(b)*d,q[1]+Math.sin(b)*d*.6);g.lineTo(q[0]+Math.cos(b)*(d+9),q[1]+Math.sin(b)*(d+9)*.6);g.stroke()}g.globalAlpha=1}
     const list=[];for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const T=TYPES[u.type],l=army.look(u);if(l.X===undefined)continue;const top=T.house?13:T.men?2.6:T.height?4.5:3.6,q=screen(C,l.X,l.y+top,l.Z);if(!q||q[0]<-40||q[0]>w+40||q[1]<-40||q[1]>h+40)continue;const m=screen(C,l.X,l.y+1,l.Z),e=C.matrixWorld.elements,d=Math.hypot(l.X-e[12],l.y-e[13],l.Z-e[14]),px=h/(2*Math.tan(C.fov*Math.PI/360)*d);
       const s={u,T,l,x:q[0],y:q[1],mx:m?m[0]:q[0],my:m?m[1]:q[1],r:Math.max(20,T.radius*px*1.15),px,a:ss(T.men?110:170,T.men?190:270,d),sel:chosen.has(u.id)};spots.push(s);list.push(s)}
     for(const s of list)if(s.sel)ring(C,s.u,s.l,s.T.radius*.82,'#ffe3b0',1.6);
     const t=match.byId.get(box?.over);if(t&&alive(t)&&t.side!==side){const l=army.look(t);ring(C,t,l,TYPES[t.type].radius+1,'#ff8d78',2)}
-    list.sort((a,b)=>a.y-b.y);const k=Math.min(1.15,Math.max(.95,w/1200)),done=[];
+    list.sort((a,b)=>a.y-b.y);const k=Math.min(1.15,Math.max(.95,w/1200)),made=[];
     for(const s of list){const {u,T}=s,foe=u.side!==side;let y=s.y-6;
       if(s.a>.03){// far off, a marker stands for the unit. Units of a kind that crowd together share one
-        const near=!s.sel&&done.find(o=>!o.sel&&o.T===T&&o.u.side===u.side&&Math.hypot(o.x-s.x,o.y-s.y)<24*k);if(near){near.n++;continue}s.n=1;done.push(s);continue}
-      const hp=u.health/T.health;if(!s.sel&&hp>.995&&!foe)continue;const b=Math.max(26,Math.min(70,T.radius*s.px*1.5));bar(s.x-b/2,y,b,hp,T.men,men(u),foe)}
-    for(const s of done){const foe=s.u.side!==side;g.globalAlpha=s.a;if(s.sel){g.beginPath();g.arc(s.x,s.y-10,20*k,0,7);g.fillStyle='#ffe3b03a';g.fill();g.lineWidth=2.4;g.strokeStyle='#ffe3b0';g.stroke()}sign(g,s.T.sign,s.x,s.y-10,k,foe?1:0,1.6);const hp=s.u.health/s.T.health;if(hp<.995||s.sel)bar(s.x-13*k,s.y+(foe?7:3)*k,26*k,hp,0,0,foe);
+        const near=!s.sel&&!T.house&&made.find(o=>!o.sel&&o.T===T&&o.u.side===u.side&&Math.hypot(o.x-s.x,o.y-s.y)<24*k);if(near){near.n++;continue}s.n=1;made.push(s);continue}
+      if(T.house&&!done(u)){const b=Math.max(40,Math.min(90,T.radius*s.px*1.5));bar(s.x-b/2,y,b,u.built,0,0,foe);continue}const hp=u.health/T.health;if(!s.sel&&hp>.995&&(!foe||T.house))continue;const b=Math.max(26,Math.min(70,T.radius*s.px*1.5));bar(s.x-b/2,y,b,hp,T.men,men(u),foe)}
+    for(const s of made){const foe=s.u.side!==side;g.globalAlpha=s.a;if(s.sel){g.beginPath();g.arc(s.x,s.y-10,20*k,0,7);g.fillStyle='#ffe3b03a';g.fill();g.lineWidth=2.4;g.strokeStyle='#ffe3b0';g.stroke()}sign(g,s.T.sign,s.x,s.y-10,k,foe?1:0,1.6);const up=s.T.house&&!done(s.u),hp=up?s.u.built:s.u.health/s.T.health;if(hp<.995||s.sel)bar(s.x-13*k,s.y+(foe?7:3)*k,26*k,hp,0,0,foe);
       if(s.n>1){g.font='600 16px "Barlow Condensed","Arial Narrow",sans-serif';g.textAlign='left';g.lineWidth=3;g.strokeStyle='#14110dcc';g.strokeText('×'+s.n,s.x+17*k,s.y-5);g.fillStyle='#fff';g.fillText('×'+s.n,s.x+17*k,s.y-5)}g.globalAlpha=1}
+    // money coming in
+    for(let i=pays.length;i--;){const p=pays[i];if((p.t+=dt)>2){pays.splice(i,1);continue}const q=screen(C,p.x,ground(p.x,p.z)+9+p.t*2,p.z);if(!q)continue;g.globalAlpha=Math.min(1,2-p.t);say(p.text,q[0],q[1],18,'#ffe3b0');g.globalAlpha=1}
     if(box?.on){const x=Math.min(box.x0,box.x1),y=Math.min(box.y0,box.y1),a=Math.abs(box.x1-box.x0),b=Math.abs(box.y1-box.y0);g.fillStyle='#ffe3b01f';g.fillRect(x,y,a,b);g.lineWidth=1.5;g.strokeStyle='#ffe3b0';g.strokeRect(x,y,a,b)}}
+  const say=(s,x,y,size,colour='#fff')=>{g.font=`600 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.lineWidth=3.5;g.strokeStyle='#14110de0';g.strokeText(s,x,y);g.fillStyle=colour;g.fillText(s,x,y)};
+  const path=(C,pts,shut)=>{g.beginPath();let pen=0;for(const[x,z]of pts){const q=screen(C,x,ground(x,z)+.3,z);if(!q){pen=0;continue}g[pen?'lineTo':'moveTo'](...q);pen=1}if(shut)g.closePath()};
+  // what lies on the ground: caches, wells, meeting points, and the plan of a building about to go up
+  function grounds(C,match,side,chosen,laying){const e=C.matrixWorld.elements,k=Math.min(1.15,Math.max(.95,innerWidth/1200));
+    for(const s of match.sites){const y=ground(s.x,s.z),q=screen(C,s.x,y+8.5,s.z),m=screen(C,s.x,y+1,s.z);if(!q||q[0]<-30||q[0]>innerWidth+30||q[1]<-30||q[1]>innerHeight+30)continue;// low down, only the near ones: the rest would crowd the skyline
+      if(Math.hypot(s.x-e[12],s.z-e[14])>200+(e[13]-y)*7)continue;const px=innerHeight/(2*Math.tan(C.fov*Math.PI/360)*Math.hypot(s.x-e[12],y-e[13],s.z-e[14]));places.push({s,x:q[0],y:q[1],mx:m?m[0]:q[0],my:m?m[1]:q[1],r:Math.max(16,8.5*px)});
+      spotSign(g,s.kind,q[0],q[1],k,s.flag[side],s.kind==='cache'?s.left/s.full:1);const t=s.taking;if(t&&(t.side===side||s.side===side)){g.beginPath();g.arc(q[0],q[1],15*k,-Math.PI/2,-Math.PI/2+Math.PI*2*t.t/60);g.lineWidth=3.5;g.strokeStyle=t.side===side?'#ffe3b0':'#ff8d78';g.stroke()}}
+    for(const id of chosen){const h=match.byId.get(id);if(h?.rally&&alive(h)){path(C,[[h.x,h.z],h.rally]);g.lineWidth=2;g.setLineDash([8,6]);g.strokeStyle='#ffe3b0c0';g.stroke();g.setLineDash([]);const q=screen(C,h.rally[0],ground(...h.rally)+.3,h.rally[1]);if(q){g.beginPath();g.ellipse(q[0],q[1],9,5,0,0,7);g.stroke()}}}
+    if(laying){const[l,w]=TYPES[laying.type].house,bad=laying.why,c=bad?'#ff8d78':'#ffe3b0',box=(a,b,v)=>[[a,-v],[b,-v],[b,v],[a,v]].map(p=>onMap(laying,...p));path(C,box(l/2,l/2+CLEAR,w/2),true);g.fillStyle=bad?'#ff8d7822':'#ffe3b01c';g.fill();g.setLineDash([6,5]);g.lineWidth=1.5;g.strokeStyle=c;g.stroke();g.setLineDash([]);path(C,box(-l/2,l/2,w/2),true);g.fillStyle=bad?'#ff8d7844':'#ffe3b030';g.fill();g.lineWidth=2.5;g.stroke();
+      path(C,[[l/2+2,-3],[l/2+6,0],[l/2+2,3]].map(p=>onMap(laying,...p)));g.stroke()}}
   function bar(x,y,w,hp,parts,left,foe){g.fillStyle='#14110dd0';g.fillRect(x-1,y-1,w+2,6);g.fillStyle=foe?'#e0705f':hp>.5?'#a9c96a':'#e0a04c';if(parts){const p=w/parts;for(let i=0;i<left;i++)g.fillRect(x+i*p,y,p-1.5,4)}else g.fillRect(x,y,w*hp,4)}
   const at=(x,y,mine)=>{let best=null,d=1e9;for(const s of spots){if(mine!==undefined&&mine!==s.u.side)continue;const e=Math.min(Math.hypot(s.mx-x,s.my-y)/s.r,s.a>.4?Math.hypot(s.x-x,s.y-10-y)/22:9);if(e<1&&e<d){d=e;best=s.u}}return best};
+  const site=(x,y)=>{let best=null,d=1;for(const p of places){const e=Math.min(Math.hypot(p.mx-x,p.my-y)/p.r,Math.hypot(p.x-x,p.y-y)/20);if(e<d){d=e;best=p.s}}return best};
   const inside=(b,side)=>{const x0=Math.min(b.x0,b.x1),x1=Math.max(b.x0,b.x1),y0=Math.min(b.y0,b.y1),y1=Math.max(b.y0,b.y1);return spots.filter(s=>s.u.side===side&&TYPES[s.u.type].move&&(s.mx>=x0&&s.mx<=x1&&s.my>=y0&&s.my<=y1||s.a>.4&&s.x>=x0&&s.x<=x1&&s.y-10>=y0&&s.y-10<=y1)).map(s=>s.u)};
 
   // the small map. Drawn once from the map's own shape
@@ -41,8 +57,9 @@ export function makeHud({sheet,mini,army,ground,point}){
     // ground nobody on your side can see is darker
     fg.globalCompositeOperation='source-over';fg.clearRect(0,0,M,M);fg.fillStyle='#120e0a8c';fg.fillRect(0,0,M,M);fg.globalCompositeOperation='destination-out';for(const u of match.units)if(u.side===side&&alive(u)){fg.beginPath();fg.arc(on(u.x),on(u.z),TYPES[u.type].sight/SIZE*M,0,7);fg.fill()}mg.drawImage(fog,0,0);
     if(corners.length===4){mg.beginPath();corners.forEach((c,i)=>mg[i?'lineTo':'moveTo'](on(c[0]),on(c[1])));mg.closePath();mg.lineWidth=2;mg.strokeStyle='#fff';mg.stroke()}
-    for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const x=on(u.x),z=on(u.z),s=TYPES[u.type].house?7:3.6;mg.fillStyle=u.side!==side?'#f0604e':chosen.has(u.id)?'#ffe9bd':'#6fb7ee';mg.strokeStyle='#14110d';mg.lineWidth=1.3;mg.beginPath();if(TYPES[u.type].house){mg.save();mg.translate(x,z);mg.rotate(Math.PI/4);mg.rect(-s,-s,s*2,s*2);mg.restore()}else mg.arc(x,z,s,0,7);mg.fill();mg.stroke()}
+    for(const s of match.sites){mg.save();mg.translate(on(s.x),on(s.z));if(side)mg.rotate(Math.PI);spotSign(mg,s.kind,0,0,.52,s.flag[side],s.kind==='cache'?s.left/s.full:1);mg.restore()}
+    for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const x=on(u.x),z=on(u.z),s=u.type==='centre'?6:TYPES[u.type].house?3.8:3.2;mg.fillStyle=u.side!==side?'#f0604e':chosen.has(u.id)?'#ffe9bd':'#6fb7ee';mg.strokeStyle='#14110d';mg.lineWidth=1.3;mg.beginPath();if(TYPES[u.type].house){mg.save();mg.translate(x,z);mg.rotate(Math.PI/4);mg.rect(-s,-s,s*2,s*2);mg.restore()}else mg.arc(x,z,s,0,7);mg.fill();mg.stroke()}
     for(const p of pings){mg.beginPath();mg.arc(on(p.x),on(p.z),4+p.t%1*20,0,7);mg.lineWidth=2.5;mg.globalAlpha=1-p.t%1;mg.strokeStyle='#ff7d6a';mg.stroke();mg.globalAlpha=1}mg.restore()}
   // a tap on the small map, as a place in the world
   const place=(e,side)=>{const b=mini.getBoundingClientRect(),k=side?-1:1,f=(v,a,l)=>Math.max(-960,Math.min(960,((v-a)/l-.5)*SIZE*k));return[f(e.clientX,b.left,b.width),f(e.clientY,b.top,b.height)]};
-  return{draw,small,at,inside,place,screen,call:(x,z,hot)=>calls.push({x,z,hot,t:0}),ping:(x,z)=>pings.push({x,z,t:0}),clear:()=>{pings.length=calls.length=0}}}
+  return{draw,small,at,site,inside,place,screen,pay:(x,z,text)=>pays.push({x,z,text,t:0}),call:(x,z,hot)=>calls.push({x,z,hot,t:0}),ping:(x,z)=>pings.push({x,z,t:0}),clear:()=>{pings.length=calls.length=pays.length=0}}}

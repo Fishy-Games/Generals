@@ -2,7 +2,7 @@
 // Trees and bushes stand in twin places on both sides, because they can hide a unit. Grass and weeds can't, so they don't
 import * as P from '../plants.js';
 import {thingGap,POLES} from './dress.js';
-import {SIZE,ROADS,VILLAGES,down,length,country,field,pool,height,free as open,cover,roadGap,plotGap,propGap,steep,seeded,noise,spot,along,ahead,riverAt,RIVER} from './land.js';
+import {SIZE,ROADS,VILLAGES,down,length,country,field,pool,height,free as open,cover,roadGap,plotGap,propGap,steep,siteGap,seeded,noise,spot,along,ahead,riverAt,RIVER} from './land.js';
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},TAU=Math.PI*2;
 const free=(x,z,r=0)=>open(x,z,r)&&thingGap(x,z)>r*.7+.3;
 const thick=(x,z,f,o)=>noise(x*f+o,z*f-o)*.62+noise(x*f*2.7+o,z*f*2.7+o)*.38;
@@ -35,6 +35,7 @@ function layout(low){const L=Object.fromEntries(['olive','acacia','pine','cypres
   for(let i=0,k=0;i<40000&&k<(low?600:1700);i++){const[x,z]=any(),c=country(x,z);if(c.farm>.3||c.rock>.3&&r()<.6)continue;if(r()<ss(.5,.7,thick(x,z,.018,31)))k+=bush(x,z,thick(x,z,.02,77)*1.5-.25+(r()-.5)*.4)}
   // weeds: by walls and roads
   for(let i=0,k=0;i<60000&&k<(low?1000:3400);i++){const a=r()<.45,[x,z]=a?[spot((r()*2-1)*75,(r()*2-1)*190),(v=>[v.x+(r()*2-1)*60,v.z+(r()*2-1)*60])(VILLAGES[r()*VILLAGES.length|0])][r()*2|0]:any(),g=roadGap(x,z);if(g<.4||plotGap(x,z)<.02||propGap(x,z)<0||!a&&g>7&&r()>.05)continue;k++;const q=r(),n=q<.3?'weed0':q<.5?'weed1':q<.72?'weed2':'weed3',s=.6+r()*.75;L[n].push({x,y:height(x,z)-.015,z,r:r()*TAU,s,h:s*(.75+r()*.5),rx:0,rz:0,c:tone([1.12,1.04,.88],.42,.3)})}
+  for(const n in L)L[n]=L[n].filter(t=>siteGap(t.x,t.z)>(n in crown?1.5:0)); // taken out at the end, so the rest of the map stays as it was
   return L}
-function grassAt(x,z){const c=cover(x,z),k=country(x,z);if(k.farm>.5&&field(x,z).crop===1&&field(x,z).edge>2||pool(x,z)>.2)return 0;if(plotGap(x,z)<.1||propGap(x,z)<0)return 0;return(ss(.34,.62,thick(x,z,.075,5))*.92+.05)*(1-c.road)*(1-c.town*.85)*(1-c.rubble*.7)*(1-c.river*.85)*(1-k.rock*.75)}
+function grassAt(x,z){if(siteGap(x,z)<-1.5)return 0;const c=cover(x,z),k=country(x,z);if(k.farm>.5&&field(x,z).crop===1&&field(x,z).edge>2||pool(x,z)>.2)return 0;if(plotGap(x,z)<.1||propGap(x,z)<0)return 0;return(ss(.34,.62,thick(x,z,.075,5))*.92+.05)*(1-c.road)*(1-c.town*.85)*(1-c.rubble*.7)*(1-c.river*.85)*(1-k.rock*.75)}
 export const add=ctx=>P.add({...ctx,grow:{layout,grassAt,height,SIZE,dry:-99,track:(x,z)=>roadGap(x,z)<0}});

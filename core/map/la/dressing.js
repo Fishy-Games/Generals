@@ -9,9 +9,9 @@ import {LENGTH,WIDTH,POLE} from './dressing-shapes.js';
 const TAU=Math.PI*2;
 export async function add(ctx){
   const{low=false}=ctx,P=places(),group=new THREE.Group();
-  // the freeway's ramps and columns, and where units stand, if those parts of the map are there
-  const plan=await import('./structures-plan.js').catch(()=>({})),forces=(await import('./forces.js').catch(()=>({}))).FORCES||[],{CRATERS=[]}=await import('./ground-paint.js').catch(()=>({}));
-  const under=(x,z,m=0)=>P.underDeck(x,z,m)||!!plan.underRamp?.(x,z,m),troops=(x,z,r)=>forces.some(f=>Math.hypot(f.x-x,f.z-z)<r);
+  // the freeway's ramps and columns if those parts of the map are there
+  const plan=await import('./structures-plan.js').catch(()=>({})),{CRATERS=[]}=await import('./ground-paint.js').catch(()=>({}));
+  const under=(x,z,m=0)=>P.underDeck(x,z,m)||!!plan.underRamp?.(x,z,m);
   let rnd=seeded('la-dressing');const R=(a=0,b=1)=>a+(b-a)*rnd(),pick=a=>a[rnd()*a.length|0],start=n=>{rnd=seeded('la-'+n)};
   const S=await street(ctx,P),put=S.put,shade=(a=.8,b=1.12)=>{const k=R(a,b);return[k,k*R(.96,1.01),k*R(.9,1)]};
   // the front (+z) of a shape turned toward the road, and an arm (+x) stretched over it
@@ -59,7 +59,7 @@ export async function add(ctx){
   start('vehicles');
   const COLOURS=[[1,1,1],[.98,.97,.94],[.62,.63,.64],[.42,.43,.44],[.13,.13,.14],[.2,.2,.21],[.85,.78,.64],[.42,.12,.1],[.16,.22,.33],[.3,.42,.44],[.68,.52,.24],[.24,.3,.22],[.5,.4,.3]];
   const holds=(x,z,turn,l)=>{const n=Math.max(1,Math.round(l/2)),o=[];for(let i=0;i<=n;i++){const u=(i/n-.5)*(l-1.6);o.push([x+Math.cos(turn)*u,z-Math.sin(turn)*u])}return o};
-  let count=0;const vehicle=(k,x,z,turn,burnt,o={})=>{const l=LENGTH[k],w=WIDTH[k],H=holds(x,z,turn,l);if(!o.anywhere&&(H.some(p=>P.hit(...p,1.05))||!P.lane(x,z,turn,l,w)||troops(x,z,9+l/2)))return false;for(const p of H)P.hold(...p,1.05);
+  let count=0;const vehicle=(k,x,z,turn,burnt,o={})=>{const l=LENGTH[k],w=WIDTH[k],H=holds(x,z,turn,l);if(!o.anywhere&&(H.some(p=>P.hit(...p,1.05))||!P.lane(x,z,turn,l,w)))return false;for(const p of H)P.hold(...p,1.05);
     const tint=burnt?shade(.75,1.15):k==='bus'?pick([[1,.98,.94],[.85,.5,.2],[.8,.82,.84]]):k==='van'?pick([[1,1,.98],[.9,.86,.78],[.45,.3,.18]]):pick(COLOURS);put(k+(burnt?'X':''),x,z,{turn,tint:tint.map(v=>v*(burnt?1:R(.88,1.05))),big:true,r:1.5,...o});count++;return true};
   const kindNow=()=>pick(['sedan','sedan','sedan','hatch','hatch','suv','suv','pickup','pickup','van']);
   const drive=(r,side)=>r.ns?(side>0?Math.PI/2:-Math.PI/2):side>0?0:Math.PI; // which way traffic runs on each side
@@ -79,7 +79,7 @@ export async function add(ctx){
 
   // ================= defences: sandbags, concrete, tank traps
   start('defences');
-  const keep=(x,z,r)=>!P.hit(x,z,r*.8)&&P.lane(x,z,0,r*2,r*2)&&!P.inLot(x,z,r)&&!P.nearPlace(x,z,0)&&!P.nearBase(x,z,1)&&!troops(x,z,6),small=(k,x,z,o)=>{if(!keep(x,z,.5))return false;put(k,x,z,o);return true};
+  const keep=(x,z,r)=>!P.hit(x,z,r*.8)&&P.lane(x,z,0,r*2,r*2)&&!P.inLot(x,z,r)&&!P.nearPlace(x,z,0)&&!P.nearBase(x,z,1),small=(k,x,z,o)=>{if(!keep(x,z,.5))return false;put(k,x,z,o);return true};
   // a curved sandbag wall facing dir, with what its crew left inside
   const nest=(x,z,dir)=>{if(!keep(x,z,2.4)||inRiver(x,z,3))return false;for(let i=-2;i<=2;i++){const a=dir+i*.72,X=x+Math.cos(a)*2.35,Z=z-Math.sin(a)*2.35;if(!P.lane(X,Z,0,1,1))continue;put('bagwall',X,Z,{turn:a+Math.PI/2,big:true,tint:shade(.88,1.1),r:.7})}const u=(k,a,d,o)=>put(k,x+Math.cos(dir+a)*d,z-Math.sin(dir+a)*d,{turn:R(0,6),...o});u('oldmil',2.6,1.2,{});u('ammo',2.2,.9,{});u('ammo',1.2,1.1,{});u('woodmil',3.7,1.5,{tint:shade()});if(R()<.6)u('jerry',4.3,1.2,{});P.hold(x,z,3);return true};
   const traps=(x,z,ax,az,n,gap=2.3)=>{for(let i=0;i<n;i++){const X=x+ax*i*gap+R(-.35,.35),Z=z+az*i*gap+R(-.35,.35);if(inRiver(X,Z,.6)||!keep(X,Z,.8))continue;put('hedgehog',X,Z,{turn:R(0,6),size:R(1.05,1.25),big:true,tint:shade(.8,1.1)});P.hold(X,Z,.8)}},wall=(x,z,ax,az,n)=>{for(let i=0;i<n;i++){const X=x+ax*i*1.72+R(-.08,.08),Z=z+az*i*1.72+R(-.08,.08);if(inRiver(X,Z,.6)||!keep(X,Z,.75))continue;put(R()<.6?'barrier':'slab',X,Z,{turn:Math.atan2(-az,ax)+R(-.07,.07),big:true,tint:shade(.9,1.12)});P.hold(X,Z,.6)}};
@@ -104,7 +104,7 @@ export async function add(ctx){
 
   // ================= rubble spilling from broken buildings, and what people threw out
   start('rubble');
-  for(const l of LOTS){if(l.state==='normal')continue;const bad=l.state==='ruined',n=bad?6:2,a=l.wide/2,b=l.deep/2,ok=(x,z,r)=>P.lane(x,z,0,r*1.7,r*1.7)&&!inRiver(x,z,1)&&!P.nearPlace(x,z,0)&&(P.inLot(x,z,-.4)||l)===l&&!troops(x,z,5);
+  for(const l of LOTS){if(l.state==='normal')continue;const bad=l.state==='ruined',n=bad?6:2,a=l.wide/2,b=l.deep/2,ok=(x,z,r)=>P.lane(x,z,0,r*1.7,r*1.7)&&!inRiver(x,z,1)&&!P.nearPlace(x,z,0)&&(P.inLot(x,z,-.4)||l)===l;
     for(let i=0;i<n;i++){const side=[0,0,1,2,3,0][i],face=l.front==='n'?-1:1,r=R(1.5,bad?3.5:2.1)*(l.floors>3?1.25:1),u=R(-.85,.85),x=l.x+(side<2?u*a:(side===2?1:-1)*(a+r*.2)),z=l.z+(side<2?(side?-face:face)*(b+r*.25):u*b);if(!ok(x,z,r)||P.hit(x,z,r*.35))continue;put('heap',x,z,{turn:R(0,6),shape:[r,r*R(.2,.36),r*R(.75,1)],big:true,tint:shade(.82,1.12),r,lift:-.04})}
     const m=Math.round((bad?34:9)*(low?.35:1));for(let i=0;i<m;i++){const side=R()<.5?(l.front==='n'?-1:1):pick([-1,1]),end=R()<.3,d=R()**1.7*6,x=l.x+(end?pick([-1,1])*(a+d):R(-1.1,1.1)*a),z=l.z+(end?R(-1,1)*b:side*(b+d)),s=.16+1.05*R()**2.6;if(P.inLot(x,z,.1)||!ok(x,z,s*.6)||P.hit(x,z,.15))continue;const k=pick(['lumpA','lumpA','lumpB','lumpC','lumpC','block','floor']);
       put(k,x,z,{turn:R(0,6),size:k==='block'?1:k==='floor'?R(.7,1.3):s,shape:k==='block'||k==='floor'?undefined:[1,R(.7,1),R(.65,1.2)],tip:[R(-.4,.4),0,R(-.4,.4)],lift:-.03,tint:shade(.78,1.1)})}

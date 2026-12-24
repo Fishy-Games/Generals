@@ -26,9 +26,9 @@ changes, with the date and the evidence that changed it.
   work only.
 - Current stage (2026-12-24): 27 units, 32 buildings and defences and three
   maps are built, and the owner has started gameplay: see
-  [The first playable battle](#the-first-playable-battle). No money, base
-  building, first-person control in a battle or networking yet, and none
-  starts until the owner asks.
+  [The first playable battle](#the-first-playable-battle). Money and base
+  building came next, at the owner's request. No first-person control in a
+  battle or networking yet, and none starts until the owner asks.
 
 ## Platform decision: browser now, standalone later
 
@@ -284,8 +284,46 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Vehicles are generated props:** a saloon, estate car, off-roader, army lorry and tractor left behind, and a burnt car, pickup, bus and tanker. Cars and tractors built in code were tried and the owner turned them down. To stay under 250,000 triangles, this map draws lighter copies (`mid.glb`) close to, and lighter still (`light.glb`) further off. With the water tower that makes 10 different props, the most allowed.
 - **Fences are built in code** (`core/map/river/farm.js`): stone wall, post and wire, split rail, boards, roofing sheet and steel gates. Each yard has its own kind.
 - **Walls and fences block every unit.** The route-finding in `core/map/river/paths.js` works on 5 m squares and treats each piece as a line. A vehicle needs a gap of 3.8 m, a soldier 0.8 m. They stand at least 2.3 m back from roads. `npm run check` tests that they block, and that they never cut off a road, village or yard. Tanks crushing fences isn't built.
-- **No money on the map for now.** The first version drew supply points and oil derricks for each match. The owner had them taken off on 24 December 2026, until the whole money system is worked out. They are in the history, at commit 565bc3d. The supply point and oil derrick models are in `assets/neutral/`, ready for when money comes back.
+- **Money is back on the map, in fixed places.** The owner had it taken off on 24 December 2026, and asked for it again the same day: supply caches and oil wells at important places and at each home base. They are in `SITES` in `core/map/river/land.js`, six of each a side.
 - **Still open:** whether the distances feel right. It can be played now, but the owner hasn't given a verdict yet.
+
+## Light on the maps
+
+**Decided by the owner (2026-12-24):** lift the graphics a little with an HDRI sky, better materials and soft shadows. Leave the units as they are. The light was too uniform across the map.
+
+**Proposed**, how it is done, all in `core/map/light.js`:
+- **Sky:** Table Mountain 1 from Poly Haven (CC0). It is seen, and it also lights the shade.
+- **Higher sun:** 24 degrees on the maps, 16 in the unit viewer. At 16 degrees level ground hardly catches the sun, which is why everything looked equally dull. The viewer keeps its own light, so approved units look the same there.
+- **Cloud shadows** are faint and drift slowly over the ground. They are only for looks and hide nothing. The clouds in the sky stand still.
+- **The sun creeps** 12 degrees round in half an hour on Dry River, so shadows shift too slowly to see. There is no day and night. The owner wants this kept small.
+- **Haze** lies in the low land by the river.
+- **Ground pictures on Dry River:** a dry grass surface from Poly Haven takes the place of the scorched earth it never used. Two photographs from the air add what shows from the command view: scrapes in bases and towns, stones in the open. Phones get relief on the ground too. Plaster, brick and block walls are twice as sharp. All CC0. No ground was made with AI.
+- **Shadows** are about as soft as real ones: sharp close to, softer from the command view. They don't yet get softer further from what casts them.
+- **Ground on Dry River:** greener hollows, straw-coloured rises and bare earth, in patches a few hundred metres wide.
+
+## Lighter units in battle
+
+**Proposed.** `core/map/la/lighter.js` makes them with the simplifier that comes with three.js, which removes the corners that change the shape least. `core/game/gear.js` draws wheels and tracks afresh, because simplifying them left lumps. An Abrams is about 21,000 triangles nearby and 4,800 from the command view, or 9,500 and 3,400 on phones. On a PC the nearest vehicle of each kind is the real model. Wheels and tracks on the light copies don't turn.
+
+## Build order and opening money
+
+**Decided by the owner (2026-12-24):** nobody starts with units. Everything is made in a building the player has put up. The order and the opening money are to be worked out together.
+
+**Proposed**, and how the game works now:
+
+| Step | What | Cost | Needs | Gives |
+|---|---|---|---|---|
+| 0 | Command centre | Free, already there | | Engineers, power for two buildings |
+| 1 | Engineers | $500 | Command centre | They put up every building |
+| 2 | Supply centre | $1,500 | Engineers | Money. One truck comes with it, more cost $500 |
+| 3 | Barracks | $800 | Engineers | Rifle squads, anti-tank teams, the upgrade for taking oil wells |
+| 4 | Power plant | $800 | Engineers | Power for the rest |
+| 5 | War factory | $2,000 | Power plant | Tanks, carriers, air defence |
+| 6 | Heliport | $2,000 | Power plant | Helicopters |
+
+**Money:** $5,000 at the start. The oil well at home pays $200 every 20 seconds. A truck brings $300 a trip. Measured with four trucks: about $1,500 a minute. Going for money first, the supply centre stands after about 1:20, the first soldiers come at about 2:20 and the first tank at about 4:30.
+
+**Still to decide:** whether the player also places the command centre. Whether the well at home is yours from the start or has to be taken. Whether a barracks should be needed before a war factory. Where the later buildings fit: radar, airfield, hospital, repair bay.
 
 ## The first playable battle
 
@@ -293,16 +331,17 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** money, building, first-person control, multiplayer, sound.
-- **Each side starts with** 6 tanks, 3 carriers, 2 air defence vehicles, 2 helicopters, 6 rifle squads, 3 anti-tank teams and a command centre. Easy gives the computer fewer, Hard gives it more.
-- **You lose** when your command centre falls or nothing that can move is left.
+- **What is in:** money, power, putting up buildings, making units, capturing oil wells, selling, repairs, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is not:** jets, radar, drones, healing, most upgrades, first-person control, multiplayer, sound.
+- **Each side starts with** a command centre and $5,000. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. The build order and the opening money are still being worked out with the owner.
+- **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
+- **You lose** when your last building falls.
 - **Strengths, ranges and speeds** are first guesses, all in `core/game/rules.js`. Real ranges are far longer than a 2 km map allows.
 - **Ready for multiplayer:** the battle runs in steps of a tenth of a second from numbers alone, and the same orders always give the same result on one machine. Different browsers may still round some sums differently: test that before networking.
 - **The small map** is drawn from the real map data, not a generated picture, so it is always right.
 
-**How it is split:** `rules.js`, `nav.js`, `match.js`, `enemy.js` and `river.js` in `core/game/` never use three.js, so they can move to another engine. `army.js`, `effects.js`, `hud.js` and `main.js` draw it and read the player's hands.
+**How it is split:** `rules.js`, `nav.js`, `match.js`, `base.js` (money, buildings and making units), `enemy.js` and `river.js` in `core/game/` never use three.js, so they can move to another engine. `army.js`, `effects.js`, `hud.js` and `main.js` draw it and read the player's hands.
 
-**When you change it:** run `npm run paths` after moving anything on Dry River, because the battle uses a saved map of where units can go. `npm run check` fails if it is out of date. It also fights test battles: the same orders must give the same result, nobody may stand inside a building, an army must reach every village, and a stronger computer must win more often.
+**When you change it:** run `npm run paths` after moving anything on Dry River, because the battle uses a saved map of where units can go. `npm run check` fails if it is out of date. It also fights test battles: the same orders must give the same result, nobody may stand inside a building, a base must build and pay for itself, an army must reach every village, trucks and soldiers must reach every cache and well, and a stronger computer must win more often. `node tools/battle.mjs hard normal a` runs one battle by itself.
 
-**Known gaps:** units pass through trees and bushes. Buildings can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
+**Known gaps:** units pass through trees and bushes. Houses on the map can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.

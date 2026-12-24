@@ -2,15 +2,15 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this place.
 
-**Status:** the model is waiting for approval. In the viewer the menu shows it full, half used and empty. Trucks can't load here yet.
+**Status:** the model is waiting for approval. In the viewer the menu shows it full, half used and empty. In a battle trucks load here. Helicopters can't yet.
 
 ## The place
 
 | Rule | Value | State |
 |---|---|---|
 | Role | Holds the supplies that are turned into money at a supply centre | Decided |
-| Where | Random places on the map, and one at each player's base from the start, so money comes in straight away | Decided |
-| Fair start | The random places are matched for both sides, so neither has a shorter drive | Proposed |
+| Where | Fixed places that matter on the map, and one at each player's base from the start, so money comes in straight away | Decided |
+| Fair start | The places are matched for both sides, so neither has a shorter drive | Proposed |
 | Side | Belongs to nobody. Either side can take from any of them | Proposed |
 | Colour | Wood, rust, faded blue and grey, so nobody mistakes it for an enemy building | Proposed |
 | Size on the map | About 19 by 17 metres. Units drive round it, and trucks drive through on the lane | Proposed |

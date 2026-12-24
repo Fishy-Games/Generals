@@ -1,0 +1,13 @@
+[
+ {
+  "name": "Table Mountain 1 (Pure Sky)",
+  "files": [
+   "sky.webp",
+   "sky-low.webp"
+  ],
+  "source": "https://polyhaven.com/a/table_mountain_1_puresky",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0",
+  "changed": "Only the half above the horizon, turned so the sun is in the middle. Light brighter than twice white cut off, because the sun is drawn in our own code. Saved as 4096 and 2048 wide pictures"
+ }
+]

@@ -76,5 +76,40 @@
     "author": "Dario Barresi (photography), Rico Cilliers (processing)",
     "licence": "CC0",
     "changed": "Colour matched to the headland and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
+  },
+  {
+    "name": "Withered Grass",
+    "files": [
+      "grass-color.webp",
+      "grass-normal.webp",
+      "grass-data.webp",
+      "grass-low-color.webp"
+    ],
+    "source": "https://polyhaven.com/a/withered_grass",
+    "author": "Charlotte Baglioni",
+    "licence": "CC0",
+    "changed": "Colour warmed to match the soil and broad blotches evened out so repeats do not show. Normal, height, roughness and shading repacked side by side. Saved as WebP at 2048 px and, for phones, 1024 px (height, roughness and shading at half that)."
+  },
+  {
+    "name": "Dirt Aerial 02",
+    "files": [
+      "worn-aerial.webp",
+      "worn-low-aerial.webp"
+    ],
+    "source": "https://polyhaven.com/a/dirt_aerial_02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "changed": "Turned into a mid-grey picture of light and dark that is laid over the other ground, with broad blotches evened out. Saved as WebP at 2048 px and, for phones, 1024 px."
+  },
+  {
+    "name": "Aerial Ground Rock",
+    "files": [
+      "stony-aerial.webp",
+      "stony-low-aerial.webp"
+    ],
+    "source": "https://polyhaven.com/a/aerial_ground_rock",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "changed": "Turned into a mid-grey picture of light and dark that is laid over the other ground, with broad blotches evened out. Saved as WebP at 2048 px and, for phones, 1024 px."
   }
 ]

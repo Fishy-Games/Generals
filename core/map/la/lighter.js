@@ -1,5 +1,8 @@
-// Makes lighter copies of a unit for large scenes: every corner is snapped to a grid and triangles that collapse are dropped. The unit's own code stays the original
+// Makes lighter copies of a unit for large scenes, with the simplifier that comes with three.js: it takes away the corners that change the shape least.
+// Where that can't run, every corner is snapped to a grid and triangles that collapse are dropped. The unit's own code stays the original
 import * as THREE from 'three';
+import {MeshoptSimplifier as Best} from 'three/addons/libs/meshopt_simplifier.module.js';
+let careful=false;if(Best.supported)await Best.ready.then(()=>careful=true,()=>{});
 const KEEP=[['position',3],['normal',3],['color',3],['aP',4]];
 // On a part thinner than a pixel, edge smoothing reads the paint's values from just outside the part, where they can run to thousands, and one pixel flashes.
 // Hold them in range. The last value goes above 1 on purpose: it says where each pouch's camouflage starts. This belongs in core/world.js, like core/calm.js: move it there the next time every unit's renders are renewed
@@ -28,11 +31,24 @@ function snap(L,cell){const P=L.position,N=L.normal,count=P.length/3,cells=new M
       if(w===undefined){verts.set(key,w=made++);const o=of[j];out.position.push(sum[o*3]/num[o],sum[o*3+1]/num[o],sum[o*3+2]/num[o]);for(const[name,s]of KEEP.slice(1))for(let e=0;e<s;e++)out[name].push(L[name][j*s+e])}id.push(w)}
     const low=Math.min(a,b,c),key=low===a?`${a},${b},${c}`:low===b?`${b},${c},${a}`:`${c},${a},${b}`;if(had.has(key))continue;had.add(key);index.push(...id)}
   return{out,index}}
+// takes corners away one at a time, the least missed first. Corners stay where they were, so wheels stay round and plates stay flat
+function trim(L,most){const P=L.position,N=L.normal,count=P.length/3,verts=new Map(),out={position:[],normal:[],color:[],aP:[]},ix=new Uint32Array(count);let made=0;
+  for(let i=0;i<count;i++){const key=`${Math.round(P[i*3]*2000)},${Math.round(P[i*3+1]*2000)},${Math.round(P[i*3+2]*2000)},${Math.round(N[i*3]*6)},${Math.round(N[i*3+1]*6)},${Math.round(N[i*3+2]*6)},${Math.round(L.aP[i*4+3]*16)}`;let v=verts.get(key);
+    if(v===undefined){verts.set(key,v=made++);for(const[name,s]of KEEP)for(let e=0;e<s;e++)out[name].push(L[name][i*s+e])}ix[i]=v}
+  const pos=new Float32Array(out.position),nor=new Float32Array(out.normal);let index=ix;
+  if(count/3>most){[index]=Best.simplifyWithAttributes(ix,pos,3,nor,3,[.35,.35,.35],null,Math.floor(most)*3,1,['Prune','Permissive']);if(index.length>most*3.6)[index]=Best.simplifySloppy(index,pos,3,null,Math.floor(most)*3,1)}
+  // keep only the corners still in use
+  const now=new Map(),used={position:[],normal:[],color:[],aP:[]},end=[];for(const v of index){let w=now.get(v);if(w===undefined){now.set(v,w=now.size);for(const[name,s]of KEEP)for(let e=0;e<s;e++)used[name].push(out[name][v*s+e])}end.push(w)}
+  return{out:used,index:end}}
 // a grid that keeps every paint together within `most` triangles. Triangles left fall with the square of the grid size, so a few steps get there
 export function lighter(parts,most){let cell=Math.sqrt(700/most)*.3,best=null,size=0;const all=parts.reduce((n,p)=>n+p.list.position.length/9,0);
-  for(let k=0;k<7;k++){const r=parts.map(p=>({material:p.material,...snap(p.list,cell)})),n=r.reduce((s,p)=>s+p.index.length/3,0);if(n<=most&&n>size){best=r;size=n;if(n>most*.78||all<=most&&cell<.004)break}cell*=Math.max(.45,Math.min(2.2,Math.sqrt(n/most)*(n>most?1.07:1.04)))}
+  if(careful){best=parts.map(p=>({material:p.material,...trim(p.list,most*(p.list.position.length/9)/all)}))}
+  else for(let k=0;k<7;k++){const r=parts.map(p=>({material:p.material,...snap(p.list,cell)})),n=r.reduce((s,p)=>s+p.index.length/3,0);if(n<=most&&n>size){best=r;size=n;if(n>most*.78||all<=most&&cell<.004)break}cell*=Math.max(.45,Math.min(2.2,Math.sqrt(n/most)*(n>most?1.07:1.04)))}
   return(best||[]).filter(p=>p.index.length).map(p=>{const g=new THREE.BufferGeometry();for(const[name,s]of KEEP)g.setAttribute(name,new THREE.Float32BufferAttribute(p.out[name],s));g.setIndex(p.index);
     // a merged corner can carry the shine of glass over a whole panel, which sparkles from far away: keep far copies matt
     const q=g.attributes.aP;for(let i=0;i<q.count;i++){q.setY(i,Math.max(.55,q.getY(i)));q.setZ(i,Math.min(.35,q.getZ(i)))};return{material:p.material,geometry:g,list:p.out,index:p.index}})}
+// puts ready-made corners in with a lighter copy, so they are drawn together
+export const join=(made,extra)=>{for(const e of extra){const p=made.find(p=>p.material===e.material),n=e.list.position.length/3;if(!p){const g=new THREE.BufferGeometry();for(const[name,s]of KEEP)g.setAttribute(name,new THREE.Float32BufferAttribute(e.list[name],s));g.setIndex([...Array(n).keys()]);made.push({material:e.material,geometry:g});continue}
+  const g=p.geometry,from=g.attributes.position.count,ix=Array.from(g.index.array);for(const[name,s]of KEEP){const a=g.attributes[name].array,o=new Float32Array(a.length+n*s);o.set(a);o.set(e.list[name],a.length);g.setAttribute(name,new THREE.BufferAttribute(o,s))}for(let i=0;i<n;i++)ix.push(from+i);g.setIndex(ix)}return made};
 // the same corners written out one by one again, to make the next lighter copy from this one
 export const again=parts=>parts.map(p=>{const list=room(p.index.length);for(const[name,s]of KEEP)p.index.forEach((i,k)=>{for(let e=0;e<s;e++)list[name][k*s+e]=p.list[name][i*s+e]});return{material:p.material,list}});

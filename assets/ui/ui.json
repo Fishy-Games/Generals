@@ -137,14 +137,119 @@
       "prompt": "End of battle background for a realistic modern military strategy game, defeat: the same dry river valley as the second reference at dusk, with one burnt-out, blackened, empty modern main battle tank with the exact shape of the first reference standing abandoned on the dirt road, low angular turret, gun drooping, thin dark smoke, ash on the ground, cold blue-grey sky with much empty space for text. Photorealistic, muted colours, no people, no lettering, no numbers, no logos, no flags."
     },
     {
+      "file": "combat-engineer.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "868f37de-8654-420f-9264-37d172cce9a6",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: a generic combat engineer in exactly the desert uniform, helmet and kit from the reference picture, kneeling and working with a tool in gloved hands, chest up, face mostly hidden by goggles, scarf and shadow, looking to the right. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "sapper.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "cb7c307f-5009-4a38-b9d8-f21a05ba9bce",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: a generic army sapper in exactly the green uniform, helmet and kit from the reference picture, kneeling and working with a tool in gloved hands, chest up, face mostly hidden by goggles, scarf and shadow, looking to the right. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "hemtt.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "6b062dcc-d069-4d5c-a199-2cc93ed60e85",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact desert tan eight-wheeled supply truck from the reference picture, same shape, same colour, same load. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "kamaz-6350.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "ee9d9b89-cd1a-4876-855d-599e4db1ebd3",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact olive green supply truck from the reference picture, same shape, same colour, same load. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "usa-supply-centre.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "1f2ba46f-7a54-4670-a906-d89991539474",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan supply warehouse with loading dock and containers from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-supply-centre.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "fe34d8ba-b2d1-44c8-8f5c-82e8d0cea82a",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact olive green supply warehouse with loading dock and containers from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "usa-power-plant.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "9bc1977d-5715-4a18-8af2-3d03fe17e619",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan field power plant from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-power-plant.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "285c8d79-7d11-4ad4-9af5-3b1006d259a0",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact olive green field power plant from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "usa-barracks.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "6e4a575a-476b-42df-89e4-63871a5fa5c5",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan barracks from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-barracks.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "7c4933e1-1cef-4c69-83fa-225dca65384b",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact olive green barracks from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "usa-war-factory.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "8b279c5f-914b-4680-b362-7bb19f573554",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan vehicle factory hall from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-war-factory.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "5eec6a93-d4d7-46e8-a95a-a07d57c372ca",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact olive green vehicle factory hall from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "usa-heliport.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "64c8c304-4976-4059-8c17-d710c364c1cf",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan heliport with its landing pad and hangar from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-heliport.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "dd4e0639-df5a-4a4a-bfb6-83dae5722368",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact olive green heliport with its landing pad and hangar from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "capture.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "8781a92c-f0dd-47f3-ae9b-66178d8dbe16",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Picture for a button in a realistic military strategy game: the exact oil pump jack from the reference picture, same shape and colours, filling the frame, three-quarter view, with a bare flagpole beside it. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
       "file": "icons.webp",
       "generator": "Nano Banana 3 through Higgsfield",
-      "job": "92e4bc43-015c-44eb-bbfb-5d03071567e1",
+      "job": "92e4bc43-015c-44eb-bbfb-5d03071567e1 and, for the hammer, 17386601-218f-48bb-9bdc-c60af81ab3d8",
       "from": "Words only",
-      "prompt": "A sheet of 12 flat single-colour pictogram icons for a military strategy game interface, arranged in an exact grid of 4 columns and 3 rows, evenly spaced, every icon the same size and centred in its cell, wide empty gaps between them. Solid pale sand colour, simple bold filled shapes like stencil paint, readable at 24 pixels, on a fully transparent background. Row 1: a bold arrow pointing up and right; a crosshair target; an arrow pointing into a crosshair; a solid octagon. Row 2: a plain shield; a dashed square selection box; four small squares close together; a pause symbol of two bars. Row 3: a curved arrow turning back; a gear wheel; a map with a fold and a cross mark; a tank seen from the side. No lettering, no numbers, no borders, no shading, no grid lines."
+      "prompt": "A sheet of 12 flat single-colour pictogram icons for a military strategy game interface, arranged in an exact grid of 4 columns and 3 rows, evenly spaced, every icon the same size and centred in its cell, wide empty gaps between them. Solid pale sand colour, simple bold filled shapes like stencil paint, readable at 24 pixels, on a fully transparent background. Row 1: a bold arrow pointing up and right; a crosshair target; an arrow pointing into a crosshair; a solid octagon. Row 2: a plain shield; a dashed square selection box; four small squares close together; a pause symbol of two bars. Row 3: a curved arrow turning back; a gear wheel; a map with a fold and a cross mark; a tank seen from the side. No lettering, no numbers, no borders, no shading, no grid lines. The hammer: One flat single-colour pictogram icon for a military strategy game interface: a builder's claw hammer, tilted 45 degrees, simple bold filled shape like stencil paint, solid black on a plain pure white background. No lettering, no numbers, no border, no shading, no other objects."
     }
   ],
-  "changed": "Made smaller and saved as WebP. The icons were cut out of one sheet, recoloured and set in a row",
+  "changed": "Made smaller and saved as WebP. The icons were cut out of one sheet, recoloured and set in a row. The buildings, trucks and engineers were brightened a little",
   "licence": {
     "checked": "2026-12-24",
     "commercialUse": "Allowed. Higgsfield terms section 4.4 does not restrict commercial use of outputs. No ban on publishing outputs was found",
