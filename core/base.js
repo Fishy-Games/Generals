@@ -197,7 +197,7 @@ export function fencePanel(b,{w=3,h=2.5,mat=CONCRETE,cols=6,rows=5}={}){b.box(0,
 export function tooth(b,{h=.95,w=1.05,mat=CONCRETE}={}){const q=(k,y)=>[[-k,y,-k],[k,y,-k],[k,y,k],[-k,y,k]];b.loft(q(w/2,0),q(w/2,.14),.02,mat);b.loft(q(w/2-.05,.13),q(.13,h),.03,mat);torus(b,0,h+.02,0,.06,.014,STEEL,0,0,0,10);return b}
 // blades of dry grass on a bank of earth, following f(u,v)
 export function turf(b,f,n,mats,seed=1){const R=dice(seed*4513);for(let i=0;i<n;i++){const p=V(...f(R(),R())),a=R()*2*PI,h=.18+R()*.34,w=.012+R()*.014,m=shade(mats[(R()*mats.length)|0],.7+R()*.5),d=V(cos(a)*w,0,sin(a)*w),t=p.clone().add(V((R()-.5)*h*.9,h,(R()-.5)*h*.9)),A=p.clone().sub(d),B=p.clone().add(d);A.y-=.03;B.y-=.03;const n1=V(-sin(a)*.4,.9,cos(a)*.4).normalize(),n2=V(sin(a)*.4,.9,-cos(a)*.4).normalize();b.tri([A,B,t],[n1,n1,n1],m,0);b.tri([B,A,t],[n2,n2,n2],m,0)}return b}
-// curved corrugated steel shelter, r high, L long on x, open at both ends
+// curved heliSheet steel shelter, r high, L long on x, open at both ends
 export function archShed(b,L,r,mat,dark,ribs=44){for(let i=0;i<ribs;i++){const x0=-L/2+i*L/ribs,x1=x0+L/ribs,xm=(x0+x1)/2,o=.028,ring=(x,R)=>u=>[x,sin(u*PI)*R,cos(u*PI)*R];for(const[a,c,p,q]of[[x0,xm,r-o,r+o],[xm,x1,r+o,r-o]]){const A=ring(a,p),C=ring(c,q);surface(b,(u,v)=>{const P=A(v),Q=C(v);return P.map((t,k)=>t+(Q[k]-t)*(1-u))},1,14,mat,true)}}
   for(const x of[-L/2,0,L/2])b.tube([...Array(15).keys()].map(i=>[x,sin(i/14*PI)*(r+.01),cos(i/14*PI)*(r+.01)]),.045,dark,6,28);for(const s of[-1,1])b.box(0,.05,s*r,L,.12,.16,.012,dark);return b}
 
@@ -259,7 +259,7 @@ export function bladeRack(b,L,n,mat,frame){for(const u of[-.36,0,.36]){for(const
 export function workStand(b,n,mat,dark){const H=n*.22,L=n*.24;b.at(-L-.35,.12,0);stairs(b,n,mat,dark,{rise:.22,run:.24,w:.75,rails:[1,-1]});b.pop();const y=H+.12;b.box(.15,y-.03,0,1.05,.06,.80,.010,dark);railing(b,[[-.30,y,.37],[.64,y,.37],[.64,y,-.37],[-.30,y,-.37]],mat,{h:1.0});for(const u of[-.30,.62])for(const s of[-1,1])b.box(u,y/2+.05,s*.36,.05,y-.12,.05,.006,mat);
   for(const s of[-1,1]){b.bar([-.30,.25,s*.36],[.62,y-.1,s*.36],.016,mat,5);b.box(-L*.5+.1,.16,s*.36,L+1.0,.05,.05,.006,mat);for(const u of[-L-.2,.6])b.at(u,.075,s*.36,0,PI/2,0).cyl(-.025,.025,.075,RUB,14).pop()}return b}
 // wall of real bricks in a frame like wall(): x along the wall, z out. holes: openings
-export function brickWall(b,L,y0,y1,{holes=[],brick=mix(shade(RED,1.5),CANV,.55,{r:.92,p:.35}),mortar=CONCRETE,t=.25,seed=1,BL=.25,BH=.095}={}){const R=dice(seed*887);
+export function heliBrick(b,L,y0,y1,{holes=[],brick=mix(shade(RED,1.5),CANV,.55,{r:.92,p:.35}),mortar=CONCRETE,t=.25,seed=1,BL=.25,BH=.095}={}){const R=dice(seed*887);
   for(const[u0,u1,v0,v1]of pieces([0,L,...holes.flatMap(h=>[h[0],h[1]])],[y0,y1,...holes.flatMap(h=>[h[2],h[3]])],holes))b.box((u0+u1)/2,(v0+v1)/2,-t/2,u1-u0,v1-v0,t,.001,mortar);
   const rows=round((y1-y0)/BH),h=(y1-y0)/rows,g=.006;for(let r=0;r<rows;r++){const v0=y0+r*h,v1=v0+h,vm=(v0+v1)/2;let cuts=[[0,L]];for(const q of holes)if(vm>q[2]&&vm<q[3])cuts=cuts.flatMap(([a,c])=>[[a,min(c,q[0])],[max(a,q[1]),c]].filter(([p,s])=>s-p>.02));
     for(const[a,c]of cuts)for(let u=a-(r%2?BL/2:0);u<c-.01;u+=BL){const p=max(u,a)+g,s=min(u+BL,c)-g;if(s-p<.03)continue;const m=shade(brick,.72+R()*.5),z=.012+R()*.006,A=V(p,v0+g,z),B=V(s,v0+g,z),C=V(s,v1-g,z),D=V(p,v1-g,z),n=V(0,0,1);b.fan([A,B,C,D],[n,n,n,n],m,0);
@@ -275,8 +275,8 @@ export function fuelTank(b,L,r,y,mat,dark){b.at(0,y,0).lathe([[-L/2-.22,0],[-L/2
   for(const s of[-1,1])b.at(s*L*.32,0,0,0,PI/2,0).prism([[-r*.95,0],[r*.95,0],[r*.95,y-r*.25],[r*.72,y-r*.66],[0,y-r*.97],[-r*.72,y-r*.66],[-r*.95,y-r*.25]],-.16,.16,.02,CONCRETE).pop();
   b.post(L*.12,y+r-.02,0,.30,.14,dark,22,.02);b.post(L*.12,y+r+.12,0,.34,.04,mat,22,.01);for(let i=0;i<8;i++){const a=i*PI/4;b.post(L*.12+cos(a)*.30,y+r+.15,sin(a)*.30,.016,.02,STEEL,6,.003)}b.tube([[-L*.2,y+r-.05,0],[-L*.2,y+r+.45,0],[-L*.2+.10,y+r+.55,0],[-L*.2+.2,y+r+.45,0]],.03,dark,8,10);
   b.at(L/2+.12,0,-.02,0,PI/2,0);ladder(b,.05,y+r+.1,dark,{w:.36});b.pop();b.tube([[-L/2-.15,y-r*.55,0],[-L/2-.42,y-r*.55,0],[-L/2-.46,y-r*.75,0],[-L/2-.46,.12,0]],.045,STEEL,8,10);torus(b,-L/2-.46,y-r*.25,0,.10,.012,SIGNRED,PI/2,0,0,14);b.bar([-L/2-.46,y-r*.55,0],[-L/2-.46,y-r*.25,0],.014,STEEL,6);return b}
-// corrugated metal roof slope from the eave line a-c up to the ridge line e-f, ribs running up it
-export function corrugated(b,a,c,e,f,ribs,mat,{d=.028}={}){const P=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),A=V(...a),n=V(...c).sub(A).cross(V(...e).sub(A)).normalize();if(n.y<0)n.negate();for(let i=0;i<ribs;i++)for(let k=0;k<2;k++){const u0=(i+k*.5)/ribs,u1=(i+k*.5+.5)/ribs,h0=k?d:-d,h1=-h0;const m=shade(mat,.94+.08*((i*7)%5)/4);
+// heliSheet metal roof slope from the eave line a-c up to the ridge line e-f, ribs running up it
+export function heliSheet(b,a,c,e,f,ribs,mat,{d=.028}={}){const P=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),A=V(...a),n=V(...c).sub(A).cross(V(...e).sub(A)).normalize();if(n.y<0)n.negate();for(let i=0;i<ribs;i++)for(let k=0;k<2;k++){const u0=(i+k*.5)/ribs,u1=(i+k*.5+.5)/ribs,h0=k?d:-d,h1=-h0;const m=shade(mat,.94+.08*((i*7)%5)/4);
     surface(b,(u,v)=>{const p=P(P(a,c,u0+(u1-u0)*u),P(e,f,u0+(u1-u0)*u),v),h=h0+(h1-h0)*u;return p.map((q,j)=>q+n.getComponent(j)*h)},1,1,m,true)}return b}
 // small wind gauge: three cups that spin about their own post
 export function windGauge(b){b.post(0,-.02,0,.03,.10,DARK,10,.004);for(let i=0;i<3;i++){const a=i/3*2*PI;b.bar([0,.05,0],[cos(a)*.24,.05,sin(a)*.24],.007,STEEL,5);b.at(cos(a)*.26,.05,sin(a)*.26,0,-a+PI/2,0).lathe([[-.05,0],[-.04,.035],[0,.055],[.004,.052],[.004,0]],10,DARK).pop()}return b}

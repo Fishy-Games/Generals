@@ -1,6 +1,6 @@
 // Russian Heliport: makes, rearms and repairs helicopters. x forward, y up, z right, metres.
 // Our own design. It is put together from real things found at army aviation sites: a pad of precast airfield slabs, pierced steel mats,
-// a concrete and brick workshop with a corrugated roof and two steel swing doors, a brick control hut with a glazed upper room,
+// a concrete and brick workshop with a heliSheet roof and two steel swing doors, a brick control hut with a glazed upper room,
 // steel fuel tanks on saddles, a red fire board, trolleys with missiles in tubes and rocket pods, sandbags, netting and cast fencing.
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
@@ -60,14 +60,14 @@ function workshop(b){
   onWall(b,'right',BX,0,Z1,b=>K.wall(b,L,S,EV,{...W,holes:win}));onWall(b,'left',FX,0,Z0,b=>K.wall(b,L,S,EV,{...W,holes:win}));onWall(b,'back',BX,0,Z0,b=>K.wall(b,D,S,EV,{...W,holes:[[6.0,6.95,S-.02,S+2.1]]}));
   for(const u of[1.8,5.4]){onWall(b,'right',BX+u,3.3,Z1,b=>glazed(b,1.6,.8,4));onWall(b,'left',FX-u,3.3,Z0,b=>glazed(b,1.6,.8,4))}onWall(b,'back',BX,S,Z0+6.475,b=>K.door(b,GRN,GRN2));
   // front: brick between concrete piers, with the door opening in it
-  onWall(b,'front',FX,0,Z1,b=>K.brickWall(b,D,S,EV,{holes:[[D/2-DW/2,D/2+DW/2,S-.02,DH]],brick:BRICK,seed:5}));
+  onWall(b,'front',FX,0,Z1,b=>K.heliBrick(b,D,S,EV,{holes:[[D/2-DW/2,D/2+DW/2,S-.02,DH]],brick:BRICK,seed:5}));
   for(const s of[-1,1]){b.box(FX+.06,(S+EV)/2,SZ+s*(D/2-.16),.34,EV-S,.38,.03,PANEL);b.box(FX+.05,(S+DH)/2,SZ+s*(DW/2+.14),.24,DH-S,.28,.025,CONCRETE);b.box(FX+.26,S+.45,SZ+s*(DW/2+.34),.24,.9,.24,.03,shade(CONCRETE,.95));for(const y of[.62,.80])b.box(FX+.26,y+.02,SZ+s*(DW/2+.34),.252,.08,.252,.004,y>.7?SIGNRED:ROADPAINT)}
   b.box(FX+.05,DH+.16,SZ,.28,.32,DW+.56,.025,CONCRETE);for(const x of[BX,FX])for(const z of[Z0,Z1])b.box(x+(x<-10?.02:-.02),(S+EV)/2,z,.30,EV-S,.30,.025,PANEL);
   for(const z of[Z0,Z1])b.box((BX+FX)/2,S+.14,z+sign(z-SZ)*.08,L,.28,.14,.02,CONCRETE_DARK);b.box((BX+FX)/2,EV-.06,Z0,L+.1,.16,.36,.02,CONCRETE);b.box((BX+FX)/2,EV-.06,Z1,L+.1,.16,.36,.02,CONCRETE);
-  // gable ends in corrugated metal, ventilator, rafters and the roof
+  // gable ends in heliSheet metal, ventilator, rafters and the roof
   for(const[x,s]of[[FX,1],[BX,-1]]){const g=[[Z0+.05,EV],[Z1-.05,EV],[SZ,RG-.04]];b.loft(g.map(([z,y])=>[x-s*.10,y,z]),g.map(([z,y])=>[x,y,z]),.01,GRN);for(let i=1;i<24;i++){const z=Z0+i*D/24,h=(1-abs(z-SZ)/(D/2))*(RG-.06-EV);if(h>.12)b.box(x+s*.012,EV+h/2,z,.035,h,.09,.008,GRN)}}
   onWall(b,'front',FX+.03,5.05,SZ,b=>K.louvre(b,1.1,.55,DARK,GRN2));
-  const e=.42,o=.45,ye=EV+.05-(RG-EV)/(D/2)*o;for(const s of[-1,1]){const z=SZ+s*(D/2+o);K.corrugated(b,[BX-e,ye+.10,z],[FX+e,ye+.10,z],[BX-e,RG+.08,SZ],[FX+e,RG+.08,SZ],46,TIN);
+  const e=.42,o=.45,ye=EV+.05-(RG-EV)/(D/2)*o;for(const s of[-1,1]){const z=SZ+s*(D/2+o);K.heliSheet(b,[BX-e,ye+.10,z],[FX+e,ye+.10,z],[BX-e,RG+.08,SZ],[FX+e,RG+.08,SZ],46,TIN);
     b.box((BX+FX)/2,ye+.04,z-s*.02,L+e*2,.13,.06,.008,GRN2);b.at((BX+FX)/2,ye+.04,z+s*.06).cyl(-L/2-e,L/2+e,.075,GRN2,10,.01).pop();for(const x of[BX-.1,FX+.05])K.line(b,[[x,ye,z+s*.06],[x,ye-.25,z],[x,EV-.6,Z0*(s<0)+Z1*(s>0)+s*.14],[x,S+.3,Z0*(s<0)+Z1*(s>0)+s*.14],[x+.1,S+.12,Z0*(s<0)+Z1*(s>0)+s*.3]],.045,GRN2,8);
     for(const x of[BX-e+.02,FX+e-.02])K.beam(b,[x,ye+.05,z],[x,RG+.03,SZ],.16,.05,GRN2,[1,0,0],.008)}
   b.at((BX+FX)/2,RG+.10,SZ).cyl(-L/2-e,L/2+e,.13,GRN2,12,.02).pop();
@@ -113,7 +113,7 @@ function leaf(s){const b=new Builder(),w=DW/2-.015,z=SZ+s*(w/2+.008),y0=S+.05,y1
 function hut(b){
   const w=TX1-TX0,d=TZ1-TZ0,cx=(TX0+TX1)/2,cz=(TZ0+TZ1)/2,y1=TF-.12;
   // brick ground floor on a concrete footing
-  const F=(f,x,z,L,holes,seed)=>onWall(b,f,x,0,z,b=>K.brickWall(b,L,S+.3,y1,{holes,brick:BRICK,seed}));
+  const F=(f,x,z,L,holes,seed)=>onWall(b,f,x,0,z,b=>K.heliBrick(b,L,S+.3,y1,{holes,brick:BRICK,seed}));
   F('front',TX1,TZ1,d,[[2.55,3.5,S,S+2.4],[.7,1.7,1.35,2.35]],11);F('right',TX0,TZ1,w,[[1.4,2.6,1.35,2.35]],12);F('left',TX1,TZ0,w,[],13);onWall(b,'back',TX0,0,TZ0,b=>K.wall(b,d,S+.3,y1,{holes:[[1.4,2.6,1.6,2.4]],mat:PANEL,core:CONCRETE_DARK,pitch:2,rows:[1.6],bolt:false,skin:.04}));
   for(const[x,z,l,q]of[[cx,TZ0,w,0],[cx,TZ1,w,0],[TX0,cz,d,1],[TX1,cz,d,1]])q?b.box(x+sign(x-cx)*-.08,S+.15,z+(x>cx?.55-.55:0),.34,.32,l+.18,.02,CONCRETE_DARK):b.box(x,S+.15,z-sign(z-cz)*.08,l+.18,.32,.34,.02,CONCRETE_DARK);
   onWall(b,'front',TX1+.02,S+.30,TZ1-3.025,b=>K.door(b,GRN,GRN2,{h:2.04,lamp:true,side:-1}));b.box(TX1+.45,S+.09,TZ1-3.025,.75,.18,1.3,.02,CONCRETE);b.box(TX1+.25,S+.22,TZ1-3.025,.35,.16,1.2,.02,CONCRETE);
