@@ -379,3 +379,58 @@ export function dishLamp(b,mat){b.box(0,0,.02,.12,.18,.04,.008,DARK);b.tube([[0,
 // timber pole with insulators, wires' stubs and two horn loudspeakers facing +x, h high, on y=0
 export function hornPole(b,h,mat=shade(CANV,.5)){b.post(0,-.1,0,.12,h*.5,mat,12,.004);b.post(0,h*.5-.12,0,.105,h*.5+.12,mat,12,.01);b.box(0,h-.35,0,.09,.10,1.3,.008,shade(mat,.85));for(const s of[-1,-.55,.55,1]){b.post(0,h-.30,s*.55,.012,.09,STEEL,6,.002);b.post(0,h-.23,s*.55,.038,.09,shade(WHT,.75),10,.012)}
   for(const s of[-1,1]){b.at(.10,h-1.15,s*.05,0,-s*.75,.06);b.lathe([[0,0],[0,.07],[.16,.075],[.20,.045],[.34,.075],[.46,.15],[.53,.24],[.54,.24],[.47,.14],[.35,.06],[.28,.0]],18,shade(WHT,.45));b.pop()}b.box(.03,h-1.15,0,.16,.10,.18,.01,DARK);b.box(.12,1.5,0,.12,.42,.30,.012,DARK);line(b,[[.115,1.7,.05],[.11,h-1.2,.05]],.013,RUB);return b}
+
+// ---------- added for the war factories: ribbed cladding, factoryBrick, steel windows, steel frames, cranes, spare parts and shop floor kit
+export const SAFETY=mix(BRASS,WHT,.20,{r:.85,m:0,p:.35}); // faded yellow for floor lines and guards
+// box with plain edges: 12 triangles instead of 44, for small or dark things nobody sees close up
+export function plain(b,x,y,z,sx,sy,sz,mat){sx/=2;sy/=2;sz/=2;for(const[n,u,v]of[[[1,0,0],[0,0,-1],[0,1,0]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]]){const N=V(...n),P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([p,q])=>V(x+(n[0]+u[0]*p+v[0]*q)*sx,y+(n[1]+u[1]*p+v[1]*q)*sy,z+(n[2]+u[2]*p+v[2]*q)*sz));b.fan(P,[N,N,N,N],mat,0)}return b}
+// ribbed metal cladding L long on a wall, same frame and holes as wall()
+export function ribbed(b,L,y0,y1,{holes=[],t=.22,mat,core,pitch=.30,rib=.15,out=.040,top}={}){
+  for(const[u0,u1,v0,v1]of pieces([0,L,...holes.flatMap(h=>[h[0],h[1]])],[y0,y1,...holes.flatMap(h=>[h[2],h[3]])],holes))b.box((u0+u1)/2,(v0+v1)/2,-t/2,u1-u0,v1-v0,t,.001,mat);
+  const n=round(L/pitch);for(let i=0;i<n;i++){const u=(i+.5)*L/n,h=holes.filter(q=>u>q[0]-rib/2&&u<q[1]+rib/2).sort((p,q)=>p[2]-q[2]);let y=y0;for(const q of[...h,[0,0,top?top(u):y1,0]]){if(q[2]-y>.08)fold(b,u,y+.002,q[2]-.002,rib,out,mat);y=max(y,q[3])}}
+  return b}
+// one raised fold in a metal sheet: a face and two sloping sides
+export function fold(b,u,y0,y1,w,out,mat){const a=w/2,c=w*.32,q=(x0,z0,x1,z1,e)=>{const n=V(z0-z1,0,x1-x0).normalize();b.fan([V(x0,y0,z0),V(x1,y0,z1),V(x1,y1,z1),V(x0,y1,z0)],[n,n,n,n],mat,e)};q(u-a,0,u-c,out,.5);q(u-c,out,u+c,out,0);q(u+c,out,u+a,0,.5);return b}
+// running-bond factoryBrick over a mortar wall, same frame and holes as wall(). Every brick is one flat face, with its own tone.
+// top(u) gives a sloping upper edge; the wall behind the bricks is then up to the caller
+export function factoryBrick(b,L,y0,y1,{holes=[],t=.38,mats,mortar,w=.26,h=.088,joint=.012,seed=1,top}={}){const R=dice(seed*611),N=V(0,0,1),z=.004;
+  for(const[u0,u1,v0,v1]of pieces([0,L,...holes.flatMap(q=>[q[0],q[1]])],[y0,y1,...holes.flatMap(q=>[q[2],q[3]])],holes))if(!top)b.box((u0+u1)/2,(v0+v1)/2,-t/2,u1-u0,v1-v0,t,.001,mortar);
+  const face=(a,c,d,e,m)=>{if(c-a>.03&&e-d>.02)b.fan([V(a,d,z),V(c,d,z),V(c,e,z),V(a,e,z)],[N,N,N,N],m,0)};
+  for(let r=0,y=y0;y<y1-.02;r++,y+=h)for(let u=r%2?-w/2:0;u<L;u+=w){const m=shade(mats[(R()*mats.length)|0],.80+R()*.36);let a=max(0,u)+joint/2,c=min(L,u+w)-joint/2,d=y+joint/2,e=min(top?min(y1,top((a+c)/2)):y1,y+h)-joint/2,gone=false;
+      for(const q of holes){if(c<=q[0]||a>=q[1]||e<=q[2]||d>=q[3])continue;if(a<q[0])c=q[0];else if(c>q[1])a=q[1];else if(d<q[2])e=q[2];else if(e>q[3])d=q[3];else gone=true}if(!gone)face(a,c,d,e,m)}
+  return b}
+// factory window made of steel bars, centred, with no glass. pane() is the glass: it shows from outside only, so daylight reaches the room
+export function steelWindow(b,w,h,cols,rows,mat,{d=.10,sill=true}={}){frame(b,-w/2,w/2,-h/2,h/2,mat,{w:.08,d,sill});for(let i=1;i<cols;i++)b.box(-w/2+i*w/cols,0,-.03,.035,h,.06,.004,mat);for(let i=1;i<rows;i++)b.box(0,-h/2+i*h/rows,-.03,w,.035,.05,.004,mat);return b}
+export function pane(b,w,h,mat=GLASS){const n=V(0,0,1);b.fan([V(-w/2,-h/2,0),V(w/2,-h/2,0),V(w/2,h/2,0),V(-w/2,h/2,0)],[n,n,n,n],mat,0);return b}
+// rolled steel I-beam from a to c, h deep towards out, w wide
+export function iBeam(b,a,c,h,w,mat,out=[0,1,0]){const o=V(...out).normalize(),q=(p,k)=>V(...p).addScaledVector(o,k).toArray();beam(b,a,c,.022,h-.03,mat,out,.003);for(const s of[-1,1])beam(b,q(a,s*(h/2-.014)),q(c,s*(h/2-.014)),w,.028,mat,out,.006);return b}
+// overhead travelling crane across z from z0 to z1, its two girders at height y (underside), with trolley, hook and hanging control box. k: how much light reaches it
+export function overheadCrane(b,x,y,z0,z1,mat,{hook=.8,at=.5,k=1}={}){const m=shade(mat,k),d=shade(DARK,k),st=shade(STEEL,k),zc=z0+(z1-z0)*at;
+  for(const s of[-1,1]){b.box(x+s*.55,y+.30,(z0+z1)/2,.20,.60,z1-z0-.1,.02,m);b.box(x+s*.55,y+.61,(z0+z1)/2,.28,.03,z1-z0-.1,.006,d);b.box(x+s*.55,y+.01,(z0+z1)/2,.28,.03,z1-z0-.1,.006,m)}
+  for(const z of[z0+.05,z1-.05]){b.box(x,y+.14,z,2.3,.28,.22,.02,d);for(const s of[-1,1])b.at(x+s*.95,y+.02,z,0,PI/2,0).cyl(-.06,.06,.12,st,16).pop()}
+  b.box(x,y+.72,zc,1.35,.16,.80,.015,d);b.at(x,y+.98,zc,0,PI/2,0).cyl(-.36,.30,.20,m,20,.02).pop();b.box(x+.38,y+.95,zc+.1,.30,.34,.40,.02,d);
+  for(const s of[-1,1])for(const q of[-1,1])b.bar([x+s*.07,y+.9,zc+q*.1],[x+s*.05,y-hook+.42,zc+q*.05],.009,st,4);
+  b.box(x,y-hook+.32,zc,.20,.28,.22,.03,m);b.tube([[x,y-hook+.2,zc],[x,y-hook+.08,zc],[x+.09,y-hook-.02,zc],[x,y-hook-.10,zc],[x-.09,y-hook-.03,zc]],.026,st,7,14);
+  return b}
+// flat stack of spare track, laid in layers of links along x
+export function trackStack(b,links,layers,{w=.60,p=.17,h=.085,seed=1,mat=MAT.track}={}){const R=dice(seed*733);for(let j=0;j<layers;j++){const sh=(R()-.5)*.08,sz=(R()-.5)*.05;for(let i=0;i<links;i++){const x=(i-(links-1)/2)*p+sh,y=h*(j+.5),m=shade(mat,.75+R()*.5);if(j===layers-1)b.box(x,y,sz,p*.88,h*.62,w,.012,m);else plain(b,x,y,sz,p*.88,h*.62,w,m);for(const s of[-1,1]){if(j===layers-1)b.box(x,y+h*.30,sz+s*w*.23,p*.62,h*.34,w*.36,.012,RUB);plain(b,x,y,sz+s*(w/2+.012),p*1.02,h*.5,.05,STEEL)}}}return b}
+// road wheels lying in a pile
+export function wheelPile(b,n,mat,{r=.33,w=.18}={}){for(let i=0;i<n;i++)b.at((i%2)*.03,i*(w+.012),(i%3)*.02,0,0,PI/2).lathe(i<n-1?[[0,r*.7],[0,r],[w,r],[w,r*.7]]:[[0,r*.7],[0,r],[w-.01,r],[w,r-.01],[w,r*.86],[w-.03,r*.82],[w-.03,r*.34],[w,r*.30],[w,0]],16,mat,i<n-1?[RUB,RUB,RUB]:[RUB,RUB,RUB,RUB,mat,mat,mat,mat]).pop();return b}
+// heavy storage racking along x with boxes and drums on it, back at z=0
+export function racking(b,w,h,levels,mats,{d=.8,seed=1}={}){const R=dice(seed*331),n=max(1,round(w/1.6));for(let i=0;i<=n;i++)for(const z of[.04,d-.04])b.box(-w/2+.04+i*(w-.08)/n,h/2,z,.08,h,.07,.006,DARK);
+  for(let i=0;i<levels;i++){const y=.14+i*(h-.1)/levels,room=(h-.1)/levels-.16;for(const z of[.04,d-.04])b.box(0,y,z,w-.1,.10,.045,.006,SAFETY);plain(b,0,y+.055,d/2,w-.1,.02,d-.06,STEEL);let x=-w/2+.16;while(x<w/2-.45){const k=.38+R()*.42,q=min(room,.24+R()*.36),m=shade(mats[(R()*mats.length)|0],.8+R()*.4);if(x+k>w/2-.12)break;if(R()<.8){b.box(x+k/2,y+.065+q/2,d/2,k,q,d*.72,.012,m);plain(b,x+k/2,y+.065+q*.72,d*.86+.004,k*.98,.02,.008,shade(m,.6));plain(b,x+k/2,y+.065+q*.42,d*.86+.004,k*.3,.09,.008,shade(WHT,.45))}else b.post(x+k/2,y+.065,d/2,k*.42,q,m,14,.012);x+=k+.05}}
+  return b}
+// tall gas bottles chained to a rack, backs at z=0
+export function gasBottles(b,mats){const n=mats.length;b.box(0,.04,.20,n*.28+.1,.05,.40,.008,DARK);for(const y of[.55,1.15])b.box(0,y,.03,n*.28+.1,.05,.03,.005,DARK);mats.forEach((m,i)=>{const x=(i-(n-1)/2)*.28;b.at(x,.065,.18,0,0,PI/2).lathe([[0,0],[0,.10],[.02,.115],[1.25,.115],[1.36,.08],[1.42,.045],[1.42,0]],16,m).pop();b.post(x,1.47,.18,.022,.10,BRASS,8,.004);b.bar([x-.05,1.54,.18],[x+.05,1.54,.18],.012,BRASS,5)});for(const y of[.62,1.2])line(b,[[-n*.14-.03,y,.05],[-n*.14+.02,y,.30],[n*.14-.02,y,.30],[n*.14+.03,y,.05]],.008,STEEL,4);return b}
+// hose or cable on a wall reel
+export function hoseReel(b,mat,{r=.26,drop=1.2}={}){b.box(0,0,.03,.22,.34,.06,.01,DARK);b.at(0,0,.18,0,-PI/2,0);b.cyl(-.10,.10,r*.62,RUB,20,.02);for(const s of[-1,1])b.cyl(s*.11-.008,s*.11+.008,r,mat,22,.004);b.pop();b.tube([[r*.6,-.02,.18],[r*.66,-drop*.5,.17],[r*.55,-drop,.16],[r*.35,-drop+.04,.16]],.018,RUB,6,10);return b}
+// roller cabinet full of tools, back at z=0
+export function toolChest(b,mat,{w=1.1,h=1.05}={}){b.box(0,h/2+.10,.26,w,h,.50,.015,mat);for(const s of[-1,1])for(const z of[.08,.44])b.at(s*(w/2-.10),.06,z,0,-PI/2,0).cyl(-.025,.025,.06,RUB,12).pop();for(let i=0;i<5;i++){const y=.10+h*(.10+i*.19);b.box(0,y,.515,w-.06,h*.165,.016,.006,shade(mat,.85));b.box(0,y+h*.05,.53,w-.20,.022,.02,.005,STEEL)}b.box(0,h+.125,.26,w+.02,.03,.52,.006,DARK);b.box(-w*.2,h+.20,.25,.36,.12,.18,.01,DARK);return b}
+// oil stain or tyre mark: a flat blot on the floor
+export function stain(b,x,y,z,r,mat,seed=1){const R=dice(seed*389),n=14,up=V(0,1,0),c=V(x,y,z),P=[];for(let i=0;i<n;i++){const a=-i/n*2*PI,q=r*(.62+R()*.5);P.push(V(x+cos(a)*q*1.2,y,z+sin(a)*q))}for(let i=0;i<n;i++)b.tri([c,P[i],P[(i+1)%n]],[up,up,up],mat,0);return b}
+// steel storage tank lying along x on two cradles, r radius, L long, standing on y=0
+export function tankOnCradles(b,L,r,mat,dark){const y=r+.42;b.at(0,y,0).lathe([[-L/2-.16,0],[-L/2-.13,r*.5],[-L/2-.04,r*.88],[-L/2+.04,r],[L/2-.04,r],[L/2+.04,r*.88],[L/2+.13,r*.5],[L/2+.16,0]],32,mat).pop();
+  for(const s of[-1,1]){const x=s*L*.30;b.at(x,0,0,0,PI/2,0).prism([[-r*.95,0],[r*.95,0],[r*.95,.10],[r*.80,y-r*.52],[r*.55,y-r*.80],[0,y-r*.97],[-r*.55,y-r*.80],[-r*.80,y-r*.52],[-r*.95,.10]],-.09,.09,.012,dark).pop();b.at(x,y,0).lathe([[-.05,r+.001],[-.05,r+.014],[.05,r+.014],[.05,r+.001]],32,dark).pop()}
+  b.post(0,y+r-.02,0,.24,.10,dark,20,.01);b.post(0,y+r+.07,0,.20,.035,mat,20,.01);b.post(L*.3,y+r-.02,.1,.03,.5,STEEL,8);b.box(L*.3,y+r+.5,.1,.14,.08,.10,.02,DARK);return b}
+// wind-driven roof ventilator: the ball of blades, centred on the origin. It turns about y
+export function ventBall(b,r,mat,n=18){for(let i=0;i<n;i++){const a=i/n*2*PI;surface(b,(u,v)=>{const t=(v-.5)*2.3,q=a+(u-.5)*.42,k=r*cos(t)*(1-.16*u)+.02;return[cos(q)*k,sin(t)*r*.86,-sin(q)*k]},1,6,mat,true)}for(const s of[-1,1])b.post(0,s*r*.79-.012,0,r*.42,.024,mat,18,.004);b.post(0,-r*.8,0,.02,r*1.6,DARK,6);return b}
