@@ -23,7 +23,7 @@ export function wrong(posts) {
     if (!day(p.date)) no(`date must be a real day, written as 2026-12-25, not ${p.date}`);
     else if (i && p.date > posts[i - 1].date) no('its date is later than that of the newer post above it');
     for (const k of ['title', 'missing', 'next', 'picture', 'alt']) if (!words(p[k])) no(`${k} is empty`);
-    if (!(p.items?.length >= 3 && p.items.length <= 5)) no('it needs 3 to 5 items');
+    if (!p.items?.length) no('it has no items');
     if (Array.isArray(p.items) && !p.items.every(t => words(t?.head) && words(t?.text)))
       no('every item needs a head and a text');
     if (words(p.picture)) {

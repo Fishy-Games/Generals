@@ -13,4 +13,4 @@ body:
     id: where
     attributes:
       label: Where
-      description: The page or unit, and your phone or browser
+      description: The page or unit, your phone or browser, and the version shown in the corner of the main menu
