@@ -55,6 +55,12 @@ You see the enemy only where one of your units can. Each kind of unit is good ag
 
 **In the battle now:** 10 kinds of unit for each side, with planes and carriers that take soldiers, 7 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** drones, transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
+## Soldiers ride, planes fly
+
+[![Rangers walking up a ramp, jets taking off and landing, and the AC-130 and Tu-95](docs/flying.jpg)](https://fishy-games.github.io/Generals/play.html)
+
+Squads walk into a Bradley or BMP-3, sit down, and get out where you send them. Planes roll out of their hangars, take off, and land on the same runway.
+
 ## The airfield grows
 
 [![Both airfields, from two hangars to the big hall](docs/airfields.jpg)](https://fishy-games.github.io/Generals/index.html#usa-airfield)
