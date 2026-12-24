@@ -117,12 +117,13 @@ The battle is in `core/game/`, built by Grasshopper. **Tell him before you start
 
 | Job | Rule | State | Who |
 |---|---|---|---|
-| Helicopters rearm at an airfield | When no heliport is left, beside it or on the tarmac. No plane can take off or land meanwhile. Needs airfields in the battle | Decided | Free |
+| Helicopters rearm at an airfield | When no heliport is left, beside it or on the tarmac. No plane can take off or land meanwhile. Needs airfields in the battle | Decided | Claimed: Claude, 2026-12-25 |
 | A hit on the tracks stops a tank | Until engineers repair it. Engineers can't repair vehicles yet | Proposed | Free |
-| Planes and airfields | One plane for each hangar, 5 minutes to rearm. Lost with the airfield while rearming | Decided | Free |
-| Level ground for an airfield | It covers 98 by 150 m, far more than any other building. Dry River needs places that big near each base | Proposed | Free |
+| Planes and airfields | One plane for each hangar, 5 minutes to rearm. Lost with the airfield while rearming | Decided | Claimed: Claude, 2026-12-25 |
+| Level ground for an airfield | It covers 98 by 150 m, far more than any other building. Dry River needs places that big near each base | Proposed | Claimed: Claude, 2026-12-25 |
+| Patrol, circle and guard orders | Between two points, round an area, or guarding a place or a unit | Decided | Claimed: Claude, 2026-12-25 |
 | Machine gun teams pin soldiers | Free 1 second after the fire stops | Decided | Free |
-| Carriers and transport helicopters carry soldiers | Bradley and BMP-3 take 6 | Decided | Free |
+| Carriers and transport helicopters carry soldiers | Bradley and BMP-3 take 6 | Decided | Claimed: Claude, 2026-12-25 |
 | The other units and buildings | Medics, snipers, scouts, drones, bunkers, repair bay, hospital and the rest | Decided | Free |
 | First-person control | Scroll into a selected unit | Decided | Free |
 | Two players | 1v1. It must ignore test numbers from the tuning panel | Decided | Free |
