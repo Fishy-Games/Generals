@@ -90,12 +90,7 @@ export async function lists() {
     'map places': [row(places.map(what)), `|${'---|'.repeat(places.length)}`, row(places.map(card))],
     'units': pairs(units),
   };
-  // the sentence near the top that counts them. The rest of the text belongs to people
-  const count = f => Object.keys(all).filter(f).length;
-  let readme = read('README.md').replace(
-    /\d+ units, \d+ buildings and defences/,
-    `${count(isUnit)} units, ${count(isBuilding)} buildings and defences`,
-  );
+  let readme = read('README.md');
   for (const [name, lines] of Object.entries(tables)) {
     const from = `<!-- ${name}: npm run sources writes this table from the unit files. Don't edit it here -->`,
       to = `<!-- end of ${name} -->`,
