@@ -76,7 +76,8 @@ Left and right parts end in `_left` and `_right`.
 | `tail_flap` | Back edge of each fin, up to 30 degrees each way. Both together for climbing, opposite ways for turning |
 | `camera_mount` | Turns the camera ball all the way round |
 | `camera_ball` | Tips from 20 degrees up to 100 degrees down, just past straight down |
-| `main_gear` | Main legs swing back into the body and turn the wheels upright, side by side |
+| `main_gear` | Main legs swing back into the body |
+| `main_axle` | Turns the wheel square to its leg on the way, so the pair fit upright, side by side |
 | `nose_gear` | Swings back |
 | `main_wheel_door`, `nose_wheel_door` | Open while the legs swing, then shut |
 | `main_leg_door`, `nose_leg_door` | Stay open while the wheels are down |

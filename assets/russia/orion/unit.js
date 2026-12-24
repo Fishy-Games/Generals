@@ -169,14 +169,16 @@ function prop(b){const{x,y,r}=PROP;b.at(x,y,0);
 const surf=(S,[h0,h1],hinge,n)=>b=>{foil(b,S,steps(h0,h1,n),hinge,S.te,GRY,{round:1});for(const q of[1,-1]){const f=onFoil(S,q),m=(h0+h1)/2,I=S.place(m,mix(hinge(m),S.te(m),.5),0).toArray();for(let i=1;i<4;i++){const h=mix(h0,h1,i/4);seam(b,f,[[h,hinge(h)+.04],[h,S.te(h)-.015]],I,LINE,{w:.006})}studs(b,f,[h0+.05,hinge(h0+.05)+.05],[h1-.05,hinge(h1-.05)+.045],Math.round((h1-h0)*9),I,.006)}};
 
 // ---------- landing gear
-const WR=.195,WT=.11,MG={p:[X(4.40),.955,.16],w:[X(4.62),WR,1.05]},NG={p:[X(2.10),.985,0],w:[X(2.08),.175,0],r:.175};
-function mainLeg(b){const[x,y,z]=MG.p,[wx,wy,wz]=MG.w,k=t=>[mix(x,wx,t),mix(y,wy+.025,t),mix(z,wz-.105,t)],off=(t,o,u=.010)=>{const p=k(t);return[p[0]+o,p[1]+u,p[2]]};
+const WR=.195,WT=.11,KN=.103,MG={p:[X(4.40),.995,.16],w:[X(4.62),WR,1.05]},NG={p:[X(2.10),.985,0],w:[X(2.08),.175,0],r:.175};
+function mainLeg(b){const[x,y,z]=MG.p,[wx,wy,wz]=MG.w,k=t=>[mix(x,wx,t),mix(y,wy+.025,t),mix(z,wz-KN,t)],off=(t,o,u=.010)=>{const p=k(t);return[p[0]+o,p[1]+u,p[2]]};
   b.at(x,y,z).cyl(-.10,.10,.040,GUNM,20,.006).pop();
   // a flat tapering leg, then the sliding tube, collars and a scissor link
-  beam(b,k(.02),k(.80),.085,.052,GRY,[0,1,1],.016);b.bar(k(.76),k(1),.024,STEEL,18);for(const t of[.10,.79])beam(b,k(t-.02),k(t+.02),.100,.066,GUNM,[0,1,1],.010);
+  beam(b,k(.02),k(.80),.085,.052,GRY,[0,1,1],.016);b.bar(k(.76),k(1),.024,STEEL,18);for(const t of[.10,.79])beam(b,k(t-.02),k(t+.02),.090,.062,GUNM,[0,1,1],.010);
   const m=off(.90,-.095,.03);beam(b,off(.80,-.045),m,.030,.014,GUNM,[0,1,1],.003);beam(b,m,off(.985,-.03),.030,.014,GUNM,[0,1,1],.003);
   b.tube([k(.08),off(.3,.030,.038),off(.6,.030,.038),off(.80,.040,.030),off(.92,.055,.02),[wx+.04,wy+.04,wz-.08]],.0055,RUB,6,16);for(const t of[.25,.45,.65])b.box(...off(t,.030,.036),.022,.012,.018,.002,STEEL);
-  // axle block, axle and brake
+  }
+// the axle block turns on the end of the leg, so the wheels can stand side by side in the body. Axle and brake go with it
+function axleBlock(b){const[wx,wy,wz]=MG.w;
   b.box(wx,wy+.012,wz-.103,.085,.092,.058,.012,GUNM);across(b,wx,wy,wz-.110,b=>{b.cyl(0,.145,.020,STEEL,16);b.lathe([[.026,0],[.026,.072],[.032,.084],[.078,.084],[.085,.072],[.085,0]],26,GUNM)});for(let i=0;i<6;i++)across(b,wx+cos(i*PI/3)*.068,wy+sin(i*PI/3)*.068,wz-.088,b=>b.cyl(0,.010,.009,STEEL,6,.002))}
 function noseLeg(b){const[x,y]=NG.p,[wx,wy]=NG.w,k=t=>[mix(x,wx,t),mix(y,wy,t),0],e=[wx+.02,wy+.235];
   b.at(x,y,-.105,0,-H,0).cyl(0,.21,.032,GUNM,18,.005).pop();b.bar(k(0),k(.46),.036,GRY,18);b.bar(k(.44),[e[0],e[1]+.02,0],.025,STEEL,16);b.at(...k(.45),0,0,-H).cyl(-.028,.028,.046,GUNM,18,.005).pop();b.at(...k(.12),0,0,-H).cyl(-.022,.022,.046,GUNM,18,.005).pop();
@@ -196,11 +198,10 @@ const door=(d0,d1,a0,a1)=>b=>{const f=(d,a)=>hull(d,a),g=.004,n=max(1,Math.round
   for(const a of[a0+.08*q,a1-.08*q])studs(b,f,[d0+.04,a],[d1-.04,a],max(3,Math.round((d1-d0)*12)),IN((d0+d1)/2),.006);
   for(let i=0;i<n;i++){const d=mix(d0,d1,(i+.5)/n),N=t=>HULL.normal(X(d),mix(a0,a1,t)),p=t=>f(d,mix(a0,a1,t)).addScaledVector(N(t),-.016).toArray();beam(b,p(.12),p(.5),.022,.011,GRY,N(.3).toArray(),.002);beam(b,p(.5),p(.88),.022,.011,GRY,N(.7).toArray(),.002)}};
 
-// How a main leg folds: back along the body, with the wheel upright beside the other one. Gives one hinge axis and one angle
-function foldMain(){const p=V(...MG.p),v0=V(...MG.w).sub(p),L=v0.length(),v1=V(0,1.082-p.y,.165-p.z);v1.x=-sqrt(L*L-v1.y**2-v1.z**2);const a=v0.normalize(),e=v1.normalize(),z=V(0,0,1),c=z.dot(a);
-  const frame=(u,w)=>{const q=w.clone().addScaledVector(u,-w.dot(u)).normalize();return new THREE.Matrix4().makeBasis(u,q,u.clone().cross(q))},from=frame(a,z);
-  const turn=u=>{const q=new THREE.Quaternion().setFromRotationMatrix(frame(e,u).multiply(from.clone().transpose()));if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const t=2*Math.acos(min(1,q.w)),s=sin(t/2);return{axis:[q.x/s,q.y/s,q.z/s],angle:t*180/PI}};
-  const A=turn(z),B=turn(z.clone().negate());return A.angle<B.angle?A:B}
+// How a main leg folds: back along the body, while the axle block turns square to the leg. Gives a hinge axis and an angle for each
+function foldMain(){const p=V(...MG.p),v0=V(MG.w[0],MG.w[1],MG.w[2]-KN).sub(p),L=v0.length(),v1=V(0,1.098-p.y,.066-p.z);v1.x=-sqrt(L*L-v1.y**2-v1.z**2);const a=v0.normalize(),e=v1.normalize(),z=V(0,0,1);
+  const square=u=>z.clone().addScaledVector(u,-z.dot(u)).normalize(),frame=u=>new THREE.Matrix4().makeBasis(u,square(u),u.clone().cross(square(u))),q=new THREE.Quaternion().setFromRotationMatrix(frame(e).multiply(frame(a).transpose()));if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);
+  const t=2*Math.acos(min(1,q.w)),s=sin(t/2);return{axis:[q.x/s,q.y/s,q.z/s],angle:t*180/PI,turn:z.clone().cross(square(a)).normalize().toArray(),by:z.angleTo(square(a))*180/PI}}
 
 export function build(){
   const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
@@ -216,7 +217,7 @@ export function build(){
   // camera ball
   const bp=[X(BALL[0]),BALL[1],0],Y=hinge(geo(yoke),'camera_mount',bp,[0,1,0],[-180,180],{yaw:two(70,-70)},{both:false}),B=hinge(geo(ball),'camera_ball',bp,[0,0,1],[-100,20],{pitch:two(-60,15)},{both:false,parent:Y,from:bp}),glass=mesh(geo(glazing),'glazing');glass.position.set(-bp[0],-bp[1],0);B[0].add(glass);
   // landing gear. Wheel doors open, the legs swing back, every door shuts. The short doors by the legs stay open while the wheels are down
-  const F=foldMain(),t=[.15,.75],ML=hinge(geo(mainLeg),'main_gear',MG.p,F.axis,[0,F.angle],{gear:[[t[0],0],[t[1],F.angle]]}),wg=geo(wheel);hinge(wg,'main_wheel',MG.w,[0,0,1],null,null,{parent:ML,from:MG.p});
+  const F=foldMain(),t=[.15,.75],ML=hinge(geo(mainLeg),'main_gear',MG.p,F.axis,[0,F.angle],{gear:[[t[0],0],[t[1],F.angle]]}),wg=geo(wheel),KP=[MG.w[0],MG.w[1],MG.w[2]-KN],AB=hinge(geo(axleBlock),'main_axle',KP,F.turn,[0,F.by],{gear:[[t[0],0],[t[1],F.by]]},{parent:ML,from:MG.p});hinge(wg,'main_wheel',MG.w,[0,0,1],null,null,{parent:AB,from:KP});
   const NL=hinge(geo(noseLeg),'nose_gear',NG.p,[0,0,1],[-97,0],{gear:[[t[0],0],[t[1],-97]]},{both:false});{const G=new THREE.Group(),m=mesh(wg,'nose_wheel_mesh'),k=NG.r/WR;G.name='nose_wheel';G.position.set(NG.w[0]-NG.p[0],NG.w[1]-NG.p[1],0);m.scale.setScalar(k);m.position.set(...MG.w.map(v=>-v*k));G.add(m);NL[0].add(G)}
   const cycle=a=>({gear:[[0,0],[t[0],a],[t[1],a],[1,0]]}),shut=a=>({gear:[[0,a],[t[1],a],[1,0]]}),axis=(d0,d1,a)=>{const p=hull(d0,a),q=hull(d1,a);return[p.toArray(),p.clone().sub(q).toArray()]};
   // each main door hangs from the outer edge of its bay
