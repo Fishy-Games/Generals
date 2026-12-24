@@ -13,6 +13,8 @@ export const UNITS={
   'combat-engineer':()=>import('./usa/combat-engineer/unit.js'),
   'combat-medic':()=>import('./usa/combat-medic/unit.js'),
   'usa-command-centre':()=>import('./usa/usa-command-centre/unit.js'),
+  'usa-walls':()=>import('./usa/usa-walls/unit.js'),
+  'usa-tank-traps':()=>import('./usa/usa-tank-traps/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'ka-52':()=>import('./russia/ka-52/unit.js'),
@@ -24,4 +26,6 @@ export const UNITS={
   'sapper':()=>import('./russia/sapper/unit.js'),
   'field-medic':()=>import('./russia/field-medic/unit.js'),
   'russia-command-centre':()=>import('./russia/russia-command-centre/unit.js'),
+  'russia-walls':()=>import('./russia/russia-walls/unit.js'),
+  'russia-tank-traps':()=>import('./russia/russia-tank-traps/unit.js'),
 };
