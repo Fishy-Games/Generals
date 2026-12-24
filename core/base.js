@@ -197,7 +197,7 @@ export function fencePanel(b,{w=3,h=2.5,mat=CONCRETE,cols=6,rows=5}={}){b.box(0,
 export function tooth(b,{h=.95,w=1.05,mat=CONCRETE}={}){const q=(k,y)=>[[-k,y,-k],[k,y,-k],[k,y,k],[-k,y,k]];b.loft(q(w/2,0),q(w/2,.14),.02,mat);b.loft(q(w/2-.05,.13),q(.13,h),.03,mat);torus(b,0,h+.02,0,.06,.014,STEEL,0,0,0,10);return b}
 // blades of dry grass on a bank of earth, following f(u,v)
 export function turf(b,f,n,mats,seed=1){const R=dice(seed*4513);for(let i=0;i<n;i++){const p=V(...f(R(),R())),a=R()*2*PI,h=.18+R()*.34,w=.012+R()*.014,m=shade(mats[(R()*mats.length)|0],.7+R()*.5),d=V(cos(a)*w,0,sin(a)*w),t=p.clone().add(V((R()-.5)*h*.9,h,(R()-.5)*h*.9)),A=p.clone().sub(d),B=p.clone().add(d);A.y-=.03;B.y-=.03;const n1=V(-sin(a)*.4,.9,cos(a)*.4).normalize(),n2=V(sin(a)*.4,.9,-cos(a)*.4).normalize();b.tri([A,B,t],[n1,n1,n1],m,0);b.tri([B,A,t],[n2,n2,n2],m,0)}return b}
-// curved corrugated steel shelter, r high, L long on x, open at both ends
+// curved hospitalSheet steel shelter, r high, L long on x, open at both ends
 export function archShed(b,L,r,mat,dark,ribs=44){for(let i=0;i<ribs;i++){const x0=-L/2+i*L/ribs,x1=x0+L/ribs,xm=(x0+x1)/2,o=.028,ring=(x,R)=>u=>[x,sin(u*PI)*R,cos(u*PI)*R];for(const[a,c,p,q]of[[x0,xm,r-o,r+o],[xm,x1,r+o,r-o]]){const A=ring(a,p),C=ring(c,q);surface(b,(u,v)=>{const P=A(v),Q=C(v);return P.map((t,k)=>t+(Q[k]-t)*(1-u))},1,14,mat,true)}}
   for(const x of[-L/2,0,L/2])b.tube([...Array(15).keys()].map(i=>[x,sin(i/14*PI)*(r+.01),cos(i/14*PI)*(r+.01)]),.045,dark,6,28);for(const s of[-1,1])b.box(0,.05,s*r,L,.12,.16,.012,dark);return b}
 // ---------- power plant: fans, stacks, insulators, transformers, engine sets, tanks, pipes, mesh fence and brickwork
@@ -646,3 +646,47 @@ export function cables(b,pts,y,n=3,r=.026){for(let i=0;i<n;i++)b.tube(pts.map(([
 export function ram(P,Q,H,lift,n=8){const at=d=>{const a=d*PI/180,x=Q[0]-H[0],y=Q[1]-H[1];return[H[0]+x*cos(a)-y*sin(a)-P[0],H[1]+x*sin(a)+y*cos(a)-P[1]]},A=d=>{const[x,y]=at(d);return Math.atan2(y,x)*180/PI},barrel=[],rod=[];
   for(let k=1;k<lift.length;k++){const[s0,a0]=lift[k-1],[s1,a1]=lift[k],m=a0===a1?1:n;for(let i=k===1?0:1;i<=m;i++){const t=i/m,d=a0+(a1-a0)*t,q=A(d)-A(0);barrel.push([s0+(s1-s0)*t,q]);rod.push([s0+(s1-s0)*t,q-d])}}
   return{down:hypot(...at(0)),up:hypot(...at(lift.at(-1)[1])),angle:A(0)*PI/180,barrel,rod}}
+// ---------- hospital: tents, ducts, ward furniture and the white cross on green. Added for the field hospitals
+import {decal} from './parts.js';
+export const CLEAN=shade(WHT,.80,{r:.92,p:.05}),SHEET=shade(WHT,.95,{r:.92});
+// rounded tent outline, w wide and h high. at(s,out) walks along it evenly, s from 0 (right foot) over the top to 1 (left foot), and gives [y,z].
+// top(z) is its height at z from the middle
+export function arch(w,h,ez=.75,ey=.72){const n=240,P=[],D=[0];for(let i=0;i<=n;i++){const a=PI*i/n,c=cos(a);P.push([h*max(0,sin(a))**ey,Math.sign(c)*abs(c)**ez*w/2])}for(let i=1;i<=n;i++)D.push(D[i-1]+hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  const at=(s,out=0)=>{const t=max(0,min(1,s))*D[n];let i=1;while(i<n&&D[i]<t)i++;const a=P[i-1],c=P[i],k=(t-D[i-1])/(D[i]-D[i-1]),p=P[max(0,i-5)],q=P[min(n,i+4)],dy=q[0]-p[0],dz=q[1]-p[1],l=hypot(dy,dz);return[a[0]+(c[0]-a[0])*k-dz/l*out,a[1]+(c[1]-a[1])*k+dy/l*out]};
+  return{w,h,length:D[n],at,top:z=>h*max(0,1-min(1,abs(z)*2/w)**(2/ez))**(ey/2)}}
+// flat end of a tent at x, seen from both sides. holes: doorways [z0,z1,y0,y1], drawn about the tent's middle line
+export function tentEnd(b,x,top,w,mat,holes=[],step=.16){const z=[-w/2,w/2,...holes.flatMap(h=>[h[0],h[1]])];for(let q=-w/2+step;q<w/2;q+=step)z.push(q);if(step<.3)for(const e of[.004,.013,.03,.06,.105])z.push(e-w/2,w/2-e);const Z=[...new Set(z.map(v=>+v.toFixed(3)))].sort((p,q)=>p-q);
+  for(let i=1;i<Z.length;i++){const a=Z[i-1],c=Z[i],m=(a+c)/2,H=holes.filter(h=>m>h[0]&&m<h[1]).sort((p,q)=>p[2]-q[2]);let y=0;const part=(lo,hi)=>{const f=(q,v)=>{const t=hi??top(q);return[x,lo+(max(lo,t)-lo)*v,q]};surface(b,(u,v)=>f(c+(a-c)*u,v),1,1,mat,true)};for(const h of H){if(h[2]>y+.01)part(y,h[2]);y=h[3]}part(y)}
+  return b}
+// ribbed hose for warm or cold air along a list of points
+export function duct(b,pts,r,mat,{ribs,seg=14}={}){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'catmullrom',.5),L=c.getLength(),n=ribs||ceil(L/.11),k=n*2,F=c.computeFrenetFrames(k,false),P=[...Array(k+1).keys()].map(i=>c.getPointAt(i/k));
+  return surface(b,(u,v)=>{const i=round(u*k),a=-v*2*PI,R=r*(i%2?1.06:.94);return P[i].clone().addScaledVector(F.normals[i],cos(a)*R).addScaledVector(F.binormals[i],-sin(a)*R).toArray()},k,seg,mat)}
+// white cross on green, the international first-aid sign, painted flat or laid over a curved sheet f(u,v). Never a red cross: that is protected by law
+export function crossPanel(w,h,{f,nu=1,nv=1,seed=1,px=384}={}){const d=decal((g,W,H)=>{g.fillStyle='#24513a';g.fillRect(0,0,W,H);g.fillStyle='#d2d0c0';const k=min(W,H);g.fillRect(W/2-k*.12,H/2-k*.36,k*.24,k*.72);g.fillRect(W/2-k*.36,H/2-k*.12,k*.72,k*.24)},w,h,px,seed);
+  if(f){const g=new THREE.PlaneGeometry(1,1,nu,nv),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...f(p.getX(i)+.5,p.getY(i)+.5));g.computeVertexNormals();d.geometry=g}d.name='white_cross';return d}
+// bed for a ward, 2.0 x 0.75 m: the head at z=0, the foot towards +z. With its locker and drip stand
+export function wardBed(b,blanket,{k=1,drip=true}={}){const F=shade(CLEAN,.8*k),W=shade(SHEET,k),B=shade(blanket,k,{r:.92});
+  for(const z of[.04,1.96]){const h=z<1?.92:.78;for(const s of[-1,1]){b.bar([s*.35,.07,z],[s*.35,h,z],.017,F,7);b.at(s*.35,.05,z).cyl(-.014,.014,.05,DARK,10,.004).pop()}b.bar([-.35,h,z],[.35,h,z],.017,F,7);b.box(0,h-.17,z,.64,.24,.018,.006,F)}
+  for(const s of[-1,1])b.box(s*.35,.40,1,.035,.05,1.90,.006,F);b.box(0,.43,1,.70,.02,1.88,.004,F);b.box(0,.52,1,.72,.16,1.88,.045,W);b.bag(0,.65,.28,.56,.15,.36,W,3,12);
+  // blanket tucked in, the sheet folded back over its top edge
+  b.box(0,.545,1.24,.77,.155,1.36,.03,B);b.box(0,.555,.60,.775,.15,.20,.025,W);b.box(0,.632,1.62,.60,.03,.36,.012,shade(B,.85));
+  b.box(.60,.36,.24,.40,.66,.40,.014,F);b.box(.60,.50,.445,.34,.18,.012,.005,shade(F,.85));b.box(.60,.26,.445,.34,.24,.012,.005,shade(F,.85));for(const y of[.50,.30])b.box(.60,y,.458,.09,.016,.02,.004,STEEL);b.post(.52,.69,.22,.035,.10,shade(GLASS,6),10,.004);b.box(.68,.705,.26,.14,.03,.10,.004,shade(BRASS,k));
+  if(drip){b.at(-.52,0,.30);for(let i=0;i<5;i++){const a=i/5*2*PI;b.bar([0,.10,0],[cos(a)*.24,.05,sin(a)*.24],.011,STEEL,5);b.at(cos(a)*.24,.025,sin(a)*.24).cyl(-.01,.01,.025,DARK,8,.003).pop()}b.post(0,.08,0,.011,1.85,STEEL,8,.002);b.bar([-.15,1.93,0],[.15,1.93,0],.007,STEEL,5);
+    b.box(.13,1.77,0,.10,.20,.03,.012,shade(WHT,.9*k));b.box(-.13,1.79,0,.09,.16,.03,.012,shade(WHT,.75*k));b.tube([[.13,1.66,0],[.14,1.3,.02],[.22,.95,.10],[.36,.66,.22]],.004,CLEAN,4,10);b.box(0,1.18,.05,.13,.20,.10,.012,shade(CLEAN,k));b.box(0,1.21,.102,.09,.07,.006,.002,GLASS);b.pop()}
+  return b}
+// folding stretcher, 2.29 x 0.58 m along x, on two trestles
+export function stretcher(b,cloth,{h=.78,legs=true}={}){const o=.24;for(const s of[-1,1]){b.bar([-1.145,h,s*o],[1.145,h,s*o],.017,STEEL,8);for(const e of[-1,1]){b.at(e*1.07,h,s*o).cyl(-.075,.075,.022,RUB,9,.004).pop();b.box(e*.72,h-.05,s*o,.05,.08,.03,.005,STEEL)}}
+  surface(b,(u,v)=>[(u-.5)*1.86,h+.012-.045*sin(PI*v),(.5-v)*(2*o+.03)],6,6,cloth,true);for(const e of[-1,1]){b.bar([e*.72,h-.05,-o],[e*.72,h-.05,o],.010,STEEL,5)}for(const x of[-.35,.4]){b.box(x,h+.004,0,.05,.006,2*o+.05,.002,STRAP);b.box(x,h+.014,.12,.06,.014,.05,.004,STEEL)}
+  if(legs)for(const e of[-1,1]){const x=e*.62;for(const d of[-1,1]){for(const s of[-1,1])b.bar([x+d*.24,.02,s*.27],[x-d*.20,h-.03,s*.27],.014,DARK,6);b.bar([x+d*.24,.02,-.27],[x+d*.24,.02,.27],.014,DARK,6);b.bar([x-d*.20,h-.03,-.27],[x-d*.20,h-.03,.27],.014,DARK,6)}}
+  return b}
+// folding cloth screen, n leaves along x, standing in a zigzag
+export function wardScreen(b,n,cloth,{w=.6,h=1.75}={}){const P=[...Array(n+1).keys()].map(i=>[(i-n/2)*w*.94,i%2?.11:-.11]);for(let i=0;i<=n;i++){const[x,z]=P[i];b.bar([x,.03,z],[x,h,z],.014,CLEAN,6);b.bar([x-.0,.03,z-.14],[x,.03,z+.14],.012,CLEAN,5);if(!i)continue;const[q,r]=P[i-1];for(const y of[.28,h-.02])b.bar([q,y,r],[x,y,z],.011,CLEAN,5);surface(b,(u,v)=>[q+(x-q)*u,.30+(h-.34)*v,r+(z-r)*u+.012*sin(u*19)*(1-v*.5)],8,1,cloth,true)}return b}
+// brick wall L long: raised bricks in running bond over a mortar face. holes: openings [u0,u1,v0,v1]. Each brick is one flat face, so a long wall stays cheap
+export function hospitalBrick(b,L,y0,y1,{holes=[],t=.38,mat,mortar=CONCRETE_DARK,seed=1,bw=.25,bh=.065,joint=.012}={}){const R=dice(seed*613),n=V(0,0,1),N=[n,n,n,n];
+  for(const[u0,u1,v0,v1]of pieces([0,L,...holes.flatMap(h=>[h[0],h[1]])],[y0,y1,...holes.flatMap(h=>[h[2],h[3]])],holes))b.box((u0+u1)/2,(v0+v1)/2,-t/2,u1-u0,v1-v0,t,.001,mortar);
+  const rows=max(1,round((y1-y0)/(bh+joint))),H=(y1-y0)/rows;for(let r=0;r<rows;r++){const v0=y0+r*H+joint/2,v1=v0+H-joint,vm=(v0+v1)/2;let runs=[[0,L]];for(const h of holes)if(vm>h[2]-.02&&vm<h[3]+.02)runs=runs.flatMap(([a,c])=>h[1]<=a||h[0]>=c?[[a,c]]:[[a,h[0]],[h[1],c]].filter(q=>q[1]-q[0]>.03));
+    for(const[a,c]of runs){let u=a;const first=(Math.ceil((a+1e-6)/(bw+joint)-(r%2?.5:0))+(r%2?.5:0))*(bw+joint);let next=first;while(u<c-.02){const e=min(c,next),g=u+joint/2,q=e-joint/2;if(q-g>.015){const z=.006+R()*.006;b.fan([V(g,v0,z),V(q,v0,z),V(q,v1,z),V(g,v1,z)],N,shade(mat,.78+R()*.42),0)}u=e;next+=bw+joint}}}
+  return b}
+// hospitalSheet sheet over a flat four-sided patch, waves running from edge a-b to edge d-c. Seen from both sides
+export function hospitalSheet(b,a,B,c,d,mat,{pitch=.15,depth=.018,under=mat}={}){const A=V(...a),P=V(...B),C=V(...c),D=V(...d),L=A.distanceTo(P),n=round(L/pitch)*4,N=P.clone().sub(A).cross(D.clone().sub(A)).normalize(),f=o=>(u,v)=>A.clone().lerp(P,u).lerp(D.clone().lerp(C,u),v).addScaledVector(N,o+depth*sin(u*n/4*2*PI)).toArray();
+  surface(b,f(0),n,1,mat);const g=f(-.012);return surface(b,(u,v)=>g(1-u,v),n,1,under)}
