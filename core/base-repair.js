@@ -73,3 +73,13 @@ export function axleStand(b,h=.62,mat=YELLOW){const q=(k,y)=>[[-k,y,-k],[k,y,-k]
 // drive-on inspection ramp for one side of a vehicle, l along x, climbs towards -x
 export function ramp(b,mat,dark,{l=3.2,w=.72,h=.5}={}){const s=1.25;b.prism([[l/2,.0],[l/2,.03],[l/2-s,h],[-l/2,h],[-l/2,h-.06],[l/2-s-.02,h-.06],[l/2-.2,0]],-w/2,w/2,.008,mat);for(const q of[-1,1]){b.box((-s)/2,h+.05,q*(w/2-.02),l-s,.10,.03,.006,YELLOW);for(const x of[-l/2+.08,-l*.12,l/2-s])b.box(x,h/2-.03,q*(w/2-.06),.08,h-.06,.08,.006,dark);b.bar([-l/2+.08,.05,q*(w/2-.06)],[-l*.12,h-.08,q*(w/2-.06)],.018,dark,6);b.bar([-l*.12,.05,q*(w/2-.06)],[l/2-s,h-.08,q*(w/2-.06)],.018,dark,6)}
   b.box(-l/2+.03,h+.08,0,.06,.16,w,.01,YELLOW);const a=Math.atan(h/s);for(let i=0;i<6;i++)b.at(l/2-(i+.6)*s/6.3,(i+.6)*h/6.3+.022,0,0,0,-a).box(0,0,0,.04,.02,w-.06,.004,dark).pop();for(let i=0;i<9;i++)b.box(-l/2+.18+i*(l-s-.2)/9,h+.004,0,.05,.012,w-.1,.003,dark);return b}
+
+// ---------- brick and lattice work
+export const BRICK=K.mix(shade(RED,1.25,{r:.95,m:0,p:.25}),CANV,.42,{r:.95,m:0,p:.3}),MORTAR=shade(WHT,.34,{r:.97,p:.3});
+// brick wall in the wall frame: real bricks 0.25 x 0.065 m in running bond, each its own shade. holes as in K.wall
+export function brickWall(b,L,y0,y1,{holes=[],t=.38,mat=BRICK,seed=1}={}){K.wall(b,L,y0,y1,{holes,t,mat:MORTAR,core:MORTAR,pitch:99,gap:0,skin:.012,bolt:false,bevel:.002});
+  const R=K.dice(seed*2203),n=new THREE.Vector3(0,0,1),z=.019,c=.0775,m=.262;let j=0;for(let y=y0+.006;y+.066<=y1;y+=c,j++)for(let u=(j%2?-m/2:0);u<L;u+=m){let a=max(.004,u+.005),e=min(L-.004,u+m-.005);const k=R(),d=R();for(const h of holes)if(y+.066>h[2]&&y<h[3]&&e>h[0]&&a<h[1]){if(a<h[0]-.03)e=min(e,h[0]);else if(e>h[1]+.03)a=max(a,h[1]);else e=a}if(e-a<.03)continue;
+    const q=z+d*.006;b.fan([[a,y],[e,y],[e,y+.066],[a,y+.066]].map(([X,Y])=>new THREE.Vector3(X,Y,q)),[n,n,n,n],shade(mat,k<.10?.62:.80+k*.34),0)}return b}
+// lattice girder of angle steel along z, square in section, w wide and h high, its middle on y
+export function latticeGirder(b,z0,z1,y,w,h,mat,bays){const L=(z1-z0)/bays;for(const s of[-1,1])for(const q of[-1,1])b.box(s*w/2,y+q*h/2,(z0+z1)/2,.10,.10,z1-z0,.010,mat);
+  for(let i=0;i<=bays;i++){const z=z0+i*L;for(const s of[-1,1])b.box(s*w/2,y,z,.05,h,.05,.004,mat);for(const q of[-1,1])b.box(0,y+q*h/2,z,w,.05,.05,.004,mat);if(i<bays){const o=i%2?1:-1;for(const s of[-1,1])b.bar([s*w/2,y-o*h/2,z],[s*w/2,y+o*h/2,z+L],.026,mat,5);b.bar([-o*w/2,y+h/2,z],[o*w/2,y+h/2,z+L],.022,mat,4)}}return b}
