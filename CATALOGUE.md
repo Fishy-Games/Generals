@@ -1,6 +1,6 @@
 # What we already have
 
-Look here **before** bringing in or generating anything new. **Don't edit this file:** it is written by `npm run sources`. Where each outside asset came from, and its licence, is in [ASSETS.md](ASSETS.md).
+Look here **before** bringing in or generating anything new. **Don't edit this file:** it is written by `npm run sources`, and its picture sheets by `npm run pictures`. Where each outside asset came from, and its licence, is in [ASSETS.md](ASSETS.md).
 
 ## Buildings and landmarks made from model files
 
@@ -37,6 +37,8 @@ In `core/map/buildings-types.js`. Each comes in three states: normal, damaged an
 
 ## Street pieces
 
+![Every street piece, with its name and size](docs/catalogue/street.jpg)
+
 **Modelled in code** (`core/map/clutter-shapes.js`): Sandbag, Concrete building block, Lump of broken concrete, Flat lump of broken plaster, Lump of broken brickwork, Broken piece of floor slab, Bent reinforcing bars, Wooden pallet, Corrugated iron sheet, Rusty corrugated iron sheet, Steel tank trap, Wooden power pole, Street lamp, Wooden fence panel, Loose plank, Steel post, Bare wheel rim.
 
 **From outside, free** (`assets/map/clutter/pieces.glb`): [Concrete road barrier](https://polyhaven.com/a/concrete_road_barrier), [Concrete road barrier 02](https://polyhaven.com/a/concrete_road_barrier_02), [Barrel 01](https://polyhaven.com/a/Barrel_01), [Barrel 02](https://polyhaven.com/a/Barrel_02), [Barrel 03](https://polyhaven.com/a/barrel_03), [Old tyre](https://polyhaven.com/a/old_tyre), [Wooden crate 01](https://polyhaven.com/a/wooden_crate_01), [Old military crate](https://polyhaven.com/a/old_military_crate), [Wooden military crate](https://polyhaven.com/a/wooden_military_crate), [Ammo box](https://polyhaven.com/a/ammo_box), [Metal jerrycan green](https://polyhaven.com/a/metal_jerrycan_green), [Cement bag](https://polyhaven.com/a/cement_bag), [Metal trash can](https://polyhaven.com/a/metal_trash_can), [Trashbag](https://polyhaven.com/a/trashbag), [Plastic monobloc chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01), [Wooden ladder 02](https://polyhaven.com/a/wooden_ladder_02), [Cardboard box 01](https://polyhaven.com/a/cardboard_box_01), [Propane tank](https://polyhaven.com/a/propane_tank), [Plastic crate 02](https://polyhaven.com/a/plastic_crate_02), [Painted wooden table](https://polyhaven.com/a/painted_wooden_table), [Sofa 01](https://polyhaven.com/a/Sofa_01), [Electric stove](https://polyhaven.com/a/electric_stove), [Planter pot clay](https://polyhaven.com/a/planter_pot_clay).
@@ -45,9 +47,13 @@ Every one of these is already used on the map.
 
 ## Plants, trees and dead wood
 
+![Every plant, with its name and size](docs/catalogue/plants.jpg)
+
 In `assets/map/plants/`: [Island tree 02](https://polyhaven.com/a/island_tree_02), [Jacaranda tree](https://polyhaven.com/a/jacaranda_tree), [Pine sapling small](https://polyhaven.com/a/pine_sapling_small), [Wild rooibos bush](https://polyhaven.com/a/wild_rooibos_bush), [Searsia burchellii](https://polyhaven.com/a/searsia_burchellii), [Searsia lucida](https://polyhaven.com/a/searsia_lucida), [Grass medium 01](https://polyhaven.com/a/grass_medium_01), [Grass medium 02](https://polyhaven.com/a/grass_medium_02), [Shrub 03](https://polyhaven.com/a/shrub_03), [Nettle plant](https://polyhaven.com/a/nettle_plant), [Weed plant 02](https://polyhaven.com/a/weed_plant_02), [Shrub 04](https://polyhaven.com/a/shrub_04), [Dead tree trunk](https://polyhaven.com/a/dead_tree_trunk), [Dead tree trunk 02](https://polyhaven.com/a/dead_tree_trunk_02), [Dry branches medium 01](https://polyhaven.com/a/dry_branches_medium_01), [Tree stump 01](https://polyhaven.com/a/tree_stump_01). The olive, cypress and other trees on the map are made from these parts.
 
 ## Surfaces
+
+![Every surface, with its name and where it is used](docs/catalogue/surfaces.jpg)
 
 **Ground:** [Ground 073](https://ambientcg.com/view?id=Ground073), [Ground 103](https://ambientcg.com/view?id=Ground103), [Ground 062s](https://ambientcg.com/view?id=Ground062S), [Ground 108](https://ambientcg.com/view?id=Ground108), [Burned ground 01](https://polyhaven.com/a/burned_ground_01), [Rock face 03](https://polyhaven.com/a/rock_face_03).
 

@@ -6,6 +6,7 @@
     "start": "http-server . -p 8080 -c-1",
     "check": "node tools/check.mjs",
     "sources": "node tools/sources.mjs",
+    "pictures": "node tools/pictures.mjs",
     "shot": "node tools/screenshot.mjs",
     "export": "node tools/export.mjs"
   },

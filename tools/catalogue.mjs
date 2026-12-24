@@ -1,9 +1,7 @@
 // Builds CATALOGUE.md: everything we already have that can be used again, so nobody brings in something new without looking here first.
 // Written by npm run sources from the asset records and the code itself. Where each outside asset came from is in ASSETS.md
-import fs from 'fs';import path from 'path';import {readGlb,inspect} from './propfile.mjs';
+import fs from 'fs';import path from 'path';import {readGlb,inspect} from './propfile.mjs';import {MADE,stale} from './pictures.mjs';
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r/g,''),json=f=>JSON.parse(read(f)),words=s=>s.replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/_/g,' ').toLowerCase(),cap=s=>s[0].toUpperCase()+s.slice(1);
-// plain names for the street pieces modelled in code. A new kind without one fails the check
-const MADE={sandbag:'Sandbag',block:'Concrete building block',lumpA:'Lump of broken concrete',lumpB:'Flat lump of broken plaster',lumpC:'Lump of broken brickwork',floor:'Broken piece of floor slab',bars:'Bent reinforcing bars',pallet:'Wooden pallet',sheet:'Corrugated iron sheet',rustsheet:'Rusty corrugated iron sheet',hedgehog:'Steel tank trap',pole:'Wooden power pole',lamp:'Street lamp',fence:'Wooden fence panel',plank:'Loose plank',post:'Steel post',rim:'Bare wheel rim'};
 const TOWN={house:'Houses',shop:'Shop with shutters',flats:'Block of flats',garage:'Garage',warehouse:'Warehouse',school:'School',farmhouse:'Farmhouse',barn:'Barn'};
 const table=(head,rows)=>`| ${head.join(' | ')} |\n|${head.map(()=>'---').join('|')}|\n${rows.map(r=>`| ${r.map(c=>String(c).replace(/\|/g,'/')).join(' | ')} |`).join('\n')}`;
 export async function catalogue(){const bad=[],{LANDMARKS,PLOTS}=await import('../core/map/land.js'),{PROPS}=await import('../assets/props/index.js'),{UNITS}=await import('../assets/index.js');
@@ -15,14 +13,15 @@ export async function catalogue(){const bad=[],{LANDMARKS,PLOTS}=await import('.
   const area=a=>json(`assets/map/${a}/sources.json`),link=e=>`[${cap(words(e.name))}](${e.source})`,onlyPicture=e=>/^(Pictures|Only its)/.test(e.changed),clutter=area('clutter');
   const pieces=[...new Set(readGlb(fs.readFileSync('assets/map/clutter/pieces.glb')).j.nodes.map(n=>n.name.replace(/_(near|far)$/,'')))],code=read('core/map/clutter.js'),idle=pieces.filter(n=>!new RegExp(`\\b${n}\\b`).test(code));
   // modelled in code
-  const shapes=read('core/map/clutter-shapes.js'),kinds=[...shapes.slice(shapes.indexOf('KINDS=()=>({'),shapes.indexOf('export const FAR')).matchAll(/(\w+):\[/g)].map(m=>m[1]);for(const k of kinds)if(!MADE[k])bad.push(`tools/catalogue.mjs: give the street piece ${k} a plain name`);
+  const shapes=read('core/map/clutter-shapes.js'),kinds=[...shapes.slice(shapes.indexOf('KINDS=()=>({'),shapes.indexOf('export const FAR')).matchAll(/(\w+):\[/g)].map(m=>m[1]);for(const k of kinds)if(!MADE[k])bad.push(`tools/catalogue.mjs: give the street piece ${k} a plain name`.replace('catalogue.mjs','pictures.mjs'));
+  for(const k of stale())bad.push(`docs/catalogue/${k}.jpg no longer matches the pieces it shows (npm run pictures)`);
   const types=[...new Set(PLOTS.map(p=>p.kind))];for(const k of types)if(!TOWN[k])bad.push(`tools/catalogue.mjs: give the building type ${k} a plain name`);
   const lines=read('core/base.js').split('\n'),HELP=['shade','mix','still','onWall','dice','torus','line','surface','hinged'],shared=lines.flatMap((l,i)=>{const m=l.match(/^export (?:function|const) (\w+)(?:\(|=\()/);if(!m||HELP.includes(m[1]))return[];const c=lines[i-1]?.match(/^\/\/ (?!-)(.+)/);return[[cap(words(m[1])),`\`${m[1]}\``,c?cap(c[1]):'']]});
   const units=await Promise.all(Object.values(UNITS).map(async l=>(await l()).meta)),side=f=>units.filter(m=>m.faction===f&&m.kind!=='building').map(m=>`[${m.name}](assets/${m.faction}/${m.id})`).join(', ');
   const list=l=>l.map(link).join(', ');
   const page=`# What we already have
 
-Look here **before** bringing in or generating anything new. **Don't edit this file:** it is written by \`npm run sources\`. Where each outside asset came from, and its licence, is in [ASSETS.md](ASSETS.md).
+Look here **before** bringing in or generating anything new. **Don't edit this file:** it is written by \`npm run sources\`, and its picture sheets by \`npm run pictures\`. Where each outside asset came from, and its licence, is in [ASSETS.md](ASSETS.md).
 
 ## Buildings and landmarks made from model files
 
@@ -38,6 +37,8 @@ ${table(['Type','On the map now'],types.map(k=>[TOWN[k],PLOTS.filter(p=>p.kind==
 
 ## Street pieces
 
+![Every street piece, with its name and size](docs/catalogue/street.jpg)
+
 **Modelled in code** (\`core/map/clutter-shapes.js\`): ${kinds.map(k=>MADE[k]||k).join(', ')}.
 
 **From outside, free** (\`assets/map/clutter/pieces.glb\`): ${list(clutter.filter(e=>!onlyPicture(e)))}.
@@ -46,9 +47,13 @@ ${idle.length?`**Not used on the map yet:** ${idle.join(', ')}.`:'Every one of t
 
 ## Plants, trees and dead wood
 
+![Every plant, with its name and size](docs/catalogue/plants.jpg)
+
 In \`assets/map/plants/\`: ${list(area('plants'))}. The olive, cypress and other trees on the map are made from these parts.
 
 ## Surfaces
+
+![Every surface, with its name and where it is used](docs/catalogue/surfaces.jpg)
 
 **Ground:** ${list(area('ground'))}.
 
