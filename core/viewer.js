@@ -10,7 +10,7 @@ import {UNITS} from '../assets/index.js';
 import {CLIPS,clipNames} from './soldier.js';
 import {roll} from './running.js';
 import {spin} from './airframe.js';
-import {movesOf,runMoves,setMoving} from './jet.js';
+import {movesOf,propPlane,runMoves,setMoving} from './jet.js';
 import {runPump} from './pump.js';
 import {showState} from './states.js';
 import {addProps} from './props.js';
@@ -82,7 +82,7 @@ async function boot(){
   const most=house?.82:1;if(house)$('b2').hidden=true;
   if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   if(tk.states){const box=tk.running||tk.rotors||hinged?kit:clipBox;box.setAttribute('aria-label','Choose how it looks');for(const n in tk.states)box.add(new Option(n));box.hidden=false;box.onchange=()=>{showState(tk,box.value);settle(box.value);r.shadowMap.needsUpdate=true;shown=T;box.blur()}} // a truck has its movements in the other menu
-  if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning',...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
+  if(tk.rotors?.length){for(const n of[...propPlane(tk)?['Engines off','Propellers turning']:['Rotors stopped','Rotors turning'],...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
@@ -126,7 +126,7 @@ async function boot(){
     if(tk.pump&&!still){runPump(tk.pump,nod+=tk.pump.speed*dt);r.shadowMap.needsUpdate=true;shown=T}
     // rotors run up to a watchable speed and down again; real speed would flicker on a screen
     if(hinged&&!still&&runMoves(tk.moving,levers,clipBox.value,dt)){r.shadowMap.needsUpdate=true;shown=T}
-    if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
+    if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1||clipBox.value==='Gear up'?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
