@@ -10,13 +10,26 @@ It runs in the browser on a computer or phone. Choose a unit and a movement from
 
 **Status:** 23 units, 32 buildings and defences, two neutral places, and two maps are built. Units and buildings move on the spot in the viewer. On the LA map they stand still, to show the scale. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
-## The LA map
+## The Dry River map
 
 [![The Dry River map from above](docs/river-plan.jpg)](https://fishy-games.github.io/Generals/river.html)
 
 **Dry River** is a 2 km by 2 km map: a base in opposite corners, three ways across the river, and villages, farms, forest and red rock between them, with burnt-out wrecks along the roads.
 
 [![The Dry River map: burnt cars on the road to the town](docs/river-land.jpg)](https://fishy-games.github.io/Generals/river.html)
+
+Both sides get exactly the same ground: one half is the other turned half way round. Use **Go to** to jump to a village, a ford or the burnt column. There is no money on this map yet. Units are placed to show the scale and don't move.
+
+### Dry River vehicles
+
+| | | |
+|---|---|---|
+| [![Saloon](docs/old-saloon.jpg)](https://fishy-games.github.io/Generals/river.html)<br>**Saloon**<br>[Record](assets/props/old-saloon/prop.json) | [![Estate car](docs/estate-car.jpg)](https://fishy-games.github.io/Generals/river.html)<br>**Estate car**<br>[Record](assets/props/estate-car/prop.json) | [![Off-roader](docs/off-roader.jpg)](https://fishy-games.github.io/Generals/river.html)<br>**Off-roader**<br>[Record](assets/props/off-roader/prop.json) |
+| [![Army lorry](docs/army-lorry.jpg)](https://fishy-games.github.io/Generals/river.html)<br>**Army lorry**<br>[Record](assets/props/army-lorry/prop.json) | [![Burnt tanker](docs/burnt-tanker.jpg)](https://fishy-games.github.io/Generals/river.html)<br>**Burnt tanker**<br>[Record](assets/props/burnt-tanker/prop.json) | [![Tractor](docs/farm-tractor.jpg)](https://fishy-games.github.io/Generals/river.html)<br>**Tractor**<br>[Record](assets/props/farm-tractor/prop.json) |
+
+These six, and the burnt car, pickup and bus, were made with an AI generator. The fences and walls are built in code.
+
+## The LA map
 
 [![Los Angeles from above](docs/la-far.jpg)](https://fishy-games.github.io/Generals/la.html)
 
