@@ -89,6 +89,7 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Spy drone, Orion | Russia | aircraft | The same | F-22 | Decided | **Done** |
 | Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | **Done** |
 | Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | **Done** |
+| Mobile command post | Both | vehicle | Made at the war factory. Unpacks once into a command centre | Supply trucks (cab, chassis) | Unit Decided, type Proposed | **Done** |
 | Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | **Done** |
 | Desert buggy, Chaborz M-3 | Russia | vehicle | Fast scout with a grenade launcher at the back | Stryker SHORAD | Decided | **Done** |
 | CH-47 Chinook | USA | aircraft | Carries supplies, and light vehicles slung underneath | Black Hawk | Decided | **Done** |
@@ -122,6 +123,8 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `planes.js` | Planes and their airfields |
 | `repair.js` | The repair bay |
+| `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
+| `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
 | `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
 

@@ -12,8 +12,9 @@ import {EACH,WALK} from './cabin.js';
 import {on as onField} from './planes.js';
 import {TYPES,SPECS,spec} from './rules.js';
 import {alive,men,visible,wrap,facing} from './match.js';
+import {feet,trail,ride} from './ride.js';
 const NEAR=46,MID=140,GONE=420,V=THREE.Vector3,M4=THREE.Matrix4,UP=new V(0,1,0);
-const MOST={tank:[14000,3600],carrier:[12000,3200],air:[12000,3200],heli:[14000,3600],squad:[4200,700],rocket:[4200,700],engineer:[4200,700],truck:[12000,3200],house:[52000,9000],jet:[14000,3600],giant:[16000,4000],airfield:[64000,14000]};
+const MOST={tank:[14000,3600],carrier:[12000,3200],air:[12000,3200],heli:[14000,3600],squad:[4200,700],rocket:[4200,700],engineer:[4200,700],truck:[12000,3200],post:[12000,3200],drone:[9000,2500],house:[52000,9000],jet:[14000,3600],giant:[16000,4000],airfield:[64000,14000]};
 const MEN=[[0,0],[-1.9,-2.2],[-2.3,2],[-4.4,-3.9],[-4.9,.5]],RUN=8,BOARD=4,WORK=4,ROOM={vehicle:60,men:200,house:16}; // a loose wedge, the pictures in one running stride, and the most copies of one kind
 const MARK=new THREE.Color('#ffffff'),BURNT=new THREE.Color('#1d1916'),PLAN=new THREE.Color('#fff3d6'),WRONG=new THREE.Color('#a8483a');
 
@@ -24,7 +25,12 @@ const CABIN=[{way:[[-9.5,0,0],[-4.6,.02,0],[-2.95,.57,0],[-1.7,.57,0]],seats:[[-
 // hinges that are drawn turning, for each kind of unit, by the lever that moves them. Everything else stays as it is built
 const LEVERS={carrier:['doors'],jet:['gear','bays'],giant:['gear','bays'],airfield:['doors']};
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
-function pieces(u,type){const nodes=[];if(u.turret&&type!=='heli')nodes.push({node:u.turret,turret:true,axis:UP});for(const r of u.rotors||[])nodes.push({node:r.node,axis:new V(+(r.axis==='x'),+(r.axis==='y'),+(r.axis==='z')),speed:r.speed,wide:r.diameter});
+function pieces(u,type){const nodes=[];
+  // a drone flies with its wheels folded away
+  if(TYPES[type].spy){setMoving(u.moving,{gear:1});for(const r of u.radars)nodes.push({node:r.node,axis:new V(1,0,0),speed:r.speed,pace:2.4,wide:new THREE.Box3().setFromObject(r.node).getSize(new V()).y})}
+  // the aerial of a base radar turns as fast as the real one
+  if(type==='radar')for(const r of u.radars)nodes.push({node:r.node,axis:UP,speed:r.speed,pace:1,share:.2});
+  if(u.turret&&type!=='heli')nodes.push({node:u.turret,turret:true,axis:UP});for(const r of u.rotors||[])nodes.push({node:r.node,axis:new V(+(r.axis==='x'),+(r.axis==='y'),+(r.axis==='z')),speed:r.speed,wide:r.diameter});
   u.root.updateMatrixWorld(true);const inv=u.root.matrixWorld.clone().invert(),out=[];// what comes and goes: a truck's load, and doors, which are drawn shut or open
   const levers=LEVERS[type],load=type==='truck'&&u.root.getObjectByName('load'),doors=TYPES[type].house&&!levers?(u.moving||[]).map(m=>m.node).filter((n,i,a)=>{for(let q=n.parent;q;q=q.parent)if(a.includes(q))return false;return true}):[];if(load)nodes.push({node:load,share:.25,when:u=>u.load>0});for(const n of doors)nodes.push({node:n,share:.04,when:u=>!(u.open>0)});
   // hinged parts, each with the hinges it hangs on, outermost first. An airfield's hangars come and go as it grows
@@ -61,16 +67,16 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
         const names=u.clips.map(c=>c.name),aim=gun&&names.includes('rocket_aim')?'rocket_aim':'aim',list=[[aim,.3],...Array.from({length:RUN},(_,i)=>['run_forward',i/RUN]),['death',1],...Array.from({length:BOARD},(_,i)=>['board',i/BOARD]),['sit',0],...(T.works&&names.includes('work')?Array.from({length:WORK},(_,i)=>['work',i/WORK]):[])];
         const made=poses(u,list,most);K.men.push({poses:made.map(levels=>levels.map((l,i)=>copies(l,ROOM.men,i)))});await new Promise(r=>setTimeout(r))}
       K.muzzle=new V(.75,1.4,.1)}
-    else{const u=unit.build();calm(u);const ps=pieces(u,type),all=ps.reduce((n,p)=>n+tris(p.parts),0);u.root.updateMatrixWorld(true);K.muzzle=u.muzzle?new V().setFromMatrixPosition(u.muzzle.matrixWorld):new V(0,6,0);
-      K.pieces=ps.map((p,k)=>{let parts=p.parts;const share=p.share||(p.speed?.08:k?.36:ps.some(q=>q.turret)?.64:.8);return{...p,parts:null,levels:most.map((n,i)=>{const gear=p.gear?gearParts(u,i,low):[],made=lighter(parts,Math.max(p.speed?260:120,n*share));parts=again(made);return copies(join(made,gear),T.house?ROOM.house:ROOM.vehicle,i)})}});
+    else{const u=unit.build();calm(u);const ps=pieces(u,type),all=ps.reduce((n,p)=>n+tris(p.parts),0);u.root.updateMatrixWorld(true);K.feet=T.move==='vehicle'?feet(u):null;K.muzzle=u.muzzle?new V().setFromMatrixPosition(u.muzzle.matrixWorld):new V(0,6,0);
+      K.pieces=ps.map((p,k)=>{let parts=p.parts;const share=p.share||(p.speed?.08:k?.36:ps.some(q=>q.turret)?.64:.8);return{...p,parts:null,levels:most.map((n,i)=>{const gear=p.gear?gearParts(u,i,low):[],made=lighter(parts,Math.max(p.wide?260:120,n*share));parts=again(made);return copies(join(made,gear),T.house?ROOM.house:ROOM.vehicle,i)})}});
       if(T.house){K.tall=0;for(const m of K.pieces[0].levels[1]){m.geometry.computeBoundingBox();K.tall=Math.max(K.tall,m.geometry.boundingBox.max.y)}}
       // a turning rotor is mostly a blur
-      for(const p of K.pieces)if(p.speed){const g=new THREE.CircleGeometry(p.wide/2,40);if(p.axis.y)g.rotateX(-Math.PI/2);if(p.axis.x)g.rotateY(Math.PI/2);g.translate(p.pivot.x,p.pivot.y,p.pivot.z);p.blur=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:'#2a2620',transparent:true,opacity:.17,fog:false,side:THREE.DoubleSide,depthWrite:false}),ROOM.vehicle);p.blur.count=0;p.blur.frustumCulled=false;p.blur.renderOrder=4;const all=p.blur;all.onBeforeRender=(r,s)=>{if(s.overrideMaterial)all.count=0};G.add(all)}
+      for(const p of K.pieces)if(p.wide){const g=new THREE.CircleGeometry(p.wide/2,40);if(p.axis.y)g.rotateX(-Math.PI/2);if(p.axis.x)g.rotateY(Math.PI/2);g.translate(p.pivot.x,p.pivot.y,p.pivot.z);p.blur=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:'#2a2620',transparent:true,opacity:.17,fog:false,side:THREE.DoubleSide,depthWrite:false}),ROOM.vehicle);p.blur.count=0;p.blur.frustumCulled=false;p.blur.renderOrder=4;const all=p.blur;all.onBeforeRender=(r,s)=>{if(s.overrideMaterial)all.count=0};G.add(all)}
       // the real one, for whichever is closest to the camera. Phones keep the lighter copy
       if(!low&&!T.house){K.full=u;u.root.visible=false;u.root.matrixAutoUpdate=false;u.root.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});G.add(u.root)}}
     K.ready=true}
   // what every battle starts with comes first, then whatever is on the map, then the rest while the game is running
-  const LIST=['centre','engineer','supply','truck','power','barracks','squad','factory','tank','rocket','carrier','air','heliport','heli','repair','airfield','jet','giant'].flatMap(t=>[[t,0],[t,1]]),FIRST=4;
+  const LIST=['centre','engineer','supply','truck','power','barracks','squad','factory','tank','rocket','carrier','air','heliport','heli','repair','radar','drone','post','airfield','jet','giant'].flatMap(t=>[[t,0],[t,1]]),FIRST=4;
   const load=async(type,side)=>{try{await bring(type,side)}catch(e){console.warn('unit left out:',type,side,e);say('Some units did not load')}await new Promise(r=>setTimeout(r,20))};
   const ready=(async()=>{for(const[t,s]of LIST.slice(0,FIRST))await load(t,s);(async()=>{for(;;){const has=([t,s])=>kinds.has(t+s),u=match?.units.find(u=>!kinds.has(u.type+u.side)),next=u?[u.type,u.side]:LIST.find(l=>!has(l));if(!next)return;await load(...next);await new Promise(r=>setTimeout(r,low?250:60))}})()})();
   // scaffolding: poles and boards, all copies of two boxes
@@ -110,9 +116,9 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
     for(const K of kinds.values()){K.close=null;K.cd=NEAR;const zero=ls=>ls.forEach(l=>l.forEach(m=>m.count=0));if(!K.ready)continue;K.pieces?.forEach(p=>{zero(p.levels);if(p.blur)p.blur.count=0});K.men.forEach(k=>k.poses.forEach(zero))}
     const put=(ms,m,tint)=>{for(const i of ms){if(i.count>=i.instanceMatrix.count)continue;i.setMatrixAt(i.count,m);i.setColorAt(i.count,tint);i.count++}};
     for(const u of match.units){const T=spec(u),K=kinds.get(u.type+u.side),l=lookOf(u),on=alive(u),gone=!on&&match.t-u.died>(T.house?u.sold?4:36:75);if(u.px===undefined){u.px=u.x;u.pz=u.z;u.pturn=u.turn;u.paim=u.aim}
-      const x=l.X=u.px+(u.x-u.px)*part,z=l.Z=u.pz+(u.z-u.pz)*part,turn=l.turn=u.pturn+wrap(u.turn-u.pturn)*part,aim=l.aim=u.paim+wrap(u.aim-u.paim)*part;if(l.gy===undefined||x!==l.gx||z!==l.gz){l.gx=x;l.gz=z;l.gy=u.type==='airfield'?floorOf(u):ground(x,z)}
+      {const x=u.px+(u.x-u.px)*part,z=u.pz+(u.z-u.pz)*part,turn=u.pturn+wrap(u.turn-u.pturn)*part;if(T.house||T.men){l.X=x;l.Z=z;l.turn=turn}else trail(l,x,z,turn,dt)}const x=l.X,z=l.Z,turn=l.turn;l.aim=u.paim+wrap(u.aim-u.paim)*part;if(l.gy===undefined||x!==l.gx||z!==l.gz){l.gx=x;l.gz=z;l.gy=u.type==='airfield'?floorOf(u):ground(x,z)}
       if(T.plane){plane(u,l,x,z,turn,dt,part);if(on&&u.phase!=='ready')moving=true}else{
-      const want=T.height?on?u.alt+Math.sin(time*.9+u.id)*.5*Math.min(1,u.alt/12)+Math.max(0,.3-u.alt):.6:0;l.up=l.first===undefined?T.height&&match.t-u.born<2&&u.born>0?.3:want:on?l.up+(want-l.up)*Math.min(1,dt*4):Math.max(want,l.up-dt*(l.fall=(l.fall||4)+dt*22));l.first=1;l.y=l.gy+l.up}
+      const want=T.height?on?u.alt+Math.sin(time*.9+u.id)*.5*Math.min(1,u.alt/12)+Math.max(0,.3-u.alt):.6:0;l.up=l.first===undefined?T.height&&!T.spy&&match.t-u.born<2&&u.born>0?.3:want:on?l.up+(want-l.up)*Math.min(1,dt*4):Math.max(want,l.up-dt*(l.fall=(l.fall||4)+dt*22));l.first=1;l.y=l.gy+l.up}
       l.seen=(u.side===side||(on?visible(match,u,side):match.t-u.died<75))&&!(on&&u.in&&T.plane);if(!K?.ready||!l.seen||gone){l.shown=false;continue}
       const d=l.d=Math.hypot(x-eye.x,l.y-eye.y,z-eye.z);ball.center.set(x,l.y+2,z);ball.radius=T.house?u.type==='airfield'?100:26:T.men?9:14;l.shown=d<(T.house?1500:T.plane?900:GONE)&&view.intersectsSphere(ball);if(!l.shown){if(!T.men)continue}
       const lod=d<MID?0:1;
@@ -127,15 +133,17 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
           if(far>40){k.x=gx;k.z=gz}else if(far>.02){const q=Math.min(1,most/far,dt*4);k.x+=dx*q;k.z+=dz*q;const v=far*q/Math.max(dt,1e-3);k.go+=((v>.5?1:0)-k.go)*Math.min(1,dt*9);if(v>.5)k.turn+=wrap(facing(dx,dz)-k.turn)*Math.min(1,dt*8);k.run+=v*dt/2.35}else k.go*=1-Math.min(1,dt*9);
           if(k.go<.5)k.turn+=wrap((u.target?turn:turn+[0,.5,-.5,.9,-.8][i])-k.turn)*Math.min(1,dt*5);if(!l.shown)return;if(k.go>.1||u.speed)moving=true;
           const busy=T.works&&u.order.kind==='work'&&!u.path&&k.go<.3&&K.men[0].poses.length>TOIL;if(busy)moving=true;const pose=k.go>.5?1+(((k.run%1)+1)%1*RUN|0):busy?TOIL+((time*1.1+i*1.3)*WORK/2|0)%WORK:0;A.makeRotationY(k.turn).setPosition(k.x,ground(k.x,k.z)-.01,k.z);put(K.men[Math.min(i,K.men.length-1)].poses[pose][lod],A,MARK)});continue}
-      if(on&&(u.speed||T.move==='air'&&!T.plane||u.door>0))moving=true;l.run+=u.speed*dt;l.spin+=dt*(on?1:.25*Math.max(0,l.up)/20);
-      if(T.plane){}else if(T.move==='air'){const lean=u.speed/T.speed*.16;l.lean=(l.lean||0)+((on?lean:.3)-(l.lean||0))*Math.min(1,dt*2);if(!on&&l.up>.7){l.twist=(l.twist||0)+dt*3;moving=true}A.makeRotationY(turn+(l.twist||0)).multiply(B.makeRotationZ(-l.lean)).setPosition(x,l.y,z);l.m.copy(A)}
+      if(on&&(u.speed||T.move==='air'&&!T.plane||u.door>0))moving=true;l.run+=u.speed*dt;if(u.type!=='radar')l.spin+=dt*(on?1:.25*Math.max(0,l.up)/20);else if(on&&u.built!==0&&!(u.built<1)&&!match.sides[u.side].low){l.spin+=dt;if(!lod)moving=true} // no power, no radar
+      if(T.plane){}else if(T.move==='air'){const lean=u.speed/T.speed*.16;l.lean=(l.lean||0)+((on?lean:.3)-(l.lean||0))*Math.min(1,dt*2);if(!on&&l.up>.7){l.twist=(l.twist||0)+dt*3;moving=true}A.makeRotationY(turn+(l.twist||0)).multiply(B.makeRotationZ(T.spy?on?0:-.5:-l.lean));if(T.spy&&dt){// a drone leans into its turns, up to 35 degrees
+          const bank=Math.max(-.61,Math.min(.61,wrap(turn-(l.was??turn))/dt*2.2));l.was=turn;l.bank=(l.bank||0)+(bank-(l.bank||0))*Math.min(1,dt*1.5)}if(T.spy)A.multiply(B.makeRotationX(-(l.bank||0)));A.setPosition(x,l.y,z);l.m.copy(A)}
+      else if(K.feet){if(ride(l,K.feet,ground,dt))moving=true;l.y=l.h}
       else if(x!==l.x||z!==l.z||turn!==l.t){stand(l.m,x,z,turn,T.house?1:2.6,T.house?1:1.4);l.x=x;l.z=z;l.t=turn}
       if(T.house){// rises as it is built, sinks when it is sold or burnt out
         const down=on?u.built<1?(1-u.built)*K.tall:0:Math.max(0,(match.t-u.died-(u.sold?0:30))/(u.sold?3:5))*K.tall;if(down||l.down)moving=true;l.down=down;l.m.makeRotationY(turn).setPosition(x,l.gy-down,z);if(u.type==='airfield'){l.m.multiply(shiftField);if(u.doors.some(v=>v>0&&v<1))moving=true}if(on&&u.built<1)scaffold(u,l,K);if((u.open>0)!==l.open){l.open=u.open>0;moving=true}}
       if(K.full&&on&&d<K.cd){K.close=u;K.cd=d}l.lod=lod}
     for(const u of match.units){const T=spec(u),l=looks.get(u.id),K=kinds.get(u.type+u.side);if(T.men||!l.shown)continue;const on=alive(u),tint=on?MARK:BURNT;
-      if(K.close===u){const f=K.full;f.root.matrix.copy(l.m);f.root.matrixWorldNeedsUpdate=true;if(u.type==='truck'){f.load??=f.root.getObjectByName('load');f.load.visible=u.load>0}if(f.turret&&T.turret)f.turret.rotation.y=wrap(l.aim-l.turn);if(f.moving&&LEVERS[u.type]){const t=levers(u,l,0);t.bank=l.bank||0;setMoving(f.moving,{...t,pitch:(l.pull||0),roll:Math.max(-1,Math.min(1,(l.roll||0))),yaw:0})}if(f.running?.wheels)roll(f.running,l.run,l.run);for(const r of f.rotors||[])r.node.rotation[r.axis]=(r.rest||0)+l.spin*r.speed*.35;for(const p of K.pieces)if(p.blur)put([p.blur],l.m,MARK);continue}
-      for(const p of K.pieces){if(p.when&&!p.when(u))continue;let m=l.m;if(p.chain)m=hung(l.m,p.chain,levers(u,l,p.slot));else if(p.axis){const a=p.turret?wrap(l.aim-l.turn):l.spin*p.speed*.35;m=C.copy(l.m).multiply(B.makeTranslation(p.pivot.x,p.pivot.y,p.pivot.z)).multiply(A.makeRotationAxis(p.axis,a)).multiply(B.makeTranslation(-p.pivot.x,-p.pivot.y,-p.pivot.z))}
+      if(K.close===u){const f=K.full;f.root.matrix.copy(l.m);f.root.matrixWorldNeedsUpdate=true;if(u.type==='truck'){f.load??=f.root.getObjectByName('load');f.load.visible=u.load>0}if(f.turret&&T.turret)f.turret.rotation.y=wrap(l.aim-l.turn);if(f.moving&&LEVERS[u.type]){const t=levers(u,l,0);t.bank=l.bank||0;setMoving(f.moving,{...t,pitch:(l.pull||0),roll:Math.max(-1,Math.min(1,(l.roll||0))),yaw:0})}if(f.running?.wheels)roll(f.running,l.run,l.run);for(const r of f.rotors||[])r.node.rotation[r.axis]=(r.rest||0)+l.spin*r.speed*.35;for(const r of T.spy?f.radars:[])r.node.rotation[r.axis]=l.spin*r.speed*2.4;for(const p of K.pieces)if(p.blur)put([p.blur],l.m,MARK);continue}
+      for(const p of K.pieces){if(p.when&&!p.when(u))continue;let m=l.m;if(p.chain)m=hung(l.m,p.chain,levers(u,l,p.slot));else if(p.axis){const a=p.turret?wrap(l.aim-l.turn):l.spin*p.speed*(p.pace||.35);m=C.copy(l.m).multiply(B.makeTranslation(p.pivot.x,p.pivot.y,p.pivot.z)).multiply(A.makeRotationAxis(p.axis,a)).multiply(B.makeTranslation(-p.pivot.x,-p.pivot.y,-p.pivot.z))}
         put(p.levels[l.lod],m,tint);if(p.blur&&(on&&u.phase!=='rearm'||l.up>1))put([p.blur],l.m,MARK)}}
     // a building that is only a plan so far
     const h=api.ghost,HK=h&&kinds.get(h.type+h.side);if(HK?.ready){const m=A.makeRotationY(h.turn).setPosition(h.x,(h.type==='airfield'?floorOf(h):ground(h.x,h.z))+.05,h.z);if(h.type==='airfield')m.multiply(shiftField);for(const p of HK.pieces)if(!p.when||p.when({}))put(p.levels[Math.hypot(h.x-eye.x,h.z-eye.z,eye.y-ground(h.x,h.z))<MID?0:1],m,h.why?WRONG:PLAN);moving=true}

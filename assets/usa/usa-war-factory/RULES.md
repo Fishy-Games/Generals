@@ -9,6 +9,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rule | Value | State |
 |---|---|---|
 | Role | Makes tanks and other vehicles | Decided |
+| Mobile command post | Made here too, for 2,500 and 500 oil. See [its rules](../usa-command-post/RULES.md) | Made here: Decided. Price: Proposed |
 | Built by | Combat Engineers | Decided |
 | Each side | Has its own war factory | Decided |
 | Colour | Desert tan | Decided |

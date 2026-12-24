@@ -1,9 +1,10 @@
 // What is drawn flat over the battle: unit markers, health, selection rings, the drag box and the small map
 import {sign,place as spotSign} from '../map/signs.js';
 import {SIZE,ROADS,PLOTS,RIVER,along,ahead,riverAt,pool} from '../map/river/land.js';
-import {TYPES,spec} from './rules.js';
+import {TYPES,SPECS,REACH,spec} from './rules.js';
 import {alive,visible,men} from './match.js';
-import {at as onMap,done} from './base.js';
+import {at as onMap,done,hubs} from './base.js';
+import {busy} from './drone.js';
 import {least,has} from './ammo.js';
 import {riders} from './cabin.js';
 import {CLEAR,MONEY} from './rules.js';
@@ -15,8 +16,8 @@ export function makeHud({sheet,mini,army,ground,point}){
   const ring=(C,u,l,r,colour,width)=>{g.beginPath();let pen=0;for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,x=l.X+Math.cos(a)*r,z=l.Z+Math.sin(a)*r,q=screen(C,x,(spec(u).height&&alive(u)?l.y:ground(x,z))+.25,z);if(q){g[pen?'lineTo':'moveTo'](...q);pen=1}else pen=0}g.lineWidth=width+1.6;g.strokeStyle='#14110d90';g.stroke();g.lineWidth=width;g.strokeStyle=colour;g.stroke()};
   // where every unit is on the screen now, for drawing and for picking: [{u, x, y, r}]
   let spots=[];
-  function draw(C,dt,{match,side,chosen,box,far,laying,plan}){const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1);if(sheet.width!==Math.round(w*r)||sheet.height!==Math.round(h*r)){sheet.width=Math.round(w*r);sheet.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);spots=[];places=[];if(!match)return;
-    grounds(C,match,side,chosen,laying);if(plan)planned(C,plan);
+  function draw(C,dt,{match,side,chosen,box,far,laying,spying,plan}){const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1);if(sheet.width!==Math.round(w*r)||sheet.height!==Math.round(h*r)){sheet.width=Math.round(w*r);sheet.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);spots=[];places=[];if(!match)return;
+    grounds(C,match,side,chosen,laying,spying);if(plan)planned(C,plan);
     for(const id of chosen){const u=match.byId.get(id);if(u&&alive(u)&&u.side===side)duties(C,match,u)}
     // where the last orders sent them
     for(let i=calls.length;i--;){const c=calls[i];c.t+=dt;if(c.t>.9){calls.splice(i,1);continue}const q=screen(C,c.x,ground(c.x,c.z)+.3,c.z);if(!q)continue;const k=c.t/.9;g.globalAlpha=1-k;g.strokeStyle=c.hot?'#ff9a86':'#ffe3b0';g.lineWidth=2.5;for(let a=0;a<4;a++){const b=a*Math.PI/2+Math.PI/4,d=26-16*k;g.beginPath();g.moveTo(q[0]+Math.cos(b)*d,q[1]+Math.sin(b)*d*.6);g.lineTo(q[0]+Math.cos(b)*(d+9),q[1]+Math.sin(b)*(d+9)*.6);g.stroke()}g.globalAlpha=1}
@@ -42,13 +43,20 @@ export function makeHud({sheet,mini,army,ground,point}){
   function round(x,y,k,full){g.beginPath();g.moveTo(x-3*k,y+7*k);g.lineTo(x-3*k,y-2*k);g.quadraticCurveTo(x-2.6*k,y-6*k,x,y-9*k);g.quadraticCurveTo(x+2.6*k,y-6*k,x+3*k,y-2*k);g.lineTo(x+3*k,y+7*k);g.closePath();g.lineWidth=3;g.strokeStyle='#14110de0';g.stroke();g.fillStyle=full?'#e9c48c':'#ff8d78';g.fill()}
   const say=(s,x,y,size,colour='#fff')=>{g.font=`600 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.lineWidth=3.5;g.strokeStyle='#14110de0';g.strokeText(s,x,y);g.fillStyle=colour;g.fillText(s,x,y)};
   const path=(C,pts,shut)=>{g.beginPath();let pen=0;for(const[x,z]of pts){const q=screen(C,x,ground(x,z)+.3,z);if(!q){pen=0;continue}g[pen?'lineTo':'moveTo'](...q);pen=1}if(shut)g.closePath()};
+  // a wide circle on the ground. not: other circles [x, z, radius] that swallow part of it, so ranges that meet make one outline
+  function wide(C,x0,z0,r,colour,width,dash=[],not=[]){const n=120,pts=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;pts.push([x0+Math.cos(a)*r,z0+Math.sin(a)*r])}g.beginPath();let pen=0;for(const[x,z]of pts){const q=not.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]-.5)?null:screen(C,x,ground(x,z)+.4,z);if(!q){pen=0;continue}g[pen?'lineTo':'moveTo'](...q);pen=1}g.setLineDash(dash);g.lineWidth=width+2;g.strokeStyle='#14110d80';g.stroke();g.lineWidth=width;g.strokeStyle=colour;g.stroke();g.setLineDash([])}
+  // where a side can build: round every command centre it has. A command centre itself is not tied to it, and shows the range it will bring
+  const ranges=(match,side,laying)=>laying?[...hubs(match,side),...(laying.type==='centre'?[laying]:[])].map(h=>[h.x,h.z,REACH]):[];
   // an order that is being given, and the one a selected unit is carrying out
   const dash=(C,pts,shut,colour,w=2)=>{path(C,pts,shut);g.setLineDash([9,7]);g.lineWidth=w+1.6;g.strokeStyle='#14110d80';g.stroke();g.lineWidth=w;g.strokeStyle=colour;g.stroke();g.setLineDash([])},dot=(C,[x,z],colour)=>{const q=screen(C,x,ground(x,z)+.3,z);if(!q)return;g.beginPath();g.ellipse(q[0],q[1],8,4.6,0,0,7);g.lineWidth=2.4;g.strokeStyle=colour;g.stroke()};
   const span=(a,b)=>{const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/25));return Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n])},around=(x,z,r)=>Array.from({length:48},(_,i)=>[x+Math.cos(i/24*Math.PI)*r,z+Math.sin(i/24*Math.PI)*r]);
   function planned(C,p){const c='#ffe3b0';if(p.a)dot(C,p.a,c);if(!p.to)return;if(p.kind==='patrol'&&p.a)dash(C,span(p.a,p.to),false,c);if(p.kind==='circle'&&p.a)dash(C,around(...p.a,p.r),true,c);else dot(C,p.to,c)}
   function duties(C,match,u){const o=u.order,c='#ffe3b090';if(o.kind==='patrol'){dash(C,span(o.a,o.b),false,c,1.5);dot(C,o.a,c);dot(C,o.b,c)}else if(o.kind==='circle')dash(C,around(o.cx,o.cz,o.r),true,c,1.5);else if(o.kind==='guard'){dash(C,around(o.cx,o.cz,14),true,c,1.5)}else if(o.kind==='board'){const v=match.byId.get(o.target);if(v)dash(C,[[u.x,u.z],[v.x,v.z]],false,c,1.5)}}
   // what lies on the ground: caches, wells, meeting points, and the plan of a building about to go up
-  function grounds(C,match,side,chosen,laying){const e=C.matrixWorld.elements,k=Math.min(1.15,Math.max(.95,innerWidth/1200));
+  function grounds(C,match,side,chosen,laying,spying){const R=ranges(match,side,laying);R.forEach((c,i)=>wide(C,...c,'#ffe3b0',2.2,[],R.filter((_,j)=>j!==i)));
+    // what the drone sees from its circle
+    const see=SPECS[side].drone.sight,up=busy(match,side);if(up)wide(C,up.order.x,up.order.z,see,'#9fd0f2',2,[10,7]);if(spying)wide(C,...spying,see,'#ffe3b0',2.2,[10,7]);
+    const e=C.matrixWorld.elements,k=Math.min(1.15,Math.max(.95,innerWidth/1200));
     for(const s of match.sites){const y=ground(s.x,s.z),q=screen(C,s.x,y+8.5,s.z),m=screen(C,s.x,y+1,s.z);if(!q||q[0]<-30||q[0]>innerWidth+30||q[1]<-30||q[1]>innerHeight+30)continue;// low down, only the near ones: the rest would crowd the skyline
       if(Math.hypot(s.x-e[12],s.z-e[14])>200+(e[13]-y)*7)continue;const px=innerHeight/(2*Math.tan(C.fov*Math.PI/360)*Math.hypot(s.x-e[12],y-e[13],s.z-e[14]));places.push({s,x:q[0],y:q[1],mx:m?m[0]:q[0],my:m?m[1]:q[1],r:Math.max(16,8.5*px)});
       spotSign(g,s.kind,q[0],q[1],k,s.flag[side],s.kind==='cache'?s.left/s.full:1);const t=s.taking;if(t&&(t.side===side||s.side===side)){g.beginPath();g.arc(q[0],q[1],15*k,-Math.PI/2,-Math.PI/2+Math.PI*2*t.t/MONEY.capture);g.lineWidth=3.5;g.strokeStyle=t.side===side?'#ffe3b0':'#ff8d78';g.stroke()}}
@@ -58,7 +66,7 @@ export function makeHud({sheet,mini,army,ground,point}){
   function bar(x,y,w,hp,parts,left,foe){g.fillStyle='#14110dd0';g.fillRect(x-1,y-1,w+2,6);g.fillStyle=foe?'#e0705f':hp>.5?'#a9c96a':'#e0a04c';if(parts){const p=w/parts;for(let i=0;i<left;i++)g.fillRect(x+i*p,y,p-1.5,4)}else g.fillRect(x,y,w*hp,4)}
   const at=(x,y,mine)=>{let best=null,d=1e9;for(const s of spots){if(mine!==undefined&&mine!==s.u.side)continue;const e=Math.min(Math.hypot(s.mx-x,s.my-y)/s.r,s.a>.4?Math.hypot(s.x-x,s.y-10-y)/22:9);if(e<1&&e<d){d=e;best=s.u}}return best};
   const site=(x,y)=>{let best=null,d=1;for(const p of places){const e=Math.min(Math.hypot(p.mx-x,p.my-y)/p.r,Math.hypot(p.x-x,p.y-y)/20);if(e<d){d=e;best=p.s}}return best};
-  const inside=(b,side)=>{const x0=Math.min(b.x0,b.x1),x1=Math.max(b.x0,b.x1),y0=Math.min(b.y0,b.y1),y1=Math.max(b.y0,b.y1);return spots.filter(s=>s.u.side===side&&spec(s.u).move&&(s.mx>=x0&&s.mx<=x1&&s.my>=y0&&s.my<=y1||s.a>.4&&s.x>=x0&&s.x<=x1&&s.y-10>=y0&&s.y-10<=y1)).map(s=>s.u)};
+  const inside=(b,side)=>{const only=l=>{const land=l.filter(u=>!spec(u).spy);return land.length?land:l}, x0=Math.min(b.x0,b.x1),x1=Math.max(b.x0,b.x1),y0=Math.min(b.y0,b.y1),y1=Math.max(b.y0,b.y1);return only(spots.filter(s=>s.u.side===side&&spec(s.u).move&&(s.mx>=x0&&s.mx<=x1&&s.my>=y0&&s.my<=y1||s.a>.4&&s.x>=x0&&s.x<=x1&&s.y-10>=y0&&s.y-10<=y1)).map(s=>s.u))};
 
   // the small map. Drawn once from the map's own shape
   const M=256,on=v=>(v/SIZE+.5)*M;
@@ -67,9 +75,10 @@ export function makeHud({sheet,mini,army,ground,point}){
     b.putImageData(im,0,0);b.lineCap='round';b.lineJoin='round';for(const r of ROADS){b.beginPath();r.points.forEach(([x,z],i)=>b[i?'lineTo':'moveTo'](on(x),on(z)));b.lineWidth=r.w>5?2.4:1.5;b.strokeStyle='#cdb68a';b.stroke()}b.fillStyle='#e6d9bf';for(const p of PLOTS)b.fillRect(on(p.x)-1.2,on(p.z)-1.2,2.4,2.4)}
   // turned so the player's own base is always bottom left
   const turned=(m,side)=>{if(side){m.translate(M,M);m.rotate(Math.PI)}},fog=document.createElement('canvas');fog.width=fog.height=M;const fg=fog.getContext('2d');
-  let next=0;function small(C,dt,{match,side,chosen,corners}){for(const p of pings)p.t+=dt;while(pings.length&&pings[0].t>3)pings.shift();if((next-=dt)>0)return;next=.1;if(!back)paint();const r=2;if(mini.width!==M*r){mini.width=mini.height=M*r}mg.setTransform(r,0,0,r,0,0);mg.fillStyle='#17130e';mg.fillRect(0,0,M,M);mg.save();turned(mg,side);mg.drawImage(back,0,0);
+  let next=0;function small(C,dt,{match,side,chosen,corners,laying}){for(const p of pings)p.t+=dt;while(pings.length&&pings[0].t>3)pings.shift();if((next-=dt)>0)return;next=.1;if(!back)paint();const r=2;if(mini.width!==M*r){mini.width=mini.height=M*r}mg.setTransform(r,0,0,r,0,0);mg.fillStyle='#17130e';mg.fillRect(0,0,M,M);mg.save();turned(mg,side);mg.drawImage(back,0,0);
     // ground nobody on your side can see is darker
     fg.globalCompositeOperation='source-over';fg.clearRect(0,0,M,M);fg.fillStyle='#120e0a8c';fg.fillRect(0,0,M,M);fg.globalCompositeOperation='destination-out';for(const u of match.units)if(u.side===side&&alive(u)&&!u.in){fg.beginPath();fg.arc(on(u.x),on(u.z),spec(u).sight/SIZE*M,0,7);fg.fill()}mg.drawImage(fog,0,0);
+    {const circle=(x,z,r,c,dash)=>{mg.beginPath();mg.arc(on(x),on(z),r/SIZE*M,0,7);mg.lineWidth=1.6;mg.strokeStyle=c;mg.setLineDash(dash);mg.stroke();mg.setLineDash([])},up=busy(match,side);for(const c of ranges(match,side,laying))circle(...c,'#ffe3b0',[]);if(up)circle(up.order.x,up.order.z,SPECS[side].drone.sight,'#9fd0f2',[4,3])}
     if(corners.length===4){mg.beginPath();corners.forEach((c,i)=>mg[i?'lineTo':'moveTo'](on(c[0]),on(c[1])));mg.closePath();mg.lineWidth=2;mg.strokeStyle='#fff';mg.stroke()}
     for(const s of match.sites){mg.save();mg.translate(on(s.x),on(s.z));if(side)mg.rotate(Math.PI);spotSign(mg,s.kind,0,0,.52,s.flag[side],s.kind==='cache'?s.left/s.full:1);mg.restore()}
     for(const u of match.units){if(!alive(u)||u.in||!visible(match,u,side))continue;const x=on(u.x),z=on(u.z),s=u.type==='centre'?6:spec(u).house?3.8:3.2;mg.fillStyle=u.side!==side?'#f0604e':chosen.has(u.id)?'#ffe9bd':'#6fb7ee';mg.strokeStyle='#14110d';mg.lineWidth=1.3;mg.beginPath();if(spec(u).house){mg.save();mg.translate(x,z);mg.rotate(Math.PI/4);mg.rect(-s,-s,s*2,s*2);mg.restore()}else mg.arc(x,z,s,0,7);mg.fill();mg.stroke()}

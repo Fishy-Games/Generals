@@ -37,6 +37,7 @@ Both supply centres have the same health, prices and times, so neither side star
 | Helicopters | Hover above and lower the load onto the marked square on a long line. They don't land: their rotors are wider than the square | Proposed |
 | Unloading a helicopter | 5 seconds | Proposed |
 | At the same time | One truck and one helicopter. Others wait their turn outside | Proposed |
+| More than one supply centre | A truck picks the one it can use soonest, not just the nearest | Proposed |
 | When the supplies count | All at once, when unloading is done | Proposed |
 | Working by themselves | Once sent to a supply point, trucks and helicopters go back and forth until told to stop or the point is empty | Proposed |
 | Something in the way | Keep 8 m in front of the truck bay clear. Nothing can be built there, and units standing there step aside | Proposed |

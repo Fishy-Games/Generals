@@ -113,7 +113,8 @@ export const height=(x,z)=>{const b=bank(along(x,z),ahead(x,z));return flat(x,z)
 for(const p of POOLS)p.y=flat(p.x,p.z)-RIVER.depth-.38;
 // the bridge's road, and the height something stands at: on the bridge when it is on it, on the ground everywhere else
 const deckY=[-1,1].map(e=>flat(...spot(0,e*BRIDGE.half)));export const deck=t=>mix(deckY[0],deckY[1],(t/BRIDGE.half+1)/2)+BRIDGE.up*(1-(t/BRIDGE.half)**4);
-export function stand(x,z){const s=along(x,z),t=ahead(x,z);return Math.abs(s)<BRIDGE.wide/2&&Math.abs(t)<BRIDGE.half?Math.max(height(x,z),deck(t)):height(x,z)}
+// lie: the ground's height, or how it is drawn (core/map/skin.js)
+export function stand(x,z,lie=height){const s=along(x,z),t=ahead(x,z);return Math.abs(s)<BRIDGE.wide/2&&Math.abs(t)<BRIDGE.half?Math.max(lie(x,z),deck(t)):lie(x,z)}
 export const steep=(x,z,d=3)=>Math.hypot(stand(x+d,z)-stand(x-d,z),stand(x,z+d)-stand(x,z-d))/(2*d); // rise for each metre forward
 
 // ---------- what is at a place, each 0 to 1

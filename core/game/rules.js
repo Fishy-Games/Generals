@@ -17,16 +17,22 @@ export const TYPES={
   // these two work and don't fight. An order to the whole army leaves them alone
   engineer:{name:['Combat Engineers','Sappers'],ids:['combat-engineer','sapper'],role:'Engineers',sign:'engineer',works:true,move:'soldier',radius:2.6,good:'Putting up and repairing buildings',weak:'Everything. They can\'t fight'},
   truck:{name:['HEMTT Supply Truck','KamAZ Supply Truck'],ids:['hemtt','kamaz-6350'],role:'Supply truck',sign:'truck',works:true,move:'vehicle',radius:4,good:'Bringing supplies home',weak:'Everything. It can\'t fight'},
+  // made at the war factory. becomes: the building it unpacks into, once
+  post:{name:['Mobile Command Post','Mobile Command Post'],ids:['usa-command-post','russia-command-post'],role:'Unpacks into a command centre',sign:'post',works:true,move:'vehicle',radius:4.3,becomes:'centre',good:'Starting a second base',weak:'Everything. It can\'t fight'},
+  // sent up by the base radar, and gone again after a while. spy: sees straight down past hills and houses, flies by itself, and doesn't count towards the 100
+  drone:{name:['MQ-9 Reaper','Orion'],ids:['mq-9-reaper','orion'],role:'Spy drone',sign:'drone',spy:true,works:true,move:'air',radius:9,good:'',weak:'Air defence'},
   // buildings. house: length and width. power: made, or used when it is less than 0. makes: what comes out. door: how far along and across the way out is, for each side.
   // needs: what has to stand first, in this order
   centre:{...house('Command Centre','command-centre','hq',[20.1,17.2]),role:'Makes engineers',makes:['engineer'],door:[[8,-1.2],[8,-1.4]]},
   supply:{...house('Supply Centre','supply-centre','supply',[23,19.2]),role:'Brings in supplies',makes:['truck'],door:[[5.9,-1.9],[5.9,.95]]},
   power:{...house('Power Plant','power-plant','power',[20.1,17.2]),role:'Powers the base',makes:[]},
   barracks:{...house('Barracks','barracks','barracks',[18,19.6]),role:'Makes soldiers',makes:['squad','rocket','flags'],door:[[7,0],[7,0]]},
-  factory:{...house('War Factory','war-factory','factory',[22.6,19]),role:'Makes vehicles',needs:['barracks','power'],makes:['tank','carrier','air'],door:[[-1.5,-.7],[-1.5,-.7]]},
+  factory:{...house('War Factory','war-factory','factory',[22.6,19]),role:'Makes vehicles',needs:['barracks','power'],makes:['tank','carrier','air','post'],door:[[-1.5,-.7],[-1.5,-.7]]},
   heliport:{...house('Heliport','heliport','heliport',[44,40]),role:'Makes helicopters',needs:['power'],makes:['heli'],door:[[2,-2.5],[2,-2.5]]},
   // lane: where a vehicle stands while it is mended. front and back: ground kept open before and behind it, for driving in and out
   repair:{...house('Repair Bay','repair-bay','repair',[19,16.8]),role:'Repairs vehicles',needs:['factory'],makes:[],lane:[[-2,0],[-2.6,-1.7]],front:20,back:14},
+  // sends: what it sends up. one: a side can have only one
+  radar:{...house('Base Radar','base-radar','radar',[18,15]),role:'Sends up a spy drone',needs:['barracks','power'],makes:[],sends:'drone',one:true},
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield:{...house('Airfield','airfield','airfield',[98.6,150.6]),mid:[13,-40],rough:2.4,role:'Makes and keeps planes',needs:['factory'],makes:['jet','giant','grow']}};
 export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Object.keys(TYPES).filter(k=>TYPES[k].move&&!TYPES[k].works);
@@ -37,11 +43,11 @@ export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Obj
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees, moves and shoots by the same rules
 const FIRST=JSON.stringify(DATA);      // the numbers as they are in data.js, before any test numbers
 export const original=()=>JSON.parse(FIRST);
-export const MONEY={},UPGRADES={},HIT={},REARM={},MEND={},LEVELS={},SPECS=[{},{}];
-export let ROAD=1,REVEAL=1;            // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at you
+export const MONEY={},UPGRADES={},HIT={},REARM={},MEND={},SPY={},LEVELS={},SPECS=[{},{}];
+export let ROAD=1,REVEAL=1,REACH=1,UNPACK=1;   // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at you. REACH: how far from the command centre a side can build. UNPACK: seconds a mobile command post takes to become a command centre
 export const spec=u=>SPECS[u.side][u.type];
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
-export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[REARM,G.rearm],[MEND,G.repair],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;
+export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[REARM,G.rearm],[MEND,G.repair],[SPY,G.drone],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;REACH=G.reach;UNPACK=G.unpack;
   for(const side of[0,1])for(const[k,T]of Object.entries(TYPES)){const n=D.units[T.ids[side]],S=SPECS[side][k]||={};Object.assign(S,T,n,{weapons:(n.weapons||[]).filter(w=>w.on)})}return bad}
 retune(typeof localStorage==='undefined'?{}:draft().on?draft().changes:{});
 export const MOST=100;                 // units for each side. Decided. A squad counts as one

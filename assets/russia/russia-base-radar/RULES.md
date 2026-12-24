@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the aerial turns and the cabin door opens and closes. It doesn't send up a drone or take damage yet.
+**Status:** the model is waiting for approval. In the viewer the aerial turns and the cabin doors open. In the battle it is built by engineers, needs power, and sends up the spy drone.
 
 ## Building
 
@@ -15,7 +15,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Cost and time | 1,500 and 40 seconds | Proposed |
 | Size on the map | About 18 by 15 metres | Proposed |
 | How many | One at a time for each player | Proposed |
-| Power | Needs power. Without it the aerial stops and no drone can be sent up | Proposed |
+| Power | Uses 3. Without enough power the aerial stops and no drone can be sent up | Proposed |
+| Needs first | A barracks and a power plant | Proposed |
 | Vision | Sees 150 m all round, like any building. The aerial itself doesn't show enemies | Proposed |
 | First-person view | None | Proposed |
 
@@ -29,7 +30,8 @@ Both base radars have the same health, prices and times, so neither side has an 
 | Type | Orion | Proposed |
 | How to send it | Select the radar, choose the drone and click a spot on the map | Proposed |
 | Where it comes from | It flies in from the edge of the map on the player's own side | Proposed |
-| Circle it clears | 120 m from the middle to the edge, for 60 seconds | Proposed |
+| Circle it clears | 250 m from the middle to the edge, for 60 seconds. It was 120 m, less than a tank sees | Proposed |
+| Sending it on | While it is in the air, the player can pick another place for it. The 60 seconds start once and don't start again | Proposed |
 | Price and waiting time | 300 for each flight, then 90 seconds before the next | Proposed |
 | How many in the air | One for each player | Proposed |
 | Weapons | None | Proposed |
@@ -60,7 +62,5 @@ The exported `.json` lists every hinge, everything that turns, and the spawn poi
 ## Still to do
 
 - Damaged, destroyed and half-built versions
-- The drone itself, which is a unit of its own
-- An aerial that stops when the power is out
 - Lamps and screens that light up
 - Sounds
