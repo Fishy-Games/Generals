@@ -202,6 +202,28 @@ Until then: no port, and no gameplay that assumes a platform.
 - [ ] Browser viewer kept as the asset lab and shareable demo, or
       formally retired by the owner.
 
+## How the game should feel (owner decisions, 2026-12-23)
+
+These were agreed in pull request 8, which was merged into a side branch and never reached the main version.
+Money rules are in [TODO.md](TODO.md), which is newer.
+
+- **Decided:** the feel sits between realistic combined arms and an arcade RTS.
+  - Realistic: the look, sizes, roles and what beats what. An anti-tank team is a real threat to a tank,
+    close air support kills armour, anti-air keeps helicopters honest, and first-person skill matters.
+  - Arcade: ranges and speeds are squeezed so the map stays readable. Damage is in hits a player can count,
+    so units live long enough to react and zoom in.
+  - The test for every number: could a player understand why they won or lost that fight?
+- **Decided:** players build bases and make units from them. Not a fixed army, and not reinforcements
+  earned by holding points.
+- **Decided:** troops can go inside map buildings and use them for cover. Those buildings can be destroyed,
+  and the ruins give cover too.
+  - **Proposed:** a building holds 1 or 2 squads, who fire from windows or the roof, with a cover bonus and a
+    longer view from upper floors. Grenades, flame, artillery and engineers get them out. Buildings go through
+    damage stages and then collapse into rubble, rather than breaking apart piece by piece.
+- **Decided:** the F-35B and V-22 Osprey are left out, because Russia has no equivalent.
+- **Decided:** the Chinook flies fast but loads slowly, and carries more than the supply truck. It loads at
+  supply points only, not at oil derricks.
+
 ## Settled on 2026-12-23
 
 - **The master ruleset is settled.** `AGENTS.md` is the owner's approved version. Where this file and
