@@ -120,7 +120,7 @@ function shelter(b){
   const L=HM-HB-.2,xm=(HB+HM)/2+.1;for(const s of[-1,1]){b.box(xm,1.10,s*7.62,L,2.1,.44,.04,CAST);b.box(xm,2.20,s*7.62,L,.20,.48,.03,CAP);for(let i=0;i<9;i++)plain(b,HB+1.2+i*2.3,1.02,s*7.85,.34,2.0,.10,CAP);for(let i=0;i<8;i++)plain(b,HB+2.35+i*2.3,.62,s*7.842,.16,.10,.012,HOLE)}
   K.surface(b,sod,26,16,SOIL);clumps(b,760,[shade(CANV,1.7),shade(CANV,1.2),shade(OLV,1.9),shade(OLV,1.5),shade(OLV,1.1)]);
   // portal: thick wall that stands above the earth
-  K.archWall(b,HM,HF,HOLE_,portal,CAST,{n:20,bevel:.018,y:S-.02});K.archWall(b,HF-.02,HF+.06,HOLE_,{a:7.55,h:6.86,yv:2.65},GRN2,{n:20,bevel:.008,y:S-.02});
+  K.archWall(b,HM,HF,HOLE_,portal,CAST,{n:21,bevel:.018,y:S-.02});K.archWall(b,HF-.02,HF+.06,HOLE_,{a:7.55,h:6.86,yv:2.65},GRN2,{n:20,bevel:.008,y:S-.02});
   b.box((HM+HF)/2,PT+S+.02,0,HF-HM+.24,.22,P2*2+.2,.03,CAP);for(const s of[-1,1])K.beam(b,[(HM+HF)/2,PT+S+.02,s*(P2+.05)],[(HM+HF)/2,P1+S,s*(P0+.02)],.20,HF-HM+.24,CAP,[1,0,0],.03);
   // back wall with the gas channel: a deep hood over the grille
   const N=20,q=x=>[...Array(N+1).keys()].map(i=>{const[z,h]=K.archPoint({a:7.86,h:7.95,yv:2.5},i/N);return[x,h+S-.05,z]});b.loft(q(HB),q(HI),.03,CAST);K.archWall(b,HI-.02,HB+.55,{a:ARCH.a+.02,h:ARCH.h+.02,yv:ARCH.yv},{a:7.86,h:7.95,yv:2.5},CAST,{n:12,bevel:.01,y:S-.05});
@@ -160,7 +160,7 @@ function extras(b,n){const W=ARCH.a,D=dim,crates=l=>{for(const[x,s,w,h,d,m]of l)
   const power=(x,s)=>{b.at(x,S,s*(W-.78),0,s>0?0:PI,0);b.box(0,.58,0,2.0,.66,.84,.05,D(GRN,1));b.box(0,.22,0,2.1,.10,.8,.012,DARK);for(const u of[-.7,.7])for(const v of[-.36,.36])b.at(u,.18,v,0,PI/2,0).cyl(-.06,.06,.18,RUB,12,.02).pop();b.at(0,.62,-.43,0,PI,0);K.louvre(b,.9,.36,DARK,D(GRN2),4);b.pop();b.tube([[-.9,.6,-.4],[-1.3,.35,-.7],[-1.7,.05,-.9],[-2.4,.04,-1.5],[-2.6,.04,-2.4]],.03,RUB,5,12);b.pop()};
   const bench=(x,s)=>{b.at(x,S,s*(W-.12),0,s>0?PI:0,0);K.workbench(b,2.2);b.pop()};
   const stains=l=>{for(const[x,z,r,q]of l)K.stain(b,x,S+.0215,z,r,x<HF?shade(CONCRETE_DARK,.35):shade(CONCRETE,.42),q)};
-  if(n===1){bottles(-16.2,1);power(-10.6,-1);crates([[-20.1,1,1.2,.55,.6,OLV],[-13.2,1,1.3,.5,.6,GRN2],[-4.8,-1,1.0,.6,.6,GRN2]]);drums([-18.1,-17.5]);chocks(-11.3,4.4);stains([[-15,.6,.9,1],[-9.8,-2.6,.5,2],[4.5,.8,.8,3],[10.8,1.6,.5,4]]);
+  if(n===1){bottles(-16.2,1);power(-10.6,-1);crates([[-20.1,1,1.2,.55,.6,OLV],[-13.2,1,1.3,.5,.6,GRN2],[-4.8,-1,1.0,.6,.6,GRN2]]);drums([-18.1,-17.5]);chocks(-11.3,4.4);stains([[-15,.6,.9,1],[-9.8,-2.6,.5,2],[3.0,-2.6,.8,3],[10.8,1.6,.5,4]]);
     // low stores beside the strip, under the wings of passing jets
     K.sandbags(b,[[-19.5,8.42],[-16.5,8.42]],3,{y:S,seed:71,mat:shade(CAN2,1.15),seg:6});}
   else{ // the lane carries on over the ground of the shelter before
@@ -348,6 +348,6 @@ export function build(){
   for(const s of[1,-1]){let par=hall,from=[0,0];for(let i=0;i<8;i++){const pin=k=>[k%2?PX-PT_:PX,s*(PZ-PW*k)],[x,z]=pin(i),[u,v]=pin(i+1),name=`hall_door_${s>0?'right':'left'}_${i+1}`,g=new THREE.Group(),m=mk(leafG,name+'_mesh'),a=-s*(i?2:1)*(i%2?-1:1)*FOLD;g.name=name;g.position.set(x-from[0],0,z-from[1]);m.position.set((u-x)/2,0,(v-z)/2);g.add(m);par.add(g);moving.push({node:g,name,axis:[0,1,0],limits:[min(0,a),max(0,a)],moves:{doors:[[0,0],[1,a]]}});par=g;from=[x,z]}}
   mark(hall,'4','#c9c4b4',2.0,2.0,15.94,GH+2.4,12.95,0,30);
   stands.push({node:spot(hall,'stand_big',HALL.mid,0),from:STATES[4],until:null,size:'giant'});
-  const spawn=spot(root,'spawn',-11,RZ);
+  const spawn=spot(root,'spawn',-11,RZ);spawn.position.y=0;
   const kids=['hangar_2','hangar_3','hangar_4','big_hall','end_1','end_2','end_3','end_4'],show=[['end_1'],['hangar_2','end_2'],['hangar_2','hangar_3','end_3'],['hangar_2','hangar_3','hangar_4','end_4'],['hangar_2','hangar_3','big_hall']],states=Object.fromEntries(STATES.map((n,i)=>[n,kids.filter(k=>!show[i].includes(k))]));
   const u={root,spawn,moving,stands,states,radars:[{node:spin,name:'radar',axis:'y',speed:.8}]};showState(u,STATES[0]);return u}
