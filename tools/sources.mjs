@@ -3,6 +3,7 @@
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const LICENCES={ // what each licence means if the way the game is given out ever changes
   'CC0':{url:'https://creativecommons.org/publicdomain/zero/1.0/',sell:'Yes',open:'Yes',credit:'No, but polite',note:'Public domain in effect. Can be sold, changed and passed on, also as loose files'},
+  'US public domain':{url:'https://www.usa.gov/government-copyright',sell:'Yes',open:'Yes',credit:'No, but polite',note:'Made by the US government, so nobody owns the copyright in the US. Name the agency, and do not suggest it backs the game'},
   'MIT':{url:'https://opensource.org/license/mit',sell:'Yes',open:'Yes',credit:'Yes: ship its licence text',note:'Keep the copyright and licence text with every copy of the game'},
   'OFL-1.1':{url:'https://openfontlicense.org/',sell:'Yes, as part of the game',open:'Yes',credit:'Yes: ship its licence text',note:'The font may not be sold on its own. Today it loads from Google Fonts, an installed game has to include it'},
   'AI output':{url:'',sell:'Yes, by our reading of the terms',open:'No ban found',credit:'Say it was made by AI',note:'Higgsfield and the model maker set the terms, which can change. We may not be the only ones with a similar result. Read the terms again before any change in how the game is given out'}};

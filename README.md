@@ -2,7 +2,7 @@
 
 Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a continuous mouse-wheel zoom from the command view into a unit's first-person view.
 
-### [Open the unit viewer](https://fishy-games.github.io/Generals/) · [Explore the map](https://fishy-games.github.io/Generals/map.html)
+### [Open the unit viewer](https://fishy-games.github.io/Generals/) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
 
 [![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/)
 
@@ -10,7 +10,19 @@ It runs in the browser on a computer or phone. Choose a unit and a movement from
 
 **Status:** 23 units, 2 buildings and a first version of the map are built. Units move on the spot in the viewer and are not on the map yet. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
-## The map
+## The LA map
+
+[![Los Angeles from above](docs/la-far.jpg)](https://fishy-games.github.io/Generals/la.html)
+
+A war-torn Los Angeles squeezed into 2 km, with a base at each end. It has more than 1,000 buildings, real hill heights from US survey data, a freeway junction, the concrete river, a pier and an oil field. It is LA-like, not a street-by-street copy: distances are squeezed and tall buildings are cut down so they don't hide units.
+
+[![A street in the LA map](docs/la-street.jpg)](https://fishy-games.github.io/Generals/la.html#boulevard)
+
+From high up, units turn into markers: blue rectangles for one side, red diamonds for the other. Click or tap one to see its name and a proposed weapon range. The units are placed to show the scale. They don't move or fight yet. Use **Go to** to jump to a landmark. It is much bigger than the town map, so it takes longer to load.
+
+**Still to come:** the city hall, railway station, observatory, cinema and diner. Their ground is empty for now.
+
+## The town map
 
 [![The main street](docs/map-street.jpg)](https://fishy-games.github.io/Generals/map.html)
 

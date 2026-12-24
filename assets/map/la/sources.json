@@ -1,0 +1,33 @@
+[
+  {
+    "name": "Hill heights, Hollywood Hills",
+    "files": [
+      "hills.bin"
+    ],
+    "source": "https://www.usgs.gov/3d-elevation-program/about-3dep-products-services",
+    "author": "US Geological Survey, 3D Elevation Program",
+    "licence": "US public domain",
+    "changed": "Cut to one window, resampled to 4 m and saved as whole numbers by tools/la-land.mjs. Squashed in height by the map."
+  },
+  {
+    "name": "Hill roads, Los Angeles County",
+    "files": [
+      "roads.json"
+    ],
+    "source": "https://catalog.data.gov/dataset/census-tiger-line-roads",
+    "author": "US Census Bureau, TIGER/Line",
+    "licence": "US public domain",
+    "changed": "Cut to the same window as the hills, turned into metres and thinned by tools/la-land.mjs. Only the lines are used, no names are shown."
+  },
+  {
+    "name": "Asphalt 04",
+    "files": [
+      "asphalt_c.webp",
+      "asphalt_n.webp"
+    ],
+    "source": "https://polyhaven.com/a/asphalt_04",
+    "author": "Sergej Majboroda (photography), Jenelle van Heerden (processing)",
+    "licence": "CC0",
+    "changed": "Resized to 1024, broad blotches evened out so repeats do not show, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  }
+]
