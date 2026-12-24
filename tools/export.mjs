@@ -564,6 +564,8 @@ const metaOut = {
     ...(unit.moving ? {moving: unit.moving.map(m => ({node: m.name, axis: m.axis, limits: m.limits, moves: m.moves})),
       movingHow: 'Turn each node about axis by the right-hand rule, in degrees. moves: for each control, [setting, degrees] pairs with even change between them; add the controls up and stay within limits. gear, bays, canopy, doors, missiles, travel, jacks: 0 to 1. pitch, roll, yaw: -1 to 1'} : {}),
     ...(unit.rotors?.length ? {rotors: unit.rotors.map(r => ({node: r.name, axis: r.axis, diameter: r.diameter, speed: r.speed}))} : {}),
+    ...(unit.hold ? {hold: {node: unit.hold.node.name, size: unit.hold.size, how: 'Clear space inside: length, width, height in metres. The node is at the middle of the floor'}} : {}),
+    ...(unit.sling ? {sling: {node: unit.sling.name, how: 'The cargo hook. Loads hang below this node'}} : {}),
     ...(unit.spawn ? {spawn: {node: 'spawn', position: (unit.root.updateMatrixWorld(true), unit.spawn.getWorldPosition(unit.spawn.position.clone()).toArray().map(v => +v.toFixed(3))), how: 'Where new units appear. The node faces the way they walk out'}} : {}),
     ...(unit.exit ? {exit: {node: 'exit', position: (unit.root.updateMatrixWorld(true), unit.exit.getWorldPosition(unit.exit.position.clone()).toArray().map(v => +v.toFixed(3))), how: 'Where troops step out. The node faces the way they walk'}} : {}),
     ...(unit.states ? {states: unit.states, statesHow: 'For each state, the nodes to hide. All other nodes are shown. The first state is how the unit starts'} : {}),
