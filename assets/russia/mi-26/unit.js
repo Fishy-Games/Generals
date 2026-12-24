@@ -11,7 +11,7 @@ export const meta={
   // overall is with rotors turning, span is over the main wheels
   size:{hull:33.73,height:11.6,head:8.145,overall:40.025,span:8.2},
   contact:[9.5,2.3],shelter:[0,0],dust:.08,gunLimits:[-35,25],
-  view:{close:39,look:4.2,soft:3.2,clear:{plants:38,props:[22,17]}},
+  view:{close:41,look:4.2,soft:3.2,clear:{plants:38,props:[22,17]}},
   sources:['https://en.wikipedia.org/wiki/Mil_Mi-26','https://man.fas.org/dod-101/sys/ac/row/mi-26.htm','https://www.redstar.gr/en/russian-aerial-means/helicopters/russian-helicopters-mil/mi-26-multipurpose-transport-helicopter.html','https://airvectors.net/avhvmil.html','https://vertipedia.vtol.org/aircraft/getAircraft/aircraftID/332'],
   known:['The published height, 8.145 m, is to the top of the main rotor head, and the model matches it. The checker measures over the turning tail rotor, so 11.6 m is used there: that figure is not in the listed sources',
     'Fuselage length is published as 33.5 to 35.9 m; 33.73 is used','The rotors are too wide for the 18 m heliport pads, and for the supply centre square','Shapes between the published sizes are judged by eye',
@@ -140,7 +140,8 @@ function tail(b){
     // tail plane: fixed, on the front of the fin below the tail rotor
     wing(b,[[.12,.0,1.62,.26],[.6,-.03,1.54,.24],[2.0,-.20,1.22,.17],[2.92,-.32,1.0,.12],[3.02,-.42,.78,.05]].map(([z,l,c,t])=>({le:[-13.72+l,4.78,s*z],chord:c,thick:t})),GRN,{n:10});b.box(-14.2,4.78,s*.42,1.7,.34,.16,.05,GRN2);for(const z of[1.1,1.9,2.6]){const c=1.42-(z-1.1)*.24;for(const q of[1,-1])b.box(-14.42-.10*z,4.78+q*(.108-(z-1.1)*.030),s*z,c*.7,.012,.022,.003,GRN2)}for(const q of[0,.4])b.tube([[-14.7-q*.6,4.78,s*2.95],[-15.0-q*.6,4.78,s*3.05]],.007,DARK,4,2)}
   b.at(-17.9,8.42,0).post(0,-.06,0,.07,.08,DARK,16,.008).at(0,.02,0,0,0,H).lathe([[0,.06],[.08,.05],[.11,0]],14,RED).pop().pop();
-  // tail bumper
+  // rounded end of the boom, tail bumper
+  b.at(-16.9,4.52,0,0,0,0,[1,1,.67]).lathe([[-.34,0],[-.31,.12],[-.20,.23],[0,.30]],24,GRN).pop();
   b.bar([-15.2,4.05,0],[-16.0,3.28,0],.055,GRN2,12).bar([-16.3,4.25,0],[-16.02,3.32,0],.040,STEEL,10);b.at(-16.02,3.25,0).loft([[-.28,-.05,-.11],[.22,-.09,-.11],[.22,-.09,.11],[-.28,-.05,.11]],[[-.24,.04,-.08],[.26,.04,-.08],[.26,.04,.08],[-.24,.04,.08]],.02,GRN2).pop()}
 
 // glass. The side windows bulge outwards so the crew can look straight down
@@ -191,8 +192,8 @@ function inside(b){
 
 // ---------- wheels and legs
 const MW=[1.72,.56,3.585],NW=[10.67,.45,.22],DW=.29;
-function tyre(b,p,r,w,B){across(b,p[0],p[1],p[2],()=>{const h=w/2;b.lathe([[-h*.55,r*.52],[-h*.95,r*.64],[-h,r*.80],[-h*.84,r*.94],[-h*.5,r*.995],[-h*.44,r*.97],[-h*.34,r],[-h*.06,r],[0,r*.97],[h*.06,r],[h*.34,r],[h*.44,r*.97],[h*.5,r*.995],[h*.84,r*.94],[h,r*.80],[h*.95,r*.64],[h*.55,r*.52]],34,RUB);
-  b.lathe([[-h*.60,0],[-h*.60,r*.40],[-h*.74,r*.55],[h*.74,r*.55],[h*.60,r*.42],[h*.34,r*.36],[h*.34,r*.18],[h*.72,r*.16],[h*.76,0]],26,GRN2);for(let i=0;i<B;i++){const a=i/B*TAU;b.at(h*.34,cos(a)*r*.27,sin(a)*r*.27).lathe([[0,r*.055],[.004,0]],10,HOLE).pop();b.at(h*.66,cos(a)*r*.48,sin(a)*r*.48).cyl(0,.016,r*.028,STEEL,6,.003).pop()}})}
+function tyre(b,p,r,w,B){across(b,p[0],p[1],p[2],()=>{const h=w/2;b.lathe([[-h*.55,r*.52],[-h*.95,r*.64],[-h,r*.80],[-h*.84,r*.94],[-h*.5,r*.995],[-h*.44,r*.97],[-h*.34,r],[-h*.06,r],[0,r*.97],[h*.06,r],[h*.34,r],[h*.44,r*.97],[h*.5,r*.995],[h*.84,r*.94],[h,r*.80],[h*.95,r*.64],[h*.55,r*.52]],28,RUB);
+  b.lathe([[-h*.60,0],[-h*.60,r*.40],[-h*.74,r*.55],[h*.74,r*.55],[h*.60,r*.42],[h*.34,r*.36],[h*.34,r*.18],[h*.72,r*.16],[h*.76,0]],22,GRN2);for(let i=0;i<B;i++){const a=i/B*TAU;b.at(h*.34,cos(a)*r*.27,sin(a)*r*.27).lathe([[0,r*.055],[.004,0]],10,HOLE).pop();b.at(h*.66,cos(a)*r*.48,sin(a)*r*.48).cyl(0,.016,r*.028,STEEL,6,.003).pop()}})}
 function gear(b){both(b,s=>{const[x,y,z]=MW,top=[x+.05,3.02,1.90];
     // axle between the two wheels, knuckle, shock strut up to the hull, two braces to the floor frames
     across(b,x,y,z,()=>b.cyl(-.30,.30,.085,STEEL,18,.01));b.box(x,y+.14,z,.26,.42,.20,.04,GRN2);
@@ -206,12 +207,12 @@ function gear(b){both(b,s=>{const[x,y,z]=MW,top=[x+.05,3.02,1.90];
 const DECKUP=Math.atan2(2.72-FLOOR,XH-XR),RL=Math.hypot(2.72-FLOOR,XH-XR),HINGE=[XH,FLOOR-.04,0],TOE=[XR,2.72+.045,0],C0=S(XE,A0),C1=S(XH,A0);
 function ramp(b){const as=grid(A1-PI*0,PI,8),xs=grid(XR+.01,XH-.01,12);for(const s of[1,-1])shell(b,S,xs,s>0?as:as.map(a=>-a).reverse(),()=>true,.05,GRN,PANEL,GRN2);
   // deck, treads, side rails, seams outside
-  b.push(new THREE.Matrix4().makeTranslation(XH,FLOOR,0)).at(0,0,0,0,0,-DECKUP);b.loft([[-.02,-.09,-1.58],[-.02,-.09,1.58],[-RL,-.09,1.36],[-RL,-.09,-1.36]],[[-.02,0,-1.58],[-.02,0,1.58],[-RL,0,1.36],[-RL,0,-1.36]],.012,DARK);
-  for(let i=1;i<17;i++){const x=-i*.185,w=lerp(1.5,1.3,i/17);for(const s of[1,-1])b.box(x,.012,s*(w*.5+.12),.04,.03,w-.30,.006,STEEL)}for(const s of[1,-1])b.loft([[-.05,0,s*1.50],[-.05,0,s*1.56],[-RL,0,s*1.34],[-RL,0,s*1.28]],[[-.05,.07,s*1.50],[-.05,.07,s*1.56],[-RL,.07,s*1.34],[-RL,.07,s*1.28]],.01,GRN2);
-  b.box(-RL+.03,-.12,0,.06,.24,2.5,.015,GRN2);b.at(-.01,-.04,0,0,-H,0).cyl(-1.5,1.5,.05,STEEL,14,.006).pop();b.pop().pop();
+  b.push(new THREE.Matrix4().makeTranslation(XH,FLOOR,0)).at(0,0,0,0,0,-DECKUP);b.loft([[-.02,-.09,-1.58],[-.02,-.09,1.58],[-RL,-.09,1.16],[-RL,-.09,-1.16]],[[-.02,0,-1.58],[-.02,0,1.58],[-RL,0,1.16],[-RL,0,-1.16]],.012,DARK);
+  for(let i=1;i<17;i++){const x=-i*.185,w=lerp(1.5,1.12,i/17);for(const s of[1,-1])b.box(x,.012,s*(w*.5+.12),.04,.03,w-.30,.006,STEEL)}for(const s of[1,-1])b.loft([[-.05,0,s*1.50],[-.05,0,s*1.56],[-RL,0,s*1.15],[-RL,0,s*1.09]],[[-.05,.07,s*1.50],[-.05,.07,s*1.56],[-RL,.07,s*1.15],[-RL,.07,s*1.09]],.01,GRN2);
+  b.box(-RL+.06,-.07,0,.06,.12,2.2,.015,GRN2);b.at(-.01,-.04,0,0,-H,0).cyl(-1.5,1.5,.05,STEEL,14,.006).pop();b.pop().pop();
   for(const x of[-2.7,-3.6,-4.4])for(const s of[1,-1])seamX(b,S,x,s*(A1+.05),s*3.13,8);for(const s of[1,-1])for(const x of[-2.6,-4.2])hatch(b,S,x-.3,x+.3,2.6,2.9,s)}
 const toe=b=>{ // two flaps folded flat on the ramp; they flip out to reach the ground
-  b.push(new THREE.Matrix4().makeTranslation(TOE[0],TOE[1],0)).at(0,0,0,0,0,-DECKUP);for(const s of[1,-1]){b.loft([[0,0,s*.24],[0,0,s*1.24],[1.12,.0,s*1.24],[1.12,.0,s*.24]],[[0,.05,s*.24],[0,.05,s*1.24],[1.12,.018,s*1.24],[1.12,.018,s*.24]],.008,GRN2);for(let i=1;i<6;i++)b.box(i*.19,-.006,s*.74,.035,.02,.86,.005,STEEL);b.at(0,.02,s*.74,0,-H,0).cyl(-.52,.52,.035,STEEL,12,.005).pop()}b.pop().pop()};
+  b.push(new THREE.Matrix4().makeTranslation(TOE[0],TOE[1],0)).at(0,0,0,0,0,-DECKUP);for(const s of[1,-1]){b.loft([[0,0,s*.24],[0,0,s*1.08],[1.12,.0,s*1.08],[1.12,.0,s*.24]],[[0,.05,s*.24],[0,.05,s*1.08],[1.12,.018,s*1.08],[1.12,.018,s*.24]],.008,GRN2);for(let i=1;i<6;i++)b.box(i*.19,-.006,s*.66,.035,.02,.74,.005,STEEL);b.at(0,.02,s*.66,0,-H,0).cyl(-.42,.42,.035,STEEL,12,.005).pop()}b.pop().pop()};
 function clam(b){ // right door. The left one is its mirror image
   const xs=grid(XE+.01,XH-.01,22,[XR]),as=grid(A0+.008,PI,18,[A1]);shell(b,S,xs,as,(x,a)=>x<XR||a<A1,.07,GRN,PANEL,GRN2);
   for(const x of[-2.7,-3.7,-4.7])seamX(b,S,x,A0+.03,A1-.02,5);for(const x of[-5.5,-6.3])seamX(b,S,x,A0+.03,3.12,14);seamA(b,S,2.0,-6.9,-2.1,14);rivets(b,S,Array.from({length:30},(_,i)=>[-7.0+i*.17,A0+.05]));rivets(b,S,Array.from({length:18},(_,i)=>[-6.95+i*.11,2.95]));
