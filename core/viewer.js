@@ -27,7 +27,7 @@ async function boot(){
   const id=q.get('unit')||location.hash.slice(1),unit=await UNITS[UNITS[id]?id:Object.keys(UNITS)[0]](),meta=unit.meta;
   document.title=`Generals: ${meta.name}`;$('unit').textContent=meta.name;W.U.uFoot.value.set(meta.contact[0],meta.contact[1]);
   // framing: how near the close view gets, and the height it looks at. meta.view overrides the vehicle values
-  const {close=6.6,look:lookY=1.42,soft=1.5}=meta.view||{};W.U.uSoft.value=soft;
+  let {close=6.6,look:lookY=1.42,soft=1.5}=meta.view||{};const mid=new THREE.Vector3(); // mid: the ground the camera looks atW.U.uSoft.value=soft;
   // the unit list, one group for each army. Names come from the ids, so no other unit has to load
   const title=u=>u.replace(/^(usa|russia)-/,'').replace(/^([a-z]{1,2})-(\d+)/,'$1$2').split('-').map((w,i)=>/^ka\d/.test(w)?'Ka-'+w.slice(2):/\d/.test(w)||/^(pkp|svdm|bmp|shorad)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ').replace(/^(AH|UH|MQ|F|T)(\d)|^(BMP)\s/,(m,a,b,c)=>c?c+'-':a+'-'+b);
   const pick=$('pick');for(const side of['usa','russia','neutral']){const g=document.createElement('optgroup');g.label={usa:'USA',russia:'Russia',neutral:'On the map'}[side];for(const u in UNITS)if(String(UNITS[u]).includes(`/${side}/`))g.append(new Option(title(u),u,false,u===meta.id));if(g.children.length)pick.add(g)}pick.hidden=pick.options.length<2;pick.onchange=()=>{location.hash=pick.value};
@@ -43,8 +43,19 @@ async function boot(){
   // a very big aircraft is seen from further back, so trees and bushes nearer than meta.view.clear.plants would stand in front of it or in its rotors
   const room=meta.view?.clear;if(room){const m=new THREE.Matrix4(),none=new THREE.Matrix4().makeScale(0,0,0);green[1].traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);if(Math.hypot(m.elements[12],m.elements[14])<room.plants)o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true})}
   // a building stands on cleared ground: take away the grass, bushes and stones inside its walls
-  const house=meta.kind==='building';if(house){const m=new THREE.Matrix4(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),none=new THREE.Matrix4().makeScale(0,0,0);S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);const X=m.elements[12],Z=m.elements[14];if(Math.abs(X*c+Z*s)<meta.contact[0]+.4&&Math.abs(-X*s+Z*c)<meta.contact[1]+.4)o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true})}
+  const house=meta.kind==='building',cleared=new Map();
+  // plots: [x from, x to, z from, z to] in the building's own directions. Clearing again puts back what an earlier size had taken away
+  const clearGround=plots=>{const m=new THREE.Matrix4(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),none=new THREE.Matrix4().makeScale(0,0,0);S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isInstancedMesh)return;if(cleared.has(o))o.instanceMatrix.array.set(cleared.get(o));else if(unit.framing)cleared.set(o,o.instanceMatrix.array.slice());
+    for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);const X=m.elements[12],Z=m.elements[14],x=X*c+Z*s,z=-X*s+Z*c;if(plots.some(([a,b,d,e])=>x>a-.4&&x<b+.4&&z>d-.4&&z<e+.4))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true})};
+  if(house&&!unit.framing)clearGround([[-meta.contact[0],meta.contact[0],-meta.contact[1],meta.contact[1]]]);
   await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
+  // a building that grows: each size stands on its own flat spot, and the camera, light and cleared ground go with it.
+  // unit.framing: {'Name in states': {close, look, spot: [x,z] where the building's middle point goes, plots: [[x0,x1,z0,z1], ...] the ground it covers}}
+  const settle=name=>{const f=unit.framing?.[name];if(!f)return;const c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),at=(x,z)=>[x*c-z*s,x*s+z*c],P=f.plots,lo=i=>Math.min(...P.map(p=>p[i])),hi=i=>Math.max(...P.map(p=>p[i])),[X,Z]=f.spot;let y=-99;
+    for(const[a,b,d,e]of P)for(let x=a;x<=b;x+=2)for(let z=d;z<=e;z+=2)y=Math.max(y,W.H(...at(x+X,z+Z)));
+    const[rx,rz]=at(X,Z),[mx,mz]=at(X+(lo(0)+hi(1))/2,Z+(lo(2)+hi(3))/2);tk.root.position.set(rx,y-.012,rz);mid.set(mx,y,mz);close=f.close;lookY=f.look;clearGround(P.map(([a,b,d,e])=>[a+X,b+X,d+Z,e+Z]));
+    const near=Math.hypot(mx,mz)<1.5;W.U.uFoot.value.set(near?(hi(1)-lo(0))/2:.01,near?(hi(3)-lo(2))/2:.01);sun.position.copy(W.SUN).multiplyScalar(90).add(mid);sun.target.position.copy(mid);sun.target.updateMatrixWorld();sc.far=190+close;sc.updateProjectionMatrix()};
+  if(unit.framing)settle(Object.keys(unit.framing)[0]);
   // soldiers appear as a squad: the leader is the unit you zoom into, the rest share his meshes in a loose wedge
   const mates=[],squad=new THREE.Group(),WEDGE=[[-1.9,-2.2,.10],[-2.3,2.0,-.14],[-4.4,-3.9,.22],[-4.9,.5,-.05],[-4.1,4.3,-.24],[-6.6,-1.9,.08],[-6.9,2.6,-.10]],count=meta.squad||1;
   for(const[x,z,a]of WEDGE.slice(0,count-1)){const u2=tk.clips?unit.build(mates.length+2):null,m=u2?u2.root:tk.root.clone(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),X=x*c-z*s,Z=x*s+z*c;m.position.set(X,W.H(X,Z)-.012,Z);m.rotation.y=-W.HEAD+a;squad.add(m);if(u2)mates.push(u2)}S.add(squad);
@@ -70,7 +81,7 @@ async function boot(){
   // nobody climbs into a building, so the zoom stops outside it
   const most=house?.82:1;if(house)$('b2').hidden=true;
   if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
-  if(tk.states){const box=tk.running||tk.rotors?kit:clipBox;box.setAttribute('aria-label','Choose how it looks');for(const n in tk.states)box.add(new Option(n));box.hidden=false;box.onchange=()=>{showState(tk,box.value);r.shadowMap.needsUpdate=true;shown=T;box.blur()}} // a truck has its movements in the other menu
+  if(tk.states){const box=tk.running||tk.rotors||hinged?kit:clipBox;box.setAttribute('aria-label','Choose how it looks');for(const n in tk.states)box.add(new Option(n));box.hidden=false;box.onchange=()=>{showState(tk,box.value);settle(box.value);r.shadowMap.needsUpdate=true;shown=T;box.blur()}} // a truck has its movements in the other menu
   if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning',...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
@@ -97,13 +108,13 @@ async function boot(){
     // aircraft: the pilot looks round without turning the aircraft, and a gun that follows his head turns as far as it can
     const lim=meta.turnLimit?meta.turnLimit*.01745:9;if(looks){gaze.rotation.y=ty;if(tk.turret){tk.turret.rotation.y=Math.max(-lim,Math.min(lim,ty));tk.gun.rotation.z=gp}}else if(tk.turret){tk.turret.rotation.y=ty;tk.gun.rotation.z=gp}else if(!house)tk.root.rotation.y=ty-W.HEAD;tk.root.updateMatrixWorld(true);
     const o=Math.min(1,z/.84),port=Math.max(1,1.35/wide());
-    const dist=Math.exp(mix(Math.log(105),Math.log(close),Math.pow(o,.92)))*port,ph=mix(.98,.055,ss(.0,.86,o))+pit,look=mix(.5,lookY,ss(.3,.9,o));
-    A.set(Math.sin(yaw)*Math.cos(ph)*dist,look+Math.sin(ph)*dist,Math.cos(yaw)*Math.cos(ph)*dist);A.y=Math.max(A.y,W.H(A.x,A.z)+.45);
-    M4.lookAt(A,B.set(0,look,0),up);Q.setFromRotationMatrix(M4);
+    const dist=Math.exp(mix(Math.log(Math.max(105,close*1.6)),Math.log(close),Math.pow(o,.92)))*port,ph=mix(.98,.055,ss(.0,.86,o))+pit,look=mix(.5,lookY,ss(.3,.9,o));
+    A.set(Math.sin(yaw)*Math.cos(ph)*dist,look+Math.sin(ph)*dist,Math.cos(yaw)*Math.cos(ph)*dist).add(mid);A.y=Math.max(A.y,W.H(A.x,A.z)+.45);
+    M4.lookAt(A,B.set(0,look,0).add(mid),up);Q.setFromRotationMatrix(M4);
     const f=ss(.85,.98,z);let fov=mix(34,31,ss(.2,.8,o));
     if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection((looks?gaze:tk.turret||tk.root).matrixWorld).add(eye);
       M4.lookAt(eye,d,up);Q2.setFromRotationMatrix(M4);A.lerp(eye,f);A.y+=Math.sin(f*Math.PI)*1.6;Q.slerp(Q2,f);fov=mix(fov,wide()<1?72:52,f)}
-    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6;const hs=Math.max(house?meta.contact[0]*2.2:Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
+    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6;const hs=Math.max(unit.framing?close*1.05:house?meta.contact[0]*2.2:Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
     document.body.classList.toggle('fp',f>.9);for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
   r.shadowMap.autoUpdate=false;let seen='';
@@ -119,10 +130,10 @@ async function boot(){
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
-  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>showState(tk,s);window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
+  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
 
   // props join once the map is up. The standard renders above stay without them: those show the unit alone
-  addProps(S,house?meta.contact:room?.props||[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});
+  addProps(S,unit.framing?[60,60]:house?meta.contact:room?.props||[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});
 
   // ---- input
   const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max((meta.gunLimits||[-20,20])[0]*.01745,Math.min((meta.gunLimits||[-20,20])[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
