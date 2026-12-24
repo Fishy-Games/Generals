@@ -516,3 +516,41 @@ export function brickWall(b,L,y0,y1,{holes=[],t=.38,mat,mortar,seed=1,bw=.26,bh=
   const put=(a,c,v,w)=>{if(c-a<.04)return;const P=[V(a+J/2,v+J/2,.009),V(c-J/2,v+J/2,.009),V(c-J/2,w-J/2,.009),V(a+J/2,w-J/2,.009)],k=R();b.fan(P,[n,n,n,n],shade(mat,k<.06?.62:.80+k*.34),.12)};
   const rows=round((y1-y0)/bh),h=(y1-y0)/rows;for(let j=0;j<rows;j++){const v=y0+j*h,m=v+h/2,H=holes.filter(q=>m>q[2]&&m<q[3]).sort((p,q)=>p[0]-q[0]);let u=j%2?-bw/2:0;for(;u<L;u+=bw){let a=max(0,u),c=min(L,u+bw);for(const q of H){if(a>=q[0]&&c<=q[1]){c=a;break}if(a<q[0]&&c>q[0])c=q[0];else if(a<q[1]&&c>q[1]&&a>=q[0])a=q[1]}put(a,c,v,v+h)}}
   return b}
+
+// ---------- airfield: arched shelters, runway fittings, control cabs, missile carts
+// a point on an arch: straight sides up to yv, then a half ellipse to the top. t runs 0 to 1 from the +z foot over the top to the -z foot. a: half width, h: height
+export const archPoint=({a,h,yv},t,S=.14)=>{if(t<=S)return[a,yv*t/S];if(t>=1-S)return[-a,yv*(1-t)/S];const q=(t-S)/(1-2*S)*PI;return[a*cos(q),yv+(h-yv)*sin(q)]};
+// height of the arch at a distance z from its middle
+export const archTop=({a,h,yv},z)=>abs(z)>=a?yv:yv+(h-yv)*Math.sqrt(1-z*z/a/a);
+// arched roof along x from x0 to x1, middle on z=0. rings: cast sections with a groove between them. inside: seen from below. wave: corrugated steel instead
+export function vault(b,x0,x1,arch,mat,{rings=1,groove=.05,wave=0,inside=false,nv=34,y=0}={}){const L=x1-x0;
+  const us=wave?[...Array(rings*2+1).keys()].map(i=>[i/rings/2,(i%2?1:-1)*wave]):[...Array(rings).keys()].flatMap(i=>[[i,-groove],[i+.05,0],[i+.5,.012],[i+.95,0]].map(([u,d])=>[u/rings,d])).concat([[1,-groove]]);
+  const n=us.length-1;return surface(b,(u,v)=>{const[k,d]=us[round((inside?1-u:u)*n)],[z,h]=archPoint({a:arch.a+d,h:arch.h+d,yv:arch.yv},v);return[x0+k*L,y+h,z]},n,nv,mat)}
+// flat end wall with an arched opening: blocks laid round it from x0 to x1. hole and out are arches; out may also be a function of t that gives [z, height]
+export function archWall(b,x0,x1,hole,out,mat,{n=18,bevel=.014,y=0}={}){const T=[...Array(n+1).keys()].map(i=>i/n),p=(A,t,x)=>{const[z,h]=typeof A==='function'?A(t):archPoint(A,t);return[x,y+h,z]};
+  for(let i=0;i<n;i++){const q=x=>[p(hole,T[i],x),p(out,T[i],x),p(out,T[i+1],x),p(hole,T[i+1],x)];b.loft(q(x0),q(x1),bevel,mat)}return b}
+// low runway edge light on a break-away stem. lens: its colour
+export function stripLight(b,lens,body=DARK){b.post(0,0,0,.13,.03,body,12,.005);b.post(0,.03,0,.025,.17,STEEL,7,.003);b.post(0,.19,0,.075,.06,body,12,.008);b.at(0,.25,0,0,0,PI/2).lathe([[0,.062],[.05,.058],[.09,.036],[.10,0]],12,lens).pop();return b}
+// windsock h high, streaming towards -x. two: its two colours
+export function stripWindsock(b,h,mat,two){b.box(0,.04,0,.55,.08,.55,.015,CONCRETE);b.post(0,.07,0,.055,h,mat,12,.006);b.post(0,h+.05,0,.075,.08,DARK,12,.01);const f=(u,v)=>{const x=.18+u*2.3,r=.30-.15*u,s=-.10*u-.42*u*u;return[-x,h-.18+s+cos(v*2*PI)*r*(1+.05*sin(u*20+v*9)),sin(v*2*PI)*r]};
+  for(let i=0;i<5;i++)surface(b,(u,v)=>f((i+u)/5,v),4,16,two[i%2],true);torus(b,-.18,h-.18,0,.30,.018,STEEL,0,PI/2,0,18);for(const s of[-1,1]){b.bar([0,h-.02,0],[-.18,h-.18,s*.29],.012,STEEL,5)}b.bar([0,h-.02,0],[-.18,h+.12,0],.012,STEEL,5);b.bar([0,h-.46,0],[-.18,h-.48,0],.012,STEEL,5);return b}
+// air-to-air missile along +x, its tail at x=0
+export function jetMissile(b,L,r,body,nose){b.lathe([[0,0],[0,r*.8],[.05,r],[L-r*7,r],[L-r*4,r*.82],[L-r*1.6,r*.42],[L,0]],14,body,[DARK,DARK,body,nose,nose,nose]);for(const u of[.36,.62])b.cyl(L*u,L*u+.05,r*1.02,BRASS,14,.002);
+  for(let i=0;i<4;i++){b.at(0,0,0,(i+.5)*PI/2,0,0);b.prism([[.04,r*.9],[.34,r*.9],[.16,r*2.6],[.04,r*2.6]],-.006,.006,.002,body);b.prism([[L*.44,r*.9],[L*.60,r*.9],[L*.46,r*2.4],[L*.44,r*2.4]],-.006,.006,.002,body);b.pop()}return b}
+// towed cart, 3.7 m long with its bar towards +x, carrying four missiles. 1.0 m high
+export function missileCart(b,mat,dark,body,nose){for(const x of[-1.15,1.0])for(const s of[-1,1]){b.at(x,.24,s*.66,0,PI/2,0).lathe([[-.08,0],[-.08,.13],[-.09,.15],[-.09,.22],[-.06,.24],[.06,.24],[.09,.22],[.09,.15],[.08,.13],[.08,0]],18,RUB,[DARK,DARK,RUB,RUB,RUB,RUB,RUB,DARK,DARK]).pop();b.box(x,.52,s*.66,.56,.03,.22,.008,dark)}
+  for(const x of[-1.15,1.0])b.box(x,.26,0,.10,.10,1.2,.012,DARK);for(const s of[-1,1])b.box(-.05,.40,s*.42,3.0,.12,.10,.014,mat);for(const x of[-1.4,-.7,0,.7,1.3])b.box(x,.40,0,.09,.09,.9,.010,mat);b.box(-.05,.475,0,2.7,.02,.8,.004,dark);
+  for(const x of[-.95,.65]){for(const y of[.55,.80])b.box(x,y-.06,0,.14,.06,1.16,.010,mat);for(const s of[-1,0,1])b.box(x,.64,s*.55,.08,.42,.06,.008,mat)}
+  for(const y of[.63,.89])for(const s of[-1,1]){b.at(-1.78,y,s*.28);jetMissile(b,3.55,.088,body,nose);b.pop();for(const x of[-.95,.65])torus(b,x,y,s*.28,.095,.010,STRAP,0,PI/2,0,12)}
+  b.bar([1.4,.40,0],[2.15,.30,0],.035,mat,8);torus(b,2.22,.29,0,.06,.018,STEEL,PI/2,0,0,12);b.box(1.45,.40,0,.12,.14,.34,.012,DARK);return b}
+// look-out cabin with glass that leans out. n sides, panes on each side, r0 and r1: radius to the corners at the sill and at the head
+export function controlCab(b,{n=8,rot=.5,panes=1,r0,r1,y0,y1,y2,wall,dark,roof,post=.11}){const P=(r,y)=>[...Array(n).keys()].map(i=>{const a=(i+rot)/n*2*PI;return[cos(a)*r,y,sin(a)*r]}),at=(A,u)=>{const i=Math.floor(u)%n,t=u%1,p=A[i],q=A[(i+1)%n];return p.map((v,k)=>v+(q[k]-v)*t)};
+  b.loft(P(r0+.02,y0),P(r0+.02,y1),.02,wall);const lo=P(r0-.02,y1-.02),hi=P(r1-.02,y2);b.loft(lo,hi,.004,GLASS);
+  for(let k=0;k<n*panes;k++){const u=k/panes,p=at(lo,u),q=at(hi,u),e=k%panes===0,l=hypot(q[0],q[2]),m=at(hi,Math.floor(u)+.5),g=hypot(m[0],m[2]),o=e?[q[0]/l,0,q[2]/l]:[m[0]/g,0,m[2]/g];beam(b,p,q,e?post*1.35:post*.7,.11,dark,o,.010)}
+  for(let i=0;i<n;i++)for(const[A,w]of[[lo,.12],[hi,.14]]){const m=at(A,i+.5),g=hypot(m[0],m[2]);beam(b,at(A,i),at(A,i+.9999),w,.13,dark,[m[0]/g,0,m[2]/g],.012)}
+  b.loft(P(r1+.34,y2+.05),P(r1+.42,y2+.17),.02,dark);b.loft(P(r1+.42,y2+.169),P(r1+.42,y2+.32),.03,wall);b.loft(P(r1+.30,y2+.319),P(r1+.30,y2+.34),.004,roof||dark);return b}
+// bank of gravel round a rectangular slab [x0,x1,z0,z1], dropping from y to low across widths [back, front, left, right]
+export function gravelBank(b,[x0,x1,z0,z1],[wb,wf,wl,wr],y,low,mats,{stones=900,grass=1700,blades=[CANV],seed=1}={}){const I=[[x0,z1],[x1,z1],[x1,z0],[x0,z0]],O=[[x0-wb,z1+wr],[x1+wf,z1+wr],[x1+wf,z0-wl],[x0-wb,z0-wl]],R=dice(seed*389),tint=mats[0];
+  for(let i=0;i<4;i++){const j=(i+1)%4,L=hypot(I[j][0]-I[i][0],I[j][1]-I[i][1]),f=(u,v)=>{const e=(A,k)=>A[i][k]+(A[j][k]-A[i][k])*u,w=v*v*.35+v*.65,s=sin(PI*v),n=(.07*sin(u*L*1.9+v*4+i)+.05*sin(u*L*4.7+v*9)+.02*sin(u*L*9.1+i*3))*s;return[e(I,0)+(e(O,0)-e(I,0))*v,y+(low-y)*w+n,e(I,1)+(e(O,1)-e(I,1))*v]};
+    surface(b,(u,v)=>f(1-u,v),round(L*2),5,tint);const n=round(stones*L/140);for(let k=0;k<n;k++){const p=f(R(),.14+R()*.66),s=.03+R()**3*.15;b.at(p[0],p[1]+s*.2,p[2],R()*6,R()*6,R()*6,[s,s*.7,s*.85]).geo(new THREE.OctahedronGeometry(1,0),shade(mats[1+(k%(mats.length-1))],.75+R()*.5)).pop()}
+    if(grass)turf(b,(u,v)=>f(u,.12+v**.7*.68),round(grass*L/140),blades,seed+i)}return b}
