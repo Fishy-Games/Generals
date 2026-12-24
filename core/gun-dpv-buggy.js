@@ -1,10 +1,12 @@
 // The .50 calibre M2HB as drawn for the USA machine gun nest, here on its own so a vehicle can carry it. The nest keeps its own copy.
-// Origin at the hinge, barrel along +x, B above the hinge. Ammunition can and belt on the left.
+// Origin at the hinge, barrel along +x, B above the hinge. Ammunition can (lid off) and belt on the left.
 import {MAT} from './parts.js';
 import * as K from './base.js';
-import {belt,ammoCan} from './base-machine-gun-nest.js';
+import {belt} from './base-machine-gun-nest.js';
 const {steel:STEEL,hole:HOLE,olive:OLV,gunmetal:GUN}=MAT,{shade}=K,{PI}=Math,GUN2=shade(GUN,1.45,{r:.52,m:.55}),GUN3=shade(GUN,.75,{r:.6}),CAN=shade(OLV,.95,{r:.7}),PX=0,PY=0;
 export const B=.07;
+// ammunition can with its lid taken off, so nothing stands up in the gunner's view
+function openCan(b){const w=.28,h=.185,d=.152,k=shade(CAN,.8);b.box(0,h*.46,0,w,h*.92,d,.008,CAN);for(const q of[.12,.80])b.box(0,h*q,0,w+.006,.010,d+.006,.003,k);for(const s of[-1,1])b.box(0,h*.46,s*(d/2+.001),w*.80,h*.46,.005,.003,k);b.box(0,h*.922,0,w-.02,.004,d-.02,.001,HOLE);for(const s of[-1,1]){b.box(0,h*.95,s*(d/2-.003),w,.016,.006,.002,k);b.box(s*(w/2-.003),h*.95,0,.006,.016,d,.002,k)}b.box(w/2+.006,h*.72,0,.010,h*.3,.05,.003,STEEL)}
 export function m2(b){
   b.at(PX,PY,0);const w=.043;
   // receiver: side plates on a body, rivets, bottom plate
@@ -29,6 +31,6 @@ export function m2(b){
   b.at(0,B,0).lathe([[.325,.0245],[.46,.0245],[.50,.0225],[.90,.0190],[1.050,.0185],[1.056,.0205],[1.098,.0205],[1.104,.0185],[1.104,.0072],[1.03,.0066],[1.03,0]],26,GUN,[GUN,GUN,GUN,GUN,GUN,GUN,GUN,STEEL,HOLE,HOLE]).pop();
   b.at(0,B,0).cyl(.395,.425,.031,GUN2,20,.004).pop();b.tube([[.410,B+.026,0],[.410,B+.058,.004],[.412,B+.082,.022],[.414,B+.088,.040]],.0055,GUN2,7,12);b.at(.352,B+.089,.042).lathe([[0,.010],[.006,.0135],[.060,.0150],[.114,.0135],[.120,.010]],14,shade(MAT.brass,.42,{r:.8,m:0})).pop();
   // ammunition can on its tray to the left, with the belt climbing out of it into the feedway
-  const cz=-.225,cy=B-.215;b.box(-.055,cy-.006,cz,.30,.010,.17,.003,GUN3);for(const x of[-.15,.04])K.line(b,[[x,cy-.004,cz+.07],[x,B-.075,-.045]],.0065,GUN2,6);b.box(-.055,cy+.025,cz-.082,.30,.055,.006,.002,GUN3);b.at(-.055,cy,cz);ammoCan(b,CAN,{open:true});b.pop();
+  const cz=-.225,cy=B-.215;b.box(-.055,cy-.006,cz,.30,.010,.17,.003,GUN3);for(const x of[-.15,.04])K.line(b,[[x,cy-.004,cz+.07],[x,B-.075,-.045]],.0065,GUN2,6);b.box(-.055,cy+.025,cz-.082,.30,.055,.006,.002,GUN3);b.at(-.055,cy,cz);openCan(b);b.pop();
   belt(b,[[cy+.150,cz-.045],[cy+.195,cz-.035],[cy+.224,cz-.005],[cy+.232,cz+.035],[B+.036,-.120],[B+.038,-.085],[B+.038,-.050]],-.118);
   b.pop()}

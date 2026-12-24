@@ -6,8 +6,9 @@ import {vehicleMat,infantryMat} from '../../../core/world.js';
 import {RunningGear} from '../../../core/running.js';
 import {E as F} from '../../../core/body.js';
 import {strap} from '../../../core/sculpt.js';
-import {m249,m249Belt} from '../../../core/kit-usa.js';
+import {m249} from '../../../core/kit-usa.js';
 import {R as RIFLE} from '../../../core/body.js';
+import {beltOf} from '../../../core/kit-classes.js';
 import {jerryCan,shade,torus} from '../../../core/base.js';
 import {ammoCan} from '../../../core/base-machine-gun-nest.js';
 import {m2,B} from '../../../core/gun-dpv-buggy.js';
@@ -19,10 +20,22 @@ export const meta={
   size:{hull:4.09,width:2.11,overall:4.09},
   contact:[1.75,.86],           // half length and half width of the shaded ground patch underneath
   shelter:[.60,.40],            // running gear inside this half width and below this height is kept dark
-  gunLimits:[-12,30],           // depression and elevation, degrees
+  gunLimits:[-10,30],           // depression and elevation, degrees
   view:{close:4.6,look:1.25,soft:1.0},
   sources:['https://en.wikipedia.org/wiki/Chenowth_Advanced_Light_Strike_Vehicle','https://en.wikipedia.org/wiki/Light_Strike_Vehicle','https://www.globalmilitary.net/vehicles/light-strike-vehicle/','https://inetres.com/gp/military/infantry/mg/M2.html'],
-  known:[]
+  known:[
+    'The version is the Advanced Light Strike Vehicle: 161 x 83 x 79 inches (4.09 x 2.11 x 2.01 m). The sister Light Strike Vehicle is published at 4.08 x 2.11 x 2.01 m, so the two agree. Another source gives 4.25 x 2.11 x 1.9 m, which matches the later Spider made in Singapore',
+    'The published height is taken as the cage without its gunner. Here the cage and ring are 1.90 m high and the gunner\'s helmet reaches 2.4 m',
+    'No drawing with a wheelbase was found. The 2.68 m wheelbase, the 0.84 m tyres and the layout of the tubes are worked out by eye',
+    'The published ride height is 0.41 m. The floor here is at 0.42 m, but the suspension arms hang lower',
+    'The engine is a general flat four with a turbocharger, not an exact copy of the real diesel',
+    'The arms of both gunners stretch a little as their guns move, because they bend smoothly instead of at the elbow',
+    'The front gunner\'s gun is a separate part on its pivot, but nothing in the viewer moves it',
+    'The driver\'s hands and the steering wheel don\'t turn when the front wheels steer',
+    'Wheels, springs and arms don\'t move over bumps yet',
+    'The ammunition belts don\'t move. The two rocket tubes on the cage are for show',
+    'The whip aerials are tied down, so the big gun can swing over them'
+  ]
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const ALLOY=shade(STEEL,1.55,{r:.55,m:.6}),RUST=shade(STEEL,.85,{r:.75,m:.5}),HOSE=shade(DARK,.7,{r:.8,m:0}),AMBER=shade(BRASS,1.5);
@@ -51,7 +64,7 @@ function coilover(b,lo,hi,{r=.052,turns=8,can=true}={}){along(b,lo,hi,l=>{
   const pts=[];for(let i=0;i<=turns*9;i++){const a=i/9*2*PI;pts.push([l*.17+l*.69*i/(turns*9),cos(a)*r,sin(a)*r])}
   const P=pts.map(V),sg=5,S=P.map((p,i)=>{const a=i/9*2*PI,o=new THREE.Vector3(0,cos(a),sin(a)),x=new THREE.Vector3(1,0,0);return[...Array(sg).keys()].map(k=>{const u=k/sg*2*PI,d=o.clone().multiplyScalar(cos(u)).addScaledVector(x,sin(u));return[p.clone().addScaledVector(d,.0075),d]})});
   for(let i=1;i<S.length;i++)for(let k=0;k<sg;k++){const j=(k+1)%sg,q=[S[i-1][j],S[i-1][k],S[i][k],S[i][j]];b.fan(q.map(v=>v[0]),q.map(v=>v[1]),shade(TAN,.62,{p:.3,m:.2}),0)}
-  if(can){b.at(l*.62,0,r+.045).cyl(0,l*.30,.022,ALLOY,10,.004).pop()}});
+  if(can){b.at(l*.62,0,r+.045).cyl(0,l*.30,.022,ALLOY,10,.004).pop();for(const u of[.66,.86])b.box(l*u,0,r*.5+.010,.018,.030,r+.035,.004,DARK)}});
   for(const p of[lo,hi])across(b,p[0],p[1],p[2]-.030,p[2]+.030,.020,STEEL,10,.004)}
 
 // ---------- wheel, on the right side. The spare is the same shape
@@ -89,7 +102,7 @@ function frame(){
   // main hoop, one bent tube from floor to floor
   pipe(b,[[-.03,FL,-.60],[-.02,.86,-.62],[-.02,1.30,-.60],[0,1.862,-.52],[0,1.862,.52],[-.02,1.30,.60],[-.02,.86,.62],[-.03,FL,.60]],T1,TAN,.10,10);
   // cross tubes
-  const cr=(x,y,z,r=T2)=>weld(b,[x,y,-z],[x,y,z],r);cr(AP[0],AP[1],AP[2],T1);cr(...DK,T1);cr(...RH,T1);cr(...RB,T1);cr(...LB);cr(.94,FL,.60);cr(-.68,FL,.60);cr(-.95,.92,.42);cr(1.20,.88,.46);cr(1.20,.44,.47);cr(1.80,.54,.23,T1);cr(1.80,.73,.23);cr(-.02,1.20,.60);cr(.30,FL,.60);cr(-1.42,1.39,.43);
+  const cr=(x,y,z,r=T2)=>weld(b,[x,y,-z],[x,y,z],r);cr(AP[0],AP[1],AP[2],T1);cr(...DK,T1);cr(...RH,T1);cr(...RB,T1);cr(...LB);cr(.94,FL,.60);cr(-.68,FL,.60);cr(-.95,.92,.42);cr(1.20,.88,.46);cr(1.20,.44,.47);cr(1.80,.54,.23,T1);cr(1.80,.73,.23);cr(-.02,1.20,.60);cr(.30,FL,.60);cr(-1.42,1.351,.435);
   weld(b,[-.05,.88,-.60],[-.03,1.19,0]);weld(b,[-.05,.88,.60],[-.03,1.19,0]);
   // front bumper loop, rear bumper loop with uprights
   pipe(b,[[1.62,.60,-.30],[1.96,.60,-.32],[2.020,.60,-.20],[2.020,.60,.20],[1.96,.60,.32],[1.62,.60,.30]],T1,TAN2,.09,10);pipe(b,[[1.80,.73,-.23],[1.985,.80,-.19],[1.985,.80,.19],[1.80,.73,.23]],T2,TAN2,.07);for(const z of[-.15,.15])weld(b,[2.018,.60,z],[1.985,.80,z],T2,TAN2);
@@ -205,7 +218,8 @@ function stowage(){
   // on the bonnet: rolled net across the back edge, shovel
   b.at(1.075,1.008,-.30,0,-PI/2,0).lathe([[0,0],[0,.055],[.02,.078],[.16,.074],[.18,.064],[.21,.079],[.40,.076],[.42,.064],[.45,.078],[.58,.074],[.60,.05],[.60,0]],14,CAN2).pop();
   b.bar([1.30,.905,.19],[1.68,.810,.12],.013,CANV,7);b.loft([[1.28,.90,.12],[1.28,.90,.26],[1.28,.91,.26],[1.28,.91,.12]],[[1.13,.94,.15],[1.13,.94,.23],[1.13,.95,.23],[1.13,.95,.15]],.003,DARK);
-  // spare wheel frame lies on the sloping back of the cage; the wheel itself is a copy of the road wheel
+  // carrier for the spare wheel, which is a copy of the road wheel
+  along(b,[-1.425,1.33,0],[-1.590,1.438,0],l=>{b.box(.008,0,0,.012,.20,.20,.004,TAN2);b.cyl(0,l+.03,.030,STEEL,12,.004)});mirror(b,()=>b.bar([-1.42,1.345,.10],[-1.60,1.135,.36],.014,TAN2,7));
   // whip aerials, tied down forward along the cage
   for(const s of[-1,1]){b.post(-1.70,.95,s*.44,.028,.09,DARK,12);b.box(-1.72,.94,s*.42,.08,.02,.08,.004,TAN2);b.post(-1.70,1.04,s*.44,.016,.10,RUB,10);b.tube([[-1.70,1.12,s*.44],[-1.74,1.55,s*.50],[-1.52,1.90,s*.55],[-1.10,1.93,s*.55],[-.985,1.885,s*.53]],.0055,DARK,5,22)}
   // fire extinguisher by the main hoop, tail rack floor
@@ -215,7 +229,7 @@ function stowage(){
   return b.geometry()}
 
 // ---------- gunner's ring on top of the cage
-const TX=-.50,RY=1.875,HX=.46,HY=2.06; // ring centre along the hull, ring height, gun hinge ahead of the centre, hinge height
+const TX=-.50,RY=1.875,HX=.46,HY=2.067; // ring centre along the hull, ring height, gun hinge ahead of the centre, hinge height
 function ringBase(b){torus(b,TX,RY,0,.485,.021,TAN,PI/2,0,0,40);for(let i=0;i<4;i++){const a=PI/4+i*PI/2;b.at(TX+cos(a)*.50,RY-.010,sin(a)*.50,0,-a,0).box(.0,0,0,.10,.040,.07,.008,TAN2).pop();bolts(b,[[TX+cos(a)*.525,RY+.01,sin(a)*.525]],STEEL,.011,.010)}
   mirror(b,()=>{b.bar([TX+.35,RY-.01,.35],[TX+.35,1.862,.53],.018,TAN,8);b.bar([TX-.35,RY-.01,.35],[TX-.35,1.862,.515],.018,TAN,8)})}
 function turret(){
@@ -233,7 +247,7 @@ function turret(){
 const PV=[.86,1.055,.46],GO=[.655,1.135,.46]; // pivot, and the gun's own origin, which sits level on it
 const gunAt=()=>new THREE.Matrix4().makeTranslation(...GO).multiply(RIFLE.clone().invert());
 function pintleBase(b){b.box(.915,.955,.46,.09,.05,.08,.008,TAN2);b.bar([.915,.965,.46],[PV[0],1.03,.46],.018,TAN,9);b.post(PV[0],1.012,PV[2],.024,.030,TAN2,14,.004)}
-function frontGun(){const b=new Builder();b.post(PV[0],1.042,PV[2],.018,.020,STEEL,12,.003);b.box(PV[0],1.068,PV[2],.09,.014,.05,.003,GUNM);for(const s of[-1,1])b.box(PV[0],1.092,PV[2]+s*.024,.06,.055,.006,.002,GUNM);across(b,PV[0],1.108,PV[2]-.032,PV[2]+.032,.006,STEEL,8,.001);b.push(gunAt());m249(b);m249Belt(b);b.pop();return b.geometry()}
+function frontGun(){const b=new Builder();b.post(PV[0],1.042,PV[2],.018,.020,STEEL,12,.003);b.box(PV[0],1.068,PV[2],.09,.014,.05,.003,GUNM);for(const s of[-1,1])b.box(PV[0],1.092,PV[2]+s*.024,.06,.055,.006,.002,GUNM);across(b,PV[0],1.108,PV[2]-.032,PV[2]+.032,.006,STEEL,8,.001);b.push(gunAt());m249(b);b.push(RIFLE);b.bag(.131,-.136,.004,.100,.116,.078,CANV,2,15);b.box(.131,-.080,.002,.104,.018,.070,.005,DARK);b.box(.131,-.112,.044,.070,.016,.004,.001,STRAP);beltOf(b,[[.128,-.074,-.026],[.128,-.050,-.040],[.126,-.020,-.044],[.124,.006,-.040],[.122,.019,-.028]],.0057,.052,9);b.pop();b.pop();return b.geometry()}
 
 // ---------- the three crew. Left, then right
 const harness=(b,C,z=.09)=>{b.push(C);for(const s of[-1,1])strap(b,[[-.17,.21,s*z],[-.02,.262,s*z],[.11,.205,s*z],[.200,.02,s*z*.9],[.215,-.12,s*z*.6],[.17,-.225,s*.02]],.044,.004,STRAP,p=>[p.x+.05,p.y*.4+.05,0],false,14);b.box(.188,-.225,0,.018,.055,.055,.006,STEEL);b.pop()};
@@ -243,7 +257,7 @@ const DRIVER=pose({C:F(.215,.905,-.36,0,0,.16),H:F(.200,1.275,-.36,0,.10,-.03),h
 const PASSENGER=pose({C:F(.270,.915,.355,0,-.10,-.06),H:F(.335,1.285,.375,0,-.06,-.05),hip:[[.26,.60,.265],[.26,.60,.455]],knee:[[.655,.750,.215],[.655,.750,.520]],ank:[[.99,.525,.235],[.98,.525,.500]],
   hands:[{at:[GO[0]+.335,GO[1]-.012,GO[2]],axis:[1,0,0],from:[-.35,-1,-.45],r:.024,flip:0},{at:[GO[0]-.012,GO[1]-.100,GO[2]],axis:[-.2,-1,0],from:[-1,-.15,.30],r:.0165,flip:0}],bend:[[.1,-1,-.5],[-.2,-1,.8]]});
 const GX=TX+HX-.532,GYY=HY+B-.007;
-const GUNNER=pose({C:F(TX-.335,1.865,0,0,0,-.10),H:F(TX-.255,2.245,0,0,0,-.02),hip:[[TX-.32,1.575,-.095],[TX-.32,1.575,.095]],knee:[[TX+.075,1.565,-.165],[TX+.075,1.565,.165]],ank:[[TX+.085,1.24,-.115],[TX+.085,1.24,.115]],yaw:[.1,-.1],
+const GUNNER=pose({C:F(TX-.335,1.865,0,0,0,-.10),H:F(TX-.295,2.245,0,0,0,-.02),hip:[[TX-.32,1.575,-.095],[TX-.32,1.575,.095]],knee:[[TX+.075,1.565,-.165],[TX+.075,1.565,.165]],ank:[[TX+.085,1.24,-.115],[TX+.085,1.24,.115]],yaw:[.1,-.1],
   hands:[{at:[GX,GYY,-.052],axis:[0,-1,0],from:[-.75,-.30,-.75],r:.0175,flip:1},{at:[GX,GYY,.052],axis:[0,-1,0],from:[-.75,-.30,.75],r:.0175,flip:0}],bend:[[-.2,-1,-.7],[-.2,-1,.7]]});
 const man=(p,seed,o={})=>{const b=new Builder();body(b,p,{seed});if(o.head)head(b,p,{goggles:o.goggles});if(o.belt)harness(b,p.C);return b.geometry()};
 
@@ -257,8 +271,8 @@ export function build(){
   // front gun on its pivot
   const P=new THREE.Group(),pm=mk(frontGun(),'front_gun_mesh');P.name='front_gun';P.position.set(...PV);pm.position.set(...PV.map(v=>-v));P.add(pm);const fm=new THREE.Object3D();fm.name='front_gun_muzzle';fm.position.set(GO[0]+.80-PV[0],GO[1]-PV[1],0);P.add(fm);root.add(P);
   // wheels; the front pair steers. The spare lies on the sloping back of the cage
-  const running=new RunningGear(root,mat,ZC),wg=wheel();WX.forEach((x,i)=>running.wheel(wg,'wheel_'+(i+1),x,WR,WR,i?{}:{steer:24}));
-  const S=new THREE.Group(),sm=mk(wg,'spare_wheel_mesh');S.name='spare_wheel';sm.position.set(0,-WR,-ZC);S.add(sm);S.position.set(-1.535,1.515,0);S.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-.76,.65,0).normalize());root.add(S);
+  const running=new RunningGear(root,mat,ZC),wg=wheel();WX.forEach((x,i)=>running.wheel(wg,'wheel_'+(i+1),x,WR,WR,i?{}:{steer:23}));
+  const S=new THREE.Group(),sm=mk(wg,'spare_wheel_mesh');S.name='spare_wheel';sm.position.set(0,-WR,-ZC);S.add(sm);S.position.set(-1.590,1.438,0);S.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-.76,.65,0).normalize());root.add(S);
   // crew: the driver is still, the other two keep their hands on their guns
   root.add(mk(man(DRIVER,1,{head:1,goggles:true,belt:1}),'driver_mesh',cloth));
   mount(root,root,P,follow(man(PASSENGER,3,{head:1,goggles:false,belt:1}),PASSENGER),cloth,'front_gunner');mount(root,T,A,follow(man(GUNNER,5),GUNNER),cloth,'gunner');
@@ -267,5 +281,5 @@ export function build(){
   const ink='#1c1b18',num=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.8}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)},chev=(g,w,h)=>{g.fillStyle=ink;g.beginPath();for(const[x,y]of[[.06,.9],[.5,.1],[.94,.9],[.74,.9],[.5,.46],[.26,.9]])g.lineTo(w*x,h*y);g.fill()};
   for(const s of[-1,1]){const d=decal(chev,.11,.11,256,5+s);d.rotation.y=s<0?PI:0;d.position.set(.60,.595,s*.952);root.add(d)}
   const n=decal(num('P-07'),.26,.10,256,11);n.rotation.set(-PI/2,0,-PI/2,'YXZ');n.rotation.set(0,0,0);n.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,-1),new THREE.Vector3(-1,.25,0).normalize(),new THREE.Vector3(.25,1,0).normalize()));n.position.set(1.56,.822,-.10);root.add(n);
-  const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(-.66,B+.205,0);A.add(eye);muzzle.position.set(1.12,B,0);A.add(muzzle);
+  const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(-.60,B+.200,0);A.add(eye);muzzle.position.set(1.12,B,0);A.add(muzzle);
   return{root,turret:T,gun:A,head:hd,eye,muzzle,running,frontGun:P}}

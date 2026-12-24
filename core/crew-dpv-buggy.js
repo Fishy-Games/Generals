@@ -14,7 +14,7 @@ export function pose({C,H,hip,knee,ank,yaw=[0,0],hands,bend=[[-.2,-1,-.5],[-.2,-
   const sh=[go(C,[.005,.175,-.180]),go(C,[.005,.175,.180])],wr=hands.map(h=>{const d=V(h.from).normalize();return add(h.at,d.multiplyScalar(h.r+.082).toArray())});
   return{C,H,hip,knee,ank,yaw,hands,sh,wr,el:[0,1].map(i=>joint(sh[i],wr[i],.285,.255,bend[i]))}}
 
-export function body(b,p,{cell=.030,seed=0}={}){
+export function body(b,p,{cell=.0325,seed=0}={}){
   const L=(a,c,ra,rb,amp,wave,env,s)=>{const l=limb(a,c,ra,rb),f=folds(l,amp,wave,env,s);return(x,y,z)=>{const d=l(x,y,z);return d>.03?d:d+f(x,y,z)}},part=[];
   for(const i of[0,1]){const s=i*2.1+seed,k=p.knee[i],bl=lerp(k,p.ank[i],.74);part.push(L(p.hip[i],k,.100,.076,.009,.09,t=>.3+.9*bump(t,.05,.25)+.9*bump(t,.95,.2),s),L(k,bl,.073,.068,.010,.07,t=>.3+.9*bump(t,0,.2)+bump(t,.95,.3),s+1))}
   const mid=lerp(p.hip[0],p.hip[1],.5),leg=(x,y,z)=>smin(smin(part[0](x,y,z),part[1](x,y,z),.02),smin(part[2](x,y,z),part[3](x,y,z),.02),.015);
