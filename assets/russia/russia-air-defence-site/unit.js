@@ -13,13 +13,13 @@ export const meta={
   contact:[8.1,6.95],           // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:22,look:3.2,soft:2},
-  sources:['https://ausairpower.net/APA-S-300PMU-TEL-TL.html','https://ausairpower.net/APA-S-400-Triumf.html','https://ausairpower.net/APA-Engagement-Fire-Control.html','https://www.globalsecurity.org/military/world/russia//s-300pmu2.htm','https://en.missilery.info/node/13476'],
+  sources:['https://ausairpower.net/APA-S-300PMU-TEL-TL.html','https://ausairpower.net/APA-S-400-Triumf.html','https://ausairpower.net/APA-Engagement-Fire-Control.html','https://www.radartutorial.eu/19.kartei/06.missile/karte005.en.html','https://armyrecognition.com/military-products/army/radars/air-defense-radars/96n6-92n6e-grave-stone-radar','https://www.globalsecurity.org/military/world/russia//s-300pmu2.htm','https://en.missilery.info/node/13476'],
   known:[
-    'Published: the missile is 7.5 m long and 0.52 m thick, four tubes on a boom that pivots at one end, U-shaped cable plugs at the top, upright launch. We found no published size for the tubes, the trailer or the radars. The tubes are 7.9 m long and 0.96 m thick, drawn round the missile, and the rest is judged by eye',
+    'Published: the missile is 7.5 m long and 0.52 m thick, four tubes on a boom that pivots at one end, U-shaped cable plugs at the top, upright launch. The engagement radar on its truck is 12.7 m long, 3.0 m wide and 3.29 m high; here its cabin stands on a concrete base without the truck. We found no published size for the tubes, the trailer or the radar faces. The tubes are 7.9 m long and 0.96 m thick, drawn round the missile, and the rest is judged by eye',
     'The launcher trailer is shortened: the real one is longer in front, where the truck couples up',
     'The menu says "Doors open". A missile site has no doors: that choice stands the tubes upright',
     'The covers on the tubes do not open. On the real one the cover goes as the missile leaves',
-    'The engagement radar stands still. The real one turns its cabin towards the attack and then steers its beam electronically. The search radar on the tower does turn',
+    'The real engagement radar turns its cabin towards the attack and then steers its beam electronically. Here only the turning is shown, together with the launcher. The search radar on the tower turns all the time',
     'The real engagement radar and control cabin ride on large trucks, far from the launchers. Here they share one small site',
     'The real launcher does not turn either: missiles leave straight up and tip over towards the target. So there is no turntable part',
     'The gates, the cabin doors and the wheels do not move',
@@ -116,11 +116,13 @@ function tube(b){const L=TL/2,R=TR;
 
 // ---------- engagement radar: concrete plinth, turntable, cabin, leaning face
 const LEAN=28*PI/180;
-function radarSet(b){b.at(EX,0,EZ);
+function radarBase(b){b.at(EX,0,EZ);
   K.cast(b,[[-1.35,-1.25],[1.35,-1.25],[1.35,1.25],[-1.35,1.25]],[[-1.1,-1.0],[1.1,-1.0],[1.1,1.0],[-1.1,1.0]],S-.02,EY-.22,2,CAST);b.box(0,EY-.17,0,2.3,.12,2.1,.02,CAST);
-  b.post(0,EY-.12,0,.98,.12,GRN2,36,.014);b.post(0,EY,0,.86,.12,DARK,36,.010);for(let i=0;i<20;i++){const a=i/20*2*PI;b.post(cos(a)*.92,EY-.01,sin(a)*.92,.022,.024,STEEL,6,.004)}
+  b.post(0,EY-.12,0,.98,.12,GRN2,36,.014);for(let i=0;i<20;i++){const a=i/20*2*PI;b.post(cos(a)*.92,EY-.01,sin(a)*.92,.022,.024,STEEL,6,.004)}
   onWall(b,'back',-1.30,0,.55,b=>{b.at(0,0,0);K.ladder(b,S+.1,EY+.4,GRN2,{w:.4});b.pop()});
-  // cabin
+  b.pop()}
+// the cabin and its face, which turn together on the plinth
+function radarCabin(b){b.at(EX,0,EZ);b.post(0,EY-.01,0,.86,.13,DARK,36,.010);
   const y=EY+.12,h=1.95;b.box(-.15,y+.08,0,2.9,.16,2.5,.014,GRN2);b.box(-.25,y+h/2+.14,0,2.6,h,2.55,.045,GRN);b.box(-.25,y+h+.13,0,2.66,.05,2.6,.012,GRN2);for(const q of[.45,1.55])b.box(-.25,y+q,0,2.64,.06,2.59,.012,GRN2);
   for(const f of['right','left'])onWall(b,f,-.25,y+1.1,(f==='right'?1:-1)*1.275,b=>{b.box(-.55,.0,.012,.95,1.5,.028,.012,GRN2);b.box(-.55,0,.03,.80,1.34,.014,.010,GRN);b.at(.55,.25,.0);K.louvre(b,.80,.70,DARK,GRN2);b.pop();b.box(.55,-.50,.06,.7,.42,.12,.014,GRN2)});
   onWall(b,'back',-1.55,y+.10,.45,b=>K.door(b,GRN,GRN2,{w:.8,h:1.75,slit:false}));b.box(-1.85,y-.01,.45,.75,.05,1.2,.008,DARK);K.railing(b,[[-2.2,y,-.15],[-2.2,y,.2]],GRN2,{kick:false});
@@ -176,13 +178,14 @@ export function build(){
   const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   const copies=(name,g,list,to=root,o=[0,0,0])=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x-o[0],y-o[1],z-o[2]);m.rotation.y=r;to.add(m)});
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
-  for(const[n,f]of[['slab',slab],['earth_bank',berm],['launcher_base',launcherBase],['radar_set',radarSet],['tower',tower]])root.add(mk(shape(f),n));
+  for(const[n,f]of[['slab',slab],['earth_bank',berm],['launcher_base',launcherBase],['radar_base',radarBase],['tower',tower]])root.add(mk(shape(f),n));
   copies('fence_panel',shape(b=>K.fencePanel(b)),[[-6.55,S,-6.62],[-3.53,S,-6.62],[-.51,S,-6.62],[2.51,S,-6.62],[5.53,S,-6.62],[-7.77,S,-5.15,PI/2],[-7.77,S,-2.13,PI/2],[-7.77,S,.89,PI/2]]);
   copies('tank_tooth',shape(b=>K.tooth(b)),[[7.35,S-.04,-3.75,.1],[7.35,S-.04,-5.15,-.1]]);
   copies('wheel',shape(wheel),[-3.62,-2.28].flatMap(x=>[1,-1].map(s=>[x,S+.58,LZ+s*1.02,s>0?PI:0])));
   // launcher: the boom with its four tubes, and the ram
   const HP=[H[0],H[1],LZ],lift=K.hinged(root,mk(shape(boom),''),'launcher',HP);copies('missile_tube',shape(tube),TUBES.map(([y,z])=>[TB+TL/2,y,LZ+z]),lift,HP);
-  const moving=[{node:lift,name:'launcher',axis:[0,0,1],limits:[0,90],moves:{doors:LIFT}}];
+  const cabin=K.hinged(root,mk(shape(radarCabin),''),'engagement_radar',[EX,0,EZ]);
+  const moving=[{node:cabin,name:'engagement_radar',axis:[0,1,0],limits:[-60,60],moves:{doors:[[0,0],[1,30]]}},{node:lift,name:'launcher',axis:[0,0,1],limits:[0,90],moves:{doors:LIFT}}];
   const along=f=>shape(b=>{b.at(0,0,0,0,0,RAM.angle);f(b);b.pop()}),barrel=along(b=>{b.cyl(-.09,RAM.down-.16,.125,GRN2,20,.012);b.cyl(RAM.down-.26,RAM.down-.14,.145,DARK,20,.012);b.at(0,0,0,0,-PI/2,0).cyl(-.12,.12,.10,GRN2,14).pop()}),rod=along(b=>{b.cyl(-RAM.down+.12,0,.078,shade(WHT,.55,{r:.25,m:.8}),16,.005);b.at(0,0,0,0,-PI/2,0).cyl(-.10,.10,.09,GRN2,14).pop()});
   for(const[name,g,p,from,to,k]of[['ram',barrel,P,[0,0,0],root,RAM.barrel],['ram_rod',rod,Q,HP,lift,RAM.rod]]){const o=new THREE.Group(),v=k.map(a=>a[1]);o.name=name;o.position.set(p[0]-from[0],p[1]-from[1],LZ-from[2]);o.add(mk(g,name+'_mesh'));to.add(o);moving.push({node:o,name,axis:[0,0,1],limits:[min(0,...v),max(0,...v)],moves:{doors:k}})}
   const spin=new THREE.Group();spin.name='radar';spin.position.set(TWX,0,TWZ);spin.rotation.y=.5;spin.add(mk(shape(search),'radar_mesh'));root.add(spin);

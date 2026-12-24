@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the launcher stands its tubes upright and the search radar turns. It doesn't fire or take damage yet.
+**Status:** the model is waiting for approval. In the viewer the launcher stands its tubes upright, the engagement radar swings round and the search radar turns. It doesn't fire or take damage yet.
 
 ## Building
 
@@ -66,7 +66,7 @@ Built, and playable from the movement menu in the viewer. The menu says **"Doors
 - **Launcher:** the four tubes tip up from flat to upright, 90 degrees, about a hinge at the back, pushed by one ram. They end just above a steel plate on the ground.
 - **No turntable:** missiles leave straight up and tip over towards the target, so it doesn't need to turn.
 - **Search radar:** the one on the tower turns all the time, once in 7 seconds.
-- **Engagement radar:** stands still in the model. The real one turns its cabin towards the attack.
+- **Engagement radar:** the cabin with the leaning face turns on its concrete base to look towards the attack, as the real one does. The menu turns it 30 degrees. It may turn up to 60 degrees each way (Proposed).
 - **Tube covers:** stay shut. On the real one the cover goes as the missile leaves.
 
 The exported `.json` lists every hinge, the radar, and the point at the gate where units would appear. Nothing is made here, so no unit uses that point (Proposed).

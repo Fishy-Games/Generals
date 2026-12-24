@@ -211,6 +211,6 @@ export function build(){
   // markings
   const ink='#1c1b18',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const put=(t,w,h,x,y,z,r,seed,to=root,o=[0,0,0])=>{const d=decal(text(t),w,h,256,seed);d.position.set(x-o[0],y-o[1],z-o[2]);d.rotation.y=r;to.add(d)};
-  put('LS-1',.62,.26,LX+3.55+.98,NECK+.25,LZ+.8015,0,3);put('RS-1',.72,.30,(RX-2.35+RX+2.55)/2+1.8,DECK+.58,RZ+1.3305,0,5);
+  put('LS-1',.50,.21,LX+3.55,NECK+.42,LZ+.8255,0,3);put('RS-1',.72,.30,(RX-2.35+RX+2.55)/2+1.8,DECK+.58,RZ+1.3305,0,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(8.3,0,0);root.add(spawn);
   return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:3.1}]}}
