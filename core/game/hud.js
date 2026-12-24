@@ -1,7 +1,7 @@
 // What is drawn flat over the battle: unit markers, health, selection rings, the drag box and the small map
 import {sign,place as spotSign} from '../map/signs.js';
 import {SIZE,ROADS,PLOTS,RIVER,along,ahead,riverAt,pool} from '../map/river/land.js';
-import {TYPES} from './rules.js';
+import {TYPES,spec} from './rules.js';
 import {alive,visible,men} from './match.js';
 import {at as onMap,done} from './base.js';
 import {CLEAR} from './rules.js';
@@ -10,17 +10,17 @@ export const project=(p,C,w,h)=>{p.project(C);return p.z<1&&p.z>-1?[(p.x*.5+.5)*
 export function makeHud({sheet,mini,army,ground,point}){
   const g=sheet.getContext('2d'),mg=mini.getContext('2d');let back=null;const pings=[],calls=[],pays=[];let places=[];
   const screen=(C,x,y,z)=>project(point.set(x,y,z),C,innerWidth,innerHeight);
-  const ring=(C,u,l,r,colour,width)=>{g.beginPath();let pen=0;for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,x=l.X+Math.cos(a)*r,z=l.Z+Math.sin(a)*r,q=screen(C,x,(TYPES[u.type].height&&alive(u)?l.y:ground(x,z))+.25,z);if(q){g[pen?'lineTo':'moveTo'](...q);pen=1}else pen=0}g.lineWidth=width+1.6;g.strokeStyle='#14110d90';g.stroke();g.lineWidth=width;g.strokeStyle=colour;g.stroke()};
+  const ring=(C,u,l,r,colour,width)=>{g.beginPath();let pen=0;for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,x=l.X+Math.cos(a)*r,z=l.Z+Math.sin(a)*r,q=screen(C,x,(spec(u).height&&alive(u)?l.y:ground(x,z))+.25,z);if(q){g[pen?'lineTo':'moveTo'](...q);pen=1}else pen=0}g.lineWidth=width+1.6;g.strokeStyle='#14110d90';g.stroke();g.lineWidth=width;g.strokeStyle=colour;g.stroke()};
   // where every unit is on the screen now, for drawing and for picking: [{u, x, y, r}]
   let spots=[];
   function draw(C,dt,{match,side,chosen,box,far,laying}){const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1);if(sheet.width!==Math.round(w*r)||sheet.height!==Math.round(h*r)){sheet.width=Math.round(w*r);sheet.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);spots=[];places=[];if(!match)return;
     grounds(C,match,side,chosen,laying);
     // where the last orders sent them
     for(let i=calls.length;i--;){const c=calls[i];c.t+=dt;if(c.t>.9){calls.splice(i,1);continue}const q=screen(C,c.x,ground(c.x,c.z)+.3,c.z);if(!q)continue;const k=c.t/.9;g.globalAlpha=1-k;g.strokeStyle=c.hot?'#ff9a86':'#ffe3b0';g.lineWidth=2.5;for(let a=0;a<4;a++){const b=a*Math.PI/2+Math.PI/4,d=26-16*k;g.beginPath();g.moveTo(q[0]+Math.cos(b)*d,q[1]+Math.sin(b)*d*.6);g.lineTo(q[0]+Math.cos(b)*(d+9),q[1]+Math.sin(b)*(d+9)*.6);g.stroke()}g.globalAlpha=1}
-    const list=[];for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const T=TYPES[u.type],l=army.look(u);if(l.X===undefined)continue;const top=T.house?13:T.men?2.6:T.height?4.5:3.6,q=screen(C,l.X,l.y+top,l.Z);if(!q||q[0]<-40||q[0]>w+40||q[1]<-40||q[1]>h+40)continue;const m=screen(C,l.X,l.y+1,l.Z),e=C.matrixWorld.elements,d=Math.hypot(l.X-e[12],l.y-e[13],l.Z-e[14]),px=h/(2*Math.tan(C.fov*Math.PI/360)*d);
+    const list=[];for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const T=spec(u),l=army.look(u);if(l.X===undefined)continue;const top=T.house?13:T.men?2.6:T.height?4.5:3.6,q=screen(C,l.X,l.y+top,l.Z);if(!q||q[0]<-40||q[0]>w+40||q[1]<-40||q[1]>h+40)continue;const m=screen(C,l.X,l.y+1,l.Z),e=C.matrixWorld.elements,d=Math.hypot(l.X-e[12],l.y-e[13],l.Z-e[14]),px=h/(2*Math.tan(C.fov*Math.PI/360)*d);
       const s={u,T,l,x:q[0],y:q[1],mx:m?m[0]:q[0],my:m?m[1]:q[1],r:Math.max(20,T.radius*px*1.15),px,a:ss(T.men?110:170,T.men?190:270,d),sel:chosen.has(u.id)};spots.push(s);list.push(s)}
     for(const s of list)if(s.sel)ring(C,s.u,s.l,s.T.radius*.82,'#ffe3b0',1.6);
-    const t=match.byId.get(box?.over);if(t&&alive(t)&&t.side!==side){const l=army.look(t);ring(C,t,l,TYPES[t.type].radius+1,'#ff8d78',2)}
+    const t=match.byId.get(box?.over);if(t&&alive(t)&&t.side!==side){const l=army.look(t);ring(C,t,l,spec(t).radius+1,'#ff8d78',2)}
     list.sort((a,b)=>a.y-b.y);const k=Math.min(1.15,Math.max(.95,w/1200)),made=[];
     for(const s of list){const {u,T}=s,foe=u.side!==side;let y=s.y-6;
       if(s.a>.03){// far off, a marker stands for the unit. Units of a kind that crowd together share one
@@ -44,7 +44,7 @@ export function makeHud({sheet,mini,army,ground,point}){
   function bar(x,y,w,hp,parts,left,foe){g.fillStyle='#14110dd0';g.fillRect(x-1,y-1,w+2,6);g.fillStyle=foe?'#e0705f':hp>.5?'#a9c96a':'#e0a04c';if(parts){const p=w/parts;for(let i=0;i<left;i++)g.fillRect(x+i*p,y,p-1.5,4)}else g.fillRect(x,y,w*hp,4)}
   const at=(x,y,mine)=>{let best=null,d=1e9;for(const s of spots){if(mine!==undefined&&mine!==s.u.side)continue;const e=Math.min(Math.hypot(s.mx-x,s.my-y)/s.r,s.a>.4?Math.hypot(s.x-x,s.y-10-y)/22:9);if(e<1&&e<d){d=e;best=s.u}}return best};
   const site=(x,y)=>{let best=null,d=1;for(const p of places){const e=Math.min(Math.hypot(p.mx-x,p.my-y)/p.r,Math.hypot(p.x-x,p.y-y)/20);if(e<d){d=e;best=p.s}}return best};
-  const inside=(b,side)=>{const x0=Math.min(b.x0,b.x1),x1=Math.max(b.x0,b.x1),y0=Math.min(b.y0,b.y1),y1=Math.max(b.y0,b.y1);return spots.filter(s=>s.u.side===side&&TYPES[s.u.type].move&&(s.mx>=x0&&s.mx<=x1&&s.my>=y0&&s.my<=y1||s.a>.4&&s.x>=x0&&s.x<=x1&&s.y-10>=y0&&s.y-10<=y1)).map(s=>s.u)};
+  const inside=(b,side)=>{const x0=Math.min(b.x0,b.x1),x1=Math.max(b.x0,b.x1),y0=Math.min(b.y0,b.y1),y1=Math.max(b.y0,b.y1);return spots.filter(s=>s.u.side===side&&spec(s.u).move&&(s.mx>=x0&&s.mx<=x1&&s.my>=y0&&s.my<=y1||s.a>.4&&s.x>=x0&&s.x<=x1&&s.y-10>=y0&&s.y-10<=y1)).map(s=>s.u)};
 
   // the small map. Drawn once from the map's own shape
   const M=256,on=v=>(v/SIZE+.5)*M;
@@ -55,10 +55,10 @@ export function makeHud({sheet,mini,army,ground,point}){
   const turned=(m,side)=>{if(side){m.translate(M,M);m.rotate(Math.PI)}},fog=document.createElement('canvas');fog.width=fog.height=M;const fg=fog.getContext('2d');
   let next=0;function small(C,dt,{match,side,chosen,corners}){for(const p of pings)p.t+=dt;while(pings.length&&pings[0].t>3)pings.shift();if((next-=dt)>0)return;next=.1;if(!back)paint();const r=2;if(mini.width!==M*r){mini.width=mini.height=M*r}mg.setTransform(r,0,0,r,0,0);mg.fillStyle='#17130e';mg.fillRect(0,0,M,M);mg.save();turned(mg,side);mg.drawImage(back,0,0);
     // ground nobody on your side can see is darker
-    fg.globalCompositeOperation='source-over';fg.clearRect(0,0,M,M);fg.fillStyle='#120e0a8c';fg.fillRect(0,0,M,M);fg.globalCompositeOperation='destination-out';for(const u of match.units)if(u.side===side&&alive(u)){fg.beginPath();fg.arc(on(u.x),on(u.z),TYPES[u.type].sight/SIZE*M,0,7);fg.fill()}mg.drawImage(fog,0,0);
+    fg.globalCompositeOperation='source-over';fg.clearRect(0,0,M,M);fg.fillStyle='#120e0a8c';fg.fillRect(0,0,M,M);fg.globalCompositeOperation='destination-out';for(const u of match.units)if(u.side===side&&alive(u)){fg.beginPath();fg.arc(on(u.x),on(u.z),spec(u).sight/SIZE*M,0,7);fg.fill()}mg.drawImage(fog,0,0);
     if(corners.length===4){mg.beginPath();corners.forEach((c,i)=>mg[i?'lineTo':'moveTo'](on(c[0]),on(c[1])));mg.closePath();mg.lineWidth=2;mg.strokeStyle='#fff';mg.stroke()}
     for(const s of match.sites){mg.save();mg.translate(on(s.x),on(s.z));if(side)mg.rotate(Math.PI);spotSign(mg,s.kind,0,0,.52,s.flag[side],s.kind==='cache'?s.left/s.full:1);mg.restore()}
-    for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const x=on(u.x),z=on(u.z),s=u.type==='centre'?6:TYPES[u.type].house?3.8:3.2;mg.fillStyle=u.side!==side?'#f0604e':chosen.has(u.id)?'#ffe9bd':'#6fb7ee';mg.strokeStyle='#14110d';mg.lineWidth=1.3;mg.beginPath();if(TYPES[u.type].house){mg.save();mg.translate(x,z);mg.rotate(Math.PI/4);mg.rect(-s,-s,s*2,s*2);mg.restore()}else mg.arc(x,z,s,0,7);mg.fill();mg.stroke()}
+    for(const u of match.units){if(!alive(u)||!visible(match,u,side))continue;const x=on(u.x),z=on(u.z),s=u.type==='centre'?6:spec(u).house?3.8:3.2;mg.fillStyle=u.side!==side?'#f0604e':chosen.has(u.id)?'#ffe9bd':'#6fb7ee';mg.strokeStyle='#14110d';mg.lineWidth=1.3;mg.beginPath();if(spec(u).house){mg.save();mg.translate(x,z);mg.rotate(Math.PI/4);mg.rect(-s,-s,s*2,s*2);mg.restore()}else mg.arc(x,z,s,0,7);mg.fill();mg.stroke()}
     for(const p of pings){mg.beginPath();mg.arc(on(p.x),on(p.z),4+p.t%1*20,0,7);mg.lineWidth=2.5;mg.globalAlpha=1-p.t%1;mg.strokeStyle='#ff7d6a';mg.stroke();mg.globalAlpha=1}mg.restore()}
   // a tap on the small map, as a place in the world
   const place=(e,side)=>{const b=mini.getBoundingClientRect(),k=side?-1:1,f=(v,a,l)=>Math.max(-960,Math.min(960,((v-a)/l-.5)*SIZE*k));return[f(e.clientX,b.left,b.width),f(e.clientY,b.top,b.height)]};

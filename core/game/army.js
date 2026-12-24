@@ -7,7 +7,7 @@ import {gearMeshes,gearParts} from './gear.js';
 import {flatten,lighter,again,steady,join} from '../map/la/lighter.js';
 import {roll} from '../running.js';
 import {setMoving} from '../jet.js';
-import {TYPES} from './rules.js';
+import {TYPES,SPECS,spec} from './rules.js';
 import {alive,men,visible,wrap,facing} from './match.js';
 const NEAR=46,MID=140,GONE=420,V=THREE.Vector3,M4=THREE.Matrix4,UP=new V(0,1,0);
 const MOST={tank:[14000,3600],carrier:[12000,3200],air:[12000,3200],heli:[14000,3600],squad:[4200,700],rocket:[4200,700],engineer:[4200,700],truck:[12000,3200],house:[52000,9000]};
@@ -42,7 +42,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
   const G=new THREE.Group(),kinds=new Map(),eye=new V(),view=new THREE.Frustum(),P=new M4(),ball=new THREE.Sphere();G.name='army';scene.add(G);
   const copies=(made,room,far)=>made.map(p=>{const m=new THREE.InstancedMesh(p.geometry,p.material,room);m.count=0;m.visible=false;m.castShadow=!low||!far;m.receiveShadow=true;m.frustumCulled=false;m.setColorAt(0,MARK);G.add(m);return m});
   // brings one kind of unit for one side
-  async function bring(type,side){const id=type+side;if(kinds.has(id))return;const T=TYPES[type],K={type,side,ready:false,men:[],pieces:null,at:0};kinds.set(id,K);
+  async function bring(type,side){const id=type+side;if(kinds.has(id))return;const T=SPECS[side][type],K={type,side,ready:false,men:[],pieces:null,at:0};kinds.set(id,K);
     const unit=await UNITS[T.ids[side]](),scale=low?[.45,.6]:[1,1],most=(T.house?MOST.house:MOST[type]).map((n,i)=>n*scale[i]),calm=u=>u.root.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(steady)});
     if(T.men){const roles=(unit.meta.roles||['']).filter((r,i,a)=>a.indexOf(r)===i);for(const r of roles){const n=(unit.meta.roles||['']).indexOf(r)+1,u=n===1?unit.build():unit.build(n),gun=type==='rocket'&&n===1;for(const k of['launcher','rocket','tool','tripod'])if(u[k])u[k].visible=gun;calm(u);
         const names=u.clips.map(c=>c.name),aim=gun&&names.includes('rocket_aim')?'rocket_aim':'aim',list=[[aim,.3],...Array.from({length:RUN},(_,i)=>['run_forward',i/RUN]),['death',1],...(T.works&&names.includes('work')?Array.from({length:WORK},(_,i)=>['work',i/WORK]):[])];
@@ -62,7 +62,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
   const ready=(async()=>{for(const[t,s]of LIST.slice(0,FIRST))await load(t,s);(async()=>{for(;;){const has=([t,s])=>kinds.has(t+s),u=match?.units.find(u=>!kinds.has(u.type+u.side)),next=u?[u.type,u.side]:LIST.find(l=>!has(l));if(!next)return;await load(...next);await new Promise(r=>setTimeout(r,low?250:60))}})()})();
   // scaffolding: poles and boards, all copies of two boxes
   const box=(w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(0,h/2,0);return g},frame=(g,colour,n)=>{const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:colour,roughness:.75,metalness:colour==='#8b7550'?0:.4}),n);m.count=0;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;G.add(m);return m},poles=frame(box(.09,1,.09),'#77716a',1800),boards=frame(box(1,.06,.7),'#8b7550',1800);
-  function scaffold(u,l,K){const[L,W]=TYPES[u.type].house,high=Math.min(K.tall*.92,1.2+u.built*K.tall),c=Math.cos(u.turn),s=Math.sin(u.turn),put=(m,a,b,y,sx,sy,turn)=>{if(m.count>=1800)return;A.makeRotationY(u.turn+turn).setPosition(u.x+a*c+b*s,l.gy+y,u.z-a*s+b*c);m.setMatrixAt(m.count++,A.scale(X.set(sx,sy,1)))};
+  function scaffold(u,l,K){const[L,W]=spec(u).house,high=Math.min(K.tall*.92,1.2+u.built*K.tall),c=Math.cos(u.turn),s=Math.sin(u.turn),put=(m,a,b,y,sx,sy,turn)=>{if(m.count>=1800)return;A.makeRotationY(u.turn+turn).setPosition(u.x+a*c+b*s,l.gy+y,u.z-a*s+b*c);m.setMatrixAt(m.count++,A.scale(X.set(sx,sy,1)))};
     for(const[len,off,side]of[[L,W/2+.5,0],[W,L/2+.5,1]]){const n=Math.round(len/2.6),gap=len/n;for(const e of[-1,1])for(let i=0;i<=n;i++){const t=(i-n/2)*gap;for(const o of[0,.75]){const[a,b]=side?[e*(off+o),t]:[t,e*(off+o)];put(poles,a,b,-.2,1,high+1.2,0)}if(i<n)for(let y=1.9;y<high;y+=2){const m=t+gap/2,[a,b]=side?[e*(off+.38),m]:[m,e*(off+.38)];put(boards,a,b,y,gap,1,side?Math.PI/2:0)}}}}
 
   let match=null,looks=new Map(),dead=[],time=0;
@@ -77,7 +77,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
   function update(camera,dt,part,side){if(!match)return false;time+=dt;eye.setFromMatrixPosition(camera.matrixWorld);view.setFromProjectionMatrix(P.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));let moving=false;poles.count=boards.count=0;
     for(const K of kinds.values()){K.close=null;K.cd=NEAR;const zero=ls=>ls.forEach(l=>l.forEach(m=>m.count=0));if(!K.ready)continue;K.pieces?.forEach(p=>{zero(p.levels);if(p.blur)p.blur.count=0});K.men.forEach(k=>k.poses.forEach(zero))}
     const put=(ms,m,tint)=>{for(const i of ms){if(i.count>=i.instanceMatrix.count)continue;i.setMatrixAt(i.count,m);i.setColorAt(i.count,tint);i.count++}};
-    for(const u of match.units){const T=TYPES[u.type],K=kinds.get(u.type+u.side),l=lookOf(u),on=alive(u),gone=!on&&match.t-u.died>(T.house?u.sold?4:36:75);if(u.px===undefined){u.px=u.x;u.pz=u.z;u.pturn=u.turn;u.paim=u.aim}
+    for(const u of match.units){const T=spec(u),K=kinds.get(u.type+u.side),l=lookOf(u),on=alive(u),gone=!on&&match.t-u.died>(T.house?u.sold?4:36:75);if(u.px===undefined){u.px=u.x;u.pz=u.z;u.pturn=u.turn;u.paim=u.aim}
       const x=l.X=u.px+(u.x-u.px)*part,z=l.Z=u.pz+(u.z-u.pz)*part,turn=l.turn=u.pturn+wrap(u.turn-u.pturn)*part,aim=l.aim=u.paim+wrap(u.aim-u.paim)*part;if(l.gy===undefined||x!==l.gx||z!==l.gz){l.gx=x;l.gz=z;l.gy=ground(x,z)}
       const want=T.height?on?u.alt+Math.sin(time*.9+u.id)*.5:.6:0;l.up=l.first===undefined?T.height&&match.t-u.born<2&&u.born>0?.3:want:on?l.up+(want-l.up)*Math.min(1,dt*1.5):Math.max(want,l.up-dt*(l.fall=(l.fall||4)+dt*22));l.first=1;l.y=l.gy+l.up;
       l.seen=u.side===side||(on?visible(match,u,side):match.t-u.died<75);if(!K?.ready||!l.seen||gone){l.shown=false;continue}
@@ -95,7 +95,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
       if(T.house){// rises as it is built, sinks when it is sold or burnt out
         const down=on?u.built<1?(1-u.built)*K.tall:0:Math.max(0,(match.t-u.died-(u.sold?0:30))/(u.sold?3:5))*K.tall;if(down||l.down)moving=true;l.down=down;l.m.makeRotationY(turn).setPosition(x,l.gy-down,z);if(on&&u.built<1)scaffold(u,l,K);if((u.open>0)!==l.open){l.open=u.open>0;moving=true}}
       if(K.full&&on&&d<K.cd){K.close=u;K.cd=d}l.lod=lod}
-    for(const u of match.units){const T=TYPES[u.type],l=looks.get(u.id),K=kinds.get(u.type+u.side);if(T.men||!l.shown)continue;const on=alive(u),tint=on?MARK:BURNT;
+    for(const u of match.units){const T=spec(u),l=looks.get(u.id),K=kinds.get(u.type+u.side);if(T.men||!l.shown)continue;const on=alive(u),tint=on?MARK:BURNT;
       if(K.close===u){const f=K.full;f.root.matrix.copy(l.m);f.root.matrixWorldNeedsUpdate=true;if(u.type==='truck'){f.load??=f.root.getObjectByName('load');f.load.visible=u.load>0}if(f.turret&&T.turret)f.turret.rotation.y=wrap(l.aim-l.turn);if(f.running?.wheels)roll(f.running,l.run,l.run);for(const r of f.rotors||[])r.node.rotation[r.axis]=(r.rest||0)+l.spin*r.speed*.35;for(const p of K.pieces)if(p.blur)put([p.blur],l.m,MARK);continue}
       for(const p of K.pieces){if(p.when&&!p.when(u))continue;let m=l.m;if(p.axis){const a=p.turret?wrap(l.aim-l.turn):l.spin*p.speed*.35;m=C.copy(l.m).multiply(B.makeTranslation(p.pivot.x,p.pivot.y,p.pivot.z)).multiply(A.makeRotationAxis(p.axis,a)).multiply(B.makeTranslation(-p.pivot.x,-p.pivot.y,-p.pivot.z))}
         put(p.levels[l.lod],m,tint);if(p.blur&&(on||l.up>1))put([p.blur],l.m,MARK)}}
@@ -107,6 +107,6 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
     for(const K of kinds.values()){if(!K.ready)continue;if(K.full)K.full.root.visible=!!K.close;K.pieces?.forEach(p=>{p.levels.forEach(l=>l.forEach(done));if(p.blur)done(p.blur)});K.men.forEach(k=>k.poses.forEach(ls=>ls.forEach(l=>l.forEach(done))))}
     const changed=moving||count!==G.userData.count;G.userData.count=count;return changed}
   // where a unit's shot leaves from, and where its middle is
-  const muzzle=(u,to)=>{const l=lookOf(u),K=kinds.get(u.type+u.side),q=(K?.muzzle||X.set(2,2,0)),T=TYPES[u.type],a=(T.turret?l.aim:l.turn)??u.turn;return to.set((l.X??u.x)+Math.cos(a)*q.x+Math.sin(a)*q.z,(l.y??ground(u.x,u.z))+q.y,(l.Z??u.z)-Math.sin(a)*q.x+Math.cos(a)*q.z)};
-  const middle=(u,to)=>{const l=lookOf(u),T=TYPES[u.type];return to.set(l.X??u.x,(l.y??ground(u.x,u.z))+(T.house?5:T.men?1:T.height?2:1.4),l.Z??u.z)};
+  const muzzle=(u,to)=>{const l=lookOf(u),K=kinds.get(u.type+u.side),q=(K?.muzzle||X.set(2,2,0)),T=spec(u),a=(T.turret?l.aim:l.turn)??u.turn;return to.set((l.X??u.x)+Math.cos(a)*q.x+Math.sin(a)*q.z,(l.y??ground(u.x,u.z))+q.y,(l.Z??u.z)-Math.sin(a)*q.x+Math.cos(a)*q.z)};
+  const middle=(u,to)=>{const l=lookOf(u),T=spec(u);return to.set(l.X??u.x,(l.y??ground(u.x,u.z))+(T.house?5:T.men?1:T.height?2:1.4),l.Z??u.z)};
   const api={group:G,ready,bind,remember,update,muzzle,middle,look:lookOf,kinds,ghost:null};return api}
