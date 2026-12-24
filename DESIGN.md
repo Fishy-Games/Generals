@@ -305,25 +305,38 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed.** `core/map/la/lighter.js` makes them with the simplifier that comes with three.js, which removes the corners that change the shape least. `core/game/gear.js` draws wheels and tracks afresh, because simplifying them left lumps. An Abrams is about 21,000 triangles nearby and 4,800 from the command view, or 9,500 and 3,400 on phones. On a PC the nearest vehicle of each kind is the real model. Wheels and tracks on the light copies don't turn.
 
-## Build order and opening money
+## Build order and the two kinds of money
 
-**Decided by the owner (2026-12-24):** nobody starts with units. Everything is made in a building the player has put up. The order and the opening money are to be worked out together.
+**Decided by the owner (2026-12-24 and 25):**
+- Nobody starts with units. The command centre is already there. Everything else is made by the player.
+- There are two kinds of money: **supplies** from the caches and **oil** from the wells. Each home base has one cache and one well.
+- Every well has to be captured, the one at home too.
+- A barracks comes before a war factory.
 
 **Proposed**, and how the game works now:
 
-| Step | What | Cost | Needs | Gives |
+| Step | What | Price | Needs | Gives |
 |---|---|---|---|---|
 | 0 | Command centre | Free, already there | | Engineers, power for two buildings |
 | 1 | Engineers | $500 | Command centre | They put up every building |
-| 2 | Supply centre | $1,500 | Engineers | Money. One truck comes with it, more cost $500 |
-| 3 | Barracks | $800 | Engineers | Rifle squads, anti-tank teams, the upgrade for taking oil wells |
-| 4 | Power plant | $800 | Engineers | Power for the rest |
-| 5 | War factory | $2,000 | Power plant | Tanks, carriers, air defence |
-| 6 | Heliport | $2,000 | Power plant | Helicopters |
+| 2 | Supply centre | $1,500 | Engineers | Supplies. One truck comes with it, more cost $500 |
+| 3 | Barracks | $800 | Engineers | Rifle squads, $300, and anti-tank teams, $500 |
+| 4 | The oil well at home | $500 for the upgrade | Barracks, a rifle squad | Oil |
+| 5 | Power plant | $800 | Engineers | Power for the rest |
+| 6 | War factory | $2,000 | Barracks, power plant | Tank, $600 + 600 oil. Carrier or air defence, $500 + 400 oil |
+| 7 | Heliport | $2,000 | Power plant | Attack helicopter, $600 + 900 oil |
 
-**Money:** $5,000 at the start. The oil well at home pays $200 every 20 seconds. A truck brings $300 a trip. Measured with four trucks: about $1,500 a minute. Going for money first, the supply centre stands after about 1:20, the first soldiers come at about 2:20 and the first tank at about 4:30.
+**What needs oil:** tanks, vehicles and helicopters. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
 
-**Still to decide:** whether the player also places the command centre. Whether the well at home is yours from the start or has to be taken. Whether a barracks should be needed before a war factory. Where the later buildings fit: radar, airfield, hospital, repair bay.
+**Amounts:** $5,000 of supplies and no oil at the start. A truck brings $450 a trip. The home cache holds $22,500 and the others $13,500. A well gives 500 oil when it is taken, then 200 every 20 seconds. The caches and truck loads were made half as big again because oil no longer pays in dollars.
+
+**Measured,** going for supplies first: first soldiers at 2:41, the home well at 4:11, the war factory at 5:14, the first tank at 5:44. Four trucks bring about $1,400 a minute and one well 600 oil.
+
+**The first try at the prices was wrong:** a tank at $800 + 400 oil left the computer with 47,000 oil it couldn't use. Now both kinds run short at times.
+
+**The Normal computer player** may now keep 36 fighting units instead of 26. With 26 it sat on supplies and oil it couldn't use and took over 40 minutes to finish off Easy.
+
+**Still to decide:** where the later buildings fit: radar, airfield, hospital, repair bay. The units that aren't in the battle yet have no oil price.
 
 ## The first playable battle
 
@@ -331,9 +344,9 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** money, power, putting up buildings, making units, capturing oil wells, selling, repairs, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
 - **What is not:** planes and airfields, radar, drones, healing, carrying soldiers, pinning, limited ammunition, weak zones, most upgrades, first-person control, multiplayer, sound. [TODO.md](TODO.md) lists them as jobs.
-- **Each side starts with** a command centre and $5,000. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. The build order and the opening money are still being worked out with the owner.
+- **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
 - **Strengths, ranges and speeds** are first guesses, all in `core/game/data.js`. Real ranges are far longer than a 2 km map allows.

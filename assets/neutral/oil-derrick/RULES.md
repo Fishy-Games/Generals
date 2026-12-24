@@ -8,10 +8,10 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
-| Role | Pays money to whoever holds it | Decided |
+| Role | Pays oil to whoever holds it. Oil is the second kind of money, beside supplies | Decided |
 | Where | Fixed places that matter on the map, and one at each player's base | Decided |
 | Finding them | Shown on the small map from the start, because the places never change | Proposed |
-| Side | Belongs to nobody until it is captured. The one at each base belongs to that player from the start | Decided, the one at the base Proposed |
+| Side | Belongs to nobody until it is captured. The one at each base has to be captured too | Decided |
 | Looks the same for both sides | Yes. Only the flag changes | Proposed |
 | Colour | Faded yellow, rust and grey. Never desert tan or olive green, so nobody mistakes it for an enemy building | Proposed |
 | Size on the map | About 14 by 17 metres. Units drive round it, not through it | Proposed |
@@ -33,13 +33,14 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | When it is done | The flag goes up and the squad is free to leave | Proposed |
 | Taking one back | The enemy captures it the same way. The old flag comes down at the end of the minute | Proposed |
 
-## Money
+## Oil
 
 | Rule | Value | State |
 |---|---|---|
 | Straight away | One sum when it is captured | Decided |
-| While it is held | $200 again and again | Decided |
-| How big the first sum is, and how often the $200 comes | $500, then every 20 seconds | Proposed |
+| While it is held | 200 again and again | Decided |
+| Paid in | Oil. Tanks, vehicles and helicopters need it as well as supplies. Buildings, soldiers and trucks don't | Oil Decided, what needs it Proposed |
+| How big the first sum is, and how often the 200 comes | 500 oil, then every 20 seconds | Proposed |
 | First sum when a derrick is taken back | Paid only the first time each side takes that derrick, so nobody gains by swapping it to and fro | Proposed |
 
 ## What players see
@@ -55,5 +56,5 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
-| Can it be destroyed | No. It can only be captured, so money is always worth fighting for | Proposed |
+| Can it be destroyed | No. It can only be captured, so oil is always worth fighting for | Proposed |
 | Cover | Soldiers can shelter behind the tank and the pump base | Proposed |

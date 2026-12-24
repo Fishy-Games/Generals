@@ -50,7 +50,7 @@ Control never passes to member 2 while the camera is still in first person.
 |---|---|---|
 | Needs | The paid "capture point" upgrade | Proposed |
 | Time | 1 minute beside the derrick | Decided |
-| Reward | A sum at once, then $200 again and again while it is held. Amounts are set later | Decided |
+| Reward | A sum of oil at once, then 200 oil again and again while it is held | Decided |
 
 ## Pinned down by machine guns
 

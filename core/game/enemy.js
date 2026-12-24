@@ -1,7 +1,7 @@
 // The computer player. It sees only what its own units see, pays for everything, and gives the same kinds of orders as a person.
-import {SPECS,spec,LEVELS,MOST} from './rules.js';
+import {SPECS,spec,LEVELS,UPGRADES,MOST} from './rules.js';
 import {order,alive,visible} from './match.js';
-import {fits,at,done,count,owns} from './base.js';
+import {fits,at,done,count,lacks} from './base.js';
 import {has,full} from './ammo.js';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides[side],home=m.units.find(u=>u.side===side&&u.type==='centre'),goal=m.units.find(u=>u.side!==side&&u.type==='centre'),sent=new Set(),groups=[],spot={x:home.x,z:home.z,turn:home.turn},there={x:goal.x,z:goal.z};let next=L.first,guard=0,wave=0,made=0,tried={};
@@ -30,23 +30,25 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
     const stay=wave&&level!=='easy'?2:0,go=rest.sort((a,b)=>far(a,there)-far(b,there)||a.id-b.id).slice(0,Math.max(1,rest.length-stay));if(!go.length||rest.length<4)return;next=m.t+L.gap;for(const u of go)sent.add(u.id);const to=rally(wave++);groups.push({ids:new Set(go.map(u=>u.id)),at:to,t:m.t,foot:go.some(u=>spec(u).move==='soldier')});send(go,to)}
 
   function grow(mine,army,foes){const of=t=>mine.filter(u=>u.type===t),up=t=>of(t).filter(done),n=t=>of(t).length,coming=t=>mine.reduce((k,h)=>k+(h.queue||[]).filter(q=>q===t).length,0),train=(h,type)=>h&&h.queue.length<2&&give({kind:'train',from:h.id,type}),idle=u=>u.order.kind==='idle';
-    const left=s=>s.kind==='cache'&&s.left>600,caches=m.sites.filter(left).sort((a,b)=>far(a,spot)-far(b,spot)),served=s=>of('supply').some(h=>far(h,s)<130),fresh=caches.find(s=>!served(s)&&!foes.some(f=>far(f,s)<200)),working=caches.filter(served),trucks=of('truck');
+    const left=s=>s.kind==='cache'&&s.left>900,caches=m.sites.filter(left).sort((a,b)=>far(a,spot)-far(b,spot)),served=s=>of('supply').some(h=>far(h,s)<130),fresh=caches.find(s=>!served(s)&&!foes.some(f=>far(f,s)<200)),working=caches.filter(served),trucks=of('truck');
     // what to put up next, most needed first
     let want=null;const use=SPECS[side].centre.power;if(!n('centre'))want=['centre',spot,0];else if(!n('supply'))want=['supply',caches[0],26];else if(!n('barracks'))want=['barracks',spot,30];else if(!n('power'))want=['power',spot,30];else if(!n('factory'))want=['factory',spot,34];
-    else if(S.made-S.used<3)want=['power',spot,30];else if(fresh&&(!working.length||working.every(s=>s.left<6000)||n('supply')<L.centres&&m.t>200))want=['supply',fresh,26];else if(!n('heliport')&&m.t>300&&level!=='easy')want=['heliport',spot,46];else if(n('factory')<L.factories&&trucks.length>3)want=['factory',spot,34];else if(S.money>4000&&n('barracks')<2)want=['barracks',spot,30];
+    else if(S.made-S.used<3&&up('power').length===n('power'))want=['power',spot,30];else if(fresh&&(!working.length||working.every(s=>s.left<9000)||n('supply')<L.centres&&m.t>200))want=['supply',fresh,26];else if(!n('heliport')&&m.t>300&&level!=='easy')want=['heliport',spot,46];else if(n('factory')<L.factories&&trucks.length>3)want=['factory',spot,34];else if(S.money>4000&&n('barracks')<2)want=['barracks',spot,30];
     const building=mine.some(h=>spec(h).house&&!done(h)),team=of('engineer');if(building&&S.money<2500)want=null;
-    if(want&&want[1]&&team.length&&!(tried[want[0]]>m.t)){const[type,to,least]=want;if(S.money>=SPECS[side][type].cost&&(!SPECS[side][type].needs||owns(m,side,SPECS[side][type].needs))){const p=place(type,to,least);tried[type]=m.t+(p?2:30);if(p)give({kind:'build',type,...p})}}
-    const keep=(want&&!building?SPECS[side][want[0]].cost:0)+(up('factory').length&&!S.has.has('flags')&&!coming('flags')?500:0),spare=S.money-keep-L.spare,centre=up('centre')[0];
+    if(want&&want[1]&&team.length&&!(tried[want[0]]>m.t)){const[type,to,least]=want;if(!lacks(m,side,type)){const p=place(type,to,least);tried[type]=m.t+(p?2:30);if(p)give({kind:'build',type,...p})}}
+    const keep=(want&&!building?SPECS[side][want[0]].cost:0)+(up('barracks').length&&!S.has.has('flags')&&!coming('flags')?UPGRADES.flags.cost:0),spare=S.money-keep-L.spare,centre=up('centre')[0];
     if(team.length+coming('engineer')<(level==='easy'||m.t<60?1:2)&&(S.money>=500))train(centre,'engineer');
     // mend what is damaged once it is quiet
     const hurt=mine.find(h=>spec(h).house&&h.health<spec(h).health*(done(h)?.7:0));for(const u of team)if(idle(u)){if(hurt&&!foes.some(f=>far(f,hurt)<200))give({kind:'work',target:hurt.id,ids:[u.id]});else if(far(u,spot)>160&&!building)give({kind:'move',ids:[u.id],x:spot.x+30,z:spot.z+10})}
     // trucks, spread over the supply centres
     if(working.length&&trucks.length+coming('truck')<L.trucks*Math.min(up('supply').length,working.length)&&S.money>=500)train(up('supply').sort((a,b)=>a.queue.length-b.queue.length)[0],'truck');
     for(const u of trucks)if(idle(u)&&working.length){const s=working.slice().sort((a,b)=>trucks.filter(t=>m.sites[t.order.site]===a).length-trucks.filter(t=>m.sites[t.order.site]===b).length||far(a,spot)-far(b,spot))[0];give({kind:'gather',ids:[u.id],site:s.i})}
-    // oil
-    const camp=up('barracks').sort((a,b)=>a.queue.length-b.queue.length)[0];if(camp&&up('factory').length&&!S.has.has('flags')&&!coming('flags')&&S.money>=500){give({kind:'train',from:camp.id,type:'flags'});return}
+    // oil. Tanks and helicopters can't be made without it, so the upgrade and one rifle squad come before the war factory
+    const camp=up('barracks').sort((a,b)=>a.queue.length-b.queue.length)[0];if(camp&&!S.has.has('flags')&&!coming('flags')){if(!lacks(m,side,'flags'))give({kind:'train',from:camp.id,type:'flags'});return}
+    if(camp&&!m.sites.some(s=>s.side===side)&&!n('squad')&&!coming('squad')&&!lacks(m,side,'squad')){train(camp,'squad');return}
     if(S.has.has('flags')){const wells=m.sites.filter(s=>s.kind==='well').sort((a,b)=>far(a,spot)-far(b,spot)).slice(0,L.wells+1);for(const s of wells){if(s.flag[side]===side||army.some(u=>u.order.kind==='capture'&&u.order.site===s.i)||tried['well'+s.i]>m.t)continue;const u=army.filter(u=>u.type==='squad'&&idle(u)&&!sent.has(u.id)).sort((a,b)=>far(a,s)-far(b,s))[0];if(u){tried['well'+s.i]=m.t+150;give({kind:'capture',ids:[u.id],site:s.i})}break}}
     // the army: mostly tanks, with a share of everything else
-    if(count(m,side)>=MOST-4||army.length>=L.army||spare<300&&!foes.some(f=>far(f,spot)<220))return;let money=Math.max(spare,foes.some(f=>far(f,spot)<220)?S.money:0);const buy=(h,type)=>{if(h&&h.queue.length<2&&money>=SPECS[side][type].cost){money-=SPECS[side][type].cost;give({kind:'train',from:h.id,type});made++}};
-    const air=foes.some(f=>f.type==='heli'),share=t=>n(t)+coming(t);
-    for(const h of up('factory'))buy(h,(air?share('air')<3:share('air')<Math.floor(army.length/12))?'air':share('carrier')*2<share('tank')?'carrier':'tank');for(const h of up('heliport'))if(share('heli')<4)buy(h,'heli');for(const h of up('barracks'))if(share('squad')+share('rocket')<(up('factory').length?L.army*.4:5))buy(h,share('rocket')*2<share('squad')?'rocket':'squad')}}
+    if(count(m,side)>=MOST-4||army.length>=L.army||spare<300&&!foes.some(f=>far(f,spot)<220))return;let oil=S.oil,money=Math.max(spare,foes.some(f=>far(f,spot)<220)?S.money:0);const buy=(h,type)=>{const T=SPECS[side][type],drops=T.oil||0;if(h&&h.queue.length<2&&money>=T.cost&&oil>=drops){money-=T.cost;oil-=drops;give({kind:'train',from:h.id,type});made++}};
+    const air=foes.some(f=>f.type==='heli'),share=t=>n(t)+coming(t),fly=up('heliport').length>0&&share('heli')<Math.min(4,army.length/7);
+    // helicopters take a lot of oil: when one is due, the war factories leave it alone. Short of oil, it trains more soldiers
+    if(!fly)for(const h of up('factory'))buy(h,(air?share('air')<3:share('air')<Math.floor(army.length/12))?'air':share('carrier')*2<share('tank')?'carrier':'tank');for(const h of up('heliport'))if(fly&&share('heli')<4)buy(h,'heli');for(const h of up('barracks'))if(share('squad')+share('rocket')<(up('factory').length?L.army*(S.oil<400?.5:.4):5))buy(h,share('rocket')*2<share('squad')?'rocket':'squad')}}
