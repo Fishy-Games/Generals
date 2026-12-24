@@ -55,8 +55,9 @@ function hull(){
   b.prism([[3.9,1.02],[3.95,1.09],[2.02,1.475],[-1.35,1.475],[-1.42,1.06],[3.5,1.0]],-1.72,1.72,.018,TAN);
   // engine deck, raised
   b.loft([[-1.40,1.06,-1.72],[-1.40,1.06,1.72],[-3.86,1.06,1.72],[-3.86,1.06,-1.72]],[[-1.40,1.53,-1.62],[-1.40,1.53,1.62],[-3.93,1.60,1.62],[-3.93,1.60,-1.62]],.02,TAN);
-  // turret ring
-  b.at(.05,1.47,0,0,0,Math.PI/2).cyl(0,.09,1.14,DARK,48).pop();
+  // turret ring: a bolted flange on the hull with the fixed half of the bearing inside it. The half that turns is part of the turret
+  b.at(.05,1.47,0,0,0,Math.PI/2).cyl(0,.035,1.25,TAN2,64,.008).cyl(0,.09,1.14,DARK,64).pop();
+  bolts(b,Array.from({length:36},(_,i)=>{const a=(i+.5)/36*Math.PI*2;return[.05+Math.cos(a)*1.195,1.505,Math.sin(a)*1.195]}));
   // front fenders
   for(const s of[-1,1]){b.push(new THREE.Matrix4().makeScale(1,1,s));
     b.prism([[3.45,1.10],[3.98,1.03],[4.02,.80],[4.0,.78],[3.955,1.0],[3.45,1.06]],1.08,1.80,.006,TAN);
@@ -119,6 +120,8 @@ function turret(){
   const bot=RP.map(([x,z])=>[x>1?1.34:x,x>1?1.66:x<-2?1.86:1.60,z*.985]);
   const top=RP.map(([x,z])=>[x>1?1.42:x>.5?.66:x,roofY(x),z*(x>1?.98:.90)]);
   b.loft(bot,top,.022,TAN);
+  // the turning half of the ring: a steel bearing down in the hull's half, under a collar that closes the gap to the turret floor
+  b.at(.05,1.54,0,0,0,Math.PI/2).cyl(0,.17,1.09,STEEL,64).cyl(.034,.17,1.165,TAN2,64,.008).pop();
   // cheek armour face plates (the seams read at every distance)
   for(const s of[-1,1]){
     b.push(new THREE.Matrix4().makeScale(1,1,s));
