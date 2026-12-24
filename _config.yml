@@ -4,6 +4,7 @@
 exclude:
   - "*.md"
   - assets/props/*/source.png
+  - assets/surfaces/source
   - assets/usa/*/side.jpg
   - assets/usa/*/rear.jpg
   - assets/usa/*/command.jpg
