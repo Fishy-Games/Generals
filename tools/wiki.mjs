@@ -1,5 +1,5 @@
 // Gathers every unit's own rules and sizes into wiki/units.json, so the wiki can show and search them without loading any models.
-// Run by npm run sources. npm run check fails when it is out of date. The battle's numbers are not copied: the wiki reads core/game/rules.js itself.
+// Run by npm run sources. npm run check fails when it is out of date. The battle's numbers are not copied: the wiki reads core/game/data.js itself.
 import fs from 'fs';
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r/g,'');
 // a RULES.md into sections: {title, text: [paragraphs], lists: [[items]], tables: [{head, rows}]}

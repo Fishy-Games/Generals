@@ -4,9 +4,11 @@ import {makeStage,reach,mix} from '../map/river/stage.js';
 import {COUNT} from '../map/river/index.js';
 import {stand,spot,SIZE} from '../map/river/land.js';
 import {TYPES,SPECS,spec,retune,LEVELS,UPGRADES,BUILDINGS,MONEY,MOST,DT} from './rules.js';
+import {DATA} from './data.js';
+import {PLACE,draft} from './numbers.js';
 import {fits,lacks,done} from './base.js';
 import {riverMatch,forces} from './river.js';
-import {step,order,alive,visible,men} from './match.js';
+import {step,order,alive,visible,men,spawn} from './match.js';
 import {makeEnemy} from './enemy.js';
 import {makeArmy} from './army.js';
 import {makeEffects} from './effects.js';
@@ -15,12 +17,13 @@ const $=i=>document.getElementById(i),all=(q,o=document)=>[...o.querySelectorAll
 const kept=(()=>{try{return JSON.parse(localStorage.getItem('generals')||'{}')}catch{return{}}})(),set={graphics:'auto',speed:'1',edge:'on',side:0,level:'normal',...kept},keep=()=>{try{localStorage.setItem('generals',JSON.stringify(set))}catch{}};
 if(!LEVELS[set.level])set.level='normal';set.side=set.side?1:0;
 const LOW=Q.has('low')||!Q.has('high')&&(set.graphics==='low'||set.graphics==='auto'&&touch);
-let mode='menu',stage=null,army,fx,hud,match=null,think=null,side=0,chosen=new Set(),waiting=false,ended=0;
+let cardKey='',mode='menu',stage=null,army,fx,hud,match=null,think=null,side=0,chosen=new Set(),waiting=false,ended=0;
 const setMode=m=>document.body.dataset.mode=mode=m;
 
-// ---------- the menu
-const HOW=[['Look round','Drag with the right button, or Q and E','Turn two fingers'],['Move the camera','W A S D, the arrow keys, or the screen edge','Drag one finger'],['Zoom','Mouse wheel','Pinch'],['Select a unit','Click it. Hold Shift to add more','Tap it'],['Select a group','Drag a box round it','Tap Box, then drag'],['All of one kind','Double click one','Double tap one'],['Your whole army','Space','Army'],['Build','B, then pick a building and click the ground. R turns it','Build, pick a building, tap the ground, then Build here'],['Make units','Click a building, then a picture','Tap a building, then a picture'],['Meeting point for new units','Click a building, then right click the ground','Tap a building, then Meet here'],['Fetch supplies','Trucks do it by themselves. Right click a cache to change it','Pick a truck, then tap a cache'],['Take an oil well','Buy it at the barracks, then right click the well with a rifle squad','Buy it at the barracks, then tap the well with a rifle squad'],['Repair a building','Right click it with engineers','Tap it with engineers'],['Move','Right click the ground','Tap the ground'],['Attack an enemy','Right click it','Tap it'],['Move, but stop to fight','F, then click','Attack, then tap'],['Stay and hold','H','Hold'],['Stop','X','Stop'],['Save a group','Ctrl and 1 to 9. Press the number to get it back',''],['Pause','Escape','The two bars, top left']];
-$('howto').innerHTML='<ul>'+HOW.map(([a,m,t])=>`<li class="mouse"><b>${a}</b><span>${m}</span></li>`+(t?`<li class="touch"><b>${a}</b><span>${t}</span></li>`:'')).join('')+'</ul>';
+// ---------- the menu. Keys come from data.js, where the tuning panel changes them
+const KEY=a=>DATA.keys.battle[a],cap=a=>({' ':'Space','':'no key'})[KEY(a)]??KEY(a).toUpperCase();
+const HOW=()=>[['Look round',`Drag with the right button, or ${cap('turnLeft')} and ${cap('turnRight')}`,'Turn two fingers'],['Move the camera',`${cap('up')} ${cap('left')} ${cap('down')} ${cap('right')}, the arrow keys, or the screen edge`,'Drag one finger'],['Zoom','Mouse wheel','Pinch'],['Select a unit','Click it. Hold Shift to add more','Tap it'],['Select a group','Drag a box round it','Tap Box, then drag'],['All of one kind','Double click one','Double tap one'],['Your whole army',cap('army'),'Army'],['Build',`${cap('build')}, then pick a building and click the ground. ${cap('turn')} turns it`,'Build, pick a building, tap the ground, then Build here'],['Make units','Click a building, then a picture','Tap a building, then a picture'],['Meeting point for new units','Click a building, then right click the ground','Tap a building, then Meet here'],['Fetch supplies','Trucks do it by themselves. Right click a cache to change it','Pick a truck, then tap a cache'],['Take an oil well','Buy it at the barracks, then right click the well with a rifle squad','Buy it at the barracks, then tap the well with a rifle squad'],['Repair a building','Right click it with engineers','Tap it with engineers'],['Move','Right click the ground','Tap the ground'],['Attack an enemy','Right click it','Tap it'],['Move, but stop to fight',`${cap('attack')}, then click`,'Attack, then tap'],['Stay and hold',cap('hold'),'Hold'],['Stop',cap('stop'),'Stop'],['Save a group','Ctrl and 1 to 9. Press the number to get it back',''],['Pause','Escape','The two bars, top left'],['Look something up',`${cap('wiki')} opens the wiki over the battle`,'Pause, then Wiki']];
+const teach=()=>{$('pturn').querySelector('kbd').textContent=cap('turn');$('howto').innerHTML='<ul>'+HOW().map(([a,m,t])=>`<li class="mouse"><b>${a}</b><span>${m}</span></li>`+(t?`<li class="touch"><b>${a}</b><span>${t}</span></li>`:'')).join('')+'</ul>'};teach();
 let panel='home',from='menu';
 function show(p){if(p==='back'){if(from==='pause'){from='menu';panel='home';setMode('play');$('menu').style.cssText='';$('paused').hidden=false;$('resume').focus();return}p='home'}panel=p;document.body.dataset.panel=p;for(const s of all('#menu section'))s.hidden=s.id!==p;const first=$(p).querySelector('button,a');if(p!=='home'||document.activeElement!==document.body)first?.focus({preventScroll:true})}
 for(const b of all('[data-go]'))b.onclick=()=>show(b.dataset.go);
@@ -44,7 +47,7 @@ function fly(){if(stage&&mode==='menu')fast=2.6}let fast=0;
 const PARADE={tank:[[9,-690],[-9,-690],[9,-672],[-9,-672],[27,-681],[-27,-681]],carrier:[[14,-712],[-14,-712],[33,-712]]};
 function parade(){match=riverMatch({army:forces(PARADE)});stage?.map.parts.plants?.userData.mow?.();think=null;side=set.side;army.bind(match);fx.clear();hud.clear();chosen.clear()}
 $('start').onclick=()=>{if(!stage){waiting=true;setMode('load');return}begin()};
-let seeds=0;function begin(seed=Q.get('seed')||`${Date.now()}-${seeds++}`){waiting=false;side=set.side;match=riverMatch({seed});stage.map.parts.plants?.userData.mow?.();laying=null;place.hidden=true;tip='';think=makeEnemy(match,1-side,set.level);army.bind(match);fx.clear();hud.clear();chosen=new Set();cardKey='';groups.length=0;ended=0;lag=0;mouse.mode='';
+let seeds=0,haste=1,asleep=false;function begin(seed=Q.get('seed')||`${Date.now()}-${seeds++}`){waiting=false;side=set.side;match=riverMatch({seed});stage.map.parts.plants?.userData.mow?.();laying=null;place.hidden=true;tip='';think=makeEnemy(match,1-side,set.level);army.bind(match);fx.clear();hud.clear();chosen=new Set();cardKey='';groups.length=0;ended=0;lag=0;haste=1;asleep=false;tuned();mouse.mode='';
   const g=side?-1:1,[x,z]=spot(0,-858*g),t=stage.t,v=stage.v;Object.assign(t,{x,z,yaw:side?Math.PI:0,pit:0,zoom:.44});v.yaw=near(v.yaw,t.yaw);$('end').hidden=$('paused').hidden=true;setMode('play');document.activeElement?.blur();chosen=new Set(match.units.filter(u=>u.side===side&&u.type==='centre').map(u=>u.id));tell('Build your base, then destroy theirs')}
 function finish(){const won=match.over.winner===side,lost=match.over.winner===1-side,e=$('end');e.style.backgroundImage=`linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won?'victory':'defeat'}.webp)`;$('eh').textContent=won?'Victory':lost?'Defeat':'Draw';
   $('why').textContent=won?'Every enemy building is destroyed.':lost?'You have no buildings left.':'Both sides fell at the same moment.';
@@ -53,13 +56,22 @@ const leave=()=>{$('end').hidden=$('paused').hidden=true;from='menu';parade();se
 $('again').onclick=()=>begin();$('tomenu').onclick=$('quit').onclick=leave;
 const pause=on=>{if(mode!=='play'||match.over)return;$('paused').hidden=!on;if(on)$('resume').focus()};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 for(const b of all('[data-pause]'))b.onclick=()=>{$('paused').hidden=true;from='pause';show(b.dataset.pause);$('menu').style.cssText='opacity:1;visibility:visible;background:#17130ed0';setMode('panel')};
-const running=()=>mode==='play'&&$('paused').hidden;
+const running=()=>mode==='play'&&$('paused').hidden&&$('sheet').hidden;
+// the wiki and the tuning panel open over the battle, which waits. They are the same pages as outside the game
+const sheet=(page,hash='')=>{const s=$('sheet');s.querySelector('iframe')?.remove();s.hidden=!page;if(!page){window.focus();if($('paused').hidden)document.activeElement?.blur();else $('resume').focus();return}keys.clear();const f=document.createElement('iframe');f.title=page==='wiki'?'Wiki':'Tuning';f.src=`${page}.html?in${hash}`;s.prepend(f);
+  f.onload=()=>{f.contentWindow.focus();f.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented)sheet()})}};
+$('sheet').querySelector('button').onclick=()=>sheet();for(const b of all('[data-sheet]'))b.onclick=()=>sheet(b.dataset.sheet,about());
+// the page about what is selected
+const about=()=>{const u=match&&[...chosen].map(i=>match.byId.get(i)).find(u=>u&&alive(u));return u?'#/unit/'+spec(u).ids[side]:''};
+// numbers changed in the panel reach the battle at once. Units keep the same share of their health
+const tuned=()=>{const d=draft(),n=d.on?Object.keys(d.changes).length:0,was=match&&new Map(match.units.map(u=>[u,spec(u).health]));retune(d.on?d.changes:{});if(match)for(const u of match.units){if(alive(u))u.health*=spec(u).health/was.get(u);u.cool=spec(u).weapons.map((w,i)=>Math.min(u.cool[i]||0,w.reload))}cardKey='';teach();$('testing').hidden=!n;$('testing').textContent=n===1?'1 test number':`${n} test numbers`};
+addEventListener('storage',e=>{if(e.key===PLACE)tuned()});
 addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause(true)});
 
 // ---------- what the player is told
 const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;let hush=0;
 function tell(s,bad){const e=$('say');e.textContent=s;e.className=bad?'on bad':'on';hush=bad?3:4.5}
-let cardKey='';function cards(){const us=match.units.filter(u=>chosen.has(u.id));for(const u of us)if(!alive(u))chosen.delete(u.id);const by={};for(const u of us)if(alive(u))(by[u.type]||=[]).push(u);const types=Object.keys(TYPES).filter(t=>by[t]),key=types.map(t=>t+by[t].length+':'+Math.round(by[t].reduce((n,u)=>n+u.health,0)/by[t].length)).join();
+function cards(){const us=match.units.filter(u=>chosen.has(u.id));for(const u of us)if(!alive(u))chosen.delete(u.id);const by={};for(const u of us)if(alive(u))(by[u.type]||=[]).push(u);const types=Object.keys(TYPES).filter(t=>by[t]),key=types.map(t=>t+by[t].length+':'+Math.round(by[t].reduce((n,u)=>n+u.health,0)/by[t].length)).join();
   const S=match.sides[side],one=us.filter(alive).length===1&&spec(us[0]).house?us[0]:null,choices=one?done(one)?spec(one).makes:[]:types[0]==='engineer'&&types.length===1?BUILDINGS:[],why=choices.map(t=>lacks(match,side,t));
   for(const b of all('#orders [data-o]'))if(['advance','hold','stop'].includes(b.dataset.o))b.disabled=!types.some(t=>TYPES[t].move);
   const list=key+(one?[one.id,one.queue.join(),done(one)].join():'')+why.join()+[...S.has].join();if(one)for(const b of all('#cards .run'))b.style.width=one.queue.length?one.work/(SPECS[side][one.queue[0]]||UPGRADES[one.queue[0]]).time*100+'%':'0';if(list===cardKey)return;cardKey=list;const box=$('cards'),kept=box.scrollLeft;box.textContent=$('acts').textContent='';
@@ -139,19 +151,19 @@ function hands(cv){const P=new Map();let how='',start=null,pd=0,pa=0;const T=()=
     if(pick(x,y,e.shiftKey))return;if(finger&&mine().length)send(x,y,'move');else{const o=hud.site(x,y,match);if(o)tell(o.kind==='cache'?`${o.name}: ${o.left?'$'+o.left.toLocaleString('en')+' left':'empty'}`:`${o.name}: ${o.flag[side]<0?'nobody holds it':o.flag[side]===side?'yours':'held by the enemy'}`);if(!e.shiftKey)chosen.clear()}};
   cv.addEventListener('pointerup',e=>up(e));cv.addEventListener('pointercancel',e=>up(e,true));document.addEventListener('pointerleave',()=>mouse.on=false);
   const mini=$('mini');let held=false;const go=e=>{const[x,z]=hud.place(e,side);T().x=x;T().z=z};mini.oncontextmenu=e=>e.preventDefault();mini.addEventListener('pointerdown',e=>{if(!running())return;mini.setPointerCapture(e.pointerId);if(e.button===2||mouse.mode==='advance'){const[x,z]=hud.place(e,side),k=mouse.mode==='advance'?'advance':'move';if(give({kind:k,x,z}))hud.call(x,z,k==='advance');if(mouse.mode)arm(mouse.mode);return}held=true;go(e)});mini.addEventListener('pointermove',e=>{mouse.on=false;if(held)go(e)});for(const n of['pointerup','pointercancel'])mini.addEventListener(n,()=>held=false);
-  addEventListener('keydown',e=>{if(e.key==='Escape'){if(mode==='panel'||mode==='menu'&&panel!=='home')show('back');else if(mode==='play'){if(laying)stopLaying();else if(mouse.mode)arm(mouse.mode);else pause($('paused').hidden)}return}if(!running()||e.altKey||e.metaKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sheet').hidden){sheet();return}if(mode==='panel'||mode==='menu'&&panel!=='home')show('back');else if(mode==='play'){if(laying)stopLaying();else if(mouse.mode)arm(mouse.mode);else pause($('paused').hidden)}return}if(!$('sheet').hidden)return;if(!running()||e.altKey||e.metaKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;
     if(/^[1-9]$/.test(k)){e.preventDefault();if(e.ctrlKey){groups[k]=mine();tell(`Group ${k} saved`)}else if(groups[k]){const us=groups[k].filter(i=>alive(match.byId.get(i)));if(us.length&&us.length===chosen.size&&us.every(i=>chosen.has(i))){const u=match.byId.get(us[0]);T().x=u.x;T().z=u.z}chosen=new Set(us)}return}if(e.ctrlKey)return;
-    if(k===' '){e.preventDefault();command.all()}else if(k==='b')command.build();else if(k==='r'&&laying)turnIt();else if(k==='f')command.advance();else if(k==='h')command.hold();else if(k==='x')command.stop();else if(k==='+'||k==='=')T().zoom=Math.min(.8,T().zoom+.05);else if(k==='-')T().zoom=Math.max(.12,T().zoom-.05);else keys.add(k)});
+    const is=a=>k===KEY(a)&&k;if([' ','Tab'].includes(k)||/^F\d/.test(k)&&(is('wiki')||is('tuning')))e.preventDefault();if(is('army'))command.all();else if(is('build'))command.build();else if(is('turn')&&laying)turnIt();else if(is('attack'))command.advance();else if(is('hold'))command.hold();else if(is('stop'))command.stop();else if(is('wiki'))sheet('wiki',about());else if(is('tuning'))sheet('tune',about());else if(is('zoomIn')||KEY('zoomIn')==='+'&&k==='=')T().zoom=Math.min(.8,T().zoom+.05);else if(is('zoomOut'))T().zoom=Math.max(.12,T().zoom-.05);else keys.add(k)});
   addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));addEventListener('blur',()=>{keys.clear();mouse.on=false})}
-function travel(dt){const on=(...k)=>k.some(k=>keys.has(k))?1:0,E=3,edge=set.edge==='on'&&mouse.on&&!mouse.box;let f=on('w','ArrowUp')-on('s','ArrowDown'),g=on('d','ArrowRight')-on('a','ArrowLeft');if(edge){if(mouse.y<=E)f=1;if(mouse.y>=innerHeight-1-E)f=-1;if(mouse.x<=E)g=-1;if(mouse.x>=innerWidth-1-E)g=1}
-  const s=Math.max(8,reach(stage.t.zoom)*.75)*dt*set.speed;if(f||g)stage.pan(-g*s,f*s);const r=on('e')-on('q');if(r)stage.t.yaw+=r*dt*1.5}
+function travel(dt){const on=(...k)=>k.some(k=>keys.has(k))?1:0,E=3,edge=set.edge==='on'&&mouse.on&&!mouse.box;let f=on(KEY('up'),'ArrowUp')-on(KEY('down'),'ArrowDown'),g=on(KEY('right'),'ArrowRight')-on(KEY('left'),'ArrowLeft');if(edge){if(mouse.y<=E)f=1;if(mouse.y>=innerHeight-1-E)f=-1;if(mouse.x<=E)g=-1;if(mouse.x>=innerWidth-1-E)g=1}
+  const s=Math.max(8,reach(stage.t.zoom)*.75)*dt*set.speed;if(f||g)stage.pan(-g*s,f*s);const r=on(KEY('turnRight'))-on(KEY('turnLeft'));if(r)stage.t.yaw+=r*dt*1.5}
 
 // ---------- every picture
 let lag=0,count=0,lift=0,corners=[];
 function frame(dt){const {v,t}=stage;
   if(mode==='menu'||mode==='load'||mode==='panel'&&!think){drift+=dt;const p=pose();fast=Math.max(0,fast-dt);p.yaw=near(p.yaw,v.yaw);Object.assign(t,p)}
   else if(running())travel(dt);
-  if(running()||mode==='over'||match.over&&mode==='play'){lag=Math.min(.35,lag+dt);while(lag>=DT){lag-=DT;army.remember();think?.();step(match);hear()}if(match.over&&mode==='play'&&!ended)ended=2.6;if(ended&&mode==='play'&&(ended-=dt)<=0)finish()}
+  if(running()||mode==='over'||match.over&&mode==='play'){lag=Math.min(.35*haste,lag+dt*haste);while(lag>=DT){lag-=DT;army.remember();if(!asleep)think?.();step(match);hear()}if(match.over&&mode==='play'&&!ended)ended=2.6;if(ended&&mode==='play'&&(ended-=dt)<=0)finish()}
   const live=mode==='play'||mode==='over';if(count%8===0)stage.map.parts.sites?.userData.show(match.sites.map(s=>({left:s.left/(s.full||1),flag:mode==='menu'?s.side:s.flag[side]})));army.ghost=laying&&live?{...laying,side}:null;if(laying&&count%6===0)check();
   stage.frame(dt,()=>{{// on a phone held upright the menu covers the lower part, so the picture moves up
     const want=!live&&tall()?panel==='setup'?.25:.1:0;lift+=(want-lift)*Math.min(1,dt*(live?20:5));const C=stage.camera;if(lift>.004)C.setViewOffset(innerWidth,innerHeight,0,innerHeight*lift,innerWidth,innerHeight);else if(C.view)C.clearViewOffset()}
@@ -169,6 +181,8 @@ async function boot(){let n=0;const bar=$('load').querySelector('b'),up=x=>bar.s
   // the picture gives way to the live map once the first tanks stand there
   const first=setInterval(()=>{if(army.kinds.get('tank1')?.ready){clearInterval(first);document.body.classList.add('live')}},100);
   army.ready.then(()=>{clearInterval(every);up(1);if(waiting)begin();window.ready=1});
-  // for tests
-  window.game={reach,lay,put,raise,get laying(){return laying},stage:s,army,fx,hud,frame,begin,get match(){return match},get mode(){return mode},select:ids=>{chosen=new Set(ids)},order:o=>order(match,side,o),chosen:()=>[...chosen],project:(u)=>{const l=army.look(u);return hud.screen(s.camera,l.X,l.y+1,l.Z)}}}
+  // for tests, and for the tuning panel while it lies over a battle. who: 0 is the player's side, 1 the enemy
+  const test={on:()=>mode==='play'&&!match.over,speed(n){haste=n;return`Speed × ${n}`},money(who,n){match.sides[who?1-side:side].money+=n},sleep(){asleep=!asleep;return asleep?'The enemy player does nothing now':'The enemy player is awake'},
+    add(type,who,n){const s=who?1-side:side,t=stage.t,T=SPECS[s][type],a=s?-Math.PI/2:Math.PI/2;if(match.units.filter(u=>u.side===s&&alive(u)&&spec(u).move).length+n>MOST)return`${MOST} units is the most`;for(let i=0;i<n;i++){let x=t.x+(i-(n-1)/2)*(T.radius*2+4),z=t.z+(who?-1:1)*(side?-1:1)*70;if(T.move!=='air')[x,z]=match.nav.near(T.move,x,z);spawn(match,{side:s,type,x,z,turn:a})}return`${T.name[s]}: ${n} more, in the middle of your view`}};
+  window.game={test,sheet,reach,lay,put,raise,get laying(){return laying},stage:s,army,fx,hud,frame,begin,get match(){return match},get mode(){return mode},select:ids=>{chosen=new Set(ids)},order:o=>order(match,side,o),chosen:()=>[...chosen],project:(u)=>{const l=army.look(u);return hud.screen(s.camera,l.X,l.y+1,l.Z)}}}
 boot().catch(e=>{console.error(e);$('note').textContent='This browser could not start the 3D view. Try a current version of Chrome, Edge or Safari.';setMode('menu');$('start').disabled=true});
