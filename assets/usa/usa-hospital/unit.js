@@ -141,7 +141,7 @@ function yard(b){
   for(const[x,z,w,h,d,m,y,r]of[[4.7,2.35,.9,.42,.6,OLV,0,.06],[4.7,2.35,.8,.36,.5,CAN2,.42,-.05],[8.7,3.05,1.1,.55,.75,TAN2,0,.1],[8.65,3.0,.9,.40,.6,OLV,.55,-.05],[8.8,7.6,1.0,.6,.7,OLV,0,-.08],[7.7,7.75,.9,.45,.6,CAN2,0,.12]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const z of[1.42,1.72])for(const x of[X1+.18]){b.at(x+.12,S+.12,z,0,0,PI/2-.10).at(1.15,0,0);for(const s of[-1,1])b.bar([-1.14,0,s*.05],[1.14,0,s*.05],.017,STEEL,7);b.bag(0,.0,0,1.8,.10,.17,HEM,z*7,12);for(const u of[-.6,0,.6])b.box(u,0,0,.04,.12,.19,.01,STRAP);b.pop().pop()}
   // wash stand with taps, by the entrance
-  b.at(7.0,S,1.55);for(const x of[-.55,.55])for(const z of[-.2,.2])b.bar([x,0,z],[x,.86,z],.02,STEEL,6);b.box(0,.86,0,1.3,.16,.50,.02,STEEL);b.box(0,.945,0,1.15,.012,.38,.003,shade(STEEL,.45));b.bar([-.55,1.22,-.2],[.55,1.22,-.2],.018,STEEL,7);for(const x of[-.35,0,.35]){b.bar([x,1.22,-.2],[x,1.22,-.04],.012,STEEL,6);b.bar([x,1.22,-.04],[x,1.14,-.04],.012,STEEL,6)}for(const x of[-.55,.55])b.bar([x,.9,-.2],[x,1.22,-.2],.016,STEEL,6);b.bag(0,.40,0,.5,.34,.34,shade(WHT,.45),3,12);b.pop();
+  b.at(7.42,S,1.45);for(const x of[-.55,.55])for(const z of[-.2,.2])b.bar([x,0,z],[x,.86,z],.02,STEEL,6);b.box(0,.86,0,1.3,.16,.50,.02,STEEL);b.box(0,.945,0,1.15,.012,.38,.003,shade(STEEL,.45));b.bar([-.55,1.22,-.2],[.55,1.22,-.2],.018,STEEL,7);for(const x of[-.35,0,.35]){b.bar([x,1.22,-.2],[x,1.22,-.04],.012,STEEL,6);b.bar([x,1.22,-.04],[x,1.14,-.04],.012,STEEL,6)}for(const x of[-.55,.55])b.bar([x,.9,-.2],[x,1.22,-.2],.016,STEEL,6);b.bag(0,.40,0,.5,.34,.34,shade(WHT,.45),3,12);b.pop();
   // flag pole
   b.post(8.5,S-.05,-4.65,.22,.30,CONCRETE,18,.03);b.post(8.5,S+.2,-4.65,.05,7.2,shade(WHT,.7,{r:.5}),14,.01);b.post(8.5,S+7.4,-4.65,.085,.12,MAT.brass,12,.05);b.bar([8.56,1.2,-4.65],[8.56,7.4,-4.65],.006,STRAP,4);
   b.at(8.45,S+5.9,-4.65,0,-.95,0);K.flag(b,2.2,1.25,(u,v)=>u<.4&&v>6/13?NAVY:Math.floor(v*13)%2?CLOTHWHITE:STRIPE,20,13,[...Array(9).keys()].flatMap(r=>[...Array(r%2?5:6).keys()].map(c=>[.4*(c+(r%2?1:.5))/6,6/13+7/13*(r+.5)/9,.04])));b.pop();
@@ -184,9 +184,9 @@ export function build(){
   // clean rooms: drawn CLEAR metres higher and set back down, so the paint doesn't put road dust on them
   const inside=mk(shape(b=>{b.at(0,CLEAR,0);ward(b);b.pop()}),'ward');inside.position.y=-CLEAR;root.add(inside);
   copies('bed',shape(b=>{b.at(0,CLEAR,0);K.wardBed(b,shade(OLV,1.25),{k:.80});b.pop()}),[-2.05,.35,2.75].flatMap(x=>[[x,S+.02-CLEAR,DZ+2.82,PI],[x,S+.02-CLEAR,DZ-2.82,0]]).concat([[4.85,S+.02-CLEAR,DZ-2.82,0]]));
-  copies('stretcher',shape(b=>K.stretcher(b,shade(CAN2,1.15))),[[1.0,S,-5.62],[-1.55,S,-5.62],[8.35,S,1.35,.08]]);
+  copies('stretcher',shape(b=>K.stretcher(b,shade(CAN2,1.15))),[[1.0,S,-5.62],[-1.55,S,-5.62],[8.35,S,2.20,.03]]);
   copies('basket_wall',shape(b=>K.basketWall(b,4,{seed:2})),[[9.12,S,6.35,PI/2],[6.35,S,8.60]]);
-  copies('floodlight',shape(b=>K.floodlight(b,4.6,TAN2)),[[4.45,S,8.62,-.5],[5.9,S,-4.75,.2],[-9.7,S,8.6,PI-.6]]);
+  copies('floodlight',shape(b=>K.floodlight(b,4.6,TAN2)),[[4.45,S,8.62,-.5],[6.55,S,-4.85,.2],[-9.7,S,8.6,PI-.6]]);
   copies('cooler',cooler(),[[6.72,0,3.40],[6.72,0,6.05]]);
   const blades=fan(),fans=[3.40,6.05].map((z,i)=>{const g=new THREE.Group();g.name=`fan_${i+1}`;g.position.set(6.72,0,z);g.rotation.y=i;g.add(mk(blades,`fan_${i+1}_mesh`));root.add(g);return{node:g,name:g.name,axis:'y',speed:14}});
   const moving=[1,-1].map(s=>{const name=s>0?'door_right':'door_left';return{node:K.hinged(root,mk(leaf(s),''),name,[PX+.10,0,DZ+s*DW/2]),name,axis:[0,1,0],limits:s>0?[-100,0]:[0,100],moves:{doors:[[0,0],[1,-100*s]]}}});
