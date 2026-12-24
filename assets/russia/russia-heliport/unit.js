@@ -1,6 +1,6 @@
 // Russian Heliport: makes, rearms and repairs helicopters. x forward, y up, z right, metres.
 // Our own design. It is put together from real things found at army aviation sites: a pad of precast airfield slabs, pierced steel mats,
-// a concrete and brick workshop with a heliSheet roof and two steel swing doors, a brick control hut with a glazed upper room,
+// a concrete and brick workshop with a corrugated roof and two steel swing doors, a brick control hut with a glazed upper room,
 // steel fuel tanks on saddles, a red fire board, trolleys with missiles in tubes and rocket pods, sandbags, netting and cast fencing.
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
@@ -48,10 +48,11 @@ function pad(b){const[x,z]=PAD,y=PT+.006,R=K.dice(77);
   b.box(x,S+.004,z,18.12,.010,18.12,.002,shade(DARK,.8,{m:0,r:.92}));
   for(let i=0;i<3;i++)for(let j=0;j<9;j++){const X=x-6+i*6,Z=z-8+j*2;b.box(X,S+.014,Z,5.955,.032,1.955,.010,shade(CONCRETE,.80+R()*.26));for(const s of[-1,1])for(const q of[-1,1])K.flat(b,[[X+s*2.2-.1,Z+q*.8-.05],[X+s*2.2+.1,Z+q*.8-.05],[X+s*2.2+.1,Z+q*.8+.05],[X+s*2.2-.1,Z+q*.8+.05]],PT+.004,DARK)}
   // white ring, corner marks, middle cross and yellow guide lines
-  K.ringMark(b,x,z,5.7,6.05,y,ROADPAINT,{n:80,gap:.0,seed:3});K.ringMark(b,x,z,1.5,1.72,y,ROADPAINT,{n:36,seed:6});
+  K.ringMark(b,x,z,5.7,6.05,y,ROADPAINT,{n:80,gap:.0,seed:3});K.ringMark(b,x,z,1.95,2.17,y,ROADPAINT,{n:40,seed:6});
+  for(const s of[-1,1])K.lineMark(b,[x-1.2,z+s*.72],[x+1.2,z+s*.72],.36,y,ROADPAINT,{dash:[.8,0],seed:40+s});K.lineMark(b,[x,z-.54],[x,z+.54],.36,y,ROADPAINT,{dash:[.54,0],seed:43});
   for(const s of[-1,1])for(const q of[-1,1]){K.lineMark(b,[x+s*8.55,z+q*8.55],[x+s*5.9,z+q*8.55],.36,y,ROADPAINT,{dash:[.9,0],seed:4+s});K.lineMark(b,[x+s*8.55,z+q*8.37],[x+s*8.55,z+q*5.9],.36,y,ROADPAINT,{dash:[.9,0],seed:9+q})}
-  for(const s of[-1,1]){K.lineMark(b,[x+s*8.55,z-4.6],[x+s*8.55,z+4.6],.18,y,ROADPAINT,{dash:[1.0,.8],seed:15+s});K.lineMark(b,[x-4.6,z+s*8.55],[x+4.6,z+s*8.55],.18,y,ROADPAINT,{dash:[1.0,.8],seed:18+s});K.lineMark(b,[x-1.2,z+s*1.72],[x-1.2,z+s*4.0],.30,y,ROADPAINT,{dash:[.8,0],seed:24+s})}
-  K.lineMark(b,[x+1.72,z],[x+8.3,z],.22,y+.002,AMBER,{dash:[1.1,0],seed:31});K.lineMark(b,[x-1.72,z],[x-8.3,z],.22,y+.002,AMBER,{dash:[1.1,0],seed:32});
+  for(const s of[-1,1]){K.lineMark(b,[x+s*8.55,z-4.6],[x+s*8.55,z+4.6],.18,y,ROADPAINT,{dash:[1.0,.8],seed:15+s});K.lineMark(b,[x-4.6,z+s*8.55],[x+4.6,z+s*8.55],.18,y,ROADPAINT,{dash:[1.0,.8],seed:18+s});K.lineMark(b,[x-1.2,z+s*2.3],[x-1.2,z+s*4.3],.30,y,ROADPAINT,{dash:[.8,0],seed:24+s})}
+  K.lineMark(b,[x+2.17,z],[x+8.3,z],.22,y+.002,AMBER,{dash:[1.1,0],seed:31});K.lineMark(b,[x-2.17,z],[x-8.3,z],.22,y+.002,AMBER,{dash:[1.1,0],seed:32});
   for(let i=0;i<8;i++){const a=(i+.5)*PI/4;b.post(x+cos(a)*4.9,PT,z+sin(a)*4.9,.11,.008,DARK,14,.002);K.torus(b,x+cos(a)*4.9,PT+.014,z+sin(a)*4.9,.06,.011,STEEL,PI/2,0,0,12)}
 }
 
@@ -64,7 +65,7 @@ function workshop(b){
   for(const s of[-1,1]){b.box(FX+.06,(S+EV)/2,SZ+s*(D/2-.16),.34,EV-S,.38,.03,PANEL);b.box(FX+.05,(S+DH)/2,SZ+s*(DW/2+.14),.24,DH-S,.28,.025,CONCRETE);b.box(FX+.26,S+.45,SZ+s*(DW/2+.34),.24,.9,.24,.03,shade(CONCRETE,.95));for(const y of[.62,.80])b.box(FX+.26,y+.02,SZ+s*(DW/2+.34),.252,.08,.252,.004,y>.7?SIGNRED:ROADPAINT)}
   b.box(FX+.05,DH+.16,SZ,.28,.32,DW+.56,.025,CONCRETE);for(const x of[BX,FX])for(const z of[Z0,Z1])b.box(x+(x<-10?.02:-.02),(S+EV)/2,z,.30,EV-S,.30,.025,PANEL);
   for(const z of[Z0,Z1])b.box((BX+FX)/2,S+.14,z+sign(z-SZ)*.08,L,.28,.14,.02,CONCRETE_DARK);b.box((BX+FX)/2,EV-.06,Z0,L+.1,.16,.36,.02,CONCRETE);b.box((BX+FX)/2,EV-.06,Z1,L+.1,.16,.36,.02,CONCRETE);
-  // gable ends in heliSheet metal, ventilator, rafters and the roof
+  // gable ends in corrugated metal, ventilator, rafters and the roof
   for(const[x,s]of[[FX,1],[BX,-1]]){const g=[[Z0+.05,EV],[Z1-.05,EV],[SZ,RG-.04]];b.loft(g.map(([z,y])=>[x-s*.10,y,z]),g.map(([z,y])=>[x,y,z]),.01,GRN);for(let i=1;i<24;i++){const z=Z0+i*D/24,h=(1-abs(z-SZ)/(D/2))*(RG-.06-EV);if(h>.12)b.box(x+s*.012,EV+h/2,z,.035,h,.09,.008,GRN)}}
   onWall(b,'front',FX+.03,5.05,SZ,b=>K.louvre(b,1.1,.55,DARK,GRN2));
   const e=.42,o=.45,ye=EV+.05-(RG-EV)/(D/2)*o;for(const s of[-1,1]){const z=SZ+s*(D/2+o);K.heliSheet(b,[BX-e,ye+.10,z],[FX+e,ye+.10,z],[BX-e,RG+.08,SZ],[FX+e,RG+.08,SZ],46,TIN);
@@ -127,9 +128,9 @@ function hut(b){
   onWall(b,'right',U[1]-.62,y0,U[3]+.02,b=>K.door(b,GRN,GRN2,{w:.86,h:2.0,lamp:false}));
   // hipped metal roof with wide eaves
   const R=(g,y)=>[[U[0]-g,y,U[2]-g],[U[1]+g,y,U[2]-g],[U[1]+g,y,U[3]+g],[U[0]-g,y,U[3]+g]];b.loft(R(.62,TH-.12),R(.62,TH+.04),.02,GRN2);b.loft(R(.60,TH+.035),R(-1.35,TH+.85),.02,TIN);for(let i=1;i<9;i++)for(const s of[-1,1]){const t=i/9*2-1,k=1-abs(t)*.0,L=(v,q)=>v+q,a=.60,m=min(1,(1-abs(t))*(lx/2+a)/(a+1.35)),zz=(U[2]+U[3])/2,xx=(U[0]+U[1])/2,H=lx/2+a,yv=u=>TH+.055+.815*u;b.bar([xx+t*H,yv(0),zz+s*H],[xx+t*H,yv(m),zz+s*(H-1.95*m)],.016,TIN,4);b.bar([xx+s*H,yv(0),zz+t*H],[xx+s*(H-1.95*m),yv(m),zz+t*H],.016,TIN,4)}
-  // railings on the walkway and steel stairs up to it along the right side
-  const y=TF+.04,ex=TX1+1.0,ez=TZ1+1.0;K.railing(b,[[TX0,y,ez],[ex-1.20,y,ez]],GRN2);K.railing(b,[[ex,y,ez],[ex,y,TZ0-.05],[TX1,y,TZ0-.05]],GRN2);K.railing(b,[[TX0-.05,y,TZ1],[TX0-.05,y,ez]],GRN2);
-  const n=17,run=.25;b.at(ex-.62,S,ez+.08+n*run,0,PI/2,0);K.stairs(b,n,GRN2,DARK,{rise:(TF+.04-S)/n,run,w:.95});b.pop();
+  // railings on the walkway and steel stairs up to it from the front
+  const y=TF+.04,ex=TX1+1.0,ez=TZ1+1.0;K.railing(b,[[TX0,y,ez],[ex,y,ez]],GRN2);K.railing(b,[[ex,y,5.10],[ex,y,TZ0-.05],[TX1,y,TZ0-.05]],GRN2);K.railing(b,[[TX0-.05,y,TZ1],[TX0-.05,y,ez]],GRN2);
+  const n=17,run=.23;b.at(ex+.08+n*run,S,5.65,0,PI,0);K.stairs(b,n,GRN2,DARK,{rise:(TF+.04-S)/n,run,w:.95});b.pop();
   // roof kit: aerials, searchlight on a post, loudspeakers, chimney
   const r=TH+.75;for(const[x,z,h]of[[cx-.35,cz-.35,3.4],[cx+.3,cz+.35,2.6]]){b.at(x,r,z);K.whip(b,h,-.04);b.pop()}b.post(cx+.42,r-.05,cz-.42,.035,1.35,GRN2,10);b.post(TX0+.7,TH+.2,TZ0+.75,.11,1.1,DARK,14,.01);b.post(TX0+.7,TH+1.32,TZ0+.75,.18,.05,DARK,16,.01);
   for(const s of[-1,1]){b.at(U[1]+.55,TH+.18,cz+s*1.5,0,-s*.5,0);b.box(0,-.02,0,.08,.12,.08,.008,GRN2);b.at(0,.16,0).lathe([[-.16,0],[-.16,.06],[-.02,.07],[.20,.20],[.21,.20],[.02,.05]],16,shade(GRN,1.1)).pop();b.pop()}
@@ -163,7 +164,7 @@ function yard(b){
   for(const[x,z,w,h,d,m,y,r]of[[-9.2,.2,1.1,.55,.7,GRN2,0,.1],[-9.2,.2,.9,.4,.55,OLV,.56,.02],[-8.0,.15,.9,.5,.6,OLV,0,-.1]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const[x,z]of[[-13.9,11.0],[-13.25,11.1],[-13.7,10.4]])K.barrel(b,x,S,z,GRN);for(let i=0;i<4;i++){b.at(-2.0-i*.21,S,11.2,0,PI/2,0);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
   // spare steel mats stacked on timbers
-  b.at(-7.3,S,6.5);for(const u of[-1.1,1.1])b.box(u,.05,0,.10,.10,1.0,.006,shade(CANV,.6));for(let i=0;i<8;i++)b.box((i%2)*.05,.115+i*.03,-.2+(i%2)*.4,3.05,.024,.37,.004,shade(STEEL,.8+.08*(i%4)));b.pop();
+  b.at(-7.5,S,6.95);for(const u of[-1.1,1.1])b.box(u,.05,0,.10,.10,1.0,.006,shade(CANV,.6));for(let i=0;i<8;i++)b.box((i%2)*.05,.115+i*.03,-.2+(i%2)*.4,3.05,.024,.37,.004,shade(STEEL,.8+.08*(i%4)));b.pop();
 }
 
 export function build(){
@@ -179,10 +180,10 @@ export function build(){
   const L=[],[px,pz]=PAD;for(let i=0;i<5;i++){const t=-7.6+i*3.8;for(const s of[-1,1])L.push([px+t,S,pz+s*9.25],[px+s*9.2,S-.0,pz+t])}
   copies('edge_light',shape(b=>K.edgeLight(b)),L.map(([x,y,z])=>[x>14.5?14.55:x,y,z]));
   copies('steel_mat',shape(b=>K.piercedMat(b,7,shade(STEEL,1.15,{r:.8,m:.35,p:.6}),{seed:3})),[[-5.2,S,SZ-1.53],[-5.2,S,SZ+1.53],[2.4,S,8.9]]);
-  copies('missile_trolley',shape(b=>{K.weaponTrailer(b,2.6,1.05,GRN,GRN2);b.at(0,.54,0);K.tubePack(b,2.95,.095,3,2,shade(OLV,.85,{r:.7}),GRN2);b.pop()}),[[8.6,S,8.55,.08],[-4.3,S,4.3,PI/2+.35]]);
-  copies('rocket_trolley',shape(b=>{K.weaponTrailer(b,2.2,1.25,GRN,GRN2);for(const s of[-1,1]){for(const u of[-.45,.45])b.prism([[u-.05,.50],[u+.05,.50],[u+.05,.64],[u-.05,.64]],s*.31-.24,s*.31+.24,.01,GRN2);b.at(0,.88,s*.31);K.rocketPod(b,1.70,.26,[1,7,12],shade(GRN,1.05),shade(OLV,1.1));b.pop()}}),[[12.2,S,8.5,-.12]]);
-  copies('work_platform',shape(b=>K.workStand(b,7,GRN,DARK)),[[-6.1,S,2.6,PI/2]]);
-  root.add(mk(shape(b=>{const f=(u,v)=>[6.0+7.8*u,3.0-.45*v+.10*cos(u*4*PI)-.30*sin(PI*v)*(1-.4*abs(sin(u*2*PI))),8.9+v*2.9];K.camoNet(b,f,[CAN2,OLV,GRN,PAN],{n:1500,seed:6});for(const u of[0,.5,1])for(const v of[0,1]){const p=f(u,v);b.bar([p[0],S,p[2]],[p[0],p[1]+.05,p[2]],.03,GRN2,7)}}),'net'));
+  copies('missile_trolley',shape(b=>{K.weaponTrailer(b,2.6,1.05,GRN,GRN2);b.at(0,.54,0);K.tubePack(b,2.95,.095,3,2,shade(OLV,.85,{r:.7}),GRN2);b.pop()}),[[8.6,S,8.15,.05],[-4.65,S,2.6,PI/2+.08]]);
+  copies('rocket_trolley',shape(b=>{K.weaponTrailer(b,2.2,1.25,GRN,GRN2);for(const s of[-1,1]){for(const u of[-.45,.45])b.prism([[u-.05,.50],[u+.05,.50],[u+.05,.64],[u-.05,.64]],s*.31-.24,s*.31+.24,.01,GRN2);b.at(0,.88,s*.31);K.rocketPod(b,1.70,.26,[1,7,12],shade(GRN,1.05),shade(OLV,1.1));b.pop()}}),[[12.0,S,8.1,-.08]]);
+  copies('work_platform',shape(b=>K.workStand(b,7,GRN,DARK)),[[-6.9,S,2.7,PI/2]]);
+  root.add(mk(shape(b=>{const f=(u,v)=>[6.0+7.8*u,3.0-.45*v+.10*cos(u*4*PI)-.30*sin(PI*v)*(1-.4*abs(sin(u*2*PI))),8.9+v*2.9];K.camoNet(b,f,[CAN2,OLV,GRN,PAN],{n:1100,seed:6});for(const u of[0,.5,1])for(const v of[0,1]){const p=f(u,v);b.bar([p[0],S,p[2]],[p[0],p[1]+.05,p[2]],.03,GRN2,7)}}),'net'));
   // two swing doors
   const moving=[1,-1].map(s=>{const name=s>0?'door_right':'door_left';return{node:K.hinged(root,mk(leaf(s),''),name,[HX,0,SZ+s*DW/2]),name,axis:[0,1,0],limits:s>0?[-100,0]:[0,100],moves:{doors:[[0,0],[1,-100*s]]}}});
   const spin=new THREE.Group();spin.name='wind_gauge';spin.position.set((TX0+TX1)/2+.42,TH+2.05,(TZ0+TZ1)/2-.42);spin.add(mk(shape(K.windGauge),'wind_gauge_mesh'));root.add(spin);

@@ -56,6 +56,8 @@ function pad(b){const[x,z]=PAD,y=PT+.007;
   K.planks(b,x-PH,x+PH-.15,z-PH,z+PH,S,MATTING,{seed:4});
   for(const s of[-1,1]){b.box(x-.075,S+.03,z+s*(PH+.05),PH*2-.15,.055,.12,.012,TAN2);b.box(x-.075+s*(PH-.02),S+.03,z,.12,.055,PH*2+.2,.012,TAN2)}
   K.ringMark(b,x,z,6.6,7.0,y,ROADPAINT,{n:90,seed:2});K.ringMark(b,x,z,2.15,2.40,y,AMBER,{n:40,seed:5});
+  // H in the middle
+  for(const s of[-1,1])K.lineMark(b,[x-1.35,z+s*.80],[x+1.35,z+s*.80],.40,y,ROADPAINT,{dash:[.68,0],seed:30+s});K.lineMark(b,[x,z-.60],[x,z+.60],.40,y,ROADPAINT,{dash:[.6,0],seed:33});
   // lead-in line, stop bars for the wheels, corner marks and a broken yellow edge
   K.lineMark(b,[x+2.4,z],[x+PH-.5,z],.26,y+.002,AMBER,{dash:[.9,0],seed:3});K.lineMark(b,[x-6.6,z],[x-2.4,z],.26,y,AMBER,{dash:[.9,0],seed:8});
   for(const s of[-1,1]){K.lineMark(b,[x-1.6,z+s*2.4],[x-1.6,z+s*4.3],.22,y,ROADPAINT,{dash:[.6,0],seed:7});K.lineMark(b,[x-1.4,z+s*3.35],[x+1.8,z+s*3.35],.16,y,ROADPAINT,{dash:[.6,.4],seed:9});
@@ -117,7 +119,7 @@ function cabin(b){
   const y0=S+.14+2.591,x=CX,z=CZ,w=4.6,d=2.7,lo=y0+.10,sill=lo+.95,head=lo+2.05,out=.24;
   for(const u of[-2.7,0,2.7])b.box(x+u,S+.07,z,.24,.14,2.5,.012,shade(CANV,.6));
   // deck on top of the container, with railings, and the stairs up to it from the front
-  b.box(x+.35,y0+.05,z,6.9,.10,2.9,.012,TAN2);for(const u of[-2.7,-.9,.9,2.7])b.box(x+u,y0-.02,z,.10,.06,2.5,.008,DARK);
+  b.box(x,y0+.05,z,6.2,.10,2.9,.012,TAN2);for(const u of[-2.7,-.9,.9,2.7])b.box(x+u,y0-.02,z,.10,.06,2.5,.008,DARK);
   // cabin: low panelled wall, slanted glass on four sides, thick roof
   const X=x-.75,P=[[X-w/2,z-d/2],[X+w/2,z-d/2],[X+w/2,z+d/2],[X-w/2,z+d/2]],c=[X,z],up=P.map(([a,e])=>[a+sign(a-c[0])*out,e+sign(e-c[1])*out]);
   b.loft(P.map(([a,e])=>[a,lo,e]),P.map(([a,e])=>[a,sill,e]),.02,TAN);for(const[f,a,e,l]of[['front',X+w/2,z,d],['back',X-w/2,z,d],['right',X,z+d/2,w],['left',X,z-d/2,w]])onWall(b,f,a,(lo+sill)/2,e,b=>{const m=Math.round(l/1.15);for(let i=0;i<m;i++)if(f!=='front'||i)b.box(-l/2+(i+.5)*l/m,0,.012,l/m-.05,.82,.03,.010,TAN)});
@@ -125,8 +127,8 @@ function cabin(b){
   for(let i=0;i<4;i++){const j=(i+1)%4,at=(Q,y,t)=>[Q[i][0]+(Q[j][0]-Q[i][0])*t,y,Q[i][1]+(Q[j][1]-Q[i][1])*t],o=[[0,-.2,-1],[1,-.2,0],[0,-.2,1],[-1,-.2,0]][i],m=i%2?2:4;for(let k=0;k<m;k++)K.beam(b,at(P,sill,k/m),at(up,head,k/m),k?.07:.14,.10,TAN2,o,.010);K.beam(b,at(P,sill,0),at(P,sill,1),.10,.12,TAN2,o,.010);K.beam(b,at(up,head,0),at(up,head,1),.10,.12,TAN2,o,.010)}
   b.loft(up.map(([a,e])=>[a+sign(a-X)*.28,head+.03,e+sign(e-z)*.28]),up.map(([a,e])=>[a+sign(a-X)*.28,head+.20,e+sign(e-z)*.28]),.03,TAN2);b.loft(up.map(([a,e])=>[a+sign(a-X)*.16,head+.19,e+sign(e-z)*.16]),up.map(([a,e])=>[a-sign(a-X)*.3,head+.30,e-sign(e-z)*.3]),.02,TAN);
   onWall(b,'front',X+w/2+.02,lo-.01,z+.55,b=>{b.box(0,1.0,.02,.86,2.0,.06,.012,TAN2);b.box(0,.5,.055,.70,.80,.02,.008,TAN);b.box(0,1.45,.055,.64,.80,.012,.004,GLASS);b.bar([-.33,.95,.10],[-.33,1.15,.10],.012,STEEL,5)});
-  K.railing(b,[[x+3.75,y0+.10,z-1.38],[X+w/2+.1,y0+.10,z-1.38]],TAN2);K.railing(b,[[X+w/2+.1,y0+.10,z+1.38],[x+3.75,y0+.10,z+1.38],[x+3.75,y0+.10,z-.10]],TAN2);
-  const N=16,rise=(y0+.10-S)/N,run=.25;b.at(x+3.80+N*run,S,z-.74,0,PI,0);K.stairs(b,N,TAN2,DARK,{rise,run,w:1.05});b.pop();
+  K.railing(b,[[x+3.05,y0+.10,z-1.38],[X+w/2+.1,y0+.10,z-1.38]],TAN2);K.railing(b,[[X+w/2+.1,y0+.10,z+1.38],[x+3.05,y0+.10,z+1.38],[x+3.05,y0+.10,z-.10]],TAN2);
+  const N=16,rise=(y0+.10-S)/N,run=.225;b.at(x+3.10+N*run,S,z-.74,0,PI,0);K.stairs(b,N,TAN2,DARK,{rise,run,w:1.05});b.pop();
   // roof kit: aerials, floodlamp bar, signal lamp, wind gauge post, air conditioner stand
   const r=head+.30;for(const[a,e,h]of[[X-2.1,z-1.1,3.2],[X-2.1,z+1.1,2.7],[X-.4,z+1.2,1.9]]){b.at(a,r-.08,e);K.whip(b,h,.05);b.pop()}b.post(X+1.5,r-.05,z-1.0,.028,1.25,TAN2,10);b.box(X+1.5,r-.03,z-1.0,.26,.04,.26,.006,DARK);
   b.at(X+.9,r+.45,z+.65,0,.2,.35);K.dish(b,.42,shade(TAN,1.05),TAN2);b.pop();b.post(X+.72,r-.05,z+.62,.035,.45,TAN2,10);b.post(X-1,r-.03,z,.13,.05,DARK,18);b.post(X-1,r+.02,z,.085,.16,SIGNRED,16,.03);
@@ -142,7 +144,7 @@ function fuel(b){
   b.tube([[-.10,.40,0],[-.75,.40,.05],[-1.05,.16,.0],[-1.75,.12,-.1]],.05,RUB,8,14);b.tube([[.18,.36,0],[.32,.36,0],[.34,.30,0]],.045,STEEL,8,8);b.tube([[.68,.32,0],[.95,.30,0],[1.05,.10,-.15],[1.12,.05,-.4]],.045,RUB,8,12);for(const s of[-1,1])b.tube([[-.74,.14,s*.46],[-.74,.62,s*.46],[.74,.62,s*.46],[.74,.14,s*.46]],.018,TAN2,6);b.pop();
   // a branch pipe on the ground with two hoses that reach the edge of the pad
   b.box(1.5,S+.06,9.45,.16,.10,.16,.01,STEEL);
-  K.fuelHose(b,[[1.5,9.4],[1.2,8.3],[.2,7.75],[-.9,7.3],[-1.1,6.4],[-.1,5.75],[1.0,5.4]],PT+.01);K.fuelHose(b,[[1.55,9.4],[2.4,8.6],[3.9,8.05],[5.6,8.1],[6.9,7.55],[7.0,6.5],[6.2,5.8]],PT+.01);
+  K.fuelHose(b,[[1.5,9.4],[1.2,8.3],[.2,7.75],[-.9,7.3],[-1.1,6.4],[-.1,5.75],[1.0,5.4]],PT+.01);K.fuelHose(b,[[1.55,9.4],[2.4,8.6],[3.9,8.05],[5.2,8.0],[5.9,7.5],[6.1,6.5],[5.4,5.8]],PT+.01);
   // hose hangers with spare nozzles, earthing rod with its wire
   for(let i=0;i<4;i++)K.torus(b,1.95,S+.05+i*.05,11.2,.42,.030,RUB,PI/2,0,0,26);b.bar([2.05,S,8.3],[2.05,S+.62,8.3],.012,BR,6);b.tube([[2.05,S+.55,8.3],[2.4,S+.1,8.1],[2.9,S+.03,7.6],[3.1,S+.06,6.9]],.006,STEEL,4,10);
   b.at(-1.2,S,8.0,0,-.6,0);K.extinguisherCart(b);b.pop();for(const x of[-2.0,-2.35]){b.at(x,S,7.75);K.jerryCan(b,OLV);b.pop()}
@@ -151,8 +153,8 @@ const BR=MAT.brass;
 
 function arms(b){
   // pallets of rockets in tubes, missile boxes, ammunition tins behind the basket wall
-  for(const[x,z,r]of[[9.4,10.35,.03],[11.2,10.4,-.04]]){b.at(x,S,z,0,r,0);b.box(0,.07,0,1.7,.03,1.1,.005,shade(CANV,.7));for(const q of[-.45,0,.45])b.box(0,.03,q,1.7,.06,.10,.005,shade(CANV,.55));for(let i=0;i<3;i++)for(let j=0;j<6;j++)b.at(0,.165+i*.155,-.40+j*.16).cyl(-.80,.80,.068,shade(OLV,.85+.08*((i+j)%3)),9,.006).pop();for(const q of[-.5,.5])for(const[y,s]of[[.565,1]]){b.box(q,y,0,.05,.012,.98,.002,STRAP);for(const e of[-1,1])b.box(q,.32,e*.485,.05,.48,.012,.002,STRAP)}b.pop()}
-  for(const[x,z,y,r]of[[7.3,10.5,0,.05],[7.32,10.5,.36,-.03],[7.3,10.5,.72,.02]]){b.at(x,S+y,z,0,r,0);K.crate(b,1.85,.34,.55,shade(OLV,1.0));b.pop()}for(let i=0;i<5;i++){b.at(12.9+(i%3)*.32,S+(i>2?.27:0),10.1,0,.05*i,0);b.box(0,.13,0,.28,.26,.44,.02,OLV);b.box(0,.275,0,.03,.02,.22,.005,DARK);b.pop()}
+  for(const[x,z,r]of[[9.4,10.16,.03],[11.2,10.2,-.04]]){b.at(x,S,z,0,r,0);b.box(0,.07,0,1.7,.03,1.1,.005,shade(CANV,.7));for(const q of[-.45,0,.45])b.box(0,.03,q,1.7,.06,.10,.005,shade(CANV,.55));for(let i=0;i<3;i++)for(let j=0;j<6;j++)b.at(0,.165+i*.155,-.40+j*.16).cyl(-.80,.80,.068,shade(OLV,.85+.08*((i+j)%3)),9,.006).pop();for(const q of[-.5,.5])for(const[y,s]of[[.565,1]]){b.box(q,y,0,.05,.012,.98,.002,STRAP);for(const e of[-1,1])b.box(q,.32,e*.485,.05,.48,.012,.002,STRAP)}b.pop()}
+  for(const[x,z,y,r]of[[7.3,10.3,0,.05],[7.32,10.3,.36,-.03],[7.3,10.3,.72,.02]]){b.at(x,S+y,z,0,r,0);K.crate(b,1.85,.34,.55,shade(OLV,1.0));b.pop()}for(let i=0;i<5;i++){b.at(12.9+(i%3)*.32,S+(i>2?.27:0),10.1,0,.05*i,0);b.box(0,.13,0,.28,.26,.44,.02,OLV);b.box(0,.275,0,.03,.02,.22,.005,DARK);b.pop()}
   b.at(5.0,S,9.5,0,.55,0);K.extinguisherCart(b);b.pop();
 }
 
@@ -173,16 +175,16 @@ export function build(){
   for(const[n,f]of[['slab',slab],['pad',pad],['shelter',shelter],['control_cabin',cabin],['shelter_inside',inside],['fuel_point',fuel],['weapon_store',arms],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('container',shape(b=>K.shelter(b,TAN,TAN2)),[[CX,S+.14,CZ]]);
-  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-12.1,S,11.4],[8.4,S,11.4],[-11.9,S,-11.4,PI],[-14.4,S,8.0,PI/2]]);
+  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-12.1,S,11.4],[8.4,S,11.4],[-11.9,S,-11.4,PI],[-14.4,S,7.9,PI/2]]);
   copies('fuel_drum',shape(b=>K.fabricDrum(b)),[[-8.8,S,8.6,.05],[-8.75,S,10.05,-.04],[-11.3,S,8.65,-.05],[-11.35,S,10.0,.03]]);
-  copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-8.6,S,-10.7,PI]]);
+  copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-7.75,S,-10.7,PI]]);
   copies('air_conditioner',shape(b=>K.acUnit(b,TAN,TAN2)),[[-14.0,S+2.83,CZ-.7,-PI/2],[-13.6,S,-10.0,PI]]);
   copies('floodlight',shape(b=>K.floodlight(b,4.8,TAN2)),[[-5.0,S,6.6,.55],[-4.9,S,-11.3,-.5]]);
-  const L=[],[px,pz]=PAD;for(let i=0;i<6;i++)for(const s of[-1,1]){const t=-7.75+i*3.1;L.push([px+t,S,pz+s*(PH+.22)]);if(s<0||i)L.push([px+s*(PH+(s<0?.24:-.0)),S,pz+t])}
+  const L=[],[px,pz]=PAD;for(let i=0;i<6;i++)for(const s of[-1,1]){const t=-7.75+i*3.1;L.push([px+t,S,pz+s*(PH+.22)]);if(s<0||i)L.push([px+s*(PH+(s<0?.24:-.0)),S,s<0&&i===4?1.95:pz+t])}
   copies('edge_light',shape(b=>K.edgeLight(b)),L.filter(([x,,z])=>x<14.6&&z>-11.9).concat([1,2,3,4].map(i=>[14.78,S-.02,pz-7.75+i*3.1])).filter((p,i,a)=>a.findIndex(q=>Math.hypot(p[0]-q[0],p[2]-q[2])<.3)===i));
-  copies('missile_trailer',shape(b=>{K.weaponTrailer(b,2.5,1.15,TAN,TAN2);for(const u of[-.55,.45]){b.box(u,.56,0,.10,.10,1.1,.008,TAN2);b.box(u,.92,0,.08,.05,1.1,.008,TAN2);for(const s of[-1,1])b.box(u,.74,s*.53,.08,.40,.05,.006,TAN2)}for(let j=0;j<2;j++)for(let i=0;i<4;i++){b.at(-.05+.04*((i+j)%2),.72+j*.34,-.42+i*.28);K.missile(b,1.625,.089,.17,MISSILE,{mid:.13});b.pop()}}),[[7.6,S,8.75,.12],[-2.8,S,6.35,PI/2+1.1]]);
+  copies('missile_trailer',shape(b=>{K.weaponTrailer(b,2.5,1.15,TAN,TAN2);for(const u of[-.55,.45]){b.box(u,.56,0,.10,.10,1.1,.008,TAN2);b.box(u,.92,0,.08,.05,1.1,.008,TAN2);for(const s of[-1,1])b.box(u,.74,s*.53,.08,.40,.05,.006,TAN2)}for(let j=0;j<2;j++)for(let i=0;i<4;i++){b.at(-.05+.04*((i+j)%2),.72+j*.34,-.42+i*.28);K.missile(b,1.625,.089,.17,MISSILE,{mid:.13});b.pop()}}),[[7.6,S,8.75,.12],[-2.7,S,4.9,PI/2+.12]]);
   copies('rocket_trailer',shape(b=>{K.weaponTrailer(b,2.3,1.15,TAN,TAN2);for(const s of[-1,1]){for(const u of[-.45,.45])b.prism([[u-.05,.50],[u+.05,.50],[u+.05,.62],[u-.05,.62]],s*.29-.24,s*.29+.24,.01,TAN2);b.at(0,.83,s*.29);K.rocketPod(b,1.65,.205,[1,6,12],shade(TAN,.9),shade(OLV,1.1));b.pop()}}),[[11.3,S,8.7,-.10]]);
-  copies('work_platform',shape(b=>K.workStand(b,8,shade(AMBER,.72,{p:.8}),DARK)),[[4.9,S,11.0]]);
+  copies('work_platform',shape(b=>K.workStand(b,8,shade(AMBER,.72,{p:.8}),DARK)),[[4.5,S,11.0]]);
   // folding doors: on each side one panel hangs on the frame and carries the next, so they fold flat against each other
   const moving=[];for(const s of[1,-1]){const side=s>0?'right':'left',a=K.hinged(root,mk(leaf(s,1),''),`door_${side}_outer`,[HX,0,SZ+s*DW/2]),c=K.hinged(a,mk(leaf(s,0),''),`door_${side}_inner`,[HX,0,SZ+s*DW/4],[HX,0,SZ+s*DW/2]);
     moving.push({node:a,name:a.name,axis:[0,1,0],limits:s>0?[-88,0]:[0,88],moves:{doors:[[0,0],[1,-88*s]]}},{node:c,name:c.name,axis:[0,1,0],limits:s>0?[0,175]:[-175,0],moves:{doors:[[0,0],[1,175*s]]}})}
