@@ -43,7 +43,7 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 2 | Barracks | Makes soldiers | Accommodation block or hardened huts, wide door, kit racks and lockers inside, training or parade corner, flag | Decided | **Done** |
 | 3 | War factory | Makes tanks and other vehicles | Vehicle hall with a door at least 5.5 m wide and 5 m high, crane, tools, tracks and wheels, ramp. An Abrams (3.66 m wide) must fit through | Decided | **Done** |
 | 4 | Supply centre | Supplies are brought here and turned into money | Warehouse, loading dock, pallets and containers, forklift, a clear truck bay, a marked spot for a Chinook to land | Decided | **Done** |
-| 5 | Heliport | Makes, rearms and repairs helicopters | Landing pad with markings, big enough for the Chinook and the Mi-26 (32 m rotor, 40 m long), hangar, fuel and weapon carts, windsock, lights | Decided | Claimed: Claude. Being made bigger |
+| 5 | Heliport | Makes, rearms and repairs helicopters | Landing pad with markings, big enough for the Chinook and the Mi-26 (32 m rotor, 40 m long), hangar, fuel and weapon carts, windsock, lights | Decided | **Done** |
 | 6 | Airfield | Makes, rearms and repairs jets | Short runway with markings, hardened hangar an F-22 (13.56 m wide) fits in, control tower, lights. Ask the owner about its size before starting | Decided | **Done** |
 | 7 | Air defence site | Only hits aircraft | USA: Patriot launcher and radar. Russia: S-400 type launcher and radar (Proposed). Launcher turns and raises, radar turns. Real sizes needed | Decided | **Done** |
 | 8 | Hospital | Heals soldiers, refills squads that lost men | Field hospital: tents or containers, stretchers, beds inside, ambulance bay, generator. Badge is a white cross on green, never a red cross, which is legally protected | Decided | **Done** |
@@ -85,8 +85,8 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 |---|---|---|---|---|---|---|
 | Spy drone, MQ-9 Reaper | USA | aircraft | Circles a spot the player picks and clears the fog of war below it | F-22 | Decided | **Done** |
 | Spy drone, Orion | Russia | aircraft | The same | F-22 | Type Proposed | Free |
-| Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | Claimed: Claude |
-| Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | Claimed: Claude |
+| Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | **Done** |
+| Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | **Done** |
 | Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | **Done** |
 | Desert buggy, Chaborz M-3 | Russia | vehicle | Fast scout with a grenade launcher at the back | Stryker SHORAD | Decided | **Done** |
 | Medical Humvee, M997 | USA | vehicle | Healing point that moves | Stryker SHORAD | Decided, type Proposed | Free |

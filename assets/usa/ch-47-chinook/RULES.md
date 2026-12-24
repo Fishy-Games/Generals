@@ -50,7 +50,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 **Even with the Mi-26 (Proposed).** The Mi-26 is much bigger in real life. In the game both carry the same 600 load, take the same damage, fly at the same speed, and cost the same. The Mi-26 only looks bigger, and is a little easier to hit. The Chinook is smaller, but its two rotors need a longer clear space.
 
-**Where it lands (Proposed).** Its rotors are 18.3 m across and 30.1 m long together, so it doesn't fit the 18 m pads at the heliport. It should be made at the heliport but appear on open ground beside it, needing 32 by 20 m clear. For repairs it lands there too.
+**Where it lands.** On the heliport's pad. Both heliports were made bigger to fit it (Decided). It is made, rearmed and repaired there, standing on the large H and facing the front edge. If the pad is in use it waits in the air nearby. Its rotors are 18.3 m across and 30.1 m long together, with at least 1.5 m to spare round them (Proposed).
 
 Price and build time wait for the economy.
 

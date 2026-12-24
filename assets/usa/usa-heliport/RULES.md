@@ -9,14 +9,15 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rule | Value | State |
 |---|---|---|
 | Role | Makes, rearms and repairs helicopters | Decided |
-| Makes | Apache and Black Hawk, and later helicopters of this side | Proposed |
+| Makes | Apache, Black Hawk and Chinook, and later helicopters of this side | Proposed |
 | Built by | Combat Engineers, not by the command centre | Decided |
 | Each side | Has its own heliport, as a different design | Decided |
 | Colour | Desert tan | Decided |
 | Price | 2,000 | Proposed |
 | Time to build | 45 seconds with one engineer team | Proposed |
 | Needs | A command centre and power | Proposed |
-| Size on the map | 30 by 24 metres. Units drive round it, not through it | Proposed |
+| Big enough for the heavy helicopters | The Mi-26 and the Chinook land here, so both heliports were made bigger | Decided |
+| Size on the map | 44 by 40 metres. Units drive round it, not through it | Proposed |
 | How many | As many as the player can pay for. Each has one pad | Proposed |
 | Vision | Sees 100 m all round | Proposed |
 | First-person view | None. Nobody climbs into a building, so the zoom stops outside | Proposed |
@@ -27,10 +28,10 @@ Both heliports have the same size, pad, health, prices and times, so neither sid
 
 | Rule | Value | State |
 |---|---|---|
-| Rotors that must fit | 18 metres across | Decided |
-| Clear space | Nothing taller than 1 m stands within 9.25 m of the middle of the pad, whether the doors are open or shut | Proposed |
-| Biggest helicopter it takes today | Black Hawk, rotor 16.36 m across | Proposed |
-| Too big for it | The heavy supply helicopters. They land at the supply centre | Proposed |
+| Must fit | The Mi-26, with a rotor 32 m across and 40 m long overall, and the Chinook, 30 m long and 18.3 m wide with its rotors | Decided |
+| Clear space | Nothing taller than 1 m stands within 1.5 m of the turning rotors or the tail of the Mi-26 or the Chinook, whether the doors are open or shut. That is a circle 35 m across, and a strip 11.2 m wide behind it for the tail. A broken line on the ground shows it | Proposed |
+| Biggest helicopter it takes | Mi-26 | Proposed |
+| Where it stands | Its middle point is on the large H, facing the front edge. The yellow ring round the H is the mark for small helicopters, the white ring for heavy ones | Proposed |
 | Height of the pad | 0.20 m above the ground. A helicopter standing on it is lifted by that much | Proposed |
 | Way in and out | Over the front edge, where nothing stands behind it | Proposed |
 | One at a time | Only one helicopter can use the pad. Others wait in the air nearby | Proposed |
@@ -77,6 +78,10 @@ Both heliports have the same size, pad, health, prices and times, so neither sid
 | Left click on it | Select it and show what it can make | Proposed |
 | Right click on the ground | Set the rally point | Proposed |
 | Right click on it with a helicopter selected | Land, rearm and repair | Proposed |
+
+## Refuelling
+
+Two hose points, one on each side of the pad (Proposed). They are only for looks today.
 
 ## Moving parts
 
