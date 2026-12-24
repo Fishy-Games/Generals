@@ -3,8 +3,10 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {PLACES,WAITING,height} from './land.js';
+// the generator paints for a grey studio. This brings each one down to the dusty stone and plaster of the streets around it
+const TONE={'city-hall':'#d6cbb7'};
 // metres from the camera to the building's edge at which each weight takes over. A phone never draws the full one
-const NEAR={high:[110,250],low:[0,150]},SLACK=12; // slack: how far back past the line before it changes again, so it doesn't flicker
+const NEAR={high:[45,220],low:[0,150]},SLACK=12; // slack: how far back past the line before it changes again, so it doesn't flicker
 const twice=async(load,...a)=>{try{return await load(...a,'')}catch{return await load(...a,'?again='+Date.now())}};
 const small=(t,max)=>{const i=t.image;if(!i||Math.max(i.width,i.height)<=max)return;const k=max/Math.max(i.width,i.height),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);i.close?.();t.image=c;t.needsUpdate=true};
 // the ground slopes and a building doesn't: concrete under it down into the ground, with steps all round where the gap is tall enough to need them
@@ -18,7 +20,7 @@ export async function add({low,renderer,base}){const ready=PLACES.filter(p=>p.ki
   const tex=await twice(again=>new THREE.TextureLoader().loadAsync(base+'buildings/concrete_c.webp'+again)).catch(()=>null);if(tex){tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=smooth}
   const concrete=new THREE.MeshStandardMaterial({color:tex?'#cbbda6':'#8f8371',map:tex,roughness:.95});
   await Promise.all(ready.map(async p=>{try{
-    const got=await Promise.all(['prop','middle','light'].map(n=>model(p.id,n))),mesh=got.map(o=>{let m;o.traverse(x=>x.isMesh&&(m=x));return m}),mat=mesh[0].material,hold=new THREE.Group();hold.name='landmark:'+p.id;
+    const got=await Promise.all(['prop','middle','light'].map(n=>model(p.id,n))),mesh=got.map(o=>{let m;o.traverse(x=>x.isMesh&&(m=x));return m}),mat=mesh[0].material,hold=new THREE.Group();hold.name='landmark:'+p.id;if(TONE[p.id])mat.color.set(TONE[p.id]);
     for(const k of['map','normalMap','roughnessMap','metalnessMap','aoMap']){const t=mat[k];if(!t)continue;t.anisotropy=smooth;if(low)small(t,k==='map'?1024:512)}
     for(const t of new Set(['map','normalMap','roughnessMap','metalnessMap'].map(k=>mat[k]).filter(Boolean)))bytes+=t.image.width*t.image.height*4*4/3;
     const size=new THREE.Box3().setFromObject(got[0]).getSize(new THREE.Vector3()),{g:foot,top}=plinth(p,size,concrete);hold.position.set(p.x,top,p.z);hold.rotation.y=p.turn*Math.PI/180;

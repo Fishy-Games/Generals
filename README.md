@@ -20,7 +20,7 @@ A war-torn Los Angeles squeezed into 2 km, with a base at each end. It has more 
 
 From high up, units turn into markers: blue rectangles for one side, red diamonds for the other. Click or tap one to see its name and a proposed weapon range. The units are placed to show the scale. They don't move or fight yet. Use **Go to** to jump to a landmark. It is much bigger than the town map, so it takes longer to load.
 
-**Still to come:** the city hall, railway station, observatory, cinema and diner. Their ground is empty for now.
+**Still to come:** the railway station, observatory, cinema and diner. Their ground is empty for now.
 
 ## The town map
 

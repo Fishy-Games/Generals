@@ -47,7 +47,7 @@ export const PLACES=[
   {id:'container-yard',name:'Container yard',x:600,z:-135,wide:96,deep:100,turn:0,height:14,kind:'code'},
   {id:'stadium-lot',name:'Drive-in cinema',x:-600,z:255,wide:96,deep:100,turn:0,height:20,kind:'code'}];
 // Landmarks whose model isn't made yet. Their ground is kept free, and the map leaves them out until the name is taken off this list
-export const WAITING=['city-hall','union-station','observatory','movie-palace','diner'];
+export const WAITING=['union-station','observatory','movie-palace','diner'];
 export const place=id=>PLACES.find(p=>p.id===id);
 
 // ---------- heights

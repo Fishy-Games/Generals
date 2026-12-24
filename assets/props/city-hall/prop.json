@@ -1,0 +1,37 @@
+{
+  "id": "city-hall",
+  "name": "Shelled city hall",
+  "building": true,
+  "map": "la",
+  "longest": 44.8,
+  "turn": 0,
+  "madeByAI": true,
+  "picture": {
+    "generator": "GPT Image 2.6 through Higgsfield",
+    "date": "2026-12-24",
+    "prompt": "Single stocky 1920s American white stone civic hall in a sunny coastal city, war damaged: a broad three storey base with a row of tall plain columns and wide steps at the central entrance, a thick square central tower rising only about eight storeys above the base with tall narrow vertical window bays, topped by an open colonnaded lantern storey and a stepped pyramid roof, the whole building about as tall as it is wide, life-size doors and large clearly readable windows, a big shell hole high on one tower corner showing floor slabs and bent reinforcing bars, soot stains above some broken windows, shrapnel pitting, dirty cream white stone, original invented design, dusty worn realistic materials, no logos, no badges, no lettering, no numbers, no signs, no flags, no statues, no people, no cars, no trees, no plants, no street, photorealistic architectural scale model of one single complete building standing on a clean thin flat rectangular base, whole building in frame with space around it, front three-quarter view from slightly above, soft even overcast light, no cast shadow, plain light grey background"
+  },
+  "model": {
+    "generator": "Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield",
+    "date": "2026-12-24",
+    "from": "source.png",
+    "settings": "Gen-2.5-High, 20K Triangle, PBR",
+    "job": "5548b77b-a2be-464c-aca4-008c7497d5d1"
+  },
+  "licence": {
+    "checked": "2026-12-24",
+    "commercialUse": "Allowed. Higgsfield terms section 4.4 does not restrict commercial use of outputs, and Hyper3D terms section 5 does not limit use of Rodin outputs. No ban on publishing outputs was found in either",
+    "terms": [
+      "https://higgsfield.ai/terms-of-use-agreement",
+      "https://hyper3d.ai/legal/terms"
+    ],
+    "termsDate": "Higgsfield: 16 December 2026. Hyper3D: undated",
+    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.png. Outputs may not be unique",
+    "note": "Our reading of the terms, not legal advice"
+  },
+  "known": [
+    "Made from one picture, so the back is the generator's guess",
+    "An original design in the spirit of a real place, far smaller than the real one",
+    "middle.glb and light.glb are lighter versions for distance, made from prop.glb by tools/la-light.mjs"
+  ]
+}

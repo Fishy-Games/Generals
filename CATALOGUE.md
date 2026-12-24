@@ -8,6 +8,7 @@ One model each, ready to place again anywhere on the map with a line in `core/ma
 
 |  | Piece | Size | Triangles | Used in |
 |---|---|---|---|---|
+|  | Shelled city hall<br>`city-hall` | 44.8 × 43.9 × 38.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#city-hall) |
 | <img src="docs/collapsed-house.jpg" width="160">  | Collapsed house<br>`collapsed-house` | 10.5 × 10.4 × 4.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#collapsed-house) |
 | <img src="docs/petrol-station.jpg" width="160">  | Shelled petrol station<br>`petrol-station` | 10.7 × 12.5 × 5.0 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#petrol-station) |
 | <img src="docs/shelled-house.jpg" width="160">  | Shelled two storey house<br>`shelled-house` | 8.1 × 9.0 × 7.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#shelled-house) |
