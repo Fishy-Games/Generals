@@ -12,7 +12,7 @@ export const meta={
   size:{hull:29.79,height:11.84,overall:29.79,span:40.41},
   contact:[9,2.2],shelter:[0,0],dust:.08,gunLimits:[-30,25],
   view:{close:41,look:4.3,soft:3.4,clear:{plants:38,props:[24,22]},
-    doors:[['Doors and ramp open',{doors:1},[.80,3.85,-.02,0,0,0]],['Gear up',{gear:1},[.74,-.42,-.03,0,0,0]],['Gear folding, guns lowered',{gear:.45,pitch:-1},[.86,-2.55,-.04,0,0,0]],['Control check, flaps down',{flaps:1,pitch:.8,roll:.7,yaw:.8},[.70,3.6,.30,0,0,0]]]},
+    doors:[['Doors and ramp open',{doors:1},[.80,3.85,-.02,0,0,0],0,1.9],['Gear up',{gear:1},[.80,-.42,-.03,0,0,0],0,1.3],['Gear folding, guns lowered',{gear:.45,pitch:-1},[.84,-2.35,-.04,0,0,0],0,1.9],['Control check, flaps down',{flaps:1,pitch:.8,roll:.7,yaw:.8},[.74,3.6,.30,0,0,0],0,1.3]]},
   sources:['https://www.af.mil/About-Us/Fact-Sheets/Display/Article/467756/ac-130j-ghostrider','https://www.afsoc.af.mil/About-Us/Fact-Sheets/Display/Article/2547234/ac-130j-ghostrider/','https://www.airandspaceforces.com/weapons-platforms/ac-130j/','https://en.wikipedia.org/wiki/Lockheed_AC-130','https://www.twz.com/our-first-look-at-an-ac-130j-ghostrider-gunships-new-105mm-gun','https://www.af.mil/About-Us/Fact-Sheets/Display/Article/1555054/c-130-hercules/'],
   known:['The Air Force gives the span as 132 ft 7 in, which is 40.41 m; the 39.7 m printed beside it is a slip. Height is given as 38 ft 10 in to 39 ft 2 in; 11.84 m is used',
     'The current AC-130J has two guns, 30 mm and 105 mm, both on the left. Older gunships had more',
@@ -37,7 +37,7 @@ const hull=(d,a,o=0)=>S(X(d),a,o),IN=d=>[X(d),S.at(X(d)).y,0];
 // angle round the skin at which it reaches a height
 const angOn=(s,x,y)=>{const o=s.at(x),t=(y-o.y)/(y>=o.y?o.up:o.down),c=min(1,abs(t))**((y>=o.y?o.n:o.nb)/2);return y>=o.y?Math.acos(c):PI-Math.acos(c)},ang=(d,y)=>angOn(S,X(d),y);
 const box=(d0,d1,y0,y1,side=0)=>({d0,d1,a0:ang((d0+d1)/2,y1),a1:ang((d0+d1)/2,y0),side});
-const RAMP={d0:17.92,mid:21.15,d1:24.25,a0:PI-.62},NW={d:[2.36,4.22],a:PI-.115,top:1.93,half:.47},MWELL={d:[12.02,15.18],z:[1.85,2.51],y:.80,top:2.40};
+const RAMP={d0:17.92,mid:21.15,d1:24.25,a0:PI-.62},NW={d:[2.36,4.22],a:PI-.115,top:2.0,half:.47},MWELL={d:[12.02,15.18],z:[1.85,2.51],y:.80,top:2.40};
 const CREW=box(4.42,5.30,1.12,2.92,-1),P30=box(6.55,7.55,1.52,2.42,-1),P105=box(16.72,17.72,1.40,2.62,-1);
 const PANES=[{d0:1.98,d1:2.80,a0:.035,a1:.40,side:0},{d0:1.98,d1:2.80,a0:.455,a1:.86,side:0},{d0:2.12,d1:2.92,a0:.92,a1:1.24,side:0},box(3.04,3.72,3.34,3.98),box(2.34,2.92,2.52,2.98)];
 const HOLES=[...PANES,CREW,P30,P105],inHole=(d,a)=>HOLES.some(h=>d>h.d0&&d<h.d1&&(!h.side||a*h.side>0)&&abs(a)>h.a0&&abs(a)<h.a1)||d>RAMP.d0&&d<RAMP.d1&&abs(a)>RAMP.a0;
@@ -60,7 +60,7 @@ const STAB={le:h=>25.0+h*.235,te:h=>29.02-h*.030,half:h=>mix(.235,.095,h/8),plac
 const FIN={le:h=>22.75+h*.475,te:h=>29.12-h*.055,half:h=>mix(.33,.135,h/7),place:(h,d,q)=>V(X(d),4.76+h,q)};
 const hW=z=>mix(WING.le(z),WING.te(z),.74),hS=h=>mix(STAB.le(h),STAB.te(h),.66),hF=h=>mix(FIN.le(h),FIN.te(h),.70),FLAP1=[2.36,5.60],FLAP2=[5.68,11.95],AIL=[12.15,19.35],ELE=[.95,7.62],RUD=[.55,6.62],STIP=8.025,FTOP=7.08;
 const thick=(S,h,d)=>max(.004,S.half(h)*th((d-S.le(h))/(S.te(h)-S.le(h)))),VS=[0,.003,.012,.03,.06,.11,.19,.32,.48,.66,.84,1];
-function foil(b,S,hs,a,z,mat,{round,tip,run=.3,vs=VS}={}){const f=s=>(h,v)=>{const A=a(h),k0=tip!==undefined&&h>tip-run?sqrt(max(0,1-((h-tip+run)/run)**2)):1,Z=z(h),m=(A+Z)/2,d=mix(mix(m,A,.55+.45*k0),mix(m,Z,.75+.25*k0),v),r=.07,k=round?d-A<r?.97*sqrt(max(0,1-(1-(d-A)/r)**2)):d-A<.14?.98:1:1;return S.place(h,d,s*max(.003,thick(S,h,mix(A,Z,v))*k*(.12+.88*k0)))};return slab(b,f(1),f(-1),hs,vs,mat)}
+function foil(b,S,hs,a,z,mat,{round,tip,run=.3,vs=VS}={}){const f=s=>(h,v)=>{const A=a(h),k0=tip!==undefined&&h>tip-run?sqrt(max(0,1-((h-tip+run)/run)**2)):1,Z=z(h),m=(A+Z)/2,d=mix(mix(m,A,.55+.45*k0),mix(m,Z,.75+.25*k0),v),r=.07,k=round?d-A<r?.97*sqrt(max(0,1-(1-(d-A)/r)**2)):d-A<.14?.98:1:1;return S.place(h,d,s*max(.003,thick(S,h,mix(A,Z,v))*k*(.12+.88*k0)))};return slab(b,f(1),f(-1),hs,vs,mat,{rim:LINE})}
 const onFoil=(S,s)=>(h,d)=>S.place(h,d,s*thick(S,h,d)),joint=(b,f,S,h,end,I,w=.024)=>seam(b,f,[.002,.012,.03,.07,.14,.26,.42,.6,.8,1].map(t=>[h,mix(S.le(h),end,t)]),I,LINE,{w,h:.005,step:.5});
 const rim=(b,S,f,h0,h1,I,mat)=>sheet(b,(h,v)=>f(h,S.le(h)+v).add(V(.004,0,0)).addScaledVector(V(0,1,0),0),steps(h0,h1,max(1,Math.round((h1-h0)/1.2))),[0,.008,.03,.08,.16],mat,{face:I});
 
@@ -202,7 +202,7 @@ function liner(b,d0,d1,mat){
 function reveal(b,h,s,mat){const n=4,R=[];for(let i=0;i<n;i++)R.push([mix(h.d0,h.d1,i/n),h.a0]);for(let i=0;i<n;i++)R.push([h.d1,mix(h.a0,h.a1,i/n)]);for(let i=0;i<n;i++)R.push([mix(h.d1,h.d0,i/n),h.a1]);for(let i=0;i<n;i++)R.push([h.d0,mix(h.a1,h.a0,i/n)]);
   const c=hull((h.d0+h.d1)/2,s*(h.a0+h.a1)/2);R.forEach(([d,a],i)=>{const[D,A]=R[(i+1)%R.length],q=[hull(d,s*a),hull(D,s*A),hull(D,s*A,-WALL),hull(d,s*a,-WALL)],u=q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize();if(u.dot(c.clone().sub(q[0]))<0){q.reverse();u.negate()}b.fan(q,[u,u,u,u],mat,1)})}
 function inside(b){
-  liner(b,1.95,5.30,()=>GRY2);liner(b,5.30,24.6,()=>LIT);for(const h of PANES)for(const s of[1,-1])reveal(b,h,s,DARK);for(const h of[CREW,P30,P105])reveal(b,h,-1,GRY2);
+  liner(b,1.95,5.30,()=>GRY2);liner(b,5.30,24.6,()=>GRY);for(const h of PANES)for(const s of[1,-1])reveal(b,h,s,DARK);for(const h of[CREW,P30,P105])reveal(b,h,-1,DARK);
   // bulkheads: behind the pilots, at the front of the cockpit and at the end of the tail
   const disc=(d,m,face)=>sheet(b,(t,a)=>{const p=inwardS(X(d),a),c=V(X(d),S.at(X(d)).y,0);return c.lerp(p,t)},[0,1],steps(-PI,PI,28),m,{toward:face});disc(1.96,BLK,[X(3),2.6,0]);disc(24.58,LIT,[X(20),3.4,0]);
   disc(5.28,GRY2,[X(4),2.7,0]);disc(5.34,LIT,[X(9),2.7,0]);b.box(X(5.36),2.05,.55,.03,1.95,.95,.012,GRY2);b.box(X(5.38),2.0,.20,.03,.05,.16,.006,STEEL);
