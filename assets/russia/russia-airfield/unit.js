@@ -22,7 +22,7 @@ export const meta={
     'Real gates slide sideways. Ours swing, because the site has no room beside the shelter',
     'The control block, tanks and carts follow human size and photographs, not published drawings',
     'Only the shelter has an inside. The control block is closed, with dark glass',
-    'The arresting wire, blast wall and windsock do not move',
+    'The arresting wire, blast wall and stripWindsock do not move',
     'Lamps are pale surfaces. They do not give off light',
     'No damaged or half-built version yet']
 };
@@ -163,7 +163,7 @@ function stores(b){
   // tow bar and marker posts along the strip
   b.at(19.0,S,2.9);K.line(b,[[-2.1,.14,0],[1.7,.14,0]],.05,REDP,8);b.box(1.8,.16,0,.3,.10,.36,.02,DARK);K.torus(b,-2.18,.14,0,.09,.022,STEEL,PI/2,0,0,14);for(const s of[-1,1])b.at(.4,.14,s*.22,0,PI/2,0).cyl(-.05,.05,.14,RUB,16,.02).pop();b.bar([.4,.14,-.25],[.4,.14,.25],.02,STEEL,6);b.pop();
   for(let i=0;i<22;i++)b.box(-21.6+i*2.0,S+.05,R1-.08,1.96,.14,.16,.025,i%2?CONCRETE_DARK:shade(CONCRETE,.9));
-  b.at(21.2,S,1.4);K.windsock(b,5.2,GRN2,[shade(RED,2.2,{r:.95}),CLOTH]);b.pop();
+  b.at(21.2,S,1.4);K.stripWindsock(b,5.2,GRN2,[shade(RED,2.2,{r:.95}),CLOTH]);b.pop();
 }
 
 // one gate, drawn shut, relative to the middle of the shelter. s: 1 right, -1 left
@@ -190,7 +190,7 @@ export function build(){
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['shelter',shelter],['control_block',block],['strip',strip],['shelter_inside',inside],['blast_wall',deflector],['stores',stores],['bank',b=>K.gravelBank(b,SLAB,[.12,1,.2,.8],S-.03,-1.2,[mix(CANV,WHT,.10,{r:.98}),CONCRETE,shade(EARTH,1.4),CONCRETE_DARK,shade(CANV,1.3)],{blades:[shade(CANV,2.0),shade(CANV,1.6),shade(OLV,1.4)],seed:9})]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
-  copies('edge_light',shape(b=>K.edgeLight(b,LAMP,REDP)),[4.98,R1-.20].flatMap(z=>[-19.2,-13.7,-8.2,-2.7,2.8,8.3,13.8,19.3].map(x=>[x,z<6?S:S+.10,z])));
+  copies('edge_light',shape(b=>K.stripLight(b,LAMP,REDP)),[4.98,R1-.20].flatMap(z=>[-19.2,-13.7,-8.2,-2.7,2.8,8.3,13.8,19.3].map(x=>[x,z<6?S:S+.10,z])));
   copies('missile_cart',shape(b=>K.missileCart(b,GRN,GRN2,MISSILE,NOSE)),[[16.6,S,-2.2,-.08],[17.0,S,.1,.06]]);
   copies('fence_panel',shape(b=>K.fencePanel(b)),[[7.9,S,-13.62]]);
   copies('tank_tooth',shape(b=>K.tooth(b)),[[21.2,S-.02,-5.4,.1],[21.25,S-.02,-3.6,-.1],[21.2,S-.02,-1.8,.2]]);

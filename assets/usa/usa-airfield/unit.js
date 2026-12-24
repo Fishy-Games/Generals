@@ -1,7 +1,7 @@
 // USA Airfield: makes, rearms and repairs jets. x forward, y up, z right, metres.
 // Our own design. It is put together from real things found on fighter bases: a steel-lined hardened concrete arch shelter with folding
 // armoured doors, a short asphalt strip with an arresting wire and a jet blast deflector, a control tower on a slim shaft,
-// a skid-mounted fuel tank, towed missile carts, earth-filled wire baskets and a windsock.
+// a skid-mounted fuel tank, towed jetMissile carts, earth-filled wire baskets and a stripWindsock.
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
@@ -21,7 +21,7 @@ export const meta={
     'The shelter is drawn round the published size of the F-22 (18.92 m long, 13.56 m wide, 5.08 m high). Its 46 cm steel-lined concrete follows the published figure. Its other sizes are our own estimate',
     'The tower, fuel tank and carts follow human size and photographs, not published drawings',
     'Only the shelter has an inside. The tower is closed, with dark glass',
-    'The arresting wire, blast deflector and windsock do not move',
+    'The arresting wire, blast deflector and stripWindsock do not move',
     'Lamps are pale surfaces. They do not give off light',
     'No damaged or half-built version yet']
 };
@@ -163,7 +163,7 @@ function stores(b){
   b.at(19.0,S,2.5);K.line(b,[[-2.1,.14,0],[1.7,.14,0]],.045,YELLOW,8);b.box(1.8,.16,0,.3,.10,.36,.02,DARK);K.torus(b,-2.18,.14,0,.09,.022,STEEL,PI/2,0,0,14);for(const s of[-1,1])b.at(.4,.14,s*.22,0,PI/2,0).cyl(-.05,.05,.14,RUB,16,.02).pop();b.bar([.4,.14,-.25],[.4,.14,.25],.02,STEEL,6);b.pop();
   // kerb along the right edge, low sign boards beside the hold line
   b.box(-.2,S+.03,R1-.08,43.6,.10,.14,.02,CONCRETE_DARK);
-  b.at(21.2,S,.9);K.windsock(b,5.2,TAN2,[ORANGE,CLOTH]);b.pop();
+  b.at(21.2,S,.9);K.stripWindsock(b,5.2,TAN2,[ORANGE,CLOTH]);b.pop();
 }
 
 // one leaf of the folding door, drawn shut, relative to the middle of the shelter. z0 to z1: where it stands
@@ -184,7 +184,7 @@ export function build(){
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['shelter',shelter],['tower',tower],['strip',strip],['shelter_inside',inside],['blast_deflector',deflector],['stores',stores],['bank',b=>K.gravelBank(b,SLAB,[.4,1,.4,1],S-.03,-1.2,[mix(CANV,WHT,.10,{r:.98}),CONCRETE,shade(EARTH,1.4),CONCRETE_DARK,shade(CANV,1.3)],{blades:[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2)],seed:4})]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
-  copies('edge_light',shape(b=>K.edgeLight(b,LAMP,shade(YELLOW,.9))),[4.42,R1-.18].flatMap(z=>[-19.2,-13.7,-8.2,-2.7,2.8,8.3,13.8,19.3].map(x=>[x,z<5?S:S+.05,z])));
+  copies('edge_light',shape(b=>K.stripLight(b,LAMP,shade(YELLOW,.9))),[4.42,R1-.18].flatMap(z=>[-19.2,-13.7,-8.2,-2.7,2.8,8.3,13.8,19.3].map(x=>[x,z<5?S:S+.05,z])));
   copies('missile_cart',shape(b=>K.missileCart(b,TAN,TAN2,MISSILE,NOSE)),[[16.6,S,-2.4,.10],[17.0,S,-.2,-.06]]);
   copies('basket_wall',shape(b=>K.basketWall(b,4,{seed:6})),[[4.85,S,-12.98],[9.2,S,-12.98,PI]]);
   copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[17.7,S,-7.75]]);
