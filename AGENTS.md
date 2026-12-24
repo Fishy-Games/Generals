@@ -12,7 +12,7 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 **Where it's heading:** an installable game. Units are built in the browser now and exported later. Godot is the engine being tested. The owner makes the final call.
 
-**Now:** units, one at a time, each finished before the next, and the first battle on Dry River. Money, base building, first-person control in battle and networking wait until the owner asks.
+**Now:** units, and the battle on Dry River with money and base building. First-person control in battle and networking wait until the owner asks.
 
 ## The quality bar
 
@@ -128,7 +128,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/parts.js` | Colours, camouflage, bolts, markings |
 | `core/running.js` | Wheels and tracks that turn |
 | `core/airframe.js`, `core/jet.js` | Shared parts and moving parts for aircraft |
-| `core/base.js`, `core/base-walls.js` | Shared pieces for the buildings players use |
+| `core/base.js`, `core/base-*.js` | Shared pieces for the buildings players use. `core/base-airfield.js` is the ground plan of both airfields |
 | `core/soldier.js` | Skeleton and movements for every soldier |
 | `core/world.js` | Light, sky, sea, ground, plants and the shared materials |
 | `core/map/`, `map.html` | The map: layout, ground, plants, buildings, clutter, and its viewer |
@@ -136,6 +136,8 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/map/river/`, `river.html` | The Dry River map. Both halves must match |
 | `play.html` | The game: main menu and battle |
 | `core/game/` | The battle: rules, route-finding, computer player, drawing and controls |
+| `core/game/data.js` | Every number in the game and every key, one set for each unit. The battle, the wiki and the tuning panel all read it. Limits are in `numbers.js` |
+| `wiki.html`, `tune.html`, `wiki/` | The wiki and the tuning panel |
 | `assets/ui/` | AI-made menu and interface pictures, with their record in `ui.json` |
 | `assets/map/` | Free textures and models for the map, with their sources |
 | `ASSETS.md` | Every outside asset, its source and licence. Written by `npm run sources` |
@@ -145,7 +147,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `godot/` | Godot test project |
 | `DESIGN.md` | Why decisions were made, and the open questions |
 
-Faction is `usa` or `russia`. Unit ids are lower case with hyphens, such as `t-90m`.
+Faction is `usa`, `russia`, or `neutral` for places on the map that belong to nobody. Unit ids are lower case with hyphens, such as `t-90m`.
 
 ## What a unit returns
 
@@ -222,14 +224,14 @@ These are decided for every unit.
 1. Branch: `unit/<unit-id>`.
 2. Collect published dimensions and reference for every side. Note where sources disagree.
 3. Build large to small: silhouette, main plates, running gear, weapons, optics, then fittings. Look at renders after each stage.
-4. Write `RULES.md` and add the unit to `assets/index.js`.
+4. Write `RULES.md`, add the unit to `assets/index.js` and its numbers to `core/game/data.js`.
 5. Run these. `npm install` and `npx playwright install chromium` are needed once.
    - `npm run shot -- <unit-id>` takes the standard renders
    - `npm run check` must pass
    - `npm run export -- <unit-id>` must succeed
 6. Put the renders beside the standard unit's and fix whatever looks weaker.
 7. Open one pull request for the unit, with the renders in it. If it needs a `core/` change, include that and renew the renders of every unit it affects.
-8. **The owner approves the look and merges.** Nobody else does.
+8. **The owner approves the look and merges.** Grasshopper may merge his own work without asking. Nobody else merges without the owner's yes.
 
 To see a unit live, run `npm start` and open `http://localhost:8080/#<unit-id>`.
 
