@@ -38,6 +38,7 @@ export const UNITS={
   'mi-8':()=>import('./russia/mi-8/unit.js'),
   'mi-26':()=>import('./russia/mi-26/unit.js'),
   'su-57':()=>import('./russia/su-57/unit.js'),
+  'tu-95':()=>import('./russia/tu-95/unit.js'),
   'pantsir-s1':()=>import('./russia/pantsir-s1/unit.js'),
   'orion':()=>import('./russia/orion/unit.js'),
   'kamaz-6350':()=>import('./russia/kamaz-6350/unit.js'),
