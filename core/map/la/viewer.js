@@ -1,4 +1,4 @@
-// Looks round the LA map: from 340 m up, where units are markers, down to the street. Same light and effects as core/map/viewer.js
+// Looks round the LA map: from 340 m up, down to the street. Same light and effects as core/map/viewer.js
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -42,7 +42,7 @@ async function boot(){
     if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08){gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(W.SUN).multiplyScalar(900).add(sun.target.position);sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=v.zoom>.3;for(const[b,z]of[['b0',0],['bn',HOME],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(t.zoom-z)<(z<.2?.05:.13)))}
   let T=0;function frame(dt){if(plainGround){plainGround=false;map.parts.ground?.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d7658',roughness:.95})})}T+=dt;W.U.uT.value=T;const sp=mix(190,5,ss(0,.8,t.zoom))*dt,f=(keys.has('w')||keys.has('ArrowUp')?1:0)-(keys.has('s')||keys.has('ArrowDown')?1:0),g=(keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('ArrowLeft')?1:0);
-    if(f||g)pan(-g*sp,f*sp);const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();map.parts.units?.userData.markers?.(C,v.zoom,cv);if(map.update(C))r.shadowMap.needsUpdate=true;comp.render()}
+    if(f||g)pan(-g*sp,f*sp);const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();if(map.update(C))r.shadowMap.needsUpdate=true;comp.render()}
   const pan=(a,b)=>{const c=Math.cos(t.yaw),s=Math.sin(t.yaw),m=SIZE/2-12;t.x=Math.max(-m,Math.min(m,t.x-a*c-b*s));t.z=Math.max(-m,Math.min(m,t.z+a*s-b*c))},zoom=d=>t.zoom=Math.max(0,Math.min(1,t.zoom+d)),turn=(a,b)=>{t.yaw-=a*.005;t.pit=Math.max(-.5,Math.min(.5,t.pit+b*.003))};
   const P=new Map();let pd=0,mode=0;cv.oncontextmenu=e=>e.preventDefault();cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.06,Math.abs(e.deltaY)*.0007))},{passive:false});
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0;mode=e.button===2||e.shiftKey});

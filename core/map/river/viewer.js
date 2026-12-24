@@ -1,6 +1,6 @@
 // Looks round the Dry River map: from high enough to see all of it, down to the street
 import * as THREE from 'three';
-import {makeStage,reach,HOME,DEEP} from './stage.js';
+import {makeStage,reach,HOME} from './stage.js';
 import {COUNT} from './index.js';
 import {BASES,HIGH,FORDS,VILLAGES,spot} from './land.js';
 import {marks} from './marks.js';
@@ -14,7 +14,7 @@ async function boot(){
   const cv=$('c');let n=0;const stage=await makeStage({cv,LOW,only:q.get('only')?.split(','),say:s=>$('note').textContent=s,step:()=>$('load').firstElementChild.textContent=`Loading the map, ${++n} of ${COUNT}`}),{map,v,t,camera:C,pan,zoom,turn}=stage,keys=new Set();
   const show=marks(cv),point=new THREE.Vector3(),pressed=id=>$(id).getAttribute('aria-pressed')==='true';
   function frame(dt){const sp=Math.max(5,reach(t.zoom)*.6)*dt,f=(keys.has('w')||keys.has('ArrowUp')?1:0)-(keys.has('s')||keys.has('ArrowDown')?1:0),g=(keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('ArrowLeft')?1:0);if(f||g)pan(-g*sp,f*sp);
-    stage.frame(dt,()=>{for(const[b,z]of[['b0',0],['bn',HOME],['b1',.7],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(t.zoom-z)<.08));map.parts.units?.userData.markers?.(C,Math.max(0,(v.zoom-DEEP)/(1-DEEP)),cv);show(C,v,point,{routes:pressed('routes'),plan:v.zoom<.2});if($('markers'))$('markers').style.display=v.zoom<.12?'none':''})}
+    stage.frame(dt,()=>{for(const[b,z]of[['b0',0],['bn',HOME],['b1',.7],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(t.zoom-z)<.08));show(C,v,point,{routes:pressed('routes'),plan:v.zoom<.2})})}
   const P=new Map();let pd=0,mode=0;cv.oncontextmenu=e=>e.preventDefault();cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.06,Math.abs(e.deltaY)*.0007))},{passive:false});
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0;mode=e.button===2||e.shiftKey});
   cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;if(P.size===1){if(mode||t.zoom>.8)turn(dx,dy);else{const m=reach(t.zoom)*.0011;pan(dx*m,dy*m*1.3)}}else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom((d-pd)*.0025);pd=d}});

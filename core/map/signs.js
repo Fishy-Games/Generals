@@ -4,4 +4,17 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   if(kind==='armour'||kind==='mech')g.ellipse(x,y,a,b,0,0,7);if(kind==='foot'||kind==='mech'){const u=side?8*k:w,v=side?8*k:h;g.moveTo(x-u,y-v);g.lineTo(x+u,y+v);g.moveTo(x-u,y+v);g.lineTo(x+u,y-v)}
   if(kind==='air'){g.moveTo(x-a,y+b+1*k);g.quadraticCurveTo(x,y-b*2,x+a,y+b+1*k)}if(kind==='hq'){g.moveTo(x-a*.6,y+b);g.lineTo(x-a*.6,y-b);g.lineTo(x+a*.8,y-b*.35);g.lineTo(x-a*.6,y+b*.2)}g.stroke();
   if(kind==='rocket'){g.beginPath();g.moveTo(x-a,y+b+1*k);g.lineTo(x,y-b-1*k);g.lineTo(x+a,y+b+1*k);g.stroke()}
-  if(kind==='heli'){g.beginPath();g.moveTo(x-a,y-b);g.lineTo(x,y);g.lineTo(x-a,y+b);g.closePath();g.moveTo(x+a,y-b);g.lineTo(x,y);g.lineTo(x+a,y+b);g.closePath();g.fill()}g.restore()}
+  if(kind==='heli'){g.beginPath();g.moveTo(x-a,y-b);g.lineTo(x,y);g.lineTo(x-a,y+b);g.closePath();g.moveTo(x+a,y-b);g.lineTo(x,y);g.lineTo(x+a,y+b);g.closePath();g.fill()}
+  const box=(l,t,w,h)=>g.rect(x+l*k,y+t*k,w*k,h*k);g.beginPath();
+  if(kind==='engineer'){g.lineWidth=2*k;g.moveTo(x-a,y+b);g.lineTo(x-a,y-b*.7);g.lineTo(x+a,y-b*.7);g.lineTo(x+a,y+b);g.moveTo(x,y-b*.7);g.lineTo(x,y+b*.7);g.stroke()}
+  if(kind==='truck'){box(-7,-4,8.5,6);box(2.5,-2,4,4);g.fill();g.beginPath();for(const w of[-4.5,4])g.arc(x+w*k,y+3.6*k,1.7*k,0,7);g.fill()}
+  if(kind==='supply'){box(-5.5,.4,5,4.2);box(.5,.4,5,4.2);box(-2.5,-4.6,5,4.2);g.fill()}
+  if(kind==='power'){for(const[u,v]of[[1.5,-6],[-4,1],[-.6,1],[-1.5,6],[4,-1.2],[.6,-1.2]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
+  if(kind==='barracks'){g.moveTo(x-6.5*k,y+4.5*k);g.lineTo(x,y-5*k);g.lineTo(x+6.5*k,y+4.5*k);g.closePath();g.fill()}
+  if(kind==='factory'){for(const[u,v]of[[-6.5,4.5],[-6.5,-4],[-2,-.8],[-2,-4],[2.5,-.8],[2.5,-4],[6.5,-1],[6.5,4.5]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
+  if(kind==='heliport'){g.lineWidth=2.2*k;g.moveTo(x-3.5*k,y-5*k);g.lineTo(x-3.5*k,y+5*k);g.moveTo(x+3.5*k,y-5*k);g.lineTo(x+3.5*k,y+5*k);g.moveTo(x-3.5*k,y);g.lineTo(x+3.5*k,y);g.stroke()}
+  g.restore()}
+// a supply cache or an oil well: a round sign, sand coloured until a side holds it. share: how much is left, drawn as an arc round the edge
+export function place(g,kind,x,y,k,side,share=1){g.save();g.beginPath();g.arc(x,y,11*k,0,7);g.fillStyle=side===0?'#3f83b8':side===1?'#c8483c':share>0?'#7c6a48':'#4a4336';g.fill();g.lineWidth=1.6;g.strokeStyle='#14110d';g.stroke();g.beginPath();
+  if(kind==='cache'){g.beginPath();g.arc(x,y,11*k,-Math.PI/2,-Math.PI/2+Math.PI*2*share);g.lineWidth=2.4*k;g.strokeStyle='#ffe3b0';g.stroke()}glyph(g,kind,x,y,k*.92);g.restore()}
+const glyph=(g,kind,x,y,k)=>{g.fillStyle='#fff';g.beginPath();if(kind==='cache'){for(const[l,t]of[[-5.5,.4],[.5,.4],[-2.5,-4.6]])g.rect(x+l*k,y+t*k,5*k,4.2*k)}else{g.moveTo(x,y-6*k);g.bezierCurveTo(x+6.5*k,y+1.5*k,x+4*k,y+5.5*k,x,y+5.5*k);g.bezierCurveTo(x-4*k,y+5.5*k,x-6.5*k,y+1.5*k,x,y-6*k)}g.fill()};

@@ -12,7 +12,6 @@ import {addMap,COUNT} from './index.js';
 import '../../fog.js';
 import {stand as height,SIZE} from './land.js';
 export const FAR=3600,HOME=.37; // metres from the ground when zoomed right out to plan the match, and the zoom of the command view (about 190 m up)
-export const DEEP=Math.log(415/FAR)/Math.log(1.2/FAR); // the zoom where the LA map's scale starts, which the unit markers go by
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const mix=(a,b,t)=>a+(b-a)*t,reach=zoom=>Math.exp(mix(Math.log(FAR),Math.log(1.2),zoom)); // metres from the camera to the point it looks at
 // LOW: the lighter version, for phones. say(text): a problem worth showing. step(name): one more part of the map is up

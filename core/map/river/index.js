@@ -1,5 +1,5 @@
 // The Dry River map: every part loads by itself, so one that fails leaves the rest standing. Same loader as core/map/index.js
-const PARTS=Object.fromEntries(['ground','plants','buildings','props','bridge','dressing','smoke','units'].map(n=>[n,()=>import(`./${n}.js`)]));
+const PARTS=Object.fromEntries(['ground','plants','buildings','props','bridge','dressing','smoke','sites'].map(n=>[n,()=>import(`./${n}.js`)]));
 export const COUNT=Object.keys(PARTS).length;
 export async function addMap(scene,ctx,step=()=>{}){
   ctx={base:new URL('../../../assets/map/',import.meta.url).href,...ctx};const got={},failed=[],why={};

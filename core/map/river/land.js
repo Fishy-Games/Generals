@@ -76,12 +76,22 @@ export const PLOTS=TOWN.flatMap(p=>[1,-1].map(g=>{const[x,z]=spot(p.s*g,p.t*g);r
 export const PROPS=[['petrol-station',22,-196,7.3,-135],['burnt-bus',3.2,-118,0,52],['burnt-car',-2.6,-74,0,20],['water-tower',36,-168,5,0],['shelled-house',330,-560,8,30],['collapsed-house',-330,-575,8,-60]]
   .flatMap(([id,s,t,r,turn])=>[1,-1].map(g=>{const[x,z]=spot(s*g,t*g);return{id,name:id+(g>0?'-usa':'-russia'),x,z,r,turn:turn*Math.PI/180+(g>0?0:Math.PI)}}));
 
+// ---------- money: six supply caches and six oil wells a side, always in the same places, each with a twin on the other side. One of each is at home.
+// The others are at the places worth fighting for: villages, the bridge, the hilltops and the red rock. face: a spot along and ahead that the front looks at
+const SITE=(id,name,kind,s,t,face)=>({id,name,kind,s,t,face});
+export const SITES=[SITE('home-cache','Home supplies','cache',-112,-790,[0,-800]),SITE('pine-cache','Pine village supplies','cache',-422,-620,[-440,-600]),SITE('farm-cache','Farm village supplies','cache',440,-520,[475,-540]),
+  SITE('bridge-cache','Bridge supplies','cache',85,-105,[0,-120]),SITE('ford-cache','Ford village supplies','cache',-500,-235,[-525,-235]),SITE('rock-cache','Red rock supplies','cache',795,-280,[795,-230]),
+  SITE('home-well','Home oil well','well',112,-780,[0,-800]),SITE('long-well','Long hill oil well','well',285,-335,[285,-420]),SITE('round-well','Round hill oil well','well',-290,-300,[-290,-380]),
+  SITE('hamlet-well','River hamlet oil well','well',330,-115,[330,-140]),SITE('north-well','North track oil well','well',-660,-335,[-640,-370]),SITE('farm-well','Farm road oil well','well',590,-300,[570,-300])]
+  .flatMap(p=>[1,-1].map(g=>{const[x,z]=spot(p.s*g,p.t*g),[a,b]=spot(p.face[0]*g,p.face[1]*g);return{...p,key:p.id+(g>0?'-usa':'-russia'),side:g>0?0:1,x,z,turn:Math.atan2(-(b-z),a-x),r:p.kind==='cache'?12.5:10.5}}));
+export const siteGap=(x,z)=>{let m=99;for(const p of SITES)m=Math.min(m,Math.hypot(x-p.x,z-p.z)-p.r);return m};
+
 const plots=new Map(),plotsBy=(x,z)=>{const i=Math.floor(x/64),j=Math.floor(z/64),id=(i+99)*1000+j+99;let l=plots.get(id);if(!l)plots.set(id,l=PLOTS.filter(p=>Math.abs(p.x-(i+.5)*64)<82&&Math.abs(p.z-(j+.5)*64)<82));return l};
 // metres to the nearest building's walls, 40 when none is near
 export function plotGap(x,z){let m=40;for(const p of plotsBy(x,z)){const c=Math.cos(p.turn),s=Math.sin(p.turn),u=(x-p.x)*c-(z-p.z)*s,v=(x-p.x)*s+(z-p.z)*c;m=Math.min(m,Math.hypot(Math.max(Math.abs(u)-p.long/2,0),Math.max(Math.abs(v)-p.wide/2,0)))}return m}
 
 // ---------- heights
-const LEVEL=[...BASES.map(b=>({x:b.x,z:b.z,r:b.r,soft:45})),...PLOTS.map(p=>({x:p.x,z:p.z,r:Math.hypot(p.long,p.wide)/2,soft:6})),...PROPS.filter(p=>p.r).map(p=>({x:p.x,z:p.z,r:p.r,soft:6}))];
+const LEVEL=[...BASES.map(b=>({x:b.x,z:b.z,r:b.r,soft:45})),...PLOTS.map(p=>({x:p.x,z:p.z,r:Math.hypot(p.long,p.wide)/2,soft:6})),...PROPS.filter(p=>p.r).map(p=>({x:p.x,z:p.z,r:p.r,soft:6})),...SITES.map(p=>({x:p.x,z:p.z,r:p.r+2,soft:9}))];
 const levels=new Map();
 function raw(x,z){const s=along(x,z),t=ahead(x,z),m=Math.max(Math.abs(x),Math.abs(z))-SIZE/2,town=1-ss(150,260,Math.hypot(s*1.3,t));
   const a=Math.abs(t),k=country(x,z),calm=(1-town*.95)*(1-k.farm*.75);

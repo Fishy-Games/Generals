@@ -8,7 +8,9 @@ export function makeNav({size,step,open,road,barred,room,solid=()=>false}){
   // squares that join up share a number, so nobody searches the whole map for a place that can't be reached
   const join=who=>{const g=grid[who],L=label[who]=new Int32Array(all),st=[];let n=0;for(let s=0;s<all;s++){if(!g[s]||L[s])continue;L[s]=++n;st.push(s);while(st.length){const k=st.pop(),i=k%N;for(const q of[i?k-1:-1,i<N-1?k+1:-1,k-N,k+N])if(q>=0&&q<all&&g[q]&&!L[q]){L[q]=n;st.push(q)}}}};
   join('vehicle');join('soldier');
-  const block=(x,z,l,w,turn)=>{const c=Math.cos(turn),s=Math.sin(turn);for(let a=-l/2;a<=l/2;a+=1)for(let b=-w/2;b<=w/2;b+=1){const k=at(x+a*c+b*s,z-a*s+b*c);grid.vehicle[k]=grid.soldier[k]=0}join('vehicle');join('soldier')};
+  // closes the ground under a building, and open(id) gives it back when the building is gone. Two buildings may share a square
+  const shutBy=new Map(),taken=new Uint8Array(all),block=(x,z,l,w,turn,id)=>{const c=Math.cos(turn),s=Math.sin(turn),ks=new Set();for(let a=-l/2;a<=l/2;a+=1)for(let b=-w/2;b<=w/2;b+=1)ks.add(at(x+a*c+b*s,z-a*s+b*c));for(const k of ks){taken[k]++;grid.vehicle[k]=grid.soldier[k]=0}if(id!==undefined)shutBy.set(id,ks);join('vehicle');join('soldier')};
+  const reopen=id=>{const ks=shutBy.get(id);if(!ks)return;shutBy.delete(id);for(const k of ks)if(!--taken[k])for(const who of['vehicle','soldier'])grid[who][k]=open[who][k];join('vehicle');join('soldier')};
   // the open square nearest to a point, that can be reached from `from`
   function nearest(who,x,z,from){const g=grid[who],L=label[who],want=from===undefined?0:L[from],ci=col(x),cj=col(z);for(let r=0;r<60;r++){let best=-1,bd=1e9;for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!==r||i<1||j<1||i>=N-1||j>=N-1)continue;const k=j*N+i;if(!g[k]||want&&L[k]!==want)continue;const d=Math.hypot(X(k)-x,Z(k)-z);if(d<bd){bd=d;best=k}}if(best>=0)return best}return-1}
   // is the straight line open the whole way?
@@ -29,6 +31,6 @@ export function makeNav({size,step,open,road,barred,room,solid=()=>false}){
     const out=[];let i=0;while(i<way.length-1){let j=i+1;for(let t=Math.min(way.length-1,i+14);t>i+1;t--){const same=!car||!road[at(...way[i])]||way.slice(i,t+1).every(p=>road[at(...p)]);if(same&&clear(who,...way[i],...way[t])){j=t;break}}out.push(way[j]);i=j}
     return out.length?out:[[ex,ez]]}
   const start=(who,x,z,fx,fz)=>{let s;if(fx!==undefined){s=at(fx,fz);if(!grid[who][s])s=nearest(who,fx,fz)}const k=nearest(who,x,z,s);return k<0?[x,z]:grid[who][at(x,z)]&&at(x,z)===k&&!solid(who,x,z)?[x,z]:[X(k),Z(k)]};
-  return{find,clear,free,block,near:start,onRoad:(x,z)=>road[at(x,z)]===1,solid,wall:(ax,az,bx,bz,r)=>barred(ax,az,bx,bz,r),room,N,step,stats:()=>looked}}
+  return{find,clear,free,block,open:reopen,near:start,onRoad:(x,z)=>road[at(x,z)]===1,solid,wall:(ax,az,bx,bz,r)=>barred(ax,az,bx,bz,r),room,N,step,stats:()=>looked}}
 // opens the packed squares written by tools/paths.mjs
 export function unpack(text,N){const s=atob(text),half=N*N/2,o=new Uint8Array(N*N);for(let k=0;k<half;k++)if(s.charCodeAt(k>>3)>>(k&7)&1)o[k]=o[N*N-1-k]=1;return o}
