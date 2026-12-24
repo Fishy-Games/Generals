@@ -138,6 +138,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/game/` | The battle: rules, route-finding, computer player, drawing and controls |
 | `core/game/data.js` | Every number in the game and every key, one set for each unit. The battle, the wiki and the tuning panel all read it. Limits are in `numbers.js` |
 | `wiki.html`, `tune.html`, `wiki/` | The wiki and the tuning panel |
+| `news.html`, `news/` | The news page. `news/news.json` holds every post, newest first. The main menu shows the number of the newest |
 | `assets/ui/` | AI-made menu and interface pictures, with their record in `ui.json` |
 | `assets/map/` | Free textures and models for the map, with their sources |
 | `ASSETS.md` | Every outside asset, its source and licence. Written by `npm run sources` |
