@@ -41,7 +41,7 @@ const span=(b,x0,x1,y0,y1,z0,z1,e,m)=>b.box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,
 const handle=(b,p,q,o,r=.010,m=TAN2)=>b.tube([p,p.map((v,i)=>v+o[i]),q.map((v,i)=>v+o[i]),q],r,m,6);
 
 // ---------- wheels: 16.00 R20
-const WX=[3.225,1.70,-2.11,-3.635],WR=.673,ZC=.975,STEER=[24,17];
+const WX=[3.225,1.70,-2.11,-3.635],WR=.673,ZC=.975,STEER=[23,16];
 function wheel(){
   const b=new Builder();b.at(0,WR,ZC,0,-PI/2,0); // +x now points outward
   b.lathe([[-.135,.30],[-.190,.37],[-.212,.48],[-.204,.57],[-.170,.632],[.170,.632],[.204,.57],[.212,.48],[.190,.37],[.135,.30]],48,RUB);
@@ -70,7 +70,7 @@ function chassis(){const b=new Builder();
     across(b,x,WR,-.80,.80,.075,TAN2,16);b.at(x,WR,0).lathe([[-.26,0],[-.25,.10],[-.16,.19],[0,.215],[.13,.18],[.20,.10],[.27,.085],[.27,0]],22,TAN2).pop();
     mirror(b,()=>{b.at(x,WR,.70,0,-PI/2,0).lathe([[0,.075],[.03,.17],[.075,.19],[.10,.19],[.10,0]],20,DARK).pop();
       for(let k=0;k<4;k++)b.tube([[x-.56+k*.11,.875-k*.022,.55],[x,.795-k*.022,.55],[x+.56-k*.11,.875-k*.022,.55]],.014,DARK,4,8);b.box(x,.79,.55,.18,.05,.13,.01,TAN2);
-      for(const s of[-1,1])b.box(x+s*.57,.90,.53,.08,.12,.11,.012,TAN2);b.bar([x+.20,.68,.60],[x+.34,1.10,.47],.036,TAN2,10);b.bar([x+.27,.89,.535],[x+.36,1.16,.46],.045,DARK,10);
+      for(const s of[-1,1])b.box(x+s*.57,.90,.505,.08,.12,.09,.012,TAN2);b.bar([x+.20,.68,.60],[x+.34,1.10,.47],.036,TAN2,10);b.bar([x+.27,.89,.535],[x+.36,1.16,.46],.045,DARK,10);
       if(i<2)across(b,x-.20,WR-.07,0,.74,.022,STEEL,8)})});
   for(const[a,c]of[[2.95,1.97],[1.45,-1.84],[-2.38,-3.36]])b.bar([a,.72,0],[c,.72,0],.055,STEEL,12);
   span(b,.15,.85,.62,1.02,-.24,.24,.04,TAN2);b.at(.86,.80,0).cyl(0,.14,.13,DARK,16).pop();                  // transfer case
@@ -137,7 +137,7 @@ function cab(){const b=new Builder();
     patch(b,U,.12,.88,.10,.86,0,.014,.007,TAN);bolts(b,[.18,.82].flatMap(u=>[.16,.48,.80].map(v=>[...U(u,v,.014),PI/2])),TAN2,.015,.009);
     for(let i=0;i<5;i++)patch(b,R,.18,.82,.22+i*.12,.27+i*.12,0,.018,.004,TAN2);
     span(b,DX-.01,DX+.02,BOT,ARCH+.03,.52,CW,.004,TAN2);
-    b.loft([[2.48,1.50,.56],[2.48,1.50,1.20],[2.50,1.525,1.20],[2.50,1.525,.56]].map(p=>[p[0]+.02,p[1]-.16,p[2]]),[[BACK+.02,1.50,.56],[BACK+.02,1.50,1.20],[BACK+.02,1.525,1.20],[BACK+.02,1.525,.56]].map(p=>[p[0],p[1]-.055,p[2]]),.004,TAN2);
+    span(b,2.42,BACK+.02,1.395,1.425,.56,1.205,.005,TAN2);span(b,2.42,BACK-.02,1.36,1.425,1.185,1.21,.004,RUB);
     span(b,BACK-.02,DX,1.445,1.47,.42,1.195,.005,TAN2);span(b,BACK-.02,DX,1.40,1.47,1.178,1.20,.004,RUB);
     // mirrors, swung in in front of the corners
     const M=[[xs(2.62)+.02,2.62,1.13],[xs(2.10)+.03,2.10,1.155]];b.tube([M[0],[5.02,2.66,1.14],[5.045,2.60,1.14],[5.045,2.12,1.14],[5.02,2.06,1.145],M[1]],.012,DARK,7,26);
@@ -154,10 +154,10 @@ function cab(){const b=new Builder();
 function glass(){const b=new Builder();for(const p of PANE)patch(b,FT,p[0]-.004,p[1]+.004,p[2]-.004,p[3]+.004,-.026,-.018,.002,GLASS);mirror(b,()=>patch(b,DT,SIDE[0]-.004,SIDE[1]+.004,SIDE[2]-.004,SIDE[3]+.004,-.026,-.018,.002,GLASS));return b.geometry()}
 const SEAT=-.56;
 function inside(){const b=new Builder(),D=BLACK;
-  span(b,DX,4.86,BOT-.01,BOT+.03,-1.12,1.12,.004,D);span(b,BACK+.03,DX+.02,ARCH-.0,ARCH+.03,-1.12,1.12,.004,D);span(b,DX-.01,DX+.02,BOT,ARCH+.03,-1.12,1.12,.004,D);
+  span(b,DX,4.70,BOT-.01,BOT+.03,-1.12,1.12,.004,D);span(b,4.69,4.85,BOT-.01,BOT+.03,-.95,.95,.004,D);span(b,BACK+.03,DX+.02,ARCH-.0,ARCH+.03,-1.12,1.12,.004,D);span(b,DX-.01,DX+.02,BOT,ARCH+.03,-1.12,1.12,.004,D);
   span(b,3.42,4.66,1.10,1.72,-.20,.20,.05,DARK);                                                         // tunnel between the seats
   // dashboard with a hood over the dials
-  b.prism([[4.90,1.50],[4.62,1.50],[4.50,1.74],[4.50,1.92],[4.60,2.005],[4.90,2.03]],-1.11,1.11,.02,D);
+  b.prism([[4.78,1.50],[4.62,1.50],[4.50,1.74],[4.50,1.92],[4.60,2.005],[4.78,2.02]],-1.10,1.10,.02,D);span(b,4.76,4.92,1.96,2.02,-.96,.96,.004,D);
   b.loft([[4.62,1.99,SEAT-.27],[4.62,1.99,SEAT+.27],[4.80,2.0,SEAT+.27],[4.80,2.0,SEAT-.27]],[[4.52,2.065,SEAT-.22],[4.52,2.065,SEAT+.22],[4.80,2.045,SEAT+.22],[4.80,2.045,SEAT-.22]],.012,DARK);
   b.at(4.495,1.90,SEAT,0,PI,0);for(const[y,z,r]of[[.075,-.12,.052],[.075,.12,.052],[.085,0,.036],[-.03,-.17,.030],[-.03,.17,.030]])b.at(-.022,y,z).lathe([[0,r+.008],[.012,r+.008],[.014,r]],18,STEEL).lathe([[.010,r],[.010,0]],18,shade(WHT,.16)).pop();b.pop();
   for(let i=0;i<8;i++)b.box(4.492,1.86,-.20+i*.055,.012,.035,.024,.003,i%3?STEEL:AMBER);b.box(4.60,2.11,.16,.10,.17,.27,.016,DARK);b.box(4.545,2.11,.16,.008,.13,.22,.002,shade(GLASS,1.4)); // radio and map screen
@@ -260,7 +260,7 @@ function crane(){const b=new Builder(),X=-4.90;
 // ---------- the load: pallets four rows deep, tied down
 const ROWS=[.16,-1.17,-2.50,-3.83];
 function straps(){const b=new Builder(),band=(pts,x)=>{for(let i=1;i<pts.length;i++){const[z0,y0]=pts[i-1],[z1,y1]=pts[i],o=[0,z1-z0,-(y1-y0)];K.beam(b,[x,y0,z0],[x,y1,z1],.048,.007,STRAP,o[1]<0?o.map(v=>-v):o,.001)}};
-  for(const[r,h,w]of[[0,1.372,1.045],[1,1.115,.94],[2,.93,1.02],[3,1.05,1.03]])for(const u of[-.27,.27]){const x=ROWS[r]+u,k=r===1?.86:r===2?.99:w;band([[1.085,FL+.01],[w+.02,FL+(r===1?.85:h-.08)],[k,FL+h],[-k,FL+h],[-w-.02,FL+(r===1?.85:h-.08)],[-1.085,FL+.01]],x);for(const s of[-1,1])b.at(x,FL+.40,s*(1.085-(1.065-w)*.40/h+.012)).box(0,0,0,.065,.13,.032,.006,DARK).box(0,.035,s*.020,.075,.025,.02,.004,STEEL).pop()}
+  for(const[r,h,w]of[[0,1.372,1.045],[1,1.115,.94],[2,.862,1.02],[3,1.024,1.03]])for(const u of r?[-.27,.27]:[-.30,.10]){const x=ROWS[r]+u,k=r===1?.86:r===2?.99:w;band([[1.085,FL+.01],[w+.02,FL+(r===1?.85:h-.08)],[k,FL+h],[-k,FL+h],[-w-.02,FL+(r===1?.85:h-.08)],[-1.085,FL+.01]],x);for(const s of[-1,1])b.at(x,FL+.40,s*(1.085-(1.065-w)*.40/h+.012)).box(0,0,0,.065,.13,.032,.006,DARK).box(0,.035,s*.020,.075,.025,.02,.004,STEEL).pop()}
   return b.geometry()}
 
 export function build(){
@@ -273,8 +273,8 @@ export function build(){
   const side=dropSide(),moving=[];for(const s of[1,-1])PX.forEach((x,i)=>{const n=new THREE.Group(),m=mk(side,`side_${s>0?'right':'left'}_${i+1}_mesh`);n.name=`side_${s>0?'right':'left'}_${i+1}`;n.position.set(x,HY,s*HZ);if(s<0)m.rotation.y=PI;m.position.set(0,-HY,-s*HZ);n.add(m);root.add(n);moving.push({node:n,name:n.name,axis:[s,0,0],limits:[0,178],moves:{doors:[[0,0],[1,178]]}})});
   // goods, the same kinds as at the supply points
   const load=new THREE.Group();load.name='load';root.add(load);const WOOD=shade(CANV,1.08),CARTON=shade(mix(CANV,BRASS,.35),1.12,{r:.97,m:0}),BLUE=mix(shade(GLASS,7.5),WHT,.05,{r:.82,m:0,p:.45}),RUST=mix(RED,CANV,.30,{r:.92,m:0,p:.45});
-  const put=(geo,name,l)=>l.forEach(([x,y,z,r=0],i)=>{const m=mk(geo,name+'_'+(i+1));m.position.set(x,y,z);m.rotation.y=r;load.add(m)}),pal=(k,o)=>shape(b=>K.palletLoad(b,k,o)),pair=(r,k=0)=>[[ROWS[r],FL,.525,k],[ROWS[r],FL,-.525,PI+k]];
-  put(pal('cartons',{mats:[CARTON,shade(CARTON,.9)],seed:3}),'cartons',pair(0));put(pal('tarp',{mats:[mix(BLUE,CAN2,.45)],seed:8}),'covered',pair(1));put(pal('sacks',{mats:[shade(CANV,1.35),shade(CANV,1.2)],seed:5}),'sacks',pair(2));put(pal('drums',{mats:[BLUE,shade(BLUE,.85),RUST],seed:6}),'drums',pair(3));
+  const put=(geo,name,l)=>l.forEach(([x,y,z,r=0],i)=>{const m=mk(geo,name+'_'+(i+1));m.position.set(x,y,z);m.rotation.y=r;load.add(m)}),pal=(k,o)=>shape(b=>K.palletLoad(b,k,o)),pair=(r,k=PI)=>[[ROWS[r],FL,.525,0],[ROWS[r],FL,-.525,k]];
+  put(pal('cartons',{mats:[CARTON,shade(CARTON,.9)],seed:3}),'cartons',pair(0,0));put(pal('tarp',{mats:[mix(BLUE,CAN2,.45)],seed:8}),'covered',pair(1));put(pal('sacks',{mats:[shade(CANV,1.35),shade(CANV,1.2)],seed:5}),'sacks',pair(2));put(pal('drums',{mats:[BLUE,shade(BLUE,.85),RUST],seed:6}),'drums',pair(3));
   load.add(mk(straps(),'load_straps'));
   const hold=new THREE.Object3D();hold.name='hold';hold.position.set((BX0+BX1)/2,FL,0);root.add(hold);
   // markings
