@@ -32,7 +32,7 @@ Keep 3 to 5 items, the ones that players notice most. Put small things together 
 - Short sentences, everyday words. No file names, no code words, no pull request numbers.
 - `missing` is one known problem, told honestly. Take it from the open `bug` issues or from "still weak" in the pull requests.
 - `next` is one thing that somebody is building now. Look at the open pull requests, and at issues that somebody has claimed. Don't promise a day.
-- `picture` is a file that is already in the project, such as one in `docs/`. Open it and look. `alt` says what it shows, for people who can't see it.
+- `picture` is the post's own file, such as `news/version-2.jpg`, under 300 KB. Copy it from `docs/` or take a new one. Without its own file, an old post changes when somebody renews a picture in `docs/`. Open it and look. `alt` says what it shows, for people who can't see it.
 
 Save it outside the project, in this shape, with the next version number and today's date:
 
@@ -43,7 +43,7 @@ Save it outside the project, in this shape, with the next version number and tod
       "items": [{ "head": "Oil", "text": "Take the oil well at your base. Tanks need oil now." }],
       "missing": "One known problem",
       "next": "One thing that comes next",
-      "picture": "docs/play-battle.jpg",
+      "picture": "news/version-2.jpg",
       "alt": "A base in the desert with tanks in front"
     }
 
@@ -51,4 +51,4 @@ Save it outside the project, in this shape, with the next version number and tod
 
     node -p 'const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); [p.items.length + " items", fs.existsSync(p.picture) ? "picture found" : "NO PICTURE", ...["version", "date", "title", "missing", "next", "alt"].filter(k => !p[k]).map(k => "empty: " + k)].join(", ")' draft.json
 
-Show the person the draft as plain text, with the pull requests that each item comes from, and what you left out. When they are happy, put it first in `news/news.json` in a pull request of its own.
+Show the person the draft as plain text, with the pull requests that each item comes from, and what you left out. When they are happy, put it first in `news/news.json` in a pull request of its own. `npm run check` tests it there.
