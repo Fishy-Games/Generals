@@ -14,9 +14,9 @@ It runs in the browser on a computer or phone. Choose a unit and a movement from
 
 [![The Dry River map from above](docs/river-plan.jpg)](https://fishy-games.github.io/Generals/river.html)
 
-**Dry River** is a 2 km by 2 km map laid out for the game's money: a base in opposite corners, three ways across the river, and supplies worth more the further out they are. "New match" draws other places for them.
+**Dry River** is a 2 km by 2 km map: a base in opposite corners, three ways across the river, and villages, farms, forest and red rock between them, with burnt-out wrecks along the roads.
 
-[![The Dry River map: farms, forest, red rock and the river](docs/river-land.jpg)](https://fishy-games.github.io/Generals/river.html)
+[![The Dry River map: burnt cars on the road to the town](docs/river-land.jpg)](https://fishy-games.github.io/Generals/river.html)
 
 [![Los Angeles from above](docs/la-far.jpg)](https://fishy-games.github.io/Generals/la.html)
 

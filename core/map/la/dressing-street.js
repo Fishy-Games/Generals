@@ -6,6 +6,7 @@ import {KINDS,FAR,NEAR_AT} from '../clutter-shapes.js';
 import {sheet,settle,vehicles,furniture} from './dressing-shapes.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),CELL=180,FEW=/^(sedan|hatch|suv|pickup|van|bus|heap|board|bagwall)/; // what still shows from 340 m up
 const ones=(g,n,k)=>{if(!g.attributes[n])g.setAttribute(n,new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*k).fill(1),k));return g};
+// ctx.shapes: a map's own kinds, as [near, far, metres at which the near one takes over]. ctx.wide: the ones that still show from high up
 export async function street(ctx,P){
   const{low=false,base}=ctx,group=new THREE.Group();group.name='street';
   const img=f=>new THREE.ImageLoader().loadAsync(base+'clutter/'+f),[color,normal,arm,pieces]=await Promise.all([img('atlas-color.webp'),img('atlas-normal.webp'),img('atlas-arm.webp'),new GLTFLoader().loadAsync(base+'clutter/pieces.glb')]);
@@ -13,7 +14,7 @@ export async function street(ctx,P){
   const kinds=KINDS();for(const k in kinds)[near[k],far[k],reach[k]]=[...kinds[k].slice(0,2).map(g=>settle(g)),kinds[k][2]];
   pieces.scene.traverse(o=>{if(!o.isMesh)return;const[k,l]=o.name.split('_'),g=o.geometry,T=g.attributes.uv;for(let i=0;i<T.count;i++)T.setY(i,1-T.getY(i));(l==='near'?near:far)[k]=settle(g)});
   for(const k in FAR)far[k]=settle(FAR[k]);Object.assign(reach,NEAR_AT);
-  for(const set of[vehicles(),furniture(low)])for(const k in set)[near[k],far[k],reach[k]]=set[k];
+  for(const set of[vehicles(),furniture(low),ctx.shapes||{}])for(const k in set)[near[k],far[k],reach[k]]=set[k];
   far.hedgehog=far.hedgehogFar;for(const s of[near,far])delete s.hedgehogFar;
   for(const s of[near,far])for(const k in s){ones(s[k],'color',3);ones(s[k],'aPaint',1)}
   const skin=()=>new THREE.MeshStandardMaterial({map:S.map,normalMap:S.nor,roughnessMap:S.arm,metalnessMap:S.arm,aoMap:S.arm,roughness:1,metalness:1,vertexColors:true});
@@ -28,7 +29,7 @@ export async function street(ctx,P){
     const mat=skin();mat.onBeforeCompile=s=>{s.vertexShader='attribute float aPaint;\n'+s.vertexShader.replace('#include <color_vertex>','vColor=vec4(color*mix(vec3(1.),instanceColor.rgb,aPaint),1.);')};mat.customProgramCacheKey=()=>'la-street-near';
     const farMat=skin();farMat.color.setScalar(255/150); // colours in the joined meshes are stored at 150 for full strength, so tints may brighten too
     const mesh=(g,m,name)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;group.add(o);return o};
-    const squares=new Map(),nm=new THREE.Matrix3(),v=V();for(const t of things){const i=Math.floor(t.p.x/CELL),j=Math.floor(t.p.z/CELL),size=t.big?FEW.test(t.k)?2:1:0,key=`${i},${j},${size}`;if(!squares.has(key))squares.set(key,{list:[],size,box:new THREE.Box3()});squares.get(key).list.push(t)}
+    const squares=new Map(),nm=new THREE.Matrix3(),v=V();for(const t of things){const i=Math.floor(t.p.x/CELL),j=Math.floor(t.p.z/CELL),size=t.big?FEW.test(t.k)||ctx.wide?.includes(t.k)?2:1:0,key=`${i},${j},${size}`;if(!squares.has(key))squares.set(key,{list:[],size,box:new THREE.Box3()});squares.get(key).list.push(t)}
     for(const[key,q]of squares){let nv=0,ni=0;for(const t of q.list){const g=far[t.k];nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
       const p=new Float32Array(nv*3),n=new Int8Array(nv*4),uv=new Uint16Array(nv*2),col=new Uint8Array(nv*4),idx=new Uint32Array(ni);let a=0,b=0;
       for(const t of q.list){const g=far[t.k],A=g.attributes,I=g.index,c=I?I.count:A.position.count,N=A.position.count;nm.getNormalMatrix(t.m);

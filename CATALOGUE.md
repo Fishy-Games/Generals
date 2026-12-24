@@ -16,9 +16,15 @@ One model each, ready to place again anywhere on the map with a line in `core/ma
 | <img src="docs/petrol-station.jpg" width="160">  | Shelled petrol station<br>`petrol-station` | 10.7 × 12.5 × 5.0 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#petrol-station) |
 | <img src="docs/shelled-house.jpg" width="160">  | Shelled two storey house<br>`shelled-house` | 8.1 × 9.0 × 7.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#shelled-house) |
 | <img src="docs/union-station.jpg" width="160">  | Shelled railway station<br>`union-station` | 68.0 × 22.0 × 30.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#union-station) |
+|  | Abandoned army lorry<br>`army-lorry` | 6.6 × 2.5 × 3.3 m | 20,000 | **Not used yet** |
 | <img src="docs/burnt-bus.jpg" width="160">  | Burnt-out city bus<br>`burnt-bus` | 9.5 × 3.0 × 3.1 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#burnt-bus) |
 | <img src="docs/burnt-car.jpg" width="160">  | Burnt-out saloon car<br>`burnt-car` | 4.5 × 1.8 × 1.8 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#burnt-car) |
+|  | Burnt-out fuel tanker<br>`burnt-tanker` | 7.6 × 3.0 × 3.6 m | 20,000 | **Not used yet** |
+|  | Abandoned estate car<br>`estate-car` | 4.6 × 2.0 × 1.7 m | 20,000 | **Not used yet** |
+|  | Old farm tractor<br>`farm-tractor` | 3.6 × 2.5 × 2.9 m | 20,000 | **Not used yet** |
 | <img src="docs/market-stall.jpg" width="160">  | Wrecked market stall<br>`market-stall` | 3.2 × 2.3 × 2.9 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#market-stall) |
+|  | Abandoned off-roader<br>`off-roader` | 4.0 × 2.1 × 2.3 m | 20,000 | **Not used yet** |
+|  | Abandoned saloon car<br>`old-saloon` | 4.4 × 2.0 × 1.6 m | 20,000 | **Not used yet** |
 | <img src="docs/rubble-heap.jpg" width="160">  | Heap of demolition rubble<br>`rubble-heap` | 6.0 × 5.7 × 2.4 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#rubble-heap) |
 |  | Ruined wall corner<br>`ruined-wall` | 2.1 × 2.2 × 2.3 m | 20,000 | the unit viewer |
 | <img src="docs/stone-well.jpg" width="160">  | Old village well<br>`stone-well` | 2.1 × 2.0 × 2.9 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#stone-well) |
