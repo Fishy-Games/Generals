@@ -52,7 +52,7 @@ const INNER=[[-7.9,4.62],[5.35,4.62],[5.95,4.02],[5.95,1.35]],OUTER=[[-7.9,6.9],
 function bank(u,v){let i=0;while(i<2&&u>AT[i+1])i++;const t=(u-AT[i])/(AT[i+1]-AT[i]),p=A=>[A[i][0]+(A[i+1][0]-A[i][0])*t,A[i][1]+(A[i+1][1]-A[i][1])*t],a=p(INNER),c=p(OUTER),k=v*v*(3-2*v),n=.07*sin(u*41+v*5)+.05*sin(u*87+v*13)+.04*sin(v*31+u*60);
   return[a[0]+(c[0]-a[0])*v,S-.05+1.62*(1-k*.74-v*.26)+n*sin(PI*min(1,v*1.02)),a[1]+(c[1]-a[1])*v]}
 function berm(b){
-  K.surface(b,bank,72,12,SOIL);K.turf(b,(u,v)=>bank(u,.03+v*.94),4300,[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2),shade(OLV,1.3)],5);
+  K.surface(b,(u,v)=>bank(1-u,v),72,12,SOIL);K.turf(b,(u,v)=>bank(u,.03+v*.94),4300,[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2),shade(OLV,1.3)],5);
   // cast wall that holds the earth back, in pieces with posts between them
   const h=1.66;for(let i=0;i<6;i++){const x=-7.9+(i+.5)*2.21;b.box(x,S+h/2,4.54,2.19,h,.16,.018,shade(CAST,.94+(i%3)*.05));for(const y of[.45,1.15])b.box(x,S+y,4.45,1.9,.05,.04,.008,shade(CAST,.85))}for(let i=0;i<7;i++)b.box(-7.86+i*2.205,S+h/2+.02,4.42,.20,h+.04,.16,.018,CAST);
   b.box(5.87,S+h/2,2.70,.16,h,2.72,.018,CAST);b.at(5.62,S+h/2,4.30,0,PI/4,0).box(0,0,0,.92,h,.16,.018,CAST).pop();for(const z of[1.45,2.75,4.0])b.box(5.76,S+h/2+.02,z,.16,h+.04,.20,.018,CAST);
