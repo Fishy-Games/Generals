@@ -27,8 +27,8 @@ export const meta={
 };
 const GRN=K.still(PAINT.russia.main,.40),GRN2=K.still(PAINT.russia.dark,.45),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const {shade,mix,onWall,board,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos,abs,atan2,hypot}=Math;
-const BRICK=shade(mix(RED,CANV,.56),.92,{r:.95,m:0,p:.25}),MORTAR=mix(CONCRETE,CANV,.35,{r:.97}),CAST=mix(CONCRETE,GRN,.22,{r:.94,p:.4}),ROOF=mix(GRN,CONCRETE,.20,{r:.93,p:.5}),PAINTED=shade(WHT,.66,{r:.95}),AMBER=mix(BRASS,WHT,.18,{r:.95,m:0}),
-  WOOD=shade(CANV,1.18),RUST=mix(RED,GRN,.35,{r:.85,m:0,p:.8}),STEELGRN=shade(GRN,1.28);
+const BRICK=shade(mix(RED,CANV,.56),.92,{r:.95,m:0,p:.25}),MORTAR=mix(CONCRETE,CANV,.35,{r:.97}),CAST=mix(CONCRETE,GRN,.22,{r:.94,p:.4}),ROOF=mix(GRN,CONCRETE,.20,{r:.93,p:.5}),PAINTED=shade(WHT,1.10,{r:.92}),TAR=shade(CONCRETE,.42,{r:.92,p:.2}),AMBER=shade(mix(BRASS,WHT,.18),1.4,{r:.92,m:0}),
+  WOOD=shade(CANV,1.5),RUST=mix(RED,GRN,.35,{r:.85,m:0,p:.8}),STEELGRN=shade(GRN,1.28);
 
 // ---------- the main sizes
 const S=.16,F=S+1.20;                                 // top of the slab; floor and loading platform, level with a truck bed
@@ -44,11 +44,11 @@ function slab(b){
   b.prism([[-11.5,-.7],[11.5,-.7],[11.5,.02],[10.9,S],[-11.5,S]],-9.6,9.6,.03,CONCRETE);
   // cast road plates along the truck lane, each with lifting loops
   for(let i=0;i<8;i++)for(let j=0;j<2;j++){const x=-9.95+i*2.78,z=BZ-1.11+j*2.22;b.box(x,S+.010,z,2.75,.03,2.19,.012,shade(CONCRETE,.88+((i*3+j*5)%7)*.03));for(const s of[-1,1])board(b,x+s*1.1,S+.027,z+s*.8,.16,.006,.09,DARK)}
-  const y=S+.030;for(const s of[-1,1])for(let i=0;i<10;i++)board(b,.7+i*1.07,y,BZ+s*2.10,.78,.006,.12,PAINTED);board(b,.05,y,BZ,.14,.006,4.2,PAINTED);
+  const y=S+.030;for(const s of[-1,1])for(let i=0;i<10;i++)board(b,.7+i*1.07,y,BZ+s*2.10,.78,.006,.16,PAINTED);board(b,.05,y,BZ,.14,.006,4.2,PAINTED);
   for(const x of[-7,-3,1,3.6])b.box(x,S+.001,6.3,.03,.006,6.4,.001,CONCRETE_DARK);b.box(-4,S+.001,5.9,14.8,.006,.03,.001,CONCRETE_DARK);
   // marked square: corner angles, a cross of dashes and a ring
-  const[x,z,h]=PAD,q=S+.004;for(const s of[-1,1])for(const r of[-1,1]){board(b,x+s*(h-.75),q,z+r*h,1.66,.006,.16,PAINTED);board(b,x+s*h,q,z+r*(h-.83),.16,.006,1.50,PAINTED);b.at(x+s*(h-.22),S,z+r*(h-.24));b.post(0,0,0,.09,.016,DARK,12,.003);K.torus(b,0,.03,0,.05,.011,STEEL,.35,0,0,10);b.pop()}
-  b.at(x,S+.008,z,-PI/2,0,0).geo(new THREE.RingGeometry(1.50,1.70,40),PAINTED).pop();for(let i=0;i<4;i++){b.at(x,0,z,0,i*PI/2+PI/4,0);board(b,.75,q,0,.8,.006,.16,PAINTED);b.pop()}
+  const[x,z,h]=PAD,q=S+.016;b.box(x,S+.004,z,h*2+.5,.014,h*2+.5,.004,TAR);for(const s of[-1,1])for(const r of[-1,1]){board(b,x+s*(h-.75),q,z+r*h,1.72,.006,.22,PAINTED);board(b,x+s*h,q,z+r*(h-.86),.22,.006,1.50,PAINTED);b.at(x+s*(h-.22),S,z+r*(h-.24));b.post(0,0,0,.09,.016,DARK,12,.003);K.torus(b,0,.03,0,.05,.011,STEEL,.35,0,0,10);b.pop()}
+  b.at(x,S+.020,z,-PI/2,0,0).geo(new THREE.RingGeometry(1.45,1.73,40),PAINTED).pop();for(let i=0;i<4;i++){b.at(x,0,z,0,i*PI/2+PI/4,0);board(b,.75,q,0,.8,.006,.24,PAINTED);b.pop()}
   // ground rail of the crane on its concrete strip, with stops at both ends
   b.box(-4.2,S+.02,RAIL,14.0,.06,.62,.012,CONCRETE_DARK);b.box(-4.2,S+.075,RAIL,13.9,.05,.13,.006,STEEL);b.box(-4.2,S+.125,RAIL,13.9,.06,.06,.008,STEEL);for(let i=0;i<20;i++)board(b,-10.8+i*.70,S+.055,RAIL,.09,.02,.28,DARK);for(const u of[-11.0,2.6])b.box(u,S+.26,RAIL,.22,.42,.26,.03,AMBER);
 }
@@ -174,9 +174,9 @@ export function build(){
   for(const[n,f]of[['slab',slab],['store',store],['roof',roof],['platform',platform],['office',office],['crane',crane],['inside',inside],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)}),box={L:2.10,W:2.65,H:2.40,rods:1};
   copies('container_green',shape(b=>K.freightContainer(b,STEELGRN,GRN2,box)),[[-9.9,S,4.6,-PI/2],[-7.0,S+2.405,4.6,-PI/2]]);
-  copies('container_red',shape(b=>K.freightContainer(b,RUST,shade(RUST,.65),box)),[[-7.0,S,4.6,-PI/2]]);
+  copies('container_red',shape(b=>K.freightContainer(b,RUST,shade(RUST,.65),box)),[[-7.0,S,4.6,-PI/2],[-9.9,S+2.405,4.6,-PI/2]]);
   copies('case_large',shape(b=>K.packingCase(b,2.2,1.05,1.15,WOOD,3)),[[-1.0,S,4.35,.03],[-1.02,S+1.09,4.36,-.02],[1.5,S,4.3,-.04],[1.5,S,5.75,.02],[1.48,S+1.09,5.74,.05]]);
-  copies('case_small',shape(b=>K.packingCase(b,1.15,.82,.90,shade(WOOD,.9),9)),[[-1.5,S,5.75,.05],[-.2,S,5.7,-.06],[-.9,S+.86,5.72,.03],[1.0,S+1.09,4.3,.05],[-6.9,S,7.3,.04],[-7.0,S+.86,7.28,-.05],[4.6,F,-2.05,.05],[9.6,S,-4.25,.1]]);
+  copies('case_small',shape(b=>K.packingCase(b,1.15,.82,.90,shade(WOOD,.9),9)),[[-1.5,S,5.75,.05],[-.2,S,5.7,-.06],[-.9,S+.86,5.72,.03],[-6.9,S,7.3,.04],[-7.0,S+.86,7.28,-.05],[4.6,F,-2.05,.05],[9.6,S,-4.25,.1]]);
   const P=(n,k,o,l)=>copies('pallet_'+n,shape(b=>K.palletLoad(b,k,o)),l);
   P('drums','drums',{mats:[GRN,shade(GRN,1.3),RUST],seed:6},[[-1.2,S,7.35,.05],[.25,S,7.3,-.05],[1.7,S,7.4,.04],[-8.4,F,-2.5,.06]]);
   P('ammo','ammo',{mats:[OLV,GRN],seed:4},[[-5.55,S,7.35,-.04],[2.9,F,-2.55,.05]]);

@@ -27,7 +27,7 @@ export const meta={
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const {shade,mix,onWall,board,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos,abs,atan2,hypot}=Math;
-const SHEET=mix(TAN,WHT,.16,{p:.5,r:.8}),ROOF=mix(TAN2,WHT,.34,{r:.90,p:.5}),SKY=shade(WHT,.62,{r:.93,p:.3}),RUST=mix(RED,TAN,.34,{r:.8,m:0,p:.8}),GREY=mix(PAINT.usaJet.panel,TAN,.25,{r:.8,p:.8}),PAINTED=shade(WHT,.72,{r:.95}),AMBER=mix(BRASS,WHT,.22,{r:.95,m:0}),CARTON=shade(mix(CANV,BRASS,.35),1.12,{r:.97,m:0});
+const SHEET=mix(TAN,WHT,.16,{p:.5,r:.8}),ROOF=mix(TAN2,WHT,.34,{r:.90,p:.5}),SKY=shade(WHT,.62,{r:.93,p:.3}),RUST=mix(RED,TAN,.34,{r:.8,m:0,p:.8}),GREY=mix(PAINT.usaJet.panel,TAN,.25,{r:.8,p:.8}),PAINTED=shade(WHT,1.15,{r:.92}),TAR=shade(CONCRETE,.42,{r:.92,p:.2}),AMBER=shade(mix(BRASS,WHT,.22),1.45,{r:.92,m:0}),CARTON=shade(mix(CANV,BRASS,.35),1.12,{r:.97,m:0});
 
 // ---------- the main sizes
 const S=.16,F=S+1.30;                                 // top of the slab; warehouse floor and dock, level with a truck bed
@@ -42,11 +42,11 @@ function slab(b){
   b.prism([[-11.5,-.7],[11.5,-.7],[11.5,.02],[10.9,S],[-11.5,S]],-9.6,9.6,.03,CONCRETE);
   for(const x of[3.4,7.1])b.box(x,S+.001,0,.03,.006,19.1,.001,CONCRETE_DARK);for(const z of[-4.35,.75,3.0])b.box(5.5,S+.001,z,10.7,.006,.03,.001,CONCRETE_DARK);
   // marked square: border, ring and corner arrows, all worn paint
-  const[x,z,h]=PAD,y=S+.004;for(const s of[-1,1]){board(b,x,y,z+s*h,h*2+.16,.006,.16,PAINTED);board(b,x+s*h,y,z,.16,.006,h*2-.16,PAINTED)}
-  b.at(x,S+.008,z,-PI/2,0,0).geo(new THREE.RingGeometry(1.62,1.80,40),AMBER).pop();for(let i=0;i<4;i++)b.at(x,0,z,0,i*PI/2,0),board(b,.62,y,0,.55,.006,.14,AMBER),board(b,2.12,y,0,.34,.006,.14,AMBER),b.pop();
+  const[x,z,h]=PAD,y=S+.016;b.box(x,S+.004,z,h*2+.5,.014,h*2+.5,.004,TAR);for(const s of[-1,1]){board(b,x,y,z+s*h,h*2+.22,.006,.22,PAINTED);board(b,x+s*h,y,z,.22,.006,h*2-.22,PAINTED)}
+  b.at(x,S+.020,z,-PI/2,0,0).geo(new THREE.RingGeometry(1.55,1.83,40),AMBER).pop();for(let i=0;i<4;i++)b.at(x,0,z,0,i*PI/2,0),board(b,.62,y,0,.62,.006,.22,AMBER),board(b,2.15,y,0,.42,.006,.22,AMBER),b.pop();
   for(const s of[-1,1])for(const q of[-1,1]){b.at(x+s*(h-.22),S,z+q*(h-.22));b.post(0,0,0,.09,.016,DARK,12,.003);K.torus(b,0,.03,0,.05,.011,STEEL,.35,0,0,10);b.pop()}
   // edge lines and stop line of the truck bay, forklift lane
-  for(const s of[-1,1])board(b,5.7,y,BZ+s*2.38,10.2,.006,.12,PAINTED);for(let i=0;i<5;i++)board(b,1.0+i*.9,y,3.35,.5,.006,.10,AMBER);
+  for(const s of[-1,1])board(b,5.7,S+.010,BZ+s*2.38,10.2,.008,.16,PAINTED);for(let i=0;i<5;i++)board(b,1.0+i*.9,S+.010,3.9,.5,.006,.10,AMBER);
   // drain at the foot of the dock
   board(b,.62,S+.004,BZ,.22,.012,4.3,DARK);for(let i=0;i<30;i++)board(b,.62,S+.011,BZ-2.1+i*4.2/29,.18,.008,.05,STEEL);
 }
@@ -189,7 +189,7 @@ export function build(){
   copies('container_grey',shape(b=>K.freightContainer(b,GREY,shade(GREY,.7))),[[3.7,S+H,-8.25]]);
   copies('container_tan',shape(b=>K.freightContainer(b,TAN,TAN2)),[[3.7,S+H*2,-8.25,PI]]);
   copies('container_small',shape(b=>K.freightContainer(b,K.still(OLV,.8),shade(OLV,.7),{L:2.991})),[[8.35,S,-8.25],[8.35,S+H,-8.25]]);
-  copies('forklift',shape(b=>K.forkliftTruck(b,mix(BRASS,TAN,.25,{r:.6,m:0,p:.8}),DARK,{lift:.09})),[[9.55,S,-5.6,PI],[-1.0,F,3.35,PI/2]]);
+  copies('forklift',shape(b=>K.forkliftTruck(b,mix(AMBER,TAN,.2,{r:.6,m:0,p:.8}),DARK,{lift:.09})),[[9.55,S,-5.6,PI],[-1.0,F,3.35,PI/2]]);
   const P=(n,k,o,l)=>copies('pallet_'+n,shape(b=>K.palletLoad(b,k,o)),l);
   P('cartons','cartons',{mats:[CARTON],seed:2},[[1.25,S,5.0,.06],[2.75,S,7.75,-.05],[-.95,F,1.35,PI/2+.02]]);
   P('ammo','ammo',{seed:4},[[1.3,S,6.4,-.04],[2.7,S,5.0,.05],[7.62,S,-5.6,0],[-1.1,F,-6.9,.05]]);
