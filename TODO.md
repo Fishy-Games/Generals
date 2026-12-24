@@ -87,12 +87,12 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Spy drone, Orion | Russia | aircraft | The same | F-22 | Type Proposed | Free |
 | Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | Free |
 | Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | Free |
-| Humvee | USA | vehicle | Fast scout | Stryker SHORAD | Decided | Free |
-| GAZ Tigr | Russia | vehicle | Fast scout | Stryker SHORAD | Proposed | Free |
+| Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | Claimed: Claude |
+| Desert buggy, Chaborz M-3 | Russia | vehicle | Fast scout with a grenade launcher at the back | Stryker SHORAD | Decided | Claimed: Claude |
 | Medical Humvee, M997 | USA | vehicle | Healing point that moves | Stryker SHORAD | Decided, type Proposed | Free |
 | BMM-80 ambulance | Russia | vehicle | The same | Stryker SHORAD | Proposed | Free |
-| CH-47 Chinook | USA | aircraft | Carries supplies, and light vehicles slung underneath | Black Hawk | Decided | Free |
-| Mi-26 | Russia | aircraft | The same | Black Hawk | Proposed | Free |
+| CH-47 Chinook | USA | aircraft | Carries supplies, and light vehicles slung underneath | Black Hawk | Decided | Claimed: Claude |
+| Mi-26 | Russia | aircraft | The same | Black Hawk | Decided | Claimed: Claude |
 | Mi-8/17 | Russia | aircraft | Carries a squad | Black Hawk | Proposed | Free |
 | Su-57 | Russia | aircraft | Fighter jet | F-22 | Proposed | Free |
 | AC-130 | USA | aircraft | Circles and fires down | F-22 | Decided | Free |
@@ -114,8 +114,8 @@ If a new kind of thing needs a change in `core/` or `tools/`, make the smallest 
 
 | Item | What to show | State | Who |
 |---|---|---|---|
-| Supply point | Pallets, crates and containers under netting, with room for a truck beside it | Decided | Free |
-| Oil derrick | Pump jack that nods, wellhead, pipes, small tank, and a flagpole showing who holds it | Decided | Free |
+| Supply point | Pallets, crates and containers under netting, with room for a truck beside it | Decided | **Done** |
+| Oil derrick | Pump jack that nods, wellhead, pipes, small tank, and a flagpole showing who holds it | Decided | **Done** |
 
 They belong to nobody at the start, so one design does for both sides. The checker only knows `usa` and `russia` so far, so the first of these needs a small change there. Ask the owner first.
 
