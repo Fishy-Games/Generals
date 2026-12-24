@@ -20,7 +20,7 @@
 
 ## Set up
 
-You need Node 20 or newer.
+You need Node 20 or newer. The project uses 22 (`.nvmrc`).
 
     npm install
     npx playwright install chromium
@@ -28,6 +28,7 @@ You need Node 20 or newer.
     npm run shot -- <id>           # standard pictures, saved in the unit's folder
     npm run shot -- <id> hero      # just one picture
     npm run check                  # every rule a program can check
+    npm run play                   # opens the game, the wiki and the tuning panel, and fails on any error
     npm run export -- <id>         # game engine file
 
 Without a graphics card a full set of pictures takes 4 to 10 minutes. For quick looks, use `OUT=/tmp/x SIZE=960x540 npm run shot -- <id> hero`.
@@ -173,7 +174,7 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 
 ## Finished means
 
-- [ ] `npm run check` passes for every unit, not just yours
+- [ ] `npm run check` passes for every unit, not just yours, and `npm run play` passes
 - [ ] `npm run export -- <id>` works. Don't commit what it makes
 - [ ] All standard pictures are taken and committed, and you have looked at each one
 - [ ] Seen from the front, sides, back, above and close up: nothing floats, flickers, overlaps or shows a gap

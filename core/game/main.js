@@ -131,7 +131,7 @@ function news(e){const u=match.byId.get(e.id),s=match.sites[e.site],own=u?.side=
   if(e.kind==='no'){if(e.side===side)tell(e.why,true)}
   else if(e.kind==='placed'){const T=spec(u),c=Math.cos(u.turn),q=Math.sin(u.turn),[l,w]=T.house;stage.map.parts.plants?.userData.mow?.((x,z)=>Math.abs((x-u.x)*c-(z-u.z)*q)<l/2+3&&Math.abs((x-u.x)*q+(z-u.z)*c)<w/2+3);if(own||visible(match,u,side))fx.dust(u.x,u.z,22,l*.16)}
   else if(e.kind==='built'&&own){tell(`${spec(u).name[side]} ready`);cardKey=''}
-  else if(e.kind==='learnt'&&e.side===side)tell('Rifle squads can now take oil wells')
+  else if(e.kind==='learnt'&&e.side===side)tell(e.what==='flags'?'Rifle squads can now take oil wells':`${UPGRADES[e.what].name}: ready`)
   else if(e.kind==='paid'&&e.side===side)hud.pay(e.x,e.z,e.oil?`+${e.sum} oil`:'+$'+e.sum)
   else if(e.kind==='taking'&&e.side===side){hud.ping(s.x,s.z);tell(`The enemy is taking your ${name(s)}`,true)}
   else if(e.kind==='taken'){if(e.side===side)tell(`You hold the ${name(s)}`);else if(s.lastSide===side){hud.ping(s.x,s.z);tell(`You lost the ${name(s)}`,true)}s.lastSide=e.side}
