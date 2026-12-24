@@ -334,6 +334,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **The first try at the prices was wrong:** a tank at $800 + 400 oil left the computer with 47,000 oil it couldn't use. Now both kinds run short at times.
 
+**The Normal computer player** may now keep 36 fighting units instead of 26. With 26 it sat on supplies and oil it couldn't use and took over 40 minutes to finish off Easy.
+
 **Still to decide:** where the later buildings fit: radar, airfield, hospital, repair bay. The units that aren't in the battle yet have no oil price.
 
 ## The first playable battle
