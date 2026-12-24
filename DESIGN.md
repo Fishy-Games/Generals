@@ -24,8 +24,8 @@ changes, with the date and the evidence that changed it.
   AGENTS.md); no other downloaded models, textures, photos or
   sounds. Real vehicles from public reference, original
   work only.
-- Current stage (2026-12-24): 27 units, 32 buildings and defences and three
-  maps are built, and the owner has started gameplay: see
+- Current stage (2026-12-25): 32 units, 32 buildings and defences, two places
+  on the map that belong to nobody, and three maps are built, and the owner has started gameplay: see
   [The first playable battle](#the-first-playable-battle). Money and base
   building came next, at the owner's request. No first-person control in a
   battle or networking yet, and none starts until the owner asks.
@@ -332,7 +332,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
 - **What is in:** money, power, putting up buildings, making units, capturing oil wells, selling, repairs, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** jets, radar, drones, healing, most upgrades, first-person control, multiplayer, sound.
+- **What is not:** planes and airfields, radar, drones, healing, carrying soldiers, pinning, limited ammunition, weak zones, most upgrades, first-person control, multiplayer, sound. [TODO.md](TODO.md) lists them as jobs.
 - **Each side starts with** a command centre and $5,000. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. The build order and the opening money are still being worked out with the owner.
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
@@ -345,3 +345,25 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 **When you change it:** run `npm run paths` after moving anything on Dry River, because the battle uses a saved map of where units can go. `npm run check` fails if it is out of date. It also fights test battles: the same orders must give the same result, nobody may stand inside a building, a base must build and pay for itself, an army must reach every village, trucks and soldiers must reach every cache and well, and a stronger computer must win more often. `node tools/battle.mjs hard normal a` runs one battle by itself.
 
 **Known gaps:** units pass through trees and bushes. Houses on the map can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
+
+## Aircraft and their bases
+
+**Decided by the owner (2026-12-24):**
+- **Planes** are strong for a short time. Then they need 5 minutes at base to rearm, which leaves them vulnerable.
+- **One plane for each hangar.** An airfield starts with one hangar and grows to four at most. The upgrades cost $1,000, $1,500, $2,000 and, for the hall that takes an AC-130 or Tu-95, $2,500. A player can build several airfields.
+- **A plane that is rearming is lost with its airfield.**
+- **Helicopters** take off, hover above the heliport, and land once all ammunition is used up. Rearming takes 1 minute.
+- **If the heliport is gone,** helicopters can use an airfield, beside it or on the tarmac. No plane can take off or land meanwhile.
+- **The runway must be long enough to take off and land on.**
+
+**Proposed:** the runway is 150 m by 26 m, crosses the front of every hangar, and is all there from the first size. The hall takes the place of the fourth hangar, so the most stays four planes. A fighter can turn round on the runway, a giant backs up. Both sides share one ground plan, in `core/base-airfield.js`, so neither can end up with the better airfield.
+
+## One set of numbers
+
+**Decided by the owner (2026-12-24):** a wiki to read beside the game and in it, a tuning panel for every unit's numbers and keys, and one shared source for all of them.
+
+- **`core/game/data.js` holds every number,** one set for each unit, also for units that aren't in the battle yet. The battle, `wiki.html` and `tune.html` read that file. Before, the Abrams and T-90M shared one set.
+- **Test numbers stay in the browser** that made them, until someone presses "Save for everyone". That opens a request on GitHub, and `.github/workflows/tuning.yml` puts the numbers on a branch. It answers only people who can already change the game.
+- **A match between two people must ignore test numbers.** Nothing enforces that yet, because there is no such match.
+- **Test fights** in the panel use the battle's own rules on an open field, so they leave out hills, roads and sight.
+- **Where a unit's `RULES.md` and `data.js` differ,** the battle uses `data.js`. The wiki shows both.

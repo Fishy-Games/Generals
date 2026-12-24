@@ -1,10 +1,10 @@
-# To do: models still to build
+# To do
 
 Everything needed to pick up a job and finish it to the same standard as the rest of the game.
 
 - [AGENTS.md](AGENTS.md) is the master ruleset and always wins. This file only lists the work and how to do it.
 - **Decided** means the owner asked for it. **Proposed** is a suggestion.
-- See what exists in the [live viewer](https://fishy-games.github.io/Generals/), and pieces to reuse in [CATALOGUE.md](CATALOGUE.md).
+- See what exists in the [unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams), and pieces to reuse in [CATALOGUE.md](CATALOGUE.md).
 
 ## Pick up a job in five steps
 
@@ -12,7 +12,7 @@ Everything needed to pick up a job and finish it to the same standard as the res
 2. **Claim it** before you start: open a draft pull request called `Claim: <name>`, or tell the owner. One person or AI works on a job at a time. A claim with no work for 3 days is free again (Proposed).
 3. **Build it** on your own branch, `unit/<id>`. No write access to the repo? Fork it and open the pull request from your fork.
 4. **Check it** with the list under "Finished means".
-5. **Open one pull request** with the pictures in it. The owner approves the look and merges. Nobody else does.
+5. **Open one pull request** with the pictures in it. The owner approves the look and merges, or says who may. Grasshopper may merge his own (owner, 2026-12-24).
 
 ### Paste this into your AI to start
 
@@ -55,7 +55,7 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
 
-Pull request 25 is merged with the finished buildings. The ones still marked "Being built now" are on branches of their own and stay claimed. Carry on from the newest `main`, because `core/base.js` has changed.
+All buildings are built. The next job for them is the battle: see [What the battle still needs](#what-the-battle-still-needs).
 
 **No gun turrets for now (Decided).** Nothing fixed in a base stops a tank: players defend with tanks and anti-tank teams. Matches should not last for hours, so bases must stay possible to break (Decided).
 
@@ -69,6 +69,7 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 
 - `meta.kind` is `'building'`. At most 220,000 triangles and 24 different meshes; aim for 150,000 or less.
 - `meta.size` is `{hull: length, width}`, your own design size. `contact` is half its length and half its width: grass is cleared inside it. `view.close` is how near the camera comes, about 1.3 times the length.
+- A building that grows has `states`, one for each size, `stands` for the planes it keeps, and `framing`, which tells the viewer where to stand and look at each size. `core/base-airfield.js` is the example.
 - `build()` returns `{root, spawn, moving, radars}`. No `eye` and no `muzzle`: nobody climbs into a building.
 - `spawn` is an empty object on the ground in front of the main door, facing +x, with 8 m clear ahead. New units come out there. Every building needs one, even if nothing is made in it.
 - `moving` lists every hinged part: `{node, name, axis, limits, moves: {doors: [[0,0],[1,90]]}}`. `doors` opens it, from 0 to 1. `core/jet.js` explains it.
@@ -95,8 +96,8 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Mi-26 | Russia | aircraft | The same | Black Hawk | Decided | **Done** |
 | Mi-8/17 | Russia | aircraft | Carries a squad | Black Hawk | Decided | **Done** |
 | Su-57 | Russia | aircraft | Fighter jet | F-22 | Decided | **Done** |
-| AC-130 | USA | aircraft | Circles and fires down | F-22 | Decided | Free |
-| Tu-95 | Russia | aircraft | Bombing passes | F-22 | Proposed | Free |
+| AC-130 | USA | aircraft | Circles and fires down | Chinook (big fuselage), Reaper (propeller) | Decided | Claimed: Claude, 2026-12-25 |
+| Tu-95 | Russia | aircraft | Bombing passes | Mi-26 (big fuselage), Orion (propeller) | Decided | Claimed: Claude, 2026-12-25 |
 
 ### How a vehicle or aircraft is made
 
@@ -110,6 +111,25 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 
 If a new kind of thing needs a change in `core/` or `tools/`, make the smallest one, say so in the pull request, and never loosen a check.
 
+## What the battle still needs
+
+The battle is in `core/game/`, built by Grasshopper. **Tell him before you start one of these,** because they change the same files. Their numbers are ready in `core/game/data.js`, where they are marked as not in the battle.
+
+| Job | Rule | State | Who |
+|---|---|---|---|
+| Limited ammunition | Units carry what `data.js` says, and get more at a base or a supply point | Decided for aircraft, Proposed for the rest | Free |
+| Helicopters rearm | They hover above the heliport, and land once everything is fired. 1 minute | Decided | Free |
+| Weak zones | The side a hit comes from counts | Proposed | Free |
+| Planes and airfields | One plane for each hangar, 5 minutes to rearm. Lost with the airfield while rearming | Decided | Free |
+| Level ground for an airfield | It covers 98 by 150 m, far more than any other building. Dry River needs places that big near each base | Proposed | Free |
+| Machine gun teams pin soldiers | Free 1 second after the fire stops | Decided | Free |
+| Carriers and transport helicopters carry soldiers | Bradley and BMP-3 take 6 | Decided | Free |
+| The other units and buildings | Medics, snipers, scouts, drones, bunkers, repair bay, hospital and the rest | Decided | Free |
+| First-person control | Scroll into a selected unit | Decided | Free |
+| Two players | 1v1. It must ignore test numbers from the tuning panel | Decided | Free |
+
+**Changing a number** needs no code: use the [tuning panel](https://fishy-games.github.io/Generals/tune.html). Every unit and building must have its line in `core/game/data.js`, and `npm run check` fails without it.
+
 ## On the map, not in a base
 
 | Item | What to show | State | Who |
@@ -117,7 +137,7 @@ If a new kind of thing needs a change in `core/` or `tools/`, make the smallest 
 | Supply point | Pallets, crates and containers under netting, with room for a truck beside it | Decided | **Done** |
 | Oil derrick | Pump jack that nods, wellhead, pipes, small tank, and a flagpole showing who holds it | Decided | **Done** |
 
-They belong to nobody at the start, so one design does for both sides. The checker only knows `usa` and `russia` so far, so the first of these needs a small change there. Ask the owner first.
+They belong to nobody at the start, so one design does for both sides. Both are built. Their side is `neutral`.
 
 ## Money and the map
 
@@ -163,6 +183,7 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 - [ ] The live viewer opens it at phone size with no errors, and every menu choice works
 - [ ] `RULES.md` written, `meta.known` lists every shortcut
 - [ ] Added to `assets/index.js`, to the tables in `README.md`, and marked **Done** here
+- [ ] Its numbers are in `core/game/data.js`, so the wiki and the tuning panel have them. Then `npm run sources`
 - [ ] One pull request, short, in plain words, with pictures: what you tested, what you didn't, what is still weak
 
 ## Later, for everything together

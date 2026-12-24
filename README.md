@@ -47,6 +47,14 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
+**In the battle now:** 8 kinds of unit for each side, 6 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** planes and airfields, drones, transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: limited ammunition, rearming, weak zones, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+
+## The airfield grows
+
+[![Both airfields, from two hangars to the big hall](docs/airfields.jpg)](https://fishy-games.github.io/Generals/index.html#usa-airfield)
+
+It starts with one hangar and a 150 m runway. Each upgrade adds a hangar, up to four, and the last one builds a hall for the giants. Each hangar keeps one plane. Choose a size from the menu in the viewer.
+
 ## The Dry River map
 
 [![The Dry River map from above](docs/river-plan.jpg)](https://fishy-games.github.io/Generals/river.html)
@@ -113,7 +121,7 @@ These nine, and the truck wreck and ruined wall, were made with an AI generator.
 
 ## The buildings
 
-Tap a picture to open it in 3D. Still to come: air defence site, hospital, watch tower, bunker, machine gun nest, repair bay and base radar. See [TODO.md](TODO.md).
+Tap a picture to open it in 3D. All of them are built. Command centre, supply centre, power plant, barracks, war factory and heliport work in the battle. The others wait for their turn.
 
 | | USA | Russia |
 |---|---|---|
