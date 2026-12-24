@@ -102,7 +102,7 @@ In `core/base.js`, for buildings that players use. Call one by the name in the m
 | Floodlight | `floodlight` | Two floodlights on a pole, facing +x |
 | Camo net | `camoNet` | Camouflage net: strips of cloth tied over cord, following f(u,v). mats: the cloth colours |
 | Flag | `flag` | Flag streaming from a pole towards -x. bands(u,v) gives the colour at u along and v up |
-| Crate | `crate` |  |
+| Crate | `crate` | Sheet: which surface sheet it gets on a building that uses core/surface.js. 1 is paint, 4 is canvas |
 | Jerry can | `jerryCan` |  |
 | Drum | `drum` |  |
 | Barrel | `barrel` |  |

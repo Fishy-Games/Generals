@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the doors open and close. It doesn't repair anything or take damage yet.
+**Status:** in the battle. Players and the computer build it, and it repairs vehicles, rearms them and takes damage. The new surface is waiting for approval.
 
 ## Building
 
@@ -16,7 +16,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Size on the map | About 19 by 17 metres. Vehicles can drive through the bay | Proposed |
 | Clear space inside | 12.8 m long, 7.3 m wide and 5.7 m high | Proposed |
 | How many | As many as the player can pay for | Proposed |
-| Power | Needs power. Without it, repairs take twice as long | Proposed |
+| Needs first | A war factory | Proposed |
+| Power | Uses 2. When power runs short, repairs take twice as long | Proposed |
+| Open ground | 20 m in front and 14 m behind must be clear, so vehicles can line up and drive out | Proposed |
 | First-person view | None. A player who controls a vehicle can drive it in and out | Proposed |
 
 Both repair bays have the same health, prices and times, so neither side has an advantage.
@@ -26,12 +28,13 @@ Both repair bays have the same health, prices and times, so neither side has an 
 | Rule | Value | State |
 |---|---|---|
 | What it repairs | Tanks, fighting vehicles, trucks and anti-air vehicles. Not helicopters or jets: they have their own buildings | Proposed |
-| How | Drive in from the front and stop. Repairs start by themselves once it stands still | Proposed |
+| How | Select damaged vehicles and click or tap the bay. They drive in from the front one at a time, and repairs start by themselves | Proposed |
 | How many at once | One in the bay. Others wait in line outside, 8 m clear of the front | Proposed |
 | Speed | From almost destroyed to full health in 40 seconds | Proposed |
-| Price | Full repair costs a fifth of the price of the vehicle, taken bit by bit. It stops when the money runs out | Proposed |
+| Price | Full repair costs a fifth of the supplies the vehicle cost, taken bit by bit. It never costs oil. When the money runs out the vehicle leaves | Proposed |
+| Ammunition | A vehicle in the bay is also rearmed | Proposed |
 | While being repaired | The vehicle can still shoot, but takes damage as normal. If it drives off, it keeps what was repaired | Proposed |
-| Way out | Straight ahead and out at the back, or in reverse | Proposed |
+| Way out | Straight ahead and out at the back | Proposed |
 | Rally point | The player picks a spot and repaired vehicles drive there by themselves | Proposed |
 | Crew and squad inside | Soldiers riding in the vehicle are not healed | Proposed |
 
@@ -46,6 +49,10 @@ Both repair bays have the same health, prices and times, so neither side has an 
 | Repair | Engineers repair it, from half to full health in about 40 seconds | Proposed |
 | Capture and garrison | It can't be captured or garrisoned, and it can't shoot | Proposed |
 | When it is destroyed | A vehicle inside loses half of the health it has left. The wreck blocks the way for 30 seconds | Proposed |
+
+## Surface
+
+The shape and colours are our own code. The fine detail, such as chips, rust, pits and woven cloth, comes from six grey pictures in `assets/surfaces/`, made with AI and shared by both repair bays.
 
 ## Moving parts
 

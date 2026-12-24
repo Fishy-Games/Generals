@@ -155,7 +155,7 @@ for(const[id,load]of Object.entries(UNITS)){
     const road=L.down('middle-usa',120);ok(B.fits(m,0,'barracks',road.x,road.z,0),'a building can be put on a road');ok(B.fits(m,0,'barracks',home.x,home.z,0),'a building can be put on another building');
     ok(B.lacks(m,0,'factory'),'a war factory can be built without power');
     M.order(m,0,{kind:'train',from:home.id,type:'engineer'});until(()=>mine('engineer').length>0,60,'the command centre made no engineers');
-    for(const t of['supply','power','barracks','factory','heliport']){if(t==='barracks')ok(/barracks/.test(B.lacks(m,0,'factory')),'a war factory can be built without a barracks');const p=spotFor(t);if(!p){er.push(`there is no room at home for a ${t}`);continue}M.order(m,0,{kind:'build',type:t,x:p[0],z:p[1],turn:home.turn,ids:mine('engineer').map(u=>u.id)});until(()=>mine(t).some(B.done),SPECS[0][t].time*2+90,`the ${t} was not finished`)}
+    for(const t of['supply','power','barracks','factory','heliport','repair']){if(t==='barracks')ok(/barracks/.test(B.lacks(m,0,'factory')),'a war factory can be built without a barracks');const p=spotFor(t);if(!p){er.push(`there is no room at home for a ${t}`);continue}M.order(m,0,{kind:'build',type:t,x:p[0],z:p[1],turn:home.turn,ids:mine('engineer').map(u=>u.id)});until(()=>mine(t).some(B.done),SPECS[0][t].time*2+90,`the ${t} was not finished`)}
     ok(/oil/.test(B.lacks(m,0,'tank')),'a tank can be made without oil');
     // both prices are paid, and both come back
     const S=m.sides[0],take=well=>{M.order(m,0,{kind:'capture',ids:mine('squad').map(u=>u.id),site:well.i});until(()=>well.side===0,400,`rifle squads could not take the ${well.name}`)};

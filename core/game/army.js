@@ -57,7 +57,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
       if(!low&&!T.house){K.full=u;u.root.visible=false;u.root.matrixAutoUpdate=false;u.root.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});G.add(u.root)}}
     K.ready=true}
   // what every battle starts with comes first, then whatever is on the map, then the rest while the game is running
-  const LIST=['centre','engineer','supply','truck','power','barracks','squad','factory','tank','rocket','carrier','air','heliport','heli'].flatMap(t=>[[t,0],[t,1]]),FIRST=4;
+  const LIST=['centre','engineer','supply','truck','power','barracks','squad','factory','tank','rocket','carrier','air','heliport','heli','repair'].flatMap(t=>[[t,0],[t,1]]),FIRST=4;
   const load=async(type,side)=>{try{await bring(type,side)}catch(e){console.warn('unit left out:',type,side,e);say('Some units did not load')}await new Promise(r=>setTimeout(r,20))};
   const ready=(async()=>{for(const[t,s]of LIST.slice(0,FIRST))await load(t,s);(async()=>{for(;;){const has=([t,s])=>kinds.has(t+s),u=match?.units.find(u=>!kinds.has(u.type+u.side)),next=u?[u.type,u.side]:LIST.find(l=>!has(l));if(!next)return;await load(...next);await new Promise(r=>setTimeout(r,low?250:60))}})()})();
   // scaffolding: poles and boards, all copies of two boxes

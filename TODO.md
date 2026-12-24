@@ -124,7 +124,9 @@ The battle is in `core/game/`, built by Grasshopper. **Tell him before you start
 | Patrol, circle and guard orders | Between two points, round an area, or guarding a place or a unit | Decided | Claimed: Claude, 2026-12-25 |
 | Machine gun teams pin soldiers | Free 1 second after the fire stops | Decided | Free |
 | Carriers and transport helicopters carry soldiers | Bradley and BMP-3 take 6 | Decided | Claimed: Claude, 2026-12-25 |
-| The other units and buildings | Medics, snipers, scouts, drones, bunkers, repair bay, hospital and the rest | Decided | Free |
+| The other units and buildings | Medics, snipers, scouts, drones, bunkers, hospital and the rest | Decided | Free |
+| Repair bay | Vehicles drive in to be repaired and rearmed. The computer uses it too | Decided | **Done** |
+| Moving cranes and welding sparks in the repair bay | While a vehicle is inside | Proposed | Free |
 | First-person control | Scroll into a selected unit | Decided | Free |
 | Two players | 1v1. It must ignore test numbers from the tuning panel | Decided | Free |
 

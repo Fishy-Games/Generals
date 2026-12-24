@@ -19,12 +19,15 @@ export function collect(){const list=[...CODE],bad=[],covered=new Set();
   // the menu and battle screen pictures
   {const f='assets/ui/ui.json',u=JSON.parse(fs.readFileSync(f,'utf8')),have=walk('assets/ui').filter(x=>x!==f).map(x=>path.posix.basename(x));for(const p of u.pictures){if(!have.includes(p.file))bad.push(`${f}: ${p.file} does not exist`);for(const k of['generator','job','prompt','from'])if(!p[k])bad.push(`${f}: ${p.file} has no ${k}`)}for(const h of have)if(!u.pictures.some(p=>p.file===h))bad.push(`assets/ui/${h} has no record in ui.json`);
     list.push({name:u.name,files:['assets/ui/'],source:u.licence.terms.join(' '),author:'Made by AI: '+[...new Set(u.pictures.map(p=>p.generator))].join(' and '),licence:'AI output',changed:u.changed})}
+  // the surface sheets for buildings
+  {const f='assets/surfaces/surfaces.json',u=JSON.parse(fs.readFileSync(f,'utf8')),named=new Set([f]);for(const s of u.sheets){for(const x of[...s.files,...s.pictures.map(p=>p.file)]){const p='assets/surfaces/'+x;named.add(p);if(!fs.existsSync(p))bad.push(`${f}: ${x} does not exist`);else if(!fs.readFileSync(p).includes('trainedAlgorithmicMedia'))bad.push(`${p} does not say inside that it was made by AI`)}for(const p of s.pictures)for(const k of['job','prompt'])if(!p[k])bad.push(`${f}: ${p.file} has no ${k}`)}
+    for(const x of walk('assets/surfaces'))if(!named.has(x))bad.push(`${x} has no record in ${f}`);list.push({name:u.name,files:['assets/surfaces/'],source:u.licence.terms.join(' '),author:'Made by AI: '+u.generator,licence:'AI output',changed:u.changed})}
   return{list,bad}}
 const cell=s=>String(s).replace(/\|/g,'/').replace(/\n/g,' ');
 export function page(list){const used=[...new Set(list.map(e=>e.licence))];const files=f=>f.length>4?`${f.slice(0,3).map(x=>'`'+x+'`').join('<br>')}<br>and ${f.length-3} more`:f.map(x=>/^assets/.test(x)?'`'+x+'`':x).join('<br>');
   return`# Where our assets come from
 
-Everything in the game that we did not make in our own code. **Don't edit this file:** it is written by \`npm run sources\` from \`assets/map/*/sources.json\` , \`assets/props/*/prop.json\` and \`assets/ui/ui.json\`.
+Everything in the game that we did not make in our own code. **Don't edit this file:** it is written by \`npm run sources\` from \`assets/map/*/sources.json\` , \`assets/props/*/prop.json\`, \`assets/ui/ui.json\` and \`assets/surfaces/surfaces.json\`.
 
 Units and everything else built in code are our own work and are not listed. For everything we have to use again, see [CATALOGUE.md](CATALOGUE.md).
 

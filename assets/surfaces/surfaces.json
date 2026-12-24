@@ -1,0 +1,176 @@
+{
+  "name": "Surface sheets for buildings: paint, steel, concrete, canvas, clay and roofing felt",
+  "madeByAI": true,
+  "date": "2026-12-24",
+  "generator": "Nano Banana 3 through Higgsfield",
+  "settings": "2048 x 2048, square. The colour picture came first, and was the only source for its height and roughness pictures",
+  "licence": {
+    "checked": "2026-12-24",
+    "commercialUse": "Allowed. Higgsfield terms section 4.4 does not restrict commercial use of outputs. No ban on publishing outputs was found",
+    "terms": [
+      "https://higgsfield.ai/terms-of-use-agreement"
+    ],
+    "termsDate": "16 December 2026",
+    "conditions": "Never present them as made by a person. The AI-origin mark is written inside each file. Outputs may not be unique",
+    "note": "Our reading of the terms, not legal advice. The terms of the two picture models were not read separately"
+  },
+  "changed": "Cut and blended so they repeat without a line, large light and dark areas evened out, colour turned into a change from the game's own colour, height turned into slope and hollows, bare metal worked out from the roughness. Made by tools/surfaces.py and saved as WebP at 1024 px, and 512 px for phones. The untouched pictures are in source/",
+  "sheets": [
+    {
+      "name": "paint",
+      "files": [
+        "paint-color.webp",
+        "paint-data.webp",
+        "paint-color-low.webp",
+        "paint-data-low.webp"
+      ],
+      "pictures": [
+        {
+          "file": "source/paint-colour.webp",
+          "job": "f5373ac8-4a37-40a2-82f7-0e203ef76f01",
+          "prompt": "Flat material scan for a game PBR texture, base colour only. Thick flat steel under one coat of matt light neutral grey paint, a few years old: very fine roller texture, faint scuffs and thin scratches, a few chips up to 1 centimetre across showing dark grey-brown steel, covering about 1 percent of the area. The image shows exactly 1 metre of real surface from edge to edge, seen straight on with no perspective, filling the whole square frame. Perfectly even, shadowless light: no highlights, no reflections, no shadows, no darker corners, no gradient from one side to the other. The wear is spread evenly with no single large mark that would stand out when the image is repeated, and the pattern continues past all four edges so it can tile. Natural, realistic, sharp to the smallest detail, neutral colour. No objects, no seams, no panels, no edges, no bolts, no writing, no numbers, no symbols, no logos, no people."
+        },
+        {
+          "file": "source/paint-height.webp",
+          "job": "bba7c1a6-bc60-42b8-93a9-6252aa085c69",
+          "prompt": "Turn this exact picture into its height map, in greyscale only. Keep every detail that has real depth in exactly the same place, size and framing, and add nothing. Marks that are only a colour change disappear into flat mid grey. White is the highest point, black is the deepest, and mid grey is the average flat surface. Chips are slightly deeper than the paint, scratches are thin and shallow. No light, no shadows, no outlines, no writing."
+        },
+        {
+          "file": "source/paint-rough.webp",
+          "job": "7df44f0b-6f7d-4ea0-b7d6-8f68ad587749",
+          "prompt": "Turn this exact picture into its roughness map, in greyscale only. Keep every detail in exactly the same place, the same size and the same framing, and do not add, move or remove anything. Grey shows how matt the surface is, not its colour or brightness. White is completely matt, black is mirror smooth. The paint is light grey, about 75 percent white. Bare chips are mid grey, about 45 percent. No light, no shadows, no outlines, no writing."
+        }
+      ]
+    },
+    {
+      "name": "steel",
+      "files": [
+        "steel-color.webp",
+        "steel-data.webp",
+        "steel-color-low.webp",
+        "steel-data-low.webp"
+      ],
+      "pictures": [
+        {
+          "file": "source/steel-colour.webp",
+          "job": "4c0c46f7-e983-46ea-9bb7-9edb005834bf",
+          "prompt": "Flat material scan for a game PBR texture, base colour only. Bare mild steel, mid grey: fine crossed scratches, light pitting, thin patches of dull brown surface rust over about 8 percent of the area. The image shows exactly 1 metre of real surface from edge to edge, seen straight on with no perspective, filling the whole square frame. Perfectly even, shadowless light: no highlights, no reflections, no shadows, no darker corners, no gradient from one side to the other. The wear is spread evenly with no single large mark that would stand out when the image is repeated, and the pattern continues past all four edges so it can tile. Natural, realistic, sharp to the smallest detail, neutral colour. No objects, no seams, no panels, no edges, no bolts, no writing, no numbers, no symbols, no logos, no people."
+        },
+        {
+          "file": "source/steel-height.webp",
+          "job": "5b407414-6358-44b5-9278-55adb5e15d7c",
+          "prompt": "Turn this exact picture into its height map, in greyscale only. Keep every detail that has real depth in exactly the same place, size and framing, and add nothing. Marks that are only a colour change disappear into flat mid grey. White is the highest point, black is the deepest, and mid grey is the average flat surface. Pits and scratches are deeper, rust is very slightly raised. No light, no shadows, no outlines, no writing."
+        },
+        {
+          "file": "source/steel-rough.webp",
+          "job": "f5aa86d8-6923-4217-94c1-ec2aca1707e3",
+          "prompt": "Turn this exact picture into its roughness map, a pure greyscale data picture with no colour at all. Keep every patch and scratch in exactly the same place, the same size and the same framing, and do not add, move or remove anything. The grey does not follow the colours of the picture: it shows only how matt each spot is. Every brown rust patch, dark in the picture, becomes almost white, because rust is very matt. All the bare steel between the patches becomes one even mid grey, because it is half shiny. Scratches are slightly darker than the steel. No light, no shadows, no outlines, no writing."
+        }
+      ]
+    },
+    {
+      "name": "concrete",
+      "files": [
+        "concrete-color.webp",
+        "concrete-data.webp",
+        "concrete-color-low.webp",
+        "concrete-data-low.webp"
+      ],
+      "pictures": [
+        {
+          "file": "source/concrete-colour.webp",
+          "job": "71fdf78b-56cf-4639-9a73-d02f2201f12e",
+          "prompt": "Flat material scan for a game PBR texture, base colour only. Plain cast concrete, light neutral grey: fine sandy grain, small scattered air holes, a few short thin cracks, faint cloudy tone changes. The image shows exactly 2 metres of real surface from edge to edge, seen straight on with no perspective, filling the whole square frame. Perfectly even, shadowless light: no highlights, no reflections, no shadows, no darker corners, no gradient from one side to the other. The wear is spread evenly with no single large mark that would stand out when the image is repeated, and the pattern continues past all four edges so it can tile. Natural, realistic, sharp to the smallest detail, neutral colour. No objects, no seams, no panels, no edges, no bolts, no writing, no numbers, no symbols, no logos, no people."
+        },
+        {
+          "file": "source/concrete-height.webp",
+          "job": "0c4dc946-4395-4231-ab8b-3bb43b343056",
+          "prompt": "Turn this exact picture into its height map, in greyscale only. Keep every detail that has real depth in exactly the same place, size and framing, and add nothing. Marks that are only a colour change disappear into flat mid grey. White is the highest point, black is the deepest, and mid grey is the average flat surface. Air holes and cracks are deep, sand grain is slight. No light, no shadows, no outlines, no writing."
+        },
+        {
+          "file": "source/concrete-rough.webp",
+          "job": "341469df-2b41-459f-abef-900ab9906e3b",
+          "prompt": "Turn this exact picture into its roughness map, in greyscale only. Keep every detail in exactly the same place, the same size and the same framing, and do not add, move or remove anything. Grey shows how matt the surface is, not its colour or brightness. White is completely matt, black is mirror smooth. The concrete is very light, about 95 percent, slightly darker where worn smooth. No light, no shadows, no outlines, no writing."
+        }
+      ]
+    },
+    {
+      "name": "canvas",
+      "files": [
+        "canvas-color.webp",
+        "canvas-data.webp",
+        "canvas-color-low.webp",
+        "canvas-data-low.webp"
+      ],
+      "pictures": [
+        {
+          "file": "source/canvas-colour.webp",
+          "job": "40a9f92c-168c-495a-9812-a11b0f6323a6",
+          "prompt": "Flat material scan for a game PBR texture, base colour only. Heavy cotton tent canvas, light neutral grey: clear, even plain weave of coarse threads about 3 millimetres wide, running exactly level and upright, pulled flat, a few slightly thicker threads. The image shows exactly 40 centimetres of real surface from edge to edge, seen straight on with no perspective, filling the whole square frame. Perfectly even, shadowless light: no highlights, no reflections, no shadows, no darker corners, no gradient from one side to the other. The wear is spread evenly with no single large mark that would stand out when the image is repeated, and the pattern continues past all four edges so it can tile. Natural, realistic, sharp to the smallest detail, neutral colour. No objects, no seams, no panels, no edges, no bolts, no writing, no numbers, no symbols, no logos, no people."
+        },
+        {
+          "file": "source/canvas-height.webp",
+          "job": "2ea33dbe-435f-4303-91a9-425d7fb84350",
+          "prompt": "Turn this exact picture into its height map, in greyscale only. Keep every detail that has real depth in exactly the same place, size and framing, and add nothing. Marks that are only a colour change disappear into flat mid grey. White is the highest point, black is the deepest, and mid grey is the average flat surface. Threads are high where they cross over and low between them. No light, no shadows, no outlines, no writing."
+        },
+        {
+          "file": "source/canvas-rough.webp",
+          "job": "89b15f47-9250-48d7-bbb2-fd08cf45abca",
+          "prompt": "Turn this exact picture into its roughness map, in greyscale only. Keep every detail in exactly the same place, the same size and the same framing, and do not add, move or remove anything. Grey shows how matt the surface is, not its colour or brightness. White is completely matt, black is mirror smooth. The cloth is very light, about 92 percent, a little darker on worn thread tops. No light, no shadows, no outlines, no writing."
+        }
+      ]
+    },
+    {
+      "name": "clay",
+      "files": [
+        "clay-color.webp",
+        "clay-data.webp",
+        "clay-color-low.webp",
+        "clay-data-low.webp"
+      ],
+      "pictures": [
+        {
+          "file": "source/clay-colour.webp",
+          "job": "3f2b1954-ab95-4290-9df8-9e2bbd5ec08b",
+          "prompt": "Flat material scan for a game PBR texture, base colour only. Rough fired clay, light neutral grey: sandy grain, small pits, tiny pale stones. One continuous plain surface. The image shows exactly 1 metre of real surface from edge to edge, seen straight on with no perspective, filling the whole square frame. Perfectly even, shadowless light: no highlights, no reflections, no shadows, no darker corners, no gradient from one side to the other. The wear is spread evenly with no single large mark that would stand out when the image is repeated, and the pattern continues past all four edges so it can tile. Natural, realistic, sharp to the smallest detail, neutral colour. No objects, no seams, no panels, no edges, no bolts, no writing, no numbers, no symbols, no logos, no people."
+        },
+        {
+          "file": "source/clay-height.webp",
+          "job": "840084f0-4540-4c6d-93e0-6df541adb17a",
+          "prompt": "Turn this exact picture into its height map, in greyscale only. Keep every detail that has real depth in exactly the same place, size and framing, and add nothing. Marks that are only a colour change disappear into flat mid grey. White is the highest point, black is the deepest, and mid grey is the average flat surface. Pits are deeper, stones are raised. No light, no shadows, no outlines, no writing."
+        },
+        {
+          "file": "source/clay-rough.webp",
+          "job": "5cdcd9ee-e047-4796-a4de-033b9bd727d1",
+          "prompt": "Turn this exact picture into its roughness map, in greyscale only. Keep every detail in exactly the same place, the same size and the same framing, and do not add, move or remove anything. Grey shows how matt the surface is, not its colour or brightness. White is completely matt, black is mirror smooth. The clay is very light, about 92 percent. No light, no shadows, no outlines, no writing."
+        }
+      ]
+    },
+    {
+      "name": "felt",
+      "files": [
+        "felt-color.webp",
+        "felt-data.webp",
+        "felt-color-low.webp",
+        "felt-data-low.webp"
+      ],
+      "pictures": [
+        {
+          "file": "source/felt-colour.webp",
+          "job": "1784d7fc-4795-4df4-85af-9f3831883fe9",
+          "prompt": "Flat material scan for a game PBR texture, base colour only. Old mineral-surfaced bitumen roofing felt, mid neutral grey: matt, dense fine stone granules, a few small bald spots and short hairline cracks. The image shows exactly 1 metre of real surface from edge to edge, seen straight on with no perspective, filling the whole square frame. Perfectly even, shadowless light: no highlights, no reflections, no shadows, no darker corners, no gradient from one side to the other. The wear is spread evenly with no single large mark that would stand out when the image is repeated, and the pattern continues past all four edges so it can tile. Natural, realistic, sharp to the smallest detail, neutral colour. No objects, no seams, no panels, no edges, no bolts, no writing, no numbers, no symbols, no logos, no people."
+        },
+        {
+          "file": "source/felt-height.webp",
+          "job": "3f0ccaa6-f5b6-4700-a5e4-94d913657f9b",
+          "prompt": "Turn this exact picture into its height map, in greyscale only. Keep every detail that has real depth in exactly the same place, size and framing, and add nothing. Marks that are only a colour change disappear into flat mid grey. White is the highest point, black is the deepest, and mid grey is the average flat surface. Granules are slightly raised, bald spots and cracks are lower. No light, no shadows, no outlines, no writing."
+        },
+        {
+          "file": "source/felt-rough.webp",
+          "job": "4c6dc2e3-7b81-4290-a6d8-1c9a0041b648",
+          "prompt": "Turn this exact picture into its roughness map, in greyscale only. Keep every detail in exactly the same place, the same size and the same framing, and do not add, move or remove anything. Grey shows how matt the surface is, not its colour or brightness. White is completely matt, black is mirror smooth. The surface is about 95 percent, bald spots about 85 percent. No light, no shadows, no outlines, no writing."
+        }
+      ]
+    }
+  ]
+}

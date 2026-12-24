@@ -2,9 +2,8 @@
 // Our own design. It is put together from real things found at field workshops: a steel frame with a stretched fabric roof, a travelling
 // bridge crane, a pillar jib crane, 20-foot containers fitted out as a workshop, drive-on ramps, racks of road wheels and rolled-up track.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as R from '../../../core/base-repair.js';
 
@@ -22,10 +21,11 @@ export const meta={
     'Only the front container has an inside',
     'Lamps are pale surfaces. They do not give off light',
     'The fabric does not move in the wind',
+    'The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, cables, tyres and lamps have none',
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),{fitting:DARK,steel:STEEL,rubber:RUB,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos,abs}=Math,FABRIC=mix(shade(CANV,1.75),WHT,.12,{r:.97,m:0,p:.12}),FABRIC2=shade(FABRIC,.80);
+const {shade,mix,onWall,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos,abs}=Math,FABRIC=on(mix(shade(CANV,1.75),WHT,.12,{r:.97,m:0,p:.12}),CANVAS),FABRIC2=shade(FABRIC,.80);
 
 // ---------- the main sizes
 const S=.16,FX=[-8.6,-5.4,-2.2,1,4.2],ZW=3.9,EAVE=6.1,RISE=1.95,CZ=5.47; // slab top, frames, half width between posts, eaves, rise of the roof, container line
@@ -65,7 +65,7 @@ function fabric(b){
   // straps and seams along each frame, laced hem at both ends
   for(const x of FX)b.tube([...Array(19).keys()].map(i=>{const[y,z]=arc(i/18,.085);return[x,y+.02,z]}),.022,FABRIC2,5,36);for(const x of[x0,x1])b.tube([...Array(19).keys()].map(i=>{const[y,z]=arc(i/18,.07);return[x,y+.02,z]}),.035,FABRIC2,6,36);
   // sides hang down over the containers and end in a rolled hem
-  for(const s of[-1,1]){const z=s*(ZW+.21),yl=s>0?3.25:4.35;K.surface(b,(u,v)=>{const x=x0+(x1-x0)*u,d=dip(x);return[x,EAVE+.03-(EAVE-yl)*v,z-s*(.10*d*sin(v*PI)-.02*sin(x*9+v*4)*v)]},44,5,shade(FABRIC,.96),true);b.bar([x0,yl,z],[x1,yl,z],.07,FABRIC2,10);b.bar([x0,EAVE+.05,z],[x1,EAVE+.05,z],.03,FABRIC2,6);
+  for(const s of[-1,1]){const z=s*(ZW+.27),yl=s>0?3.25:4.35;K.surface(b,(u,v)=>{const x=x0+(x1-x0)*u,d=dip(x);return[x,EAVE+.03-(EAVE-yl)*v,z-s*(.10*d*sin(v*PI)-.02*sin(x*9+v*4)*v)]},44,5,shade(FABRIC,.96),true);b.bar([x0,yl,z],[x1,yl,z],.07,FABRIC2,10);b.bar([x0,EAVE+.05,z],[x1,EAVE+.05,z],.03,FABRIC2,6);
     if(s>0)for(let i=0;i<14;i++){const x=x0+.3+i*(x1-x0-.6)/13;b.bar([x,yl,z],[x+.05,yl-.45,z-s*.10],.007,STRAP,4)}}
 }
 
@@ -115,7 +115,7 @@ function yard(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Surfaced();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['frame',frame],['fabric_roof',fabric],['bridge_crane',crane],['jib_crane',jib],['workshop',workshop],['stores',stores],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -136,4 +136,4 @@ export function build(){
   put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.27,l=h*.34,r=w*.37;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
     g.font=`700 ${h*.52}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('REPAIR',w*.725,y+h*.03)},2.2,.62,sx+.0515,7.18,0,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.9,0,0);root.add(spawn);
-  return{root,spawn,moving,radars:[]}}
+  return{root,spawn,moving,radars:[],sheets:surfacesReady()}}
