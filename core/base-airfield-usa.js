@@ -79,7 +79,7 @@ export function hallInside(b){const x0=HALL.back,x1=HALL.front,k=x=>.62+.38*(x-x
   // lamps hang under the trusses
   for(let i=0;i<T;i++)for(const z of[-20,-10,0,10,20]){const x=min(at(i)+1.2,x1-1);plain(b,x,13.72,z,.9,.16,1.5,DARK);plain(b,x,13.63,z,.76,.03,1.34,LAMP);strut(b,[x,13.8,z],[x,roofY(z),z],.015,DARK)}
   // floor lines: where the nose wheel runs, and the edge of the wing
-  const y=S+.026;ribbon(b,[[x0+3,0],[HALL.x[1]-.5,0]],.20,y,YELLOW);for(const s of[-1,1])for(let i=0;i<21;i++)ribbon(b,[[x0+1+i*3.3,s*26.1],[x0+2.8+i*3.3,s*26.1]],.14,y,STRIPE);for(const x of[-2,-20])ribbon(b,[[x,-1.4],[x,1.4]],.18,y,YELLOW);
+  const y=S+.026;ribbon(b,[[x0+3,0],[49,0]],.20,y+.001,YELLOW);for(const s of[-1,1])for(let i=0;i<21;i++)ribbon(b,[[x0+1+i*3.3,s*26.1],[x0+2.8+i*3.3,s*26.1]],.14,y,STRIPE);for(const x of[-2,-20])ribbon(b,[[x,-1.4],[x,1.4]],.18,y,YELLOW);
   for(const s of[-1,1])ribbon(b,[[x0+1,s*3],[x1-1,s*3]],.30,y-.004,shade(DARK,1.1));ribbon(b,[[x1+.14,-JW],[x1+.14,JW]],.34,y,STEEL);
   for(const[x,z,r,q]of[[-12,-9,1.3,1],[-9,8.5,1.0,2],[-24,2,1.6,3],[6,-4,.9,4],[24,3,1.5,5],[29,-11,1.1,6]])K.stain(b,x,S+.020,z,r,shade(CONCRETE_DARK,.85),q);
   // work platforms: two decks each side, stairs between them, rails all round
@@ -100,9 +100,9 @@ export function hallInside(b){const x0=HALL.back,x1=HALL.front,k=x=>.62+.38*(x-x
 const toolChestAt=b=>{b.at(0,0,.35);chest(b,shade(STRIPE,1.2));b.pop()};
 
 // ground of the hall, inside and in front, with lamp posts and barriers along the outer edges
-export function hallGround(b){const[x0,x1]=HALL.x,w=HALL.half;ground(b,x0,x1,-w,w,12,10);onWall(b,'front',x1,0,0,b=>edge(b,2*w));onWall(b,'back',x0,0,0,b=>edge(b,2*w));onWall(b,'left',0,0,-w,b=>edge(b,x1-x0));
-  for(const[a,c]of[[x0,-22.6],[22,x1]])onWall(b,'right',(a+c)/2,0,w,b=>edge(b,c-a)); // the rest of this side touches hangar 3
-  b.box(HALL.front+9.6,S+.06,-w+.10,19,.14,.16,.02,CONCRETE_DARK);for(let i=0;i<5;i++)for(const s of i<2?[-1]:[-1,1]){if(s>0&&i<3)continue;b.at(19.6+i*3.6,S,s*(w-.5));barrier(b,3.3);b.pop()}
+export function hallGround(b){const[x0,x1]=HALL.x,w=HALL.half;ground(b,x0,x1,-w,w,12,10);onWall(b,'back',x0,0,0,b=>edge(b,2*w));onWall(b,'left',0,0,-w,b=>edge(b,x1-x0));
+  for(const[a,c]of[[x0,-22.6]])onWall(b,'right',(a+c)/2,0,w,b=>edge(b,c-a)); // the rest of this side touches hangar 3
+  b.box(HALL.front+9.6,S+.06,-w+.10,19,.14,.16,.02,CONCRETE_DARK);for(let i=0;i<5;i++){b.at(19.6+i*3.6,S,-(w-.5));barrier(b,3.3);b.pop()}
   b.box(26,S+.02,0,.4,.02,2*w-3,.004,DARK)}
 // cast barrier, 0.85 m high, long side on x
 export function barrier(b,L){b.at(0,0,0,0,PI/2,0).prism([[-.28,0],[.28,0],[.13,.34],[.08,.85],[-.08,.85],[-.13,.34]],-L/2,L/2,.02,CONCRETE).pop()}

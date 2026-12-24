@@ -50,10 +50,10 @@ async function boot(){
   if(house&&!unit.framing)clearGround([[-meta.contact[0],meta.contact[0],-meta.contact[1],meta.contact[1]]]);
   await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
   // a building that grows: each size stands on its own flat spot, and the camera, light and cleared ground go with it.
-  // unit.framing: {'Name in states': {close, look, spot: [x,z] where the building's middle point goes, plots: [[x0,x1,z0,z1], ...] the ground it covers}}
+  // unit.framing: {'Name in states': {close, look, mid: [x,z] what the camera turns round, spot: [x,z] where the building's middle point goes, plots: [[x0,x1,z0,z1], ...] the ground it covers}}
   const settle=name=>{const f=unit.framing?.[name];if(!f)return;const c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),at=(x,z)=>[x*c-z*s,x*s+z*c],P=f.plots,lo=i=>Math.min(...P.map(p=>p[i])),hi=i=>Math.max(...P.map(p=>p[i])),[X,Z]=f.spot;let y=-99;
     for(const[a,b,d,e]of P)for(let x=a;x<=b;x+=2)for(let z=d;z<=e;z+=2)y=Math.max(y,W.H(...at(x+X,z+Z)));
-    const[rx,rz]=at(X,Z),[mx,mz]=at(X+(lo(0)+hi(1))/2,Z+(lo(2)+hi(3))/2);tk.root.position.set(rx,y-.012,rz);mid.set(mx,y,mz);close=f.close;lookY=f.look;clearGround(P.map(([a,b,d,e])=>[a+X,b+X,d+Z,e+Z]));
+    const[rx,rz]=at(X,Z),[mx,mz]=at(X+(f.mid?.[0]??(lo(0)+hi(1))/2),Z+(f.mid?.[1]??(lo(2)+hi(3))/2));tk.root.position.set(rx,y-.012,rz);mid.set(mx,y,mz);close=f.close;lookY=f.look;clearGround(P.map(([a,b,d,e])=>[a+X,b+X,d+Z,e+Z]));
     const near=Math.hypot(mx,mz)<1.5;W.U.uFoot.value.set(near?(hi(1)-lo(0))/2:.01,near?(hi(3)-lo(2))/2:.01);sun.position.copy(W.SUN).multiplyScalar(90).add(mid);sun.target.position.copy(mid);sun.target.updateMatrixWorld();sc.far=190+close;sc.updateProjectionMatrix()};
   if(unit.framing)settle(Object.keys(unit.framing)[0]);
   // soldiers appear as a squad: the leader is the unit you zoom into, the rest share his meshes in a loose wedge
@@ -102,7 +102,7 @@ async function boot(){
 
   // ---- one continuous zoom: 0 command view, .72 beside the tank, 1 in the commander's seat
   // on an upright phone vehicles, aircraft and buildings are seen from further back, where a tree or bush stands in the usual line of sight, so start from a clear angle
-  const from=still||wide()>=1||tk.clips?.52:house?.82:.28;let dirty=1,z=.60,zt=.60,yaw=from,yt=from,pit=0,pt=0,ty=-.13,tt=-.13,gp=.03,gt=.03,T=0;
+  const from=still||wide()>=1||tk.clips?.52:house?.82:.28;/* tilt: a large site is seen from higher up, or the hills hide it */const tilt=unit.framing?.34:0;let dirty=1,z=.60,zt=.60,yaw=from,yt=from,pit=tilt,pt=tilt,ty=-.13,tt=-.13,gp=.03,gt=.03,T=0;
   const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),M4=new THREE.Matrix4(),up=new THREE.Vector3(0,1,0);
   function view(){
     // aircraft: the pilot looks round without turning the aircraft, and a gun that follows his head turns as far as it can
@@ -144,7 +144,7 @@ async function boot(){
     if(P.size==1)drag(dx,dy);else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom((d-pd)*.0028);pd=d}});
   for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>{P.delete(x.pointerId);pd=0});
   addEventListener('keydown',e=>{const k={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,30],ArrowDown:[0,-30]}[e.key];if(k)drag(...k);else if(e.key=='+'||e.key=='=')zoom(.06);else if(e.key=='-')zoom(-.06)});
-  $('b0').onclick=()=>{zt=0;pt=0};$('b1').onclick=()=>{zt=.6;pt=0};$('b2').onclick=()=>{zt=1};
+  $('b0').onclick=()=>{zt=0;pt=0};$('b1').onclick=()=>{zt=.6;pt=tilt};$('b2').onclick=()=>{zt=1};
   // drop resolution if the device can't hold a smooth rate
   let last=performance.now(),acc=0,n=0,sc_=1;
   r.setAnimationLoop(t=>{const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;frame(dt);acc+=dt;if(++n==45){const f=acc/n;if(!SOFT&&f>.030&&sc_>.55){sc_*=.82;if(ao&&f>.045){comp.removePass(ao);ao=null}comp.setPixelRatio(dpr*sc_);r.setPixelRatio(dpr*sc_);r.setSize(innerWidth,innerHeight,false)}acc=n=0}});

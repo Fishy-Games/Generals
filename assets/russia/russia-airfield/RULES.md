@@ -26,11 +26,11 @@ An airfield starts with one hangar. Each upgrade is paid for and adds one hangar
 
 | Size | Planes it keeps | Ground, front to back by side to side | Price | State of the price | Time, Proposed |
 |---|---|---|---|---|---|
-| 1 hangar | 1 fighter | 45 x 35 m | 2,000 to build | Proposed | 45 seconds with one engineer team |
-| 2 hangars | 2 fighters | 45 x 52 m | 1,000 | Decided | 30 seconds |
-| 3 hangars | 3 fighters | 45 x 70 m | 1,500 | Decided | 30 seconds |
-| 4 hangars | 4 fighters | 45 x 87 m | 2,000 | Decided | 30 seconds |
-| Big hangar | 3 fighters and 1 giant | 72 x 130 m | 2,500 | Decided | 60 seconds |
+| 1 hangar | 1 fighter | 59 x 35 m, and the runway | 2,000 to build | Proposed | 45 seconds with one engineer team |
+| 2 hangars | 2 fighters | 59 x 52 m, and the runway | 1,000 | Decided | 30 seconds |
+| 3 hangars | 3 fighters | 59 x 70 m, and the runway | 1,500 | Decided | 30 seconds |
+| 4 hangars | 4 fighters | 59 x 87 m, and the runway | 2,000 | Decided | 30 seconds |
+| Big hangar | 3 fighters and 1 giant | 98 x 150 m in all | 2,500 | Decided | 60 seconds |
 
 | Rule | Value | State |
 |---|---|---|
@@ -38,7 +38,7 @@ An airfield starts with one hangar. Each upgrade is paid for and adds one hangar
 | Big hangar | One big hall takes the place of the 4th hangar, so 4 planes stays the most | Proposed |
 | Plane in the 4th hangar | Must leave before the big hall is started. It needs a free hangar elsewhere | Proposed |
 | Where it grows | To its left. The player sees the ground needed for the next size, and nothing else can be built there | Proposed |
-| While it grows | The other hangars and the strip keep working | Proposed |
+| While it grows | The other hangars and the runway keep working | Proposed |
 
 ## Planes
 
@@ -57,23 +57,23 @@ An airfield starts with one hangar. Each upgrade is paid for and adds one hangar
 
 ## Take-off and landing
 
-A real fighter needs hundreds of metres. This strip is 44 m long, so the game cheats a little.
+The owner asked for a runway long enough to take off and land on (Decided). It is 150 m long and 26 m wide, runs across the front of every shelter, and is there from the first size on (Proposed). A real fighter needs hundreds of metres, so the game still cheats a little.
 
 | Rule | Value | State |
 |---|---|---|
-| Way to the strip | The jet rolls out along the white line, turns on the strip to face the front, and a tug pushes it back to the blast wall | Proposed |
-| Take-off | A very short roll with full afterburner, then a steep climb. 4 seconds in all | Proposed |
-| Landing | It comes in over the front end, towards the blast wall, and the arresting wire stops it in 2 seconds. A tug takes it back into its hangar | Proposed |
-| Giants | They roll straight out of the big hall to the front edge and climb away from there | Proposed |
-| One at a time | One plane uses the strip at a time. Others circle | Proposed |
-| Something in the way | Nothing can be built on the strip or in front of the hangars, and units standing there step aside | Proposed |
+| Way to the runway | The jet rolls straight out along the white line, turns on to the runway, rolls to the start by the control block and turns round there | Proposed |
+| Take-off | From the start of the runway, away from the tower, 150 m with full afterburner, then a steep climb. About 5 seconds | Proposed |
+| Landing | On the runway from either end, whichever is free, and stops within its length. The arresting wire catches a damaged jet | Proposed |
+| Giants | Roll straight out of the big hall on to the runway. They are too long to turn round on it, so they back up to the start. They need all of its length | Proposed |
+| One at a time | One plane uses the runway at a time. Others circle, or wait behind the yellow or red line in front of the hangars | Proposed |
+| Something in the way | Nothing can be built on the runway or the concrete, and units standing there step aside | Proposed |
 
 ## Helicopters
 
 | Rule | Value | State |
 |---|---|---|
 | When | If the player's heliport is destroyed, helicopters can rearm and refuel at an airfield | Decided |
-| Where | They land beside it or on the tarmac | Decided |
+| Where | They land beside it or on the tarmac. There is a marked spot beside the hangars for one | Decided |
 | Planes | None can take off or land while a helicopter is doing this | Decided |
 | How long | 1 minute, as at the heliport | Proposed |
 
@@ -81,7 +81,7 @@ A real fighter needs hundreds of metres. This strip is 44 m long, so the game ch
 
 | Rule | Value | State |
 |---|---|---|
-| Health of the airfield | 4,000 for the strip and control block, against 5,000 for the command centre | Proposed |
+| Health of the airfield | 4,000 for the runway and control block, against 5,000 for the command centre | Proposed |
 | Health of a fighter hangar | 1,500 each | Proposed |
 | Health of the big hall | 3,000 | Proposed |
 | A hangar is destroyed | The plane in it is lost | Proposed |
@@ -92,7 +92,7 @@ A real fighter needs hundreds of metres. This strip is 44 m long, so the game ch
 | Rifles and machine guns | Almost no damage to the buildings | Proposed |
 | Tank guns and anti-tank missiles | Normal damage | Proposed |
 | Demolition charge | Takes a quarter of the health of what it is placed on | Proposed |
-| Below a quarter of its health | The strip is cratered: no take-off or landing until engineers repair it | Proposed |
+| Below a quarter of its health | The runway is cratered: no take-off or landing until engineers repair it | Proposed |
 | Repair | A team brings it from half to full health in about 60 seconds | Proposed |
 | Defence | It has no guns and can't be garrisoned. It needs units to guard it | Proposed |
 | Capture | It can't be captured, only destroyed | Proposed |

@@ -27,11 +27,11 @@ It starts with one hangar. Each upgrade is paid for and adds one, up to four (**
 
 | Size | Planes | Ground it covers | Price | State of price | Time, one engineer team | State of time |
 |---|---|---|---|---|---|---|
-| 1 hangar | 1 fighter | 45 by 35 m | $2,000 to build | Proposed | 45 seconds | Proposed |
-| 2 hangars | 2 fighters | 45 by 52 m | $1,000 | Decided | 30 seconds | Proposed |
-| 3 hangars | 3 fighters | 45 by 70 m | $1,500 | Decided | 30 seconds | Proposed |
-| 4 hangars | 4 fighters | 45 by 87 m | $2,000 | Decided | 30 seconds | Proposed |
-| Big hangar | 3 fighters and 1 giant | 45 by 70 m, and 72 by 61 m for the hall | $2,500 | Decided | 60 seconds | Proposed |
+| 1 hangar | 1 fighter | 59 by 35 m, and the runway | $2,000 to build | Proposed | 45 seconds | Proposed |
+| 2 hangars | 2 fighters | 59 by 52 m, and the runway | $1,000 | Decided | 30 seconds | Proposed |
+| 3 hangars | 3 fighters | 59 by 70 m, and the runway | $1,500 | Decided | 30 seconds | Proposed |
+| 4 hangars | 4 fighters | 59 by 87 m, and the runway | $2,000 | Decided | 30 seconds | Proposed |
+| Big hangar | 3 fighters and 1 giant | 59 by 70 m, 72 by 61 m for the hall, and the runway | $2,500 | Decided | 60 seconds | Proposed |
 
 | Rule | Value | State |
 |---|---|---|
@@ -49,19 +49,19 @@ It starts with one hangar. Each upgrade is paid for and adds one, up to four (**
 | Needs a free hangar | Each hangar keeps one plane. Without a free one, no new plane can be made | Proposed |
 | Where they appear | In their own hangar, facing the front | Proposed |
 | The doors | Fold open in 3 seconds, the big hall's in 8 | Proposed |
-| Something in the way | Keep the strip and the ground in front of the hangars clear. Nothing can be built there, and units standing there step aside | Proposed |
+| Something in the way | Nothing can be built on the runway or the concrete, and units standing there step aside | Proposed |
 
 ## Take-off and landing
 
-A real F-22 needs hundreds of metres. This strip is 44 m long, so the game cheats a little.
+The owner asked for a runway long enough to take off and land on (**Decided**). It is 150 m long and 26 m wide, runs across the front of every hangar, and is there from the first size on (**Proposed**). A real F-22 needs hundreds of metres, so the game still cheats a little.
 
 | Rule | Value | State |
 |---|---|---|
-| Way to the strip | The jet rolls out of its hangar, follows the yellow line past the other hangars, joins the strip facing the front and is pushed back to its start by the blast deflector | Proposed |
-| Take-off | A very short roll of about 25 m with full afterburner, then a steep climb. 4 seconds in all | Proposed |
-| Landing | It comes in over the front end, towards the deflector, and the arresting wire stops it in 2 seconds | Proposed |
-| Giants | Roll straight out of the hall to the front edge and take off from there. They don't fit on the strip | Proposed |
-| One at a time | One plane uses the strip at a time. Others circle | Proposed |
+| Way to the runway | The jet rolls straight out of its hangar along the yellow line, turns on to the runway, rolls to the start by the tower and turns round there | Proposed |
+| Take-off | From the start of the runway, away from the tower, 150 m with full afterburner, then a steep climb. About 5 seconds | Proposed |
+| Landing | On the runway from either end, whichever is free, and stops within its length. The arresting wire catches a damaged jet | Proposed |
+| Giants | Roll straight out of the hall on to the runway. They are too long to turn round on it, so they back up to the start. They need all of its length | Proposed |
+| One at a time | One plane uses the runway at a time. Others circle, or wait behind the yellow or red line in front of the hangars | Proposed |
 | Blast | Soldiers standing between a jet and the deflector are knocked down, not hurt | Proposed |
 
 ## Rearming and repair
@@ -81,7 +81,7 @@ A real F-22 needs hundreds of metres. This strip is 44 m long, so the game cheat
 | Rule | Value | State |
 |---|---|---|
 | Normally | Helicopters rearm and refuel at the heliport | Decided |
-| If the heliport is destroyed | They can rearm and refuel at an airfield, by landing beside it or on the tarmac | Decided |
+| If the heliport is destroyed | They can rearm and refuel at an airfield, by landing beside it or on the tarmac. There is a marked spot beside the hangars for one | Decided |
 | Planes meanwhile | No plane can take off or land while a helicopter is doing that | Decided |
 | Time | 1 minute, the same as on the heliport | Proposed |
 
@@ -89,7 +89,7 @@ A real F-22 needs hundreds of metres. This strip is 44 m long, so the game cheat
 
 | Rule | Value | State |
 |---|---|---|
-| Health of the airfield | 4,000 for the strip, tower and stores together, against 5,000 for the command centre | Proposed |
+| Health of the airfield | 4,000 for the runway, tower and stores together, against 5,000 for the command centre | Proposed |
 | Health of a hangar | 1,500 each, on its own | Proposed |
 | Health of the big hall | 3,000 | Proposed |
 | Airfield destroyed | Everything is lost. Planes rearming or refuelling in it are destroyed too | Decided |
@@ -100,7 +100,7 @@ A real F-22 needs hundreds of metres. This strip is 44 m long, so the game cheat
 | Rifles and machine guns | Almost no damage to the buildings. Normal damage to a plane through open doors | Proposed |
 | Tank guns and anti-tank missiles | Normal damage | Proposed |
 | Demolition charge | Takes a quarter of the airfield's health, or destroys one fighter hangar | Proposed |
-| Below a quarter of the airfield's health | The strip is cratered: no take-off or landing until engineers repair it | Proposed |
+| Below a quarter of the airfield's health | The runway is cratered: no take-off or landing until engineers repair it | Proposed |
 | Repair | Engineers repair it. A team brings it from half to full health in about 60 seconds | Proposed |
 | Defence | It has no guns and can't be garrisoned. It needs units to guard it | Proposed |
 | Capture | It can't be captured, only destroyed | Proposed |
@@ -129,7 +129,7 @@ Built, and playable from the movement menu in the viewer. All doors open togethe
 - **Big hall doors:** seven leaves on each side, each hinged to the one before. They fold up like a screen, beside the opening, which is then 53.2 m wide and 13 m high.
 - **Radar on the tower:** turns all the time, once in about 6 seconds.
 
-The exported `.json` lists every hinge, the radar, the five sizes with the parts to hide, the place of each plane and the start of the strip.
+The exported `.json` lists every hinge, the radar, the five sizes with the parts to hide, the place of each plane and the start of the runway.
 
 ## Still to do
 
