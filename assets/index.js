@@ -4,6 +4,7 @@ export const UNITS={
   'm2-bradley':()=>import('./usa/m2-bradley/unit.js'),
   'stryker-shorad':()=>import('./usa/stryker-shorad/unit.js'),
   'dpv-buggy':()=>import('./usa/dpv-buggy/unit.js'),
+  'hemtt':()=>import('./usa/hemtt/unit.js'),
   'ah-64-apache':()=>import('./usa/ah-64-apache/unit.js'),
   'uh-60-black-hawk':()=>import('./usa/uh-60-black-hawk/unit.js'),
   'ch-47-chinook':()=>import('./usa/ch-47-chinook/unit.js'),
