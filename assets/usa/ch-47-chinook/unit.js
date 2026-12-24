@@ -11,7 +11,9 @@ export const meta={
   // published size in metres: fuselage length and width over the fuel tanks, height, length with rotors turning
   size:{hull:15.60,width:3.78,height:5.685,overall:30.14},
   contact:[6.6,1.5],shelter:[0,0],dust:.08,gunLimits:[-35,25],
-  view:{close:13.5,look:2.5,soft:1.9},
+  // hold: clear space inside between the seats, length, width and height. view.doors: the pictures on the movements sheet
+  hold:[7.6,1.3,1.85],
+  view:{close:13.5,look:2.5,soft:1.9,doors:[['Ramp open',{doors:1},[.84,4.14,-.12,0,0,0]],['Ramp open, from the side',{doors:1},[.78,3.75,.0,0,0,0]],['Ramp half way',{doors:.5},[.80,4.45,-.06,0,0,0]],['From above',{},[.62,.95,.72,0,0,0]]]},
   sources:['https://www.boeing.com/defense/ch-47-chinook/index.page','https://en.wikipedia.org/wiki/Boeing_CH-47_Chinook','https://man.fas.org/dod-101/sys/ac/h-47.htm'],
   known:['Painted black so it stands out on the desert map; the real aircraft is dark olive','Sources give the fuselage as 15.47 m or 15.60 m long and the height as 5.69 m or 5.77 m. The newer Boeing figures are used','Windows are dark from outside and clear from the pilot\'s seat. The round cabin windows are not see-through','Rotor blades hang as if parked; they do not flex or change pitch yet','The rotors are 18.3 m across and 30.1 m long together, so it does not fit the 18 m heliport pads','The two window guns do not turn separately yet','Landing gear legs do not bend, and the hooks do not swing','Shapes between the published sizes are judged by eye']
 };
@@ -28,6 +30,8 @@ const S=skin([st(-7.79,2.64,2.90,2.40,.90,3.4,3.4),st(-7.66,2.61,2.97,2.28,1.07,
 const FP=skin([st(3.2,2.9,3.08,2.7,.26,3,3),st(3.8,2.9,3.24,2.7,.36,3,3),st(4.5,2.9,3.48,2.7,.45,3.2,3),st(5.2,2.9,3.76,2.7,.51,3.3,3),st(5.7,2.85,3.91,2.65,.54,3.3,3),st(6.1,2.82,3.95,2.62,.54,3.2,3),st(6.38,2.80,3.88,2.6,.52,3,3),st(6.58,2.80,3.64,2.62,.47,2.8,3),st(6.71,2.80,3.32,2.66,.38,2.6,3),st(6.78,2.80,3.0,2.72,.24,2.4,3)]);
 // fuel tank sponson, drawn round z = 0 and pushed out to the side
 const SPZ=1.20,SPW=.69,SP=skin([st(-5.75,1.38,1.56,1.20,.20,2.6),st(-5.5,1.34,1.62,1.06,.48,3),st(-4.9,1.28,1.65,.90,.63,3.6),st(-3.9,1.22,1.66,.80,SPW,4),st(2.2,1.22,1.66,.80,SPW,4),st(2.8,1.22,1.64,.82,.66,3.8),st(3.15,1.22,1.57,.90,.55,3.2),st(3.35,1.22,1.42,1.04,.34,2.6),st(3.42,1.22,1.27,1.17,.12,2.2)]);
+// the side against the fuselage is flat, so nothing of the tank reaches into the hold
+const TANK=g=>{const f=(x,a,out=0)=>{const p=SP(x,a,out);p.z=g*Math.max(g*p.z,.02);return p};f.normal=(x,a)=>g*SP(x,a).z>.02?SP.normal(x,a):V(0,0,-g);return Object.assign(f,{x0:SP.x0,x1:SP.x1,at:SP.at})};
 const ENG=skin([{x:-2.35,y:0,up:.29,down:.29,w:.29,n:2},{x:-1.9,y:0,up:.36,down:.36,w:.36,n:2.2},{x:-1.1,y:0,up:.41,down:.41,w:.40,n:2.4},{x:-.45,y:0,up:.41,down:.41,w:.40,n:2.4},{x:-.12,y:0,up:.385,down:.385,w:.385,n:2.1},{x:0,y:0,up:.37,down:.37,w:.37,n:2}]);
 const EX=-3.72,EY=3.36,EZ=1.40;
 // angle on a skin at which the right side reaches a height
@@ -76,7 +80,7 @@ function outer(b){
     // cockpit door: outline, handle, hinges
     for(const x of[5.76,6.66])seamX(b,S,x,s*.80,s*1.70,7);seamA(b,S,s*1.70,5.76,6.66,6);onSkin(b,S,5.94,s*1.66,b=>b.box(0,.014,0,.12,.024,.036,.006,DARK));
     // access panels and vents
-    for(const[x0,x1,y0,y1]of[[3.02,3.22,1.85,2.3],[1.10,1.62,2.50,2.72],[-1.75,-1.25,2.50,2.72],[5.22,5.42,1.1,1.6],[-5.2,-4.75,2.0,2.35],[-6.35,-5.85,2.05,2.35],[-7.05,-6.75,2.35,2.7],[5.55,5.72,1.0,1.5]]){const x=(x0+x1)/2,a0=sideA(x,y1),a1=sideA(x,y0);plate(b,S,[x0,x1],[s*a0,s*a1],.008,TAN,{bevel:.009,nx:4,na:4});rivets(b,S,[0,.33,.67,1].flatMap(t=>[a0+.02,a1-.02].map(a=>[x0+.03+(x1-x0-.06)*t,s*a])))}
+    for(const[x0,x1,y0,y1]of[[2.98,3.18,2.02,2.36],[1.10,1.62,2.50,2.72],[-1.75,-1.25,2.50,2.72],[5.22,5.42,1.1,1.6],[-5.2,-4.75,2.40,2.70],[5.55,5.72,1.0,1.5]]){const x=(x0+x1)/2,a0=sideA(x,y1),a1=sideA(x,y0);plate(b,S,[x0,x1],[s*a0,s*a1],.008,TAN,{bevel:.009,nx:4,na:4});rivets(b,S,[0,.33,.67,1].flatMap(t=>[a0+.02,a1-.02].map(a=>[x0+.03+(x1-x0-.06)*t,s*a])))}
     LOUVRE(b,S,-4.45,-4.05,sideA(-4.2,2.72),sideA(-4.2,2.50),7,s);
     // formation light strips
     for(const[x,y]of[[-5.65,2.72],[2.35,2.66],[5.25,2.30]])plate(b,S,[x,x+.30],[s*sideA(x,y),s*(sideA(x,y)+.03)],.010,WHT,{nx:3,na:1,bevel:.004});
@@ -88,7 +92,7 @@ function outer(b){
     onSkin(b,S,-6.45,s*sideA(-6.45,2.62),b=>{b.box(0,.05,0,.34,.10,.26,.014,TAN2);for(let i=0;i<5;i++)for(let j=0;j<4;j++)b.box(-.12+i*.06,.101,-.085+j*.056,.044,.006,.040,.003,HOLE)});
     // pitot tubes, wipers, tail lights
     b.tube([[7.30,1.98,s*.62],[7.36,2.10,s*.66],[7.46,2.12,s*.66],[7.72,2.12,s*.66]],.013,DARK,7);b.at(7.72,2.12,s*.66).lathe([[0,.013],[.05,.009],[.05,0]],10,STEEL).pop();
-    const p=S(7.36,s*.20,.02),q=S(6.92,s*.55,.028);b.bar(p.toArray(),q.toArray(),.009,BLK,6);b.at(...S(7.40,s*.20,.012).toArray()).post(0,-.01,0,.032,.035,DARK,12,.006).pop();
+    b.tube(span(6,(i,t)=>S(7.37-t*.42,s*(.20+t*.34),.026).toArray()),.009,BLK,6,8);b.at(...S(7.40,s*.20,.012).toArray()).post(0,-.01,0,.032,.035,DARK,12,.006).pop();
     b.box(-7.745,2.66,s*.52,.09,.09,.12,.016,s>0?RED:WHT)}
   // belly: beams, aerials, landing and search lights, drain masts
   for(const z of[-.62,.62])b.box(.1,.588,z,6.6,.05,.07,.012,TAN2);for(const x of[5.35,3.6])onSkin(b,S,x,PI,b=>b.post(0,0,0,.14,.05,TAN2,24,.01).post(0,.05,0,.105,.018,WHT,24,.006));
@@ -106,7 +110,7 @@ function outer(b){
   // long rail aerial on the left side
   b.tube([[-2.5,2.92,-1.02],[-2.5,2.98,-1.18],[1.6,2.98,-1.18],[1.6,2.92,-1.02]],.013,DARK,6,30);for(let i=1;i<5;i++)b.bar([-2.5+i*.82,2.90,-1.0],[-2.5+i*.82,2.98,-1.18],.010,DARK,5);
   // fuel tanks
-  for(const s of[1,-1]){b.at(0,0,s*SPZ);fuselage(b,SP,TAN,{nx:40,na:30});for(const x of[2.65,1.25,-.15,-1.55,-2.95,-4.35]){seamX(b,SP,x,s*.15,s*2.95,14);rivets(b,SP,span(14,(i,t)=>[x+.03,s*(.35+t*2.4)]),.0075)}seamA(b,SP,s*1.0,-5,2.7,20,.012);seamA(b,SP,s*2.15,-5,2.7,20,.012);rivets(b,SP,span(44,(i,t)=>[-4.9+t*7.5,s*.93]));rivets(b,SP,span(44,(i,t)=>[-4.9+t*7.5,s*2.22]));
+  for(const s of[1,-1]){b.at(0,0,s*SPZ);fuselage(b,TANK(s),TAN,{nx:40,na:30});for(const x of[2.65,1.25,-.15,-1.55,-2.95,-4.35]){seamX(b,SP,x,s*.15,s*2.95,14);rivets(b,SP,span(14,(i,t)=>[x+.03,s*(.35+t*2.4)]),.0075)}seamA(b,SP,s*1.0,-5,2.7,20,.012);seamA(b,SP,s*2.15,-5,2.7,20,.012);rivets(b,SP,span(44,(i,t)=>[-4.9+t*7.5,s*.93]));rivets(b,SP,span(44,(i,t)=>[-4.9+t*7.5,s*2.22]));
     for(const x of[1.9,-.85,-3.6]){onSkin(b,SP,x,s*.62,b=>{b.post(0,0,0,.095,.016,TAN2,20,.005);b.box(0,.020,0,.11,.012,.022,.003,DARK)})}for(const[x0,x1]of[[.2,.75],[-2.4,-1.9]]){plate(b,SP,[x0,x1],[s*1.25,s*1.85],.008,TAN,{bevel:.009,nx:4,na:3});rivets(b,SP,[0,.33,.67,1].flatMap(t=>[1.29,1.81].map(a=>[x0+.03+(x1-x0-.06)*t,s*a])))}
     // grit strip to walk on, tie-down rings, side marker light
     plate(b,SP,[-3.8,2.3],[s*.18,s*.46],.004,DARK,{nx:16,na:2,bevel:.004});for(const x of[2.35,-4.1])onSkin(b,SP,x,s*2.35,b=>b.at(0,.02,0).geo(new THREE.TorusGeometry(.036,.009,6,14),STEEL).pop());onSkin(b,SP,2.95,s*1.45,b=>b.box(0,.02,0,.14,.04,.07,.012,s>0?GLASS:RED));b.pop()}
@@ -118,27 +122,27 @@ function hooks(b){HOOKX.forEach((x,i)=>{const k=i===1?1.25:1;b.box(x,.57,0,.62*k
     b.at(x,0,0,0,0,0,[k,1,k]);b.box(0,.455,0,.13,.10,.12,.022,DARK);b.geo(new THREE.TorusGeometry(.075,.024,9,20,4.6).rotateZ(-1.0).translate(0,.335,0),STEEL);b.bar([-.055,.405,0],[-.082,.32,0],.013,RED,6);b.at(0,.42,0).cyl(-.10,.10,.017,STEEL,8,.003).pop();b.pop();b.tube([[x+.07*k,.46,.05],[x+.16,.50,.14],[x+.25,.56,.18]],.009,BLK,5,8)});b}
 
 // ---------- rear pylon: upright sections, each a height with its front edge, length and thickness
-const PY=[[2.90,-2.55,5.17,1.62],[3.20,-3.00,4.68,1.46],[3.70,-3.62,4.00,1.30],[4.20,-4.05,3.48,1.20],[4.58,-4.32,3.13,1.12],[4.74,-4.48,2.86,.98],[4.82,-4.72,2.40,.72]];
+const PY=[[2.90,-2.55,5.17,1.62],[3.20,-3.00,4.68,1.46],[3.70,-3.62,4.00,1.30],[4.12,-4.05,3.48,1.20],[4.44,-4.32,3.13,1.12],[4.59,-4.48,2.86,.98],[4.66,-4.72,2.40,.72]];
 const PZ=(x,y)=>{let i=0;while(i<PY.length-2&&y>PY[i+1][0])i++;const A=PY[i],B=PY[i+1],k=(y-A[0])/(B[0]-A[0]),[l,c,t]=[1,2,3].map(q=>A[q]+(B[q]-A[q])*k),u=Math.max(0,Math.min(1,(l-x)/c));return(1.4845*Math.sqrt(u)-.63*u-1.758*u*u+1.4215*u**3-.518*u**4)*t};
 function aft(b){
   wing(b,PY.map(([y,x,c,t])=>({le:[x,y,0],chord:c,thick:t})),TAN,{up:[0,0,1],n:18});
   for(const s of[1,-1]){const f=(x,y)=>V(x,y,s*PZ(x,y)),I=[-5.4,3.8,0];
     // big maintenance panels, joints, rivets, louvres
-    for(const y of[3.72,4.30])seam(b,f,[[-4.5,y],[-7.2,y]],I,TAN2);for(const x of[-5.0,-5.9,-6.7])seam(b,f,[[x,3.1],[x,4.55]],I,TAN2);panel(b,f,[-5.10,-5.80],[3.84,4.20],I,TAN,{h:.010});panel(b,f,[-6.02,-6.58],[3.20,3.62],I,TAN,{h:.010});panel(b,f,[-6.05,-6.55],[3.86,4.18],I,HOLE,{h:.006});for(let i=0;i<7;i++)panel(b,f,[-6.05,-6.55],[3.875+i*.045,3.898+i*.045],I,TAN2,{h:.026,nu:4,nv:1});
+    for(const y of[3.72,4.24])seam(b,f,[[-4.5,y],[-7.2,y]],I,TAN2);for(const x of[-5.0,-5.9,-6.7])seam(b,f,[[x,3.1],[x,4.42]],I,TAN2);panel(b,f,[-5.10,-5.80],[3.84,4.20],I,TAN,{h:.010});panel(b,f,[-6.02,-6.58],[3.20,3.62],I,TAN,{h:.010});panel(b,f,[-6.05,-6.55],[3.86,4.18],I,HOLE,{h:.006});for(let i=0;i<7;i++)panel(b,f,[-6.05,-6.55],[3.875+i*.045,3.898+i*.045],I,TAN2,{h:.026,nu:4,nv:1});
     for(const[x0,x1,y0,y1]of[[-5.10,-5.80,3.84,4.20],[-6.02,-6.58,3.20,3.62]])for(let i=0;i<6;i++)for(const y of[y0+.035,y1-.035]){const p=f(x0-.05+(x1-x0+.1)*i/5,y);b.at(p.x,y,p.z+s*.010,s*PI/2,0,0).post(0,0,0,.009,.006,TAN2,5,.002).pop()}
-    for(const y of[4.05,4.42]){const p=f(-4.75,y),q=f(-4.98,y);b.tube([p.toArray(),[p.x,y,p.z+s*.06],[q.x,y,q.z+s*.06],q.toArray()],.010,TAN2,6)}
+    for(const y of[4.02,4.32]){const p=f(-4.75,y),q=f(-4.98,y);b.tube([p.toArray(),[p.x,y,p.z+s*.06],[q.x,y,q.z+s*.06],q.toArray()],.010,TAN2,6)}
     // engine: intake screen, cowling, exhaust
     b.at(EX,EY,s*EZ);fuselage(b,ENG,TAN,{nx:20,na:34,open:true});for(const x of[-.42,-1.15,-1.85])seamX(b,ENG,x,-3.1,3.1,26);for(const a of[.02,1.57,-1.57,3.12])seamA(b,ENG,a,-2.2,-.15,8,.018);for(const a of[.10,1.65,-1.65])rivets(b,ENG,span(20,(i,t)=>[-2.1+t*1.9,a]));for(const[x,a]of[[-.6,1.0],[-1.5,1.0],[-.6,2.1],[-1.5,2.1]])onSkin(b,ENG,x,s*a,b=>b.box(0,.008,0,.10,.018,.04,.005,DARK));
     LOUVRE(b,ENG,-1.05,-.62,1.2,1.75,6,s);
     b.lathe([[-.02,.30],[-.02,.37],[.03,.395],[.10,.395],[.12,.37],[.12,.34]],36,TAN2);b.lathe([[.10,.345],[.26,.325],[.42,.25],[.51,.13],[.54,0]],30,HOLE);for(let i=0;i<18;i++){const a=i/18*6.283,g=[[.10,.352],[.27,.332],[.43,.256],[.52,.135],[.548,.03]].map(([x,r])=>[x,cos(a)*r,sin(a)*r]);b.tube(g,.0055,STEEL,4,9)}for(const[x,r]of[[.17,.345],[.25,.334],[.33,.306],[.41,.265],[.47,.20],[.525,.12]])b.at(x,0,0,0,PI/2,0).geo(new THREE.TorusGeometry(r,.0055,4,30),STEEL).pop();b.at(.54,0,0).lathe([[0,.05],[.015,.045],[.02,0]],14,TAN2).pop();
-    b.at(-2.35,0,0,0,0,0).lathe([[0,.29],[-.10,.285],[-.42,.30],[-.46,.295],[-.44,.275],[-.20,.255],[.1,.22]].map(p=>p),34,DARK,[STEEL,DARK,STEEL,HOLE,HOLE,HOLE]).lathe([[-.02,0],[-.02,.23]],24,HOLE).lathe([[-.40,0],[-.36,.03],[-.20,.09],[.02,.11]],20,STEEL).pop();b.pop();
+    b.at(-2.35,0,0,0,0,0).lathe([[.1,.22],[-.20,.255],[-.44,.275],[-.46,.295],[-.42,.30],[-.10,.285],[0,.29]],34,DARK,[HOLE,HOLE,STEEL,STEEL,DARK,STEEL]).lathe([[.02,0],[.02,.245]],24,HOLE).lathe([[-.40,0],[-.36,.03],[-.20,.09],[.02,.11]],20,STEEL).pop();b.pop();
     // gearbox housing and shaft fairing from the engine front to the pylon, and two mounts further back
     b.loft([[-3.62,EY-.17,s*1.12],[-3.62,EY+.19,s*1.12],[-4.14,EY+.19,s*1.12],[-4.14,EY-.17,s*1.12]],[[-3.72,EY-.13,s*.40],[-3.72,EY+.15,s*.40],[-4.20,EY+.15,s*.40],[-4.20,EY-.13,s*.40]],.04,TAN);
     b.loft([[-5.05,EY-.09,s*1.06],[-5.05,EY+.05,s*1.06],[-5.45,EY+.05,s*1.06],[-5.45,EY-.09,s*1.06]],[[-5.05,EY-.12,s*.5],[-5.05,EY+.04,s*.5],[-5.5,EY+.04,s*.5],[-5.5,EY-.12,s*.5]],.025,TAN2);for(const x of[-4.0,-5.35])b.bar([x,3.0,s*1.02],[x-.03,3.04,s*1.28],.03,STEEL,8);
     b.tube([[-4.3,3.0,s*1.05],[-4.4,3.02,s*1.30],[-4.6,2.985,s*1.36]],.016,BLK,6,8)}
   // cooling intake in the front edge, beacon and white light at the back
   for(let i=0;i<7;i++){const y=3.55+i*.10,x=-3.62-(y-3.70)*.86+.02;b.at(x,y,0,0,0,-.70).box(0,0,0,.13,.016,.62-i*.018,.004,DARK).pop()}
-  b.at(-4.95,4.80,.0,0,0,PI/2).lathe([[-.02,.06],[.02,.06],[.05,.045],[.10,.035],[.115,0]],16,RED).pop();b.box(-7.08,4.5,0,.12,.06,.05,.012,WHT)}
+  b.at(-4.95,4.635,.0,0,0,PI/2).lathe([[-.02,.06],[.02,.06],[.05,.045],[.10,.035],[.115,0]],16,RED).pop();b.box(-7.20,4.4,0,.12,.06,.05,.012,WHT)}
 
 // ---------- the ramp, drawn shut. It hangs from its front edge
 const RA=Math.atan(.4478),RL=3.58;
@@ -211,7 +215,7 @@ const droop=r=>r<1.3?0:-.30*((r-1.3)/7.845)**2;
 function blade(b){ // along +z from the hub, front edge towards +x
   const y=FH[1],q=(r,c=.81,t=.085)=>({le:[.23,y+droop(r),r],chord:c,thick:t,twist:.16-.024*r});
   wing(b,[{le:[.11,y,1.30],chord:.22,thick:.13,twist:.1},{le:[.13,y,1.62],chord:.30,thick:.12,twist:.11},{le:[.20,y+droop(1.95),1.95],chord:.66,thick:.10,twist:.112},...[2.3,3.3,4.4,5.5,6.6,7.7,8.5,8.95].map(r=>q(r,.81,.098-.005*r)),q(9.10,.80,.046),{...q(RR,.74,.02),le:[.20,y+droop(RR),RR]}],(u,t)=>t<.03&&u>.2?STEEL:u>.955?CANV:DARK,{n:10});
-  for(const r of[4.2,6.8])b.box(-.55,y+droop(r)-.014*(r-2)*.3+.004,r,.05,.010,.40,.003,DARK);
+  for(const r of[4.2,6.8])b.box(-.55,y+droop(r)-.78*(.16-.024*r),r,.05,.010,.40,.003,DARK);
   // pitch housing, droop stop, blade pin, lag damper
   b.at(0,y,.34,0,-PI/2,0).lathe([[0,.115],[.04,.145],[.30,.15],[.34,.125],[.62,.11],[.92,.105],[.98,.085],[1.0,0]],22,DARK,[STEEL,,STEEL]).pop();b.box(0,y,1.33,.24,.17,.26,.03,STEEL);for(const x of[-.065,.065])b.post(x,y-.125,1.36,.030,.25,STEEL,12,.005);
   b.bar([-.20,y-.02,.30],[-.17,y-.01,.80],.055,TAN2,14);b.bar([-.18,y-.01,.76],[-.14,y,1.18],.026,STEEL,10);b.box(-.12,y,1.18,.14,.08,.08,.014,STEEL);
@@ -247,7 +251,7 @@ export function build(){
   // machine guns in the crew door and the window opposite, swung out and forward
   const gg=shape(doorGun),muzzle=new THREE.Object3D();for(const s of[1,-1]){const g=group(s>0?'window_gun_right':'window_gun_left',GUNPOS[0],GUNPOS[1],s*GUNPOS[2]);hang(g,gg,g.name+'_mesh',GUNPOS[1]);g.rotation.y=-s*1.05;root.add(g)}
   muzzle.position.set(GUNPOS[0]+.80*cos(1.05),GUNPOS[1]+.02,GUNPOS[2]+.80*sin(1.05));root.add(muzzle);
-  for(const s of[1,-1])root.add(marking('UNITED STATES ARMY',-.05,2.61,2.5,.21,s,s+2),number('08776',-6.95+.28,4.42,.46,.13,s,s+5));
+  for(const s of[1,-1])root.add(marking('UNITED STATES ARMY',-.05,2.61,2.5,.21,s,s+2),number('08776',-6.72,4.33,.46,.13,s,s+5));
   // where a load hangs from the middle hook, and the clear space inside
   const sling=new THREE.Object3D(),hold=new THREE.Object3D(),eye=new THREE.Object3D();sling.name='sling';sling.position.set(HOOKX[1],.27,0);hold.name='hold';hold.position.set(.1,FLOOR+.05,0);eye.position.set(6.02,2.34,.52);root.add(sling,hold,eye);
-  return{root,body,glazing:glass,moving,wheels,rotors,sling,hold:{node:hold,size:[7.6,1.30,1.85]},eye,muzzle}}
+  return{root,body,glazing:glass,moving,wheels,rotors,sling,hold:{node:hold,size:meta.hold},eye,muzzle}}

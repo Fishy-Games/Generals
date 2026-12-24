@@ -39,7 +39,9 @@ async function boot(){
   const sun=new THREE.DirectionalLight('#ffcf9a',5.1);sun.position.copy(W.SUN).multiplyScalar(90);sun.castShadow=true;
   const sc=sun.shadow.camera;sc.left=-17;sc.right=17;sc.top=17;sc.bottom=-17;sc.near=10;sc.far=190;sun.shadow.mapSize.setScalar(SOFT?1024:LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.shadow.radius=1.6;S.add(sun,sun.target);
   await step('Laying the coast');S.add(W.makeGround(SOFT?180:LOW?300:460),W.makeSea());
-  await step('Growing the grass');S.add(...calm(W.makeGrass(SOFT?3500:LOW?11000:32000,SOFT?26:LOW?42:72),W.makeScrub(LOW)),W.makeRocks(W.rockMat()));
+  await step('Growing the grass');const green=calm(W.makeGrass(SOFT?3500:LOW?11000:32000,SOFT?26:LOW?42:72),W.makeScrub(LOW));S.add(...green,W.makeRocks(W.rockMat()));
+  // a very big aircraft is seen from further back, so trees and bushes nearer than meta.view.clear.plants would stand in front of it or in its rotors
+  const room=meta.view?.clear;if(room){const m=new THREE.Matrix4(),none=new THREE.Matrix4().makeScale(0,0,0);green[1].traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);if(Math.hypot(m.elements[12],m.elements[14])<room.plants)o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true})}
   // a building stands on cleared ground: take away the grass, bushes and stones inside its walls
   const house=meta.kind==='building';if(house){const m=new THREE.Matrix4(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),none=new THREE.Matrix4().makeScale(0,0,0);S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);const X=m.elements[12],Z=m.elements[14];if(Math.abs(X*c+Z*s)<meta.contact[0]+.4&&Math.abs(-X*s+Z*c)<meta.contact[1]+.4)o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true})}
   await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
@@ -62,14 +64,14 @@ async function boot(){
   if(tk.launcher&&meta.launcher!=='always'){for(const n of['Standard kit','Anti-tank upgrade'])kit.add(new Option(n));kit.hidden=false;kit.onchange=()=>{arm(kit.selectedIndex===1);if(!kit.selectedIndex&&/^rocket/.test(choice))choice=clipBox.value='';kit.blur()}}
   const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n of clipNames(tk))clipBox.add(new Option({pinned:'Pinned down',suppress:'Suppressing fire'}[n]||n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^rocket/.test(choice)&&!kit.selectedIndex&&kit.options.length){kit.selectedIndex=1;arm(true)}clipBox.blur()}}
   // vehicles: run the wheels and tracks on the spot, each side at its own speed in metres a second
-  const gaze=new THREE.Object3D();if(tk.rotors)tk.root.add(gaze);const levers={},hinged=tk.moving?.length,jet=hinged&&!tk.running;let turned=0,speed=0,nod=tk.pump?.start||0;
+  const gaze=new THREE.Object3D();if(tk.rotors)tk.root.add(gaze);const levers={},hinged=tk.moving?.length,jet=hinged&&!tk.running&&!tk.rotors?.length;let turned=0,speed=0,nod=tk.pump?.start||0;
   const steers=tk.running?.wheels.some(w=>w.steerNode),DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],...steers?{'Turn left':[1.5,2,1],'Turn right':[2,1.5,-1]}:{'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]}},went=[0,0];let lock=0;
   if(tk.running){for(const n of[...Object.keys(DRIVE),...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^Doors/.test(choice)&&tk.exit&&zt<=.9){yt=3.75;pt=.12;zt=Math.max(zt,.72)}clipBox.blur()}} // troop doors are at the back, so swing round to see them
   // nobody climbs into a building, so the zoom stops outside it
   const most=house?.82:1;if(house)$('b2').hidden=true;
   if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   if(tk.states){for(const n in tk.states)clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>{showState(tk,clipBox.value);r.shadowMap.needsUpdate=true;shown=T;clipBox.blur()}}
-  if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning'])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
+  if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning',...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
@@ -120,7 +122,7 @@ async function boot(){
   if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>showState(tk,s);window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
 
   // props join once the map is up. The standard renders above stay without them: those show the unit alone
-  addProps(S,house?meta.contact:[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});
+  addProps(S,house?meta.contact:room?.props||[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});
 
   // ---- input
   const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max((meta.gunLimits||[-20,20])[0]*.01745,Math.min((meta.gunLimits||[-20,20])[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
