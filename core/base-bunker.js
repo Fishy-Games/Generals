@@ -53,9 +53,9 @@ export function fieldTable(b,w,d,mat,h=.74){b.box(0,h-.015,0,w,.03,d,.006,mat);f
 export function ceilingLamp(b){b.post(0,-.05,0,.10,.05,DARK,16,.006);b.post(0,-.14,0,.065,.09,LAMP,14,.03);for(let i=0;i<3;i++){const a=i*PI/3;K.line(b,[-1,-.6,.6,1].map((k,j)=>[cos(a)*.085*k,j%3?-.165:-.05,sin(a)*.085*k]),.005,DARK,4)}K.torus(b,0,-.11,0,.088,.005,DARK,PI/2,0,0,14);return b}
 // vent pipe with a rain cap, h high
 export function ventPipe(b,h,r,mat){b.post(0,0,0,r,h,mat,14,.006);b.post(0,0,0,r*1.7,.03,DARK,14,.005);for(let i=0;i<4;i++){const a=i*PI/2;b.bar([cos(a)*r*.85,h-.03,sin(a)*r*.85],[cos(a)*r*1.6,h+.09,sin(a)*r*1.6],.007,STEEL,4)}b.post(0,h+.07,0,r*2.1,.05,mat,18,.018);return b}
-// ledge under a slit for magazines and grenades: l along x, on a wall
+// ledge under a slit for magazines and grenades, everything on it lower than 0.18 m: l along x, on a wall
 export function ledge(b,l,mat,seed=1){const R=K.dice(seed*77);b.box(0,0,.11,l,.03,.22,.005,mat);for(const s of[-1,1])b.bar([s*l*.38,-.01,.20],[s*l*.38,-.18,.01],.010,STEEL,5);
-  for(let i=0;i<3;i++)b.at(-l*.36+i*.075,.015,.10,0,(R()-.5)*.5,0).box(0,.022,0,.055,.044,.15,.006,DARK).pop();if(R()<.6){b.at(l*.24,.015,.11,0,(R()-.5)*.4,0,.8);ammoTin(b,OLV,R()<.5);b.pop()}return b}
+  for(let i=0;i<3;i++)b.at(-l*.36+i*.075,.015,.10,0,(R()-.5)*.5,0).box(0,.022,0,.055,.044,.15,.006,DARK).pop();if(R()<.6){b.at(l*.24,.015,.11,0,(R()-.5)*.4,0,.8);ammoTin(b,OLV);b.pop()}return b}
 // steel door leaf for a small bunker, seen from outside: hinge at the origin, the leaf reaches w along +x, outer face on +z
 export function armourDoor(b,w,y0,y1,mat,dark){const h=y1-y0,m=(y0+y1)/2;b.box(w/2,m,0,w,h,.06,.010,mat);for(const y of[y0+.09,m,y1-.09])b.box(w/2,y,.040,w-.10,.10,.022,.006,dark);for(const x of[.09,w-.09])b.box(x,m,.040,.10,h-.06,.022,.006,dark);
   // the inside: ribs, bolts that slide into the frame, a pull handle

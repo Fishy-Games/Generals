@@ -103,7 +103,7 @@ function room(b){
   for(const s of[-1,1])b.box((XI+3.0)/2,(S+DT)/2,DZ+s*(DW/2-.005),.72,DT-S,.012,.002,shade(CONCRETE,.62));
   // floor boards under the slits, ledges with magazines
   const D=shade(WOOD,.66);b.at(XB+.40,S+.01,0,0,PI/2,0);F.duckboard(b,2*zq+.2,.70,D,.05);b.pop();for(const s of[-1,1]){b.at(.42,S+.01,s*(ZI-.37));F.duckboard(b,3.1,.62,D,.05);b.pop()}
-  BACK.forEach((z,i)=>onWall(b,'front',XB+.02,v[0]-.14,z,b=>F.ledge(b,.86,GRN2,i+3)));SIDE.forEach((x,i)=>{onWall(b,'left',x,v[0]-.14,ZI-.02,b=>F.ledge(b,.86,GRN2,i+6));onWall(b,'right',x,v[0]-.14,-ZI+.02,b=>F.ledge(b,.86,GRN2,i+12))});
+  BACK.forEach((z,i)=>onWall(b,'front',XB+.02,v[0]-.18,z,b=>F.ledge(b,.86,GRN2,i+3)));SIDE.forEach((x,i)=>{onWall(b,'left',x,v[0]-.18,ZI-.02,b=>F.ledge(b,.86,GRN2,i+6));onWall(b,'right',x,v[0]-.18,-ZI+.02,b=>F.ledge(b,.86,GRN2,i+12))});
   // radio on a shelf table, benches, ammunition, stove
   const E=shade(OLV,.72),E2=shade(GRN2,.9);b.at(-.35,S,.42,0,0,0);F.bench(b,1.7,shade(WOOD,.8));b.pop();b.at(XI-.24,S,.92,0,PI/2,0);F.bench(b,1.15,shade(WOOD,.72));b.pop();
   b.at(XB+.30,S+.06,0,0,PI/2,0);K.crate(b,.52,.30,.40,E);b.at(0,.305,0);K.crate(b,.50,.30,.38,E2);b.pop();b.at(0,.61,.0);F.radio(b,shade(GRN,.8));b.pop();b.pop();

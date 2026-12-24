@@ -94,7 +94,7 @@ function room(b){
   b.box(0,S+.004,0,2*xi,.012,2*zi,.002,shade(CONCRETE_DARK,.7));const D=shade(WOOD,.62);
   b.at(-xi+.44,S+.01,0,0,PI/2,0);F.duckboard(b,3.7,.74,D,.05);b.pop();for(const s of[-1,1]){b.at(.45,S+.01,s*(zi-.42),0,0,0);F.duckboard(b,3.7,.68,D,.05);b.pop()}
   // ledges with magazines under the slits
-  BACK.forEach((z,i)=>onWall(b,'front',-xi+.03,v[0]-.12,z,b=>F.ledge(b,.95,shade(WOOD,.7),i+2)));SIDE.forEach((x,i)=>{onWall(b,'left',x,v[0]-.12,zi-.03,b=>F.ledge(b,.95,shade(WOOD,.7),i+5));onWall(b,'right',x,v[0]-.12,-zi+.03,b=>F.ledge(b,.95,shade(WOOD,.7),i+9))});
+  BACK.forEach((z,i)=>onWall(b,'front',-xi+.03,v[0]-.18,z,b=>F.ledge(b,.95,shade(WOOD,.7),i+2)));SIDE.forEach((x,i)=>{onWall(b,'left',x,v[0]-.18,zi-.03,b=>F.ledge(b,.95,shade(WOOD,.7),i+5));onWall(b,'right',x,v[0]-.18,-zi+.03,b=>F.ledge(b,.95,shade(WOOD,.7),i+9))});
   // benches, radio table, ammunition, water
   const E=shade(OLV,.8);b.at(-.75,S,.62);F.bench(b,1.6,shade(WOOD,.72));b.pop();b.at(xi-.24,S,1.10,0,PI/2,0);F.bench(b,1.5,shade(WOOD,.68));b.pop();
   b.at(1.15,S,.60,0,PI,0);F.fieldTable(b,1.3,.55,shade(TAN2,.7));b.at(.28,.74,0);F.radio(b,E);b.pop();b.box(-.32,.745,.02,.42,.006,.34,.001,shade(WHT,.5,{r:.95}));b.box(-.35,.750,.0,.12,.004,.16,.001,shade(OLV,1.2));b.pop();
