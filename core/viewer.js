@@ -13,6 +13,7 @@ import {spin} from './airframe.js';
 import {movesOf,runMoves,setMoving} from './jet.js';
 import {addProps} from './props.js';
 import './fog.js';
+import {calm} from './calm.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
@@ -36,7 +37,7 @@ async function boot(){
   const sun=new THREE.DirectionalLight('#ffcf9a',5.1);sun.position.copy(W.SUN).multiplyScalar(90);sun.castShadow=true;
   const sc=sun.shadow.camera;sc.left=-17;sc.right=17;sc.top=17;sc.bottom=-17;sc.near=10;sc.far=190;sun.shadow.mapSize.setScalar(SOFT?1024:LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.shadow.radius=1.6;S.add(sun,sun.target);
   await step('Laying the coast');S.add(W.makeGround(SOFT?180:LOW?300:460),W.makeSea());
-  await step('Growing the grass');S.add(W.makeGrass(SOFT?3500:LOW?11000:32000,SOFT?26:LOW?42:72),W.makeScrub(LOW),W.makeRocks(W.rockMat()));
+  await step('Growing the grass');S.add(...calm(W.makeGrass(SOFT?3500:LOW?11000:32000,SOFT?26:LOW?42:72),W.makeScrub(LOW)),W.makeRocks(W.rockMat()));
   // a building stands on cleared ground: take away the grass, bushes and stones inside its walls
   const house=meta.kind==='building';if(house){const m=new THREE.Matrix4(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),none=new THREE.Matrix4().makeScale(0,0,0);S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);const X=m.elements[12],Z=m.elements[14];if(Math.abs(X*c+Z*s)<meta.contact[0]+.4&&Math.abs(-X*s+Z*c)<meta.contact[1]+.4)o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true})}
   await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
