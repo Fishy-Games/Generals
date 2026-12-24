@@ -42,12 +42,15 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Select | Click, or drag a box | Tap, or **Box** then drag |
 | Move or attack | Right click | Tap |
 | Move, but stop to fight | F, then click | **Attack**, then tap |
+| Get more ammunition | G, or **Rearm** | **Rearm** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
 | Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
 
+Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, vehicles at a supply point or your supply centre. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
+
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 8 kinds of unit for each side, 6 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** planes and airfields, drones, transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: limited ammunition, rearming, weak zones, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 8 kinds of unit for each side, 6 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** planes and airfields, drones, transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## The airfield grows
 

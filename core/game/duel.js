@@ -1,8 +1,9 @@
 // Test fights for the tuning panel: the real battle rules on an open field, without drawing anything. Works for units that aren't in the battle yet too
 import {SPECS,TYPES,HIT} from './rules.js';
+import {headOn} from './zones.js';
 import {makeMatch,step,order,alive} from './match.js';
-// how long one weapon needs to destroy a target, on average, standing still
-export const fight=(w,target)=>{const damage=w.damage[target.armour]||0;if(!damage)return null;const shots=Math.ceil(target.health/damage);return{shots,seconds:(shots/(target.house?1:HIT.still)-1)*w.reload}};
+// how long one weapon needs to destroy a target, on average, standing still and head on. by: what fires it. New magazines are counted
+export const fight=(w,target,by)=>{const damage=(w.damage[target.armour]||0)*headOn(w,by,target);if(!damage)return null;const shots=Math.ceil(target.health/damage);const all=shots/(target.house?1:HIT.still)-1,clip=w.ready?Math.ceil(w.ready/(w.rounds||1)):Infinity;return{shots,seconds:all*w.reload+Math.floor(all/clip)*Math.max(0,(w.change||0)-w.reload)}};
 const open={room:{vehicle:2,soldier:.6},near:(w,x,z)=>[x,z],free:()=>true,solid:()=>false,wall:()=>false,onRoad:()=>false,find:(w,a,b,x,z)=>[[x,z]],stats:()=>1,block(){},open(){}};
 const move={infantry:'soldier',vehicle:'vehicle',helicopter:'air',plane:'air',drone:'air'};
 // a unit from data.js as the battle wants it

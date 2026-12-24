@@ -369,6 +369,17 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed:** the runway is 150 m by 26 m, crosses the front of every hangar, and is all there from the first size. The hall takes the place of the fourth hangar, so the most stays four planes. A fighter can turn round on the runway, a giant backs up. Both sides share one ground plan, in `core/base-airfield.js`, so neither can end up with the better airfield.
 
+## Ammunition, rearming and weak zones
+
+In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/game/zones.js`, and `tools/ammo.mjs` tests it.
+
+- **Decided:** helicopters land once everything is fired, for 1 minute, and otherwise hover. A helicopter with only its gun left keeps fighting, because the rule says all ammunition.
+- **Proposed:** ground units are sent to rearm by the player and don't drive off by themselves. They refill without being asked when they stand near a place that has ammunition.
+- **Proposed:** one pad for each heliport, first come first served. A helicopter on the pad counts as a light vehicle, so tanks can hit it.
+- **Proposed:** a standing vehicle turns its front to what it fights. Otherwise every fight would need the player to turn tanks by hand.
+- **Proposed:** the Javelin and the Kornet both come down on the roof. The real Kornet flies straight. With only the Javelin doing it, Russia's anti-tank team would do less than half the damage from the front. `top` in `data.js` turns it off.
+- **Not yet:** a hit on the tracks stopping a tank, and the half damage for pinned soldiers.
+
 ## One set of numbers
 
 **Decided by the owner (2026-12-24):** a wiki to read beside the game and in it, a tuning panel for every unit's numbers and keys, and one shared source for all of them.
