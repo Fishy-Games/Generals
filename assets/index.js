@@ -32,6 +32,7 @@ export const UNITS={
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'ka-52':()=>import('./russia/ka-52/unit.js'),
+  'mi-26':()=>import('./russia/mi-26/unit.js'),
   'pantsir-s1':()=>import('./russia/pantsir-s1/unit.js'),
   'motor-rifleman':()=>import('./russia/motor-rifleman/unit.js'),
   'pkp-team':()=>import('./russia/pkp-team/unit.js'),

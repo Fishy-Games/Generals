@@ -62,14 +62,14 @@ async function boot(){
   if(tk.launcher&&meta.launcher!=='always'){for(const n of['Standard kit','Anti-tank upgrade'])kit.add(new Option(n));kit.hidden=false;kit.onchange=()=>{arm(kit.selectedIndex===1);if(!kit.selectedIndex&&/^rocket/.test(choice))choice=clipBox.value='';kit.blur()}}
   const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n of clipNames(tk))clipBox.add(new Option({pinned:'Pinned down',suppress:'Suppressing fire'}[n]||n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^rocket/.test(choice)&&!kit.selectedIndex&&kit.options.length){kit.selectedIndex=1;arm(true)}clipBox.blur()}}
   // vehicles: run the wheels and tracks on the spot, each side at its own speed in metres a second
-  const gaze=new THREE.Object3D();if(tk.rotors)tk.root.add(gaze);const levers={},hinged=tk.moving?.length,jet=hinged&&!tk.running;let turned=0,speed=0,nod=tk.pump?.start||0;
+  const gaze=new THREE.Object3D();if(tk.rotors)tk.root.add(gaze);const levers={},hinged=tk.moving?.length,jet=hinged&&!tk.running&&!tk.rotors?.length;let turned=0,speed=0,nod=tk.pump?.start||0;
   const steers=tk.running?.wheels.some(w=>w.steerNode),DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],...steers?{'Turn left':[1.5,2,1],'Turn right':[2,1.5,-1]}:{'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]}},went=[0,0];let lock=0;
   if(tk.running){for(const n of[...Object.keys(DRIVE),...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^Doors/.test(choice)&&tk.exit&&zt<=.9){yt=3.75;pt=.12;zt=Math.max(zt,.72)}clipBox.blur()}} // troop doors are at the back, so swing round to see them
   // nobody climbs into a building, so the zoom stops outside it
   const most=house?.82:1;if(house)$('b2').hidden=true;
   if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   if(tk.states){for(const n in tk.states)clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>{showState(tk,clipBox.value);r.shadowMap.needsUpdate=true;shown=T;clipBox.blur()}}
-  if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning'])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
+  if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning',...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
