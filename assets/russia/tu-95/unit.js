@@ -13,8 +13,8 @@ export const meta={
   size:{hull:49.13,height:12.12,overall:49.13,span:50.04},
   contact:[9,7.4],shelter:[0,0],dust:.06,gunLimits:[-25,40],
   view:{close:56,look:4.6,soft:3.4,clear:{plants:46,props:[30,30]},doors:[
-    ['Gear and bomb bay seen from below',{bays:1},[.84,.62,-.02,0,.03,0],0,2.2],['Control check',{pitch:.9,roll:.7,yaw:.8},[.70,3.55,.22,0,.03,0]],
-    ['Gear folding',{gear:.45},[.84,.75,-.02,0,.03,0],0,2.2],['In flight, gear up',{gear:1},[.70,.62,.12,0,.03,0]]]},
+    ['Bomb bay open',{bays:1},[.84,-.5,-.03,0,.03,0],0,2.6],['Control check',{pitch:.9,roll:.7,yaw:.8},[.70,3.55,.22,0,.03,0]],
+    ['Gear folding',{gear:.5},[.84,-.35,-.03,0,.03,0],0,2.2],['In flight, gear up',{gear:1},[.70,.62,.12,0,.03,0]]]},
   sources:['https://www.airforce-technology.com/projects/tu95bear/','https://en.wikipedia.org/wiki/Tupolev_Tu-95','https://dayvectors.airvectors.net/avbear.html','https://commons.wikimedia.org/wiki/File:Tupolev_Tu-95MS_3-view.svg','https://commons.wikimedia.org/wiki/File:Tupolev_Tu-95MS_RF-94126_12_red_at_ARMY-2022.jpg'],
   known:['This is the Tu-95MS outside. The real MS carries cruise missiles on a drum in its bay. Free-fall bombs were the job of earlier versions such as the Tu-95M, so the twelve bombs are this game\'s choice',
     'Height is published as 12.12 m, 13.3 m and 13.4 m. 12.12 is used, because that fits the hall, so the tail fin and legs are a little shorter than on drawings that give 13.3 m',
@@ -37,7 +37,7 @@ const POD=rows([[-3.28,3.62,.03,.03,.03],[-3.15,3.62,.18,.20,.18],[-2.75,3.62,.4
 const OUT=rows([[4.0,4.02,.03,.03,.03],[4.3,3.98,.18,.16,.22],[5.4,3.86,.52,.50,.52],[7,3.72,.76,.82,.76],[8.6,EY,.84,.92,.83],[10,EY,.84,.90,.82],[11.3,EY,.79,.83,.77],[11.85,EY,.71,.74,.70],[12,EY,.66,.68,.66]]);
 const pod=(d,a,o=0)=>POD(X(d),a,o);
 // openings: from and to (distance back), where a leg's own slot starts, the angle round the body where they stop, the roof inside
-const BAY={f:hull,d:[-3.7,3.8],a:2.44,top:5.0,in:1},NW={f:hull,d:[-18.30,-14.55],slot:-17.45,a:2.74,top:3.86,in:1},MW={f:pod,d:[-3.35,1.75],slot:-2.35,a:2.08,top:4.22,in:.93};
+const BAY={f:hull,d:[-3.7,3.8],a:2.44,top:5.0,in:1},NW={f:hull,d:[-18.30,-14.28],slot:-17.45,a:2.74,top:3.92,in:1},MW={f:pod,d:[-3.35,1.75],slot:-2.35,a:2.08,top:4.22,in:.93};
 const inWell=(W,d,a)=>d>W.d[0]&&d<W.d[1]&&abs(a)>W.a;
 // cockpit windows on each side: [x from, x to, angle from, angle to]
 const PANES=[[18.27,18.86,.045,.46],[18.27,18.86,.53,.93],[17.42,18.14,.72,1.16],[16.72,17.33,.78,1.16]],inPane=(x,a,P=PANES)=>P.some(p=>x>p[0]&&x<p[1]&&abs(a)>p[2]&&abs(a)<p[3]);
@@ -91,7 +91,7 @@ function body(b){
   for(const[x,h]of[[16.6,.55],[7.2,.34],[-2.2,.4]]){const y=HULL(x,0).y-.03;b.prism([[x+.18,y],[x-.02,y+h],[x-.16,y+h],[x-.18,y]],.3-.016,.3+.016,.006,DARK)}
   b.at(13.1,HULL(13.1,0).y-.03,0,0,0,H).lathe([[0,.13],[.05,.13],[.06,.10],[.14,.09],[.19,.05],[.20,0]],20,RED,[GUNM,GUNM]).pop();
   // belly: a flat radar bulge behind the nose, aerials, tail bumper
-  b.at(13.4,2.74,0,0,0,0,[1,.42,.85]).lathe([[-1.3,0],[-1.15,.22],[-.5,.52],[.3,.56],[.8,.40],[1.05,.14],[1.1,0]],28,GRN2).pop();
+  b.at(13.4,2.74,0,0,0,0,[1,.42,.85]).lathe(steps(0,1,14).map(t=>[1.2*-cos(t*PI),.56*sin(t*PI)**.8]),24,GRN2).pop();
   for(const[x,h]of[[19.3,.36],[19.8,.30],[-7.2,.26],[-10.4,.28]]){const y=(x>18?DOME:HULL)(x,PI).y+.03;b.prism([[x+.17,y],[x-.06,y-h],[x-.18,y-h],[x-.16,y]],-.016,.016,.006,DARK)}
   {const x=-17.2,y=HULL(x,PI).y;b.loft([[x+.45,y+.05,-.12],[x+.45,y+.05,.12],[x-.35,y+.05,.10],[x-.35,y+.05,-.10]],[[x+.10,y-.36,-.09],[x+.10,y-.36,.09],[x-.25,y-.34,.08],[x-.25,y-.34,-.08]],.03,DARK)}
   // nose: joint of the radar cover, lamp bulge under the probe, the probe itself with its hoses
@@ -178,7 +178,7 @@ function spinner(b){b.at(PF,EY,0);b.lathe([[-.36,0],[-.36,.50],[-.33,.52],[.15,.
 function rearHub(b){b.at(PB,EY,0);b.lathe([[-.36,0],[-.36,.46],[-.33,.50],[-.15,.535],[.36,.525],[.39,.50],[.39,0]],36,STEEL,[GUNM,GUNM,,,GUNM,GUNM]);for(let i=0;i<12;i++){const a=i*TAU/12+.2;b.at(.26,cos(a)*.53,sin(a)*.53,a,0,0).post(0,-.004,0,.015,.012,GUNM,6,.002).pop()}b.pop()}
 
 // ---------- landing gear, main legs drawn at z = 0
-const WR=.72,WW=.42,MZ=.45,MG={p:[2.9,3.50],w:[2.72,WR]},BB=.80,NG={p:[17.85,3.42],w:[17.78,.55],r:.55};
+const WR=.72,WW=.42,MZ=.45,MG={p:[2.9,3.50],w:[2.72,WR]},BB=.80,NG={p:[17.85,3.34],w:[17.78,.55],r:.55};
 function wheel(b){const r=WR,h=WW/2;b.at(0,r,0,0,-H,0);b.lathe([[-h*.60,r*.54],[-h*.94,r*.64],[-h,r*.80],[-h*.82,r*.94],[-h*.5,r*.99],[-h*.42,r*.965],[-h*.32,r],[h*.32,r],[h*.42,r*.965],[h*.5,r*.99],[h*.82,r*.94],[h,r*.80],[h*.94,r*.64],[h*.60,r*.54]],32,RUB);
   for(const s of[1,-1])b.lathe([[h*.16*s,0],[h*.20*s,r*.34],[h*.52*s,r*.47],[h*.76*s,r*.52],[h*.74*s,r*.57],[0,r*.57]][s>0?'reverse':'slice'](),24,GRN2);
   for(const s of[1,-1]){b.lathe(s>0?[[h*.15,r*.17],[h*.72,r*.16],[h*.76,r*.12],[h*.76,0]]:[[-h*.76,0],[-h*.76,r*.12],[-h*.72,r*.16],[-h*.15,r*.17]],16,GUNM);for(let i=0;i<8;i++){const a=i/8*TAU;b.at(s>0?h*.48:-h*.48-.02,cos(a)*r*.42,sin(a)*r*.42).cyl(0,.02,r*.032,STEEL,6,.003).pop();b.at(h*.215*s,cos(a+.39)*r*.26,sin(a+.39)*r*.26).lathe(s>0?[[0,r*.055],[.005,0]].map(q=>q):[[-.005,0],[0,r*.055]],8,HOLE).pop()}}b.pop()}
@@ -191,7 +191,7 @@ function mainLeg(b){const[x,y]=MG.p,[wx,wy]=MG.w,k=t=>[mix(x,wx,t),mix(y,wy,t),0
 // the beam that carries four wheels: it turns over as the leg goes in
 function bogie(b){const[x,y]=MG.w;b.box(x,y+.02,0,BB*2+.10,.17,.17,.035,GUNM);across(b,x,y,0,b=>b.cyl(-.13,.13,.13,STEEL,20,.012));for(const e of[-BB,BB]){across(b,x+e,y,0,b=>{b.cyl(-MZ-.10,MZ+.10,.055,STEEL,16,.008)});sides(b,()=>across(b,x+e,y,.10,b=>b.lathe([[0,0],[0,.13],[.03,.24],[.14,.26],[.16,.24],[.16,0]],22,GUNM)));beam(b,[x+e,y+.12,0],[x+e*.2,y+.22,0],.05,.05,STEEL)}for(const s of[1,-1])b.bar([x-BB,y-.16,s*.115],[x+BB,y-.16,s*.115],.018,STEEL,8)}
 function noseLeg(b){const[x,y]=NG.p,[wx,wy]=NG.w,k=t=>[mix(x,wx,t),mix(y,wy,t),0];across(b,x,y,0,b=>b.cyl(-.46,.46,.075,GUNM,20,.01));b.bar(k(0),k(.58),.10,GRN,22);b.bar(k(.56),k(1),.066,STEEL,20);for(const t of[.12,.56])b.at(...k(t),0,0,-H).cyl(-.05,.05,.13,GUNM,22,.01).pop();
-  sides(b,()=>{b.bar([x,y-.02,.40],k(.48),.040,GRN,12);b.bar([x-.75,y-.02,.24],[k(.50)[0]-.06,k(.50)[1],.05],.036,GRN,12);b.tube([[x+.07,y-.1,.07],[x+.13,2.5,.10],[x+.10,1.6,.10],[wx+.05,wy+.25,.08]],.012,RUB,6,12)});across(b,x-.75,y-.02,0,b=>b.cyl(-.28,.28,.045,GUNM,14,.006));
+  sides(b,()=>{b.bar([x,y-.02,.40],k(.48),.040,GRN,12);b.bar([x-.40,y-.02,.24],[k(.50)[0]-.06,k(.50)[1],.05],.036,GRN,12);b.tube([[x+.07,y-.1,.07],[x+.13,2.5,.10],[x+.10,1.6,.10],[wx+.05,wy+.25,.08]],.012,RUB,6,12)});across(b,x-.40,y-.02,0,b=>b.cyl(-.28,.28,.045,GUNM,14,.006));
   const m=[k(.76)[0]-.26,k(.76)[1],0];sides(b,()=>{beam(b,[k(.60)[0]-.09,k(.60)[1],.045],[m[0],m[1],.035],.024,.055,GUNM,[1,0,0],.005);beam(b,[m[0],m[1],.035],[k(.93)[0]-.06,k(.93)[1],.045],.024,.055,GUNM,[1,0,0],.005)});across(b,m[0],m[1],0,b=>b.cyl(-.06,.06,.022,STEEL,12,.003));
   across(b,wx,wy,0,b=>b.cyl(-.42,.42,.05,STEEL,16,.007));b.box(wx,wy+.05,0,.15,.22,.18,.025,GUNM);sides(b,()=>{b.at(k(.36)[0]+.16,k(.36)[1],.17).lathe([[-.10,.03],[-.05,.09],[.04,.105],[.06,.105],[.055,.09]],20,GUNM).lathe([[.04,.09],[.055,0]],20,WHT).pop()});b.box(k(.36)[0]+.06,k(.36)[1],0,.10,.05,.44,.01,GUNM)}
 
@@ -224,7 +224,7 @@ export function build(){
   const t=[.15,.78],turn=a=>({gear:[[t[0],0],[t[1],a]]}),cycle=a=>({gear:[[0,0],[t[0],a],[t[1],a],[1,0]]}),shut=a=>({gear:[[0,a],[t[1],a],[1,0]]}),wg=geo(wheel),lg=geo(mainLeg),bo=geo(bogie);
   const roll=(parent,name,x,y,z,from,k=1)=>{const G=group(name,[x-from[0],y-from[1],z],parent),m=mesh(wg,name+'_mesh');m.scale.set(k,k,z<0?-k:k);m.position.y=-WR*k;G.add(m)};
   const edgeOf=(W,d0,d1,a)=>{const p=W.f(d0,a),q=W.f(d1,a);return[p.toArray(),p.clone().sub(q).toArray()]},doors=(W,d0,d1,name,m,z0,tag)=>{const g=geos[name]??=geo(door(W.f,d0,d1,W.a,PI-.012,W===MW?EY:YC)),[p,x]=edgeOf(W,d0,d1,W.a);for(const s of[1,-1])hinge(g,`${name}${tag?.(s)??(s>0?'_right':'_left')}`,p,x,[-95,0],m,{mir:s,z0})},geos={};
-  for(const s of[1,-1]){const n=s>0?'right':'left',L=hinge(lg,'main_gear_'+n,[...MG.p,0],[0,0,1],[-90,0],turn(-86),{z0:s*EZ[0]}),B=hinge(bo,'main_bogie_'+n,[...MG.w,0],[0,0,1],[-96,0],turn(-94),{z0:0,parent:L,from:[...MG.p,0]});
+  for(const s of[1,-1]){const n=s>0?'right':'left',L=hinge(lg,'main_gear_'+n,[...MG.p,0],[0,0,1],[-90,0],turn(-86),{z0:s*EZ[0]}),B=hinge(bo,'main_bogie_'+n,[...MG.w,0],[0,0,1],[-96,28],{gear:[[t[0],0],[.36,25],[t[1],-94]]},{z0:0,parent:L,from:[...MG.p,0]});
     [[BB,MZ],[BB,-MZ],[-BB,MZ],[-BB,-MZ]].forEach(([x,z],i)=>roll(B,`main_wheel_${n}_${i+1}`,x,0,z,[0,0]));
     const tag=q=>`_${n}_${q===s?'outer':'inner'}`;doors(MW,MW.slot,MW.d[1],'main_wheel_door',cycle(-88),s*EZ[0],tag);doors(MW,MW.d[0],MW.slot,'main_leg_door',shut(-88),s*EZ[0],tag)}
   {const L=hinge(geo(noseLeg),'nose_gear',[...NG.p,0],[0,0,1],[-92,0],turn(-88));for(const z of[.24,-.24])roll(L,'nose_wheel_'+(z>0?'right':'left'),NG.w[0],NG.w[1],z,NG.p,NG.r/WR);
