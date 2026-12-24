@@ -9,6 +9,7 @@ import * as N from '../../../core/base-neutral.js';
 
 export const meta={
   id:'kamaz-6350',name:'KamAZ Supply Truck',faction:'russia',kind:'vehicle',
+  twin:'hemtt',
   size:{hull:9.83,width:2.55,overall:9.83},   // published, in metres
   contact:[4.35,1.15],shelter:[1.20,1.40],
   view:{close:8.8,look:1.75,soft:1.6,doors:[['Loaded',{},[.72,-.62,.10,0,.03,0],.6,1,'Loaded'],['Empty, sides and tailgate down',{doors:1},[.74,3.95,.22,0,.03,0],0,1,'Empty'],['Loaded, from behind',{},[.76,3.45,.16,0,.03,0],0,1,'Loaded'],['Unloading, from above',{doors:1},[.68,2.5,.62,0,.03,0],0,1,'Loaded']]},

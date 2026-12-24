@@ -6,6 +6,7 @@ import * as C from '../../../core/kit-classes.js';
 
 export const meta={
   id:'m249-team',name:'M249 Machine Gun Team',faction:'usa',kind:'infantry',
+  what:'Machine gun team, 3 men',place:130,
   size:{weapon:1.041},
   squad:3,roles:['gunner','rifleman','rifleman'],contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],

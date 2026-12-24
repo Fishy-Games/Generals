@@ -7,6 +7,7 @@ import {RunningGear} from '../../../core/running.js';
 
 export const meta={
   id:'stryker-shorad',name:'Stryker SHORAD',faction:'usa',kind:'vehicle',antiAir:true,
+  what:'Anti-air vehicle',place:30,
   // published size of the Stryker in metres, with its lights and racks. The gun doesn't reach past the nose, so overall equals the hull
   size:{hull:7.27,width:2.96,overall:7.27},
   contact:[3.0,1.25],           // half length and half width of the shaded ground patch underneath

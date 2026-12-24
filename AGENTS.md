@@ -121,7 +121,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `assets/<faction>/<unit-id>/model.glb` | Buildings made from a model file only: the model, with its record |
 | `assets/<faction>/<unit-id>/RULES.md` | How the unit behaves |
 | `assets/<faction>/<unit-id>/*.jpg`, `renders.json` | Standard renders, and which version of the unit they show |
-| `assets/index.js` | The list of units, one line each |
+| `assets/index.js` | The list of units. Written by `npm run sources` |
 | `assets/props/<prop-id>/` | Approved generated props and where they came from |
 | `core/builder.js` | Hard shapes: bevelled solids, turned parts, tubes, bags |
 | `core/sculpt.js` | Soft shapes: bodies, clothing, gloves, boots, straps |
@@ -257,7 +257,7 @@ Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-G
     git worktree remove ../generals-123  # after the merge
 
 **Before you open a pull request**
-1. Bring in the latest main. Never merge `ASSETS.md`, `CATALOGUE.md`, `wiki/units.json` or `core/map/river/grid.js` by hand: take main's copy, then run `npm run sources` and `npm run paths`.
+1. Bring in the latest main. Never merge `assets/index.js`, the tables in `README.md`, `ASSETS.md`, `CATALOGUE.md`, `wiki/units.json` or `core/map/river/grid.js` by hand: take main's copy, then run `npm run sources` and `npm run paths`.
 2. `npm run check` and `npm run play` must pass. The second one opens the game in a real browser and starts a battle.
 3. If players can see the change, play it for five minutes at computer and phone size, and put a picture in the pull request.
 
@@ -272,7 +272,7 @@ Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-G
 1. Branch: `unit/<unit-id>`.
 2. Collect published dimensions and reference for every side. Note where sources disagree.
 3. Build large to small: silhouette, main plates, running gear, weapons, optics, then fittings. Look at renders after each stage.
-4. Write `RULES.md`, add the unit to `assets/index.js` and its numbers to `core/game/data.js`.
+4. Write `RULES.md` and add the unit's numbers to `core/game/data.js`. Give its `meta` a `what` and a `place`, or a `twin`, as explained in `tools/lists.mjs`. Then `npm run sources` adds it to the list of units and the README.
 5. Run these. `npm install` and `npx playwright install chromium` are needed once.
    - `npm run shot -- <unit-id>` takes the standard renders
    - `npm run check` and `npm run play` must pass

@@ -10,6 +10,7 @@ import * as K from '../../../core/base.js';
 
 export const meta={
   id:'usa-barracks',name:'Barracks',faction:'usa',kind:'building',
+  what:'Barracks. Makes soldiers',place:30,
   size:{hull:18.0,width:19.6},  // our own design size: the concrete slab
   contact:[9.0,9.8],            // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

@@ -11,6 +11,7 @@ import * as H from '../../../core/base-heliport.js';
 
 export const meta={
   id:'usa-heliport',name:'Heliport',faction:'usa',kind:'building',
+  what:'Heliport. Makes, rearms and repairs helicopters',place:60,
   size:{hull:44,width:40},      // our own design size: the concrete slab everything stands on
   contact:[22,20],              // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

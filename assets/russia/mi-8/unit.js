@@ -7,6 +7,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
   id:'mi-8',name:'Mi-8',faction:'russia',kind:'aircraft',
+  twin:'uh-60-black-hawk',
   // published metres: hull and width are the fuselage, height is over the turning tail rotor, head is the top of the main rotor head, overall is with rotors turning
   size:{hull:18.4,width:2.5,height:5.7,head:4.76,overall:25.4},
   contact:[5.2,1.2],shelter:[0,0],dust:.08,gunLimits:[-35,25],

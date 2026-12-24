@@ -8,6 +8,7 @@ import * as K from '../../../core/base.js';
 
 export const meta={
   id:'hemtt',name:'HEMTT Supply Truck',faction:'usa',kind:'vehicle',
+  what:'Supply truck',place:50,
   // published size of the M977A4 in metres, with the mirrors swung in. Its height is 2.997
   size:{hull:10.389,width:2.438,overall:10.389},
   contact:[4.7,1.15],           // half length and half width of the shaded ground patch underneath
