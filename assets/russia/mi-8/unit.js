@@ -10,7 +10,7 @@ export const meta={
   // published metres: hull and width are the fuselage, height is over the turning tail rotor, head is the top of the main rotor head, overall is with rotors turning
   size:{hull:18.4,width:2.5,height:5.7,head:4.76,overall:25.4},
   contact:[5.2,1.2],shelter:[0,0],dust:.08,gunLimits:[-35,25],
-  view:{close:19.5,look:2.2,soft:1.8,clear:{plants:22,props:[14,12]},doors:[['Rear doors open',{doors:1},[.76,3.95,.08,0,.03,0]],['Rear doors open, close up',{doors:1},[.78,3.45,.04,0,.03,0],0,3],['Sliding door and door gun',{},[.80,1.95,.06,0,.03,0],0,2.6],['From above',{},[.68,2.6,.70,0,.03,0]]]},
+  view:{close:19.5,look:2.2,soft:1.8,clear:{plants:22,props:[14,12]},doors:[['Rear doors open',{doors:1},[.76,3.95,.08,0,.03,0]],['Rear doors open, close up',{doors:1},[.78,3.45,.04,0,.03,0],0,3],['Sliding door and door gun',{},[.80,2.05,.02,0,.03,0],0,1.7],['From above',{},[.68,2.6,.70,0,.03,0]]]},
   sources:['https://man.fas.org/dod-101/sys/ac/row/mi-17.htm','https://www.globalsecurity.org/military/world/russia/mi-8mtv-5-specs.htm','https://armyrecognition.com/military-products/air/helicopters/transport-helicopters/mi-171-mi-8amt'],
   known:[
     'Fuselage length is published as 18.4 m and as 18.65 m; 18.4 m is used. Height is published as 4.76 m to the rotor head and 5.7 m over the tail rotor; the model matches both',
@@ -87,7 +87,7 @@ function outer(b){
     louvre(b,S,-3.7,-3.35,1.05,1.40,6,s);louvre(b,S,4.66,4.90,2.30,2.55,4,s);
     for(const[x,a]of[[1.7,1.86],[-5.6,1.6]])on(b,S,x,s*a,b=>b.post(0,0,0,.075,.016,GRN2,20,.004).box(0,.021,0,.09,.010,.020,.003,DARK));
     // wipers and their motors, washer pipe
-    const p=S(6.52,s*.14,.022),q=S(5.96,s*.42,.026);b.bar(p.toArray(),q.toArray(),.008,BLK,6);b.at(...S(6.60,s*.14).toArray()).post(0,-.01,0,.028,.035,DARK,12,.005).pop();
+    b.tube(Array.from({length:8},(_,i)=>S(lerp(6.60,5.96,i/7),s*lerp(.14,.42,i/7),.024).toArray()),.008,BLK,6,14);b.at(...S(6.60,s*.14).toArray()).post(0,-.01,0,.028,.035,DARK,12,.005).pop();
     // landing lights under the nose
     on(b,S,5.72,s*2.72,b=>b.post(0,-.01,0,.125,.035,GRN2,24,.010).post(0,.026,0,.10,.014,WHT,24,.005))}
   // frames of the two openings
