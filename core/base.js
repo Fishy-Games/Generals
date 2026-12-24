@@ -200,3 +200,15 @@ export function turf(b,f,n,mats,seed=1){const R=dice(seed*4513);for(let i=0;i<n;
 // curved corrugated steel shelter, r high, L long on x, open at both ends
 export function archShed(b,L,r,mat,dark,ribs=44){for(let i=0;i<ribs;i++){const x0=-L/2+i*L/ribs,x1=x0+L/ribs,xm=(x0+x1)/2,o=.028,ring=(x,R)=>u=>[x,sin(u*PI)*R,cos(u*PI)*R];for(const[a,c,p,q]of[[x0,xm,r-o,r+o],[xm,x1,r+o,r-o]]){const A=ring(a,p),C=ring(c,q);surface(b,(u,v)=>{const P=A(v),Q=C(v);return P.map((t,k)=>t+(Q[k]-t)*(1-u))},1,14,mat,true)}}
   for(const x of[-L/2,0,L/2])b.tube([...Array(15).keys()].map(i=>[x,sin(i/14*PI)*(r+.01),cos(i/14*PI)*(r+.01)]),.045,dark,6,28);for(const s of[-1,1])b.box(0,.05,s*r,L,.12,.16,.012,dark);return b}
+
+// ---------- air defence site: jacks, cables on the ground, and rams for anything that is raised
+// screw jack standing on a timber pad at the origin, its head at height h
+export function jack(b,h,mat){b.box(0,.04,0,.56,.08,.56,.014,shade(CANV,.6));b.post(0,.08,0,.19,.04,STEEL,18,.008);b.post(0,.11,0,.045,h-.11,STEEL,12,.004);b.post(0,h*.45,0,.085,h*.55,mat,14,.008);b.post(0,h-.01,0,.10,.06,DARK,14,.010);b.bar([0,h+.02,0],[.20,h+.02,0],.012,STEEL,5);b.bar([.20,h+.02,0],[.20,h+.13,0],.012,STEEL,5);return b}
+// bundle of n cables lying along a list of [x,z] points at height y
+export function cables(b,pts,y,n=3,r=.026){for(let i=0;i<n;i++)b.tube(pts.map(([x,z],k)=>[x+(i-(n-1)/2)*r*2.3,y+r,z+(i-(n-1)/2)*r*2.3+.05*sin(k*2.1+i*1.7)]),r,i%2?RUB:STRAP,6,max(8,pts.length*6));return b}
+// a ram that lifts a part turning about H (on z). P: pin on the fixed side, Q: pin on the lifted part when it is down. All are [x,y].
+// lift: [[lever setting, degrees], ...]. Returns the length when down and up, and the [setting, degrees] lists for the barrel and the rod.
+// The rod hangs on the lifted part, so its own lift is taken off again and both halves stay in one line
+export function ram(P,Q,H,lift,n=8){const at=d=>{const a=d*PI/180,x=Q[0]-H[0],y=Q[1]-H[1];return[H[0]+x*cos(a)-y*sin(a)-P[0],H[1]+x*sin(a)+y*cos(a)-P[1]]},A=d=>{const[x,y]=at(d);return Math.atan2(y,x)*180/PI},barrel=[],rod=[];
+  for(let k=1;k<lift.length;k++){const[s0,a0]=lift[k-1],[s1,a1]=lift[k],m=a0===a1?1:n;for(let i=k===1?0:1;i<=m;i++){const t=i/m,d=a0+(a1-a0)*t,q=A(d)-A(0);barrel.push([s0+(s1-s0)*t,q]);rod.push([s0+(s1-s0)*t,q-d])}}
+  return{down:hypot(...at(0)),up:hypot(...at(lift.at(-1)[1])),angle:A(0)*PI/180,barrel,rod}}
