@@ -11,6 +11,9 @@ export const TYPES={
   heli:{name:['AH-64 Apache','Ka-52'],ids:['ah-64-apache','ka-52'],role:'Attack helicopter',sign:'heli',move:'air',radius:9,good:'Tanks and vehicles',weak:'Air defence'},
   squad:{name:['Army Rangers','Motor Riflemen'],ids:['army-ranger','motor-rifleman'],role:'Rifle squad',sign:'foot',move:'soldier',radius:3.4,good:'Other soldiers',weak:'Carriers and tanks'},
   rocket:{name:['Javelin Team','Kornet Team'],ids:['javelin-team','kornet-team'],role:'Anti-tank team',sign:'rocket',move:'soldier',radius:2.6,good:'Tanks and vehicles',weak:'Rifle squads and carriers'},
+  // planes. They live in the hangars of an airfield and never stop in the air: planes.js
+  jet:{name:['F-22 Raptor','Su-57'],ids:['f-22-raptor','su-57'],role:'Fighter jet',sign:'jet',move:'air',plane:true,radius:9,good:'Helicopters and planes',weak:'Air defence, and anything while it stands on the ground'},
+  giant:{name:['AC-130 Ghostrider','Tu-95'],ids:['ac-130','tu-95'],role:'Heavy plane',sign:'giant',move:'air',plane:true,radius:16,good:'Everything on the ground',weak:'Fighter jets and air defence'},
   // these two work and don't fight. An order to the whole army leaves them alone
   engineer:{name:['Combat Engineers','Sappers'],ids:['combat-engineer','sapper'],role:'Engineers',sign:'engineer',works:true,move:'soldier',radius:2.6,good:'Putting up and repairing buildings',weak:'Everything. They can\'t fight'},
   truck:{name:['HEMTT Supply Truck','KamAZ Supply Truck'],ids:['hemtt','kamaz-6350'],role:'Supply truck',sign:'truck',works:true,move:'vehicle',radius:4,good:'Bringing supplies home',weak:'Everything. It can\'t fight'},
@@ -29,7 +32,9 @@ export const TYPES={
   // lane: where a vehicle stands while it is mended. front and back: ground kept open before and behind it, for driving in and out
   repair:{...house('Repair Bay','repair-bay','repair',[19,16.8]),role:'Repairs vehicles',needs:['factory'],makes:[],lane:[[-2,0],[-2.6,-1.7]],front:20,back:14},
   // sends: what it sends up. one: a side can have only one
-  radar:{...house('Base Radar','base-radar','radar',[18,15]),role:'Sends up a spy drone',needs:['barracks','power'],makes:[],sends:'drone',one:true}};
+  radar:{...house('Base Radar','base-radar','radar',[18,15]),role:'Sends up a spy drone',needs:['barracks','power'],makes:[],sends:'drone',one:true},
+  // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the start, so it can always grow. rough: how uneven the ground may be, in metres
+  airfield:{...house('Airfield','airfield','airfield',[98.6,150.6]),mid:[13,-40],rough:2.4,role:'Makes and keeps planes',needs:['factory'],makes:['jet','giant','grow']}};
 export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Object.keys(TYPES).filter(k=>TYPES[k].move&&!TYPES[k].works);
 // Money. Decided: there are two kinds. Supplies, shown in dollars, come from the caches by truck. Oil comes from the wells. Both stand at home and at important places on the map,
 // and every well has to be captured, the one at home too. That takes 1 minute and pays a sum of oil at once, then 200 again and again. Upgrades are bought once, for a whole side

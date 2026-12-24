@@ -12,6 +12,9 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   if(kind==='power'){for(const[u,v]of[[1.5,-6],[-4,1],[-.6,1],[-1.5,6],[4,-1.2],[.6,-1.2]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
   if(kind==='barracks'){g.moveTo(x-6.5*k,y+4.5*k);g.lineTo(x,y-5*k);g.lineTo(x+6.5*k,y+4.5*k);g.closePath();g.fill()}
   if(kind==='factory'){for(const[u,v]of[[-6.5,4.5],[-6.5,-4],[-2,-.8],[-2,-4],[2.5,-.8],[2.5,-4],[6.5,-1],[6.5,4.5]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
+  if(kind==='jet'){for(const[u,v]of[[0,-7],[1.3,-2],[7,2.6],[7,4],[1.4,2.8],[1.2,4.6],[3.2,6.2],[-3.2,6.2],[-1.2,4.6],[-1.4,2.8],[-7,4],[-7,2.6],[-1.3,-2]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
+  if(kind==='giant'){for(const[u,v]of[[0,-6.6],[1.2,-5],[1.2,-2],[8.4,-.8],[8.4,1],[1.2,.8],[.9,4],[3.8,5],[3.8,6.2],[-3.8,6.2],[-3.8,5],[-.9,4],[-1.2,.8],[-8.4,1],[-8.4,-.8],[-1.2,-2],[-1.2,-5]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
+  if(kind==='airfield'){g.lineWidth=2*k;g.moveTo(x-3.6*k,y+5*k);g.lineTo(x-1.4*k,y-5*k);g.moveTo(x+3.6*k,y+5*k);g.lineTo(x+1.4*k,y-5*k);g.moveTo(x,y+4.6*k);g.lineTo(x,y+1.8*k);g.moveTo(x,y-.4*k);g.lineTo(x,y-2.8*k);g.stroke()}
   if(kind==='heliport'){g.lineWidth=2.2*k;g.moveTo(x-3.5*k,y-5*k);g.lineTo(x-3.5*k,y+5*k);g.moveTo(x+3.5*k,y-5*k);g.lineTo(x+3.5*k,y+5*k);g.moveTo(x-3.5*k,y);g.lineTo(x+3.5*k,y);g.stroke()}
   if(kind==='radar'){g.lineWidth=2*k;g.arc(x-1*k,y-1.5*k,5*k,.15*Math.PI,1.15*Math.PI);g.closePath();g.fill();g.beginPath();g.moveTo(x-1*k,y+2*k);g.lineTo(x-1*k,y+5.4*k);g.moveTo(x-4.4*k,y+5.2*k);g.lineTo(x+2.4*k,y+5.2*k);g.moveTo(x-.5*k,y-2*k);g.lineTo(x+4*k,y-5.6*k);g.stroke()}
   if(kind==='drone'){for(const[u,v]of[[0,-5.6],[1.1,-1.8],[8,-.4],[8,.9],[1,1],[.8,3.6],[3,5.2],[-3,5.2],[-.8,3.6],[-1,1],[-8,.9],[-8,-.4],[-1.1,-1.8]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}

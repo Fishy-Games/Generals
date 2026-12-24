@@ -1,0 +1,25 @@
+name: New unit or building
+description: One model to make, or one unit to bring into the battle
+labels: [proposed, model]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Which unit, and what it is for
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Side
+      options: [USA, Russia, Both]
+  - type: textarea
+    id: real
+    attributes:
+      label: The real one
+      description: Its real name and size, and where you found them
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Usually "Finished means" in TODO.md. Add anything special

@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Tu-95.
 
-**Status:** the model is waiting for approval. The propellers turn, and the bomb bay, landing gear, tail guns and control surfaces are on hinges. It doesn't fly or fire yet.
+**Status:** the model is waiting for approval. The propellers turn, and the bomb bay, landing gear, tail guns and control surfaces are on hinges. The battle has it: it rolls out, takes off, patrols, fights, lands and rearms. Flying it in first person comes later.
 
 ## Unit
 
@@ -31,8 +31,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Airfield destroyed | A plane that is rearming or refuelling there is destroyed with it | Decided |
 | Size | 50.04 m wide, 49.13 m long, 12.1 m high. It fits through the hall doors with its wheels down | Proposed |
 | Take-off | Rolls the length of the runway and climbs slowly | Proposed |
-| Orders from the command view | Draw a bombing line, circle, return to base | Proposed |
-| Time in the air | About 4 minutes, then it flies home by itself | Proposed |
+| Orders from the command view | Move, attack, patrol between two points, circle an area, guard a place or a unit, return | Decided |
+| Time in the air | 5 minutes, then it flies home by itself | Proposed |
 
 ## Weapons
 
@@ -58,8 +58,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 |---|---|---|
 | Price | $4,000, and 90 seconds to make | Proposed |
 | Hitpoints | 900, three times a fighter | Proposed |
+| Bombing | It flies straight over its target and drops until enough is falling to destroy it. A line the player draws comes later | Proposed |
 | Speed | 65 m/s slowest, 90 m/s cruising, 110 m/s fastest | Proposed |
-| Height above ground | 150 m | Proposed |
+| Height above ground | 46 m in the battle, low enough to be seen from the command view | Proposed |
 | Strong against | Buildings, parked vehicles, anything that can't move away | Proposed |
 | Weak against | Fighters, anti-air vehicles and air defence sites. It can't dodge and is seen from far off | Proposed |
 | Balance | Same price, hitpoints and hall as the AC-130. The Tu-95 hits hard once along a line, the AC-130 stays and fires for longer | Proposed |

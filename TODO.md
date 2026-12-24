@@ -1,26 +1,26 @@
-# To do
+# How to do a job
 
-Everything needed to pick up a job and finish it to the same standard as the rest of the game.
+**The jobs and ideas are [issues on GitHub](https://github.com/Fishy-Games/Generals/issues), one each.** Pick one and work through it at your own pace. This file is everything needed to finish it to the same standard as the rest of the game.
 
-- [AGENTS.md](AGENTS.md) is the master ruleset and always wins. This file only lists the work and how to do it.
+- [AGENTS.md](AGENTS.md) is the master ruleset and always wins. This file only says how to do the work.
 - **Decided** means the owner asked for it. **Proposed** is a suggestion.
 - See what exists in the [unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams), and pieces to reuse in [CATALOGUE.md](CATALOGUE.md).
 
 ## Pick up a job in five steps
 
-1. **Choose** a job below marked **Free**. Start near the top of its table.
-2. **Claim it** before you start: open a draft pull request called `Claim: <name>`, or tell the owner. One person or AI works on a job at a time. A claim with no work for 3 days is free again (Proposed).
+1. **Choose** an [issue](https://github.com/Fishy-Games/Generals/issues). [Models to make](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Amodel), [jobs in the battle](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Abattle). If it is only `proposed`, ask the owner first. A new idea gets its own issue.
+2. **Say you are taking it** in a comment on the issue, before you start. One person or AI works on a job at a time. There is no deadline, but say so if you stop.
 3. **Build it** on your own branch, `unit/<id>`. No write access to the repo? Fork it and open the pull request from your fork.
 4. **Check it** with the list under "Finished means".
-5. **Open one pull request** with the pictures in it. The owner approves the look and merges, or says who may. Grasshopper may merge his own (owner, 2026-12-24).
+5. **Open one pull request** with the pictures in it and `Closes #<issue>` in its text. The owner approves the look and merges, or says who may. Grasshopper may merge his own (owner, 2026-12-24).
 
 ### Paste this into your AI to start
 
-> Clone https://github.com/Fishy-Games/Generals and read AGENTS.md and TODO.md in full. I want to build **NAME** from TODO.md, for **USA / Russia / both**. First check that it is marked Free and that no open pull request claims it. Study the example units TODO.md points to, their code and their pictures. Then build it to that standard, following every rule. Look at your own renders after each stage and fix what looks weak. Finish everything under "Finished means" before you open the pull request, and tell me honestly what is untested or still weak.
+> Clone https://github.com/Fishy-Games/Generals and read AGENTS.md and TODO.md in full. I want to do issue **#NUMBER** at https://github.com/Fishy-Games/Generals/issues. Read it and its comments. First check that nobody has taken it and that no open pull request does it. Study the examples it points to, their code and their pictures. Then build it to that standard, following every rule. Look at your own renders after each stage and fix what looks weak. Finish everything under "Finished means" before you open the pull request, and tell me honestly what is untested or still weak.
 
 ## Set up
 
-You need Node 20 or newer.
+You need Node 20 or newer. The project uses 22 (`.nvmrc`).
 
     npm install
     npx playwright install chromium
@@ -28,6 +28,7 @@ You need Node 20 or newer.
     npm run shot -- <id>           # standard pictures, saved in the unit's folder
     npm run shot -- <id> hero      # just one picture
     npm run check                  # every rule a program can check
+    npm run play                   # opens the game, the wiki and the tuning panel, and fails on any error
     npm run export -- <id>         # game engine file
 
 Without a graphics card a full set of pictures takes 4 to 10 minutes. For quick looks, use `OUT=/tmp/x SIZE=960x540 npm run shot -- <id> hero`.
@@ -55,7 +56,7 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
 
-All buildings are built. The next job for them is the battle: see [What the battle still needs](#what-the-battle-still-needs).
+All buildings are built. The next job for them is the battle: see [the issues](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Abattle).
 
 **No gun turrets for now (Decided).** Nothing fixed in a base stops a tank: players defend with tanks and anti-tank teams. Matches should not last for hours, so bases must stay possible to break (Decided).
 
@@ -91,8 +92,6 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Mobile command post | Both | vehicle | Made at the war factory. Unpacks once into a command centre | Supply trucks (cab, chassis) | Unit Decided, type Proposed | **Done** |
 | Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | **Done** |
 | Desert buggy, Chaborz M-3 | Russia | vehicle | Fast scout with a grenade launcher at the back | Stryker SHORAD | Decided | **Done** |
-| Medical Humvee, M997 | USA | vehicle | Healing point that moves | Stryker SHORAD | Decided, type Proposed | Free |
-| BMM-80 ambulance | Russia | vehicle | The same | Stryker SHORAD | Proposed | Free |
 | CH-47 Chinook | USA | aircraft | Carries supplies, and light vehicles slung underneath | Black Hawk | Decided | **Done** |
 | Mi-26 | Russia | aircraft | The same | Black Hawk | Decided | **Done** |
 | Mi-8/17 | Russia | aircraft | Carries a squad | Black Hawk | Decided | **Done** |
@@ -112,27 +111,24 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 
 If a new kind of thing needs a change in `core/` or `tools/`, make the smallest one, say so in the pull request, and never loosen a check.
 
-## What the battle still needs
+## Jobs in the battle
 
-The battle is in `core/game/`, built by Grasshopper. **Tell him before you start one of these,** because they change the same files. Their numbers are ready in `core/game/data.js`, where they are marked as not in the battle. Ammunition, rearming and weak zones are done: `core/game/ammo.js` and `core/game/zones.js`.
+The battle is in `core/game/`, started by Grasshopper. Several people work on it, so look at the open pull requests first: they may change the same files. Numbers for units that aren't in the battle yet are ready in `core/game/data.js`.
 
-| Job | Rule | State | Who |
-|---|---|---|---|
-| Helicopters rearm at an airfield | When no heliport is left, beside it or on the tarmac. No plane can take off or land meanwhile. Needs airfields in the battle | Decided | Claimed: Claude, 2026-12-25 |
-| A hit on the tracks stops a tank | Until engineers repair it. Engineers can't repair vehicles yet | Proposed | Free |
-| Planes and airfields | One plane for each hangar, 5 minutes to rearm. Lost with the airfield while rearming | Decided | Claimed: Claude, 2026-12-25 |
-| Level ground for an airfield | It covers 98 by 150 m, far more than any other building. Dry River needs places that big near each base | Proposed | Claimed: Claude, 2026-12-25 |
-| Patrol, circle and guard orders | Between two points, round an area, or guarding a place or a unit | Decided | Claimed: Claude, 2026-12-25 |
-| Machine gun teams pin soldiers | Free 1 second after the fire stops | Decided | Free |
-| Carriers and transport helicopters carry soldiers | Bradley and BMP-3 take 6 | Decided | Claimed: Claude, 2026-12-25 |
-| Base radar and spy drone | Pick a place and see what is there for a minute | Decided | **Done** |
-| Build range and mobile command post | 220 m round a command centre. The post unpacks once into another | Decided, number Proposed | **Done** |
-| A mobile command post that unfolds | Today the truck goes and the building rises in its place | Proposed | Free |
-| The other units and buildings | Medics, snipers, scouts, bunkers, hospital and the rest | Decided | Free |
-| Repair bay | Vehicles drive in to be repaired and rearmed. The computer uses it too | Decided | **Done** |
-| Moving cranes and welding sparks in the repair bay | While a vehicle is inside | Proposed | Free |
-| First-person control | Scroll into a selected unit | Decided | Free |
-| Two players | 1v1. It must ignore test numbers from the tuning panel | Decided | Free |
+| File | Holds |
+|---|---|
+| `match.js` | Orders, moving, seeing, shooting |
+| `ammo.js`, `zones.js` | Ammunition and rearming, weak zones |
+| `duty.js` | Patrol, circle and guard |
+| `cabin.js` | Soldiers getting in and out of vehicles |
+| `planes.js` | Planes and their airfields |
+| `repair.js` | The repair bay |
+| `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
+| `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
+| `base.js`, `enemy.js` | Money and buildings, the computer player |
+| `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
+
+Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs` and `tools/orders.mjs`.
 
 **Changing a number** needs no code: use the [tuning panel](https://fishy-games.github.io/Generals/tune.html). Every unit and building must have its line in `core/game/data.js`, and `npm run check` fails without it.
 
@@ -181,7 +177,7 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 
 ## Finished means
 
-- [ ] `npm run check` passes for every unit, not just yours
+- [ ] `npm run check` passes for every unit, not just yours, and `npm run play` passes
 - [ ] `npm run export -- <id>` works. Don't commit what it makes
 - [ ] All standard pictures are taken and committed, and you have looked at each one
 - [ ] Seen from the front, sides, back, above and close up: nothing floats, flickers, overlaps or shows a gap
@@ -190,8 +186,9 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 - [ ] Clear in the command view: what it is, and whose
 - [ ] The live viewer opens it at phone size with no errors, and every menu choice works
 - [ ] `RULES.md` written, `meta.known` lists every shortcut
-- [ ] Added to `assets/index.js`, to the tables in `README.md`, and marked **Done** here
+- [ ] Added to `assets/index.js`, to the tables in `README.md`, and to the table here
 - [ ] Its numbers are in `core/game/data.js`, so the wiki and the tuning panel have them. Then `npm run sources`
+- [ ] Anything left for later has its own issue
 - [ ] One pull request, short, in plain words, with pictures: what you tested, what you didn't, what is still weak
 
 ## Later, for everything together
