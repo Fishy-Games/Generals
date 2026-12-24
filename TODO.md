@@ -88,6 +88,7 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Spy drone, Orion | Russia | aircraft | The same | F-22 | Decided | **Done** |
 | Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | **Done** |
 | Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | **Done** |
+| Mobile command post | Both | vehicle | Made at the war factory. Unpacks once into a command centre | Supply trucks (cab, chassis) | Unit Decided, type Proposed | **Done** |
 | Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | **Done** |
 | Desert buggy, Chaborz M-3 | Russia | vehicle | Fast scout with a grenade launcher at the back | Stryker SHORAD | Decided | **Done** |
 | Medical Humvee, M997 | USA | vehicle | Healing point that moves | Stryker SHORAD | Decided, type Proposed | Free |
@@ -124,7 +125,10 @@ The battle is in `core/game/`, built by Grasshopper. **Tell him before you start
 | Patrol, circle and guard orders | Between two points, round an area, or guarding a place or a unit | Decided | Claimed: Claude, 2026-12-25 |
 | Machine gun teams pin soldiers | Free 1 second after the fire stops | Decided | Free |
 | Carriers and transport helicopters carry soldiers | Bradley and BMP-3 take 6 | Decided | Claimed: Claude, 2026-12-25 |
-| The other units and buildings | Medics, snipers, scouts, drones, bunkers, hospital and the rest | Decided | Free |
+| Base radar and spy drone | Pick a place and see what is there for a minute | Decided | **Done** |
+| Build range and mobile command post | 220 m round a command centre. The post unpacks once into another | Decided, number Proposed | **Done** |
+| A mobile command post that unfolds | Today the truck goes and the building rises in its place | Proposed | Free |
+| The other units and buildings | Medics, snipers, scouts, bunkers, hospital and the rest | Decided | Free |
 | Repair bay | Vehicles drive in to be repaired and rearmed. The computer uses it too | Decided | **Done** |
 | Moving cranes and welding sparks in the repair bay | While a vehicle is inside | Proposed | Free |
 | First-person control | Scroll into a selected unit | Decided | Free |

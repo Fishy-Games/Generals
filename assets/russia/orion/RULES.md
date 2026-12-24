@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Orion.
 
-**Status:** the model is built and waits for the owner's approval. In the viewer the propeller turns, the control surfaces and camera ball move, and the landing gear folds. It doesn't fly yet.
+**Status:** the model is built and waits for the owner's approval. In the viewer the propeller turns, the control surfaces and camera ball move, and the landing gear folds. In the battle the base radar sends it up. It flies there, circles, shows what is below and flies home.
 
 ## Unit
 
@@ -32,8 +32,8 @@ The Orion is the answer to the USA's Reaper. In the game they do the same job eq
 | Item | Value | State |
 |---|---|---|
 | Orders from the command view | Pick a spot. It flies in from the player's own edge of the map and circles until its time is up | Proposed |
-| Circle it flies | 80 m across the middle, so it always banks gently | Proposed |
-| Circle it clears | 120 m from the middle to the edge | Proposed |
+| Circle it flies | 140 m across the middle, so it always banks gently | Proposed |
+| Circle it clears | 250 m from the middle to the edge | Proposed |
 | Time over the spot | 60 seconds, then it flies home by itself | Proposed |
 | How many at once | 1 for each player | Proposed |
 | Price and waiting time | 300 for each flight, then 90 seconds before the next | Proposed |
@@ -87,8 +87,7 @@ The exported `.json` lists every hinge with its axis, its limits in degrees, and
 
 ## Still to do
 
-- Flight, take-off and landing
-- Clearing the fog of war
+- Take-off and landing
 - Separate controls for the camera ball
 - A blurred disc for the propeller at full speed
 - Shock struts and tyres that squash

@@ -67,7 +67,7 @@ function unitPage(id){const u=WAS.units[id],o=PAIR[id],basic=['health','armour',
 
 // ---------- inside a battle: help with testing
 function live(box,id){const G=parent.game?.test;if(!G?.on())return;const T=id&&Object.entries(TYPES).find(([,t])=>t.ids.includes(id)),b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{const r=f();tell(r||'Done')};box.append(x)};
-  if(T&&!T[1].house){b('Put 5 on my side',()=>G.add(T[0],0,5));b('Put 5 on the enemy side',()=>G.add(T[0],1,5))}if(!id){b('Give me $10,000 and 5,000 oil',()=>G.money(0,10000,5000));b('Give the enemy the same',()=>G.money(1,10000,5000));for(const n of[1,2,4,8])b(`Speed × ${n}`,()=>G.speed(n));b('Pause the enemy player',()=>G.sleep())}}
+  if(T&&!T[1].house&&!T[1].spy){b('Put 5 on my side',()=>G.add(T[0],0,5));b('Put 5 on the enemy side',()=>G.add(T[0],1,5))}if(!id){b('Give me $10,000 and 5,000 oil',()=>G.money(0,10000,5000));b('Give the enemy the same',()=>G.money(1,10000,5000));for(const n of[1,2,4,8])b(`Speed × ${n}`,()=>G.speed(n));b('Pause the enemy player',()=>G.sleep())}}
 
 // ---------- the rest of the game
 function gamePage(){const part=(t,l,note='')=>`<h2>${t}</h2>${note}<div class="grid">${l.map(k=>field('game/'+k,GAME[k])).join('')}</div>`,K=Object.keys(GAME);

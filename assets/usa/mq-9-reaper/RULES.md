@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Reaper.
 
-**Status:** the model is built and waits for the owner's approval. In the viewer the propeller turns, the control surfaces and camera ball move, and the landing gear folds. It doesn't fly yet.
+**Status:** the model is built and waits for the owner's approval. In the viewer the propeller turns, the control surfaces and camera ball move, and the landing gear folds. In the battle the base radar sends it up. It flies there, circles, shows what is below and flies home.
 
 ## Unit
 
@@ -20,8 +20,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Item | Value | State |
 |---|---|---|
 | Orders from the command view | Pick a spot. It flies there and circles until its time is up | Proposed |
-| Circle | 80 m across the middle, so it always banks gently | Proposed |
-| Area it clears | 120 m round the spot | Proposed |
+| Circle | 140 m across the middle, so it always banks gently | Proposed |
+| Area it clears | 250 m round the spot | Proposed |
 | Time over the spot | 60 seconds, then it flies home by itself | Proposed |
 | How many at once | 1 for each player | Proposed |
 | Price and waiting time | 300 for each flight, then 90 seconds before the next, as in the base radar's rules | Proposed |
@@ -47,8 +47,6 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Armour | Dies to one anti-air missile | Proposed |
 | Weak against | Anti-air vehicles, air defence sites and fighter jets | Proposed |
 | Rifles and machine guns | Can't reach it at its normal height | Proposed |
-
-Price and build time wait for the economy.
 
 ## When it is destroyed
 
@@ -77,8 +75,7 @@ The exported `.json` lists every hinge with its axis, its limits in degrees, and
 
 ## Still to do
 
-- Flight, take-off and landing
-- Clearing the fog of war
+- Take-off and landing
 - Separate controls for the camera ball
 - A blurred disc for the propeller at full speed
 - Shock struts and tyres that squash

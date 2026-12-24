@@ -235,6 +235,48 @@
       "prompt": "Building portrait for a realistic military strategy game: the exact olive green vehicle repair bay from the reference picture, with its concrete canopy, lattice gantry crane and small brick workshop. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. The sign shows only a plain spanner shape. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
     },
     {
+      "file": "usa-base-radar.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "4ff5efdf-2298-4cc2-8aff-f6e5fc406513",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan radar station from the reference picture, with its large flat rectangular radar panel on a steel platform, square control building, slim lattice mast and white satellite dish on a trailer. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Plain walls and platform without any sign. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-base-radar.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "3628aa45-2475-4188-899c-0414475f756f",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact olive green radar station from the reference picture, with its wide curved mesh radar aerial on a lattice tower, two wheeled control cabins and concrete walls. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Plain cabins without any sign. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "mq-9-reaper.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "cdf962e4-38c5-4994-a2f4-7e1b7adfd7b0",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact pale grey unmanned spy aircraft from the reference picture, same shape, long thin straight wings, V tail, propeller at the back, camera ball under the nose, no weapons, flying with its wheels folded away and the propeller turning. Three-quarter front view facing right, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "orion.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "b98fbd47-f130-4cdd-ad15-b50b0b93188c",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact olive green unmanned spy aircraft from the reference picture, same shape, long thin straight wings, V tail with two fins, propeller at the back, camera ball under the nose, no weapons, flying with its wheels folded away and the propeller turning. Three-quarter front view facing right, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "usa-command-post.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "7c149881-b2dd-426d-94e5-7651007e932b",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact desert tan eight-wheeled command truck from the reference picture, same shape, same colour, same equipment, with its box-shaped command cabin, satellite dish and folded mast on the roof and tall thin aerials. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-command-post.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "c49aa1b2-805e-437b-be44-323d91c46dd9",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact olive green eight-wheeled command truck from the reference picture, same shape, same colour, same equipment, with its round-cornered command van, small windows, satellite dish and folded lattice mast on the roof and tall thin aerials. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
       "file": "usa-heliport.webp",
       "generator": "Seedream 5.5 through Higgsfield",
       "job": "64c8c304-4976-4059-8c17-d710c364c1cf",

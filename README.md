@@ -33,7 +33,8 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 1. **Supply centre** first, close to the supplies at your base. Its trucks fetch supplies by themselves. Supplies pay for everything.
 2. **Barracks** next. Buy "Capture oil wells" there, then send a rifle squad to the **oil well** at your base and keep it there for a minute. Tanks, vehicles and helicopters need oil as well as supplies.
 3. **Power plant**, then a **war factory** for tanks and a **heliport** for helicopters. The war factory needs a barracks first. After it, a **repair bay** mends and rearms vehicles.
-4. The supplies at home run out. There are more at the villages, the bridge and the red rock.
+4. A **base radar** sends up a spy drone. Pick a place and see what is there for a minute.
+5. You can only build near a command centre: the ring on the ground shows how far. The supplies at home run out, so make a **mobile command post** at the war factory, drive it to the next supplies and unpack it. It unpacks once.
 
 | | Computer | Phone |
 |---|---|---|
@@ -50,7 +51,7 @@ Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, v
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 8 kinds of unit for each side, 6 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** planes and airfields, drones, transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 10 kinds of unit for each side, 8 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** planes and airfields, transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## The airfield grows
 
@@ -124,7 +125,7 @@ These nine, and the truck wreck and ruined wall, were made with an AI generator.
 
 ## The buildings
 
-Tap a picture to open it in 3D. All of them are built. Command centre, supply centre, power plant, barracks, war factory, heliport and repair bay work in the battle. The others wait for their turn.
+Tap a picture to open it in 3D. All of them are built. Command centre, supply centre, power plant, barracks, war factory, heliport, repair bay and base radar work in the battle. The others wait for their turn.
 
 | | USA | Russia |
 |---|---|---|
@@ -162,6 +163,7 @@ These belong to neither side.
 | Anti-air vehicle | [![Stryker SHORAD](assets/usa/stryker-shorad/thumb.jpg)](https://fishy-games.github.io/Generals/#stryker-shorad)<br>**Stryker SHORAD**<br>[See it in 3D](https://fishy-games.github.io/Generals/#stryker-shorad) · [Rules](assets/usa/stryker-shorad/RULES.md) · [Pictures](assets/usa/stryker-shorad) | [![Pantsir-S1](assets/russia/pantsir-s1/thumb.jpg)](https://fishy-games.github.io/Generals/#pantsir-s1)<br>**Pantsir-S1**<br>[See it in 3D](https://fishy-games.github.io/Generals/#pantsir-s1) · [Rules](assets/russia/pantsir-s1/RULES.md) · [Pictures](assets/russia/pantsir-s1) |
 | Fast scout | [![Desert Patrol Vehicle](assets/usa/dpv-buggy/thumb.jpg)](https://fishy-games.github.io/Generals/#dpv-buggy)<br>**Desert Patrol Vehicle**<br>[See it in 3D](https://fishy-games.github.io/Generals/#dpv-buggy) · [Rules](assets/usa/dpv-buggy/RULES.md) · [Pictures](assets/usa/dpv-buggy) | [![Chaborz M-3](assets/russia/chaborz-m3/thumb.jpg)](https://fishy-games.github.io/Generals/#chaborz-m3)<br>**Chaborz M-3**<br>[See it in 3D](https://fishy-games.github.io/Generals/#chaborz-m3) · [Rules](assets/russia/chaborz-m3/RULES.md) · [Pictures](assets/russia/chaborz-m3) |
 | Supply truck | [![HEMTT Supply Truck](assets/usa/hemtt/thumb.jpg)](https://fishy-games.github.io/Generals/#hemtt)<br>**HEMTT Supply Truck**<br>[See it in 3D](https://fishy-games.github.io/Generals/#hemtt) · [Rules](assets/usa/hemtt/RULES.md) · [Pictures](assets/usa/hemtt) | [![KamAZ Supply Truck](assets/russia/kamaz-6350/thumb.jpg)](https://fishy-games.github.io/Generals/#kamaz-6350)<br>**KamAZ Supply Truck**<br>[See it in 3D](https://fishy-games.github.io/Generals/#kamaz-6350) · [Rules](assets/russia/kamaz-6350/RULES.md) · [Pictures](assets/russia/kamaz-6350) |
+| Mobile command post. Unpacks once into a command centre | [![Mobile Command Post](assets/usa/usa-command-post/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-command-post)<br>**Mobile Command Post**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-command-post) · [Rules](assets/usa/usa-command-post/RULES.md) · [Pictures](assets/usa/usa-command-post) | [![Mobile Command Post](assets/russia/russia-command-post/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-command-post)<br>**Mobile Command Post**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-command-post) · [Rules](assets/russia/russia-command-post/RULES.md) · [Pictures](assets/russia/russia-command-post) |
 | Attack helicopter | [![AH-64E Apache](assets/usa/ah-64-apache/thumb.jpg)](https://fishy-games.github.io/Generals/#ah-64-apache)<br>**AH-64E Apache**<br>[See it in 3D](https://fishy-games.github.io/Generals/#ah-64-apache) · [Rules](assets/usa/ah-64-apache/RULES.md) · [Pictures](assets/usa/ah-64-apache) | [![Ka-52 Alligator](assets/russia/ka-52/thumb.jpg)](https://fishy-games.github.io/Generals/#ka-52)<br>**Ka-52 Alligator**<br>[See it in 3D](https://fishy-games.github.io/Generals/#ka-52) · [Rules](assets/russia/ka-52/RULES.md) · [Pictures](assets/russia/ka-52) |
 | Transport helicopter | [![UH-60M Black Hawk](assets/usa/uh-60-black-hawk/thumb.jpg)](https://fishy-games.github.io/Generals/#uh-60-black-hawk)<br>**UH-60M Black Hawk**<br>[See it in 3D](https://fishy-games.github.io/Generals/#uh-60-black-hawk) · [Rules](assets/usa/uh-60-black-hawk/RULES.md) · [Pictures](assets/usa/uh-60-black-hawk) | [![Mi-8](assets/russia/mi-8/thumb.jpg)](https://fishy-games.github.io/Generals/#mi-8)<br>**Mi-8**<br>[See it in 3D](https://fishy-games.github.io/Generals/#mi-8) · [Rules](assets/russia/mi-8/RULES.md) · [Pictures](assets/russia/mi-8) |
 | Heavy transport helicopter | [![CH-47 Chinook](assets/usa/ch-47-chinook/thumb.jpg)](https://fishy-games.github.io/Generals/#ch-47-chinook)<br>**CH-47 Chinook**<br>[See it in 3D](https://fishy-games.github.io/Generals/#ch-47-chinook) · [Rules](assets/usa/ch-47-chinook/RULES.md) · [Pictures](assets/usa/ch-47-chinook) | [![Mi-26](assets/russia/mi-26/thumb.jpg)](https://fishy-games.github.io/Generals/#mi-26)<br>**Mi-26**<br>[See it in 3D](https://fishy-games.github.io/Generals/#mi-26) · [Rules](assets/russia/mi-26/RULES.md) · [Pictures](assets/russia/mi-26) |

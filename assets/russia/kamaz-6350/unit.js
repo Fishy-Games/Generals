@@ -218,6 +218,8 @@ function load(){
   for(const x of[-1.70,-2.26])over(x,.92,1.40);for(const x of[-2.96,-3.52])over(x,1.07,.92);
   return b.geometry()}
 
+// the truck without its cargo body: the mobile command post is built on it too
+export const truck={wheel,chassis,cab,glass,AX,WR,ZC,STEER,spare:[1.60,2.045,.40],door:CW[0]};
 export function build(){
   const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[],shape=f=>{const b=new Builder();f(b);return b.geometry()};
   const glazing=mk(glass(),'glazing');root.add(mk(chassis(),'chassis'),mk(cab(),'cab'),glazing,mk(bed(),'bed'),mk(cover(),'cover'));

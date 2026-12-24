@@ -326,6 +326,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 | 6 | War factory | $2,000 | Barracks, power plant | Tank, $600 + 600 oil. Carrier or air defence, $500 + 400 oil |
 | 7 | Heliport | $2,000 | Power plant | Attack helicopter, $600 + 900 oil |
 | 8 | Repair bay | $1,000 | War factory | Nothing. It repairs and rearms vehicles |
+| 9 | Base radar | $1,500 | Barracks, power plant | A spy drone, $300 a flight |
+| 10 | Mobile command post | $2,500 + 500 oil | War factory | Unpacks once into a second command centre, with its own range to build in |
 
 **What needs oil:** tanks, vehicles and helicopters. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
 
@@ -337,7 +339,22 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **The Normal computer player** may now keep 36 fighting units instead of 26. With 26 it sat on supplies and oil it couldn't use and took over 40 minutes to finish off Easy.
 
-**Still to decide:** where the later buildings fit: radar, airfield, hospital. The units that aren't in the battle yet have no oil price.
+**Still to decide:** where the later buildings fit: airfield, hospital. The units that aren't in the battle yet have no oil price.
+
+## Build range, mobile command post and radar
+
+**Decided by the owner (2026-12-24):** the base radar is next. Buildings can only go up within a range round the command centre. A mobile command post, made at the war factory, unpacks once into a command centre. Units should cross the terrain without sinking in or jerking.
+
+**Proposed**, everything else here:
+- **The range is 220 m.** The supplies and the oil well at home, about 140 m away, are inside it. The next supplies, 490 m away, are not, so a second base there needs a mobile command post.
+- **The ring shows only while placing a building,** on the ground and on the small map.
+- **The post costs what a command centre did, plus 500 oil,** and moves slowly enough that it needs an escort.
+- **The drone shows 250 m round a place for 60 seconds.** 120 m, the first idea, is less than a tank sees by itself. The radar and one flight cost $1,800.
+- **The computer uses all three.** Normal opens a second base and Hard a third.
+- **Vehicles stand on the ground as it is drawn.** The ground is a net of triangles, which can differ from the true shape by over a metre on phones. The battle itself still uses the true shape, so both players get the same one. In `core/map/skin.js` and `core/game/ride.js`.
+- **Vehicles see wrecks ahead and steer round them,** in `core/game/steer.js`. Before, they drove at them and were pushed aside, up to a metre at once.
+- **Road speed comes and goes over 2 seconds.** Driving along the edge of a road used to switch it on and off twice a second.
+- **Hard attacks less often with more units:** 16 at first instead of 8. With the old waves it ran out of supplies before it could finish.
 
 ## The repair bay and its surface
 
@@ -358,8 +375,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** planes and airfields, radar, drones, healing, carrying soldiers, pinning, limited ammunition, weak zones, most upgrades, first-person control, multiplayer, sound. [TODO.md](TODO.md) lists them as jobs.
+- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, a base radar and its drone, mobile command posts, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is not:** planes and airfields, healing, carrying soldiers, pinning, most upgrades, first-person control, multiplayer, sound. [TODO.md](TODO.md) lists them as jobs.
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.

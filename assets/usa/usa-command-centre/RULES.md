@@ -11,6 +11,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Role | The building each player starts the match with | Decided |
 | Makes | Combat Engineers | Decided |
 | Other structures | Built by engineers, not by this building | Decided |
+| Build range | Buildings can only go up within a range round a command centre | Decided |
+| How far | 220 m from the middle of the command centre. It reaches the supplies and the oil well at home | Proposed |
+| If it is lost | What stands stays and keeps working. Nothing new can be built there until there is a command centre again | Proposed |
 | Each side | Has its own command centre | Decided |
 | Colour | Desert tan | Decided |
 | Size on the map | About 20 by 17 metres. Units drive round it, not through it | Proposed |
@@ -52,7 +55,8 @@ Both command centres have the same health, prices and times, so neither side sta
 | Rule | Value | State |
 |---|---|---|
 | Engineers being made | Lost, and the money is not returned | Proposed |
-| Building another | An engineer team can build a new one for 2,500 in 60 seconds | Proposed |
+| Building another | A [mobile command post](../usa-command-post/RULES.md) from the war factory unpacks into one, anywhere with level ground | Decided |
+| Rebuilding the last one | When a player has none left, an engineer team can build a new one for 2,500 in 60 seconds | Proposed |
 | Losing the match | A player who has lost every building has lost | Proposed |
 | What is left | A burnt-out shell that blocks the way for 30 seconds, then sinks to rubble units can cross | Proposed |
 

@@ -263,6 +263,8 @@ function straps(){const b=new Builder(),band=(pts,x)=>{for(let i=1;i<pts.length;
   for(const[r,h,w]of[[0,1.372,1.045],[1,1.115,.94],[2,.862,1.02],[3,1.024,1.03]])for(const u of r?[-.27,.27]:[-.30,.10]){const x=ROWS[r]+u,k=r===1?.86:r===2?.99:w;band([[1.085,FL+.01],[w+.02,FL+(r===1?.85:h-.08)],[k,FL+h],[-k,FL+h],[-w-.02,FL+(r===1?.85:h-.08)],[-1.085,FL+.01]],x);for(const s of[-1,1])b.at(x,FL+.40,s*(1.085-(1.065-w)*.40/h+.012)).box(0,0,0,.065,.13,.032,.006,DARK).box(0,.035,s*.020,.075,.025,.02,.004,STEEL).pop()}
   return b.geometry()}
 
+// the truck without its bed: the mobile command post is built on it too
+export const truck={wheel,chassis,cab,glass,inside,engine,WX,WR,ZC,STEER,spare:[SX,SY,SZ],door:CW,seat:SEAT};
 export function build(){
   const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   const pane=mk(glass(),'glazing');root.add(mk(chassis(),'chassis'),mk(cab(),'cab'),mk(inside(),'cab_inside'),pane,mk(engine(),'engine'),mk(bed(),'bed'),mk(crane(),'crane'));
