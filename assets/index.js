@@ -18,6 +18,7 @@ export const UNITS={
   'usa-war-factory':()=>import('./usa/usa-war-factory/unit.js'),
   'usa-supply-centre':()=>import('./usa/usa-supply-centre/unit.js'),
   'usa-airfield':()=>import('./usa/usa-airfield/unit.js'),
+  'usa-heliport':()=>import('./usa/usa-heliport/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'ka-52':()=>import('./russia/ka-52/unit.js'),
@@ -34,4 +35,5 @@ export const UNITS={
   'russia-war-factory':()=>import('./russia/russia-war-factory/unit.js'),
   'russia-supply-centre':()=>import('./russia/russia-supply-centre/unit.js'),
   'russia-airfield':()=>import('./russia/russia-airfield/unit.js'),
+  'russia-heliport':()=>import('./russia/russia-heliport/unit.js'),
 };
