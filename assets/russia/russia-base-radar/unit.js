@@ -62,7 +62,7 @@ function controlVan(b){
   b.at(x+1.32,0,VA[1],0,PI,0);K.stairs(b,5,GRN2,DARK,{rise:.215,run:.22,w:1.5});b.pop();b.box(x+.10,y0-.02,VA[1],.24,.05,1.5,.008,DARK);
   onWall(b,'front',x+.03,y0+H-.12,VA[1]-.92,b=>{b.box(0,0,.05,.13,.13,.10,.02,DARK);b.box(0,0,.105,.09,.09,.02,.01,K.LAMP)});
 }
-const HX=VA[0]+L/2+.10,DWH=1.02,DH=1.80;
+const HX=VA[0]+L/2+.10,DWH=1.02,DH=1.835;
 function leaf(b,s){const w=DWH-.012,z=VA[1]+s*(w/2+.006),y=y0+.105+DH/2,x=VA[0]+L/2+.065;b.box(x,y,z,.05,DH,w,.012,GRN);b.box(x+.028,y-.48,z,.014,.62,w-.20,.008,GRN2);K.beam(b,[x+.03,y-.10,z-.40],[x+.03,y-.10,z+.40],.06,.02,GRN2,[1,0,0],.004);b.box(x+.028,y+.44,z,.02,.44,.56,.010,GRN2);b.box(x+.038,y+.44,z,.012,.34,.46,.003,GLASS);for(const q of[-.65,0,.65])b.post(HX,y+q-.06,VA[1]+s*DWH,.024,.12,STEEL,9,.003);
   b.bar([x+.075,y-.22,VA[1]+s*.13],[x+.075,y+.06,VA[1]+s*.13],.013,STEEL,6);for(const q of[-.22,.06])b.bar([x+.02,y+q,VA[1]+s*.13],[x+.075,y+q,VA[1]+s*.13],.011,STEEL,5);b.box(x-.03,y,z,.012,DH-.10,w-.10,.004,shade(GRN2,1.1));if(s>0)b.box(x+.03,y,VA[1],.016,DH-.03,.06,.004,GRN2);return b}
 
