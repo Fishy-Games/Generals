@@ -259,4 +259,4 @@ export function build(){
   // markings
   const sg=new THREE.PlaneGeometry(.80,.80);for(const s of[1,-1]){root.add(drape(decal(text('26','#b9a24a'),.72,.62,256,3+s),S,11.6,3.42-.62,.72,.62,s));const d=decal(star,.80,.80,256,8+s),[x,c,t]=finAt(5.6);d.geometry=sg;d.name='marking';d.position.set(x-c*.40,5.6,s*(t*.5+.012));if(s<0)d.rotation.y=PI;root.add(d)}
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o},eye=node('eye',12.36,4.06,-.72),muzzle=node('muzzle',15.4,3.9,-.72),sling=node('sling',HUB[0],.74,0),space=node('hold',(XH+HF)/2,FLOOR,0);
-  return{root,body,glazing:glass,moving,sling,hold:{node:space,size:[12.0,3.1,2.5]},rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:7.61,speed:57.6,rest:-1.45},{node:main,name:'main_rotor',axis:'y',diameter:32,speed:-13.8,rest:.20}],eye,muzzle}}
+  return{root,body,glazing:glass,moving,sling,hold:{node:space,size:[12.0,3.1,2.5]},rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:7.61,speed:-57.6,rest:-1.45},{node:main,name:'main_rotor',axis:'y',diameter:32,speed:-13.8,rest:.20}],eye,muzzle}}

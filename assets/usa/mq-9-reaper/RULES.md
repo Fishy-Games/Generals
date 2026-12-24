@@ -23,7 +23,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Circle | 80 m across the middle, so it always banks gently | Proposed |
 | Area it clears | 120 m round the spot | Proposed |
 | Time over the spot | 60 seconds, then it flies home by itself | Proposed |
-| How many at once | 1 for each base radar | Proposed |
+| How many at once | 1 for each player | Proposed |
+| Price and waiting time | 300 for each flight, then 90 seconds before the next, as in the base radar's rules | Proposed |
 | If the base radar is destroyed | The drone flies home at once | Proposed |
 | Enemy units hidden in buildings or bunkers | It doesn't show them | Proposed |
 

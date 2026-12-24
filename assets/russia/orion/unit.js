@@ -238,4 +238,4 @@ export function build(){
     ;[p,n]=face(WING,-1,6.7,4.50);mark(star,.30,.30,flip(p,s),flip(n,s),V(0,0,1),51+s)}
   // anchors: the view over the nose, and a point just ahead of it
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(2.30),1.76,0);muzzle.position.set(X(.9),1.76,0);root.add(eye,muzzle);
-  setMoving(moving,{});return{root,body:hullMesh,glazing:glass,rotors:[],radars:[{node:P,name:'propeller',axis:'x',speed:14}],moving,eye,muzzle}}
+  setMoving(moving,{});return{root,body:hullMesh,glazing:glass,rotors:[],radars:[{node:P,name:'propeller',axis:'x',speed:-14}],moving,eye,muzzle}}

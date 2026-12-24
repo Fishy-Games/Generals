@@ -247,4 +247,4 @@ export function build(){
   const sg=new THREE.PlaneGeometry(.50,.105);for(const s of[1,-1]){const d=decal(text('09-07054'),.50,.105,256,5+s);d.geometry=sg;d.name='marking';d.position.set(-8.36,2.44,s*.1075);d.rotation.set(s*-.055,s>0?-.075:PI+.075,0);craft.add(d)}
   // anchors: the gunner's eye in the front seat, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(2.92,2.46,0);craft.add(eye);muzzle.position.set(1.57,0,0);G.add(muzzle);
-  return{root,body:hull,glazing:glass,rotors:[{node:R,name:'main_rotor',axis:'y',diameter:14.63,speed:30,rest:.62},{node:Q,name:'tail_rotor',axis:'z',diameter:2.79,speed:147,rest:.35}],turret:T,gun:G,stabilator:stab,eye,muzzle}}
+  return{root,body:hull,glazing:glass,rotors:[{node:R,name:'main_rotor',axis:'y',diameter:14.63,speed:30,rest:.62},{node:Q,name:'tail_rotor',axis:'z',diameter:2.79,speed:-147,rest:.35}],turret:T,gun:G,stabilator:stab,eye,muzzle}}

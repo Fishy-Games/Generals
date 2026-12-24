@@ -238,4 +238,4 @@ export function build(){
   // stencils
   for(const s of[1,-1]){root.add(marking('UNITED STATES ARMY',-3.0,1.68,2.5,.20,s,s+2),marking('21043',-4.75,1.72,.50,.13,s,s+5),marking('RESCUE',5.02,1.55,.26,.055,s,s+8))}
   const eye=new THREE.Object3D();eye.position.set(5.24,1.70,.50);root.add(eye);
-  return{root,body,glazing:glass,doors,stabilator:st,wheels,rotors:[{node:main,name:'main_rotor',axis:'y',diameter:16.36,speed:27,rest:.42},{node:tr,name:'tail_rotor',axis:'z',diameter:3.35,speed:124,rest:.5}],eye,muzzle}}
+  return{root,body,glazing:glass,doors,stabilator:st,wheels,rotors:[{node:main,name:'main_rotor',axis:'y',diameter:16.36,speed:27,rest:.42},{node:tr,name:'tail_rotor',axis:'z',diameter:3.35,speed:-124,rest:.5}],eye,muzzle}}
