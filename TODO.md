@@ -4,7 +4,7 @@ Everything needed to pick up a job and finish it to the same standard as the res
 
 - [AGENTS.md](AGENTS.md) is the master ruleset and always wins. This file only lists the work and how to do it.
 - **Decided** means the owner asked for it. **Proposed** is a suggestion.
-- See what exists in the [live viewer](https://fishy-games.github.io/Generals/).
+- See what exists in the [live viewer](https://fishy-games.github.io/Generals/), and pieces to reuse in [CATALOGUE.md](CATALOGUE.md).
 
 ## Pick up a job in five steps
 
@@ -54,6 +54,8 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 13 | Repair bay | Repairs vehicles | Open bay or gantry a tank can drive into, crane, tool racks, welding gear, spare tracks and wheels | Decided | Claimed: Claude. Being built now |
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | Claimed: Claude. Being built now |
+
+Pull request 25 is merged with the finished buildings. The ones still marked "Being built now" are on branches of their own and stay claimed. Carry on from the newest `main`, because `core/base.js` has changed.
 
 **No gun turrets for now (Decided).** Nothing fixed in a base stops a tank: players defend with tanks and anti-tank teams. Matches should not last for hours, so bases must stay possible to break (Decided).
 

@@ -30,7 +30,7 @@ npm run check                 # unit budgets etc. (AGENTS.md)
 npm run export -- m1a2-abrams # writes godot/assets/m1a2-abrams.glb + .json
 ```
 
-The `.glb` is generated and gitignored (about 8 MiB for the Abrams); the
+The `.glb` is generated and gitignored (about 6 MiB for the Abrams); the
 exporter is deterministic, so re-running it produces the identical file.
 
 Then, with Godot 4.8 on PATH as `godot`:
@@ -76,8 +76,8 @@ them only to confirm it runs and to compare draw calls/primitives.
   probably wrap units in a node rotated to Godot's -z-forward convention.
 
 Known export limitation: only what `build()` actually adds to the scene is
-exported. (At the time of writing the Abrams' SD-21 side decals are built but
-never added in `unit.js`, so they are absent here too — same as the browser.)
+exported. The exporter works for every unit and building in `assets/index.js`,
+but only the Abrams has been looked at in Godot.
 
 ## The stress scene
 

@@ -127,6 +127,8 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/sculpt.js` | Soft shapes: bodies, clothing, gloves, boots, straps |
 | `core/parts.js` | Colours, camouflage, bolts, markings |
 | `core/running.js` | Wheels and tracks that turn |
+| `core/airframe.js`, `core/jet.js` | Shared parts and moving parts for aircraft |
+| `core/base.js`, `core/base-walls.js` | Shared pieces for the buildings players use |
 | `core/soldier.js` | Skeleton and movements for every soldier |
 | `core/world.js` | Light, sky, sea, ground, plants and the shared materials |
 | `core/map/`, `map.html` | The map: layout, ground, plants, buildings, clutter, and its viewer |
@@ -159,7 +161,7 @@ export function build() { /* tank: { root, turret, gun, eye, muzzle, running } *
 - `eye` is an empty object where the first-person camera sits. `muzzle` is where shots leave. Both look along +x with nothing in the way.
 - Keep mesh coordinates measured from the ground, even when a part has its own pivot, because the paint shader reads height from them. The Abrams gun and wheels show how.
 - Markings only through `decal()`, using filled shapes, circles and stencil text. Each one must be added to the unit and visible. Give repeats a different `seed`.
-- The viewer handles tanks and soldiers. The first aircraft, ship, building or wheeled vehicle needs a `core/` addition first.
+- The viewer handles tanks, wheeled vehicles, soldiers, aircraft and buildings. The first ship needs a `core/` addition first.
 
 **Tracked vehicles** use `core/running.js`. Model one road wheel, idler, sprocket and track link on the right side; it places the rest. `running` lists every wheel with its radius and every track with its link pitch, which is all an engine needs to roll them.
 

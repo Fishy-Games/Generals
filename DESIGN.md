@@ -10,7 +10,8 @@ changes, with the date and the evidence that changed it.
 
 ## The game
 
-- Browser RTS for now: one map, USA vs Russia, 1v1 multiplayer.
+- Browser RTS for now: USA vs Russia, 1v1 multiplayer. Two maps are built so
+  far: a small town, and a Los Angeles squeezed into 2 km.
 - **Up to 100 units per team.** That number drives the performance
   architecture below; it is a requirement, not an aspiration.
 - One continuous zoom from command view into a unit's first-person view.
@@ -22,9 +23,9 @@ changes, with the date and the evidence that changed it.
   AGENTS.md); no other downloaded models, textures, photos or
   sounds. Real vehicles from public reference, original
   work only.
-- Current stage: units one at a time, finished to full quality in the
-  viewer. No gameplay, bases or networking yet, and none starts until the
-  owner asks.
+- Current stage (2026-12-24): models. 23 units, 18 buildings and defences,
+  and two maps are built. No gameplay, base building or networking yet, and
+  none starts until the owner asks.
 
 ## Platform decision: browser now, standalone later
 
@@ -112,6 +113,21 @@ Conclusion so far: asset authoring can stay in the browser pipeline
 without painting the project into a corner. The bottleneck at
 100-a-side is triangle/LOD budget, not unit count — on either platform.
 
+## Map evidence (2026-12-24)
+
+Measured in Chrome on one PC with a separate graphics card. A mid-range laptop and a real phone
+have not been measured.
+
+- **LA map:** 2 km across with over 1,000 buildings. The heaviest street
+  views draw about 1.1 million triangles, under the 1.5 million target for a
+  battle. The middle frame took 0.8 to 4 ms.
+- **Phone version, emulated on the PC:** 273 MB kept in memory, 451 MB at
+  its highest.
+- **Lighter copies work.** The LA map makes them from the full models when it
+  loads (`core/map/la/lighter.js`), and shows markers instead of units from
+  high up. It is a start on the lighter versions below, not all of them.
+- **Not tested:** 200 units moving and fighting on it.
+
 ## Performance architecture (100 units per team)
 
 These are intentions to design for now, not systems that exist yet:
@@ -169,9 +185,10 @@ Until then: no port, and no gameplay that assumes a platform.
 
 ## Migration checklist (when/if standalone is chosen)
 
-- [ ] Exporter covers every unit kind (vehicles, soldiers, and later
-      aircraft/ships/buildings) — `npm run export` green across
-      `assets/index.js`, ideally enforced by CI.
+- [x] Exporter covers every unit kind built so far (vehicles, soldiers,
+      aircraft and buildings) — `npm run export` is green across
+      `assets/index.js`, and CI runs it on every pull request. No ship
+      exists yet, and the maps are not exported.
 - [ ] Paint/weathering shader re-implemented in the target engine from
       exported `aP` data, look approved against the standard renders.
 - [ ] LODs generated or authored per unit (command/mid/hero tiers) and
@@ -210,13 +227,16 @@ Until then: no port, and no gameplay that assumes a platform.
   This is untested and may matter more than the tanks.
 - **No licence.** The repo is public without one, so nobody else has clear rights to reuse or contribute.
   The owner has to choose.
-- **Scenery** is about 3.9 million triangles with no lighter versions.
+- **Scenery in the unit viewer** is about 3.9 million triangles with no lighter versions. The two maps have
+  their own, lighter scenery.
 - **The viewer needs the internet:** three.js and the font load from outside.
 - **Fog** replaces part of three.js's own shader code. Safe while the version stays pinned.
 
 ## Undecided
 
 Not decided, and not to be assumed by contributors: Steam release,
-monetisation, consoles, networking model, map size, unit roster beyond
-the current Abrams and Army Ranger, and whether the finished game is
-browser or standalone. The decision gate above settles the last one.
+monetisation, consoles, networking model, which map the game ships with,
+weapon ranges, and whether the finished game is browser or standalone.
+The units and buildings to make, and which are decided, are in
+[TODO.md](TODO.md). Weapon ranges will be set for each unit and kept
+shorter than real life. The ones on the LA map are only proposals. The decision gate above settles the last one.

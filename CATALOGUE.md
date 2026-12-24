@@ -8,14 +8,14 @@ One model each, ready to place again anywhere on the map with a line in `core/ma
 
 |  | Piece | Size | Triangles | Used in |
 |---|---|---|---|---|
-|  | Shelled city hall<br>`city-hall` | 44.8 × 43.9 × 38.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#city-hall) |
+| <img src="docs/city-hall.jpg" width="160">  | Shelled city hall<br>`city-hall` | 44.8 × 43.9 × 38.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#city-hall) |
 | <img src="docs/collapsed-house.jpg" width="160">  | Collapsed house<br>`collapsed-house` | 10.5 × 10.4 × 4.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#collapsed-house) |
-|  | Abandoned roadside diner<br>`diner` | 14.0 × 12.8 × 11.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#diner) |
-|  | Abandoned movie palace<br>`movie-palace` | 18.8 × 48.0 × 19.4 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#movie-palace) |
-|  | Shelled observatory<br>`observatory` | 47.0 × 22.6 × 24.1 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#observatory) |
+| <img src="docs/diner.jpg" width="160">  | Abandoned roadside diner<br>`diner` | 14.0 × 12.8 × 11.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#diner) |
+| <img src="docs/movie-palace.jpg" width="160">  | Abandoned movie palace<br>`movie-palace` | 18.8 × 48.0 × 19.4 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#movie-palace) |
+| <img src="docs/observatory.jpg" width="160">  | Shelled observatory<br>`observatory` | 47.0 × 22.6 × 24.1 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#observatory) |
 | <img src="docs/petrol-station.jpg" width="160">  | Shelled petrol station<br>`petrol-station` | 10.7 × 12.5 × 5.0 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#petrol-station) |
 | <img src="docs/shelled-house.jpg" width="160">  | Shelled two storey house<br>`shelled-house` | 8.1 × 9.0 × 7.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#shelled-house) |
-|  | Shelled railway station<br>`union-station` | 68.0 × 22.0 × 30.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#union-station) |
+| <img src="docs/union-station.jpg" width="160">  | Shelled railway station<br>`union-station` | 68.0 × 22.0 × 30.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#union-station) |
 | <img src="docs/burnt-bus.jpg" width="160">  | Burnt-out city bus<br>`burnt-bus` | 9.5 × 3.0 × 3.1 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#burnt-bus) |
 | <img src="docs/burnt-car.jpg" width="160">  | Burnt-out saloon car<br>`burnt-car` | 4.5 × 1.8 × 1.8 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#burnt-car) |
 | <img src="docs/market-stall.jpg" width="160">  | Wrecked market stall<br>`market-stall` | 3.2 × 2.3 × 2.9 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#market-stall) |

@@ -1,6 +1,6 @@
 # Generals
 
-Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a continuous mouse-wheel zoom from the command view into a unit's first-person view.
+Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mouse-wheel zoom from the command view into a unit's first-person view.
 
 ### [Open the unit viewer](https://fishy-games.github.io/Generals/) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
 
@@ -8,7 +8,7 @@ Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a cont
 
 It runs in the browser on a computer or phone. Choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 23 units, 18 buildings and defences, and two maps are built. Units move on the spot in the viewer and are not on the map yet. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 23 units, 18 buildings and defences, and two maps are built. Units and buildings move on the spot in the viewer. On the LA map they stand still, to show the scale. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
 ## The LA map
 
@@ -20,6 +20,17 @@ A war-torn Los Angeles squeezed into 2 km, with a base at each end. It has more 
 
 From high up, units turn into markers: blue rectangles for one side, red diamonds for the other. Click or tap one to see its name and a proposed weapon range. The units are placed to show the scale. They don't move or fight yet. Use **Go to** to jump to a landmark. It is much bigger than the town map, so it takes longer to load.
 
+### LA landmarks
+
+Tap a picture to go there.
+
+| | | |
+|---|---|---|
+| [![City hall](docs/city-hall.jpg)](https://fishy-games.github.io/Generals/la.html#city-hall)<br>**City hall**<br>[See it in 3D](https://fishy-games.github.io/Generals/la.html#city-hall) · [Record](assets/props/city-hall/prop.json) | [![Railway station](docs/union-station.jpg)](https://fishy-games.github.io/Generals/la.html#union-station)<br>**Railway station**<br>[See it in 3D](https://fishy-games.github.io/Generals/la.html#union-station) · [Record](assets/props/union-station/prop.json) | [![Observatory](docs/observatory.jpg)](https://fishy-games.github.io/Generals/la.html#observatory)<br>**Observatory**<br>[See it in 3D](https://fishy-games.github.io/Generals/la.html#observatory) · [Record](assets/props/observatory/prop.json) |
+| [![Cinema](docs/movie-palace.jpg)](https://fishy-games.github.io/Generals/la.html#movie-palace)<br>**Cinema**<br>[See it in 3D](https://fishy-games.github.io/Generals/la.html#movie-palace) · [Record](assets/props/movie-palace/prop.json) | [![Diner](docs/diner.jpg)](https://fishy-games.github.io/Generals/la.html#diner)<br>**Diner**<br>[See it in 3D](https://fishy-games.github.io/Generals/la.html#diner) · [Record](assets/props/diner/prop.json) | |
+
+These five were made with an AI generator, and are original designs, not copies of the real ones. The other buildings are built in code.
+
 ## The town map
 
 [![The main street](docs/map-street.jpg)](https://fishy-games.github.io/Generals/map.html)
@@ -30,7 +41,7 @@ A small war-torn town on a dry coast, from the command view down to standing in 
 
 It needs a decent graphics card at full detail. Phones get a lighter version by themselves, and adding `?low` to the address gives you the same one.
 
-### Landmarks
+### Town landmarks
 
 Tap a picture to go there.
 
@@ -46,11 +57,19 @@ These nine, and the truck wreck and ruined wall, were made with an AI generator.
 
 ## The buildings
 
-Tap a picture to open it in 3D.
+Tap a picture to open it in 3D. Still to come: air defence site, hospital, watch tower, bunker, machine gun nest, repair bay and base radar. See [TODO.md](TODO.md).
 
 | | USA | Russia |
 |---|---|---|
 | Command centre. You start with it, and it makes engineers | [![Command Centre](assets/usa/usa-command-centre/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-command-centre)<br>**Command Centre**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-command-centre) · [Rules](assets/usa/usa-command-centre/RULES.md) · [Pictures](assets/usa/usa-command-centre) | [![Command Centre](assets/russia/russia-command-centre/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-command-centre)<br>**Command Centre**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-command-centre) · [Rules](assets/russia/russia-command-centre/RULES.md) · [Pictures](assets/russia/russia-command-centre) |
+| Power plant. Powers the base | [![Power Plant](assets/usa/usa-power-plant/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-power-plant)<br>**Power Plant**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-power-plant) · [Rules](assets/usa/usa-power-plant/RULES.md) · [Pictures](assets/usa/usa-power-plant) | [![Power Plant](assets/russia/russia-power-plant/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-power-plant)<br>**Power Plant**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-power-plant) · [Rules](assets/russia/russia-power-plant/RULES.md) · [Pictures](assets/russia/russia-power-plant) |
+| Barracks. Makes soldiers | [![Barracks](assets/usa/usa-barracks/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-barracks)<br>**Barracks**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-barracks) · [Rules](assets/usa/usa-barracks/RULES.md) · [Pictures](assets/usa/usa-barracks) | [![Barracks](assets/russia/russia-barracks/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-barracks)<br>**Barracks**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-barracks) · [Rules](assets/russia/russia-barracks/RULES.md) · [Pictures](assets/russia/russia-barracks) |
+| War factory. Makes tanks and other vehicles | [![War Factory](assets/usa/usa-war-factory/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-war-factory)<br>**War Factory**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-war-factory) · [Rules](assets/usa/usa-war-factory/RULES.md) · [Pictures](assets/usa/usa-war-factory) | [![War Factory](assets/russia/russia-war-factory/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-war-factory)<br>**War Factory**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-war-factory) · [Rules](assets/russia/russia-war-factory/RULES.md) · [Pictures](assets/russia/russia-war-factory) |
+| Supply centre. Turns supplies into money | [![Supply Centre](assets/usa/usa-supply-centre/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-supply-centre)<br>**Supply Centre**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-supply-centre) · [Rules](assets/usa/usa-supply-centre/RULES.md) · [Pictures](assets/usa/usa-supply-centre) | [![Supply Centre](assets/russia/russia-supply-centre/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-supply-centre)<br>**Supply Centre**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-supply-centre) · [Rules](assets/russia/russia-supply-centre/RULES.md) · [Pictures](assets/russia/russia-supply-centre) |
+| Heliport. Makes, rearms and repairs helicopters | [![Heliport](assets/usa/usa-heliport/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-heliport)<br>**Heliport**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-heliport) · [Rules](assets/usa/usa-heliport/RULES.md) · [Pictures](assets/usa/usa-heliport) | [![Heliport](assets/russia/russia-heliport/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-heliport)<br>**Heliport**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-heliport) · [Rules](assets/russia/russia-heliport/RULES.md) · [Pictures](assets/russia/russia-heliport) |
+| Airfield. Makes, rearms and repairs jets | [![Airfield](assets/usa/usa-airfield/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-airfield)<br>**Airfield**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-airfield) · [Rules](assets/usa/usa-airfield/RULES.md) · [Pictures](assets/usa/usa-airfield) | [![Airfield](assets/russia/russia-airfield/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-airfield)<br>**Airfield**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-airfield) · [Rules](assets/russia/russia-airfield/RULES.md) · [Pictures](assets/russia/russia-airfield) |
+| Walls and gate. Pieces that join up | [![Walls and Gate](assets/usa/usa-walls/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-walls)<br>**Walls and Gate**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-walls) · [Rules](assets/usa/usa-walls/RULES.md) · [Pictures](assets/usa/usa-walls) | [![Walls and Gate](assets/russia/russia-walls/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-walls)<br>**Walls and Gate**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-walls) · [Rules](assets/russia/russia-walls/RULES.md) · [Pictures](assets/russia/russia-walls) |
+| Tank traps. Stop vehicles and let soldiers through | [![Tank Traps](assets/usa/usa-tank-traps/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-tank-traps)<br>**Tank Traps**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-tank-traps) · [Rules](assets/usa/usa-tank-traps/RULES.md) · [Pictures](assets/usa/usa-tank-traps) | [![Tank Traps](assets/russia/russia-tank-traps/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-tank-traps)<br>**Tank Traps**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-tank-traps) · [Rules](assets/russia/russia-tank-traps/RULES.md) · [Pictures](assets/russia/russia-tank-traps) |
 
 ## The units
 
@@ -80,7 +99,7 @@ Read [AGENTS.md](AGENTS.md) first. It holds the shared rules for quality, scale,
 
     npm start
 
-Open http://localhost:8080 for the units, or http://localhost:8080/map.html for the map. three.js loads from jsDelivr, so you need to be online.
+Open http://localhost:8080 for the units, http://localhost:8080/la.html for the LA map, or http://localhost:8080/map.html for the town map. three.js loads from jsDelivr, so you need to be online.
 
 In the unit viewer:
 
@@ -90,7 +109,7 @@ In the unit viewer:
 | Drag | Look around the unit, or aim in first person |
 | Arrow keys, + and - | Same, from the keyboard |
 
-On the map:
+On either map:
 
 | Input | Action |
 |---|---|
@@ -98,10 +117,11 @@ On the map:
 | Drag | Move across the map. Down in the street, look around |
 | Right-drag, or Q and E | Turn the view |
 | W A S D or arrow keys | Travel |
+| Click or tap a marker (LA map, from high up) | Show the unit's name and proposed weapon range |
 
 ## Take the units into a game engine
 
     npm install
     npm run export -- m1a2-abrams
 
-This writes the unit as a `.glb` that Godot, Unity, Unreal and Blender can open. See [godot/README.md](godot/README.md).
+This works for every unit and building. It writes the model as a `.glb` that Godot, Unity, Unreal and Blender can open. See [godot/README.md](godot/README.md).
