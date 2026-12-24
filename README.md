@@ -16,7 +16,7 @@ It runs in the browser on a computer or phone. In the unit viewer, choose a unit
 
 [![The main menu, over the live map](docs/play-menu.jpg)](https://fishy-games.github.io/Generals/play.html)
 
-Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. You begin with a command centre, one team of engineers and $5,000. Destroy every enemy building to win. Test battles, computer against computer, lasted about 25 to 31 minutes.
+Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. You begin with a command centre, $5,000 and no units: make engineers first, and they put up the rest. Destroy every enemy building to win. Test battles, computer against computer, lasted about 25 to 31 minutes.
 
 [![A battle on Dry River](docs/play-battle.jpg)](https://fishy-games.github.io/Generals/play.html)
 

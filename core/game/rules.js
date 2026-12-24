@@ -45,7 +45,8 @@ export const ROAD=1.45;                // vehicles are this much faster on a roa
 export const HIT={still:.96,moving:.8}; // chance that a shot hits
 export const REVEAL=3;                 // seconds a unit stays visible after it is last seen or fires at you
 // metres along the river and ahead, seen from the American side. The other side is the same turned half way round
-export const START={centre:[[0,-870]],engineer:[[10,-838]]};
+// Decided: nobody starts with any units. Everything is made in a building
+export const START={centre:[[0,-870]]};
 // how the computer plays. think: seconds between its decisions. trucks: how many it keeps for each supply centre. wells: how many oil wells it goes for.
 // first and gap: seconds before its first attack, and between attacks. send: how many units go the first time, and how many more each time after.
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees, moves and shoots by the same rules

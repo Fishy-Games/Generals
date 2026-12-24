@@ -37,17 +37,17 @@ export async function makeStage({cv,LOW,only,say=()=>{},step=()=>{}}){
   comp.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.12,.6,1.4));comp.addPass(new OutputPass());
   let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(devicePixelRatio||1,LOW?1.35:1.5);r.setPixelRatio(dpr);r.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()};addEventListener('resize',size);size();
   // the point looked at, which way, and the zoom: 0 is the whole map, 1 stands in the street. v is now, t is where it is heading
-  const v={x:0,z:0,yaw:0,pit:.5,zoom:0},t={...v};let gx=1e9,gz=1e9,gs=0;
+  const v={x:0,z:0,yaw:0,pit:.5,zoom:0},t={...v};let gx=1e9,gz=1e9,gs=0,gt=0,T=0;
   function view(){const o=ss(0,1,v.zoom),d=Math.exp(mix(Math.log(FAR),Math.log(1.2),v.zoom))*(1+ss(.2,0,v.zoom)*Math.max(0,1.05/C.aspect-1)*.42),ph=Math.min(1.5,mix(.98,-.02,o)+v.pit),up=ss(500,2200,d),y=height(v.x,v.z)+mix(.5,1.7,o),a=C.position;
     a.set(v.x+Math.sin(v.yaw)*Math.cos(ph)*d,y+Math.sin(ph)*d,v.z+Math.cos(v.yaw)*Math.cos(ph)*d);a.y=Math.max(a.y,height(a.x,a.z)+1.2);C.lookAt(v.x,y,v.z);C.fov=mix(34,55,o)*(C.aspect<1?1.25:1);C.near=Math.max(.1,Math.min(6,d*.012));C.updateProjectionMatrix();sky.position.copy(a);S.fog.density=mix(.0004,.00005,up); // from this high the haze would hide the map
     
     // shadows follow the view in steps, so they don't crawl
     const hs=Math.max(26,Math.min(1450,d*1.05)),fx=v.x-Math.sin(v.yaw)*(hs-26)*.3-(o>.7?Math.sin(v.yaw)*18:0),fz=v.z-Math.cos(v.yaw)*(hs-26)*.3-(o>.7?Math.cos(v.yaw)*18:0);
-    if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08){gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(W.SUN).multiplyScalar(2400).add(sun.target.position);sun.shadow.normalBias=.0011*hs;day.blur(hs);r.shadowMap.needsUpdate=true}
+    if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08||Math.abs(day.turned(T)-gt)>.004){gt=day.turned(T);gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(day.toSun(T)).multiplyScalar(2400).add(sun.target.position);sun.shadow.normalBias=.0011*hs;day.blur(hs);r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=v.zoom>.3}
   const pan=(a,b)=>{const c=Math.cos(t.yaw),s=Math.sin(t.yaw),m=SIZE/2-12;t.x=Math.max(-m,Math.min(m,t.x-a*c-b*s));t.z=Math.max(-m,Math.min(m,t.z+a*s-b*c))},zoom=d=>t.zoom=Math.max(0,Math.min(1,t.zoom+d)),turn=(a,b)=>{t.yaw-=a*.005;t.pit=Math.max(-.5,Math.min(.5,t.pit+b*.003))};
   // moving things need their shadows drawn again
-  const redraw=()=>r.shadowMap.needsUpdate=true;let T=0;
+  const redraw=()=>r.shadowMap.needsUpdate=true;
   function frame(dt,before){if(plainGround){plainGround=false;map.parts.ground?.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d7658',roughness:.95})})}T+=dt;W.U.uT.value=T;day.tick(T);
     const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();before?.();if(map.update(C))redraw();comp.render()}
   const info=()=>{r.info.autoReset=false;r.info.reset();comp.render();const i={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures};r.info.autoReset=true;return i};

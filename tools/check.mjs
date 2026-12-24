@@ -133,16 +133,17 @@ for(const[id,load]of Object.entries(UNITS)){
   // whole battles between two computer players, a few at the same time
   const{execFile}=await import('node:child_process'),os=await import('node:os'),runs=[['normal','easy','a'],['normal','easy','a'],['normal','easy','b'],['normal','easy','c'],['hard','normal','a'],['hard','normal','b'],['hard','normal','c']],out=[],line=runs.map((r,i)=>[r,i]);
   const work=async()=>{for(let x;x=line.shift();)out[x[1]]=await new Promise((yes,no)=>execFile(process.execPath,['tools/battle.mjs',...x[0]],{maxBuffer:1e8},(e,t)=>e?no(e):yes(JSON.parse(t))))},fights=Promise.all(Array.from({length:Math.max(1,Math.min(3,os.cpus().length-1))},work));fights.catch(()=>{});
-  // nobody has an army to start with: a command centre and one team of engineers a side
-  {const m=riverMatch({});ok(m.units.length===4&&[0,1].every(s=>['centre','engineer'].every(t=>m.units.some(u=>u.side===s&&u.type===t))),'a battle does not start with just a command centre and engineers')}
+  // nobody has any units to start with: just a command centre a side
+  {const m=riverMatch({});ok(m.units.length===2&&[0,1].every(s=>m.units.some(u=>u.side===s&&u.type==='centre')),'a battle does not start with just a command centre each')}
   // supply caches and oil wells: the same for both sides, on level ground, and trucks and soldiers can get to each one
-  {const m=riverMatch({});for(const s of m.sites){ok(m.sites.some(o=>o.kind===s.kind&&Math.hypot(o.x+s.x,o.z+s.z)<.1),`${s.name} has no twin on the other side`);const from=m.units.find(u=>u.type==='engineer');for(const kind of['vehicle','soldier']){const p=m.nav.find(kind,from.x,from.z,s.x,s.z);ok(p?.length&&Math.hypot(p[p.length-1][0]-s.x,p[p.length-1][1]-s.z)<25,`${kind}s cannot get to ${s.name}`)}}
+  {const m=riverMatch({army:forces({engineer:[[10,-838]]},[0])});for(const s of m.sites){ok(m.sites.some(o=>o.kind===s.kind&&Math.hypot(o.x+s.x,o.z+s.z)<.1),`${s.name} has no twin on the other side`);const from=m.units.find(u=>u.type==='engineer');for(const kind of['vehicle','soldier']){const p=m.nav.find(kind,from.x,from.z,s.x,s.z);ok(p?.length&&Math.hypot(p[p.length-1][0]-s.x,p[p.length-1][1]-s.z)<25,`${kind}s cannot get to ${s.name}`)}}
     for(const kind of['cache','well'])ok(m.sites.filter(s=>s.kind===kind&&s.home>=0).length===2,`each home base needs one ${kind}`)}
   // the first base: put up the buildings, earn money, make each kind of unit, take a well, sell
   {const m=riverMatch({money:60000}),mine=t=>m.units.filter(u=>u.side===0&&u.type===t&&M.alive(u)),until=(f,s,what)=>{const end=m.t+s;while(!f()&&m.t<end){M.step(m);for(const e of m.events)if(e.kind==='no'&&e.side===0)er.push(`the first base: ${e.why}`);m.events.length=0}ok(f(),`the first base: ${what}`)};
     const home=mine('centre')[0],spotFor=t=>{for(let r=50;r<200;r+=10)for(let a=0;a<24;a++){const x=home.x+Math.cos(a*Math.PI/12)*r,z=home.z+Math.sin(a*Math.PI/12)*r;if(!B.fits(m,0,t,x,z,home.turn))return[x,z]}return null};
     const road=L.down('middle-usa',120);ok(B.fits(m,0,'barracks',road.x,road.z,0),'a building can be put on a road');ok(B.fits(m,0,'barracks',home.x,home.z,0),'a building can be put on another building');
     ok(B.lacks(m,0,'factory'),'a war factory can be built without power');
+    M.order(m,0,{kind:'train',from:home.id,type:'engineer'});until(()=>mine('engineer').length>0,60,'the command centre made no engineers');
     for(const t of['supply','power','barracks','factory','heliport']){const p=spotFor(t);if(!p){er.push(`there is no room at home for a ${t}`);continue}M.order(m,0,{kind:'build',type:t,x:p[0],z:p[1],turn:home.turn,ids:mine('engineer').map(u=>u.id)});until(()=>mine(t).some(B.done),TYPES[t].time*2+90,`the ${t} was not finished`)}
     for(const b of BUILDINGS)for(const t of mine(b).length?TYPES[b].makes:[]){const n=mine(t).length,T=TYPES[t]||UPGRADES[t];M.order(m,0,{kind:'train',from:mine(b)[0].id,type:t});until(()=>UPGRADES[t]?m.sides[0].has.has(t):mine(t).length>n,T.time*2+30,`no ${t} came out of the ${b}`)}
     const e=m.sides[0].earned;until(()=>m.sides[0].earned>=e+MONEY.truck*3,240,'the supply trucks earn nothing');

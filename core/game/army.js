@@ -3,7 +3,8 @@
 // Close to the camera, the real unit stands in for the nearest vehicle of each kind. A building going up rises inside its scaffolding.
 import * as THREE from 'three';
 import {UNITS} from '../../assets/index.js';
-import {flatten,lighter,again,steady} from '../map/la/lighter.js';
+import {gearMeshes,gearParts} from './gear.js';
+import {flatten,lighter,again,steady,join} from '../map/la/lighter.js';
 import {roll} from '../running.js';
 import {setMoving} from '../jet.js';
 import {TYPES} from './rules.js';
@@ -17,7 +18,7 @@ const MARK=new THREE.Color('#ffffff'),BURNT=new THREE.Color('#1d1916'),PLAN=new 
 function pieces(u,type){const nodes=[];if(u.turret&&type!=='heli')nodes.push({node:u.turret,turret:true,axis:UP});for(const r of u.rotors||[])nodes.push({node:r.node,axis:new V(+(r.axis==='x'),+(r.axis==='y'),+(r.axis==='z')),speed:r.speed,wide:r.diameter});
   u.root.updateMatrixWorld(true);const inv=u.root.matrixWorld.clone().invert(),out=[];// what comes and goes: a truck's load, and doors, which are drawn shut or open
   const load=type==='truck'&&u.root.getObjectByName('load'),doors=TYPES[type].house?(u.moving||[]).map(m=>m.node).filter((n,i,a)=>{for(let q=n.parent;q;q=q.parent)if(a.includes(q))return false;return true}):[];if(load)nodes.push({node:load,share:.25,when:u=>u.load>0});for(const n of doors)nodes.push({node:n,share:.04,when:u=>!(u.open>0)});
-  for(const n of nodes)n.node.visible=false;out.push({parts:flatten(u.root)});for(const n of nodes)n.node.visible=true;
+  const gear=gearMeshes(u);for(const n of nodes)n.node.visible=false;for(const m of gear)m.visible=false;out.push({parts:flatten(u.root),gear:gear.length>0});for(const n of nodes)n.node.visible=true;for(const m of gear)m.visible=true;
   const take=n=>{const m=inv.clone().multiply(n.node.matrixWorld),q=new THREE.Matrix3().getNormalMatrix(m),v=new V(),parts=flatten(n.node);for(const p of parts){const P=p.list.position,N=p.list.normal;for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]).applyMatrix4(m);P[i]=v.x;P[i+1]=v.y;P[i+2]=v.z;v.set(N[i],N[i+1],N[i+2]).applyMatrix3(q).normalize();N[i]=v.x;N[i+1]=v.y;N[i+2]=v.z}}
     out.push({...n,parts,pivot:new V().setFromMatrixPosition(m)})};
   nodes.forEach(take);if(doors.length){setMoving(u.moving,{doors:1});u.root.updateMatrixWorld(true);for(const n of doors)take({node:n,share:.04,when:u=>u.open>0})}
@@ -48,7 +49,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
         const made=poses(u,list,most);K.men.push({poses:made.map(levels=>levels.map((l,i)=>copies(l,ROOM.men,i)))});await new Promise(r=>setTimeout(r))}
       K.muzzle=new V(.75,1.4,.1)}
     else{const u=unit.build();calm(u);const ps=pieces(u,type),all=ps.reduce((n,p)=>n+tris(p.parts),0);u.root.updateMatrixWorld(true);K.muzzle=u.muzzle?new V().setFromMatrixPosition(u.muzzle.matrixWorld):new V(0,6,0);
-      K.pieces=ps.map((p,k)=>{let parts=p.parts;const share=p.share||(p.speed?.08:k?.36:ps.some(q=>q.turret)?.64:.8);return{...p,parts:null,levels:most.map((n,i)=>{const made=lighter(parts,Math.max(p.speed?260:120,n*share));parts=again(made);return copies(made,T.house?ROOM.house:ROOM.vehicle,i)})}});
+      K.pieces=ps.map((p,k)=>{let parts=p.parts;const share=p.share||(p.speed?.08:k?.36:ps.some(q=>q.turret)?.64:.8);return{...p,parts:null,levels:most.map((n,i)=>{const gear=p.gear?gearParts(u,i,low):[],made=lighter(parts,Math.max(p.speed?260:120,n*share));parts=again(made);return copies(join(made,gear),T.house?ROOM.house:ROOM.vehicle,i)})}});
       if(T.house){K.tall=0;for(const m of K.pieces[0].levels[1]){m.geometry.computeBoundingBox();K.tall=Math.max(K.tall,m.geometry.boundingBox.max.y)}}
       // a turning rotor is mostly a blur
       for(const p of K.pieces)if(p.speed){const g=new THREE.CircleGeometry(p.wide/2,40);if(p.axis.y)g.rotateX(-Math.PI/2);g.translate(p.pivot.x,p.pivot.y,p.pivot.z);p.blur=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:'#2a2620',transparent:true,opacity:.17,fog:false,side:THREE.DoubleSide,depthWrite:false}),ROOM.vehicle);p.blur.count=0;p.blur.frustumCulled=false;p.blur.renderOrder=4;const all=p.blur;all.onBeforeRender=(r,s)=>{if(s.overrideMaterial)all.count=0};G.add(all)}

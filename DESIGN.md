@@ -294,10 +294,15 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 **Proposed**, how it is done, all in `core/map/light.js`:
 - **Sky:** Table Mountain 1 from Poly Haven (CC0). It is seen, and it also lights the shade.
 - **Higher sun:** 24 degrees on the maps, 16 in the unit viewer. At 16 degrees level ground hardly catches the sun, which is why everything looked equally dull. The viewer keeps its own light, so approved units look the same there.
-- **Cloud shadows** drift over the ground. They are only for looks and hide nothing.
+- **Cloud shadows** are faint and drift slowly over the ground. They are only for looks and hide nothing. The clouds in the sky stand still.
+- **The sun creeps** 12 degrees round in half an hour on Dry River, so shadows shift too slowly to see. There is no day and night. The owner wants this kept small.
 - **Haze** lies in the low land by the river.
 - **Shadows** are about as soft as real ones: sharp close to, softer from the command view. They don't yet get softer further from what casts them.
 - **Ground on Dry River:** greener hollows, straw-coloured rises and bare earth, in patches a few hundred metres wide.
+
+## Lighter units in battle
+
+**Proposed.** `core/map/la/lighter.js` makes them with the simplifier that comes with three.js, which removes the corners that change the shape least. `core/game/gear.js` draws wheels and tracks afresh, because simplifying them left lumps. An Abrams is about 21,000 triangles nearby and 4,800 from the command view, or 9,500 and 3,400 on phones. On a PC the nearest vehicle of each kind is the real model. Wheels and tracks on the light copies don't turn.
 
 ## The first playable battle
 
@@ -307,7 +312,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
 - **What is in:** money, power, putting up buildings, making units, capturing oil wells, selling, repairs, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
 - **What is not:** jets, radar, drones, healing, most upgrades, first-person control, multiplayer, sound.
-- **Each side starts with** a command centre, one team of engineers and $5,000. The first version gave out ready-made armies. The owner turned that down: this is an RTS, so players place buildings and make units from them.
+- **Each side starts with** a command centre and $5,000. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. The build order and the opening money are still being worked out with the owner.
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
 - **Strengths, ranges and speeds** are first guesses, all in `core/game/rules.js`. Real ranges are far longer than a 2 km map allows.

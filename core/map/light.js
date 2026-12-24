@@ -13,13 +13,13 @@ put('fog_pars_fragment','#endif',`
 float kHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float kVal(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(kHash(i),kHash(i+vec2(1,0)),f.x),mix(kHash(i+vec2(0,1)),kHash(i+vec2(1,1)),f.x),f.y);}
 // 0 in the sun, 1 under a cloud. Clouds are longer the way the sun shines, because it is low
-float underCloud(vec3 w){const vec2 k=vec2(${n(SUN.x/Math.hypot(SUN.x,SUN.z))},${n(SUN.z/Math.hypot(SUN.x,SUN.z))});vec2 p=w.xz-kSun.xz/kSun.y*w.y;p=vec2(dot(p,k)/330.,(p.y*k.x-p.x*k.y)/205.)+vec2(fogColor.r,fogColor.r*.35);
-  return smoothstep(.53,.68,kVal(p+7.3)*.60+kVal(p*2.3+1.7)*.27+kVal(p*5.1)*.13);}
+float underCloud(vec3 w){const vec2 k=vec2(${n(SUN.x/Math.hypot(SUN.x,SUN.z))},${n(SUN.z/Math.hypot(SUN.x,SUN.z))});vec2 p=w.xz-kSun.xz/kSun.y*w.y;p=vec2(dot(p,k)/360.,(p.y*k.x-p.x*k.y)/235.)+vec2(fogColor.r,fogColor.r*.35);
+  return smoothstep(.50,.72,kVal(p+7.3)*.60+kVal(p*2.3+1.7)*.27+kVal(p*5.1)*.13);}
 #endif`);
 put('fog_fragment','float f=1.-exp(','float low_=0.;if(fogColor.b<.99){float y_=cameraPosition.y+wd.y*length(vViewPosition);low_=(1.-exp(-vFogDepth*fogDensity*2.4))*exp(-max(y_-fogColor.g,0.)/11.)*.20;}\ngl_FragColor.rgb=mix(gl_FragColor.rgb,mix(airCol(normalize(vec3(wd.x,.05,wd.z))),vec3(.66,.54,.40),.45),low_);float f=1.-exp(');
 put('lights_fragment_begin','getDirectionalLightInfo( directionalLight, directLight );',`getDirectionalLightInfo( directionalLight, directLight );
 		#ifdef USE_FOG
-		if(fogColor.b<.99)directLight.color*=1.-.72*underCloud(cameraPosition+geometryPosition*mat3(viewMatrix));
+		if(fogColor.b<.99)directLight.color*=1.-.50*underCloud(cameraPosition+geometryPosition*mat3(viewMatrix));
 		#endif`);
 // the photograph has its sun at 12.9 degrees and ours stands a little higher, so the sky is stretched to meet it
 const EL=Math.asin(SUN.y)*180/PI,AT=12.88,DOME=`uniform sampler2D tSky;varying vec3 vD;${AIR}
@@ -38,9 +38,11 @@ export async function daylight(scene,renderer,{low=false,base,floor=-1e4}={}){
   const tex=await new THREE.TextureLoader().loadAsync(`${base}sky/${low?'sky-low':'sky'}.webp`);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;
   const P=new THREE.PMREMGenerator(renderer),E=new THREE.Scene(),d=dome(tex,0);E.add(d);scene.environment=P.fromScene(E,0,1,9000).texture;P.dispose();d.geometry.dispose();d.material.dispose();scene.environmentIntensity=1.2;
   const sky=dome(tex,1),sun=new THREE.DirectionalLight('#ffcd96',7.4),size=low?2048:4096;scene.add(sky,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.setScalar(size);sun.shadow.bias=-.00025;
-  const tick=T=>scene.fog.color.setRGB(1.35+T*.011,floor,0,THREE.LinearSRGBColorSpace);tick(0);
+  const tick=T=>scene.fog.color.setRGB(1.35+T*.005,floor,0,THREE.LinearSRGBColorSpace);tick(0);
   // hs: half the width the shadow picture covers. Edges are about as soft as real ones: a hand's width close to, half a metre from the command view
   const blur=hs=>sun.shadow.radius=Math.max(1.4,Math.min(low?3:7,(.09+hs*.0018)*size/(2*hs)));blur(200);
-  return{sky,sun,tick,blur}}
+  // the sun creeps round by 12 degrees in half an hour and then stays. Too slow to see, but the shadows are not where they were
+  const at=new THREE.Vector3(),turned=T=>-.105+.21*Math.min(1,T/1800),toSun=T=>at.copy(SUN).applyAxisAngle(THREE.Object3D.DEFAULT_UP,turned(T));
+  return{sky,sun,tick,blur,turned,toSun}}
 // more samples for the soft edges, where the device can take it
 export function fineShadows(){const s=CHUNK.shadowmap_pars_fragment,i=s.indexOf('shadow = ('),j=s.indexOf(') * 0.2;',i);if(i<0||j<0)return;CHUNK.shadowmap_pars_fragment=s.slice(0,i)+'shadow=0.;for(int k_=0;k_<12;k_++)shadow+=texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(k_,12,phi)*radius,shadowCoord.z));shadow/=12.;'+s.slice(j+8)}
