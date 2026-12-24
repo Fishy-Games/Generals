@@ -110,7 +110,7 @@ In `core/base.js`, for buildings that players use. Call one by the name in the m
 | Fence panel | `fencePanel` | Cast fence panel with rows of raised diamonds, w along x |
 | Tooth | `tooth` | Concrete pyramid that stops tanks |
 | Turf | `turf` | Blades of dry grass on a bank of earth, following f(u,v) |
-| Arch shed | `archShed` | Curved corrugated steel shelter, r high, L long on x, open at both ends |
+| Arch shed | `archShed` | Curved hospitalSheet steel shelter, r high, L long on x, open at both ends |
 | Block | `block` | Light pieces for things there are many of: a plain box (12 triangles), a thin ring, a slatted grille |
 | Ring | `ring` |  |
 | Grille | `grille` |  |
@@ -215,6 +215,18 @@ In `core/base.js`, for buildings that players use. Call one by the name in the m
 | Fuel tank | `fuelTank` | Steel fuel tank lying on two concrete saddles along x, L long and r half as thick, its middle at height y |
 | Heli sheet | `heliSheet` | Corrugated metal roof slope from the eave line a-c up to the ridge line e-f, ribs running up it |
 | Wind gauge | `windGauge` | Small wind gauge: three cups that spin about their own post |
+| Jack | `jack` | Screw jack standing on a timber pad at the origin, its head at height h |
+| Cables | `cables` | Bundle of n cables lying along a list of [x,z] points at height y |
+| Ram | `ram` | The rod hangs on the lifted part, so its own lift is taken off again and both halves stay in one line |
+| Arch | `arch` | Top(z) is its height at z from the middle |
+| Tent end | `tentEnd` | Flat end of a tent at x, seen from both sides. holes: doorways [z0,z1,y0,y1], drawn about the tent's middle line |
+| Duct | `duct` | Ribbed hose for warm or cold air along a list of points |
+| Cross panel | `crossPanel` | White cross on green, the international first-aid sign, painted flat or laid over a curved sheet f(u,v). Never a red cross: that is protected by law |
+| Ward bed | `wardBed` | Bed for a ward, 2.0 x 0.75 m: the head at z=0, the foot towards +z. With its locker and drip stand |
+| Stretcher | `stretcher` | Folding stretcher, 2.29 x 0.58 m along x, on two trestles |
+| Ward screen | `wardScreen` | Folding cloth screen, n leaves along x, standing in a zigzag |
+| Hospital brick | `hospitalBrick` | Brick wall L long: raised bricks in running bond over a mortar face. holes: openings [u0,u1,v0,v1]. Each brick is one flat face, so a long wall stays cheap |
+| Hospital sheet | `hospitalSheet` | HospitalSheet sheet over a flat four-sided patch, waves running from edge a-b to edge d-c. Seen from both sides |
 
 ## Units
 
