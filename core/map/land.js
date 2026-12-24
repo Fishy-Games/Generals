@@ -17,8 +17,8 @@ export const PLOTS=[
 for(const p of PLOTS){[p.x,p.z]=spot(p.along,p.across);p.y=H(p.x,p.z);p.turn=trackTurn(p.along)}
 // one-off generated props. r is the radius of ground kept clear for each, and level ones stand on flattened ground
 // READY names the ones whose model is in assets/props; the others only keep their ground clear until it is
-export const READY=['burnt-car','burnt-bus','shelled-house','collapsed-house','rubble-heap','stone-well','water-tower','market-stall'];
-export const LANDMARKS=[['shelled-house',134,-17,7,-90,1],['collapsed-house',134,17,7,20,1],['burnt-bus',90,6.7,0,8,0],['burnt-car',57,-6.3,2.8,160,0],['rubble-heap',62,28,3.5,40,0],['stone-well',63,-26,2.2,0,1],['water-tower',29,31,6,50,0],['market-stall',52,6.6,2.2,-80,0]]
+export const READY=['burnt-car','burnt-bus','shelled-house','collapsed-house','rubble-heap','stone-well','water-tower','market-stall','petrol-station'];
+export const LANDMARKS=[['shelled-house',134,-17,7,-90,1],['collapsed-house',134,17,7,20,1],['burnt-bus',90,6.7,0,8,0],['burnt-car',57,-6.3,2.8,160,0],['rubble-heap',62,28,3.5,40,0],['stone-well',63,-26,2.2,0,1],['water-tower',29,31,6,50,0],['market-stall',52,6.6,2.2,-80,0],['petrol-station',22,-16,7.3,0,1]]
   .map(([id,along,across,rad,turn,level])=>{const[x,z]=spot(along,across);return{id,along,across,r:rad||6,turn,level:!!level,x,z,y:H(x,z)}});
 // shell craters: middle, radius, depth
 export const CRATERS=[[88,-5.5,3.4,.9],[70,7,2.6,.7],[106,4.6,3,.8],[34,-9,4,1.1],[-38,10,4.6,1.3],[24,12,2.4,.6],[92,27,3.6,1],[-52,-13,3.2,.9]].map(([a,b,r,d])=>{const[x,z]=spot(a,b);return{x,z,r,d}});

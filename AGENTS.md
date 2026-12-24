@@ -132,6 +132,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/map/`, `map.html` | The map: layout, ground, plants, buildings, clutter, and its viewer |
 | `assets/map/` | Free textures and models for the map, with their sources |
 | `ASSETS.md` | Every outside asset, its source and licence. Written by `npm run sources` |
+| `CATALOGUE.md` | Everything we already have that can be used again. Look here before bringing in or generating anything new. Written by `npm run sources` |
 | `core/viewer.js` | Camera, zoom, input |
 | `tools/` | Checker, renderer, exporter |
 | `godot/` | Godot test project |

@@ -1,0 +1,35 @@
+{
+  "id": "petrol-station",
+  "name": "Shelled petrol station",
+  "building": true,
+  "longest": 12.5,
+  "turn": 0,
+  "madeByAI": true,
+  "picture": {
+    "generator": "GPT Image 2.6 through Higgsfield",
+    "date": "2026-12-24",
+    "prompt": "Single small abandoned roadside petrol station in a dry Mediterranean town, war damaged: a flat rusted steel canopy held up on two thick square concrete columns, joined to a small single storey concrete kiosk with broken windows and an open doorway, two plain old battered fuel pumps on a raised concrete island under the canopy, all standing on one cracked concrete slab, canopy edge bent and pitted by shrapnel, one kiosk corner blown open showing blockwork and bent reinforcing bars, dusty faded cream and pale blue paint, worn realistic materials, no logos, no badges, no lettering, no numbers, no signs, no people, no cars, no plants, photorealistic, one single object, whole object in frame with space around it, three-quarter view from slightly above, soft even overcast light, no cast shadow, plain light grey background"
+  },
+  "model": {
+    "generator": "Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield",
+    "date": "2026-12-24",
+    "from": "source.png",
+    "settings": "Gen-2.5-High, 20K Triangle, PBR",
+    "job": "4d85a11c-bf36-4fe7-921a-c6644985dcee"
+  },
+  "licence": {
+    "checked": "2026-12-24",
+    "commercialUse": "Allowed. Higgsfield terms section 4.4 does not restrict commercial use of outputs, and Hyper3D terms section 5 does not limit use of Rodin outputs. No ban on publishing outputs was found in either",
+    "terms": [
+      "https://higgsfield.ai/terms-of-use-agreement",
+      "https://hyper3d.ai/legal/terms"
+    ],
+    "termsDate": "Higgsfield: 16 December 2026. Hyper3D: undated",
+    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.png. Outputs may not be unique",
+    "note": "Our reading of the terms, not legal advice"
+  },
+  "known": [
+    "Made from one picture, so the back is the generator's guess",
+    "No lighter version yet"
+  ]
+}

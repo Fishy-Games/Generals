@@ -2,7 +2,7 @@
 
 Everything in the game that we did not make in our own code. **Don't edit this file:** it is written by `npm run sources` from `assets/map/*/sources.json` and `assets/props/*/prop.json`.
 
-Units and everything else built in code are our own work and are not listed.
+Units and everything else built in code are our own work and are not listed. For everything we have to use again, see [CATALOGUE.md](CATALOGUE.md).
 
 ## What each licence allows
 
@@ -100,6 +100,7 @@ This is our reading of the licences, not legal advice.
 | Burnt-out saloon car | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/burnt-car/` |
 | Collapsed house | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/collapsed-house/` |
 | Wrecked market stall | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/market-stall/` |
+| Shelled petrol station | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/petrol-station/` |
 | Heap of demolition rubble | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/rubble-heap/` |
 | Ruined wall corner | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5 Fast, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/ruined-wall/` |
 | Shelled two storey house | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/shelled-house/` |

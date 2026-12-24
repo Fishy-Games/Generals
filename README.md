@@ -14,11 +14,11 @@ It runs in the browser on a computer or phone. Choose a unit and a movement from
 
 [![The main street](docs/map-street.jpg)](https://fishy-games.github.io/Generals/map.html)
 
-A small war-torn town on a dry coast, from the command view down to standing in the street. It has 16 buildings, some whole and some shelled or collapsed, with a checkpoint, a barricade, craters, trees, grass and street clutter. Use **Go to** in the corner to jump to a place.
+A small war-torn town on a dry coast, from the command view down to standing in the street. It has 19 buildings, some whole and some shelled or collapsed, with a checkpoint, a barricade, craters, trees, grass and street clutter. Use **Go to** in the corner to jump to a place.
 
 [![The town from above](docs/map-town.jpg)](https://fishy-games.github.io/Generals/map.html#town)
 
-It needs a decent graphics card at full detail. Phones get a lighter version by themselves, and adding `?low` to the address gives you the same one. It has not been tested on a real phone yet.
+It needs a decent graphics card at full detail. Phones get a lighter version by themselves, and adding `?low` to the address gives you the same one.
 
 ### Landmarks
 
@@ -28,11 +28,11 @@ Tap a picture to go there.
 |---|---|---|
 | [![Burnt bus](docs/burnt-bus.jpg)](https://fishy-games.github.io/Generals/map.html#burnt-bus)<br>**Burnt bus**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#burnt-bus) · [Record](assets/props/burnt-bus/prop.json) | [![Burnt car](docs/burnt-car.jpg)](https://fishy-games.github.io/Generals/map.html#burnt-car)<br>**Burnt car**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#burnt-car) · [Record](assets/props/burnt-car/prop.json) | [![Market stall](docs/market-stall.jpg)](https://fishy-games.github.io/Generals/map.html#market-stall)<br>**Market stall**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#market-stall) · [Record](assets/props/market-stall/prop.json) |
 | [![Stone well](docs/stone-well.jpg)](https://fishy-games.github.io/Generals/map.html#stone-well)<br>**Stone well**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#stone-well) · [Record](assets/props/stone-well/prop.json) | [![Rubble heap](docs/rubble-heap.jpg)](https://fishy-games.github.io/Generals/map.html#rubble-heap)<br>**Rubble heap**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#rubble-heap) · [Record](assets/props/rubble-heap/prop.json) | [![Fallen water tower](docs/water-tower.jpg)](https://fishy-games.github.io/Generals/map.html#water-tower)<br>**Fallen water tower**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#water-tower) · [Record](assets/props/water-tower/prop.json) |
-| [![Shelled house](docs/shelled-house.jpg)](https://fishy-games.github.io/Generals/map.html#shelled-house)<br>**Shelled house**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#shelled-house) · [Record](assets/props/shelled-house/prop.json) | [![Collapsed house](docs/collapsed-house.jpg)](https://fishy-games.github.io/Generals/map.html#collapsed-house)<br>**Collapsed house**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#collapsed-house) · [Record](assets/props/collapsed-house/prop.json) |  |
+| [![Shelled house](docs/shelled-house.jpg)](https://fishy-games.github.io/Generals/map.html#shelled-house)<br>**Shelled house**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#shelled-house) · [Record](assets/props/shelled-house/prop.json) | [![Collapsed house](docs/collapsed-house.jpg)](https://fishy-games.github.io/Generals/map.html#collapsed-house)<br>**Collapsed house**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#collapsed-house) · [Record](assets/props/collapsed-house/prop.json) |[![Petrol station](docs/petrol-station.jpg)](https://fishy-games.github.io/Generals/map.html#petrol-station)<br>**Petrol station**<br>[See it in 3D](https://fishy-games.github.io/Generals/map.html#petrol-station) · [Record](assets/props/petrol-station/prop.json) |
 
-These eight, and the truck wreck and ruined wall, were made with an AI generator. The town's buildings are built in code. Ground, plants and clutter use free CC0 textures and models.
+These nine, and the truck wreck and ruined wall, were made with an AI generator. The town's other buildings are built in code. Ground, plants and clutter use free CC0 textures and models.
 
-**[ASSETS.md](ASSETS.md) lists every outside asset, where it came from and what its licence allows.**
+**[CATALOGUE.md](CATALOGUE.md) lists everything we already have to build with. Look there before bringing in anything new.** **[ASSETS.md](ASSETS.md) lists every outside asset, where it came from and what its licence allows.**
 
 ## The buildings
 

@@ -22,7 +22,7 @@ export function page(list){const used=[...new Set(list.map(e=>e.licence))];const
 
 Everything in the game that we did not make in our own code. **Don't edit this file:** it is written by \`npm run sources\` from \`assets/map/*/sources.json\` and \`assets/props/*/prop.json\`.
 
-Units and everything else built in code are our own work and are not listed.
+Units and everything else built in code are our own work and are not listed. For everything we have to use again, see [CATALOGUE.md](CATALOGUE.md).
 
 ## What each licence allows
 
@@ -38,4 +38,4 @@ This is our reading of the licences, not legal advice.
 |---|---|---|---|---|---|
 ${list.map(e=>`| ${cell(e.name)} | ${cell(e.author)} | ${e.licence} | ${String(e.source).split(' ').map((u,i,a)=>`[${e.licence==='AI output'?'terms':'page'}${a.length>1?' '+(i+1):''}](${u})`).join(', ')} | ${cell(e.changed)} | ${files(e.files)} |`).join('\n')}
 `}
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const{list,bad}=collect();fs.writeFileSync('ASSETS.md',page(list));bad.forEach(b=>console.log('FAIL '+b));console.log(`ASSETS.md: ${list.length} assets`);process.exit(bad.length?1:0)}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const{list,bad}=collect();fs.writeFileSync('ASSETS.md',page(list));const c=await(await import('./catalogue.mjs')).catalogue();fs.writeFileSync('CATALOGUE.md',c.page);bad.push(...c.bad);bad.forEach(b=>console.log('FAIL '+b));console.log(`ASSETS.md: ${list.length} assets. CATALOGUE.md written`);process.exit(bad.length?1:0)}

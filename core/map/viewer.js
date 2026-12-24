@@ -14,7 +14,7 @@ const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),LOW
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 // places to jump to, from the menu or with a link such as map.html#burnt-bus: name, metres along the track, metres across, zoom, direction, tilt
 const PLACES={town:['The whole town',78,0,.03,.9],street:['Main street',40,0,1,-2.2],checkpoint:['Checkpoint',33,0,.55,1],barricade:['Barricade',74,0,.6,.6],
-  'burnt-car':['Burnt car',57,-5.5,.72,1.2,.25],'burnt-bus':['Burnt bus',90,6.7,.5,.9],'market-stall':['Market stall',52,6.6,.62,1],'stone-well':['Stone well',63,-26,.68,.6],'rubble-heap':['Rubble heap',62,28,.62,3.6],'water-tower':['Fallen water tower',29,31,.45,.6],'shelled-house':['Shelled house',134,-17,.4,.6],'collapsed-house':['Collapsed house',134,17,.4,.6]};
+  'burnt-car':['Burnt car',57,-5.5,.72,1.2,.25],'burnt-bus':['Burnt bus',90,6.7,.5,.9],'market-stall':['Market stall',52,6.6,.62,1],'stone-well':['Stone well',63,-26,.68,.6],'rubble-heap':['Rubble heap',62,28,.62,3.6],'water-tower':['Fallen water tower',29,31,.45,.6],'shelled-house':['Shelled house',134,-17,.4,.6],'collapsed-house':['Collapsed house',134,17,.4,.6],'petrol-station':['Petrol station',22,-15,.38,.5,-.25]};
 async function boot(){
   const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;
   // a phone that can't run one part's paint would leave a hole there: say so, and draw the ground in a plain colour

@@ -1,6 +1,7 @@
 {
   "id": "collapsed-house",
   "name": "Collapsed house",
+  "building": true,
   "longest": 10.5,
   "turn": 0,
   "madeByAI": true,

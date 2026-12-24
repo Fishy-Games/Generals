@@ -1,6 +1,7 @@
 {
   "id": "shelled-house",
   "name": "Shelled two storey house",
+  "building": true,
   "longest": 9,
   "turn": 0,
   "madeByAI": true,
