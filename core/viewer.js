@@ -64,13 +64,13 @@ async function boot(){
   if(tk.launcher&&meta.launcher!=='always'){for(const n of['Standard kit','Anti-tank upgrade'])kit.add(new Option(n));kit.hidden=false;kit.onchange=()=>{arm(kit.selectedIndex===1);if(!kit.selectedIndex&&/^rocket/.test(choice))choice=clipBox.value='';kit.blur()}}
   const clipBox=$('clip');if(actors.length){clipBox.add(new Option('Standing by',''));for(const n of clipNames(tk))clipBox.add(new Option({pinned:'Pinned down',suppress:'Suppressing fire'}[n]||n[0].toUpperCase()+n.slice(1).replace('_',' '),n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^rocket/.test(choice)&&!kit.selectedIndex&&kit.options.length){kit.selectedIndex=1;arm(true)}clipBox.blur()}}
   // vehicles: run the wheels and tracks on the spot, each side at its own speed in metres a second
-  const gaze=new THREE.Object3D();if(tk.rotors)tk.root.add(gaze);const levers={},hinged=tk.moving?.length,jet=hinged&&!tk.running&&!tk.rotors?.length;let turned=0,speed=0,nod=tk.pump?.start||0;
+  const gaze=new THREE.Object3D(),looks=tk.rotors||tk.running&&!tk.turret;if(looks)tk.root.add(gaze);const levers={},hinged=tk.moving?.length,jet=hinged&&!tk.running&&!tk.rotors?.length;let turned=0,speed=0,nod=tk.pump?.start||0;
   const steers=tk.running?.wheels.some(w=>w.steerNode),DRIVE={'':[0,0],'Drive forward':[3,3],'Reverse':[-2,-2],...steers?{'Turn left':[1.5,2,1],'Turn right':[2,1.5,-1]}:{'Turn left':[-1.2,1.2],'Turn right':[1.2,-1.2]}},went=[0,0];let lock=0;
   if(tk.running){for(const n of[...Object.keys(DRIVE),...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^Doors/.test(choice)&&tk.exit&&zt<=.9){yt=3.75;pt=.12;zt=Math.max(zt,.72)}clipBox.blur()}} // troop doors are at the back, so swing round to see them
   // nobody climbs into a building, so the zoom stops outside it
   const most=house?.82:1;if(house)$('b2').hidden=true;
   if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
-  if(tk.states){for(const n in tk.states)clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>{showState(tk,clipBox.value);r.shadowMap.needsUpdate=true;shown=T;clipBox.blur()}}
+  if(tk.states){const box=tk.running||tk.rotors?kit:clipBox;box.setAttribute('aria-label','Choose how it looks');for(const n in tk.states)box.add(new Option(n));box.hidden=false;box.onchange=()=>{showState(tk,box.value);r.shadowMap.needsUpdate=true;shown=T;box.blur()}} // a truck has its movements in the other menu
   if(tk.rotors?.length){for(const n of['Rotors stopped','Rotors turning',...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
@@ -95,13 +95,13 @@ async function boot(){
   const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),M4=new THREE.Matrix4(),up=new THREE.Vector3(0,1,0);
   function view(){
     // aircraft: the pilot looks round without turning the aircraft, and a gun that follows his head turns as far as it can
-    const lim=meta.turnLimit?meta.turnLimit*.01745:9;if(tk.rotors){gaze.rotation.y=ty;if(tk.turret){tk.turret.rotation.y=Math.max(-lim,Math.min(lim,ty));tk.gun.rotation.z=gp}}else if(tk.turret){tk.turret.rotation.y=ty;tk.gun.rotation.z=gp}else if(!house)tk.root.rotation.y=ty-W.HEAD;tk.root.updateMatrixWorld(true);
+    const lim=meta.turnLimit?meta.turnLimit*.01745:9;if(looks){gaze.rotation.y=ty;if(tk.turret){tk.turret.rotation.y=Math.max(-lim,Math.min(lim,ty));tk.gun.rotation.z=gp}}else if(tk.turret){tk.turret.rotation.y=ty;tk.gun.rotation.z=gp}else if(!house)tk.root.rotation.y=ty-W.HEAD;tk.root.updateMatrixWorld(true);
     const o=Math.min(1,z/.84),port=Math.max(1,1.35/wide());
     const dist=Math.exp(mix(Math.log(105),Math.log(close),Math.pow(o,.92)))*port,ph=mix(.98,.055,ss(.0,.86,o))+pit,look=mix(.5,lookY,ss(.3,.9,o));
     A.set(Math.sin(yaw)*Math.cos(ph)*dist,look+Math.sin(ph)*dist,Math.cos(yaw)*Math.cos(ph)*dist);A.y=Math.max(A.y,W.H(A.x,A.z)+.45);
     M4.lookAt(A,B.set(0,look,0),up);Q.setFromRotationMatrix(M4);
     const f=ss(.85,.98,z);let fov=mix(34,31,ss(.2,.8,o));
-    if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection((tk.rotors?gaze:tk.turret||tk.root).matrixWorld).add(eye);
+    if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection((looks?gaze:tk.turret||tk.root).matrixWorld).add(eye);
       M4.lookAt(eye,d,up);Q2.setFromRotationMatrix(M4);A.lerp(eye,f);A.y+=Math.sin(f*Math.PI)*1.6;Q.slerp(Q2,f);fov=mix(fov,wide()<1?72:52,f)}
     C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6;const hs=Math.max(house?meta.contact[0]*2.2:Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
