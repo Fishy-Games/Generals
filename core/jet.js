@@ -61,7 +61,9 @@ export const JET_MOVES={'Parked':{},'Control check':{sweep:true},'Weapon bays op
 export const CARRIER_MOVES={'Standing by':{to:{}},'Doors open':{to:{doors:1}},'Missiles ready':{to:{missiles:1}},'Packed for travel':{to:{travel:1}},'Jacks down':{to:{jacks:1}}};
 const MOVES={...JET_MOVES,...CARRIER_MOVES};
 // the movements this unit's own hinges can make
-export const movesOf=u=>u.running||u.spawn||u.rotors?.length?Object.fromEntries(Object.entries(CARRIER_MOVES).filter(([,m])=>u.spawn&&!Object.keys(m.to).length||Object.keys(m.to).some(c=>u.moving.some(p=>c in p.moves)))):Object.fromEntries(Object.entries(JET_MOVES).filter(([,m])=>!m.to||Object.keys(m.to).some(c=>u.moving?.some(p=>c in p.moves))));
+// a plane with propellers has a jet's levers and a carrier's doors
+export const propPlane=u=>!!u.rotors?.length&&u.rotors.every(r=>r.axis==='x');
+export const movesOf=u=>propPlane(u)?Object.fromEntries(Object.entries({'Control check':JET_MOVES['Control check'],'Weapon bays open':JET_MOVES['Weapon bays open'],'Doors open':CARRIER_MOVES['Doors open'],'Gear up':JET_MOVES['Gear up']}).filter(([,m])=>!m.to||Object.keys(m.to).some(c=>u.moving?.some(p=>c in p.moves)))):u.running||u.spawn||u.rotors?.length?Object.fromEntries(Object.entries(CARRIER_MOVES).filter(([,m])=>u.spawn&&!Object.keys(m.to).length||Object.keys(m.to).some(c=>u.moving.some(p=>c in p.moves)))):Object.fromEntries(Object.entries(JET_MOVES).filter(([,m])=>!m.to||Object.keys(m.to).some(c=>u.moving?.some(p=>c in p.moves))));
 const TIME={travel:4,jacks:3,doors:3,missiles:2,gear:6,bays:2.5,canopy:6,pitch:.5,roll:.5,yaw:.5}; // seconds from one end to the other
 // moves the levers towards the chosen movement for dt seconds. True while anything is still turning
 export function runMoves(moving,state,name,dt){const m=MOVES[name]||{},to={...m.to},s=state.t=m.sweep?(state.t||0)+dt:0;

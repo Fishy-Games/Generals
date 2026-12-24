@@ -1,7 +1,7 @@
 // What can be tuned: the limits of every number in data.js, how to apply changes to it, and how to write the file. Used by the battle, the tuning panel, the wiki and the checker.
 // A change is a path and a value, such as {'m1a2-abrams/weapons/0/reload': 8}. A unit's path starts with its id, the rest of the game's with 'game', keys with 'keys'.
 export const ARMOUR={heavy:'Tanks',light:'Other vehicles',foot:'Soldiers',air:'Aircraft',house:'Buildings'};
-export const KINDS={shell:'Shell',bullet:'Bullets',burst:'Cannon rounds',missile:'Missile or rocket',charge:'Charge, placed by hand',flare:'Flares'};
+export const KINDS={shell:'Shell',bullet:'Bullets',burst:'Cannon rounds',missile:'Missile or rocket',bomb:'Bombs',charge:'Charge, placed by hand',flare:'Flares'};
 // field: [name, unit, least, most, step, what it does]
 export const FIELDS={
   health:['Hitpoints','',1,20000,10,'How much damage it takes before it is destroyed'],armour:['Armour type','',ARMOUR,'','','Decides which damage number of a weapon counts'],

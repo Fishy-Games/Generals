@@ -96,8 +96,8 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Mi-26 | Russia | aircraft | The same | Black Hawk | Decided | **Done** |
 | Mi-8/17 | Russia | aircraft | Carries a squad | Black Hawk | Decided | **Done** |
 | Su-57 | Russia | aircraft | Fighter jet | F-22 | Decided | **Done** |
-| AC-130 | USA | aircraft | Circles and fires down | Chinook (big fuselage), Reaper (propeller) | Decided | Claimed: Claude, 2026-12-25 |
-| Tu-95 | Russia | aircraft | Bombing passes | Mi-26 (big fuselage), Orion (propeller) | Decided | Claimed: Claude, 2026-12-25 |
+| AC-130 | USA | aircraft | Circles and fires down | Chinook (big fuselage), Reaper (propeller) | Decided | **Done** |
+| Tu-95 | Russia | aircraft | Bombing passes | Mi-26 (big fuselage), Orion (propeller) | Decided | **Done** |
 
 ### How a vehicle or aircraft is made
 
