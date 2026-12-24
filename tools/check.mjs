@@ -168,6 +168,7 @@ for(const[id,load]of Object.entries(UNITS)){
     trips++;const late=us.filter(u=>!(Math.hypot(u.x-X,u.z-Z)<130));ok(!late.length,`${late.length} units sent to ${v.name} (${half>0?'west':'east'}) did not get there, such as a ${late[0]?.type} ${late[0]&&Math.round(Math.hypot(late[0].x-X,late[0].z-Z))} m away`);ok(!inside,`units on the way to ${v.name} stood inside a building ${inside} times`)}
   er.push(...(await import('./orders.mjs')).test()); // standing orders, passengers and planes
   er.push(...(await import('./ammo.mjs')).test()); // ammunition, rearming and weak zones
+  er.push(...(await import('./shots.mjs')).test()); // shots in the air
   er.push(...(await import('./bases.mjs')).test()); // the build range, the mobile command post, the radar's drone
   await fights;ok(out[0].mark===out[1].mark,'the same battle came out differently the second time');for(const f of out){ok(!f.broken,`${f.broken} has a broken position`);ok(!f.inside,`units stood inside a building ${f.inside} times`);ok(f.earned.every(n=>n>20000),`a computer player earned only $${Math.min(...f.earned)}`)}
   ok(out.slice(1,4).filter(f=>f.winner===0).length>1,'Normal does not beat Easy most of the time');ok(out.slice(4).filter(f=>f.winner===0).length>1,'Hard does not beat Normal most of the time');

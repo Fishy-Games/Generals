@@ -28,6 +28,7 @@ const $ = n => '$' + n.toLocaleString('en'),
   who = t => t.name[SPECS[1][Object.keys(TYPES).find(k => TYPES[k].role === t.role)] === t ? 1 : 0],
   now = '<b class="now">In the battle now.</b> ',
   plan = '<b class="plan">Planned, not built yet.</b> ',
+  real = w => (w.real ? w.real.toLocaleString('en') + ' m' : '–'),
   mins = s => (s % 60 ? `${s} seconds` : s === 60 ? '1 minute' : `${s / 60} minutes`);
 const table = (head, rows) =>
   `<div class="wide"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -62,7 +63,7 @@ ${table(
     .flatMap(t => t.weapons.map(w => [w.name, who(t), ...Object.keys(armour).map(a => w.damage[a] || '–')])),
 )}
 <p>A dash means it can't fire at that target. A rifle squad's damage falls as it loses men.</p>
-<h2>Does it hit?</h2><p>A shot hits ${Math.round(HIT.still * 100)}% of the time when the target stands still, and ${Math.round(HIT.moving * 100)}% when it moves. Buildings are always hit. Hills, walls and houses block a shot completely.</p>
+<h2>Does it hit?</h2><p>A shot hits ${Math.round(HIT.still * 100)}% of the time when the target stands still, and ${Math.round(HIT.moving * 100)}% when it moves. Over the second half of the range that drops, down to ${Math.round(HIT.far * 100)}% of it at the very end. Buildings in range are always hit. More in [[range|Range and how shots fly]].</p>
 <h2>Weak zones</h2><p>${now}The side a hit comes from matters. A tank takes about two thirds of the damage at the front and nearly double at the back, so go round it. Each unit's page shows its zones.</p><ul><li>A small part, such as the turret ring, the tracks or a head, has its own chance to be hit. The rest go to the big part on that side.</li><li>The Javelin and the Kornet come down on the roof, and so does everything a helicopter fires at the ground.</li><li>Guns on the ground hit a flying helicopter from below.</li><li>A tank's turret keeps its thick front turned to what it shoots at. Standing still, the hull turns that way too.</li><li>In a battle, a hit on a weak zone by the units you selected shows how much more it did.</li></ul>
 <h2>What beats what</h2>${table(
       ['Unit', 'Good against', 'Weak against'],
@@ -70,6 +71,22 @@ ${table(
         .filter(t => t.move)
         .map(t => [t.role, t.good, t.weak]),
     )}`,
+  },
+  {
+    id: 'range',
+    title: 'Range and how shots fly',
+    about: 'Why a shot falls short, and how to get close enough',
+    body: `
+<p>${now}Every shell, burst and missile really flies across the map. It takes time, it drops, and it lands somewhere.</p>
+<h2>Too far away</h2><ul><li>Click an enemy and your units fire at it <b>from where they stand</b>. They don't drive closer.</li><li>Beyond its range a shot hits the ground short of the target. The ammunition is gone.</li><li>Point at an enemy to see how far it is. A red dashed line shows how far your units reach.</li><li>A unit without an order fires by itself, but only at what is in range. It doesn't go after what it can't reach.</li><li>To close in, move them, or use <b>Attack</b> and click the ground or the enemy. They stop to fight at the end of their range.</li><li>Told to fire at something too far away, a unit uses only the weapon that reaches furthest.</li><li>Planes are different: they can't stand still, so they fly to their target.</li></ul>
+<h2>In the air</h2><ul><li><b>Shells, cannon rounds and bullets</b> fly in a curve. They are aimed where a moving target will be.</li><li><b>Missiles</b> steer to their target and can follow one that turns away. They burn out when they have flown too far.</li><li><b>Bombs</b> fall.</li><li>An enemy vehicle or building in the way takes the hit instead. Your own units are never hit.</li><li>A shot that misses goes on until it hits the ground, a hill or a house.</li><li>What counts is the side the shot came from, even if whoever fired it has moved since.</li></ul>
+<h2>How far each weapon reaches</h2>${table(
+      ['Weapon', 'Fired by', 'Range in the game', 'Real range', 'Shot flies at'],
+      both
+        .filter(t => t.weapons.length)
+        .flatMap(t => t.weapons.map(w => [w.name, who(t), w.range + ' m', real(w), w.velocity + ' m/s'])),
+    )}
+<p>The map is 2 km across, so real ranges don't fit. Long ones are shortened much more than short ones, and both sides get the same. Helicopters and anti-aircraft missiles don't follow that exactly, to keep the game fair. A dash means we have no published figure we trust. All of it is Proposed.</p>`,
   },
   {
     id: 'ammunition',
@@ -300,7 +317,8 @@ export const GLOSSARY = [
   ['Proposed', 'A starting point, free to change', 'states'],
   ['Queue', 'What a building has been told to make, up to 5 at a time', 'base'],
   ['Radar', 'Lets air defence find aircraft from further away', 'sight'],
-  ['Range', 'The furthest a weapon can hit, in metres'],
+  ['Range', 'The furthest a weapon can hit, in metres. Fired at something further away, the shot falls short', 'range'],
+
   ['Rally point', 'Where new units go when they leave a building', 'base'],
   ['Reactive armour', 'Blocks on a vehicle that burst outwards and break up a missile'],
   ['Ready rounds', 'The part of the ammunition that can be fired before something has to be fetched', 'ammunition'],

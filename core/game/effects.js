@@ -125,11 +125,13 @@ export function makeEffects({ scene, low, ground, overlay }) {
       });
   };
   const A = new V(),
-    B = new V();
-  // e: a shot from the match. from, to: where it starts and ends
-  function shot(e, from, to) {
+    B = new V(),
+    C2 = new V();
+  // e: a shot from the match. from: the muzzle. live: the missile itself, which is followed as it steers
+  function shot(e, from, live) {
     const n = e.shot === 'burst' ? 4 : e.shot === 'bullet' ? 3 : 1,
-      miss = e.hit ? 0 : 3.5;
+      to = B.set(...e.end),
+      wide = n > 1 ? 1 : 0.2;
     D.subVectors(to, from).normalize();
     if (e.shot === 'shell') {
       flash(from.x, from.y, from.z, 5.5, { life: 0.13 });
@@ -170,14 +172,30 @@ export function makeEffects({ scene, low, ground, overlay }) {
         t: -i * (e.shot === 'burst' ? 0.11 : 0.14) - (e.shot === 'bullet' ? R(0.1) : 0),
         time: Math.max(0.05, e.time),
         from: from.clone(),
-        to: to.clone().add(A.set(R(-0.8, 0.8) + R(-miss, miss), R(-0.3, 0.4), R(-0.8, 0.8) + R(-miss, miss))),
-        hit: e.hit,
+        to: to.clone().add(A.set(R(-wide, wide), R(-0.3, 0.4) * wide, R(-wide, wide))),
+        id: e.id,
+        g: e.g,
+        live: e.shot === 'missile' && live,
+        at: from.clone(),
+        hit: true,
         lit: false,
       });
   }
+  // it came down, maybe earlier than it would have: on a hill, a house or something else in the way
+  function landed(e) {
+    for (const s of shots) {
+      if (s.id !== e.id) continue;
+      s.hit = !!e.hit;
+      s.to.set(e.x + R(-0.6, 0.6), e.y, e.z + R(-0.6, 0.6));
+      if (s.live) s.done = true;
+      if (s.live) strike(s);
+      else if (s.t >= 0) s.time = Math.min(s.time, Math.max(s.t, 0.02));
+    }
+  }
   function strike(s) {
     const p = s.to;
-    if (s.kind === 'shell' || s.kind === 'missile') {
+    if (s.kind === 'bomb') explode(p, 1.1);
+    else if (s.kind === 'shell' || s.kind === 'missile') {
       flash(p.x, p.y, p.z, s.hit ? 6 : 4, { life: 0.18 });
       for (let i = 0; i < (low ? 4 : 9); i++)
         fire.add({
@@ -208,11 +226,29 @@ export function makeEffects({ scene, low, ground, overlay }) {
           life: R(0.8, 1.7),
           wind: 2.2,
         });
-      if (!s.hit) dust(p.x, p.z, 5, 1.4);
+      // earth thrown up, tall enough to see from the command view
+      if (!s.hit) {
+        dust(p.x, p.z, 5, 1.4);
+        for (let i = 0; i < (low ? 6 : 12); i++)
+          puff(p.x + R(-0.8, 0.8), p.y + 0.5, p.z + R(-0.8, 0.8), {
+            vx: R(-2, 2),
+            vy: R(6, 19),
+            vz: R(-2, 2),
+            r: 0.36,
+            g: 0.29,
+            b: 0.21,
+            a: 0.75,
+            size: R(1.8, 3.2),
+            grow: 3.2,
+            life: R(1.8, 3.6),
+            wind: 1.4,
+          });
+      }
     } else if (s.kind === 'burst') {
       flash(p.x, p.y, p.z, 1.3, { life: 0.07 });
-      dust(p.x, p.z, 1, 0.7);
-    } else if (R() < 0.5) dust(p.x, p.z, 1, 0.35);
+      dust(p.x, p.z, s.hit ? 1 : 2, s.hit ? 0.7 : 1);
+    } else if (!s.hit) dust(p.x, p.z, 1, 0.7);
+    else if (R() < 0.5) dust(p.x, p.z, 1, 0.35);
   }
   function explode(p, big = 1) {
     flash(p.x, p.y + 1, p.z, 15 * big, { life: 0.22, r: 5, g: 3, b: 1.3 });
@@ -259,18 +295,30 @@ export function makeEffects({ scene, low, ground, overlay }) {
           flash(s.from.x, s.from.y, s.from.z, s.kind === 'burst' ? 1.7 : 0.6, { life: 0.05 });
       }
       const k = s.t / s.time;
-      if (k >= 1) {
+      if (k >= 1 && !s.live) {
         strike(s);
         s.done = true;
         continue;
       }
       if (n >= N) continue;
-      A.lerpVectors(s.from, s.to, k);
-      D.subVectors(s.to, s.from).normalize();
+      if (s.live) {
+        // the match moves it ten times a second. In between it flies on
+        const f = s.live;
+        D.set(f.vx, f.vy, f.vz);
+        s.at.addScaledVector(D, dt).lerp(C2.set(f.x, f.y, f.z), 1 - Math.exp(-dt * 12));
+        A.copy(s.at);
+        D.normalize();
+      } else {
+        // a straight line, and how far above it the shot is
+        A.lerpVectors(s.from, s.to, k);
+        A.y += (s.g * s.t * (s.time - s.t)) / 2;
+        D.subVectors(s.to, s.from);
+        D.y += s.g * (s.time / 2 - s.t) * s.time;
+        D.normalize();
+      }
       Q.setFromUnitVectors(X, D);
       const far = Math.max(1, A.distanceTo(eye) / 90);
       if (s.kind === 'missile') {
-        A.y += Math.sin(k * Math.PI) * Math.min(9, s.time * 4);
         S.set(1.7, 0.17 * far, 0.17 * far);
         C.setRGB(3.2, 2, 1);
         if ((s.puff = (s.puff || 0) - dt) <= 0) {
@@ -335,6 +383,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
   return {
     group: G,
     shot,
+    landed,
     explode,
     burn,
     dust,

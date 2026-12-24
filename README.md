@@ -41,8 +41,9 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Put up a building | B, pick one, click the ground. R turns it | **Build**, pick one, tap the ground, **Build here** |
 | Make a unit | Click a building, then a picture | Tap a building, then a picture |
 | Select | Click, or drag a box | Tap, or **Box** then drag |
-| Move or attack | Right click | Tap |
-| Move, but stop to fight | F, then click | **Attack**, then tap |
+| Move | Right click the ground | Tap |
+| Fire at an enemy | Right click it. Units fire from where they stand, and a shot from too far away falls short | Tap it |
+| Move, but stop to fight | F, then click the ground or an enemy | **Attack**, then tap |
 | Get more ammunition | G, or **Rearm** | **Rearm** |
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
