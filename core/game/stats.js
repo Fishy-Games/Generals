@@ -1,0 +1,66 @@
+// Numbers for every unit that the battle doesn't use yet: weak zones, ammunition, reloading, rearming, upgrades. The wiki shows them beside the battle's own.
+// The battle itself reads only rules.js. When a unit joins it, or a rule here is built, move the number to rules.js so it lives in one place.
+// Everything is Proposed unless it says Decided. This is the place to tune them.
+//
+// health: only for units that rules.js doesn't have yet, on the same scale (a tank is 1,000, one soldier 100)
+// speed: metres a second across country, only for units that rules.js doesn't have
+// zones: [where, how many times the normal damage, why]. 1 is normal. Below 1 is strong, above 1 is a weak spot
+// ammo: [weapon, how many are carried, what is ready to fire, seconds to reload or change, how it is reloaded]. null: doesn't apply
+// refill: how it gets new ammunition, and how long that takes
+// upgrades: [name, what it does, price or null, true when Decided]
+
+// Decided by the owner on 24 December 2026. Seconds
+export const REARM={plane:300,helicopter:60};
+export const HANGARS=4;                  // the most planes one airfield can keep. Decided
+
+const foot=[['Head',2,'A hit from a sniper kills'],['Body',1,'Body armour takes the edge off fragments'],['From any side while pinned down',.5,'Lying flat behind cover, but unable to shoot back']];
+const point={truck:'Supply point or supply centre'},tankFill='At a supply point or a repair bay, standing still. 40 seconds for a full load',footFill='At a barracks, or beside a supply truck. 10 seconds',heliFill='Lands on the heliport when everything has been fired. 60 seconds to rearm and refuel. With no heliport left, it can use an airfield instead (Decided)',planeFill='Flies home and stands in its hangar for 5 minutes, doors open (Decided)';
+const rifle=(name,n,s=2.2)=>[name,n*7,n,s,'Changes the magazine'];
+const flags=['Capture oil wells','Lets the squad take oil wells. Bought once at the barracks, for every squad',500,true];
+const wheels=['Wheels and tyres',1,'Shot-out tyres slow it to half speed'],light=[['Front',.8,'Thickest plate'],['Sides',1.2,'Thin'],['Back',1.4,'Engine or doors, thinnest plate'],['Roof',1.4,'Thin: missiles that dive hit here']];
+const open=[['Crew',2,'They sit in the open. Rifles hit them directly'],['Engine at the back',1.5,'No cover round it'],['Frame',.8,'Mostly air: many shots pass through']];
+const heli=[['Cockpit',1,'Armoured seats and glass'],['Engines',1.4,'Hot, so missiles home in on them'],['Tail rotor',1.8,'Losing it spins the helicopter down'],['Belly',1,'']],bigHeli=[['Cockpit',1.2,'Little armour'],['Engines',1.4,'Hot, so missiles home in on them'],['Rotors',1.5,''],['Load underneath',0,'Lost if the helicopter is, but hits on it do no harm to the helicopter']];
+const jet=[['Engines',1.5,'Hot, from behind'],['Whole aircraft on the ground',2,'Parked with its hangar doors open, any weapon can hit it']],drone=[['Whole aircraft',1,'Thin and slow. One missile is enough']];
+
+export const STATS={
+  'm1a2-abrams':{zones:[['Turret front',.5,'The thickest armour in the game'],['Hull front',.7,'Sloped, but thinner than the turret'],['Sides',1.2,'Behind the skirts and wheels'],['Back',1.8,'Engine grilles'],['Roof',1.6,'Where a Javelin or Kornet does best'],['Turret ring',1.5,'The narrow gap between turret and hull'],['Tracks',.6,'Little damage, but it stops until engineers repair it']],
+    ammo:[['120 mm main gun',42,1,6,'By hand: the loader pulls a shell from the rack behind the blast doors and rams it in. Keeps the same speed on the move'],['Machine gun',2000,200,8,'New belt every 200 rounds']],refill:tankFill,upgrades:[['Reactive side armour','Sides take a third less from missiles and rockets',800]],note:'A loader is faster than a machine at first. To slow the gun down, raise its reload time.'},
+  't-90m':{zones:[['Turret front',.5,'Reactive armour blocks'],['Hull front',.65,'Sloped, with reactive armour'],['Sides',1.2,'Skirts cover only the front half'],['Back',1.8,'Engine'],['Roof',1.6,'Where a Javelin does best'],['Turret ring',1.6,'Shells for the autoloader lie right below it'],['Tracks',.6,'Little damage, but it stops until engineers repair it']],
+    ammo:[['125 mm main gun',43,1,6,'By machine: a carousel under the turret holds 22 shells and turns the next one up. The gun has to rise to its loading angle first. When the carousel is empty the crew refill it by hand, 12 seconds a shell'],['Machine gun',2000,250,8,'New belt every 250 rounds']],refill:tankFill,upgrades:[['Active protection','Shoots down one incoming missile every 20 seconds',900]],note:'The autoloader never tires, so its time never changes. The Abrams loader could be made to slow down after a few quick shots.'},
+  'm2-bradley':{zones:light,ammo:[['25 mm cannon',900,300,6,'Belt from two boxes'],['Anti-tank missiles',7,2,30,'By hand from inside, with the vehicle stopped. 30 seconds for both tubes'],['Machine gun',2200,800,8,'New belt']],refill:tankFill,upgrades:[['Reactive armour','Front and sides take a third less from missiles',500]],note:'Carries 6 soldiers. Half are lost if it is destroyed with them inside.'},
+  'bmp-3':{zones:light,ammo:[['30 mm cannon',500,500,6,'Belt'],['100 mm gun',40,22,6,'By machine for the first 22, then by hand'],['Missiles, through the 100 mm gun',8,1,10,'By hand'],['Machine guns',6000,2000,8,'New belt']],refill:tankFill,upgrades:[['Reactive armour','Front and sides take a third less from missiles',500]],note:'Carries 6 soldiers.'},
+  'stryker-shorad':{zones:[...light,wheels],ammo:[['30 mm cannon',230,115,8,'Second belt from inside'],['Stinger missiles',4,4,3,'3 seconds between shots, no more than 2 in the air'],['Hellfire missiles',2,2,4,'One at a time'],['Machine gun',1200,600,8,'New belt']],refill:'At a supply point, standing still. 40 seconds for everything',upgrades:[]},
+  'pantsir-s1':{zones:[['Cab',1.4,'Glass and thin steel'],['Turret and radar',1.3,'Without the radar it finds targets at half the distance'],['Sides',1.2,'No armour to speak of'],['Back',1.2,''],wheels],ammo:[['Two twin 30 mm guns',1400,1400,null,'No reload in a fight'],['Missiles',12,12,3,'3 seconds between shots, no more than 2 in the air']],refill:'At a supply point, standing still. 60 seconds for everything',upgrades:[]},
+  'ah-64-apache':{zones:heli,ammo:[['30 mm chain gun',1200,1200,null,'No reload in the air'],['Rockets',38,38,null,'No reload in the air'],['Hellfire missiles',8,8,7,'7 seconds to line up the next target'],['Anti-air missiles',4,4,4,'']],refill:heliFill,upgrades:[]},
+  'ka-52':{zones:[['Cockpit',1,'Armoured glass'],['Engines',1.4,'Hot, so missiles home in on them'],['Rotors',1.6,'Two on one mast. It has no tail rotor to lose'],['Belly',1,'']],ammo:[['30 mm cannon',460,460,null,'No reload in the air'],['Rockets',40,40,null,'No reload in the air'],['Vikhr missiles',12,12,7,'7 seconds to line up the next target'],['Anti-air missiles',4,4,4,'']],refill:heliFill,upgrades:[]},
+  'uh-60-black-hawk':{health:500,speed:33,zones:heli,ammo:[['Two door guns',2400,200,5,'New belt']],refill:heliFill,upgrades:[],note:'Carries one squad.'},
+  'mi-8':{health:500,speed:33,zones:heli,ammo:[['Two door guns',2400,200,5,'New belt']],refill:heliFill,upgrades:[],note:'Carries one squad.'},
+  'ch-47-chinook':{health:600,speed:30,zones:bigHeli,ammo:[['Two window guns',1600,200,5,'New belt']],refill:heliFill,upgrades:[],note:'A load of supplies is worth $600, and takes 12 seconds to pick up.'},
+  'mi-26':{health:600,speed:28,zones:bigHeli,ammo:[['Flares',6,1,30,'Fools one missile each time']],refill:heliFill,upgrades:[],note:'A load of supplies is worth $600, and takes 12 seconds to pick up.'},
+  'f-22-raptor':{health:300,speed:160,zones:jet,ammo:[['Long-range missiles',6,6,3,''],['Short-range missiles',2,2,2,''],['20 mm gun',480,480,null,'No reload in the air']],refill:planeFill,upgrades:[]},
+  'su-57':{health:300,speed:160,zones:jet,ammo:[['Long-range missiles',4,4,3,''],['Short-range missiles',2,2,2,''],['30 mm gun',150,150,null,'No reload in the air']],refill:planeFill,upgrades:[]},
+  'mq-9-reaper':{health:150,speed:45,zones:drone,ammo:[],refill:'Unarmed. 90 seconds before the next flight',upgrades:[]},
+  'orion':{health:150,speed:45,zones:drone,ammo:[],refill:'Unarmed. 90 seconds before the next flight',upgrades:[]},
+  'dpv-buggy':{health:220,speed:22,cost:400,time:12,zones:open,ammo:[['.50 calibre machine gun',600,100,6,'New can of 100'],['M249 machine gun',800,200,5,'New belt']],refill:footFill.replace('barracks','war factory'),upgrades:[['Rocket tubes','The two tubes on the cage work, one shot each',400]]},
+  'chaborz-m3':{health:220,speed:22,cost:400,time:12,zones:open,ammo:[['30 mm grenade launcher',180,30,7,'New drum of 30'],['PKP machine gun',800,200,5,'New belt']],refill:footFill.replace('barracks','war factory'),upgrades:[]},
+  'hemtt':{zones:[['Cab',1.3,'Stops the truck when the driver is hit'],['Load',1,''],['Fuel tank',1.6,'Left side, behind the front wheels'],wheels],ammo:[],refill:'Unarmed',upgrades:[]},
+  'kamaz-6350':{zones:[['Cab',1.3,'Stops the truck when the driver is hit'],['Load',1,''],['Fuel tank',1.6,'Beside the frame, behind the front wheels'],wheels],ammo:[],refill:'Unarmed',upgrades:[]},
+  'army-ranger':{zones:foot,ammo:[rifle('M4 carbine',30),['Rocket, after the upgrade',1,1,20,'A slow reload by the leader']],refill:footFill,upgrades:[flags,['Anti-tank rocket','The leader carries one shoulder-fired rocket',400,true]],note:'A squad of 5. The leader is the one the player controls.'},
+  'motor-rifleman':{zones:foot,ammo:[rifle('AK-12',30),['RPG-7, after the upgrade',1,1,20,'A slow reload by the leader']],refill:footFill,upgrades:[flags,['RPG-7','The leader carries one loaded launcher',400,true]],note:'A squad of 5.'},
+  'javelin-team':{zones:foot,ammo:[['Javelin missile',4,1,8,'A teammate hands over a new tube. 2 seconds to lock on before each shot'],rifle('M4 carbine',30)],refill:footFill,upgrades:[],note:'3 men and one launcher (Decided). If the gunner falls, another picks it up.'},
+  'kornet-team':{zones:foot,ammo:[['Kornet missile',4,1,8,'A teammate loads a new tube on the stand. The gunner steers it all the way'],rifle('AK-12',30)],refill:footFill,upgrades:[],note:'3 men and one launcher (Decided). 2.8 seconds to set up and again to pack up.'},
+  'm249-team':{health:300,speed:3.2,cost:400,time:12,zones:foot,ammo:[['M249 machine gun',1000,200,5,'A new 200-round belt (Decided). The squad it was pinning goes free 1 second later'],rifle('M4 carbine',30)],refill:footFill,upgrades:[],note:'Pins soldiers down (Decided).'},
+  'pkp-team':{health:300,speed:3.2,cost:400,time:12,zones:foot,ammo:[['PKP machine gun',1000,200,5,'A new 200-round belt (Decided). The squad it was pinning goes free 1 second later'],rifle('AK-12',30)],refill:footFill,upgrades:[],note:'Pins soldiers down (Decided).'},
+  'sniper':{health:100,speed:3.2,cost:500,time:15,zones:foot,ammo:[['M110 rifle',80,20,2.2,'Changes the magazine. One aimed shot every 1.5 seconds']],refill:footFill,upgrades:[],note:'One man (Decided).'},
+  'svdm-sniper':{health:100,speed:3.2,cost:500,time:15,zones:foot,ammo:[['SVDM rifle',60,10,2.2,'Changes the magazine. One aimed shot every 1.5 seconds']],refill:footFill,upgrades:[],note:'One man (Decided).'},
+  'combat-engineer':{zones:foot,ammo:[rifle('M4 carbine',30),['Demolition charge',1,1,null,'One each, placed by hand']],refill:footFill,upgrades:[],note:'3 men (Decided). The only ones who put up buildings.'},
+  'sapper':{zones:foot,ammo:[rifle('AK-12',30),['Demolition charge',1,1,null,'One each, placed by hand']],refill:footFill,upgrades:[],note:'3 men (Decided). The only ones who put up buildings.'},
+  'combat-medic':{health:200,speed:3.2,cost:300,time:10,zones:foot,ammo:[rifle('M4 carbine',30)],refill:footFill,upgrades:[],note:'Heals a badly hurt soldier in about 5 seconds.'},
+  'field-medic':{health:200,speed:3.2,cost:300,time:10,zones:foot,ammo:[rifle('AK-12',30)],refill:footFill,upgrades:[],note:'Heals a badly hurt soldier in about 5 seconds.'}};
+
+// buildings that rules.js doesn't have yet. The key is the id without its side. zones and ammo work as above
+export const HOUSES={
+  airfield:{health:4000,cost:2000,time:45,upgrades:[['Second hangar','Room for one more plane',1000,true],['Third hangar','Room for one more plane',1500,true],['Fourth hangar','Room for one more plane. Four is the most',2000,true],['Big hall','Swaps the fourth hangar for one that takes an AC-130 or Tu-95',2500,true]],note:'Starts with one hangar. Each hangar keeps one plane. You can build more than one airfield. If it is destroyed, planes rearming in it are destroyed too.'},
+  'air-defence-site':{health:2000,cost:1200,time:30,ammo:[['Long-range missiles',4,4,5,'Engineers or a supply truck bring new ones, 60 seconds for all 4']],note:'Only hits aircraft.'},
+  hospital:{health:2000,cost:1000,time:30},'watch-tower':{health:600,cost:400,time:15},walls:{health:1500},bunker:{health:1500,cost:600,time:20,note:'One squad fires from inside and can\'t be pinned.'},
+  'machine-gun-nest':{health:500,cost:300,time:12,ammo:[['Heavy machine gun',null,100,6,'New belt. Never runs out while a soldier is in the nest']]},'repair-bay':{health:2000,cost:1000,time:30},'tank-traps':{health:400,cost:200},'base-radar':{health:1500,cost:1500,time:40}};

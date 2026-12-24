@@ -4,13 +4,17 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 [![Play the game](docs/play-button.svg)](https://fishy-games.github.io/Generals/play.html)
 
-### [Open the unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
+### [Read the wiki](https://fishy-games.github.io/Generals/wiki.html) · [Open the unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
 
 [![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/index.html#m1a2-abrams)
 
 It runs in the browser on a computer or phone. In the unit viewer, choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
 **Status:** 32 units, 32 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, earn money, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+
+## Wiki
+
+[The wiki](https://fishy-games.github.io/Generals/wiki.html) has every unit's hitpoints, armour, speed, weapons, reload times, weak zones and upgrades, how the game works, a glossary, an A to Z index and a search. It reads the battle's numbers from [`core/game/rules.js`](core/game/rules.js), so a change there shows in both. Numbers that aren't in the battle yet are in [`core/game/stats.js`](core/game/stats.js), and each unit's own text comes from its `RULES.md`. Run `npm run sources` after changing a `RULES.md`. Articles and glossary are in [`wiki/pages.js`](wiki/pages.js).
 
 ## Play a battle
 
