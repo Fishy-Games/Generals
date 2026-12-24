@@ -19,7 +19,7 @@ export const meta={
   contact:[22.5,17.4],          // half length and half width of the smallest size, with one hangar
   shelter:[0,-5],               // no running gear to keep dark
   dust:.55,                     // jets need swept ground, so it lies cleaner than other bases
-  view:{close:50,look:2.8,soft:2.6,doors:[['2 hangars',{doors:1},[.72,.75,.08,0,0,0],0,0,'2 hangars'],['4 hangars',{doors:1},[.70,.62,.22,0,0,0],0,0,'4 hangars'],['Big hangar, doors open',{doors:1},[.80,.30,.10,0,0,0],0,0,'Big hangar'],['Biggest size, from above',{},[.52,.55,.45,0,0,0],0,0,'Big hangar']]},
+  view:{close:50,look:2.8,soft:2.6,doors:[['2 hangars',{doors:1},[.72,.75,.08,0,0,0],0,0,'2 hangars'],['4 hangars',{doors:1},[.70,.62,.22,0,0,0],0,0,'4 hangars'],['Big hangar, doors open',{doors:1},[.77,.50,.06,0,0,0],0,0,'Big hangar'],['Biggest size, from above',{},[.52,.55,.45,0,0,0],0,0,'Big hangar']]},
   sources:['https://www.jble.af.mil/Portals/46/F-22%20Fact%20Sheet.pdf','https://stg.wbdg.org/FFC/AF/AFMAN/141182_Hardened_Aircraft_Shelters.pdf','https://militarnyi.com/en/articles/air-base-protection-of-an-aircraft-what-is-needed-to-ensure-safe-aviation/','https://en.wikipedia.org/wiki/Hardened_aircraft_shelter'],
   known:[
     'An original design, not a real airfield. A real runway is kilometres long; this one is 44 m, so take-off and landing have to be shortened for the game',
@@ -59,9 +59,9 @@ function field(b){
   const lw=(R1-R0-.05)/3;for(let i=0;i<3;i++)for(let j=0;j<4;j++)b.box(X0+.2+5.5+j*11.05,S+.012,R0+.025+(i+.5)*lw,11.03,.034,lw-.015,.006,shade(ASPHALT,.94+((i*2+j*3)%5)*.035));
   const y=S+.034,m=(x,z,l,w,c,h=.006)=>plain(b,x,y,z,l,h,w,c);
   for(const[x,z,l,w]of[[-9.6,11.2,1.9,1.5],[6.7,6.1,2.6,1.2],[15.2,10.9,1.4,1.7]])m(x,z,l,w,shade(ASPHALT,.72),.004);
-  for(const[x,z,l]of[[8,RZ-1.62,11],[9.5,RZ+1.60,12.5],[4,RZ-1.40,7],[12.5,RZ+1.82,6],[-13,RZ-1.55,8],[-12,RZ+1.6,9],[11,RZ+.12,5]])for(const q of[-.09,.09])m(x+q*3,z+q,l,.12,shade(ASPHALT,.45),.005);
+  for(const[x,z,l]of[[8,RZ-1.62,11],[9.5,RZ+1.60,12.5],[4,RZ-1.40,7],[12.5,RZ+1.82,6],[-13,RZ-1.55,8],[-12,RZ+1.6,9],[15.6,RZ+.12,5]])for(const q of[-.09,.09])m(x+q*3,z+q,l,.12,shade(ASPHALT,.45),.005);
   // paint: edge lines, threshold bars, middle line, touch-down blocks, hold line
-  const h=.012;for(const z of[R0+.3,R1-.3])m(xm,z,L-1,.16,PAINTW,h);for(const s of[-1,1]){for(let i=0;i<8;i++)m(s>0?19.6:-18.2,R0+1.05+i*.957,2.8,.48,PAINTW,h);for(const q of[-1,1])m(s>0?9.8:-9.0,RZ+q*1.9,3.0,.8,PAINTW,h)}
+  const h=.012;for(const z of[R0+.3,R1-.3])m(xm,z,L-1,.16,PAINTW,h);for(const s of[-1,1]){for(let i=0;i<8;i++)m(s>0?19.6:-18.2,R0+1.05+i*.957,2.8,.48,PAINTW,h);for(const q of[-1,1])m(s>0?5.4:-9.0,RZ+q*1.9,3.0,.8,PAINTW,h)}
   for(let i=0;i<4;i++)m(-6+i*4.1,RZ,2.1,.24,PAINTW,h);for(let i=0;i<12;i++)plain(b,3+i*1.6,S+.02,3.38,1.0,.012,.14,YELLOW);plain(b,11.8,S+.02,3.62,18.6,.012,.12,YELLOW);
   // flush lamps across both ends: green to land over, red to stop at
   for(let i=0;i<10;i++)for(const[x,c]of[[21.75,mix(OLV,GLASS,.3,{r:.2})],[-19.95,shade(RED,1.9)]]){b.post(x-.25,S+.02,R0+.75+i*.81,.11,.03,DARK,9,.006);b.post(x-.25,S+.045,R0+.75+i*.81,.06,.02,c,8,.004)}
@@ -204,7 +204,7 @@ export function build(){
   const text=(t,ink)=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.98}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h*.54)};let flatShape;
   const sign=(t,w,h,seed,ink,px=256)=>{const m=decal(text(t,ink),w,h,px,seed);m.geometry.dispose();m.geometry=flatShape||(flatShape=new THREE.PlaneGeometry(1,1));m.scale.set(w,h,1);return m},
     lay=(m,x,y,z,d,parent)=>{m.position.set(x,y,z);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,d),new THREE.Vector3(d,0,0),new THREE.Vector3(0,1,0)));parent.add(m)};
-  for(const[t,x,d,seed]of[['13',-14.6,1,3],['31',15.4,-1,5]])lay(sign(t,3.2,2.9,seed,'#b9b4a6'),x,S+.0355,RZ,d,base);
+  for(const[t,x,d,seed]of[['13',-14.6,1,3],['31',9.8,-1,5]])lay(sign(t,3.2,2.9,seed,'#b9b4a6'),x,S+.0355,RZ,d,base);
   // four hangars that share their shapes
   const G={ground:shape(plot),shelter:shape(shelter),inside:shape(inside),lamp:shape(b=>K.floodlight(b,5.2,TAN2)),end:shape(end)},doors={};for(const s of[1,-1])doors[s]=[shape(b=>leaf(b,s*DW,s*(DW/2+.01),s<0)),shape(b=>leaf(b,s*(DW/2-.01),s*.012,false))];
   for(let k=1;k<=4;k++){const h=group('hangar_'+k,hangarZ(k));h.add(mk(G.ground,`ground_${k}`),mk(G.shelter,`shelter_${k}`),mk(G.inside,`inside_${k}`),mk(shape(extras(k)),`extras_${k}`));copies(h,`lamp_post_${k}`,G.lamp,[[-3.0,S,-8.2,.5]]);
