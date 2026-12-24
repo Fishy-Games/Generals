@@ -13,7 +13,7 @@ export const meta={
   size:{hull:49.13,height:12.12,overall:49.13,span:50.04},
   contact:[9,7.4],shelter:[0,0],dust:.06,gunLimits:[-25,40],
   view:{close:56,look:4.6,soft:3.4,clear:{plants:46,props:[30,30]},doors:[
-    ['Bomb bay open',{bays:1},[.84,-.5,-.03,0,.03,0],0,2.6],['Control check',{pitch:.9,roll:.7,yaw:.8},[.70,3.55,.22,0,.03,0]],
+    ['Bomb bay open',{bays:1},[.84,3.5,-.03,0,.03,0],0,2.8],['Control check',{pitch:.9,roll:.7,yaw:.8},[.70,3.55,.22,0,.03,0]],
     ['Gear folding',{gear:.5},[.84,-.35,-.03,0,.03,0],0,2.2],['In flight, gear up',{gear:1},[.70,.62,.12,0,.03,0]]]},
   sources:['https://www.airforce-technology.com/projects/tu95bear/','https://en.wikipedia.org/wiki/Tupolev_Tu-95','https://dayvectors.airvectors.net/avbear.html','https://commons.wikimedia.org/wiki/File:Tupolev_Tu-95MS_3-view.svg','https://commons.wikimedia.org/wiki/File:Tupolev_Tu-95MS_RF-94126_12_red_at_ARMY-2022.jpg'],
   known:['This is the Tu-95MS outside. The real MS carries cruise missiles on a drum in its bay. Free-fall bombs were the job of earlier versions such as the Tu-95M, so the twelve bombs are this game\'s choice',
