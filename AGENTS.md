@@ -147,6 +147,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `godot/` | Godot test project |
 | `TODO.md` | How to pick up a job and finish it. The jobs are [issues](https://github.com/Fishy-Games/Generals/issues) |
 | `.github/ISSUE_TEMPLATE/` | The forms for a new idea and for something that is wrong |
+| `.claude/skills/` | Step-by-step guides for our AI helpers. They point to the rules here and never replace them |
 | `DESIGN.md` | Why decisions were made, and the open questions |
 
 Faction is `usa`, `russia`, or `neutral` for places on the map that belong to nobody. Unit ids are lower case with hyphens, such as `t-90m`.
@@ -237,6 +238,8 @@ Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-G
 - `TODO.md` explains how to do a job. It doesn't list them.
 
 ## Working side by side
+
+**Skills.** Every AI works from the same five guides in `.claude/skills/`: `pick-job`, `build-job`, `review-job`, `play-test` and `release-notes`.
 
 **Lanes.** Say it on the issue before you change something in a lane that someone else is busy in.
 
