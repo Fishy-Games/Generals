@@ -50,4 +50,4 @@ export function wing(b,sections,mat,{up=[0,1,0],n=8,caps=true}={}){
 
 // Rotors. A unit returns rotors: [{node, name, axis:'y' or 'z', diameter, speed}]. The node sits on the shaft and turns about its own axis,
 // so a tilted shaft is a tilted parent. speed is radians a second in flight
-export function spin(rotors,angle){for(const r of rotors)r.node.rotation[r.axis]=(r.rest||0)+angle*r.speed/rotors[0].speed}
+export function spin(rotors,angle){for(const r of rotors)r.node.rotation[r.axis]=(r.rest||0)+angle*r.speed/Math.abs(rotors[0].speed)} // speed is negative when it turns the other way, so the thick edge of the blade always goes first
