@@ -1,7 +1,9 @@
 // A short code for exactly how a unit looks. Renders store it, so the checker can tell when they are out of date.
-import crypto from 'crypto';import fs from 'fs';
+import crypto from 'crypto';import fs from 'fs';import {FILES} from '../core/surface.js';
 // the shared code that changes how every unit looks
 const LOOK=['core/world.js','core/parts.js'];
+// and what else changes the look of a building with surface sheets
+const SHEETS=()=>['core/surface.js',...FILES.filter(f=>!f.includes('-low')).map(f=>'assets/surfaces/'+f)];
 // the clips the still pictures are taken in. A new or changed movement elsewhere only makes the movements sheet out of date
 const STILL=['aim','idle','crouch'];
 // us: the unit, or one of each kind of soldier in a mixed team. still: leave out movements the still pictures don't show.
@@ -12,6 +14,7 @@ export function fingerprint(us,still=false){const h=crypto.createHash('sha256'),
   const add=a=>{for(let i=0;i<a.length;i++){sum[n%SUMS]+=a[i]*(.5+n*.6180339887498949%1);n++}};
   for(const u of[us].flat()){u.root.updateMatrixWorld(true);u.root.traverse(o=>{h.update(o.name);add(o.matrix.elements);if(!o.isMesh)return;for(const k of['position','normal','color','aP','uv','skinIndex','skinWeight']){const a=o.geometry.attributes[k]?.array;if(a){h.update(k+a.length);add(a)}}});
   for(const c of u.clips||[])if(!still||STILL.includes(c.name))for(const t of c.tracks){h.update(t.name+t.values.length);add(t.values)}}
+  if([us].flat().some(u=>u.sheets))for(const f of SHEETS())h.update(f.endsWith('.js')?fs.readFileSync(f,'utf8').replace(/\r/g,''):fs.readFileSync(f));
   return h.digest('hex').slice(0,12)+' '+[...sum].map(v=>+v.toFixed(3)).join(' ')}
 export const ROOM=.004;
 // do two codes show the same unit?

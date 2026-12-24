@@ -2,9 +2,8 @@
 // Our own design. It is put together from real things found at motor pools: a cast concrete canopy with ribbed roof slabs over an
 // inspection pit, a rail-mounted lattice gantry crane, a brick workshop with steel doors, diamond-pattern concrete fencing and road plates.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,FELT as FELT_SHEET} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as R from '../../../core/base-repair.js';
 
@@ -22,11 +21,12 @@ export const meta={
     'The crane and its hook do not move',
     'Only the front room of the workshop has an inside. The windows are dark glass',
     'Lamps are pale surfaces. They do not give off light',
+    'The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, cables, tyres and lamps have none',
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,EARTH}=K,{PI,sin,cos,abs,min,max}=Math;
-const CAST=mix(GRN,CONCRETE,.30,{r:.92,p:.3}),CAP=mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),FELT=shade(GRN,1.05,{r:.95,p:.08}),CRANE=shade(GRN,1.35);
+const CAST=on(mix(GRN,CONCRETE,.30,{r:.92,p:.3}),CAST_SHEET),CAP=on(mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),CAST_SHEET),FELT=on(shade(GRN,1.05,{r:.95,p:.08}),FELT_SHEET),CRANE=shade(GRN,1.35);
 
 // ---------- the main sizes
 const S=.16,BZ=-1.7,CW=3.62,CX=[-8.5,-4.75,-1,2.75],RY=6.75;     // slab top, middle of the lane, half width between posts, posts, underside of the roof slabs
@@ -143,7 +143,7 @@ function leaf(b,s){const w=HZ-.02,z=DZ+s*(w/2+.012),y=(S+DH)/2+.01,h=DH-S-.05,x=
   b.box(x+.07,y-.05,DZ+s*.12,.04,.30,.05,.008,DARK);b.box(x-.036,y,z,.012,h-.12,w-.12,.004,shade(GRN,.85));for(const q of[-.8,.1,.9])b.box(x-.045,y+q,z,.02,.08,w-.14,.004,GRN2);if(s>0)b.box(x+.04,y,DZ,.02,h-.05,.07,.004,GRN2);return b}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Surfaced();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['canopy',canopy],['workshop',workshop],['gantry_crane',gantry],['room',room],['fittings',fittings],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -159,4 +159,4 @@ export function build(){
   put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.32,l=h*.40,r=w*.32;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
     g.font=`700 ${h*.60}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('РЕМОНТ',w*.70,y+h*.03)},3.3,.76,sx+.0515,sy,BZ,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.9,0,BZ);root.add(spawn);
-  return{root,spawn,moving,radars:[]}}
+  return{root,spawn,moving,radars:[],sheets:surfacesReady()}}

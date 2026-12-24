@@ -26,11 +26,11 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 ## Hard rules
 
-1. **Units are built in code. Buildings are built in code or made from model files.** No other downloaded models, textures, photos or sounds, with four exceptions: [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
+1. **Units are built in code. Buildings are built in code or made from model files.** No other downloaded models, textures, photos or sounds, with five exceptions: textures on buildings (rule 5), [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine, built from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground units stand on y = 0, centred on the origin.
 4. **Real dimensions.** Put published sizes and at least two full source addresses in `meta`. Width, hull length and overall length must be within 3%, and a tank's turret roof within 0.1 m.
-5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green. A building made from a model file has its own textures, matched to these colours.
+5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green. Buildings may use textures, however the building was made. They must be AI-made or CC0, with a record of where they came from, no logos or lettering, and matched to our colours. Share them between buildings where possible.
 6. **Shared materials only:** `vehicleMat(meta)` for vehicles, `infantryMat(meta)` for soldiers. No unit has its own shader.
 7. **Fix the unit, not the scene.** Don't change light, sky, camera, exposure or colour grading to flatter a unit.
 8. **The same code builds the same unit, every time.** No `Math.random` in a unit or in anything a unit calls. Both players must see the same thing.

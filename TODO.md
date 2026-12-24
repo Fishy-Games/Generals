@@ -121,6 +121,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `duty.js` | Patrol, circle and guard |
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `planes.js` | Planes and their airfields |
+| `repair.js` | The repair bay |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
 | `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
 
