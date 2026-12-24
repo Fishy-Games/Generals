@@ -1,0 +1,194 @@
+// Russian Heliport: makes, rearms and repairs helicopters. x forward, y up, z right, metres.
+// Our own design. It is put together from real things found at army aviation sites: a pad of precast airfield slabs, pierced steel mats,
+// a concrete and brick workshop with a corrugated roof and two steel swing doors, a brick control hut with a glazed upper room,
+// steel fuel tanks on saddles, a red fire board, trolleys with missiles in tubes and rocket pods, sandbags, netting and cast fencing.
+import * as THREE from 'three';
+import {Builder} from '../../../core/builder.js';
+import {PAINT,MAT,decal} from '../../../core/parts.js';
+import {vehicleMat} from '../../../core/world.js';
+import * as K from '../../../core/base.js';
+
+export const meta={
+  id:'russia-heliport',name:'Heliport',faction:'russia',kind:'building',
+  size:{hull:30,width:24},      // our own design size: the concrete slab everything stands on
+  contact:[15,12],              // half length and half width of the cleared ground
+  shelter:[0,-5],               // no running gear to keep dark
+  view:{close:27,look:2.4,soft:2.2},
+  sources:['https://productcenter.ru/products/92464/aerodromnaia-plita-pag14-nagruzka-50-t-6kh2-m','https://en.wikipedia.org/wiki/Marston_Mat','https://en.wikipedia.org/wiki/9K121_Vikhr','https://en.wikipedia.org/wiki/Kamov_Ka-50'],
+  known:[
+    'An original design, not a real heliport. The pad slabs (6 x 2 m) and the pierced steel mats (3.05 x 0.38 m) follow published sizes. Everything else is our own estimate, drawn round rotors 14.5 m across',
+    'The missile tubes are drawn round a missile 2.80 m long and 0.13 m thick. No source gave the size of the tube itself',
+    'The workshop is for parts and engines. A whole helicopter does not fit inside, so repairs happen on the pad',
+    'Only the workshop has an inside. The control hut is closed, with dark glass',
+    'The pad is 0.19 m above the ground, so a helicopter standing on it must be lifted by that much',
+    'The small door in the right workshop door does not open by itself',
+    'Lamps are pale surfaces. They do not give off light',
+    'The wind sock, the flag, the netting, the hoses and the trolleys do not move',
+    'No damaged or half-built version yet']
+};
+const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BR}=MAT;
+const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,ROADPAINT,AMBER,SIGNRED}=K,{PI,sin,cos,abs,sign,min,max}=Math;
+const PANEL=mix(GRN,CONCRETE,.30,{r:.92,p:.35}),TIN=mix(GRN,STEEL,.18,{r:.8,m:.1,p:.5}),BRICK=mix(shade(RED,1.25),CANV,.42,{r:.93,p:.4});
+
+// ---------- the main sizes
+const S=.16;                              // top of the slab
+export const PAD=[5.4,-2.3];              // middle of the landing pad. Nothing over 1 m high within 9.25 m of it
+const PT=S+.030;                          // top of the pad
+const FX=-7,BX=-14.4,Z0=-9.4,Z1=-.8,SZ=(Z0+Z1)/2,EV=4.55,RG=6.05; // workshop: front, back, left, right, middle, eaves, ridge
+const DW=5.0,DH=4.0,HX=FX+.17;            // its door: width, top, hinge line
+const TX0=-14.2,TX1=-10.2,TZ0=1.3,TZ1=5.3,TF=3.35,TH=5.75; // control hut: walls, floor of the upper room, its ceiling
+
+function slab(b){
+  b.prism([[-15,-.75],[15,-.75],[15,.02],[14.6,S],[-15,S]],-12,12,.03,CONCRETE);
+  for(const x of[-9.7,-4.2])b.box(x,S+.001,0,.03,.006,23.9,.001,CONCRETE_DARK);for(const z of[7.2])b.box(0,S+.001,z,29.2,.006,.03,.001,CONCRETE_DARK);
+}
+
+// the pad: precast slabs 6 x 2 m with tarred joints, then paint. Everything here lies flat
+function pad(b){const[x,z]=PAD,y=PT+.006,R=K.dice(77);
+  b.box(x,S+.004,z,18.12,.010,18.12,.002,shade(DARK,.8,{m:0,r:.92}));
+  for(let i=0;i<3;i++)for(let j=0;j<9;j++){const X=x-6+i*6,Z=z-8+j*2;b.box(X,S+.014,Z,5.955,.032,1.955,.010,shade(CONCRETE,.80+R()*.26));for(const s of[-1,1])for(const q of[-1,1])K.flat(b,[[X+s*2.2-.1,Z+q*.8-.05],[X+s*2.2+.1,Z+q*.8-.05],[X+s*2.2+.1,Z+q*.8+.05],[X+s*2.2-.1,Z+q*.8+.05]],PT+.004,DARK)}
+  // white ring, corner marks, middle cross and yellow guide lines
+  K.ringMark(b,x,z,5.7,6.05,y,ROADPAINT,{n:80,gap:.0,seed:3});K.ringMark(b,x,z,1.5,1.72,y,ROADPAINT,{n:36,seed:6});
+  for(const s of[-1,1])for(const q of[-1,1]){K.lineMark(b,[x+s*8.55,z+q*8.55],[x+s*5.9,z+q*8.55],.36,y,ROADPAINT,{dash:[.9,0],seed:4+s});K.lineMark(b,[x+s*8.55,z+q*8.37],[x+s*8.55,z+q*5.9],.36,y,ROADPAINT,{dash:[.9,0],seed:9+q})}
+  for(const s of[-1,1]){K.lineMark(b,[x+s*8.55,z-4.6],[x+s*8.55,z+4.6],.18,y,ROADPAINT,{dash:[1.0,.8],seed:15+s});K.lineMark(b,[x-4.6,z+s*8.55],[x+4.6,z+s*8.55],.18,y,ROADPAINT,{dash:[1.0,.8],seed:18+s});K.lineMark(b,[x-1.2,z+s*1.72],[x-1.2,z+s*4.0],.30,y,ROADPAINT,{dash:[.8,0],seed:24+s})}
+  K.lineMark(b,[x+1.72,z],[x+8.3,z],.22,y+.002,AMBER,{dash:[1.1,0],seed:31});K.lineMark(b,[x-1.72,z],[x-8.3,z],.22,y+.002,AMBER,{dash:[1.1,0],seed:32});
+  for(let i=0;i<8;i++){const a=(i+.5)*PI/4;b.post(x+cos(a)*4.9,PT,z+sin(a)*4.9,.11,.008,DARK,14,.002);K.torus(b,x+cos(a)*4.9,PT+.014,z+sin(a)*4.9,.06,.011,STEEL,PI/2,0,0,12)}
+}
+
+function workshop(b){
+  const W={mat:PANEL,core:CONCRETE_DARK,rows:[1.5,3.0],pitch:1.85,skin:.06,gap:.022,bolt:false,bevel:.018,t:.24},L=FX-BX,D=Z1-Z0,win=[[1.0,2.6,2.9,3.7],[4.6,6.2,2.9,3.7]];
+  onWall(b,'right',BX,0,Z1,b=>K.wall(b,L,S,EV,{...W,holes:win}));onWall(b,'left',FX,0,Z0,b=>K.wall(b,L,S,EV,{...W,holes:win}));onWall(b,'back',BX,0,Z0,b=>K.wall(b,D,S,EV,{...W,holes:[[6.0,6.95,S-.02,S+2.1]]}));
+  for(const u of[1.8,5.4]){onWall(b,'right',BX+u,3.3,Z1,b=>glazed(b,1.6,.8,4));onWall(b,'left',FX-u,3.3,Z0,b=>glazed(b,1.6,.8,4))}onWall(b,'back',BX,S,Z0+6.475,b=>K.door(b,GRN,GRN2));
+  // front: brick between concrete piers, with the door opening in it
+  onWall(b,'front',FX,0,Z1,b=>K.brickWall(b,D,S,EV,{holes:[[D/2-DW/2,D/2+DW/2,S-.02,DH]],brick:BRICK,seed:5}));
+  for(const s of[-1,1]){b.box(FX+.06,(S+EV)/2,SZ+s*(D/2-.16),.34,EV-S,.38,.03,PANEL);b.box(FX+.05,(S+DH)/2,SZ+s*(DW/2+.14),.24,DH-S,.28,.025,CONCRETE);b.box(FX+.26,S+.45,SZ+s*(DW/2+.34),.24,.9,.24,.03,shade(CONCRETE,.95));for(const y of[.62,.80])b.box(FX+.26,y+.02,SZ+s*(DW/2+.34),.252,.08,.252,.004,y>.7?SIGNRED:ROADPAINT)}
+  b.box(FX+.05,DH+.16,SZ,.28,.32,DW+.56,.025,CONCRETE);for(const x of[BX,FX])for(const z of[Z0,Z1])b.box(x+(x<-10?.02:-.02),(S+EV)/2,z,.30,EV-S,.30,.025,PANEL);
+  for(const z of[Z0,Z1])b.box((BX+FX)/2,S+.14,z+sign(z-SZ)*.08,L,.28,.14,.02,CONCRETE_DARK);b.box((BX+FX)/2,EV-.06,Z0,L+.1,.16,.36,.02,CONCRETE);b.box((BX+FX)/2,EV-.06,Z1,L+.1,.16,.36,.02,CONCRETE);
+  // gable ends in corrugated metal, ventilator, rafters and the roof
+  for(const[x,s]of[[FX,1],[BX,-1]]){const g=[[Z0+.05,EV],[Z1-.05,EV],[SZ,RG-.04]];b.loft(g.map(([z,y])=>[x-s*.10,y,z]),g.map(([z,y])=>[x,y,z]),.01,GRN);for(let i=1;i<24;i++){const z=Z0+i*D/24,h=(1-abs(z-SZ)/(D/2))*(RG-.06-EV);if(h>.12)b.box(x+s*.012,EV+h/2,z,.035,h,.09,.008,GRN)}}
+  onWall(b,'front',FX+.03,5.05,SZ,b=>K.louvre(b,1.1,.55,DARK,GRN2));
+  const e=.42,o=.45,ye=EV+.05-(RG-EV)/(D/2)*o;for(const s of[-1,1]){const z=SZ+s*(D/2+o);K.corrugated(b,[BX-e,ye+.10,z],[FX+e,ye+.10,z],[BX-e,RG+.08,SZ],[FX+e,RG+.08,SZ],46,TIN);
+    b.box((BX+FX)/2,ye+.04,z-s*.02,L+e*2,.13,.06,.008,GRN2);b.at((BX+FX)/2,ye+.04,z+s*.06).cyl(-L/2-e,L/2+e,.075,GRN2,10,.01).pop();for(const x of[BX-.1,FX+.05])K.line(b,[[x,ye,z+s*.06],[x,ye-.25,z],[x,EV-.6,Z0*(s<0)+Z1*(s>0)+s*.14],[x,S+.3,Z0*(s<0)+Z1*(s>0)+s*.14],[x+.1,S+.12,Z0*(s<0)+Z1*(s>0)+s*.3]],.045,GRN2,8);
+    for(const x of[BX-e+.02,FX+e-.02])K.beam(b,[x,ye+.05,z],[x,RG+.03,SZ],.16,.05,GRN2,[1,0,0],.008)}
+  b.at((BX+FX)/2,RG+.10,SZ).cyl(-L/2-e,L/2+e,.13,GRN2,12,.02).pop();
+  for(const x of[-12.6,-10.7,-8.8]){b.post(x,RG+.08,SZ,.20,.34,GRN2,16,.01);b.post(x,RG+.40,SZ,.30,.10,GRN2,18,.04);b.post(x,RG+.46,SZ,.16,.10,GRN,16,.04)} // ventilators on the ridge
+  for(const s of[-1,1])onWall(b,'front',FX+.03,3.5,SZ+s*3.35,b=>K.bulkhead(b));onWall(b,'front',FX+.03,1.5,SZ-3.45,b=>{b.box(0,0,.08,.46,.64,.16,.016,GRN2);b.box(0,0,.165,.36,.52,.012,.006,GRN);K.line(b,[[0,.3,.06],[0,2.9,.06]],.022,STEEL)});
+  // stove pipe up the right wall
+  b.tube([[-12.6,1.3,Z1-.1],[-12.6,1.3,Z1+.42],[-12.6,1.5,Z1+.48],[-12.6,3.0,Z1+.62],[-12.6,6.4,Z1+.62]],.085,DARK,10,22);b.post(-12.6,6.42,Z1+.62,.17,.05,DARK,14,.01);
+}
+// window with a green steel frame and n panes
+function glazed(b,w,h,n){K.frame(b,-w/2,w/2,-h/2,h/2,GRN2,{w:.07,d:.09});b.box(0,0,-.04,w,h,.04,.002,GLASS);for(let i=1;i<n;i++)b.box(-w/2+i*w/n,0,.01,.04,h,.05,.006,GRN2);b.box(0,h*.12,.01,w,.035,.045,.006,GRN2)}
+
+// inside of the workshop: green to shoulder height, limewash above, darker further in where little daylight reaches
+function inside(b){
+  const x0=BX+.26,x1=FX-.27,z0=Z0+.27,z1=Z1-.27,h=EV-.12,n=5,step=(x1-x0)/n,D=(m,q=.62)=>shade(m,q);
+  for(let i=0;i<n;i++){const x=x0+(i+.5)*step,q=.40+.12*i;b.box(x,S+.006,SZ,step-.004,.014,z1-z0,.002,shade(CONCRETE,q*.8));for(const z of[z0,z1]){b.box(x,(S+1.5)/2,z,step-.002,1.5-S,.05,.002,shade(GRN,q*1.3));b.box(x,(1.55+h)/2,z,step-.002,h-1.55,.05,.002,shade(CONCRETE,q*1.05))}
+    // roof underside and a steel truss in each bay
+    for(const s of[-1,1]){const e=SZ+s*(Z1-SZ),m=shade(STEEL,q*1.1);K.surface(b,(u,v)=>[x-step/2+u*step,EV+.02+(RG-EV-.03)*v,e+(SZ-e)*v],1,1,shade(GRN,q),true);const X=x-step/2+.08;K.beam(b,[X,EV-.06,e-s*.2],[X,RG-.10,SZ],.09,.07,m,[1,0,0],.006);for(const[u,v]of[[.25,.25],[.5,.5],[.75,.75]]){const z=e+(SZ-e)*u;b.bar([X,h-.02,z],[X,EV-.06+(RG-.04-EV)*u,z],.022,m,5);b.bar([X,h-.02,z],[X,EV-.06+(RG-.04-EV)*min(1,u+.25),e+(SZ-e)*min(1,u+.25)],.018,m,5)}}
+    b.box(x-step/2+.08,h-.02,SZ,.08,.10,z1-z0,.006,shade(STEEL,q*1.1))}
+  b.box(x0,(S+1.5)/2,SZ,.06,1.5-S,z1-z0,.004,shade(GRN,.52));b.box(x0,(1.55+h)/2,SZ,.06,h-1.55,z1-z0,.004,shade(CONCRETE,.44));b.loft([[x0,h,z0],[x0,h,z1],[x0,RG-.1,SZ]],[[x0+.03,h,z0],[x0+.03,h,z1],[x0+.03,RG-.1,SZ]],.002,shade(GRN,.42));
+  for(const s of[-1,1])b.box(x1+.02,(S+h)/2,SZ+s*(DW/2+.83),.05,h-S,1.66,.003,shade(CONCRETE,.75));b.box(x1+.02,(DH+h)/2,SZ,.05,h-DH,z1-z0,.003,shade(CONCRETE,.6));
+  // travelling crane beam with its chain hoist
+  b.box(-10.2,h-.30,SZ,.20,.30,z1-z0-.1,.015,D(AMBER,.62));for(const z of[z0+.12,z1-.12])b.box((x0+x1)/2,h-.52,z,x1-x0,.16,.12,.010,D(STEEL,.9));b.box(-10.2,h-.58,SZ+.2,.36,.28,.34,.025,D(GRN,1.1));b.bar([-10.2,h-.7,SZ+.2],[-10.2,2.3,SZ+.2],.012,STEEL,5);K.torus(b,-10.2,2.21,SZ+.2,.08,.020,STEEL,0,0,0,12);
+  // back wall: racks and a drawing board. Left: bench and tools. Right: spare blades
+  onWall(b,'front',x0+.04,S,SZ-2.4,b=>K.shelves(b,2.4,2.2,3,[D(OLV),D(GRN2,.9),D(CAN2,.6)],{seed:6}));onWall(b,'front',x0+.04,S,SZ+.1,b=>K.shelves(b,2.0,2.2,3,[D(OLV),D(GRN,.8),D(CAN2,.55)],{seed:15}));onWall(b,'front',x0+.04,S,SZ+2.18,b=>K.door(b,D(GRN2,.8),D(GRN2,.6),{lamp:false}));
+  b.box(x0+.05,3.1,SZ-.9,.04,.8,2.0,.008,D(CANV,.6));b.box(x0+.075,3.1,SZ-.9,.012,.68,1.86,.003,shade(WHT,.36,{r:.94}));for(let i=0;i<7;i++)b.box(x0+.083,2.9+(i%3)*.18,SZ-1.65+i*.25,.006,.07,.17,.001,i%3?DARK:RED);
+  onWall(b,'right',-10.4,S,z0+.04,b=>K.workbench(b,2.6));onWall(b,'right',-10.4,2.05,z0+.04,b=>K.tools(b,2.4,1.1));
+  b.at(-10.7,S,z1-.55);K.bladeRack(b,5.6,3,shade(PAN,.8,{p:.1}),D(STEEL,1));b.pop();b.at(-10.2,S+.01,SZ+.2,0,-.2,0);K.engineStand(b,D(GRN,1.2));b.pop();b.at(-12.4,S+.01,SZ-.9,0,.5,0);K.engineStand(b,D(GRN,1.0));b.pop();
+  for(const x of[-12.8,-10.9,-8.9])for(const s of[-1,1]){b.at(x,h-.06,SZ+s*1.7);K.striplight(b,1.2);b.pop()}b.box(-7.9,S+.45,z0+.45+1.0,.55,.85,.7,.02,shade(GRN,.9));for(let i=0;i<4;i++)b.box(-7.62,S+.2+i*.19,z0+1.45,.02,.025,.5,.004,STEEL);
+  b.box(-10.2,S+.03,SZ+.2,1.2,.04,.8,.01,DARK);K.barrel(b,-13.6,S,z1-.5,D(GRN,.8));b.at(-7.75,S,z1-.4);K.jerryCan(b,D(OLV,.9));b.pop();
+}
+
+// one leaf of the workshop door, drawn shut. s: 1 for the right leaf, -1 for the left
+function leaf(s){const b=new Builder(),w=DW/2-.015,z=SZ+s*(w/2+.008),y0=S+.05,y1=DH-.02,h=y1-y0,y=(y0+y1)/2,x=HX+.03;
+  b.box(x,y,z,.05,h,w,.010,GRN);for(let i=0;i<11;i++)b.box(x+.032,y,z-w/2+.20+i*(w-.4)/10,.022,h-.24,.07,.007,shade(GRN,.97));
+  for(const q of[y0+.06,y0+h*.36,y0+h*.70,y1-.06])b.box(x+.045,q,z,.05,.12,w,.010,GRN2);for(const q of[-1,1])b.box(x+.045,y,z+q*(w/2-.06),.05,h,.12,.010,GRN2);
+  K.beam(b,[x+.062,y0+.12,z+s*(w/2-.14)],[x+.062,y0+h*.35,z-s*(w/2-.14)],.09,.02,GRN2,[1,0,0],.004);
+  for(let i=0;i<3;i++){const c=z-.62+i*.62;b.box(x+.050,y0+h*.85,c,.035,.46,.50,.008,GRN2);b.box(x+.070,y0+h*.85,c,.010,.36,.40,.003,GLASS);b.box(x+.076,y0+h*.85,c,.012,.36,.03,.003,GRN2)}
+  for(const q of[.75,2.1,3.45]){b.post(HX,q-.13,SZ+s*DW/2,.045,.26,STEEL,12,.006);b.box(x+.075,q,SZ+s*(DW/2-.42),.022,.11,.80,.006,GRN2)}
+  b.bar([x+.10,y0+.3,SZ+s*.16],[x+.10,y0+2.3,SZ+s*.16],.018,STEEL,7);for(const q of[.5,1.4,2.1])b.box(x+.085,y0+q,SZ+s*.16,.05,.08,.09,.008,GRN2);b.bar([x+.10,y0+1.2,SZ+s*.16],[x+.17,y0+1.2,SZ+s*.30],.013,STEEL,6);
+  if(s>0){const c=z+.25;for(const q of[-.44,.44])b.box(x+.060,y0+1.05,c+q,.03,1.95,.05,.005,DARK);b.box(x+.060,y0+2.02,c,.03,.05,.93,.005,DARK);b.box(x+.09,y0+1.0,c-.30,.03,.18,.05,.006,STEEL)}
+  b.box(x-.03,y,z,.012,h-.2,w-.2,.004,shade(GRN,.85));if(s<0)b.box(x+.06,y,SZ-.005,.04,h,.10,.008,GRN2);return b.geometry()}
+
+function hut(b){
+  const w=TX1-TX0,d=TZ1-TZ0,cx=(TX0+TX1)/2,cz=(TZ0+TZ1)/2,y1=TF-.12;
+  // brick ground floor on a concrete footing
+  const F=(f,x,z,L,holes,seed)=>onWall(b,f,x,0,z,b=>K.brickWall(b,L,S+.3,y1,{holes,brick:BRICK,seed}));
+  F('front',TX1,TZ1,d,[[2.55,3.5,S,S+2.4],[.7,1.7,1.35,2.35]],11);F('right',TX0,TZ1,w,[[1.4,2.6,1.35,2.35]],12);F('left',TX1,TZ0,w,[],13);onWall(b,'back',TX0,0,TZ0,b=>K.wall(b,d,S+.3,y1,{holes:[[1.4,2.6,1.6,2.4]],mat:PANEL,core:CONCRETE_DARK,pitch:2,rows:[1.6],bolt:false,skin:.04}));
+  for(const[x,z,l,q]of[[cx,TZ0,w,0],[cx,TZ1,w,0],[TX0,cz,d,1],[TX1,cz,d,1]])q?b.box(x+sign(x-cx)*-.08,S+.15,z+(x>cx?.55-.55:0),.34,.32,l+.18,.02,CONCRETE_DARK):b.box(x,S+.15,z-sign(z-cz)*.08,l+.18,.32,.34,.02,CONCRETE_DARK);
+  onWall(b,'front',TX1+.02,S+.30,TZ1-3.025,b=>K.door(b,GRN,GRN2,{h:2.04,lamp:true,side:-1}));b.box(TX1+.45,S+.09,TZ1-3.025,.75,.18,1.3,.02,CONCRETE);b.box(TX1+.25,S+.22,TZ1-3.025,.35,.16,1.2,.02,CONCRETE);
+  onWall(b,'front',TX1+.02,1.85,TZ1-1.2,b=>glazed(b,1.0,1.0,2));onWall(b,'right',TX0+2.0,1.85,TZ1+.02,b=>glazed(b,1.2,1.0,3));onWall(b,'back',TX0-.02,2.0,TZ0+2.0,b=>K.louvre(b,1.2,.8,DARK,GRN2));
+  for(const[f,x,y,z,l]of[['front',TX1,2.42,TZ1-1.2,1.3],['right',TX0+2,2.42,TZ1,1.5]])onWall(b,f,x,y,z,b=>b.box(0,.06,.03,l,.16,.10,.012,CONCRETE)); // lintels
+  // floor slab that sticks out as a walkway on two sides, with railings
+  const sx=1.05;b.box(cx+sx/2,TF-.06,cz+sx/2,w+sx+.24,.20,d+sx+.24,.025,CONCRETE);for(const[x,z]of[[TX1+.92,TZ1+.92],[TX1+.92,TZ0+.2],[TX0+.2,TZ1+.92]]){b.box(x,(S+TF-.16)/2,z,.12,TF-.16-S,.12,.012,GRN2);b.box(x,S+.02,z,.30,.04,.30,.006,STEEL)}
+  // glazed upper room: green panels below, big panes above
+  const U=[TX0+.12,TX1-.05,TZ0+.12,TZ1-.05],y0=TF+.04,sill=y0+.92,hd=TH-.12;b.box((U[0]+U[1])/2,(y0+sill)/2,(U[2]+U[3])/2,U[1]-U[0],sill-y0,U[3]-U[2],.02,GRN2);b.box((U[0]+U[1])/2,(sill+hd)/2,(U[2]+U[3])/2,U[1]-U[0]-.08,hd-sill,U[3]-U[2]-.08,.004,GLASS);
+  const lx=U[1]-U[0],lz=U[3]-U[2];for(const[f,x,z,l]of[['front',U[1],(U[2]+U[3])/2,lz],['back',U[0],(U[2]+U[3])/2,lz],['right',(U[0]+U[1])/2,U[3],lx],['left',(U[0]+U[1])/2,U[2],lx]])onWall(b,f,x,0,z,b=>{const n=4;for(let i=0;i<=n;i++)b.box(-l/2+i*l/n,(sill+hd)/2,-.02,i%n?.07:.13,hd-sill,.10,.010,GRN);for(const y of[sill+.02,hd-.03])b.box(0,y,0,l+.06,.10,.12,.012,GRN);b.box(0,sill+.42,-.02,l,.04,.07,.006,GRN);for(let i=0;i<n;i++)if(!(f==='right'&&i===3))b.box(-l/2+(i+.5)*l/n,(y0+sill)/2,.008,l/n-.10,.74,.03,.010,GRN)});
+  onWall(b,'right',U[1]-.62,y0,U[3]+.02,b=>K.door(b,GRN,GRN2,{w:.86,h:2.0,lamp:false}));
+  // hipped metal roof with wide eaves
+  const R=(g,y)=>[[U[0]-g,y,U[2]-g],[U[1]+g,y,U[2]-g],[U[1]+g,y,U[3]+g],[U[0]-g,y,U[3]+g]];b.loft(R(.62,TH-.12),R(.62,TH+.04),.02,GRN2);b.loft(R(.60,TH+.035),R(-1.35,TH+.85),.02,TIN);for(let i=1;i<9;i++)for(const s of[-1,1]){const t=i/9*2-1,k=1-abs(t)*.0,L=(v,q)=>v+q,a=.60,m=min(1,(1-abs(t))*(lx/2+a)/(a+1.35)),zz=(U[2]+U[3])/2,xx=(U[0]+U[1])/2,H=lx/2+a,yv=u=>TH+.055+.815*u;b.bar([xx+t*H,yv(0),zz+s*H],[xx+t*H,yv(m),zz+s*(H-1.95*m)],.016,TIN,4);b.bar([xx+s*H,yv(0),zz+t*H],[xx+s*(H-1.95*m),yv(m),zz+t*H],.016,TIN,4)}
+  // railings on the walkway and steel stairs up to it along the right side
+  const y=TF+.04,ex=TX1+1.0,ez=TZ1+1.0;K.railing(b,[[TX0,y,ez],[ex-1.20,y,ez]],GRN2);K.railing(b,[[ex,y,ez],[ex,y,TZ0-.05],[TX1,y,TZ0-.05]],GRN2);K.railing(b,[[TX0-.05,y,TZ1],[TX0-.05,y,ez]],GRN2);
+  const n=17,run=.25;b.at(ex-.62,S,ez+.08+n*run,0,PI/2,0);K.stairs(b,n,GRN2,DARK,{rise:(TF+.04-S)/n,run,w:.95});b.pop();
+  // roof kit: aerials, searchlight on a post, loudspeakers, chimney
+  const r=TH+.75;for(const[x,z,h]of[[cx-.35,cz-.35,3.4],[cx+.3,cz+.35,2.6]]){b.at(x,r,z);K.whip(b,h,-.04);b.pop()}b.post(cx+.42,r-.05,cz-.42,.035,1.35,GRN2,10);b.post(TX0+.7,TH+.2,TZ0+.75,.11,1.1,DARK,14,.01);b.post(TX0+.7,TH+1.32,TZ0+.75,.18,.05,DARK,16,.01);
+  for(const s of[-1,1]){b.at(U[1]+.55,TH+.18,cz+s*1.5,0,-s*.5,0);b.box(0,-.02,0,.08,.12,.08,.008,GRN2);b.at(0,.16,0).lathe([[-.16,0],[-.16,.06],[-.02,.07],[.20,.20],[.21,.20],[.02,.05]],16,shade(GRN,1.1)).pop();b.pop()}
+  b.at(ex-.1,y+1.15,cz-.9);b.post(0,-.05,0,.04,.12,GRN2,10);for(const s of[-1,1])b.box(0,.22,s*.24,.05,.36,.03,.006,GRN2);b.at(0,.30,0,0,0,-.06);b.cyl(-.18,.14,.20,GRN,20,.02);b.cyl(.13,.17,.215,GRN2,20,.006);b.cyl(.165,.175,.18,shade(WHT,1.1),20,.002);b.pop();b.pop();
+}
+
+function fuel(b){
+  // pump cabinet, pipes from the tanks, hoses to the pad
+  for(const z of[8.85,10.95])b.tube([[-6.46,S+.12,z],[-5.6,S+.10,z],[-4.9,S+.10,9.9+(z-9.9)*.4],[-4.0,S+.16,9.9]],.05,STEEL,8,12);
+  b.box(-3.3,S+.08,9.9,1.7,.16,1.2,.02,CONCRETE);b.box(-3.3,S+.80,9.9,1.35,1.30,.85,.03,GRN);b.box(-3.3,S+1.50,9.9,1.5,.08,1.0,.02,GRN2);onWall(b,'left',-3.3,S,9.475,b=>{b.box(-.34,.88,.012,.58,1.0,.02,.008,GRN2);b.box(.33,1.08,.012,.56,.58,.02,.008,DARK);for(const x of[.18,.46])b.at(x,1.2,.024,0,-PI/2,0).cyl(0,.02,.09,WHT,16,.004).pop();for(let i=0;i<3;i++)b.at(.16+i*.17,.94,.022,0,-PI/2,0).cyl(0,.05,.03,i?STEEL:RED,10,.004).pop();b.at(.33,.52,0);K.louvre(b,.5,.3,DARK,GRN2,4);b.pop()});
+  K.fuelHose(b,[[-2.6,9.35],[-1.9,8.4],[-.9,8.05],[-.2,7.4],[.5,6.6],[1.5,6.1],[2.2,5.5]],PT);K.fuelHose(b,[[-3.0,9.35],[-3.1,8.1],[-3.7,7.2],[-3.2,6.1],[-2.5,5.3],[-1.9,4.4]],S);
+  // hose drum on a stand
+  b.at(-1.0,S,10.2);for(const s of[-1,1]){b.bar([-.42,.02,s*.42],[0,.72,s*.42],.028,GRN2,7);b.bar([.42,.02,s*.42],[0,.72,s*.42],.028,GRN2,7);b.at(0,.72,s*.34,0,PI/2,0).cyl(-.012,.012,.52,GRN,24,.004).pop();for(const u of[-.42,.42])b.box(u,.02,0,.08,.04,.95,.006,GRN2)}for(let i=0;i<7;i++)K.torus(b,0,.72,-.255+i*.085,.34,.043,RUB,0,0,0,18);b.pop();
+  // red fire board on posts, sand box, extinguishers
+  b.at(.95,S,10.7);for(const s of[-1,1])b.box(s*.78,.95,0,.07,1.9,.07,.008,DARK);b.box(0,1.2,.02,1.7,1.15,.05,.01,SIGNRED);b.box(0,1.86,0,1.9,.05,.42,.01,GRN2);onWall(b,'left',0,1.2,-.005,b=>{for(const x of[-.55,-.25]){b.bar([x,-.45,.04],[x,.42,.04],.014,CANV,6);x<-.4?b.box(x,-.34,.04,.20,.26,.012,.004,STEEL):b.box(x+.06,.36,.04,.20,.09,.02,.004,STEEL)}b.at(.12,.20,.10,0,0,-PI/2).lathe([[-.02,.13],[0,.14],[.26,.05],[.28,0]],14,shade(SIGNRED,.8)).pop();b.bar([.40,-.35,.05],[.40,.40,.05],.012,STEEL,5);b.tube([[.40,.40,.05],[.47,.46,.05],[.52,.40,.05]],.012,STEEL,5,6)});b.box(0,.30,-.45,1.1,.60,.60,.02,shade(SIGNRED,.9));b.box(0,.62,-.45,1.16,.05,.66,.012,SIGNRED);b.pop();
+  b.at(-4.65,S,7.9,0,-.5,0);K.extinguisherCart(b);b.pop();
+}
+
+function arms(b){
+  // sandbag bay with long ammunition boxes and fuel cans
+  K.sandbags(b,[[6.2,11.55],[13.9,11.55],[13.9,8.9]],4,{y:S,seed:17,mat:shade(CAN2,1.15),seg:8});K.sandbags(b,[[5.9,9.6],[5.9,11.4]],4,{y:S,seed:18,mat:shade(CAN2,1.15),seg:8});
+  for(const[x,z,y,r,L]of[[7.7,10.75,0,.02,2.6],[7.72,10.75,.37,-.02,2.6],[7.7,10.1,0,-.03,2.6],[7.68,10.72,.74,.02,2.6],[10.4,10.8,0,.02,1.9],[10.42,10.8,.37,.04,1.9],[10.4,10.15,0,-.02,1.9]]){b.at(x,S+y,z,0,r,0);K.longCrate(b,L,.33,.48,y===.37?shade(OLV,.9):OLV);b.pop()}
+  for(let i=0;i<2;i++){b.at(12.3+i*.55,S,10.75,0,.06*i,0);K.crate(b,.46,.30,.36,i%2?GRN2:OLV);b.pop()}
+}
+
+function yard(b){
+  b.at(2.9,S,11.1);K.windsock(b,5.2,GRN2,[SIGNRED,ROADPAINT]);b.pop();
+  const fx=-5.0,fz=-9.75;b.post(fx,S-.05,fz,.24,.32,CONCRETE,18,.03);b.post(fx,S+.2,fz,.055,8.6,shade(WHT,.65,{r:.5}),14,.01);b.post(fx,S+8.8,fz,.09,.12,BR,12,.05);
+  b.at(fx-.05,S+7.0,fz,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
+  // stores between the hut and the workshop, drums by the fence
+  for(const[x,z,w,h,d,m,y,r]of[[-9.2,.2,1.1,.55,.7,GRN2,0,.1],[-9.2,.2,.9,.4,.55,OLV,.56,.02],[-8.0,.15,.9,.5,.6,OLV,0,-.1]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
+  for(const[x,z]of[[-13.9,11.0],[-13.25,11.1],[-13.7,10.4]])K.barrel(b,x,S,z,GRN);for(let i=0;i<4;i++){b.at(-2.0-i*.21,S,11.2,0,PI/2,0);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
+  // spare steel mats stacked on timbers
+  b.at(-7.3,S,6.5);for(const u of[-1.1,1.1])b.box(u,.05,0,.10,.10,1.0,.006,shade(CANV,.6));for(let i=0;i<8;i++)b.box((i%2)*.05,.115+i*.03,-.2+(i%2)*.4,3.05,.024,.37,.004,shade(STEEL,.8+.08*(i%4)));b.pop();
+}
+
+export function build(){
+  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  // large shapes first, then fittings, so a lighter version can leave the later meshes out
+  for(const[n,f]of[['slab',slab],['pad',pad],['workshop',workshop],['control_hut',hut],['workshop_inside',inside],['fuel_point',fuel],['weapon_store',arms],['yard',yard]])root.add(mk(shape(f),n));
+  const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
+  copies('fuel_tank',shape(b=>K.fuelTank(b,4.3,.90,1.22,GRN,GRN2)),[[-9.1,S,8.85],[-9.1,S,10.95]]);
+  copies('fence_panel',shape(b=>K.fencePanel(b,{cols:5,rows:4})),[[-14.75,S,10.2,PI/2],[-14.75,S,7.2,PI/2],[-13.2,S,-11.7],[-10.2,S,-11.7],[-7.2,S,-11.7]]);
+  copies('generator',shape(b=>K.generator(b,GRN,GRN2)),[[-10.5,S,-10.65,PI]]);
+  copies('air_conditioner',shape(b=>K.acUnit(b,GRN,GRN2)),[[-7.9,S,-10.4,PI]]);
+  copies('floodlight',shape(b=>K.floodlight(b,4.8,GRN2)),[[-5.0,S,6.7,.55],[-4.9,S,-11.3,-.5]]);
+  const L=[],[px,pz]=PAD;for(let i=0;i<5;i++){const t=-7.6+i*3.8;for(const s of[-1,1])L.push([px+t,S,pz+s*9.25],[px+s*9.2,S-.0,pz+t])}
+  copies('edge_light',shape(b=>K.edgeLight(b)),L.map(([x,y,z])=>[x>14.5?14.55:x,y,z]));
+  copies('steel_mat',shape(b=>K.piercedMat(b,7,shade(STEEL,1.15,{r:.8,m:.35,p:.6}),{seed:3})),[[-5.2,S,SZ-1.53],[-5.2,S,SZ+1.53],[2.4,S,8.9]]);
+  copies('missile_trolley',shape(b=>{K.weaponTrailer(b,2.6,1.05,GRN,GRN2);b.at(0,.54,0);K.tubePack(b,2.95,.095,3,2,shade(OLV,.85,{r:.7}),GRN2);b.pop()}),[[8.6,S,8.55,.08],[-4.3,S,4.3,PI/2+.35]]);
+  copies('rocket_trolley',shape(b=>{K.weaponTrailer(b,2.2,1.25,GRN,GRN2);for(const s of[-1,1]){for(const u of[-.45,.45])b.prism([[u-.05,.50],[u+.05,.50],[u+.05,.64],[u-.05,.64]],s*.31-.24,s*.31+.24,.01,GRN2);b.at(0,.88,s*.31);K.rocketPod(b,1.70,.26,[1,7,12],shade(GRN,1.05),shade(OLV,1.1));b.pop()}}),[[12.2,S,8.5,-.12]]);
+  copies('work_platform',shape(b=>K.workStand(b,7,GRN,DARK)),[[-6.1,S,2.6,PI/2]]);
+  root.add(mk(shape(b=>{const f=(u,v)=>[6.0+7.8*u,3.0-.45*v+.10*cos(u*4*PI)-.30*sin(PI*v)*(1-.4*abs(sin(u*2*PI))),8.9+v*2.9];K.camoNet(b,f,[CAN2,OLV,GRN,PAN],{n:1500,seed:6});for(const u of[0,.5,1])for(const v of[0,1]){const p=f(u,v);b.bar([p[0],S,p[2]],[p[0],p[1]+.05,p[2]],.03,GRN2,7)}}),'net'));
+  // two swing doors
+  const moving=[1,-1].map(s=>{const name=s>0?'door_right':'door_left';return{node:K.hinged(root,mk(leaf(s),''),name,[HX,0,SZ+s*DW/2]),name,axis:[0,1,0],limits:s>0?[-100,0]:[0,100],moves:{doors:[[0,0],[1,-100*s]]}}});
+  const spin=new THREE.Group();spin.name='wind_gauge';spin.position.set((TX0+TX1)/2+.42,TH+2.05,(TZ0+TZ1)/2-.42);spin.add(mk(shape(K.windGauge),'wind_gauge_mesh'));root.add(spin);
+  // markings
+  const ink='#c9c4b2',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
+  const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
+  put(text('ВП-1'),1.05,.24,FX+.1915,DH+.16,SZ,PI/2,3);
+  const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(PAD[0],0,PAD[1]);root.add(spawn);
+  return{root,spawn,moving,radars:[{node:spin,name:'wind_gauge',axis:'y',speed:2.6}]}}
