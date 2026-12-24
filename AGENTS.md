@@ -64,7 +64,7 @@ Build so detail drops away cleanly: big shapes first, small fittings on top as s
 
 **Scenery in the unit viewer** is about 3.9 million triangles today. That's fine for looking at one unit and too heavy for a battle. Don't add to it, except approved props, up to 100,000 triangles in total.
 
-**The map** (`map.html` for the town, `la.html` for Los Angeles) has its own lighter scenery, with generated props up to 250,000 triangles in total. The target for a battle is 1.5 million in view, still to be tested.
+**The map** (`map.html` for the town, `la.html` for Los Angeles, `river.html` for Dry River) has its own lighter scenery, with generated props up to 250,000 triangles in total. The target for a battle is 1.5 million in view, still to be tested.
 
 ## Generated props
 
@@ -111,7 +111,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 - **Keep the record.** Each folder in `assets/map/` has a `sources.json` with the name, page address, author, licence and what was changed. `npm run sources` writes `ASSETS.md` from these, and `npm run check` fails if a file has no record.
 - **No logos, brands or readable lettering.** Paint them out.
 - **Made for a browser.** Textures up to 2048 × 2048, or 4096 for a sheet many things share. Reduce models, give them lighter versions for distance, and supply a smaller set for phones.
-- **Same map for both players.** Placement uses a seeded generator, never `Math.random`, and heights come from `core/map/land.js`, or `core/map/la/land.js` for Los Angeles.
+- **Same map for both players.** Placement uses a seeded generator, never `Math.random`, and heights come from `core/map/land.js`, `core/map/la/land.js` for Los Angeles, or `core/map/river/land.js` for Dry River.
 
 ## Files
 
@@ -133,6 +133,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/world.js` | Light, sky, sea, ground, plants and the shared materials |
 | `core/map/`, `map.html` | The map: layout, ground, plants, buildings, clutter, and its viewer |
 | `core/map/la/`, `la.html` | The Los Angeles map. Its fixed layout is in `land.js`. Landmarks there may be shorter than the real ones, with fewer floors, but doors and floors stay life-size |
+| `core/map/river/`, `river.html` | The Dry River map. Both halves must match |
 | `assets/map/` | Free textures and models for the map, with their sources |
 | `ASSETS.md` | Every outside asset, its source and licence. Written by `npm run sources` |
 | `CATALOGUE.md` | Everything we already have that can be used again. Look here before bringing in or generating anything new. Written by `npm run sources` |
