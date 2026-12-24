@@ -78,6 +78,8 @@ function entrance(b){
   const x0=X1-.12,xm=(x0+PX)/2,d=PX-x0,H=2.52;
   for(const s of[-1,1]){b.box(xm,S+H/2,DZ+s*1.42,d,H,.40,.02,TAN);b.box(PX+.02,S+H/2,DZ+s*1.42,.05,H-.1,.30,.012,TAN2);for(const y of[.5,1.25,2.0])b.at(PX+.045,S+y,DZ+s*1.52).cyl(0,.014,.018,STEEL,6,.003).pop()}
   b.box(xm,S+DH+.13,DZ,d,.26,2.86,.02,TAN);b.box(PX+.02,S+DH+.12,DZ,.05,.16,2.5,.012,TAN2);b.box(xm,S+.014,DZ,d,.04,2.44,.006,STEEL);
+  // door stops: close the slit between the shut doors and the frame
+  for(const q of[-1,1])b.box(PX-.015,S+DH/2+.02,DZ+q*1.165,.09,DH,.13,.006,TAN2);b.box(PX-.015,S+DH-.03,DZ,.09,.10,2.3,.006,TAN2);
   // awning on struts, with a cloth top
   b.loft([[PX-.02,S+2.56,DZ-1.75],[PX+1.35,S+2.42,DZ-1.75],[PX+1.35,S+2.42,DZ+1.75],[PX-.02,S+2.56,DZ+1.75]],[[PX-.02,S+2.64,DZ-1.75],[PX+1.35,S+2.47,DZ-1.75],[PX+1.35,S+2.47,DZ+1.75],[PX-.02,S+2.64,DZ+1.75]],.012,SKIN);
   for(const q of[-1.7,-.57,.57,1.7])b.bar([PX+.02,S+2.54,DZ+q],[PX+1.34,S+2.40,DZ+q],.018,TAN2,6);for(const s of[-1,1])b.bar([PX+.05,S+1.75,DZ+s*1.6],[PX+1.2,S+2.40,DZ+s*1.6],.018,TAN2,6);K.surface(b,(u,v)=>[PX+1.36+.01*sin(u*30),S+2.46-.20*v-.02*abs(sin(u*7*PI))*v,DZ+1.75-u*3.5],42,1,RIB,true);
