@@ -27,7 +27,7 @@ async function boot(){
   const id=q.get('unit')||location.hash.slice(1),unit=await UNITS[UNITS[id]?id:Object.keys(UNITS)[0]](),meta=unit.meta;
   document.title=`Generals: ${meta.name}`;$('unit').textContent=meta.name;W.U.uFoot.value.set(meta.contact[0],meta.contact[1]);
   // framing: how near the close view gets, and the height it looks at. meta.view overrides the vehicle values
-  let {close=6.6,look:lookY=1.42,soft=1.5}=meta.view||{};const mid=new THREE.Vector3(); // mid: the ground the camera looks atW.U.uSoft.value=soft;
+  let {close=6.6,look:lookY=1.42,soft=1.5}=meta.view||{};const mid=new THREE.Vector3();W.U.uSoft.value=soft; // mid: the ground the camera looks at
   // the unit list, one group for each army. Names come from the ids, so no other unit has to load
   const title=u=>u.replace(/^(usa|russia)-/,'').replace(/^([a-z]{1,2})-(\d+)/,'$1$2').split('-').map((w,i)=>/^ka\d/.test(w)?'Ka-'+w.slice(2):/\d/.test(w)||/^(pkp|svdm|bmp|shorad)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ').replace(/^(AH|UH|MQ|F|T)(\d)|^(BMP)\s/,(m,a,b,c)=>c?c+'-':a+'-'+b);
   const pick=$('pick');for(const side of['usa','russia','neutral']){const g=document.createElement('optgroup');g.label={usa:'USA',russia:'Russia',neutral:'On the map'}[side];for(const u in UNITS)if(String(UNITS[u]).includes(`/${side}/`))g.append(new Option(title(u),u,false,u===meta.id));if(g.children.length)pick.add(g)}pick.hidden=pick.options.length<2;pick.onchange=()=>{location.hash=pick.value};
