@@ -32,7 +32,7 @@ Both sides' bunkers have the same health, price, times and number of slits, so n
 | The door | Opens in 1 second and closes behind the last man | Proposed |
 | Pinned down | A squad inside can't be pinned down | Proposed |
 | Slits | Six: two at the back, two on each side. None beside the door | Proposed |
-| How far each slit covers | About 50 degrees to either side | Proposed |
+| How far each slit covers | About 45 degrees to either side | Proposed |
 | Blind side | The door side. An enemy who gets there can't be shot from inside | Proposed |
 | Height | The middle of a slit is about 1.4 m above the boards the men stand on, level with a raised rifle | Proposed |
 | Moving between slits | The men go to the slits nearest the target by themselves | Proposed |
