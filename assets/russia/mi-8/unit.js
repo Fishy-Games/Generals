@@ -10,7 +10,7 @@ export const meta={
   // published metres: hull and width are the fuselage, height is over the turning tail rotor, head is the top of the main rotor head, overall is with rotors turning
   size:{hull:18.4,width:2.5,height:5.7,head:4.76,overall:25.4},
   contact:[5.2,1.2],shelter:[0,0],dust:.08,gunLimits:[-35,25],
-  view:{close:17,look:2.2,soft:1.8,clear:{plants:22,props:[14,12]}},
+  view:{close:19.5,look:2.2,soft:1.8,clear:{plants:22,props:[14,12]},doors:[['Rear doors open',{doors:1},[.76,3.95,.08,0,.03,0]],['Rear doors open, close up',{doors:1},[.78,3.45,.04,0,.03,0],0,3],['Sliding door and door gun',{},[.80,1.95,.06,0,.03,0],0,2.6],['From above',{},[.68,2.6,.70,0,.03,0]]]},
   sources:['https://man.fas.org/dod-101/sys/ac/row/mi-17.htm','https://www.globalsecurity.org/military/world/russia/mi-8mtv-5-specs.htm','https://armyrecognition.com/military-products/air/helicopters/transport-helicopters/mi-171-mi-8amt'],
   known:[
     'Fuselage length is published as 18.4 m and as 18.65 m; 18.4 m is used. Height is published as 4.76 m to the rotor head and 5.7 m over the tail rotor; the model matches both',
@@ -34,7 +34,7 @@ const FLOOR=.94,XH=-.65,XE=-3.0,XF=4.62; // cabin floor, front and back edge of 
 const ang=(s,x,y)=>{const o=s.at(x),t=(y-o.y)/(y>=o.y?o.up:o.down),c=min(1,abs(t))**((y>=o.y?o.n:o.nb)/2);return y>=o.y?Math.acos(c):PI-Math.acos(c)};
 const A0=H+.05,span=(x0,x1,y0,y1,s)=>({x0,x1,a0:ang(S,(x0+x1)/2,y1),a1:ang(S,(x0+x1)/2,y0),s});
 const DOOR=span(3.48,4.34,1.00,2.42,-1),GUNWIN=span(3.55,4.27,1.46,2.18,1);
-const PANES={wind:{x0:5.66,x1:6.56,a0:.05,a1:.80},front:{x0:6.24,x1:6.72,a0:.98,a1:1.72},low:{x0:6.00,x1:6.66,a0:1.86,a1:2.66},side:{x0:5.86,x1:6.16,a0:.95,a1:1.66},blister:{x0:4.98,x1:5.72,a0:.92,a1:1.54},brow:{x0:5.08,x1:5.46,a0:.14,a1:.56}};
+const PANES={wind:{x0:5.66,x1:6.60,a0:.05,a1:.80},front:{x0:6.24,x1:6.77,a0:.98,a1:1.72},low:{x0:6.00,x1:6.76,a0:1.86,a1:2.66},side:{x0:5.86,x1:6.16,a0:.95,a1:1.66},blister:{x0:4.98,x1:5.72,a0:.92,a1:1.54},brow:{x0:5.08,x1:5.46,a0:.14,a1:.56}};
 const HOLES=[DOOR,GUNWIN,...Object.values(PANES)],inHole=(x,a)=>HOLES.some(h=>(!h.s||h.s===sign(a))&&x>h.x0&&x<h.x1&&abs(a)>h.a0&&abs(a)<h.a1),inRear=(x,a)=>x>XE&&x<XH&&abs(a)>A0,open=(x,a)=>inHole(x,a)||inRear(x,a);
 const grid=(a,b,n,...cut)=>[...new Set([...Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),...cut.flat().filter(v=>v>a&&v<b)])].sort((p,q)=>p-q);
 const CX=[XE,XH,...HOLES.flatMap(h=>[h.x0,h.x1])],CA=[A0,...HOLES.flatMap(h=>[h.a0,h.a1])].flatMap(a=>[a,-a]);
@@ -57,7 +57,7 @@ const seamX=(b,s,x,a0,a1,na=16)=>plate(b,s,[x-.013,x+.013],[a0,a1],.006,GRN2,{nx
 const handle=(b,s,x,a,l=.24,up=false)=>on(b,s,x,a,b=>b.tube(up?[[0,0,-l/2],[0,.07,-l/2],[0,.07,l/2],[0,0,l/2]]:[[-l/2,0,0],[-l/2,.07,0],[l/2,.07,0],[l/2,0,0]],.013,GRN2,6));
 const hatch=(b,s,x0,x1,a0,a1,sg,mat=GRN)=>{plate(b,s,[x0-.018,x1+.018],[sg*(a0-.012),sg*(a1+.012)],.003,DARK,{bevel:.003,nx:4,na:4,base:0});plate(b,s,[x0,x1],[sg*a0,sg*a1],.012,mat,{bevel:.012,nx:4,na:4})};
 const louvre=(b,s,x0,x1,a0,a1,n,sg)=>{plate(b,s,[x0,x1],[sg*a0,sg*a1],.008,HOLE,{nx:4,na:4});const d=(x1-x0)/n;for(let i=0;i<n;i++)plate(b,s,[x0+d*i,x0+d*(i+.55)],[sg*(a0+.01),sg*(a1-.01)],.032,GRN2,{nx:1,na:4,bevel:.007})};
-const WY=2.02,WINR=[2.95,2.2,1.45,.7,-.05],WINL=[2.2,1.45,.7,-.05]; // round windows: height, and where they are on each side
+const WY=2.02,WINR=[3.0,2.42,1.84,1.26,.2,-.36],WINL=[2.2,1.3,.2,-.36]; // round windows: height, and where they are on each side
 
 // ---------- on the roof: gearbox cowling, two engines, dust filters
 const HUB=[1.6,4.38],LEAN=4.5*PI/180;
@@ -76,16 +76,16 @@ function outer(b){
     for(const a of[.62,2.42]){seamA(b,S,s*a,-.6,4.5,12);rivets(b,S,Array.from({length:52},(_,i)=>[-.55+i*.098,s*(a+.035)]))}for(const a of[.8,1.6,2.5]){seamA(b,S,s*a,-8.7,-3.05,14);rivets(b,S,Array.from({length:44},(_,i)=>[-8.6+i*.126,s*(a+.09)]))}
     for(const a of[H+.13]){seamA(b,S,s*a,-.6,s>0?3.4:3.4,10);rivets(b,S,Array.from({length:40},(_,i)=>[-.55+i*.099,s*(a+.035)]))}
     // round windows with their thick rims
-    for(const x of s>0?WINR:WINL)on(b,S,x,s*ang(S,x,WY),b=>{b.at(0,0,0,0,0,H).lathe([[-.005,.265],[.012,.262],[.020,.238],[.026,.232],[.022,.206],[.008,.200]],30,GRN2,[GRN2,GRN2,RUB,RUB,DARK]).lathe([[.008,.204],[.016,.12],[.019,0]],30,GLASS).pop();for(let i=0;i<12;i++){const a=i/12*TAU;b.at(cos(a)*.248,.014,sin(a)*.248,0,0,H).lathe([[0,.009],[.006,.005],[.007,0]],5,STEEL).pop()}});
+    for(const x of s>0?WINR:WINL)on(b,S,x,s*ang(S,x,WY),b=>{b.at(0,0,0,0,0,H).lathe([[-.005,.265],[.012,.262],[.020,.238],[.026,.232],[.022,.206],[.008,.200]],30,GRN2,[GRN2,GRN2,RUB,RUB,DARK]).lathe([[.008,.204],[.016,.12],[.019,0]],30,GLASS).pop();for(let i=0;i<12;i++){const a=i/12*TAU;b.at(cos(a)*.248,.014,sin(a)*.248,0,0,H).lathe([[0,.009],[.006,.005],[.007,0]],5,STEEL).pop()}},-.006);
     for(const k in PANES)frame(b,S,PANES[k],k==='wind'?.030:.026,.016,k==='brow'?GRN2:GRN2,s,{bevel:.006});
+    // bars across the big panes
+    plate(b,S,[6.02,6.74],[s*2.245,s*2.285],.016,GRN2,{nx:8,na:1,bevel:.005});
     // edge of the rear opening
     plate(b,S,[XE,XH+.06],[s*(A0-.05),s*(A0-.008)],.022,GRN2,{nx:12,na:1,bevel:.008});plate(b,S,[XH+.01,XH+.09],[s*A0,s*3.13],.014,GRN2,{nx:1,na:18,bevel:.008});plate(b,S,[XE-.09,XE-.01],[s*(A0-.05),s*3.13],.016,GRN2,{nx:1,na:14,bevel:.008});
     // access panels, vents, handles, steps
     for(const[x0,x1,a0,a1]of[[-.35,.25,2.0,2.34],[.5,1.0,1.86,2.32],[2.75,3.2,1.90,2.32],[-4.7,-4.1,1.0,1.5],[-6.8,-6.3,1.75,2.3],[-3.75,-3.35,1.75,2.3],[4.62,4.88,1.75,2.2],[5.15,5.6,1.76,2.15],[.0,.6,.72,1.0],[2.5,3.0,.72,1.0]]){hatch(b,S,x0,x1,a0,a1,s);rivets(b,S,[.05,.35,.65,.95].flatMap(t=>[a0+.04,a1-.04].map(a=>[lerp(x0,x1,t),s*a])),.012)}
     louvre(b,S,-3.7,-3.35,1.05,1.40,6,s);louvre(b,S,4.66,4.90,2.30,2.55,4,s);
     for(const[x,a]of[[1.7,1.86],[-5.6,1.6]])on(b,S,x,s*a,b=>b.post(0,0,0,.075,.016,GRN2,20,.004).box(0,.021,0,.09,.010,.020,.003,DARK));
-    for(const[x,a,u]of[[4.44,1.25,1],[1.2,.52,0],[2.9,.52,0],[-.2,.52,0]])handle(b,S,x,s*a,.22,u);
-    for(let i=0;i<4;i++){const x=4.76,a=s*(.62+i*.36);if(i===1||i===2)on(b,S,x,a,b=>b.tube([[-.10,0,0],[-.10,.06,0],[.10,.06,0],[.10,0,0]],.010,GRN2,6));else plate(b,S,[x-.1,x+.1],[a-.03,a+.03],.004,HOLE,{nx:2,na:1})}
     // wipers and their motors, washer pipe
     const p=S(6.52,s*.14,.022),q=S(5.96,s*.42,.026);b.bar(p.toArray(),q.toArray(),.008,BLK,6);b.at(...S(6.60,s*.14).toArray()).post(0,-.01,0,.028,.035,DARK,12,.005).pop();
     // landing lights under the nose
@@ -95,7 +95,7 @@ function outer(b){
   // rails the sliding door runs on, above and below
   const T=DOOR.a0-.10,B=DOOR.a1+.07;plate(b,S,[2.45,4.42],[-(T-.035),-T],.032,GRN2,{nx:10,na:1,bevel:.007});plate(b,S,[2.45,4.42],[-B,-(B+.035)],.032,GRN2,{nx:10,na:1,bevel:.007});
   // posts of the nose glazing, belly fittings
-  plate(b,S,[5.62,6.60],[-.046,.046],.018,GRN2,{nx:10,na:2,bevel:.007});for(const s of[1,-1])seamX(b,S,6.74,s*.02,s*3.12,16);
+  plate(b,S,[5.62,6.60],[-.046,.046],.018,GRN2,{nx:10,na:2,bevel:.007});for(const s of[1,-1])seamX(b,S,6.815,s*.02,s*3.12,16);
   b.box(HUB[0],.60,0,.60,.07,.46,.02,GRN2).box(HUB[0],.562,0,.44,.012,.30,.004,HOLE);b.at(HUB[0],.545,0,0,0,0).geo(new THREE.TorusGeometry(.05,.015,8,18,4.6).rotateZ(-.7),STEEL).pop();
   on(b,S,3.0,PI,b=>b.at(0,0,0,0,0,H).lathe([[0,.06],[.045,.055],[.07,0]],16,RED).pop());
   roof(b);tail(b)}
@@ -115,8 +115,8 @@ function roof(b){
     // pipe that blows the dust overboard
     b.tube([[4.30,-.14,s*.36],[4.12,-.20,s*.44],[3.80,-.22,s*.47],[3.55,-.20,s*.47]],.040,GRN2,10,12);b.at(3.55,-.20,s*.47).lathe([[-.006,.032],[-.006,0]],10,HOLE).pop();
     // exhaust, turned outwards
-    rod(b,[2.20,-.01,s*.12],[1.90,.02,s*.80],[[0,.27],[.5,.265],[.92,.27],[1,.26],[.98,.235],[.4,.22]],32,DARK,[GRN2,STEEL,STEEL,DARK,HOLE]);rod(b,[2.20,-.01,s*.12],[1.90,.02,s*.80],[[.42,.23],[.42,0]],26,HOLE);rod(b,[2.20,-.01,s*.12],[1.90,.02,s*.80],[[.40,.10],[.78,.08],[.90,0]],18,DARK);
-    {const X=V(-.30,.03,s*.68).normalize();b.push(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(1,0,0),X)).setPosition(2.20,-.01,s*.12));for(let i=0;i<3;i++)b.at(.52,0,0,i*PI/3,0,0).box(0,0,0,.12,.45,.012,.003,DARK).pop();b.pop()}
+    rod(b,[2.20,-.01,s*.12],[1.90,.02,s*.71],[[0,.27],[.5,.265],[.92,.27],[1,.26],[.98,.235],[.4,.22]],32,DARK,[GRN2,STEEL,STEEL,DARK,HOLE]);rod(b,[2.20,-.01,s*.12],[1.90,.02,s*.71],[[.42,.23],[.42,0]],26,HOLE);rod(b,[2.20,-.01,s*.12],[1.90,.02,s*.71],[[.40,.10],[.78,.08],[.90,0]],18,DARK);
+    {const X=V(-.30,.03,s*.59).normalize();b.push(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(1,0,0),X)).setPosition(2.20,-.01,s*.12));for(let i=0;i<3;i++)b.at(.52,0,0,i*PI/3,0,0).box(0,0,0,.12,.45,.012,.003,DARK).pop();b.pop()}
     b.pop();
     // fillets that bed the engines on the roof
     b.loft([[4.35,2.70,s*.16],[4.35,2.64,s*.84],[1.8,2.64,s*.88],[1.8,2.70,s*.16]],[[4.12,3.02,s*.24],[4.12,3.06,s*.70],[2.0,3.06,s*.76],[2.0,3.02,s*.24]],.03,GRN2)}
@@ -155,10 +155,12 @@ function fittings(b){
     b.tube([[1.40,TY-.22,s*1.48],[1.28,TY-.32,s*1.35],[1.25,.80,s*1.12]],.022,BLK,7,8);
     // tail plane on the boom
     wing(b,[[.24,.0,.86,.13],[.5,-.01,.84,.12],[1.1,-.06,.74,.09],[1.32,-.09,.66,.07],[1.36,-.14,.50,.03]].map(([z,l,c,t])=>({le:[-7.05+l,2.62,s*z],chord:c,thick:t})),GRN,{n:10});b.box(-7.42,2.62,s*.36,.70,.17,.09,.03,GRN2);for(const z of[.62,.95])for(const q of[1,-1])b.box(-7.42,2.62+q*(.060-(z-.62)*.02),s*z,.56,.008,.014,.003,GRN2);
+    for(const[x,a,u]of[[4.45,1.25,1],[1.2,.52,0],[2.9,.52,0],[-.2,.52,0]])handle(b,S,x,s*a,.22,u);
+    for(let i=0;i<4;i++){const x=4.76,a=s*(.62+i*.36);if(i===1||i===2)on(b,S,x,a,b=>b.tube([[-.10,0,0],[-.10,.06,0],[.10,.06,0],[.10,0,0]],.010,GRN2,6));else plate(b,S,[x-.1,x+.1],[a-.03,a+.03],.004,HOLE,{nx:2,na:1})}
     // position lights and warning receivers
     on(b,S,4.55,s*1.62,b=>b.box(0,.02,0,.14,.05,.06,.012,s>0?GLASS:RED));on(b,S,6.42,s*1.78,b=>b.at(0,0,0,0,0,H).lathe([[0,.062],[.04,.058],[.08,.035],[.09,0]],16,DARK).pop());
     // air speed tubes on the nose
-    b.tube([[6.05,2.42,s*.42],[6.12,2.66,s*.42],[6.22,2.71,s*.42],[6.70,2.71,s*.42]],.013,DARK,7);b.at(6.70,2.71,s*.42).lathe([[0,.013],[.07,.009],[.07,0]],10,STEEL).pop();
+    b.tube([[5.56,2.70,s*.50],[5.58,2.90,s*.50],[5.66,2.95,s*.50],[6.12,2.95,s*.50]],.013,DARK,7);b.at(6.12,2.95,s*.50).lathe([[0,.013],[.07,.009],[.07,0]],10,STEEL).pop();
     // tail skid: two struts and a shoe
     b.bar([-8.05,2.20,s*.16],[-8.98,1.50,0],.024,GRN2,8)}
   b.bar([-8.92,2.34,0],[-8.99,1.52,0],.030,STEEL,10);b.at(-9.0,1.47,0).loft([[-.15,-.02,-.06],[.13,-.04,-.06],[.13,-.04,.06],[-.15,-.02,.06]],[[-.13,.03,-.05],[.14,.03,-.05],[.14,.03,.05],[-.13,.03,.05]],.012,GRN2).pop();
@@ -198,7 +200,7 @@ function inside(b){
   // roof: lights, cable for parachute lines, pipes, rappel beam over the door
   for(const x of[.2,1.7,3.2])b.box(x,2.90,0,.34,.05,.12,.014,WHT);for(const z of[-.42,.42])b.bar([-.6,2.80,z],[4.5,2.80,z],.010,STEEL,5);b.tube([[-2.8,2.80,.2],[-.6,2.78,.62],[4.5,2.78,.62]],.018,BLK,6,12);b.tube([[-.6,2.70,-.74],[4.5,2.70,-.74]],.014,DARK,6,8);
   b.bar([3.40,2.50,-.95],[4.42,2.50,-.95],.022,STEEL,9);for(const x of[3.68,4.12])b.at(x,2.465,-.95).geo(new THREE.TorusGeometry(.034,.009,6,14),STEEL).pop();
-  for(let i=0;i<7;i++)for(const s of[1,-1])seat(b,-.32+i*.50,s,(i*3+(s>0?0:1))%5!==0);
+  for(let i=0;i<8;i++)for(const s of i<7?[1,-1]:[1])seat(b,-.32+i*.50,s,(i*3+(s>0?0:1))%5!==0);
   // wall behind the crew: door, fire bottle, ammunition boxes, first-aid bag
   b.box(XF-.03,1.87,0,.04,1.72,.68,.018,GRN2).box(XF-.06,1.85,.27,.04,.05,.11,.01,STEEL);b.at(XF-.13,FLOOR,-.56).post(0,.1,0,.065,.40,RED,16,.02).post(0,.50,0,.02,.07,DARK,10,.006).pop();b.box(XF-.15,FLOOR+.13,.70,.24,.26,.32,.014,OLV).box(XF-.15,FLOOR+.39,.72,.22,.24,.28,.014,OLV);b.box(XF-.06,2.15,-.62,.10,.30,.34,.03,CAN2);
   // ---- cockpit
@@ -223,7 +225,7 @@ function tyre(b,p,r,w,B){across(b,p[0],p[1],p[2],()=>{const h=w/2;b.lathe([[-h*.
 function gear(b){both(b,s=>{const[x,y,z]=MW,k=z-.20;
     // axle, half axle to the belly, brace behind it, shock leg up to the side of the cabin
     across(b,x,y,z,()=>b.cyl(-.26,.06,.045,STEEL,16,.008));b.box(x,y+.03,k,.17,.22,.13,.03,GRN2);
-    rod(b,[x,y,k],[x+.10,.80,.98],[[0,0],[0,.050],[.08,.065],[.92,.065],[1,.05],[1,0]],18,GRN);rod(b,[x-.05,y,k],[x-1.05,.80,.96],[[0,0],[0,.035],[.06,.050],[.94,.050],[1,.035],[1,0]],16,GRN);for(const X of[x+.10,x-1.05])b.box(X,.82,1.0,.22,.16,.14,.025,GRN2);
+    rod(b,[x,y,k],[x+.10,.85,.95],[[0,0],[0,.050],[.08,.065],[.92,.065],[1,.05],[1,0]],18,GRN);rod(b,[x-.05,y,k],[x-1.05,.86,.92],[[0,0],[0,.035],[.06,.050],[.94,.050],[1,.035],[1,0]],16,GRN);for(const X of[x+.10,x-1.05])b.box(X,.86,.96,.22,.16,.16,.025,GRN2);
     const T=[x+.02,1.94,1.27];rod(b,[x,y+.10,k],T,[[0,.048],[.42,.048]],18,STEEL);rod(b,[x,y+.10,k],T,[[.36,0],[.36,.080],[.39,.090],[.94,.090],[1,.06],[1,0]],22,GRN);b.box(T[0],T[1],1.25,.30,.28,.10,.03,GRN2);b.at(T[0],T[1],1.30).cyl(-.12,.12,.055,STEEL,14,.008).pop();
     b.tube([[x+.07,y+.12,k],[x+.13,1.0,1.75],[x+.12,1.6,1.42],[x+.10,1.86,1.29]],.010,BLK,6,14);b.at(x+.09,y+.02,k).geo(new THREE.TorusGeometry(.034,.009,6,14),STEEL).pop()});
   const[x,y]=NW;across(b,x,y,0,()=>b.cyl(-.13,.13,.036,STEEL,14,.006));b.box(x+.02,y+.10,0,.10,.22,.10,.02,GRN2);rod(b,[x,y+.05,0],[x-.16,.86,0],[[0,.052],[.45,.052],[.45,.075],[1,.080]],20,GRN,[STEEL,GRN2,GRN]);b.bar([x-.03,y+.10,0],[x-.72,.72,0],.034,GRN,12);b.box(x-.14,.70,0,.40,.10,.26,.02,GRN2).box(x-.72,.68,0,.18,.10,.18,.02,GRN2);b.tube([[x+.05,y+.10,.05],[x+.08,.56,.07],[x-.04,.70,.08]],.008,BLK,6,8);b.at(x+.09,y+.04,0).geo(new THREE.TorusGeometry(.032,.009,6,14),STEEL).pop()}
@@ -282,11 +284,11 @@ export function build(){
   // rear doors swing out sideways on upright hinges
   const cg=geo(clam),moving=[1,-1].map(s=>{const n=s>0?'rear_door_right':'rear_door_left',G=group(n,HINGE[0],0,s*HINGE[2]),m=mesh(cg,n+'_mesh');m.position.set(-HINGE[0],0,-s*HINGE[2]);m.scale.z=s;m.position.z=-s*HINGE[2];G.add(m);root.add(G);return{node:G,name:n,axis:[0,1,0],limits:s>0?[0,100]:[-100,0],moves:{doors:[[0,0],[1,s*95]]}}});
   // main rotor on a shaft that leans forward, tail rotor on the left of the fin
-  const mast=group('mast',HUB[0],HUB[1],0),main=group('main_rotor',0,0,0),bg=geo(blade);mast.rotation.z=-LEAN;main.rotation.y=.45;mast.add(main);root.add(mast);{const m=mesh(geo(hub),'main_hub');m.position.y=-HUB[1];main.add(m)}for(let i=0;i<5;i++){const h=group('blade_'+(i+1),0,0,0),m=mesh(bg,`blade_${i+1}_mesh`);m.position.y=-HUB[1];h.rotation.y=i*TAU/5;h.add(m);main.add(h)}
+  const mast=group('mast',HUB[0],HUB[1],0),main=group('main_rotor',0,0,0),bg=geo(blade);mast.rotation.z=-LEAN;main.rotation.y=.75;mast.add(main);root.add(mast);{const m=mesh(geo(hub),'main_hub');m.position.y=-HUB[1];main.add(m)}for(let i=0;i<5;i++){const h=group('blade_'+(i+1),0,0,0),m=mesh(bg,`blade_${i+1}_mesh`);m.position.y=-HUB[1];h.rotation.y=i*TAU/5;h.add(m);main.add(h)}
   const tr=group('tail_rotor',...TR),tb=geo(tailBlade);tr.rotation.z=.35;root.add(tr);{const m=mesh(geo(tailHub),'tail_hub');m.position.y=-TR[1];tr.add(m)}for(let i=0;i<3;i++){const h=group('tail_blade_'+(i+1),0,0,0),m=mesh(tb,`tail_blade_${i+1}_mesh`);m.position.y=-TR[1];h.rotation.z=i*TAU/3;h.add(m);tr.add(h)}
   // guns, swung out and forward
   const gg=geo(doorGun);GUNS.forEach(([x,y,z],i)=>{const s=i?1:-1,g=group(i?'door_gun_right':'door_gun_left',x,y,s*z),m=mesh(gg,g.name+'_mesh');m.position.y=-y;g.rotation.y=-s*SWING;g.add(m);root.add(g)});
   // markings
   const sg=new THREE.PlaneGeometry(.46,.46);for(const s of[1,-1]){root.add(drape(decal(text('52','#b9a24a'),.46,.40,256,3+s),S,s>0?-.35-.0:-.36,2.52,.46,.40,s));const d=decal(star,.46,.46,256,8+s),[x,c,t]=finAt(3.34);d.geometry=sg;d.name='marking';d.position.set(x-c*.36,3.335,s*(t*.5+.010));if(s<0)d.rotation.y=PI;root.add(d)}
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o},eye=node('eye',5.16,2.17,-.50),muzzle=node('muzzle',GUNS[1][0]+.88*cos(SWING),GUNS[1][1]+.02,GUNS[1][2]+.88*sin(SWING)),rappel=node('rappel',3.9,2.46,-.95);
-  return{root,body,glazing:glass,doors:[sd],moving,wheels:rolling,rappel,rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:3.908,speed:117.7,rest:.35},{node:main,name:'main_rotor',axis:'y',diameter:21.3,speed:-20.1,rest:.45}],eye,muzzle}}
+  return{root,body,glazing:glass,doors:[sd],moving,wheels:rolling,rappel,rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:3.908,speed:117.7,rest:.35},{node:main,name:'main_rotor',axis:'y',diameter:21.3,speed:-20.1,rest:.75}],eye,muzzle}}
