@@ -13,7 +13,7 @@ export const meta={
   size:{hull:6.8,width:6.2},   // our own design size: the concrete slab with the barriers on it
   contact:[3.4,3.1],           // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark
-  view:{close:13.5,look:5.0,soft:1.4},
+  view:{close:15.8,look:5.5,soft:1.4},
   sources:['https://losbergerdeboer.com/uk/products-services/rapid-deployment-space/watchtower-container','https://www.army-technology.com/products/mantis-guard-tower/','https://www.mod-sales.com/stock/hesco-concertainer-mil-1'],
   known:[
     'An original design, not a real tower. The container (2.99 x 2.44 m on the ground) and the earth baskets follow published sizes. Real towers of this kind reach 10 m. Everything else is our own estimate',
@@ -70,6 +70,7 @@ function platform(b){
   for(const x of[-LX,0,1.15])b.box(x,F-.15,(BZ-LZ)/2,.09,.14,BZ+LZ,.012,TAN2);
   for(const x of[-LX,1.12])K.beam(b,[x,F-1.05,LZ+.05],[x,F-.22,BZ-.08],.07,.07,TAN2,[1,0,0]);for(const z of[-LZ,LZ])K.beam(b,[-LX-.05,F-.85,z],[BX+.10,F-.22,z],.07,.07,TAN2,[0,0,1]);
   b.box((BX+x1)/2,F-.045,0,x1-BX,.05,LZ*2,.006,DARK);b.box((BX+1.2)/2,F-.045,(LZ+BZ)/2,1.2-BX,.05,BZ-LZ,.006,DARK);
+  for(const z of[-1,1])b.box(1.43,F-.012,z*1.23,.58,.022,.58,.006,TAN2); // caps over the front legs
   for(let i=0;i<3;i++)b.box(BX+.17+i*.31,F-.014,.42,.25,.014,3.7,.004,TAN2);for(let i=0;i<8;i++)b.box(-1.05+i*.29,F-.014,(LZ+BZ)/2+.02,.24,.014,BZ-LZ-.06,.004,TAN2);
   const y=F-.01,e=.05;K.railing(b,[[BX+e,y,.12],[BX+e,y,-LZ+e],[C.x0-.06,y,-LZ+e]],TAN2);K.railing(b,[[BX+e,y,.70],[BX+e,y,BZ-e],[1.17,y,BZ-e],[1.17,y,C.z+.10]],TAN2);
   // armour plates hung on the balcony rails
@@ -100,7 +101,7 @@ function inside(b){
   b.box(x0+.22,F+.45,-.78,.40,.05,1.15,.010,D(CANV));for(const q of[-1.28,-.28])b.box(x0+.22,F+.22,q,.36,.44,.04,.006,D(DARK,1));
   b.at(x0+.22,F+.02,-1.05);K.crate(b,.34,.30,.34,OLV);b.pop();b.at(x0+.24,F+.02,-.55,0,PI/2,0);K.crate(b,.36,.26,.30,CAN2);b.pop();b.post(x0+.16,F+.02,.55,.085,.50,RED,14,.03);
   b.at(.55,F+.02,-z+.12);K.jerryCan(b,OLV);b.pop();b.at(.15,F+.02,-z+.20);K.crate(b,.34,.24,.26,OLV);b.pop();
-  onWall(b,'front',x0,SILL+.12,-.75,b=>{b.box(0,.28,.01,.95,.60,.015,.004,D(WHT,.55));for(const[u,v,w,h]of[[-.2,.35,.3,.2],[.15,.2,.25,.16],[.28,.42,.16,.10]])b.box(u,v,.019,w,h,.004,.001,D(CANV,.7))});
+  onWall(b,'front',x0,F+.45,-.75,b=>{b.box(0,.28,.01,.95,.60,.015,.004,D(WHT,.55));for(const[u,v,w,h]of[[-.2,.35,.3,.2],[.15,.2,.25,.16],[.28,.42,.16,.10]])b.box(u,v,.019,w,h,.004,.001,D(CANV,.7))});
   b.at(.2,TOP-.12,0,0,PI/2,0);K.striplight(b,1.2);b.pop();
 }
 function kit(b){

@@ -13,7 +13,7 @@ export const meta={
   size:{hull:6.8,width:6.2},   // our own design size: the concrete slab with everything on it
   contact:[3.4,3.1],           // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark
-  view:{close:13.5,look:5.0,soft:1.4},
+  view:{close:15.8,look:5.5,soft:1.4},
   sources:['https://www.army-technology.com/products/mantis-guard-tower/','https://en.wikipedia.org/wiki/Watchtower'],
   known:[
     'An original design, not a real tower. No source gives sizes for a Russian post like this one, so its sizes are our own estimate, drawn round steps, railings and doors of human size. Real guard towers reach 10 m',
