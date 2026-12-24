@@ -10,8 +10,9 @@ changes, with the date and the evidence that changed it.
 
 ## The game
 
-- Browser RTS for now: USA vs Russia, 1v1 multiplayer. Two maps are built so
-  far: a small town, and a Los Angeles squeezed into 2 km.
+- Browser RTS for now: USA vs Russia, 1v1 multiplayer. Three maps are built so
+  far: a small town, a Los Angeles squeezed into 2 km, and Dry River, a 2 km
+  open valley.
 - **Up to 100 units per team.** That number drives the performance
   architecture below; it is a requirement, not an aspiration.
 - One continuous zoom from command view into a unit's first-person view.
@@ -24,7 +25,7 @@ changes, with the date and the evidence that changed it.
   sounds. Real vehicles from public reference, original
   work only.
 - Current stage (2026-12-24): models. 23 units, 18 buildings and defences,
-  and two maps are built. No gameplay, base building or networking yet, and
+  and three maps are built. No gameplay, base building or networking yet, and
   none starts until the owner asks.
 
 ## Platform decision: browser now, standalone later
@@ -249,7 +250,7 @@ Money rules are in [TODO.md](TODO.md), which is newer.
   This is untested and may matter more than the tanks.
 - **No licence.** The repo is public without one, so nobody else has clear rights to reuse or contribute.
   The owner has to choose.
-- **Scenery in the unit viewer** is about 3.9 million triangles with no lighter versions. The two maps have
+- **Scenery in the unit viewer** is about 3.9 million triangles with no lighter versions. The three maps have
   their own, lighter scenery.
 - **The viewer needs the internet:** three.js and the font load from outside.
 - **Fog** replaces part of three.js's own shader code. Safe while the version stays pinned.
