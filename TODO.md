@@ -45,15 +45,15 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 4 | Supply centre | Supplies are brought here and turned into money | Warehouse, loading dock, pallets and containers, forklift, a clear truck bay, a marked spot for a Chinook to land | Decided | **Done** |
 | 5 | Heliport | Makes, rearms and repairs helicopters | Landing pad with markings, 18 m rotors must clear everything, hangar, fuel and weapon carts, windsock, lights | Decided | **Done** |
 | 6 | Airfield | Makes, rearms and repairs jets | Short runway with markings, hardened hangar an F-22 (13.56 m wide) fits in, control tower, lights. Ask the owner about its size before starting | Decided | **Done** |
-| 7 | Air defence site | Only hits aircraft | USA: Patriot launcher and radar. Russia: S-400 type launcher and radar (Proposed). Launcher turns and raises, radar turns. Real sizes needed | Decided | Claimed: Claude. Being built now |
-| 8 | Hospital | Heals soldiers, refills squads that lost men | Field hospital: tents or containers, stretchers, beds inside, ambulance bay, generator. Badge is a white cross on green, never a red cross, which is legally protected | Decided | Claimed: Claude. Being built now |
-| 9 | Watch tower | Sees far, warns of attacks | Tall tower, ladder or stairs, covered platform, searchlight that turns, sandbags, room for 2 soldiers | Decided | Claimed: Claude. Being built now |
+| 7 | Air defence site | Only hits aircraft | USA: Patriot launcher and radar. Russia: S-400 type launcher and radar (Proposed). Launcher turns and raises, radar turns. Real sizes needed | Decided | **Done** |
+| 8 | Hospital | Heals soldiers, refills squads that lost men | Field hospital: tents or containers, stretchers, beds inside, ambulance bay, generator. Badge is a white cross on green, never a red cross, which is legally protected | Decided | **Done** |
+| 9 | Watch tower | Sees far, warns of attacks | Tall tower, ladder or stairs, covered platform, searchlight that turns, sandbags, room for 2 soldiers | Decided | **Done** |
 | 10 | Walls, sandbags, gates | Pieces that join up | One set for each side: straight, corner, end, gate that opens, sandbag line. Pieces 4 m long that meet with no gap. Ask the owner how to list them before starting | Decided | **Done** |
-| 11 | Bunker | One squad goes inside and shoots out | Low concrete or earth-filled bunker, firing slits on 3 sides, rear door, real inside with room for 5 | Decided | Claimed: Claude. Being built now |
-| 12 | Machine gun nest | .50 calibre gun behind sandbags | USA: M2 on a tripod. Russia: Kord (Proposed). Gun turns and tips, ammunition boxes, camouflage net, space for the gunner | Decided | Claimed: Claude. Being built now |
-| 13 | Repair bay | Repairs vehicles | Open bay or gantry a tank can drive into, crane, tool racks, welding gear, spare tracks and wheels | Decided | Claimed: Claude. Being built now |
+| 11 | Bunker | One squad goes inside and shoots out | Low concrete or earth-filled bunker, firing slits on 3 sides, rear door, real inside with room for 5 | Decided | **Done** |
+| 12 | Machine gun nest | .50 calibre gun behind sandbags | USA: M2 on a tripod. Russia: Kord (Proposed). Gun turns and tips, ammunition boxes, camouflage net, space for the gunner | Decided | **Done** |
+| 13 | Repair bay | Repairs vehicles | Open bay or gantry a tank can drive into, crane, tool racks, welding gear, spare tracks and wheels | Decided | **Done** |
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
-| 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | Claimed: Claude. Being built now |
+| 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
 
 Pull request 25 is merged with the finished buildings. The ones still marked "Being built now" are on branches of their own and stay claimed. Carry on from the newest `main`, because `core/base.js` has changed.
 

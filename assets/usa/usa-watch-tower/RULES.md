@@ -1,0 +1,68 @@
+# USA Watch Tower: unit rules
+
+Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
+
+**Status:** the model is waiting for approval. In the viewer the searchlight turns and the cab door opens. It doesn't warn of attacks, hold soldiers or take damage yet.
+
+## Building
+
+| Rule | Value | State |
+|---|---|---|
+| Role | Sees far and warns of attacks | Decided |
+| Built by | Engineers | Decided |
+| Colour | Desert tan | Decided |
+| Shape | A steel frame standing over a container, with an armoured cab on top | Proposed |
+| Size on the map | About 6.8 by 6.2 metres, and 11 metres to the top of the searchlight | Proposed |
+| Cost and time | 400, and 15 seconds for one engineer team | Proposed |
+| How many | Up to 4 for each player | Proposed |
+| Power | Needs a little. Without it the searchlight stops and it sees half as far | Proposed |
+| First-person view | None. Nobody climbs into a building, so the zoom stops outside | Proposed |
+
+Both towers have the same health, price, time and sight, so neither side is ahead.
+
+## Seeing and warning
+
+| Rule | Value | State |
+|---|---|---|
+| Sight | Further than any other building: 220 m all round, against 150 m for the command centre | Proposed |
+| Hills and buildings | Low cover doesn't block its view, because it looks from 8 m up. High ground does | Proposed |
+| Warning | The horns sound, the spot flashes on the small map, and the player hears where the attack comes from | Proposed |
+| What sets it off | Any enemy unit coming into sight | Proposed |
+| How often | Once for each group, then quiet for 20 seconds, so it doesn't nag | Proposed |
+| Hidden snipers | Found within 40 m only | Proposed |
+| Searchlight | Turns slowly all the time. It is only for looks: sight is the same all round | Proposed |
+
+## Soldiers inside
+
+| Rule | Value | State |
+|---|---|---|
+| Room | The platform has space for 2 soldiers | Decided |
+| Who | A sniper team, or 2 men from another squad while the rest wait at the foot | Proposed |
+| What they gain | They see and shoot a quarter further | Proposed |
+| Guns of its own | None. An empty tower can't shoot | Decided |
+| Way up | A steel stair to the landing over the guard room, then a ladder with a safety cage. It takes 8 seconds | Proposed |
+
+## Damage
+
+| Rule | Value | State |
+|---|---|---|
+| Health | 600, against about 1,000 for a tank and 5,000 for the command centre | Proposed |
+| Rifles and machine guns | Almost no damage to the tower. The cab stops half of what is fired at the men inside | Proposed |
+| Tank guns and anti-tank missiles | Normal damage. One tank needs about 30 seconds | Proposed |
+| Demolition charge | Destroys it | Proposed |
+| Repair | An engineer team brings it from half to full health in about 15 seconds | Proposed |
+| When it falls | The soldiers inside are lost. The wreck blocks the way for 15 seconds, then sinks to rubble units can cross | Proposed |
+
+## Moving parts
+
+- **Searchlight:** turns all the time, once in about 18 seconds.
+- **Cab door:** hinged at its front edge, opens 95 degrees out over the walkway.
+
+The exported `.json` lists the hinge, the searchlight and the point in front of the tower.
+
+## Still to do
+
+- The warning itself, with its sound
+- Soldiers going up and standing in the cab
+- Light from the searchlight at night
+- Damaged, destroyed and half-built versions
