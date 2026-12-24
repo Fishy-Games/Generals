@@ -9,7 +9,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as W from '../../world.js';
 import {addMap,COUNT} from './index.js';
 import '../../fog.js';
-import {stand as height,SIZE,BASES,HIGH,FORDS,spot} from './land.js';
+import {stand as height,SIZE,BASES,HIGH,FORDS,VILLAGES,spot} from './land.js';
 import {marks} from './marks.js';
 const FAR=3600,HOME=.37; // metres from the ground when zoomed right out to plan the match, and the zoom of the command view (about 190 m up)
 const DEEP=Math.log(415/FAR)/Math.log(1.2/FAR); // the zoom where the LA map's scale starts, which the unit markers go by
@@ -18,14 +18,15 @@ const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix
 // places to jump to, from the menu or with a link such as la.html#pier: name, x, z, zoom, direction, tilt
 const USA=BASES[0],RUS=BASES[1],hill=HIGH[0],TO=-Math.PI/4;
 const PLACES={plan:['The whole map',0,0,0,0,.5],town:['The town and its bridge',0,0,.4,TO],usa:['American base',USA.x,USA.z,.38,TO],russia:['Russian base',RUS.x,RUS.z,.38,TO+Math.PI],bridge:['On the bridge',...spot(0,-46),.97,TO],
-  south:['South ford',...spot(FORDS[1].s,FORDS[1].t),.44,TO],north:['North ford',...spot(FORDS[0].s,FORDS[0].t),.44,TO],hill:['Long Hill',hill.x,hill.z,.43,TO+.5],street:['The main street',...spot(1,-128),.93,TO]};
+  south:['South ford',...spot(FORDS[1].s,FORDS[1].t),.44,TO],north:['North ford',...spot(FORDS[0].s,FORDS[0].t),.44,TO],hill:['Long Hill',hill.x,hill.z,.43,TO+.5],street:['The main street',...spot(1,-128),.93,TO],
+  ...Object.fromEntries(VILLAGES.map(v=>[v.id,[v.name,v.x,v.z,.5,TO]])),column:['Burnt column',...spot(3,-290),.66,TO]};
 async function boot(){
   const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;
   // a phone that can't run one part's paint would leave a hole there: say so, and draw the ground in a plain colour
   let plainGround=false;const broken=new Set();r.debug.onShaderError=(gl,p,v,fs)=>{const why=(gl.getShaderInfoLog(fs)||gl.getShaderInfoLog(v)||gl.getProgramInfoLog(p)||'no reason given').trim().slice(0,160);console.error('shader failed:',why);broken.add(why);const cur=$('note');cur.textContent='This device could not draw part of the map: '+[...broken][0];if(/uSoil|uCol/.test(gl.getShaderSource(fs)))plainGround=true};
   W.initNoise(512);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.0004);S.environment=W.makeEnv(r);S.environmentIntensity=1.05;const sky=W.makeSky();S.add(sky);
   const sun=new THREE.DirectionalLight('#ffcf9a',5.1),sc=sun.shadow.camera;sun.castShadow=true;sc.near=10;sc.far=5200;sun.shadow.mapSize.setScalar(LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.radius=1.6;S.add(sun,sun.target);
-  let n=0;const map=await addMap(S,{low:LOW,renderer:r,uT:W.U.uT,match:+q.get('match')||1,only:q.get('only')?.split(',')},name=>{$('load').firstElementChild.textContent=`Loading the map, ${++n} of ${COUNT}`});
+  let n=0;const map=await addMap(S,{low:LOW,renderer:r,uT:W.U.uT,only:q.get('only')?.split(',')},name=>{$('load').firstElementChild.textContent=`Loading the map, ${++n} of ${COUNT}`});
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(S,C));
   // the same repair as core/viewer.js: one invalid pixel would turn the whole frame black in the bloom
   comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`uniform sampler2D tDiffuse;bool good(vec4 c){return all(notEqual(floatBitsToUint(c)&0x7f800000u,uvec4(0x7f800000u)));}
@@ -45,7 +46,7 @@ async function boot(){
     if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08){gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(W.SUN).multiplyScalar(2400).add(sun.target.position);sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=v.zoom>.3;for(const[b,z]of[['b0',0],['bn',HOME],['b1',.7],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(t.zoom-z)<.08))}
   const show=marks(cv),point=new THREE.Vector3(),pressed=id=>$(id).getAttribute('aria-pressed')==='true';let T=0;function frame(dt){if(plainGround){plainGround=false;map.parts.ground?.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d7658',roughness:.95})})}T+=dt;W.U.uT.value=T;const sp=Math.max(5,Math.exp(mix(Math.log(FAR),Math.log(1.2),t.zoom))*.6)*dt,f=(keys.has('w')||keys.has('ArrowUp')?1:0)-(keys.has('s')||keys.has('ArrowDown')?1:0),g=(keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('ArrowLeft')?1:0);
-    if(f||g)pan(-g*sp,f*sp);const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();map.parts.units?.userData.markers?.(C,Math.max(0,(v.zoom-DEEP)/(1-DEEP)),cv);show(C,v,point,{money:pressed('money'),routes:pressed('routes'),sites:map.parts.sites?.userData.sites,plan:v.zoom<.2});if($('markers'))$('markers').style.display=v.zoom<.12?'none':'';if(map.update(C))r.shadowMap.needsUpdate=true;comp.render()}
+    if(f||g)pan(-g*sp,f*sp);const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();map.parts.units?.userData.markers?.(C,Math.max(0,(v.zoom-DEEP)/(1-DEEP)),cv);show(C,v,point,{routes:pressed('routes'),plan:v.zoom<.2});if($('markers'))$('markers').style.display=v.zoom<.12?'none':'';if(map.update(C))r.shadowMap.needsUpdate=true;comp.render()}
   const pan=(a,b)=>{const c=Math.cos(t.yaw),s=Math.sin(t.yaw),m=SIZE/2-12;t.x=Math.max(-m,Math.min(m,t.x-a*c-b*s));t.z=Math.max(-m,Math.min(m,t.z+a*s-b*c))},zoom=d=>t.zoom=Math.max(0,Math.min(1,t.zoom+d)),turn=(a,b)=>{t.yaw-=a*.005;t.pit=Math.max(-.5,Math.min(.5,t.pit+b*.003))};
   const P=new Map();let pd=0,mode=0;cv.oncontextmenu=e=>e.preventDefault();cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.06,Math.abs(e.deltaY)*.0007))},{passive:false});
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0;mode=e.button===2||e.shiftKey});
@@ -53,9 +54,7 @@ async function boot(){
   for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>{P.delete(x.pointerId);pd=0});
   addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='q')turn(-60,0);else if(k==='e')turn(60,0);else if(k==='+'||k==='=')zoom(.06);else if(k==='-')zoom(-.06);else keys.add(k)});addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));addEventListener('blur',()=>keys.clear());
   $('b0').onclick=()=>{t.x=t.z=t.yaw=0;t.zoom=0;t.pit=.5};$('bn').onclick=()=>{t.zoom=HOME;t.pit=0};$('b1').onclick=()=>{t.zoom=.7;t.pit=0};$('b2').onclick=()=>{t.zoom=1;t.pit=0};
-  for(const b of['money','routes'])$(b).onclick=()=>$(b).setAttribute('aria-pressed',String(!pressed(b)));
-  // another match number draws other supply points and derricks. It goes in the address, so a link shows the same match
-  let match=+q.get('match')||1;const label=()=>$('match').textContent=`New match (${match})`;label();$('match').onclick=()=>{match=match%999+1;label();map.parts.sites?.userData.deal(match);r.shadowMap.needsUpdate=true;q.set('match',match);history.replaceState(null,'','?'+q+location.hash)};
+  $('routes').onclick=()=>$('routes').setAttribute('aria-pressed',String(!pressed('routes')));
   // for tests: go somewhere at once, and read what is being drawn
   window.go=(x,z,zoom,yaw,pit=0)=>{Object.assign(v,{x,z,zoom,yaw,pit});Object.assign(t,v);if(q.has('still'))for(let i=0;i<2;i++)frame(.02)};window.map=map;window.info=()=>{r.info.autoReset=false;r.info.reset();comp.render();const i={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures};r.info.autoReset=true;return i};
   const menu=$('spot');menu.add(new Option('Go to...',''));for(const k in PLACES)menu.add(new Option(PLACES[k][0],k));const visit=()=>{const k=location.hash.slice(1);if(PLACES[k]){window.go(...PLACES[k].slice(1));menu.value=k}};menu.onchange=()=>{if(!menu.value)return;if(location.hash.slice(1)===menu.value)visit();else location.hash=menu.value;menu.blur()};addEventListener('hashchange',visit);visit();

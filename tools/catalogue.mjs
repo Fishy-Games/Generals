@@ -4,10 +4,10 @@ import fs from 'fs';import path from 'path';import {readGlb,inspect} from './pro
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r/g,''),json=f=>JSON.parse(read(f)),words=s=>s.replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/_/g,' ').toLowerCase(),cap=s=>s[0].toUpperCase()+s.slice(1);
 const TOWN={house:'Houses',shop:'Shop with shutters',flats:'Block of flats',garage:'Garage',warehouse:'Warehouse',school:'School',farmhouse:'Farmhouse',barn:'Barn'};
 const table=(head,rows)=>`| ${head.join(' | ')} |\n|${head.map(()=>'---').join('|')}|\n${rows.map(r=>`| ${r.map(c=>String(c).replace(/\|/g,'/')).join(' | ')} |`).join('\n')}`;
-export async function catalogue(){const bad=[],{LANDMARKS,PLOTS}=await import('../core/map/land.js'),{PROPS}=await import('../assets/props/index.js'),LA=await import('../core/map/la/land.js'),{UNITS}=await import('../assets/index.js');
+export async function catalogue(){const bad=[],{LANDMARKS,PLOTS}=await import('../core/map/land.js'),{PROPS}=await import('../assets/props/index.js'),LA=await import('../core/map/la/land.js'),RIVER=[...(await import('../core/map/river/land.js')).PROPS,...(await import('../core/map/river/dress.js')).WRECKS],{UNITS}=await import('../assets/index.js');
   const site='https://fishy-games.github.io/Generals/';
   // one-off generated pieces
-  const props=fs.readdirSync('assets/props',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort().map(id=>{const m=json(`assets/props/${id}/prop.json`),g=inspect(fs.readFileSync(`assets/props/${id}/prop.glb`)),where=[LANDMARKS.some(l=>l.id===id)&&`[the map](${site}map.html#${id})`,LA.PLACES.some(p=>p.id===id&&p.kind==='model')&&`[the LA map](${site}la.html#${id})`,PROPS.some(p=>p.id===id)&&'the unit viewer'].filter(Boolean);
+  const props=fs.readdirSync('assets/props',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort().map(id=>{const m=json(`assets/props/${id}/prop.json`),g=inspect(fs.readFileSync(`assets/props/${id}/prop.glb`)),where=[LANDMARKS.some(l=>l.id===id)&&`[the map](${site}map.html#${id})`,LA.PLACES.some(p=>p.id===id&&p.kind==='model')&&`[the LA map](${site}la.html#${id})`,RIVER.some(p=>p.id===id)&&`[the Dry River map](${site}river.html)`,PROPS.some(p=>p.id===id)&&'the unit viewer'].filter(Boolean);
     return{house:!!m.building,row:[fs.existsSync(`docs/${id}.jpg`)?`<img src="docs/${id}.jpg" width="160"> `:'',`${m.name}<br>\`${id}\``,`${g.size.x.toFixed(1)} × ${g.size.z.toFixed(1)} × ${g.size.y.toFixed(1)} m`,g.tris.toLocaleString('en'),where.join(', ')||'**Not used yet**']}});
   // outside pictures and models, by what they are
   const area=a=>json(`assets/map/${a}/sources.json`),link=e=>`[${cap(words(e.name))}](${e.source})`,onlyPicture=e=>/^(Pictures|Only its)/.test(e.changed),clutter=area('clutter');
@@ -40,6 +40,8 @@ ${table(['Type','On the map now'],types.map(k=>[TOWN[k],PLOTS.filter(p=>p.kind==
 ![Every street piece, with its name and size](docs/catalogue/street.jpg)
 
 **Modelled in code** (\`core/map/clutter-shapes.js\`): ${kinds.map(k=>MADE[k]||k).join(', ')}.
+
+**Farm pieces in code** (\`core/map/river/farm.js\`): Dry-stone wall (whole and low), post and wire fence, split-rail fence, board fence, roofing-sheet fence, steel field gate, round hay bale.
 
 **From outside, free** (\`assets/map/clutter/pieces.glb\`): ${list(clutter.filter(e=>!onlyPicture(e)))}.
 

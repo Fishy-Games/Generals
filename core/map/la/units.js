@@ -35,7 +35,6 @@ export async function add({low,army={}}){const {FORCES,TYPES,height}={...LA,heig
     g.fillStyle=side?'#c8483c':'#3f83b8';g.fill();g.lineWidth=line;g.strokeStyle='#14110d';g.stroke();g.save();g.clip();g.strokeStyle=g.fillStyle='#fff';g.lineWidth=1.7*k;g.beginPath();const a=side?7.4*k:7.6*k,b=side?4.6*k:4.8*k;
     if(kind==='armour'||kind==='mech')g.ellipse(x,y,a,b,0,0,7);if(kind==='foot'||kind==='mech'){const u=side?8*k:w,v=side?8*k:h;g.moveTo(x-u,y-v);g.lineTo(x+u,y+v);g.moveTo(x-u,y+v);g.lineTo(x+u,y-v)}
     if(kind==='air'){g.moveTo(x-a,y+b+1*k);g.quadraticCurveTo(x,y-b*2,x+a,y+b+1*k)}if(kind==='hq'){g.moveTo(x-a*.6,y+b);g.lineTo(x-a*.6,y-b);g.lineTo(x+a*.8,y-b*.35);g.lineTo(x-a*.6,y+b*.2)}g.stroke();
-    if(kind==='supply'){g.beginPath();g.moveTo(x-w,y+h*.35);g.lineTo(x+w,y+h*.35);g.stroke()}
     if(kind==='heli'){g.beginPath();g.moveTo(x-a,y-b);g.lineTo(x,y);g.lineTo(x-a,y+b);g.closePath();g.moveTo(x+a,y-b);g.lineTo(x,y);g.lineTo(x+a,y+b);g.closePath();g.fill()}g.restore()};
   const text=(s,x,y,size=15)=>{g.font=`600 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#14110dcc';g.strokeText(s,x,y);g.fillStyle='#fff';g.fillText(s,x,y)};
   G.userData.pick=(x,y)=>{let best=null,d=26;for(const s of spots){const e=Math.hypot(s.x-x,s.y-y);if(e<d){d=e;best=s}}picked=best?best.f[0]:null;last='';return picked};

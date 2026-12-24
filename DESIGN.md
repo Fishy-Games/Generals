@@ -10,8 +10,9 @@ changes, with the date and the evidence that changed it.
 
 ## The game
 
-- Browser RTS for now: USA vs Russia, 1v1 multiplayer. Two maps are built so
-  far: a small town, and a Los Angeles squeezed into 2 km.
+- Browser RTS for now: USA vs Russia, 1v1 multiplayer. Three maps are built so
+  far: a small town, a Los Angeles squeezed into 2 km, and Dry River, a 2 km
+  open valley.
 - **Up to 100 units per team.** That number drives the performance
   architecture below; it is a requirement, not an aspiration.
 - One continuous zoom from command view into a unit's first-person view.
@@ -24,7 +25,7 @@ changes, with the date and the evidence that changed it.
   sounds. Real vehicles from public reference, original
   work only.
 - Current stage (2026-12-24): models. 23 units, 18 buildings and defences,
-  and two maps are built. No gameplay, base building or networking yet, and
+  and three maps are built. No gameplay, base building or networking yet, and
   none starts until the owner asks.
 
 ## Platform decision: browser now, standalone later
@@ -202,6 +203,28 @@ Until then: no port, and no gameplay that assumes a platform.
 - [ ] Browser viewer kept as the asset lab and shareable demo, or
       formally retired by the owner.
 
+## How the game should feel (owner decisions, 2026-12-23)
+
+These were agreed in pull request 8, which was merged into a side branch and never reached the main version.
+Money rules are in [TODO.md](TODO.md), which is newer.
+
+- **Decided:** the feel sits between realistic combined arms and an arcade RTS.
+  - Realistic: the look, sizes, roles and what beats what. An anti-tank team is a real threat to a tank,
+    close air support kills armour, anti-air keeps helicopters honest, and first-person skill matters.
+  - Arcade: ranges and speeds are squeezed so the map stays readable. Damage is in hits a player can count,
+    so units live long enough to react and zoom in.
+  - The test for every number: could a player understand why they won or lost that fight?
+- **Decided:** players build bases and make units from them. Not a fixed army, and not reinforcements
+  earned by holding points.
+- **Decided:** troops can go inside map buildings and use them for cover. Those buildings can be destroyed,
+  and the ruins give cover too.
+  - **Proposed:** a building holds 1 or 2 squads, who fire from windows or the roof, with a cover bonus and a
+    longer view from upper floors. Grenades, flame, artillery and engineers get them out. Buildings go through
+    damage stages and then collapse into rubble, rather than breaking apart piece by piece.
+- **Decided:** the F-35B and V-22 Osprey are left out, because Russia has no equivalent.
+- **Decided:** the Chinook flies fast but loads slowly, and carries more than the supply truck. It loads at
+  supply points only, not at oil derricks.
+
 ## Settled on 2026-12-23
 
 - **The master ruleset is settled.** `AGENTS.md` is the owner's approved version. Where this file and
@@ -227,7 +250,7 @@ Until then: no port, and no gameplay that assumes a platform.
   This is untested and may matter more than the tanks.
 - **No licence.** The repo is public without one, so nobody else has clear rights to reuse or contribute.
   The owner has to choose.
-- **Scenery in the unit viewer** is about 3.9 million triangles with no lighter versions. The two maps have
+- **Scenery in the unit viewer** is about 3.9 million triangles with no lighter versions. The three maps have
   their own, lighter scenery.
 - **The viewer needs the internet:** three.js and the font load from outside.
 - **Fog** replaces part of three.js's own shader code. Safe while the version stays pinned.
@@ -243,10 +266,14 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 ## The Dry River map
 
-`river.html`, with its layout in `core/map/river/land.js` and its money in `core/map/river/economy.js`. Everything here is Proposed unless `TODO.md` says Decided.
+`river.html`, with its layout in `core/map/river/land.js` and what stands about in `core/map/river/dress.js`. Everything here is Proposed.
 
-- **Same for both sides.** One half is the other turned half way round, so any random draw of money is fair. `npm run check` tests this.
+- **Same for both sides.** One half is the other turned half way round. `npm run check` tests this.
 - **Three ways across:** the bridge through the town is shortest (about 1,660 m by road), the two fords are longer (about 2,190 m) and open. No vehicle can cross anywhere else.
-- **Money pulls players outwards.** Each side has supplies at its base, then one near (about 400 m), one by the river (730 to 870 m) and one far (820 to 1,060 m), worth $15,000, $12,000, $15,000 and $18,000. Two oil derricks a side lie further off the roads. The match number picks the places.
 - **Four kinds of country:** farmland, pine forest, red rock with cliffs, and the river bed with pools. The ground climbs in steps from the river to the bases.
-- **Still open:** what a supply point is worth, how often a derrick pays, and whether the distances feel right. None of it has been played. The supply points and derricks on the map are stand-ins for the models in `TODO.md`.
+- **Villages:** five on each side besides the town, joined by lanes. Vehicles stand to one side, so every road keeps a lane at least 4.2 m wide. `npm run check` tests this.
+- **Vehicles are generated props:** a saloon, estate car, off-roader, army lorry and tractor left behind, and a burnt car, pickup, bus and tanker. Cars and tractors built in code were tried and the owner turned them down. To stay under 250,000 triangles, this map draws lighter copies (`mid.glb`) close to, and lighter still (`light.glb`) further off. With the water tower that makes 10 different props, the most allowed.
+- **Fences are built in code** (`core/map/river/farm.js`): stone wall, post and wire, split rail, boards, roofing sheet and steel gates. Each yard has its own kind.
+- **Walls and fences block every unit.** The route-finding in `core/map/river/paths.js` works on 5 m squares and treats each piece as a line. A vehicle needs a gap of 3.8 m, a soldier 0.8 m. They stand at least 2.3 m back from roads. `npm run check` tests that they block, and that they never cut off a road, village or yard. Tanks crushing fences isn't built.
+- **No money on the map for now.** The first version drew supply points and oil derricks for each match. The owner had them taken off on 24 December 2026, until the whole money system is worked out. They are in the history, at commit 565bc3d. The supply point and oil derrick models are in `assets/neutral/`, ready for when money comes back.
+- **Still open:** whether the distances feel right. Nobody has played on it.

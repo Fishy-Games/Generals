@@ -39,20 +39,12 @@ export function country(x,z){const s=along(x,z),t=ahead(x,z),w=(noise(x*.012+40,
 // fields: which one a place is in, how far it is from the hedge round it, and what grows there: 0 stubble, 1 ploughed, 2 green
 export function field(x,z){let s=along(x,z),t=ahead(x,z);if(t>0){s=-s;t=-t}const c=Math.cos(.24),n=Math.sin(.24),u=s*c-t*n,v=s*n+t*c,j=Math.floor(v/52),o=(j&1)*31,i=Math.floor((u+o)/74),a=u+o-i*74,b=v-j*52;return{edge:Math.min(a,74-a,b,52-b),crop:Math.floor(h2(i+500,j+900)*3),row:b}}
 
-// ---------- where money can be. Each place has a twin on the other side. Which ones are used is drawn by lot for each match: see economy.js
-// kind: home is at the base, near is the first one to expand to, middle is by the river, far is out on the edge. oil is a derrick
-const S=(id,kind,s,t)=>({id,kind,s,t});
-export const SITES=[S('home','home',-92,-742),
-  S('near-a','near',375,-672),S('near-b','near',-372,-680),S('near-c','near',75,-455),
-  S('middle-a','middle',215,-125),S('middle-b','middle',-255,-150),S('middle-c','middle',395,-105),
-  S('far-a','far',690,-430),S('far-b','far',-700,-420),S('far-c','far',838,-228),S('far-d','far',-842,-262),
-  S('oil-a','oil',-120,-425),S('oil-b','oil',-455,-430),S('oil-c','oil',480,-420),S('oil-d','oil',945,-205),S('oil-e','oil',-985,-130),S('oil-f','oil',-680,-165)];
-export const PLACES=SITES.flatMap(p=>[0,1].map(side=>{const g=side?-1:1,[x,z]=spot(p.s*g,p.t*g);return{...p,key:p.id+(side?'-russia':'-usa'),side,x,z,r:p.kind==='oil'?11:15,turn:(p.s*.013%1)*TAU+(side?Math.PI:0)}}));
-
-// ---------- roads: the middle road runs straight from base to base through the town. A side road leaves each base for each ford
+// ---------- roads: the middle road runs straight from base to base through the town. A side road leaves each base for each ford,
+// and lanes join them through the villages, the farms and the forest
 const smooth=P=>{for(let k=0;k<3;k++){const o=[P[0]];for(let i=1;i<P.length;i++){const[a,b]=[P[i-1],P[i]];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(P[P.length-1]);P=o}return P};
 const HALVES=[{id:'middle',w:7,p:[[0,-830],[0,0]]},{id:'south',w:6,p:[[0,-775],[170,-735],[430,-600],[560,-380],[590,-150],[560,FORDS[1].t]]},{id:'north',w:6,p:[[0,-775],[-190,-745],[-450,-600],[-540,-350],[-520,-190],[-560,FORDS[0].t]]},
-  {id:'south-track',w:4,p:[[560,-380],[700,-385],[815,-205],[920,-190]]},{id:'north-track',w:4,p:[[-540,-350],[-690,-380],[-815,-235],[-965,-118]]}];
+  {id:'south-track',w:4,p:[[560,-380],[700,-385],[815,-205],[920,-190]]},{id:'north-track',w:4,p:[[-540,-350],[-690,-380],[-815,-235],[-965,-118]]},
+  {id:'river-lane',w:5,p:[[0,-240],[105,-215],[230,-140],[420,-125],[588,-165]]},{id:'forest-lane',w:5,p:[[0,-462],[-140,-440],[-300,-478],[-478,-545]]},{id:'farm-lane',w:4,p:[[0,-535],[98,-535],[215,-592],[330,-608],[428,-592]]}];
 export const ROADS=HALVES.flatMap(r=>[1,-1].map(g=>({id:r.id+(g>0?'-usa':'-russia'),w:r.w,points:(r.p.length>2?smooth(r.p):r.p).map(([s,t])=>spot(s*g,t*g))})));
 // the three routes from the American base to the Russian one, for the map's route lines and for measuring
 export const ROUTES=[['Town bridge','middle','middle'],['South ford','south','north'],['North ford','north','south']].map(([name,a,b])=>({name,points:[...ROADS.find(r=>r.id===a+'-usa').points,...ROADS.find(r=>r.id===b+'-russia').points.slice().reverse()]}));
@@ -67,13 +59,29 @@ const TOWN=[T('b1',17,-62,16,13,'garage','normal'),T('a2',16,-82,14,12,'shop','d
   T('a1',-16,-66,14,12,'house','normal'),T('a3',-17,-87,16,14,'flats','ruined'),T('d2',-17,-109,16,14,'school','ruined'),T('b3',-16,-131,14,12,'shop','ruined'),T('c2',-16,-153,14,12,'house','normal'),
   T('c1',44,-72,14,12,'house','ruined'),T('b5',46,-116,16,13,'warehouse','damaged'),T('d1',-44,-80,14,12,'house','damaged'),T('a4',-45,-122,14,12,'house','ruined'),
   T('e1',70,-560,12,12,'farmhouse','damaged'),T('e2',52,-582,12,10,'barn','normal')];
-export const PLOTS=TOWN.flatMap(p=>[1,-1].map(g=>{const[x,z]=spot(p.s*g,p.t*g);return{...p,name:p.id+(g>0?'-usa':'-russia'),x,z,face:1,turn:(p.s>0?-Math.PI*.75:Math.PI/4)+(g>0?0:Math.PI)}}));
+// villages: houses strung along a road. at is how many metres down the road the middle is; each house has its distance from there, its side of the road and its yard's depth
+const H=(id,u,side,yard,kind,state,long=14,wide=12)=>({id,u,side,yard,kind,state,long,wide});
+export const VILLAGES=[
+  {id:'pine-village',name:'Pine village',road:'north',at:385,houses:[H('v1',-46,1,5,'house','normal'),H('v2',-30,-1,6,'farmhouse','damaged',12,12),H('v3',-8,1,4,'shop','damaged'),H('v4',8,-1,5,'house','ruined'),H('v5',30,1,9,'barn','normal',12,10),H('v6',40,-1,4,'house','damaged')]},
+  {id:'farm-village',name:'Farm village',road:'south',at:615,houses:[H('v6',-52,-1,5,'house','damaged'),H('v7',-34,1,7,'farmhouse','normal',12,12),H('v5',-14,-1,12,'barn','normal',12,10),H('v8',0,1,4,'garage','damaged',16,13),H('v1',24,-1,4,'house','normal'),H('v9',45,1,6,'house','ruined')]},
+  {id:'ford-village',name:'Ford village',road:'north',at:795,houses:[H('v9',-34,1,4,'house','ruined'),H('v2',-20,-1,6,'farmhouse','damaged',12,12),H('v10',4,1,4,'shop','ruined'),H('v1',24,-1,5,'house','normal')]},
+  {id:'lane-end',name:'Red rock camp',road:'south-track',at:330,houses:[H('v11',-22,1,6,'warehouse','damaged',16,13),H('v2',2,-1,5,'farmhouse','damaged',12,12),H('v5',18,1,7,'barn','normal',12,10)]},
+  {id:'river-hamlet',name:'River hamlet',road:'river-lane',at:270,houses:[H('v7',-24,-1,6,'farmhouse','normal',12,12),H('v4',-4,-1,5,'house','ruined'),H('v6',18,-1,5,'house','damaged')]}];
+// a point some metres down a road, and the way the road runs there
+export function down(road,d){const P=ROADS.find(r=>r.id===road).points;for(let i=1;i<P.length;i++){const u=P[i][0]-P[i-1][0],v=P[i][1]-P[i-1][1],l=Math.hypot(u,v);if(d<=l||i===P.length-1)return{x:P[i-1][0]+u*d/l,z:P[i-1][1]+v*d/l,u:u/l,v:v/l};d-=l}}
+export const length=road=>{const P=ROADS.find(r=>r.id===road).points;return P.slice(1).reduce((n,b,i)=>n+Math.hypot(b[0]-P[i][0],b[1]-P[i][1]),0)};
+const HOUSES=VILLAGES.flatMap(v=>{const w=ROADS.find(r=>r.id===v.road+'-usa').w/2,c=down(v.road+'-usa',v.at);v.x=c.x;v.z=c.z;return v.houses.map((h,i)=>{const q=down(v.road+'-usa',v.at+h.u),o=h.side*(w+h.yard+h.wide/2),x=q.x-q.v*o,z=q.z+q.u*o;return{...h,name:v.id+'-'+i,x,z,turn:Math.atan2(q.v*h.side,-q.u*h.side)}})});
+export const PLOTS=TOWN.flatMap(p=>[1,-1].map(g=>{const[x,z]=spot(p.s*g,p.t*g);return{...p,name:p.id+(g>0?'-usa':'-russia'),x,z,face:1,turn:(p.s>0?-Math.PI*.75:Math.PI/4)+(g>0?0:Math.PI)}})).concat(HOUSES.flatMap(p=>[1,-1].map(g=>({...p,name:p.name+(g>0?'-usa':'-russia'),x:p.x*g,z:p.z*g,face:1,turn:p.turn+(g>0?0:Math.PI)}))));
 // approved props that dress the map: id, along, ahead, clear radius, turn in degrees
-export const PROPS=[['petrol-station',22,-196,7.3,-135],['burnt-bus',3.2,-118,0,52],['burnt-car',-2.6,-74,0,20],['water-tower',36,-168,5,0],['shelled-house',330,-560,8,30],['collapsed-house',-395,-545,8,-60]]
+export const PROPS=[['petrol-station',22,-196,7.3,-135],['burnt-bus',3.2,-118,0,52],['burnt-car',-2.6,-74,0,20],['water-tower',36,-168,5,0],['shelled-house',330,-560,8,30],['collapsed-house',-330,-575,8,-60]]
   .flatMap(([id,s,t,r,turn])=>[1,-1].map(g=>{const[x,z]=spot(s*g,t*g);return{id,name:id+(g>0?'-usa':'-russia'),x,z,r,turn:turn*Math.PI/180+(g>0?0:Math.PI)}}));
 
+const plots=new Map(),plotsBy=(x,z)=>{const i=Math.floor(x/64),j=Math.floor(z/64),id=(i+99)*1000+j+99;let l=plots.get(id);if(!l)plots.set(id,l=PLOTS.filter(p=>Math.abs(p.x-(i+.5)*64)<82&&Math.abs(p.z-(j+.5)*64)<82));return l};
+// metres to the nearest building's walls, 40 when none is near
+export function plotGap(x,z){let m=40;for(const p of plotsBy(x,z)){const c=Math.cos(p.turn),s=Math.sin(p.turn),u=(x-p.x)*c-(z-p.z)*s,v=(x-p.x)*s+(z-p.z)*c;m=Math.min(m,Math.hypot(Math.max(Math.abs(u)-p.long/2,0),Math.max(Math.abs(v)-p.wide/2,0)))}return m}
+
 // ---------- heights
-const LEVEL=[...BASES.map(b=>({x:b.x,z:b.z,r:b.r,soft:45})),...PLACES.filter(p=>p.kind!=='home').map(p=>({x:p.x,z:p.z,r:p.r,soft:16})),...PLOTS.map(p=>({x:p.x,z:p.z,r:Math.hypot(p.long,p.wide)/2,soft:6})),...PROPS.filter(p=>p.r).map(p=>({x:p.x,z:p.z,r:p.r,soft:6}))];
+const LEVEL=[...BASES.map(b=>({x:b.x,z:b.z,r:b.r,soft:45})),...PLOTS.map(p=>({x:p.x,z:p.z,r:Math.hypot(p.long,p.wide)/2,soft:6})),...PROPS.filter(p=>p.r).map(p=>({x:p.x,z:p.z,r:p.r,soft:6}))];
 const levels=new Map();
 function raw(x,z){const s=along(x,z),t=ahead(x,z),m=Math.max(Math.abs(x),Math.abs(z))-SIZE/2,town=1-ss(150,260,Math.hypot(s*1.3,t));
   const a=Math.abs(t),k=country(x,z),calm=(1-town*.95)*(1-k.farm*.75);
@@ -81,7 +89,7 @@ function raw(x,z){const s=along(x,z),t=ahead(x,z),m=Math.max(Math.abs(x),Math.ab
   let h=12+9*ss(70,330,a+(even(x,z,.006,3)-.5)*120)+15*ss(430,690,a+(even(x,z,.005,17)-.5)*150)+(even(x,z,.0036,7)-.5)*24*calm+(even(x,z,.011,31)-.5)*5*calm;
   h+=k.forest*(Math.abs(even(x,z,.0085,61)-.5)*62+(even(x,z,.02,13)-.5)*7-6);
   // mesas: two flat steps with cliffs between, cut through wherever a road runs
-  if(k.rock>0){const n=even(x,z,.0062,23)+(even(x,z,.031,71)-.5)*.055,cut=ss(9,29,roadGap(x,z))*PLACES.reduce((m,p)=>Math.min(m,ss(p.r+8,p.r+34,Math.hypot(x-p.x,z-p.z))),1);h+=k.rock*cut*(17*ss(.535,.585,n)+15*ss(.625,.665,n))}
+  if(k.rock>0){const n=even(x,z,.0062,23)+(even(x,z,.031,71)-.5)*.055,cut=ss(9,29,roadGap(x,z))*ss(4,26,plotGap(x,z));h+=k.rock*cut*(17*ss(.535,.585,n)+15*ss(.625,.665,n))}
   h+=hills(s,t);
   if(m>-40){const k=ss(-40,420,m);h+=k*(18+125*even(x,z,.0021,50)**1.6)+k*(1-Math.abs(even(x,z,.006,90)*2-1))*34} // the hills that close the map in
   return h}
@@ -99,13 +107,11 @@ export function stand(x,z){const s=along(x,z),t=ahead(x,z);return Math.abs(s)<BR
 export const steep=(x,z,d=3)=>Math.hypot(stand(x+d,z)-stand(x-d,z),stand(x,z+d)-stand(x,z-d))/(2*d); // rise for each metre forward
 
 // ---------- what is at a place, each 0 to 1
-export const plotGap=(x,z)=>{let m=99;for(const p of PLOTS){const c=Math.cos(p.turn),s=Math.sin(p.turn),u=(x-p.x)*c-(z-p.z)*s,v=(x-p.x)*s+(z-p.z)*c;m=Math.min(m,Math.hypot(Math.max(Math.abs(u)-p.long/2,0),Math.max(Math.abs(v)-p.wide/2,0)))}return m};
-export const siteGap=(x,z)=>{let m=99;for(const p of PLACES)m=Math.min(m,Math.hypot(x-p.x,z-p.z)-p.r);return m};
 export const propGap=(x,z)=>{let m=99;for(const p of PROPS)m=Math.min(m,Math.hypot(x-p.x,z-p.z)-(p.r||4));return m};
 export const baseGap=(x,z)=>Math.min(...BASES.map(b=>Math.hypot(x-b.x,z-b.z)-b.r));
-export function cover(x,z){const s=along(x,z),t=ahead(x,z),near=Math.abs(s)<90&&Math.abs(t)<200||Math.abs(Math.abs(s)-60)<40&&Math.abs(Math.abs(t)-570)<40;let town=0,rubble=0;
-  if(near){town=1-ss(2,13,plotGap(x,z));for(const p of PLOTS)if(p.state!=='normal'){const o=Math.hypot(x-p.x,z-p.z)-7;rubble=Math.max(rubble,(p.state==='ruined'?1:.55)*(1-ss(.5,8,o)))}}
-  town=Math.max(town,.72*(1-ss(-34,8,baseGap(x,z))),.85*(1-ss(-3,7,siteGap(x,z))));
+export function cover(x,z){const s=along(x,z),t=ahead(x,z),near=plotsBy(x,z);let town=0,rubble=0;
+  if(near.length){town=1-ss(2,13,plotGap(x,z));for(const p of near)if(p.state!=='normal'){const o=Math.hypot(x-p.x,z-p.z)-7;rubble=Math.max(rubble,(p.state==='ruined'?1:.55)*(1-ss(.5,8,o)))}}
+  town=Math.max(town,.72*(1-ss(-34,8,baseGap(x,z))));
   return{road:1-ss(-.6,1.4,roadGap(x,z)),town,rubble,river:ss(.35,.95,bank(s,t))}}
 // is a circle of ground free for a plant or clutter?
-export function free(x,z,r=0){return Math.max(Math.abs(x),Math.abs(z))<SIZE/2+140&&roadGap(x,z)>r+1&&baseGap(x,z)>r&&siteGap(x,z)>r+2&&propGap(x,z)>r+1&&plotGap(x,z)>r+.4&&!(Math.abs(along(x,z))<BRIDGE.wide&&Math.abs(ahead(x,z))<BRIDGE.half+6)}
+export function free(x,z,r=0){return Math.max(Math.abs(x),Math.abs(z))<SIZE/2+140&&roadGap(x,z)>r+1&&baseGap(x,z)>r&&propGap(x,z)>r+1&&plotGap(x,z)>r+.4&&!(Math.abs(along(x,z))<BRIDGE.wide&&Math.abs(ahead(x,z))<BRIDGE.half+6)}

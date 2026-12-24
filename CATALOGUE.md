@@ -9,21 +9,27 @@ One model each, ready to place again anywhere on the map with a line in `core/ma
 |  | Piece | Size | Triangles | Used in |
 |---|---|---|---|---|
 | <img src="docs/city-hall.jpg" width="160">  | Shelled city hall<br>`city-hall` | 44.8 × 43.9 × 38.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#city-hall) |
-| <img src="docs/collapsed-house.jpg" width="160">  | Collapsed house<br>`collapsed-house` | 10.5 × 10.4 × 4.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#collapsed-house) |
+| <img src="docs/collapsed-house.jpg" width="160">  | Collapsed house<br>`collapsed-house` | 10.5 × 10.4 × 4.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#collapsed-house), [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
 | <img src="docs/diner.jpg" width="160">  | Abandoned roadside diner<br>`diner` | 14.0 × 12.8 × 11.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#diner) |
 | <img src="docs/movie-palace.jpg" width="160">  | Abandoned movie palace<br>`movie-palace` | 18.8 × 48.0 × 19.4 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#movie-palace) |
 | <img src="docs/observatory.jpg" width="160">  | Shelled observatory<br>`observatory` | 47.0 × 22.6 × 24.1 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#observatory) |
-| <img src="docs/petrol-station.jpg" width="160">  | Shelled petrol station<br>`petrol-station` | 10.7 × 12.5 × 5.0 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#petrol-station) |
-| <img src="docs/shelled-house.jpg" width="160">  | Shelled two storey house<br>`shelled-house` | 8.1 × 9.0 × 7.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#shelled-house) |
+| <img src="docs/petrol-station.jpg" width="160">  | Shelled petrol station<br>`petrol-station` | 10.7 × 12.5 × 5.0 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#petrol-station), [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
+| <img src="docs/shelled-house.jpg" width="160">  | Shelled two storey house<br>`shelled-house` | 8.1 × 9.0 × 7.3 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#shelled-house), [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
 | <img src="docs/union-station.jpg" width="160">  | Shelled railway station<br>`union-station` | 68.0 × 22.0 × 30.3 m | 20,000 | [the LA map](https://fishy-games.github.io/Generals/la.html#union-station) |
-| <img src="docs/burnt-bus.jpg" width="160">  | Burnt-out city bus<br>`burnt-bus` | 9.5 × 3.0 × 3.1 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#burnt-bus) |
-| <img src="docs/burnt-car.jpg" width="160">  | Burnt-out saloon car<br>`burnt-car` | 4.5 × 1.8 × 1.8 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#burnt-car) |
+| <img src="docs/army-lorry.jpg" width="160">  | Abandoned army lorry<br>`army-lorry` | 6.6 × 2.5 × 3.3 m | 20,000 | [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
+| <img src="docs/burnt-bus.jpg" width="160">  | Burnt-out city bus<br>`burnt-bus` | 9.5 × 3.0 × 3.1 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#burnt-bus), [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
+| <img src="docs/burnt-car.jpg" width="160">  | Burnt-out saloon car<br>`burnt-car` | 4.5 × 1.8 × 1.8 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#burnt-car), [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
+| <img src="docs/burnt-tanker.jpg" width="160">  | Burnt-out fuel tanker<br>`burnt-tanker` | 7.6 × 3.0 × 3.6 m | 20,000 | [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
+| <img src="docs/estate-car.jpg" width="160">  | Abandoned estate car<br>`estate-car` | 4.6 × 2.0 × 1.7 m | 20,000 | [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
+| <img src="docs/farm-tractor.jpg" width="160">  | Old farm tractor<br>`farm-tractor` | 3.6 × 2.5 × 2.9 m | 20,000 | [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
 | <img src="docs/market-stall.jpg" width="160">  | Wrecked market stall<br>`market-stall` | 3.2 × 2.3 × 2.9 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#market-stall) |
+| <img src="docs/off-roader.jpg" width="160">  | Abandoned off-roader<br>`off-roader` | 4.0 × 2.1 × 2.3 m | 20,000 | [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
+| <img src="docs/old-saloon.jpg" width="160">  | Abandoned saloon car<br>`old-saloon` | 4.4 × 2.0 × 1.6 m | 20,000 | [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
 | <img src="docs/rubble-heap.jpg" width="160">  | Heap of demolition rubble<br>`rubble-heap` | 6.0 × 5.7 × 2.4 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#rubble-heap) |
 |  | Ruined wall corner<br>`ruined-wall` | 2.1 × 2.2 × 2.3 m | 20,000 | the unit viewer |
 | <img src="docs/stone-well.jpg" width="160">  | Old village well<br>`stone-well` | 2.1 × 2.0 × 2.9 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#stone-well) |
-|  | Burnt-out pickup truck<br>`truck-wreck` | 5.2 × 2.0 × 2.0 m | 20,000 | the unit viewer |
-| <img src="docs/water-tower.jpg" width="160">  | Toppled water tower<br>`water-tower` | 3.4 × 10.0 × 3.9 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#water-tower) |
+| <img src="docs/truck-wreck.jpg" width="160">  | Burnt-out pickup truck<br>`truck-wreck` | 5.2 × 2.0 × 2.0 m | 20,000 | [the Dry River map](https://fishy-games.github.io/Generals/river.html), the unit viewer |
+| <img src="docs/water-tower.jpg" width="160">  | Toppled water tower<br>`water-tower` | 3.4 × 10.0 × 3.9 m | 20,000 | [the map](https://fishy-games.github.io/Generals/map.html#water-tower), [the Dry River map](https://fishy-games.github.io/Generals/river.html) |
 
 ## Town buildings built in code
 
@@ -45,6 +51,8 @@ In `core/map/buildings-types.js`. Each comes in three states: normal, damaged an
 ![Every street piece, with its name and size](docs/catalogue/street.jpg)
 
 **Modelled in code** (`core/map/clutter-shapes.js`): Sandbag, Concrete building block, Lump of broken concrete, Flat lump of broken plaster, Lump of broken brickwork, Broken piece of floor slab, Bent reinforcing bars, Wooden pallet, Corrugated iron sheet, Rusty corrugated iron sheet, Steel tank trap, Wooden power pole, Street lamp, Wooden fence panel, Loose plank, Steel post, Bare wheel rim.
+
+**Farm pieces in code** (`core/map/river/farm.js`): Dry-stone wall (whole and low), post and wire fence, split-rail fence, board fence, roofing-sheet fence, steel field gate, round hay bale.
 
 **From outside, free** (`assets/map/clutter/pieces.glb`): [Concrete road barrier](https://polyhaven.com/a/concrete_road_barrier), [Concrete road barrier 02](https://polyhaven.com/a/concrete_road_barrier_02), [Barrel 01](https://polyhaven.com/a/Barrel_01), [Barrel 02](https://polyhaven.com/a/Barrel_02), [Barrel 03](https://polyhaven.com/a/barrel_03), [Old tyre](https://polyhaven.com/a/old_tyre), [Wooden crate 01](https://polyhaven.com/a/wooden_crate_01), [Old military crate](https://polyhaven.com/a/old_military_crate), [Wooden military crate](https://polyhaven.com/a/wooden_military_crate), [Ammo box](https://polyhaven.com/a/ammo_box), [Metal jerrycan green](https://polyhaven.com/a/metal_jerrycan_green), [Cement bag](https://polyhaven.com/a/cement_bag), [Metal trash can](https://polyhaven.com/a/metal_trash_can), [Trashbag](https://polyhaven.com/a/trashbag), [Plastic monobloc chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01), [Wooden ladder 02](https://polyhaven.com/a/wooden_ladder_02), [Cardboard box 01](https://polyhaven.com/a/cardboard_box_01), [Propane tank](https://polyhaven.com/a/propane_tank), [Plastic crate 02](https://polyhaven.com/a/plastic_crate_02), [Painted wooden table](https://polyhaven.com/a/painted_wooden_table), [Sofa 01](https://polyhaven.com/a/Sofa_01), [Electric stove](https://polyhaven.com/a/electric_stove), [Planter pot clay](https://polyhaven.com/a/planter_pot_clay).
 
