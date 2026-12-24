@@ -26,11 +26,11 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 ## Hard rules
 
-1. **Units and buildings are built in code.** No downloaded models, textures, photos or sounds, with two exceptions, both for the map only: [Generated props](#generated-props) and [Free map assets](#free-map-assets).
+1. **Units are built in code. Buildings are built in code or made from model files.** No other downloaded models, textures, photos or sounds, with three exceptions: [Buildings from model files](#buildings-from-model-files), and for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets).
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine, built from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground units stand on y = 0, centred on the origin.
 4. **Real dimensions.** Put published sizes and at least two full source addresses in `meta`. Width, hull length and overall length must be within 3%, and a tank's turret roof within 0.1 m.
-5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green.
+5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green. A building made from a model file has its own textures, matched to these colours.
 6. **Shared materials only:** `vehicleMat(meta)` for vehicles, `infantryMat(meta)` for soldiers. No unit has its own shader.
 7. **Fix the unit, not the scene.** Don't change light, sky, camera, exposure or colour grading to flatter a unit.
 8. **The same code builds the same unit, every time.** No `Math.random` in a unit or in anything a unit calls. Both players must see the same thing.
@@ -68,7 +68,7 @@ Build so detail drops away cleanly: big shapes first, small fittings on top as s
 
 ## Generated props
 
-A prop is a one-off piece of scenery that never moves, such as a wrecked vehicle or a ruined wall. It may be made with an AI generator. Units, buildings players use, rocks, plants and ground are never AI-generated.
+A prop is a one-off piece of scenery that never moves, such as a wrecked vehicle or a ruined wall. It may be made with an AI generator. Units, rocks, plants and ground are never AI-generated. Buildings may be: see [Buildings from model files](#buildings-from-model-files).
 
 - **The owner approves each prop** before it is merged.
 - **Original only.** Hard rule 2 applies. No logos, badges or readable lettering, and never use someone else's picture or model as the source.
@@ -81,9 +81,31 @@ A prop is a one-off piece of scenery that never moves, such as a wrecked vehicle
 
 `node tools/prop.mjs <raw.glb> <prop-id>` brings a generated model within these limits.
 
+## Buildings from model files
+
+Any building, on the map or used by players, may be made from a model file instead of code. The file may come from an AI generator or be a free CC0 model. Both kinds can stand side by side, and buildings already made in code stay as they are.
+
+- **The owner approves each one** before it is merged.
+- **Original only.** Hard rule 2 applies. No logos, brands or readable lettering, and never use someone else's picture or model as the source for a generated one.
+- **Keep the record,** as for [generated props](#generated-props) if AI made it, or [free map assets](#free-map-assets) if it is CC0. Any other licence needs the owner's yes first.
+- **Real size,** in metres, standing on y = 0.
+- **Its own textures are allowed,** but no shader of its own. It must suit the scene's light without changing the scene.
+- **Lighter versions** are needed before large battles, as for units.
+
+| Limit for each building | On the map | Used by players |
+|---|---|---|
+| Triangles | 20,000 | 220,000 |
+| Different meshes | 1 | 24 |
+| Largest texture | 2048 × 2048 for colour, 1024 × 1024 for the rest | 2048 × 2048 |
+| File size | 4 MB | 10 MB |
+
+**On the map,** they count towards the 250,000 triangles, but not towards the 10 different props.
+
+**A building players use** must also do everything one built in code does: its own `unit.js` with `meta` and `build()`, its `RULES.md`, separate moving parts with the pivot in the real place, and `spawn`. Its side must be clear from the command view: desert tan for the USA, olive green for Russia. The model goes beside `unit.js` as `model.glb`. The first one needs loading, checking and exporting added to `core/` and `tools/` first.
+
 ## Free map assets
 
-Ground, plants, walls and street clutter on the map may use free textures and models from outside. Units never do. Buildings are still modelled in code, but map buildings may wear these textures.
+Ground, plants, walls and street clutter on the map may use free textures and models from outside. Units never do. Buildings may too: see [Buildings from model files](#buildings-from-model-files).
 
 - **CC0 only,** checked on the asset's own page. Poly Haven and ambientCG are the sources used so far. Any other licence needs the owner's yes first.
 - **Keep the record.** Each folder in `assets/map/` has a `sources.json` with the name, page address, author, licence and what was changed. `npm run sources` writes `ASSETS.md` from these, and `npm run check` fails if a file has no record.
@@ -96,6 +118,7 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | Path | Holds |
 |---|---|
 | `assets/<faction>/<unit-id>/unit.js` | The model: `meta` and `build()`. No game logic |
+| `assets/<faction>/<unit-id>/model.glb` | Buildings made from a model file only: the model, with its record |
 | `assets/<faction>/<unit-id>/RULES.md` | How the unit behaves |
 | `assets/<faction>/<unit-id>/*.jpg`, `renders.json` | Standard renders, and which version of the unit they show |
 | `assets/index.js` | The list of units, one line each |
@@ -180,7 +203,7 @@ These are decided for every unit.
 
 ## Staying portable
 
-- **The code is the original. Exported files are copies.** Never edit a `.glb` by hand. For a generated prop, the `.glb` is the original. Change it only with a script kept in the repo.
+- **The code is the original. Exported files are copies.** Never edit a `.glb` by hand. For a generated prop or a building made from a model file, the `.glb` is the original. Change it only with a script kept in the repo.
 - Every unit must export with `npm run export -- <unit-id>`. If your change breaks the exporter, extend it in the same pull request. Never drop data quietly.
 - The paint and camouflage are shaders, so an engine rebuilds them once from the data in the file. That's why no unit may have its own.
 - When gameplay starts, orders, combat and pathfinding go in modules that never import three.js.

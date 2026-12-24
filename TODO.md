@@ -61,6 +61,8 @@ A squad in a bunker can't be pinned down (Proposed).
 
 ### How a building is made
 
+In code, or from a model file that follows "Buildings from model files" in AGENTS.md. Everything below applies to both, except that a model file need not use the shared pieces in `core/base.js`.
+
 Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-centre` are made. They are the standard.
 
 - `meta.kind` is `'building'`. At most 220,000 triangles and 24 different meshes; aim for 150,000 or less.
@@ -140,7 +142,7 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 - Change `core/parts.js` or `core/world.js` unless there is no other way. Any change there makes every unit's pictures out of date.
 - Change light, sky, camera or colours of the scene to flatter a unit.
 - Edit AGENTS.md, or another person's unit.
-- Use downloaded models, textures, photos or sounds, `Math.random`, or any new library. The map has two exceptions: see "Generated props" and "Free map assets" in AGENTS.md.
+- Use downloaded models, textures, photos or sounds, `Math.random`, or any new library. The exceptions are in AGENTS.md: "Buildings from model files", and for the map "Generated props" and "Free map assets".
 - Use names, logos, designs or sounds from any other game.
 - Put keys, tokens or passwords in the repo. It is public.
 

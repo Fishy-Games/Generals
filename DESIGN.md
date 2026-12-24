@@ -16,8 +16,9 @@ changes, with the date and the evidence that changed it.
 - One continuous zoom from command view into a unit's first-person view.
   Every unit must hold up at both distances — recognisable by silhouette
   from above, convincing hardware in the foreground up close.
-- Realistic, not stylised. Units and buildings are built in code. The map may
-  also use approved generated props and free CC0 textures and models (see
+- Realistic, not stylised. Units are built in code. Buildings are built
+  in code or made from approved model files. The map may also use approved
+  generated props and free CC0 textures and models (see
   AGENTS.md); no other downloaded models, textures, photos or
   sounds. Real vehicles from public reference, original
   work only.
