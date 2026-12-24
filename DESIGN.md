@@ -297,12 +297,33 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Cloud shadows** are faint and drift slowly over the ground. They are only for looks and hide nothing. The clouds in the sky stand still.
 - **The sun creeps** 12 degrees round in half an hour on Dry River, so shadows shift too slowly to see. There is no day and night. The owner wants this kept small.
 - **Haze** lies in the low land by the river.
+- **Ground pictures on Dry River:** a dry grass surface from Poly Haven takes the place of the scorched earth it never used. Two photographs from the air add what shows from the command view: scrapes in bases and towns, stones in the open. Phones get relief on the ground too. Plaster, brick and block walls are twice as sharp. All CC0. No ground was made with AI.
 - **Shadows** are about as soft as real ones: sharp close to, softer from the command view. They don't yet get softer further from what casts them.
 - **Ground on Dry River:** greener hollows, straw-coloured rises and bare earth, in patches a few hundred metres wide.
 
 ## Lighter units in battle
 
 **Proposed.** `core/map/la/lighter.js` makes them with the simplifier that comes with three.js, which removes the corners that change the shape least. `core/game/gear.js` draws wheels and tracks afresh, because simplifying them left lumps. An Abrams is about 21,000 triangles nearby and 4,800 from the command view, or 9,500 and 3,400 on phones. On a PC the nearest vehicle of each kind is the real model. Wheels and tracks on the light copies don't turn.
+
+## Build order and opening money
+
+**Decided by the owner (2026-12-24):** nobody starts with units. Everything is made in a building the player has put up. The order and the opening money are to be worked out together.
+
+**Proposed**, and how the game works now:
+
+| Step | What | Cost | Needs | Gives |
+|---|---|---|---|---|
+| 0 | Command centre | Free, already there | | Engineers, power for two buildings |
+| 1 | Engineers | $500 | Command centre | They put up every building |
+| 2 | Supply centre | $1,500 | Engineers | Money. One truck comes with it, more cost $500 |
+| 3 | Barracks | $800 | Engineers | Rifle squads, anti-tank teams, the upgrade for taking oil wells |
+| 4 | Power plant | $800 | Engineers | Power for the rest |
+| 5 | War factory | $2,000 | Power plant | Tanks, carriers, air defence |
+| 6 | Heliport | $2,000 | Power plant | Helicopters |
+
+**Money:** $5,000 at the start. The oil well at home pays $200 every 20 seconds. A truck brings $300 a trip. Measured with four trucks: about $1,500 a minute. Going for money first, the supply centre stands after about 1:20, the first soldiers come at about 2:20 and the first tank at about 4:30.
+
+**Still to decide:** whether the player also places the command centre. Whether the well at home is yours from the start or has to be taken. Whether a barracks should be needed before a war factory. Where the later buildings fit: radar, airfield, hospital, repair bay.
 
 ## The first playable battle
 

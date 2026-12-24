@@ -43,7 +43,7 @@ You see the enemy only where one of your units can. Each kind of unit is good ag
 
 **Dry River** is a 2 km by 2 km map: a base in opposite corners, three ways across the river, and villages, farms, forest and red rock between them, with burnt-out wrecks along the roads.
 
-[![The Dry River map: burnt cars on the road to the town](docs/river-land.jpg)](https://fishy-games.github.io/Generals/river.html)
+[![The Dry River map: a rocky hill, the river and the town at the bridge](docs/river-land.jpg)](https://fishy-games.github.io/Generals/river.html)
 
 Both sides get exactly the same ground: one half is the other turned half way round. Use **Go to** to jump to a village, a ford or the burnt column. Each side has six supply caches and six oil wells, one of each at home and the rest at places worth fighting for. [Play a battle](#play-a-battle) to use them.
 
