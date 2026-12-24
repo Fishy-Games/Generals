@@ -133,7 +133,7 @@ export function build(){
   // sign over the way in: a spanner, so the job is clear from a distance
   const sx=FX[4]+.13;root.add(mk(shape(b=>{b.box(sx,7.18,0,.07,.86,2.5,.015,TAN2);b.box(sx+.04,7.18,0,.02,.74,2.38,.006,shade(TAN,1.08));for(const z of[-.9,.9])b.box(sx-.06,7.18,z,.08,1.1,.08,.008,DARK)}),'sign'));
   const ink='#1c1b18',put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
-  put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.32,l=h*.36,r=w*.30;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
-    g.font=`700 ${h*.62}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('REPAIR',w*.70,y+h*.03)},2.2,.62,sx+.0515,7.18,0,PI/2,3);
+  put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.27,l=h*.34,r=w*.37;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
+    g.font=`700 ${h*.52}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('REPAIR',w*.725,y+h*.03)},2.2,.62,sx+.0515,7.18,0,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.9,0,0);root.add(spawn);
   return{root,spawn,moving,radars:[]}}
