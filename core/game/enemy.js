@@ -2,6 +2,7 @@
 import {SPECS,spec,LEVELS,MOST} from './rules.js';
 import {order,alive,visible} from './match.js';
 import {fits,at,done,count,owns} from './base.js';
+import {has,full} from './ammo.js';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides[side],home=m.units.find(u=>u.side===side&&u.type==='centre'),goal=m.units.find(u=>u.side!==side&&u.type==='centre'),sent=new Set(),groups=[],spot={x:home.x,z:home.z,turn:home.turn},there={x:goal.x,z:goal.z};let next=L.first,guard=0,wave=0,made=0,tried={};
   const give=o=>order(m,side,o),send=(us,to)=>us.length&&give({kind:'advance',ids:us.map(u=>u.id),x:to.x,z:to.z});
@@ -14,15 +15,17 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
     if(m.tick%20===0)fight(mine,army,seen,foes);if(m.tick%Math.round(L.think*10)===0)grow(mine,army,foes)};
 
   function fight(mine,army,seen,foes){const here=u=>mine.some(h=>spec(h).house&&far(u,h)<190),near=foes.filter(here);
+    // a unit whose main weapon is empty goes to get more, unless it is in a fight
+    const dry=army.filter(u=>spec(u).move!=='air'&&!has(u,0)&&!u.target&&!full(u)&&['idle','advance','hold'].includes(u.order.kind));if(dry.length)give({kind:'rearm',ids:dry.map(u=>u.id)});const away=u=>u.order.kind==='rearm'||dry.includes(u);
     // someone is at the gates: everyone at home turns out
-    if(near.length&&m.t>guard){guard=m.t+12;send(army.filter(u=>!sent.has(u.id)&&!u.target&&u.order.kind!=='capture'),near[0])}
+    if(near.length&&m.t>guard){guard=m.t+12;send(army.filter(u=>!sent.has(u.id)&&!u.target&&u.order.kind!=='capture'&&!away(u)),near[0])}
     const houses=seen.filter(u=>spec(u).house),aim=houses.length?houses:[there];
     for(const g of groups){const us=army.filter(u=>g.ids.has(u.id));if(!us.length){g.done=true;continue}
       // wait until most have gathered. Soldiers set off first and helicopters last, so they arrive together
       if(!g.go){const near=us.filter(u=>far(u,g.at)<110);if(m.t-g.t<25||near.length<us.length*.85&&m.t-g.t<260)continue;g.go=m.t}
-      const late={soldier:0,vehicle:g.foot?60:0,air:g.foot?85:14},free=us.filter(u=>u.order.kind==='idle'&&!u.target&&m.t-g.go>=late[spec(u).move]);if(free.length){const c=free[0],by=(l,d)=>l.filter(t=>far(t,c)<d).sort((a,b)=>far(a,c)-far(b,c)||a.id-b.id)[0];send(free,by(foes,420)||aim.slice().sort((a,b)=>far(a,c)-far(b,c))[0])}}
+      const late={soldier:0,vehicle:g.foot?60:0,air:g.foot?85:14},free=us.filter(u=>u.order.kind==='idle'&&!u.target&&!away(u)&&m.t-g.go>=late[spec(u).move]);if(free.length){const c=free[0],by=(l,d)=>l.filter(t=>far(t,c)<d).sort((a,b)=>far(a,c)-far(b,c)||a.id-b.id)[0];send(free,by(foes,420)||aim.slice().sort((a,b)=>far(a,c)-far(b,c))[0])}}
     for(let i=groups.length;i--;)if(groups[i].done)groups.splice(i,1);
-    if(m.t<next)return;const rest=army.filter(u=>!sent.has(u.id)&&u.order.kind!=='capture'),size=Math.min(40,L.send[0]+wave*L.send[1]);if(rest.length<size&&m.t<next+L.gap*(level==='hard'?4:1.5))return;
+    if(m.t<next)return;const rest=army.filter(u=>!sent.has(u.id)&&u.order.kind!=='capture'&&!away(u)),size=Math.min(40,L.send[0]+wave*L.send[1]);if(rest.length<size&&m.t<next+L.gap*(level==='hard'?4:1.5))return;
     // a few stay at home
     const stay=wave&&level!=='easy'?2:0,go=rest.sort((a,b)=>far(a,there)-far(b,there)||a.id-b.id).slice(0,Math.max(1,rest.length-stay));if(!go.length||rest.length<4)return;next=m.t+L.gap;for(const u of go)sent.add(u.id);const to=rally(wave++);groups.push({ids:new Set(go.map(u=>u.id)),at:to,t:m.t,foot:go.some(u=>spec(u).move==='soldier')});send(go,to)}
 

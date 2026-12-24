@@ -79,7 +79,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
     const put=(ms,m,tint)=>{for(const i of ms){if(i.count>=i.instanceMatrix.count)continue;i.setMatrixAt(i.count,m);i.setColorAt(i.count,tint);i.count++}};
     for(const u of match.units){const T=spec(u),K=kinds.get(u.type+u.side),l=lookOf(u),on=alive(u),gone=!on&&match.t-u.died>(T.house?u.sold?4:36:75);if(u.px===undefined){u.px=u.x;u.pz=u.z;u.pturn=u.turn;u.paim=u.aim}
       const x=l.X=u.px+(u.x-u.px)*part,z=l.Z=u.pz+(u.z-u.pz)*part,turn=l.turn=u.pturn+wrap(u.turn-u.pturn)*part,aim=l.aim=u.paim+wrap(u.aim-u.paim)*part;if(l.gy===undefined||x!==l.gx||z!==l.gz){l.gx=x;l.gz=z;l.gy=ground(x,z)}
-      const want=T.height?on?u.alt+Math.sin(time*.9+u.id)*.5:.6:0;l.up=l.first===undefined?T.height&&match.t-u.born<2&&u.born>0?.3:want:on?l.up+(want-l.up)*Math.min(1,dt*1.5):Math.max(want,l.up-dt*(l.fall=(l.fall||4)+dt*22));l.first=1;l.y=l.gy+l.up;
+      const want=T.height?on?u.alt+Math.sin(time*.9+u.id)*.5*Math.min(1,u.alt/12)+Math.max(0,.3-u.alt):.6:0;l.up=l.first===undefined?T.height&&match.t-u.born<2&&u.born>0?.3:want:on?l.up+(want-l.up)*Math.min(1,dt*4):Math.max(want,l.up-dt*(l.fall=(l.fall||4)+dt*22));l.first=1;l.y=l.gy+l.up;
       l.seen=u.side===side||(on?visible(match,u,side):match.t-u.died<75);if(!K?.ready||!l.seen||gone){l.shown=false;continue}
       const d=l.d=Math.hypot(x-eye.x,l.y-eye.y,z-eye.z);ball.center.set(x,l.y+2,z);ball.radius=T.house?26:T.men?9:14;l.shown=d<(T.house?1500:GONE)&&view.intersectsSphere(ball);if(!l.shown){if(!T.men)continue}
       const lod=d<MID?0:1;

@@ -4,6 +4,7 @@ import {SIZE,ROADS,PLOTS,RIVER,along,ahead,riverAt,pool} from '../map/river/land
 import {TYPES,spec} from './rules.js';
 import {alive,visible,men} from './match.js';
 import {at as onMap,done} from './base.js';
+import {least,has} from './ammo.js';
 import {CLEAR} from './rules.js';
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const project=(p,C,w,h)=>{p.project(C);return p.z<1&&p.z>-1?[(p.x*.5+.5)*w,(.5-p.y*.5)*h]:null};
@@ -25,12 +26,16 @@ export function makeHud({sheet,mini,army,ground,point}){
     for(const s of list){const {u,T}=s,foe=u.side!==side;let y=s.y-6;
       if(s.a>.03){// far off, a marker stands for the unit. Units of a kind that crowd together share one
         const near=!s.sel&&!T.house&&made.find(o=>!o.sel&&o.T===T&&o.u.side===u.side&&Math.hypot(o.x-s.x,o.y-s.y)<24*k);if(near){near.n++;continue}s.n=1;made.push(s);continue}
-      if(T.house&&!done(u)){const b=Math.max(40,Math.min(90,T.radius*s.px*1.5));bar(s.x-b/2,y,b,u.built,0,0,foe);continue}const hp=u.health/T.health;if(!s.sel&&hp>.995&&(!foe||T.house))continue;const b=Math.max(26,Math.min(70,T.radius*s.px*1.5));bar(s.x-b/2,y,b,hp,T.men,men(u),foe)}
-    for(const s of made){const foe=s.u.side!==side;g.globalAlpha=s.a;if(s.sel){g.beginPath();g.arc(s.x,s.y-10,20*k,0,7);g.fillStyle='#ffe3b03a';g.fill();g.lineWidth=2.4;g.strokeStyle='#ffe3b0';g.stroke()}sign(g,s.T.sign,s.x,s.y-10,k,foe?1:0,1.6);const up=s.T.house&&!done(s.u),hp=up?s.u.built:s.u.health/s.T.health;if(hp<.995||s.sel)bar(s.x-13*k,s.y+(foe?7:3)*k,26*k,hp,0,0,foe);
+      if(T.house&&!done(u)){const b=Math.max(40,Math.min(90,T.radius*s.px*1.5));bar(s.x-b/2,y,b,u.built,0,0,foe);continue}const own=!foe&&T.weapons.length>0,empty=own&&low(u),fed=own&&filling(u);if(empty||fed)round(s.x+Math.max(26,Math.min(70,T.radius*s.px*1.5))/2+11,y,1,fed);if(own&&(s.sel||fed)){const b=Math.max(26,Math.min(70,T.radius*s.px*1.5));stores(s.x-b/2,y,b,u)}const hp=u.health/T.health;if(!s.sel&&!fed&&hp>.995&&(!foe||T.house))continue;const b=Math.max(26,Math.min(70,T.radius*s.px*1.5));bar(s.x-b/2,y,b,hp,T.men,men(u),foe)}
+    for(const s of made){const foe=s.u.side!==side,T=s.T;g.globalAlpha=s.a;if(s.sel){g.beginPath();g.arc(s.x,s.y-10,20*k,0,7);g.fillStyle='#ffe3b03a';g.fill();g.lineWidth=2.4;g.strokeStyle='#ffe3b0';g.stroke()}sign(g,s.T.sign,s.x,s.y-10,k,foe?1:0,1.6);const up=s.T.house&&!done(s.u),hp=up?s.u.built:s.u.health/s.T.health;if(hp<.995||s.sel)bar(s.x-13*k,s.y+(foe?7:3)*k,26*k,hp,0,0,foe);if(!foe&&T.weapons.length){const u=s.u,fed=filling(u);if(s.sel||fed)stores(s.x-13*k,s.y+3*k,26*k,u);if(fed||low(u))round(s.x-19*k,s.y-9*k,k,fed)}
       if(s.n>1){g.font='600 16px "Barlow Condensed","Arial Narrow",sans-serif';g.textAlign='left';g.lineWidth=3;g.strokeStyle='#14110dcc';g.strokeText('×'+s.n,s.x+17*k,s.y-5);g.fillStyle='#fff';g.fillText('×'+s.n,s.x+17*k,s.y-5)}g.globalAlpha=1}
     // money coming in
-    for(let i=pays.length;i--;){const p=pays[i];if((p.t+=dt)>2){pays.splice(i,1);continue}const q=screen(C,p.x,ground(p.x,p.z)+9+p.t*2,p.z);if(!q)continue;g.globalAlpha=Math.min(1,2-p.t);say(p.text,q[0],q[1],18,'#ffe3b0');g.globalAlpha=1}
+    for(let i=pays.length;i--;){const p=pays[i];if((p.t+=dt)<0)continue;if(p.t>2){pays.splice(i,1);continue}const q=screen(C,p.x,ground(p.x,p.z)+9+p.t*2,p.z);if(!q)continue;g.globalAlpha=Math.min(1,2-p.t);say(p.text,q[0],q[1],18,'#ffe3b0');g.globalAlpha=1}
     if(box?.on){const x=Math.min(box.x0,box.x1),y=Math.min(box.y0,box.y1),a=Math.abs(box.x1-box.x0),b=Math.abs(box.y1-box.y0);g.fillStyle='#ffe3b01f';g.fillRect(x,y,a,b);g.lineWidth=1.5;g.strokeStyle='#ffe3b0';g.strokeRect(x,y,a,b)}}
+  // ammunition: a line under the health, and a round beside a unit that has an empty weapon
+  const low=u=>spec(u).weapons.some((w,i)=>!has(u,i)),filling=u=>u.fed||u.order.kind==='rearm'&&u.order.phase==='fill';
+  const stores=(x,y,w,u)=>{g.fillStyle='#14110dd0';g.fillRect(x-1,y+5,w+2,4);g.fillStyle='#e9c48c';g.fillRect(x,y+5,w*least(u),3)};
+  function round(x,y,k,full){g.beginPath();g.moveTo(x-3*k,y+7*k);g.lineTo(x-3*k,y-2*k);g.quadraticCurveTo(x-2.6*k,y-6*k,x,y-9*k);g.quadraticCurveTo(x+2.6*k,y-6*k,x+3*k,y-2*k);g.lineTo(x+3*k,y+7*k);g.closePath();g.lineWidth=3;g.strokeStyle='#14110de0';g.stroke();g.fillStyle=full?'#e9c48c':'#ff8d78';g.fill()}
   const say=(s,x,y,size,colour='#fff')=>{g.font=`600 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.lineWidth=3.5;g.strokeStyle='#14110de0';g.strokeText(s,x,y);g.fillStyle=colour;g.fillText(s,x,y)};
   const path=(C,pts,shut)=>{g.beginPath();let pen=0;for(const[x,z]of pts){const q=screen(C,x,ground(x,z)+.3,z);if(!q){pen=0;continue}g[pen?'lineTo':'moveTo'](...q);pen=1}if(shut)g.closePath()};
   // what lies on the ground: caches, wells, meeting points, and the plan of a building about to go up
@@ -62,4 +67,4 @@ export function makeHud({sheet,mini,army,ground,point}){
     for(const p of pings){mg.beginPath();mg.arc(on(p.x),on(p.z),4+p.t%1*20,0,7);mg.lineWidth=2.5;mg.globalAlpha=1-p.t%1;mg.strokeStyle='#ff7d6a';mg.stroke();mg.globalAlpha=1}mg.restore()}
   // a tap on the small map, as a place in the world
   const place=(e,side)=>{const b=mini.getBoundingClientRect(),k=side?-1:1,f=(v,a,l)=>Math.max(-960,Math.min(960,((v-a)/l-.5)*SIZE*k));return[f(e.clientX,b.left,b.width),f(e.clientY,b.top,b.height)]};
-  return{draw,small,at,site,inside,place,screen,pay:(x,z,text)=>pays.push({x,z,text,t:0}),call:(x,z,hot)=>calls.push({x,z,hot,t:0}),ping:(x,z)=>pings.push({x,z,t:0}),clear:()=>{pings.length=calls.length=pays.length=0}}}
+  return{draw,small,at,site,inside,place,screen,pay:(x,z,text,wait=0)=>pays.push({x,z,text,t:-wait}),call:(x,z,hot)=>calls.push({x,z,hot,t:0}),ping:(x,z)=>pings.push({x,z,t:0}),clear:()=>{pings.length=calls.length=pays.length=0}}}

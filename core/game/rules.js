@@ -30,11 +30,11 @@ export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Obj
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees, moves and shoots by the same rules
 const FIRST=JSON.stringify(DATA);      // the numbers as they are in data.js, before any test numbers
 export const original=()=>JSON.parse(FIRST);
-export const MONEY={},UPGRADES={},HIT={},LEVELS={},SPECS=[{},{}];
+export const MONEY={},UPGRADES={},HIT={},REARM={},LEVELS={},SPECS=[{},{}];
 export let ROAD=1,REVEAL=1;            // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at you
 export const spec=u=>SPECS[u.side][u.type];
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
-export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;
+export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[REARM,G.rearm],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;
   for(const side of[0,1])for(const[k,T]of Object.entries(TYPES)){const n=D.units[T.ids[side]],S=SPECS[side][k]||={};Object.assign(S,T,n,{weapons:(n.weapons||[]).filter(w=>w.on)})}return bad}
 retune(typeof localStorage==='undefined'?{}:draft().on?draft().changes:{});
 export const MOST=100;                 // units for each side. Decided. A squad counts as one
