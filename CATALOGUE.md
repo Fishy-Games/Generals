@@ -111,6 +111,110 @@ In `core/base.js`, for buildings that players use. Call one by the name in the m
 | Tooth | `tooth` | Concrete pyramid that stops tanks |
 | Turf | `turf` | Blades of dry grass on a bank of earth, following f(u,v) |
 | Arch shed | `archShed` | Curved corrugated steel shelter, r high, L long on x, open at both ends |
+| Block | `block` | Light pieces for things there are many of: a plain box (12 triangles), a thin ring, a slatted grille |
+| Ring | `ring` |  |
+| Grille | `grille` |  |
+| Fan blades | `fanBlades` | Cooling fan that turns about y, drawn round the origin |
+| Fan housing | `fanHousing` | Round housing the fan turns in: open at the top under a wire guard, dark inside. Stands on y=0 |
+| Stack | `stack` | Exhaust stack standing on y=0: flanged joints, sooty mouth and a cone-shaped rain cap on struts |
+| Insulator | `insulator` | Porcelain post insulator on y=0 with a metal foot and head. Its head is at y=h |
+| String | `string` | Row of glass or porcelain discs pulled between two points |
+| Wire | `wire` | Hanging wire between two points, sag metres low in the middle |
+| Pipe | `pipe` | Pipe through a list of points with round elbows, a flange pair at each end and one halfway along long runs |
+| Valve wheel | `valveWheel` |  |
+| Transformer | `transformer` | Conservator: the oil drum above the lid. Returns the tops of the tall and the short bushings, for the wires |
+| Engine set | `engineSet` | K darkens it when it stands in a room. Returns the two points where the exhausts leave the turbochargers |
+| Tank lying | `tankLying` | Round tank lying on two saddles, along x, its bottom .45 m up. Manhole, vent, level gauge and drain |
+| Fuel bladder | `fuelBladder` | Folding fuel tank, filled, lying on its ground sheet. 4.27 m square and 1.17 m high by default, as issued |
+| Bund | `bund` | Low bank of padded liner round a rectangle, half sizes a by c |
+| Mesh fence | `meshFence` | See-through wire mesh fence, w long on x, centred, with a barbed top that leans to +z |
+| Brickwork | `brickwork` | Brickwork on a wall frame: real bricks 250 x 88 mm in running bond, each its own shade, over a flat bed of mortar. holes as in wall() |
+| Ribbed sheet | `ribbedSheet` | Sheet of ribbed roofing between four corners: from a to b along the ridge, down to d and c at the eaves. Ribs run down the slope |
+| Ribbed wall | `ribbedWall` | Ribbed steel cladding on a wall, w along x from -w/2, h high from y=0. Joints every sheet metres |
+| Seam roof | `seamRoof` | One slope of a metal roof running along z, from the eave [x,y] to the ridge [x,y], with raised seams and screwed laps |
+| Wave roof | `waveRoof` | One slope of wavy sheet roofing, laid in overlapping rows from the eave [x,y] up to the ridge [x,y], along z |
+| Bricks | `bricks` | Brickwork in running bond on a wall, w along x from -w/2, h high from y=0. Bricks stand d proud of the mortar behind them. ends: also draw the sides of each brick. holes as in wall() |
+| Room | `room` | Inside of a room from x0 (back) to x1 (front), lined in two colours, darker further in where little daylight reaches |
+| Bunk | `bunk` | Two-tier steel bunk, 1.98 m long on x, 0.84 m wide, 1.72 m high, standing on y=0. Pillow at the -x end |
+| Lockers | `lockers` | Row of n steel lockers on a wall frame, 0.45 m wide each and 1.85 m high, standing on y=0, centred |
+| Rifle rack | `rifleRack` | Rack of n rifles standing upright on a wall frame, 0.15 m apart, 1.15 m high, on y=0. wood: brown furniture and a curved magazine |
+| Wall unit | `wallUnit` | Air conditioner that sits in a wall under a window, on a wall frame, centred. 1.05 m wide, 0.42 m high |
+| Pull up frame | `pullUpFrame` | Pull-up frame along x: bays 1.5 m wide with bars at different heights, on y=0. The last bay has dip bars |
+| Target | `target` | Man-shaped steel target on a post, facing +x, on y=0 |
+| Duckboard | `duckboard` | Slatted wooden walkway along x, centred, w wide, on y=0 |
+| Drape | `drape` | Cloth hung over a rail at y=0 along x: w wide, reaching a metres down in front and c behind |
+| Cleaning bench | `cleaningBench` | Folding table with a rifle in parts, cleaning rods and rags, along x, 1.8 m long, on y=0, with a bench on each side |
+| Pane window | `paneWindow` | Timber window with small panes and a little hinged vent, on a wall frame, centred. Sits in a reveal d deep under a cast lintel |
+| Chimney | `chimney` | Square brick chimney h high from y=0 with a stepped cap and a metal rain hood |
+| Log stack | `logStack` | Split logs stacked along x with their ends facing z, on y=0 |
+| Guard booth | `guardBooth` | Small sentry box, 1.3 m square and 2.5 m high, open towards +x, on y=0 |
+| Breach wall | `breachWall` | Concrete wall from an assault course: a window to climb through and a low hole to crawl through. 3.6 m on x, 2.3 m high |
+| Wash trough | `washTrough` | Washing trough with taps along x, L long, on y=0 |
+| Stove | `stove` | Cast-iron stove for heating with its pipe up to y=top, on y=0 |
+| Dish lamp | `dishLamp` | Enamel lamp on a curved bracket, on a wall frame |
+| Horn pole | `hornPole` | Timber pole with insulators, wires' stubs and two horn loudspeakers facing +x, h high, on y=0 |
+| Plain | `plain` | Box with plain edges: 12 triangles instead of 44, for small or dark things nobody sees close up |
+| Ribbed | `ribbed` | Ribbed metal cladding L long on a wall, same frame and holes as wall() |
+| Fold | `fold` | One raised fold in a metal sheet: a face and two sloping sides |
+| Factory brick | `factoryBrick` | Top(u) gives a sloping upper edge; the wall behind the bricks is then up to the caller |
+| Steel window | `steelWindow` | Factory window made of steel bars, centred, with no glass. pane() is the glass: it shows from outside only, so daylight reaches the room |
+| Pane | `pane` |  |
+| I beam | `iBeam` | Rolled steel I-beam from a to c, h deep towards out, w wide |
+| Overhead crane | `overheadCrane` | Overhead travelling crane across z from z0 to z1, its two girders at height y (underside), with trolley, hook and hanging control box. k: how much light reaches it |
+| Track stack | `trackStack` | Flat stack of spare track, laid in layers of links along x |
+| Wheel pile | `wheelPile` | Road wheels lying in a pile |
+| Racking | `racking` | Heavy storage racking along x with boxes and drums on it, back at z=0 |
+| Gas bottles | `gasBottles` | Tall gas bottles chained to a rack, backs at z=0 |
+| Hose reel | `hoseReel` | Hose or cable on a wall reel |
+| Tool chest | `toolChest` | Roller cabinet full of tools, back at z=0 |
+| Stain | `stain` | Oil stain or tyre mark: a flat blot on the floor |
+| Tank on cradles | `tankOnCradles` | Steel storage tank lying along x on two cradles, r radius, L long, standing on y=0 |
+| Vent ball | `ventBall` | Wind-driven roof ventilator: the ball of blades, centred on the origin. It turns about y |
+| Board | `board` | Flat board or plate with plain edges: 12 triangles, for the many small boards in pallets and crates |
+| Profiled | `profiled` | Profiled sheet steel in the wall frame, from u0 to u1 and v0 up to v1 (a number, or a function of u for a gable). inside: also seen from behind |
+| Clad wall | `cladWall` | Wall of profiled sheet over a solid core, with openings [u0,u1,v0,v1] |
+| Freight container | `freightContainer` | Freight container on y=0, door on the +x end. Standard 20-foot size by default; L 2.991 gives the 10-foot one. open: how far the doors stand open, in radians |
+| Pallet | `pallet` | Wooden pallet, 1.2 x 1.0 m and 0.144 m high, on y=0 |
+| Packing case | `packingCase` | Timber packing case with battens and corner straps, on y=0 |
+| Pallet load | `palletLoad` | A loaded pallet. kind: cartons, ammo, drums, sacks, tarp, empty (a pile of pallets) |
+| Pallet rack | `palletRack` | Tall storage rack along x, backs at z=0, 1.1 m deep. bays 2.7 m wide, a full pallet on every shelf. k darkens everything |
+| Forklift truck | `forkliftTruck` | Forklift for 2.5 t, facing +x, on y=0, centred between its axles: 2.65 m to the face of the forks, 1.16 m wide, 2.13 m to the top of the guard. lift: height of the forks |
+| Sliding part | `slidingPart` | Returns the entries for moving |
+| Brick wall | `brickWall` | Brick facing in the wall frame, laid in running bond, each brick its own shade, over a solid core t thick. holes: openings [u0,u1,v0,v1] |
+| Arch point | `archPoint` | A point on an arch: straight sides up to yv, then a half ellipse to the top. t runs 0 to 1 from the +z foot over the top to the -z foot. a: half width, h: height |
+| Arch top | `archTop` | Height of the arch at a distance z from its middle |
+| Vault | `vault` | Arched roof along x from x0 to x1, middle on z=0. rings: cast sections with a groove between them. inside: seen from below. wave: corrugated steel instead |
+| Arch wall | `archWall` | Flat end wall with an arched opening: blocks laid round it from x0 to x1. hole and out are arches; out may also be a function of t that gives [z, height] |
+| Strip light | `stripLight` | Low runway edge light on a break-away stem. lens: its colour |
+| Strip windsock | `stripWindsock` | Windsock h high, streaming towards -x. two: its two colours |
+| Jet missile | `jetMissile` | Air-to-air missile along +x, its tail at x=0 |
+| Missile cart | `missileCart` | Towed cart, 3.7 m long with its bar towards +x, carrying four missiles. 1.0 m high |
+| Control cab | `controlCab` | Look-out cabin with glass that leans out. n sides, panes on each side, r0 and r1: radius to the corners at the sill and at the head |
+| Gravel bank | `gravelBank` | Bank of gravel round a rectangular slab [x0,x1,z0,z1], dropping from y to low across widths [back, front, left, right] |
+| Flat | `flat` | A flat shape seen from above. pts: [x,z] corners of a convex outline |
+| Ring mark | `ringMark` | Painted ring on the ground, in short lengths that have faded differently. gap: share of each length left out, for a broken ring |
+| Line mark | `lineMark` | Painted line on the ground from a to c, w wide. dash: [painted, empty] lengths |
+| Planks | `planks` | Interlocking metal planks laid like bricks, long side on z. L and W: size of one plank |
+| Pierced mat | `piercedMat` | Pierced steel planks with their rows of round holes: n planks side by side along x, 3.05 m long on z, centred |
+| Edge light | `edgeLight` | Low lamp at the edge of a pad, 0.27 m high |
+| Windsock | `windsock` | Wind sock streaming towards -x on a pole h high. two: its two colours |
+| Extinguisher cart | `extinguisherCart` | Big fire extinguisher on two wheels, 1.25 m high, handle towards -x |
+| Missile | `missile` | Guided missile lying along +x, centred: L long, r half as thick, s the reach of its fins from the middle line |
+| Rocket pod | `rocketPod` | Rocket pod along +x, centred. rings: tubes in each ring, from the middle out |
+| Wheel | `wheel` | Plain small wheel on x |
+| Weapon trailer | `weaponTrailer` | Low four-wheeled trailer for weapons, deck at 0.52 m, L long on x, tow bar towards +x |
+| Fuel hose | `fuelHose` | Fuel hose lying on the ground with a grip nozzle at its last point. pts: [x,z] places, y: ground height |
+| Fabric drum | `fabricDrum` | Fabric fuel drum lying on its side along x, 2.03 m long and 1.25 m across, with steel end plates |
+| Pillow tank | `pillowTank` | Fabric fuel tank like a pillow, L by W, inside a low spill wall |
+| Engine stand | `engineStand` | Turboshaft engine on a wheeled stand, about 1.5 m long on x |
+| Blade rack | `bladeRack` | Spare rotor blades resting on padded trestles, L long on x |
+| Work stand | `workStand` | Rolling work platform, h high, steps climbing along +x |
+| Heli brick | `heliBrick` | Wall of real bricks in a frame like wall(): x along the wall, z out. holes: openings |
+| Tube pack | `tubePack` | Steel trolley cradle: missiles in their launch tubes, across by up, each L long and r half as thick |
+| Long crate | `longCrate` | Long wooden ammunition box with rope handles, L long on x |
+| Fuel tank | `fuelTank` | Steel fuel tank lying on two concrete saddles along x, L long and r half as thick, its middle at height y |
+| Heli sheet | `heliSheet` | Corrugated metal roof slope from the eave line a-c up to the ridge line e-f, ribs running up it |
+| Wind gauge | `windGauge` | Small wind gauge: three cups that spin about their own post |
 
 ## Units
 

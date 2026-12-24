@@ -8,7 +8,7 @@ Browser RTS by Fishy-Games. One map, USA vs Russia, 1v1 multiplayer, with a cont
 
 It runs in the browser on a computer or phone. Choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 23 units, 2 buildings and a first version of the map are built. Units move on the spot in the viewer and are not on the map yet. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 23 units, 18 buildings and defences, and two maps are built. Units move on the spot in the viewer and are not on the map yet. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
 ## The LA map
 
