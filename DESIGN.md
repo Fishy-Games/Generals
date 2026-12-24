@@ -248,7 +248,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Same for both sides.** One half is the other turned half way round. `npm run check` tests this.
 - **Three ways across:** the bridge through the town is shortest (about 1,660 m by road), the two fords are longer (about 2,190 m) and open. No vehicle can cross anywhere else.
 - **Four kinds of country:** farmland, pine forest, red rock with cliffs, and the river bed with pools. The ground climbs in steps from the river to the bases.
-- **Villages:** five on each side besides the town, joined by lanes. Wrecks stand to one side, so every road keeps a lane at least 4.2 m wide. `npm run check` tests this.
-- **Wrecks are generated props:** the burnt car, pickup and bus. Cars and tractors built in code were tried and the owner turned them down. To stay under 250,000 triangles, this map draws lighter copies (`mid.glb`) close to, and lighter still (`light.glb`) further off.
+- **Villages:** five on each side besides the town, joined by lanes. Vehicles stand to one side, so every road keeps a lane at least 4.2 m wide. `npm run check` tests this.
+- **Vehicles are generated props:** a saloon, estate car, off-roader, army lorry and tractor left behind, and a burnt car, pickup, bus and tanker. Cars and tractors built in code were tried and the owner turned them down. To stay under 250,000 triangles, this map draws lighter copies (`mid.glb`) close to, and lighter still (`light.glb`) further off. With the water tower that makes 10 different props, the most allowed.
+- **Fences are built in code** (`core/map/river/farm.js`): stone wall, post and wire, split rail, boards, roofing sheet and steel gates. Each yard has its own kind. The pathfinding ignores them for now.
 - **No money on the map for now.** The first version drew supply points and oil derricks for each match. The owner had them taken off on 24 December 2026, until the whole money system is worked out. They are in the history, at commit 565bc3d.
 - **Still open:** whether the distances feel right. Nobody has played on it.
