@@ -117,9 +117,9 @@ The battle is in `core/game/`, built by Grasshopper. **Tell him before you start
 
 | Job | Rule | State | Who |
 |---|---|---|---|
-| Limited ammunition | Units carry what `data.js` says, and get more at a base or a supply point | Decided for aircraft, Proposed for the rest | Free |
-| Helicopters rearm | They hover above the heliport, and land once everything is fired. 1 minute | Decided | Free |
-| Weak zones | The side a hit comes from counts | Proposed | Free |
+| Limited ammunition | Units carry what `data.js` says, and get more at a base or a supply point | Decided for aircraft, Proposed for the rest | Claimed: Claude, 2026-12-25 |
+| Helicopters rearm | They hover above the heliport, and land once everything is fired. 1 minute | Decided | Claimed: Claude, 2026-12-25 |
+| Weak zones | The side a hit comes from counts | Proposed | Claimed: Claude, 2026-12-25 |
 | Planes and airfields | One plane for each hangar, 5 minutes to rearm. Lost with the airfield while rearming | Decided | Free |
 | Level ground for an airfield | It covers 98 by 150 m, far more than any other building. Dry River needs places that big near each base | Proposed | Free |
 | Machine gun teams pin soldiers | Free 1 second after the fire stops | Decided | Free |
