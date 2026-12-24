@@ -54,7 +54,7 @@ function wheel(b){
   b.pop()}
 
 // ---------- frame, axles, engine, tanks, bumper
-const REAR=-4.80,FRONT=4.915,D=-.145,FLOOR=1.50; // D: from the front axle to the cab parts
+const REAR=-4.80,FRONT=4.915,FLOOR=1.50;
 function chassis(){
   const b=new Builder(),RL=4.45-REAR,RM=(4.45+REAR)/2;
   for(const s of[-1,1]){mirror(b,s);
@@ -68,7 +68,7 @@ function chassis(){
     b.pop()}
   for(const x of[4.25,2.60,.75,-.45,-1.35,-2.385,-3.70,-4.70])b.box(x,1.19,0,.10,.20,.84,.010,GRN2);
   // axles with the differential in the middle, drive shafts, transfer case, gearbox, engine
-  for(const[i,x]of AX.entries()){b.at(x,WR,-.80,0,-PI/2,0).lathe([[0,.070],[.50,.075],[.58,.12],[.66,.205],[.76,.235],[.86,.205],[.94,.12],[1.02,.075],[1.60,.070]],20,GRN2).pop();for(const s of[-1,1])b.at(x,WR,s*.80,0,-s*PI/2,0).cyl(-.05,.06,.17,GRN2,18).pop();b.at(x+(i<2?-.20:.20),WR,0).cyl(-.08,.08,.13,DARK,16).pop();if(i<2)b.bar([x-.30,.60,-.74],[x-.30,.60,.74],.024,DARK,8)}
+  for(const[i,x]of AX.entries()){b.at(x,WR,-.80,0,-PI/2,0).lathe([[0,.070],[.50,.075],[.58,.12],[.66,.205],[.76,.235],[.86,.205],[.94,.12],[1.02,.075],[1.60,.070]],20,GRN2).pop();for(const s of[-1,1])b.at(x,WR,s*.80,0,-s*PI/2,0).cyl(-.05,.06,.17,GRN2,18).pop();b.at(x+(i<2?-.20:.20),WR,0).cyl(-.08,.08,.13,DARK,16).pop();if(i<2)b.bar([x-.30,.60,-.56],[x-.30,.60,.56],.024,DARK,8)}
   for(const[a,ay,c,cy]of[[3.28,.65,1.87,.65],[1.34,.65,.40,.82],[-.60,.82,-1.45,.65],[-1.98,.65,-2.79,.65]]){b.bar([a,ay,0],[c,cy,0],.042,STEEL,12);b.at(a,ay,0).cyl(-.05,.05,.068,DARK,12).pop();b.at(c,cy,0).cyl(-.05,.05,.068,DARK,12).pop()}
   b.box(-.10,.90,0,.80,.46,.56,.04,GRN2);bolts(b,[-.35,-.10,.15].flatMap(x=>[-.2,.2].map(z=>[x,1.13,z])));
   b.box(3.75,1.10,0,1.20,.46,.74,.05,DARK);b.box(3.75,.84,0,.80,.18,.42,.05,GRN2);b.at(1.75,1.05,0).lathe([[0,.16],[.7,.20],[1.1,.27],[1.40,.30]],20,DARK).pop();
