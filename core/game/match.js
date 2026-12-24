@@ -83,7 +83,8 @@ function drive(m,u){const T=TYPES[u.type],walk=T.move==='soldier',t=u.target&&m.
   // legs: short straight moves through a door, a lane or up to a dock, where the route-finding has no say. The third value means backwards
   if(u.legs?.length){const[x,z,back]=u.legs[0],d=hypot(x-u.x,z-u.z);if(d<.5||d<3&&(u.last||9)<d){u.legs.shift();u.last=9;if(!u.legs.length&&u.legs.out)u.legs=null;return}u.last=d;const way=facing(x-u.x,z-u.z),off=abs(wrap(way+(back?PI:0)-u.turn));u.turn=wrap(ease(u.turn,way+(back?PI:0),T.turn*DT));
     const v=off>.35?0:min(back?4:walk?T.speed:7,.8+d*1.2);u.speed+=max(-T.accel*2*DT,min(T.accel*DT,v-u.speed));const n=min(d,u.speed*DT);u.x+=cos(way)*n;u.z-=sin(way)*n;return}
-  if(u.path&&!(u.order.kind==='advance'&&u.halt)){let w=u.path[u.at];const last=()=>u.at===u.path.length-1;let d=hypot(w[0]-u.x,w[1]-u.z);while(!last()&&d<(T.move==='air'?20:walk?2:5)){w=u.path[++u.at];d=hypot(w[0]-u.x,w[1]-u.z)}
+  if(u.path&&!(u.order.kind==='advance'&&u.halt)){let w=u.path[u.at];const last=()=>u.at===u.path.length-1;let d=hypot(w[0]-u.x,w[1]-u.z);// corners are cut, but never through a fence
+    while(!last()&&d<(T.move==='air'?20:walk?2:5)&&(T.move==='air'||d<.8||!m.nav.wall(u.x,u.z,...u.path[u.at+1],.3))){w=u.path[++u.at];d=hypot(w[0]-u.x,w[1]-u.z)}
     if(last()&&(d<(T.move==='air'?4:1.6)||d<14&&u.stuck>1.2)){arrive(u)}else{want=facing(w[0]-u.x,w[1]-u.z);const off=abs(wrap(want-u.turn));go=T.speed*(T.move==='vehicle'&&m.nav.onRoad(u.x,u.z)?ROAD:1)*(walk?1:off>1.1?0:max(.15,cos(off)));if(last())go=min(go,max(.8,sqrt(2*T.accel*.6*d)));u.settle=undefined}}
   // soldiers and helicopters turn their whole body to shoot
   if(!T.turret&&t&&alive(t)&&(want===null||T.move==='air'&&gapTo(u,t)<420)){const f=facing(t.x-u.x,t.z-u.z);if(want===null)want=f;else if(T.move==='air'){u.turn=ease(u.turn,f,T.turn*DT);slide(m,u,want,go);return}}
@@ -92,10 +93,12 @@ function drive(m,u){const T=TYPES[u.type],walk=T.move==='soldier',t=u.target&&m.
   u.speed+=max(-T.accel*2*DT,min(T.accel*DT,go-u.speed));if(u.speed<.02)u.speed=0;if(!u.speed)return;
   const n=u.speed*DT,x=u.x+cos(u.turn)*n,z=u.z-sin(u.turn)*n;u.way=u.turn;if(T.move==='air'){u.x=max(-990,min(990,x));u.z=max(-990,min(990,z));return}
   if(shift(m,u,x,z)){if(u.path){const w=u.path[u.at],d=hypot(w[0]-u.x,w[1]-u.z);if(d>(u.near??1e9)-.02*T.speed*.5)u.stuck+=DT;else u.stuck=max(0,u.stuck-DT*2);if(u.nearAt!==u.at){u.nearAt=u.at;u.near=1e9}u.near=min(u.near,d)}}else{u.speed*=.5;u.stuck+=DT}
-  if(u.stuck>2.5&&u.path){u.stuck=0;u.near=1e9;if(++u.tries>5){arrive(u);return}m.waiting.push(u.id)}}
+  if(u.stuck>2.5&&u.path){u.stuck=0;u.near=1e9;
+    // held up somewhere new is a fresh start. Far from the end it keeps trying for longer before it gives up
+    const e=u.path[u.path.length-1];if(!u.held||hypot(u.held[0]-u.x,u.held[1]-u.z)>25){u.held=[u.x,u.z];u.tries=0}if(++u.tries>(hypot(e[0]-u.x,e[1]-u.z)<40?5:30)){arrive(u);return}m.waiting.push(u.id)}}
 function slide(m,u,way,go){const T=TYPES[u.type];u.speed+=max(-T.accel*DT,min(T.accel*DT,go*.6-u.speed));u.way=way;u.x=max(-990,min(990,u.x+cos(way)*u.speed*DT));u.z=max(-990,min(990,u.z-sin(way)*u.speed*DT))}
 // moves a unit if the ground is open and no wall is in the way. One that was pushed somewhere tight may always move out
-function shift(m,u,x,z){if(u.legs?.length)return false;const who=TYPES[u.type].move,r=m.nav.room[who]*.55,tight=!m.nav.free(who,u.x,u.z)||m.nav.solid(who,u.x,u.z),ok=(a,b)=>(tight||m.nav.free(who,a,b)&&!m.nav.solid(who,a,b))&&!m.nav.wall(u.x,u.z,a,b,m.nav.wall(u.x,u.z,u.x,u.z,r)?0:r);
+function shift(m,u,x,z){if(u.legs?.length)return false;const who=TYPES[u.type].move,r=m.nav.room[who]*.55,shut=!m.nav.free(who,u.x,u.z),tight=m.nav.solid(who,u.x,u.z),ok=(a,b)=>(shut||m.nav.free(who,a,b))&&(tight||!m.nav.solid(who,a,b))&&!m.nav.wall(u.x,u.z,a,b,m.nav.wall(u.x,u.z,u.x,u.z,r)?0:r);
   if(ok(x,z)){u.x=x;u.z=z;return true}if(ok(x,u.z)){u.x=x;return true}if(ok(u.x,z)){u.z=z;return true}return false}
 // units keep apart, and go round parked cars
 function apart(m){const us=m.units.filter(u=>alive(u)&&TYPES[u.type].move);for(let i=0;i<us.length;i++){const a=us[i],A=TYPES[a.type];

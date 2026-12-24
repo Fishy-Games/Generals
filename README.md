@@ -10,18 +10,25 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 It runs in the browser on a computer or phone. In the unit viewer, choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 29 units, 32 buildings and defences, two neutral places, and three maps are built. You can fight a first battle against the computer on Dry River. There is no money, building, first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 29 units, 32 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, earn money, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
 ## Play a battle
 
 [![The main menu, over the live map](docs/play-menu.jpg)](https://fishy-games.github.io/Generals/play.html)
 
-Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. Destroy the enemy command centre, or their whole army, to win. Test battles, computer against computer, lasted about 4 to 12 minutes.
+Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. You begin with a command centre, one team of engineers and $5,000. Destroy every enemy building to win. Test battles, computer against computer, lasted about 25 to 31 minutes.
 
 [![A battle on Dry River](docs/play-battle.jpg)](https://fishy-games.github.io/Generals/play.html)
 
+1. **Supply centre** first, close to the supplies at your base. Its trucks fetch money by themselves.
+2. **Barracks** and a **power plant** next, then a **war factory** for tanks and a **heliport** for helicopters.
+3. **Oil wells** pay whoever holds them. Buy "Capture oil wells" at the barracks, then send a rifle squad and keep it there for a minute.
+4. The supplies at home run out. There are more at the villages, the bridge and the red rock.
+
 | | Computer | Phone |
 |---|---|---|
+| Put up a building | B, pick one, click the ground. R turns it | **Build**, pick one, tap the ground, **Build here** |
+| Make a unit | Click a building, then a picture | Tap a building, then a picture |
 | Select | Click, or drag a box | Tap, or **Box** then drag |
 | Move or attack | Right click | Tap |
 | Move, but stop to fight | F, then click | **Attack**, then tap |
@@ -38,7 +45,7 @@ You see the enemy only where one of your units can. Each kind of unit is good ag
 
 [![The Dry River map: burnt cars on the road to the town](docs/river-land.jpg)](https://fishy-games.github.io/Generals/river.html)
 
-Both sides get exactly the same ground: one half is the other turned half way round. Use **Go to** to jump to a village, a ford or the burnt column. There is no money on this map yet. On this page units stand still, to show the scale. [Play a battle](#play-a-battle) to see them move.
+Both sides get exactly the same ground: one half is the other turned half way round. Use **Go to** to jump to a village, a ford or the burnt column. Each side has six supply caches and six oil wells, one of each at home and the rest at places worth fighting for. [Play a battle](#play-a-battle) to use them.
 
 ### Dry River vehicles
 

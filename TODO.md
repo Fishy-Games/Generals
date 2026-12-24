@@ -123,15 +123,18 @@ They belong to nobody at the start, so one design does for both sides. The check
 
 | Rule | Value | State |
 |---|---|---|
-| Supply points | Appear in random places on the map | Decided |
+| Supply points | Fixed places that matter: villages, the bridge, the red rock. This replaces random places (owner, 2026-12-24) | Decided |
 | First supply point | One at each player's base, so money comes in straight away | Decided |
-| Fair start | The random places are matched for both sides, so neither has a shorter drive | Proposed |
-| Oil derricks | Out on the map, hidden by the fog of war. Players explore to find them | Decided |
+| First oil derrick | One at each player's base too (owner, 2026-12-24) | Decided |
+| Fair start | The places are matched for both sides, so neither has a shorter drive | Proposed |
+| Oil derricks | Fixed places that matter, such as the hilltops (owner, 2026-12-24) | Decided |
+| Finding them | Shown on the small map from the start, because the places never change. Before, players had to explore to find them. Who holds one shows as last seen | Proposed |
 | Who captures them | Army Rangers, once their paid "capture point" upgrade is bought | Decided |
 | Russia | Motor Riflemen, with the same upgrade | Proposed |
 | Time to capture | 1 minute | Decided |
 | Reward | A sum at once, then $200 again and again while it is held | Decided |
-| How much at once, and how often the $200 comes | Set later, once the economy can be played | Decided |
+| How much at once, and how often the $200 comes | $500, then every 20 seconds | Proposed |
+| Prices and building times | In `core/game/rules.js`, all first guesses | Proposed |
 | If the squad is pinned, killed or leaves | The minute starts again | Proposed |
 | Taking one back | The enemy captures it the same way | Proposed |
 

@@ -2,15 +2,16 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this place.
 
-**Status:** the model is waiting for approval. In the viewer the pump nods, and the menu shows the flag of whoever holds it. It can't be captured and pays nothing yet.
+**Status:** the model is waiting for approval. In the viewer the pump nods, and the menu shows the flag of whoever holds it. In a battle it can be captured and pays.
 
 ## The place
 
 | Rule | Value | State |
 |---|---|---|
 | Role | Pays money to whoever holds it | Decided |
-| Where | Out on the map, hidden by the fog of war. Players explore to find them | Decided |
-| Side | Belongs to nobody until it is captured | Decided |
+| Where | Fixed places that matter on the map, and one at each player's base | Decided |
+| Finding them | Shown on the small map from the start, because the places never change | Proposed |
+| Side | Belongs to nobody until it is captured. The one at each base belongs to that player from the start | Decided, the one at the base Proposed |
 | Looks the same for both sides | Yes. Only the flag changes | Proposed |
 | Colour | Faded yellow, rust and grey. Never desert tan or olive green, so nobody mistakes it for an enemy building | Proposed |
 | Size on the map | About 14 by 17 metres. Units drive round it, not through it | Proposed |
@@ -38,7 +39,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 |---|---|---|
 | Straight away | One sum when it is captured | Decided |
 | While it is held | $200 again and again | Decided |
-| How big the first sum is, and how often the $200 comes | Set later, once the economy can be played | Decided |
+| How big the first sum is, and how often the $200 comes | $500, then every 20 seconds | Proposed |
 | First sum when a derrick is taken back | Paid only the first time each side takes that derrick, so nobody gains by swapping it to and fro | Proposed |
 
 ## What players see

@@ -13,10 +13,10 @@
     <section id="setup" hidden><h2>Choose your side</h2>
       <div class="sides" role="radiogroup" aria-label="Side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
       <h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p>
-      <p>Map: Dry River. Destroy the enemy command centre, or their whole army, to win.</p>
+      <p>Map: Dry River. Build a base, earn money from supplies and oil, and destroy every enemy building to win.</p>
       <div class="row"><button class="main" id="start">Start battle</button><button data-go="home">Back</button></div></section>
-    <section id="maps" hidden><h2>Maps</h2><p>Look round a map without a battle.</p>
-      <div class="maps"><a href="river.html"><img src="docs/river-land.jpg" alt="" loading="lazy"><span>Dry River</span><small>2 km. The battle map</small></a><a href="la.html"><img src="docs/la-far.jpg" alt="" loading="lazy"><span>Los Angeles</span><small>2 km. No battle yet</small></a><a href="map.html"><img src="docs/map-town.jpg" alt="" loading="lazy"><span>Town</span><small>No battle yet</small></a></div>
+    <section id="maps" hidden><h2>Maps</h2><p>Look round a map.</p>
+      <div class="maps"><a href="river.html"><img src="docs/river-land.jpg" alt="" loading="lazy"><span>Dry River</span></a><a href="la.html"><img src="docs/la-far.jpg" alt="" loading="lazy"><span>Los Angeles</span></a><a href="map.html"><img src="docs/map-town.jpg" alt="" loading="lazy"><span>Town</span></a></div>
       <div class="row"><button data-go="home">Back</button></div></section>
     <section id="how" hidden><h2>How to play</h2><div id="howto"></div><div class="row"><button data-go="back">Back</button></div></section>
     <section id="settings" hidden><h2>Settings</h2>
@@ -28,11 +28,13 @@
 </div>
 
 <div id="hud">
-  <header><button id="pause" aria-label="Pause"><i style="--i:7"></i></button><div id="score"><b id="clock">0:00</b><span id="count"></span></div></header>
+  <header><button id="pause" aria-label="Pause"><i style="--i:7"></i></button><div id="score"><b id="money">$0</b><span id="power"></span><span id="count"></span><span id="clock">0:00</span></div></header>
+  <p id="tip" hidden></p>
   <p id="say" role="status"></p>
   <canvas id="mini" aria-label="Map of the battlefield. Tap to go there"></canvas>
-  <div id="cards" aria-label="Selected units"></div>
-  <div id="orders"><button data-o="all"><i style="--i:6"></i><span>Army</span></button><button data-o="box" class="touch" aria-pressed="false"><i style="--i:5"></i><span>Box</span></button><button data-o="advance" aria-pressed="false"><i style="--i:2"></i><span>Attack</span></button><button data-o="hold"><i style="--i:4"></i><span>Hold</span></button><button data-o="stop"><i style="--i:3"></i><span>Stop</span></button></div>
+  <div id="picked"><div id="acts"></div><div id="cards" aria-label="Selected units"></div></div>
+  <div id="place" hidden role="group" aria-label="Place the building"><p id="pwhy"></p><button id="pturn">Turn<kbd class="mouse">R</kbd></button><button id="pyes" class="main">Build here</button><button id="pno">Cancel</button></div>
+  <div id="orders"><button data-o="build"><i style="--i:12"></i><span>Build</span></button><button data-o="all"><i style="--i:6"></i><span>Army</span></button><button data-o="box" class="touch" aria-pressed="false"><i style="--i:5"></i><span>Box</span></button><button data-o="advance" aria-pressed="false"><i style="--i:2"></i><span>Attack</span></button><button data-o="hold"><i style="--i:4"></i><span>Hold</span></button><button data-o="stop"><i style="--i:3"></i><span>Stop</span></button></div>
 </div>
 
 <div id="paused" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2><button class="main" id="resume">Carry on</button><button data-pause="how">How to play</button><button data-pause="settings">Settings</button><button id="quit">Leave the battle</button></div></div>

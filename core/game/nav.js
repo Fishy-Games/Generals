@@ -17,7 +17,10 @@ export function makeNav({size,step,open,road,barred,room,solid=()=>false}){
   function clear(who,ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/2.2),g=grid[who];for(let i=0;i<=n;i++){const t=n?i/n:0;const x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(!g[at(x,z)]||i&&i<n&&solid(who,x,z))return false}return!barred(ax,az,bx,bz,room[who])}
   const G=new Float32Array(all),F=new Float32Array(all),from=new Int32Array(all),mark=new Uint32Array(all),shut=new Uint32Array(all),heap=new Int32Array(all*4);let run=0,looked=0;
   function find(who,ax,az,bx,bz){
-    let s=at(ax,az);if(!grid[who][s])s=nearest(who,ax,az);if(s<0)return null;const e=nearest(who,bx,bz,s);if(e<0)return null;
+    let s=at(ax,az);if(!grid[who][s])s=nearest(who,ax,az);if(s<0)return null;
+    // a fence can run through the unit's own square: start from the nearest one on its side of the fence
+    if(barred(ax,az,X(s),Z(s),.05)){let bd=1e9;const ci=col(ax),cj=col(az);for(let j=cj-2;j<=cj+2;j++)for(let i=ci-2;i<=ci+2;i++){if(i<1||j<1||i>=N-1||j>=N-1)continue;const k=j*N+i,d=Math.hypot(X(k)-ax,Z(k)-az);if(d<bd&&grid[who][k]&&!barred(ax,az,X(k),Z(k),.05)&&!solid(who,X(k),Z(k))){bd=d;s=k}}}
+    const e=nearest(who,bx,bz,s);if(e<0)return null;
     const ex=free(who,bx,bz)&&at(bx,bz)===e&&!solid(who,bx,bz)?bx:X(e),ez=ex===bx?bz:Z(e);looked=0;if(clear(who,ax,az,ex,ez)&&Math.hypot(ex-ax,ez-az)<60)return[[ex,ez]];
     const g=grid[who],car=who==='vehicle',ei=e%N,ej=e/N|0,least=car?.7:1,guess=k=>{const a=Math.abs(k%N-ei),b=Math.abs((k/N|0)-ej);return(Math.max(a,b)+.414*Math.min(a,b))*step*least};
     run++;let n=0,best=s,bh=guess(s);

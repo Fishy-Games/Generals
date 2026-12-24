@@ -26,9 +26,9 @@ changes, with the date and the evidence that changed it.
   work only.
 - Current stage (2026-12-24): 27 units, 32 buildings and defences and three
   maps are built, and the owner has started gameplay: see
-  [The first playable battle](#the-first-playable-battle). No money, base
-  building, first-person control in a battle or networking yet, and none
-  starts until the owner asks.
+  [The first playable battle](#the-first-playable-battle). Money and base
+  building came next, at the owner's request. No first-person control in a
+  battle or networking yet, and none starts until the owner asks.
 
 ## Platform decision: browser now, standalone later
 
@@ -284,7 +284,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Vehicles are generated props:** a saloon, estate car, off-roader, army lorry and tractor left behind, and a burnt car, pickup, bus and tanker. Cars and tractors built in code were tried and the owner turned them down. To stay under 250,000 triangles, this map draws lighter copies (`mid.glb`) close to, and lighter still (`light.glb`) further off. With the water tower that makes 10 different props, the most allowed.
 - **Fences are built in code** (`core/map/river/farm.js`): stone wall, post and wire, split rail, boards, roofing sheet and steel gates. Each yard has its own kind.
 - **Walls and fences block every unit.** The route-finding in `core/map/river/paths.js` works on 5 m squares and treats each piece as a line. A vehicle needs a gap of 3.8 m, a soldier 0.8 m. They stand at least 2.3 m back from roads. `npm run check` tests that they block, and that they never cut off a road, village or yard. Tanks crushing fences isn't built.
-- **No money on the map for now.** The first version drew supply points and oil derricks for each match. The owner had them taken off on 24 December 2026, until the whole money system is worked out. They are in the history, at commit 565bc3d. The supply point and oil derrick models are in `assets/neutral/`, ready for when money comes back.
+- **Money is back on the map, in fixed places.** The owner had it taken off on 24 December 2026, and asked for it again the same day: supply caches and oil wells at important places and at each home base. They are in `SITES` in `core/map/river/land.js`, six of each a side.
 - **Still open:** whether the distances feel right. It can be played now, but the owner hasn't given a verdict yet.
 
 ## The first playable battle
@@ -293,16 +293,17 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** money, building, first-person control, multiplayer, sound.
-- **Each side starts with** 6 tanks, 3 carriers, 2 air defence vehicles, 2 helicopters, 6 rifle squads, 3 anti-tank teams and a command centre. Easy gives the computer fewer, Hard gives it more.
-- **You lose** when your command centre falls or nothing that can move is left.
+- **What is in:** money, power, putting up buildings, making units, capturing oil wells, selling, repairs, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is not:** jets, radar, drones, healing, most upgrades, first-person control, multiplayer, sound.
+- **Each side starts with** a command centre, one team of engineers and $5,000. The first version gave out ready-made armies. The owner turned that down: this is an RTS, so players place buildings and make units from them.
+- **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
+- **You lose** when your last building falls.
 - **Strengths, ranges and speeds** are first guesses, all in `core/game/rules.js`. Real ranges are far longer than a 2 km map allows.
 - **Ready for multiplayer:** the battle runs in steps of a tenth of a second from numbers alone, and the same orders always give the same result on one machine. Different browsers may still round some sums differently: test that before networking.
 - **The small map** is drawn from the real map data, not a generated picture, so it is always right.
 
-**How it is split:** `rules.js`, `nav.js`, `match.js`, `enemy.js` and `river.js` in `core/game/` never use three.js, so they can move to another engine. `army.js`, `effects.js`, `hud.js` and `main.js` draw it and read the player's hands.
+**How it is split:** `rules.js`, `nav.js`, `match.js`, `base.js` (money, buildings and making units), `enemy.js` and `river.js` in `core/game/` never use three.js, so they can move to another engine. `army.js`, `effects.js`, `hud.js` and `main.js` draw it and read the player's hands.
 
-**When you change it:** run `npm run paths` after moving anything on Dry River, because the battle uses a saved map of where units can go. `npm run check` fails if it is out of date. It also fights test battles: the same orders must give the same result, nobody may stand inside a building, an army must reach every village, and a stronger computer must win more often.
+**When you change it:** run `npm run paths` after moving anything on Dry River, because the battle uses a saved map of where units can go. `npm run check` fails if it is out of date. It also fights test battles: the same orders must give the same result, nobody may stand inside a building, a base must build and pay for itself, an army must reach every village, trucks and soldiers must reach every cache and well, and a stronger computer must win more often. `node tools/battle.mjs hard normal a` runs one battle by itself.
 
-**Known gaps:** units pass through trees and bushes. Buildings can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
+**Known gaps:** units pass through trees and bushes. Houses on the map can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
