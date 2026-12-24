@@ -11,7 +11,7 @@ import * as F from '../../../core/base-bunker.js';
 
 export const meta={
   id:'russia-bunker',name:'Bunker',faction:'russia',kind:'building',
-  size:{hull:8.3,width:7.2},   // our own design size: walls 6 x 5.2 m, with the earth bank round them
+  size:{hull:8.5,width:7.4},   // our own design size: walls 6 x 5.2 m, with the earth bank round them
   contact:[4.0,3.3],           // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark
   view:{close:11,look:1.35,soft:1.6},
