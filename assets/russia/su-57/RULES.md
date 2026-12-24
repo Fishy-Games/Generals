@@ -11,7 +11,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | In the game | Yes, as Russia's fighter jet and the answer to the F-22 | Decided |
 | Colour | Olive green, like the rest of the Russian army. Two tones | Decided |
 | Taking control | Select it, then scroll in to the cockpit. Scroll out to leave | Decided |
-| Role | Clears the sky of enemy aircraft | Proposed |
+| Role | Fighter jet: clears the sky of enemy aircraft | Decided |
 | Members | 1 jet, no squad | Proposed |
 | First-person view | From the pilot's seat, behind the head-up display (works in the viewer) | Proposed |
 | Mouse | Steers: the jet turns towards where the player looks | Proposed |
