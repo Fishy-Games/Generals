@@ -13,7 +13,7 @@ export const meta={
   size:{hull:5.7,width:5.8},   // our own design size: the packed earth with everything on it
   contact:[2.75,2.75],         // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark
-  view:{close:7.6,look:1.15,soft:1.1},
+  view:{close:6.2,look:1.1,soft:1.1},
   gun:{length:1.980,lengthWithoutStock:1.625,barrel:1.070,turn:60,tip:[-5,12]}, // Kord on the 6T7 mount, published metres. turn and tip in degrees
   sources:['https://weaponsystems.net/system/748-Kord','https://modernfirearms.net/en/machineguns/russia-machineguns/kord-12-7-eng/'],
   known:[
@@ -28,7 +28,7 @@ const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN
 const {shade,EARTH}=K,{PI,cos,sin}=Math,GUN2=shade(GUN,1.40,{r:.52,m:.55}),GUN3=shade(GUN,.75,{r:.6}),MOUNT=shade(PAN,.95,{r:.7,p:.3}),BAGS=shade(CAN2,1.15),SOIL=shade(EARTH,1.05),LOG=shade(CANV,.55),PLASTIC=shade(DARK,.85,{r:.6,m:0});
 
 // ---------- the main sizes
-const S=.10,TT=S+.92,PX=.72,HEAD=TT+.250,PY=TT+.315,B=.075; // floor, table top, tripod post, top of its head, gun hinge, barrel above the hinge
+const S=.10,TT=S+1.01,PX=.72,HEAD=TT+.250,PY=TT+.315,B=.075; // floor, table top, tripod post, top of its head, gun hinge, barrel above the hinge
 const ring=(r,y,n=28)=>[...Array(n).keys()].map(i=>{const a=i/n*2*PI;return[cos(a)*r,y,sin(a)*r]});
 const bank=(u,v)=>{const a=-2.10+4.20*u,k=v*v*(3-2*v),n=(.05*sin(u*37+v*5)+.035*sin(u*83+v*11))*sin(PI*v),r=2.02+.76*v;return[cos(a)*r,S+.80*(1-k*.6-v*.4)+n-.10*v,sin(a)*r]};
 
@@ -37,18 +37,18 @@ function ground(b){b.loft(ring(2.78,-.6),ring(2.78,-.01),.02,SOIL);b.loft(ring(2
 function walls(b){
   bagRing(b,{R:1.94,a0:-2.16,a1:2.16,rows:8,y:S-.02,seed:5,mat:BAGS});bagRing(b,{R:2.20,a0:-1.9,a1:1.9,rows:2,y:S+.74,seed:15,mat:BAGS,step:.06});
   bagRing(b,{R:1.98,a0:.95,a1:1.9,rows:1,y:S+8*.128-.05,seed:23,across:true,mat:BAGS});bagRing(b,{R:1.98,a0:-1.9,a1:-.95,rows:1,y:S+8*.128-.05,seed:29,across:true,mat:BAGS})}
-function berm(b){K.surface(b,bank,60,9,SOIL);K.turf(b,(u,v)=>bank(u,.22+v*.76),1500,[shade(CANV,1.9),shade(CANV,1.5),shade(CANV,1.2),shade(OLV,1.3)],7);
+function berm(b){K.surface(b,bank,60,9,SOIL);b.at(0,0,0,0,0,0,[1,.6,1]);K.turf(b,(u,v)=>{const p=bank(u,.22+v*.76);return[p[0],p[1]/.6,p[2]]},1700,[shade(CANV,1.9),shade(CANV,1.5),shade(CANV,1.2),shade(OLV,1.3)],7);b.pop();
   // boards and stakes that hold the ends of the bank
   for(const s of[-1,1]){const a=s*2.115,d=[cos(a),sin(a)];for(let i=0;i<5;i++){const r1=2.72-.115*i;K.beam(b,[d[0]*1.98,S+.03+i*.165,d[1]*1.98],[d[0]*r1,S+.03+i*.165,d[1]*r1],.155,.045,shade(TIMBER,.80+(i*3%5)*.07),[-d[1]*s,0,d[0]*s],.006)}
     const t=a+s*.022;for(const[r,h]of[[2.08,.98],[2.42,.66]])b.post(cos(t)*r,-.1,sin(t)*r,.045,h+.1,LOG,9,.012)}}
 function table(b){firingTable(b,PX-.86,PX+.76,.72,S-.01,TT-S+.01,{mat:BAGS,wood:LOG,seed:6});
-  for(const[x,z,r]of[[PX+.55,-.14,.3]])b.at(x,TT+.055,z,0,r,0).bag(0,0,0,.40,.13,.24,shade(BAGS,.95),x*9,13).pop()}
+  for(const[x,z,r]of[[PX+.55,-.14,.3]])b.at(x,TT+.055,z,0,r,0).bag(0,0,0,.40,.13,.24,shade(BAGS,.95),x*9,20).pop()}
 function shelterRoof(b){
   const P=[[-.50,1.50],[-.50,-1.50],[-2.42,1.50],[-2.42,-1.50]],Y=2.22;for(const[x,z]of P){b.post(x,S-.15,z,.075,Y-S+.15,LOG,11,.02)}
   for(const z of[-1.5,1.5]){b.at(0,Y+.055,z).cyl(-2.62,-.28,.075,shade(LOG,.9),11,.02).pop();K.beam(b,[-1.05,Y,z],[-.52,1.65,z],.08,.06,LOG,[0,0,1]);K.beam(b,[-1.9,Y,z],[-2.40,1.65,z],.08,.06,LOG,[0,0,1])}
   for(let i=0;i<15;i++)b.at(-2.55+i*.158,Y+.195+(i%2)*.006,((i*7)%5-2)*.03,0,-PI/2,0).cyl(-1.86,1.86,.076,shade(LOG,.84+((i*5)%7)*.06),11,.015).pop();
   // felt, earth and grass on top, held by bags round the edge
-  b.box(-1.44,Y+.275,0,2.26,.012,3.52,.004,DARK);const f=(u,v)=>[-2.48+2.08*u,Y+.29+.24*sin(PI*u)**.6*sin(PI*v)**.5+.025*sin(u*17+v*9),(.5-v)*3.30];K.surface(b,f,14,18,SOIL);K.turf(b,(u,v)=>f(.06+u*.88,.05+v*.9),520,[shade(CANV,1.9),shade(CANV,1.5),shade(OLV,1.3)],11);
+  b.box(-1.44,Y+.275,0,2.26,.012,3.52,.004,DARK);const f=(u,v)=>[-2.48+2.08*u,Y+.29+.24*sin(PI*u)**.6*sin(PI*v)**.5+.025*sin(u*17+v*9),(.5-v)*3.30];K.surface(b,f,14,18,SOIL);b.at(0,0,0,0,0,0,[1,.36,1]);K.turf(b,(u,v)=>{const p=f(.06+u*.88,.05+v*.9);return[p[0],p[1]/.36,p[2]]},900,[shade(CANV,1.9),shade(CANV,1.5),shade(OLV,1.3)],11);b.pop();
   K.sandbags(b,[[-.44,-1.66],[-.44,1.66]],2,{y:Y+.275,mat:BAGS,seed:31});K.sandbags(b,[[-2.45,-1.66],[-2.45,1.66]],1,{y:Y+.275,mat:BAGS,seed:33});for(const s of[-1,1])K.sandbags(b,[[-2.3,s*1.62],[-.6,s*1.62]],1,{y:Y+.275,mat:BAGS,seed:35+s});
 }
 function tripod(b){

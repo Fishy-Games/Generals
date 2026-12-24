@@ -9,7 +9,7 @@ export const COPPER=mix(BRASS,RED,.30,{r:.38,m:.85}),CASE=shade(BRASS,1.25),TIMB
 // lean: how much each row steps inwards. step: how much shorter each row is at both ends, so the ends look stacked
 export function bagRing(b,{R=2,a0=-2,a1=2,rows=8,y=0,mat=K.SANDBAG,seed=1,seg=9,lean=.012,step=.03,across=false}={}){const D=K.dice(seed*617);
   for(let r=0;r<rows;r++){const q=R-r*lean,A=a0+step*r,B=a1-step*r,w=(across?.33:.46)/q,n=max(1,floor((B-A)/w)),g=(B-A)/n;
-    for(let i=0;i<n-(r%2);i++){const a=A+(i+(r%2?1:.5))*g,j=()=>D()-.5;b.at(cos(a)*q+j()*.02,y+.075+r*.128,sin(a)*q+j()*.02,j()*.09,-(a+(across?0:PI/2))+j()*.12,j()*.08);b.bag(0,0,0,.50,.175,.31,shade(mat,.82+D()*.34),r*7+i*3+seed,seg);b.pop()}}
+    for(let i=0;i<n-(r%2);i++){const a=A+(i+(r%2?1:.5))*g,j=()=>D()-.5;b.at(cos(a)*q+j()*.02,y+.075+r*.128,sin(a)*q+j()*.02,j()*.09,-(a+(across?0:PI/2))+j()*.12,j()*.08);b.bag(0,0,0,.50,.175,.31,shade(mat,.82+D()*.34),r*7+i*3+seed,r===rows-1&&rows!==7?seg+5:seg);b.pop()}}
   return b}
 // table a tripod stands on: earth held by sandbags, with planks on top. x0..x1, half width w, top at height h above y
 export function firingTable(b,x0,x1,w,y,h,{mat=K.SANDBAG,wood=TIMBER,seed=1}={}){const rows=floor((h-.05)/.128),e=.17;

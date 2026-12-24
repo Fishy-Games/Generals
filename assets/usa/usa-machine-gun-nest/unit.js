@@ -13,7 +13,7 @@ export const meta={
   size:{hull:5.6,width:5.6},   // our own design size: the packed earth with everything on it
   contact:[2.75,2.75],         // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark
-  view:{close:7.6,look:1.15,soft:1.1},
+  view:{close:6.2,look:1.1,soft:1.1},
   gun:{length:1.654,barrel:1.143,turn:60,tip:[-5,12]}, // M2HB, published metres. turn and tip in degrees
   sources:['https://inetres.com/gp/military/infantry/mg/M2.html','https://en.wikipedia.org/wiki/M3_tripod','https://man.fas.org/dod-101/sys/land/m2-50cal.htm'],
   known:[
@@ -29,7 +29,7 @@ const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),{fitting:DARK,
 const {shade,EARTH}=K,{PI,cos,sin}=Math,GUN2=shade(GUN,1.45,{r:.52,m:.55}),GUN3=shade(GUN,.75,{r:.6}),CAN=shade(OLV,.95,{r:.7});
 
 // ---------- the main sizes
-const S=.10,TT=S+.92,PX=.72,HEAD=TT+.235,PY=TT+.30,B=.07; // floor, table top, tripod post, top of its head, gun hinge, barrel above the hinge
+const S=.10,TT=S+1.01,PX=.72,HEAD=TT+.235,PY=TT+.30,B=.07; // floor, table top, tripod post, top of its head, gun hinge, barrel above the hinge
 const ring=(r,y,n=28)=>[...Array(n).keys()].map(i=>{const a=i/n*2*PI;return[cos(a)*r,y,sin(a)*r]});
 
 function ground(b){b.loft(ring(2.78,-.6),ring(2.78,.02),.02,EARTH);b.loft(ring(2.78,.019),ring(2.60,S),.02,EARTH);
@@ -39,7 +39,7 @@ function walls(b){
   // one more course at the sides, laid across both rows, and a footing in front
   bagRing(b,{R:2.12,a0:.95,a1:2.0,rows:1,y:S+8*.128-.05,seed:21,across:true});bagRing(b,{R:2.12,a0:-2.0,a1:-.95,rows:1,y:S+8*.128-.05,seed:27,across:true})}
 function table(b){firingTable(b,PX-.95,PX+.78,.74,S-.01,TT-S+.01,{seed:5});
-  for(const[x,z,r]of[[PX+.55,.16,.3],[PX-.76,.62,1.2],[PX-.76,-.62,1.9]])b.at(x,TT+.055,z,0,r,0).bag(0,0,0,.40,.13,.24,shade(K.SANDBAG,.95),x*9,13).pop()}
+  for(const[x,z,r]of[[PX+.55,.16,.3],[PX-.76,.62,1.2],[PX-.76,-.62,1.9]])b.at(x,TT+.055,z,0,r,0).bag(0,0,0,.40,.13,.24,shade(K.SANDBAG,.95),x*9,20).pop()}
 function tripod(b){
   // head, front leg, two trail legs with their sleeves and shoes, and the traversing bar between them
   const h=[PX,TT+.17,0];b.post(PX,TT+.115,0,.042,.120,GUN2,20,.008);b.post(PX,TT+.10,0,.052,.035,GUN3,20,.006);b.box(PX-.01,TT+.155,0,.13,.055,.10,.012,GUN2);
