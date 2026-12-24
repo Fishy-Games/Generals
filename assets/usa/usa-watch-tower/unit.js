@@ -112,8 +112,8 @@ function kit(b){
   // cables down one leg to a box beside the guard room
   for(let i=0;i<3;i++)K.line(b,[[-LX-.095,F-.25,-LZ-.04+i*.04],[-LX-.095,1.5,-LZ-.04+i*.04]],.014,i%2?STRAP:RUB,5);for(const y of[2.0,3.6,5.0,6.1])b.box(-LX-.09,y,-LZ,.05,.05,.17,.006,DARK);
   b.box(-LX-.16,1.22,-LZ,.18,.60,.42,.016,TAN2);b.box(-LX-.255,1.22,-LZ,.012,.48,.32,.005,TAN);b.tube([[-LX-.16,.92,-LZ],[-LX-.18,.40,-LZ+.05],[-LX-.45,S+.03,-LZ+.35],[-3.2,S+.02,-1.0]],.02,RUB,6,12);
-  // sandbagged position in front of the stairs, bags along the deck edge
-  K.sandbags(b,[[2.62,.75],[2.62,2.75],[2.35,2.92]],7,{y:S-.01,seed:4});K.sandbags(b,[[1.42,-1.2],[1.42,1.2]],3,{y:DK+.01,seed:9});
+  // sandbagged position beside the stairs, bags along the deck edge
+  K.sandbags(b,[[2.35,.42],[2.66,.50],[2.66,1.72]],7,{y:S-.01,seed:4});K.sandbags(b,[[1.42,-1.2],[1.42,1.2]],3,{y:DK+.01,seed:9});
   // stores under the stairs and by the wall
   for(const[x,z,w,h,d,m,y,r]of[[-1.0,2.35,.9,.55,.6,OLV,0,.05],[-.95,2.35,.7,.38,.5,CAN2,.55,-.08],[-2.4,.2,.8,.6,.7,OLV,0,.1],[-2.4,.95,.8,.5,.5,TAN2,0,-.06]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(let i=0;i<3;i++){b.at(-.05+i*.02,S,2.15+i*.2);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}K.barrel(b,-2.45,S,1.75,OLV);

@@ -14,7 +14,7 @@ export const meta={
   contact:[2.75,2.75],         // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark
   view:{close:7.6,look:1.15,soft:1.1},
-  gun:{length:1.654,barrel:1.143,turn:60,tip:[-5,20]}, // M2HB, published metres. turn and tip in degrees
+  gun:{length:1.654,barrel:1.143,turn:60,tip:[-5,12]}, // M2HB, published metres. turn and tip in degrees
   sources:['https://inetres.com/gp/military/infantry/mg/M2.html','https://en.wikipedia.org/wiki/M3_tripod','https://man.fas.org/dod-101/sys/land/m2-50cal.htm'],
   known:[
     'The gun follows its published length (1.654 m) and barrel (1.143 m). Its smaller parts are drawn by eye',
@@ -43,7 +43,7 @@ function table(b){firingTable(b,PX-.95,PX+.78,.74,S-.01,TT-S+.01,{seed:5});
 function tripod(b){
   // head, front leg, two trail legs with their sleeves and shoes, and the traversing bar between them
   const h=[PX,TT+.17,0];b.post(PX,TT+.115,0,.042,.120,GUN2,20,.008);b.post(PX,TT+.10,0,.052,.035,GUN3,20,.006);b.box(PX-.01,TT+.155,0,.13,.055,.10,.012,GUN2);
-  const tube=(a,c,k)=>{const at=t=>a.map((v,i)=>v+(c[i]-v)*t);b.bar(a,at(k),.0235,GUN2,12);b.bar(at(k-.02),c,.0185,shade(GUN2,.9),12);b.bar(at(k-.045),at(k+.03),.030,GUN3,12);const m=at(k-.005);b.bar([m[0],m[1]+.02,m[2]],[m[0],m[1]+.058,m[2]],.006,STEEL,6);b.bar([m[0]-.025,m[1]+.055,m[2]],[m[0]+.025,m[1]+.055,m[2]],.006,STEEL,6)};
+  const tube=(a,c,k)=>{const at=t=>a.map((v,i)=>v+(c[i]-v)*t);b.bar(a,at(k),.0235,GUN2,12);b.bar(at(k-.02),c,.0185,shade(GUN2,.9),12);b.bar(at(k-.045),at(k+.03),.030,GUN3,12);const m=at(k-.005);b.bar([m[0],m[1]+.02,m[2]],[m[0],m[1]+.030,m[2]],.006,STEEL,6);b.bar([m[0]-.025,m[1]+.030,m[2]],[m[0]+.025,m[1]+.030,m[2]],.006,STEEL,6)};
   tube([PX+.04,TT+.155,0],[PX+.47,TT+.025,0],.55);for(const s of[-1,1])tube([PX-.05,TT+.155,s*.035],[PX-.86,TT+.025,s*.50],.62);
   const shoe=(x,z,r)=>{b.at(x,TT+.012,z,0,r,0);b.box(0,0,0,.12,.016,.09,.005,GUN3);b.box(.02,.022,0,.05,.034,.045,.008,GUN2);b.pop()};shoe(PX+.485,0,0);for(const s of[-1,1])shoe(PX-.875,s*.508,s*.55);
   const by=TT+.092,bx=PX-.445,bz=.262;b.box(bx,by,0,.026,.030,bz*2,.004,GUN2);for(let i=0;i<25;i++)b.box(bx-.0135,by+.004,-.24+i*.02,.003,.016,.0035,.0005,STEEL);for(const s of[-1,1])b.post(bx,by-.028,s*bz,.026,.056,GUN3,14,.006);
@@ -97,7 +97,7 @@ function net(b){
   for(const[u,v]of[[0,0],[1,0],[0,1],[1,1],[0,.5]]){const p=roof(u,v);b.bar([p[0],S-.05,p[2]*.97],[p[0],p[1]+.05,p[2]],.024,TIMBER,8);b.post(p[0],p[1]+.02,p[2],.07,.02,DARK,12,.004)}
   for(const v of[0,1]){const p=roof(0,v);b.bar(p,[-2.66,.04,Math.sign(v-.5)*2.05],.006,STRAP,4)}
   // a second net thrown over the left shoulder of the wall
-  const drape=(u,v)=>{const a=-.50-1.15*u,k=v*2.3,r=k<.5?1.88+k*1.24:k<1.6?2.53+(k-.5)*.12:2.66,y=k<.5?S+1.13+.05*sin(k*6):S+1.09-(k-.5)*.60;return[cos(a)*r,y+.03*sin(u*25+v*4),sin(a)*r]};
+  const lip=t=>S+1.07+.10*Math.min(1,Math.max(0,(t-.93)/.10));const drape=(u,v)=>{const a=-.50-1.15*u,k=v*2.3,r=k<.5?1.88+k*1.24:k<1.6?2.53+(k-.5)*.12:2.66,y=k<.5?lip(-a)+.012*sin(k*6):lip(-a)-.02-(k-.5)*.60;return[cos(a)*r,y+.03*sin(u*25+v*4)*(k<.6?.2:1),sin(a)*r]};
   K.camoNet(b,drape,[CAN2,CANV,TAN2,OLV],{n:1100,seed:9,nu:12,nv:9,size:.85});
 }
 

@@ -14,7 +14,7 @@ export const meta={
   contact:[2.75,2.75],         // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark
   view:{close:7.6,look:1.15,soft:1.1},
-  gun:{length:1.980,lengthWithoutStock:1.625,barrel:1.070,turn:60,tip:[-5,20]}, // Kord on the 6T7 mount, published metres. turn and tip in degrees
+  gun:{length:1.980,lengthWithoutStock:1.625,barrel:1.070,turn:60,tip:[-5,12]}, // Kord on the 6T7 mount, published metres. turn and tip in degrees
   sources:['https://weaponsystems.net/system/748-Kord','https://modernfirearms.net/en/machineguns/russia-machineguns/kord-12-7-eng/'],
   known:[
     'The gun follows its published length (1.980 m with the stock, 1.625 m without) and barrel (1.070 m). Its smaller parts are drawn by eye',
@@ -42,7 +42,7 @@ function berm(b){K.surface(b,bank,60,9,SOIL);K.turf(b,(u,v)=>bank(u,.22+v*.76),1
   for(const s of[-1,1]){const a=s*2.115,d=[cos(a),sin(a)];for(let i=0;i<5;i++){const r1=2.72-.115*i;K.beam(b,[d[0]*1.98,S+.03+i*.165,d[1]*1.98],[d[0]*r1,S+.03+i*.165,d[1]*r1],.155,.045,shade(TIMBER,.80+(i*3%5)*.07),[-d[1]*s,0,d[0]*s],.006)}
     const t=a+s*.022;for(const[r,h]of[[2.08,.98],[2.42,.66]])b.post(cos(t)*r,-.1,sin(t)*r,.045,h+.1,LOG,9,.012)}}
 function table(b){firingTable(b,PX-.86,PX+.76,.72,S-.01,TT-S+.01,{mat:BAGS,wood:LOG,seed:6});
-  for(const[x,z,r]of[[PX+.55,-.14,.3],[PX-.70,.56,1.2],[PX-.70,-.56,1.9]])b.at(x,TT+.055,z,0,r,0).bag(0,0,0,.40,.13,.24,shade(BAGS,.95),x*9,13).pop()}
+  for(const[x,z,r]of[[PX+.55,-.14,.3]])b.at(x,TT+.055,z,0,r,0).bag(0,0,0,.40,.13,.24,shade(BAGS,.95),x*9,13).pop()}
 function shelterRoof(b){
   const P=[[-.50,1.50],[-.50,-1.50],[-2.42,1.50],[-2.42,-1.50]],Y=2.22;for(const[x,z]of P){b.post(x,S-.15,z,.075,Y-S+.15,LOG,11,.02)}
   for(const z of[-1.5,1.5]){b.at(0,Y+.055,z).cyl(-2.62,-.28,.075,shade(LOG,.9),11,.02).pop();K.beam(b,[-1.05,Y,z],[-.52,1.65,z],.08,.06,LOG,[0,0,1]);K.beam(b,[-1.9,Y,z],[-2.40,1.65,z],.08,.06,LOG,[0,0,1])}
@@ -55,7 +55,7 @@ function tripod(b){
   // head, front leg and two back legs, each with a toothed joint, a clamp and a spiked foot
   b.post(PX,TT+.115,0,.046,.13,MOUNT,22,.008);b.post(PX,TT+.10,0,.060,.035,GUN2,22,.006);b.post(PX,TT+.205,0,.055,.020,GUN2,22,.004);
   const L=(a,k)=>{const d=[cos(a),sin(a)],p=(r,y)=>[PX+d[0]*r,TT+y,d[1]*r],e=p(k,.035);b.at(PX+d[0]*.072,TT+.150,d[1]*.072,0,-a,0);b.at(0,0,-.030,0,-PI/2,0).cyl(0,.060,.036,GUN2,18,.004).pop();for(let i=0;i<12;i++)b.at(0,0,0,0,0,i*PI/6).box(.036,0,0,.008,.009,.050,.001,GUN3).pop();b.pop();
-    b.bar(p(.09,.150),p(k*.62,.150-.115*(k*.62-.09)/(k-.09)),.0225,MOUNT,12);b.bar(p(k*.58,.150-.115*(k*.58-.09)/(k-.09)),e,.0170,GUN2,12);const m=p(k*.60,.150-.115*(k*.60-.09)/(k-.09));b.at(...m,0,-a,0).cyl(-.03,.03,.029,GUN3,14,.004).box(0,.032,0,.022,.030,.034,.004,STEEL).pop();
+    b.bar(p(.09,.150),p(k*.62,.150-.115*(k*.62-.09)/(k-.09)),.0225,MOUNT,12);b.bar(p(k*.58,.150-.115*(k*.58-.09)/(k-.09)),e,.0170,GUN2,12);const m=p(k*.60,.150-.115*(k*.60-.09)/(k-.09));b.at(...m,0,-a,0).cyl(-.03,.03,.029,GUN3,14,.004).box(0,0,.032,.022,.034,.030,.004,STEEL).pop();
     b.at(...p(k,.012),0,-a,0);b.box(0,0,0,.09,.014,.10,.004,GUN2);b.box(-.01,.020,0,.045,.030,.040,.006,MOUNT);b.bar([.03,.05,0],[.045,-.02,0],.008,STEEL,6);b.pop()};
   L(0,.52);L(PI-.60,.80);L(PI+.60,.80);
 }
@@ -91,7 +91,7 @@ function kord(b){
   belt(b,[[cy+.150,cz+.045],[cy+.195,cz+.035],[cy+.224,cz+.005],[cy+.232,cz-.035],[B+.026,.125],[B+.028,.090],[B+.028,.056]],-.118,{L:.108});
   b.pop()}
 function stores(b){
-  b.at(PX-.42,TT,.56,0,.12,0);ammoCan(b,GRN2,{w:.25});b.pop();b.at(PX+.05,TT,.60,0,-.1,0);ammoCan(b,GRN2,{w:.25});b.pop();b.at(PX-.05,TT,-.58,0,.2,0);ammoCan(b,GRN,{w:.25});b.pop();
+  b.at(.52,S,1.38,0,.4,0);ammoCan(b,GRN2,{w:.25});b.pop();b.at(PX+.05,TT,.60,0,-.1,0);ammoCan(b,GRN2,{w:.25});b.pop();b.at(PX-.05,TT,-.58,0,.2,0);ammoCan(b,GRN,{w:.25});b.pop();
   // this gun throws its cases forward and to the right
   cases(b,PX+.42,TT,.36,.24,.26,46,{seed:4,L:.108});cases(b,1.52,S,.55,.10,.40,24,{seed:18,L:.108});cases(b,-.60,S+.055,.42,.45,.40,36,{seed:8,L:.108});
   for(const[x,z,y,r]of[[-.30,-1.38,0,.3],[-.02,-1.46,0,.15],[-.15,-1.42,.20,.2],[.26,-1.44,0,-.1]]){b.at(x,S+y,z,0,r,0);ammoCan(b,y?GRN:GRN2,{w:.25});b.pop()}
@@ -102,7 +102,7 @@ function stores(b){
 }
 function net(b){
   // a net thrown over the left shoulder of the wall and down the bank
-  const drape=(u,v)=>{const a=-.52-1.10*u,k=v*2.1,r=k<.42?1.80+k*1.10:2.26+(k-.42)*.36,y=k<.42?S+1.14+.05*sin(k*7):S+1.12-(k-.42)*.59;return[cos(a)*r,y+.03*sin(u*25+v*4)+.02,sin(a)*r]};K.camoNet(b,drape,[CAN2,OLV,GRN,PAN],{n:1100,seed:9,nu:12,nv:9,size:.85});
+  const lip=t=>S+1.07+.10*Math.min(1,Math.max(0,(t-.93)/.10));const drape=(u,v)=>{const a=-.52-1.10*u,k=v*2.1,r=k<.42?1.80+k*1.10:2.26+(k-.42)*.36,y=k<.42?lip(-a)+.012*sin(k*7):lip(-a)-.02-(k-.42)*.59;return[cos(a)*r,y+(k<.6?.005:.02+.03*sin(u*25+v*4)),sin(a)*r]};K.camoNet(b,drape,[CAN2,OLV,GRN,PAN],{n:1100,seed:9,nu:12,nv:9,size:.85});
   // and one hung from the edge of the roof on each side, tied up at the front
   for(const s of[-1,1]){const f=(u,v)=>[-2.50+1.95*u,2.42-(1.05-.60*u)*v,s*(1.72+.10*sin(u*11)*v+.16*v)];K.camoNet(b,f,[CAN2,OLV,GRN,PAN],{n:480,seed:12+s,nu:8,nv:4,size:.85})}
 }

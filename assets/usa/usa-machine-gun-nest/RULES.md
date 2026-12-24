@@ -36,7 +36,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 |---|---|---|
 | Soldiers | Heavy damage, and it pins them | Proposed |
 | Light vehicles | Normal damage | Proposed |
-| Helicopters | Light damage, and only when they are low and in front | Proposed |
+| Helicopters | Light damage, and only when they are far enough away for the gun to reach that high | Proposed |
 | Tanks | None | Proposed |
 | Buildings | Almost none | Proposed |
 
@@ -62,7 +62,7 @@ The same as the machine gun teams: see the [M249 Machine Gun Team](../m249-team/
 | Reload | 4 seconds | Proposed |
 | Range | A quarter further than a machine gun team | Proposed |
 | Turns | 60 degrees to each side | Proposed |
-| Tips | 5 degrees down to 20 degrees up. Lower than that, it would hit its own wall | Proposed |
+| Tips | 5 degrees down to 12 degrees up. Lower and it would hit its own wall, higher and its back end would hit the table | Proposed |
 
 The M2 fires slower than the Russian Kord but its belts are longer, so over a minute both guns fire about the same number of rounds. The final numbers must be tested so neither side is ahead.
 
