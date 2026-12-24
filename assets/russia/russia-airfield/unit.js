@@ -19,7 +19,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   dust:.55,                     // jets need swept ground, so it lies cleaner than other bases
   view:{close:50,look:2.8,soft:2.6,doors:[
-    ['2 hangars, one door open',{doors:.9},[.66,.75,.10,0,0,0],0,0,'2 hangars'],['4 hangars',{},[.62,.62,.34,0,0,0],0,0,'4 hangars'],
+    ['2 hangars, doors open',{doors:1},[.66,.75,.10,0,0,0],0,0,'2 hangars'],['4 hangars',{},[.62,.62,.34,0,0,0],0,0,'4 hangars'],
     ['Big hangar, doors open',{doors:1},[.70,1.02,.02,0,0,0],0,0,'Big hangar'],['Biggest size, from above',{doors:1},[.50,.75,.62,0,0,0],0,0,'Big hangar']]},
   sources:['https://militarnyi.com/en/articles/air-base-protection-of-an-aircraft-what-is-needed-to-ensure-safe-aviation/','https://en.wikipedia.org/wiki/Sukhoi_Su-57','https://en.wikipedia.org/wiki/Tupolev_Tu-95','https://www.jble.af.mil/Portals/46/F-22%20Fact%20Sheet.pdf','https://en.wikipedia.org/wiki/Hardened_aircraft_shelter'],
   known:[
@@ -28,6 +28,7 @@ export const meta={
     'Real shelter gates slide sideways. Ours swing, because the shelters stand too close together',
     'There is no room for a jet to turn round at the start of the strip, so a tug has to push it back to the blast wall, and back into its shelter',
     'The big hangar has no strip long enough for a bomber. The giant rolls straight out to the front edge, and the game has to shorten its take-off',
+    'The strip lies 0.6 m further from the shelters than on the plan shared by both sides, so a passing Su-57 clears the first shelter by 0.3 m',
     'The shelters share one shape. They differ in number, stores, stains and what stands on the roof',
     'The control block, tanks and carts follow human size and photographs, not published drawings',
     'The control block is closed, with dark glass',
@@ -112,10 +113,12 @@ function deflector(b){
 const sod=(u,v)=>{const x=HB+.4+(HM-HB-.3)*u,t=.135+.73*v,[z,h]=K.archPoint(SOD,t),n=.08*sin(u*17+v*7)+.06*sin(u*8-v*15)+.04*sin(v*24+u*21);return[x,h+S-.05+n*.8,z*(1+n*.006)]};
 // grass grows in tufts: blades gather round many spots
 const tuft=(u,v)=>{const i=Math.floor(u*46),j=Math.floor(v*28),h=(p,q)=>{const s=sin(i*p+j*q)*43.7;return s-Math.floor(s)};return sod(min(.995,(i+.15+.7*h(12.9,78.2)+(u*46-i-.5)*.45)/46),.03+.94*min(1,(j+.15+.7*h(39.3,11.1)+(v*28-j-.5)*.45)/28))};
+// broad blades, few enough for four shelters, each seen from both sides
+function clumps(b,n,mats){const R=K.dice(4711),V=(x,y,z)=>new THREE.Vector3(x,y,z);for(let i=0;i<n;i++){const[x,y,z]=tuft(R(),R()),a=R()*2*PI,w=.035+R()*.05,h=.16+R()*.30,m=shade(mats[(R()*mats.length)|0],.7+R()*.5),P=[V(x-cos(a)*w,y-.04,z-sin(a)*w),V(x+cos(a)*w,y-.04,z+sin(a)*w),V(x+(R()-.5)*.35,y+h,z+(R()-.5)*.35)],N=V(-sin(a)*.4,.9,cos(a)*.4),M=V(sin(a)*.4,.9,-cos(a)*.4);b.tri(P,[N,N,N],m,0);b.tri([P[1],P[0],P[2]],[M,M,M],m,0)}}
 function shelter(b){
   // foot walls with ribs, holding the earth
   const L=HM-HB-.2,xm=(HB+HM)/2+.1;for(const s of[-1,1]){b.box(xm,1.10,s*7.62,L,2.1,.44,.04,CAST);b.box(xm,2.20,s*7.62,L,.20,.48,.03,CAP);for(let i=0;i<9;i++)plain(b,HB+1.2+i*2.3,1.02,s*7.85,.34,2.0,.10,CAP);for(let i=0;i<8;i++)plain(b,HB+2.35+i*2.3,.62,s*7.842,.16,.10,.012,HOLE)}
-  K.surface(b,sod,26,16,SOIL);K.turf(b,tuft,800,[shade(CANV,1.9),shade(CANV,1.4),shade(OLV,2.0),shade(OLV,1.6),shade(OLV,1.2)],8);
+  K.surface(b,sod,26,16,SOIL);clumps(b,760,[shade(CANV,1.7),shade(CANV,1.2),shade(OLV,1.9),shade(OLV,1.5),shade(OLV,1.1)]);
   // portal: thick wall that stands above the earth
   K.archWall(b,HM,HF,HOLE_,portal,CAST,{n:20,bevel:.018,y:S-.02});K.archWall(b,HF-.02,HF+.06,HOLE_,{a:7.55,h:6.86,yv:2.65},GRN2,{n:20,bevel:.008,y:S-.02});
   b.box((HM+HF)/2,PT+S+.02,0,HF-HM+.24,.22,P2*2+.2,.03,CAP);for(const s of[-1,1])K.beam(b,[(HM+HF)/2,PT+S+.02,s*(P2+.05)],[(HM+HF)/2,P1+S,s*(P0+.02)],.20,HF-HM+.24,CAP,[1,0,0],.03);
@@ -142,7 +145,7 @@ function inside(b){
     const y=ARCH.h+S-.30;plain(b,x0+L*.75,y+.04,0,.34,.08,1.7,DARK);plain(b,x0+L*.75,y-.01,0,.26,.03,1.6,LAMP);for(const s of[-1,1]){const z=s*4.2;b.at(x0+L*.75,K.archTop(ARCH,z)+S-.24,z,s*.55,0,0);plain(b,0,-.05,0,.32,.10,.32,DARK);plain(b,0,-.11,0,.26,.04,.26,LAMP);b.pop()}}
   plain(b,(HI+HF)/2,S+.016,0,HF-HI-1.2,.01,.18,shade(PAINTW,.75));for(const s of[-1,1])for(let i=0;i<12;i++)plain(b,HI+1.2+i*1.62,S+.016,s*5.9,1.0,.01,.12,dim(REDP));plain(b,-9.4,S+.018,0,.18,.01,1.8,shade(PAINTW,.75));
   // back wall: gas channel grille
-  const xb=HI+.01;for(let i=0;i<7;i++){const z=-6.2+i*2.06,h=K.archTop(ARCH,min(7.3,abs(z)+1))-.1;plain(b,xb,S+h/2,z,.03,h,2.03,dim(LIME,.44));plain(b,xb+.01,S+.75,z,.03,1.5,2.04,dim(GRN,.7))}
+  const xb=HI+.01,back=x=>[...Array(15).keys()].map(i=>{const[z,h]=K.archPoint(ARCH,i/14);return[x,h+S-.06,z]});b.loft(back(HI-.02),back(HI+.02),.004,dim(LIME,.44));for(let i=0;i<7;i++){const z=-6.2+i*2.06;plain(b,xb+.01,S+.75,z,.03,1.5,2.04,dim(GRN,.7))}
   plain(b,xb+.02,S+2.9,0,.03,1.8,4.8,HOLE);for(let i=0;i<7;i++)plain(b,xb+.04,S+2.9,-2.1+i*.7,.04,1.8,.10,dim(GRN2));for(let i=0;i<5;i++)plain(b,xb+.035,S+2.2+i*.35,0,.03,.05,4.8,dim(STEEL));
   onWall(b,'front',xb+.015,S,5.0,b=>{plain(b,0,1.05,.01,1.1,2.1,.05,dim(GRN2,.6));b.box(0,1.02,.03,.9,1.98,.05,.02,dim(GRN2,.9))});
   // power boxes, pipes along the walls
