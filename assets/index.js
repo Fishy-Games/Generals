@@ -9,6 +9,7 @@ export const UNITS={
   'uh-60-black-hawk':()=>import('./usa/uh-60-black-hawk/unit.js'),
   'ch-47-chinook':()=>import('./usa/ch-47-chinook/unit.js'),
   'f-22-raptor':()=>import('./usa/f-22-raptor/unit.js'),
+  'ac-130':()=>import('./usa/ac-130/unit.js'),
   'mq-9-reaper':()=>import('./usa/mq-9-reaper/unit.js'),
   'army-ranger':()=>import('./usa/army-ranger/unit.js'),
   'm249-team':()=>import('./usa/m249-team/unit.js'),
