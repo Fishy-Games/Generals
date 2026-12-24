@@ -39,7 +39,9 @@ In plain words: the F-22 sees first and carries more. The Su-57 reaches further 
 
 | Item | Value | State |
 |---|---|---|
-| Home | An airfield building. It parks, refuels and reloads there | Proposed |
+| Home | One hangar at an airfield. It belongs to that hangar, and an airfield has 4 at most | Decided |
+| Rearming and refuelling | 5 minutes in its hangar before it can fly again | Decided |
+| Airfield destroyed | A plane that is rearming or refuelling there is destroyed with it | Decided |
 | Take-off | Rolls about 300 m, or launches by itself if the map is too small for a runway | Proposed |
 | Orders from the command view | Attack a target, patrol an area, return to base | Proposed |
 | Time in the air | About 3 minutes, then it flies home by itself | Proposed |
@@ -53,7 +55,7 @@ In plain words: the F-22 sees first and carries more. The Su-57 reaches further 
 | Short-range missiles | 2, one in each side bay | Aircraft and helicopters in a turning fight | Proposed |
 | 30 mm gun on the right, behind the cockpit | 150 rounds | Aircraft up close. Weak against tanks | Proposed |
 | Ground attack | None, to match the F-22. That job is left for other units | | Proposed |
-| Reloading | At the airfield only | | Proposed |
+| Reloading | At the airfield only, 5 minutes for everything | | Decided |
 
 The bay doors open before a missile leaves and shut straight after, about 2.5 seconds each way in the viewer.
 

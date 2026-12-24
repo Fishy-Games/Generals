@@ -32,9 +32,18 @@ The gun barely turns, so the player aims it by turning the whole helicopter. On 
 | 80 mm rockets | 2 pods of 20, fired straight ahead | Groups, buildings | Proposed |
 | Anti-tank missiles | 12, one target at a time | Tanks | Proposed |
 | Anti-air missiles | 4, short range, the same as the Apache | Helicopters | Decided |
-| Reloading | At the base only | | Proposed |
+| Reloading | On the heliport only. See below | | Decided |
 
 The anti-tank missiles ride a beam: the player keeps the sight on the target until they hit. The Apache's missiles steer themselves, so it carries fewer.
+
+## Rearming and refuelling
+
+| Rule | Value | State |
+|---|---|---|
+| New helicopter | Appears on the heliport, takes off and hovers above it | Decided |
+| When it has to land | On the heliport, once all its ammunition is used up | Decided |
+| Time on the ground | 1 minute | Decided |
+| If the heliport is destroyed | It can land beside an airfield, or on its tarmac, and rearm there. No plane can take off or land meanwhile | Decided |
 
 ## Values to test
 

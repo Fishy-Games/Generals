@@ -24,7 +24,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Item | Value | State |
 |---|---|---|
-| Home | An airfield building. It parks, refuels and reloads there | Proposed |
+| Home | One hangar at an airfield. It belongs to that hangar, and an airfield has 4 at most | Decided |
+| Rearming and refuelling | 5 minutes in its hangar before it can fly again | Decided |
+| Airfield destroyed | A plane that is rearming or refuelling there is destroyed with it | Decided |
 | Take-off | Rolls about 300 m, or launches by itself if the map is too small for a runway | Proposed |
 | Orders from the command view | Attack a target, patrol an area, return to base | Proposed |
 | Time in the air | About 3 minutes, then it flies home by itself | Proposed |
@@ -38,7 +40,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Short-range missiles | 2, one in each side bay | Aircraft and helicopters in a turning fight | Proposed |
 | 20 mm gun in the right shoulder | 480 rounds | Aircraft up close. Weak against vehicles | Proposed |
 | Ground attack | None. That job is left for other units | | Proposed |
-| Reloading | At the airfield only | | Proposed |
+| Reloading | At the airfield only, 5 minutes for everything | | Decided |
 
 The bay doors open before a missile leaves and shut straight after, about 2.5 seconds each way in the viewer.
 

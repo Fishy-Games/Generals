@@ -31,9 +31,18 @@ On the ground the gun must not go lower than about 15 degrees, or the barrel mee
 | Rockets | 2 pods of 19, fired straight ahead | Groups, buildings | Proposed |
 | Guided missiles | 8, one target each | Tanks | Proposed |
 | Anti-air missiles | 4 Stingers, two on each wing tip, short range | Helicopters | Decided |
-| Reloading | At the base only | | Proposed |
+| Reloading | On the heliport only. See below | | Decided |
 
 The Ka-52 carries the same number of anti-air missiles, with the same range and damage (Proposed), so neither helicopter has an edge over the other in the air.
+
+## Rearming and refuelling
+
+| Rule | Value | State |
+|---|---|---|
+| New helicopter | Appears on the heliport, takes off and hovers above it | Decided |
+| When it has to land | On the heliport, once all its ammunition is used up | Decided |
+| Time on the ground | 1 minute | Decided |
+| If the heliport is destroyed | It can land beside an airfield, or on its tarmac, and rearm there. No plane can take off or land meanwhile | Decided |
 
 ## Values to test
 

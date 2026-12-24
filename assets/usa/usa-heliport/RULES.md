@@ -40,13 +40,14 @@ Both heliports have the same size, pad, health, prices and times, so neither sid
 
 | Rule | Value | State |
 |---|---|---|
-| New helicopters | Appear in the middle of the pad facing outwards, then take off to the rally point | Proposed |
+| New helicopters | Appear in the middle of the pad, take off and hover above the heliport | Decided |
+| Rally point | If one is set, they fly there instead | Proposed |
 | If the pad is in use | The new helicopter waits until it is free | Proposed |
 | Queue | Up to 5, made one after another. Cancelling gives the money back | Proposed |
 | Prices of helicopters | Set with the economy | Proposed |
-| Rearming | A helicopter that lands gets all its rockets, missiles and rounds back in 15 seconds | Proposed |
+| Rearming and refuelling | A helicopter lands once all its ammunition is used up. Everything is back in 1 minute | Decided |
 | Cost of rearming | Free | Proposed |
-| Repair | From half to full health in 20 seconds, at the same time as rearming | Proposed |
+| Repair | From half to full health in the same minute | Proposed |
 | Own side only | Enemy helicopters can't use it | Proposed |
 | Without power | Works at half speed | Proposed |
 
@@ -68,7 +69,7 @@ Both heliports have the same size, pad, health, prices and times, so neither sid
 |---|---|---|
 | Helicopter being made | Lost, and the money is not returned | Proposed |
 | Helicopter on the pad | Takes heavy damage from the burning fuel | Proposed |
-| Helicopters in the air | Keep flying, but can't rearm until there is another heliport | Proposed |
+| Helicopters in the air | Keep flying. They can rearm at an airfield, beside it or on the tarmac. No plane can take off or land there meanwhile | Decided |
 | What is left | A burnt-out shell for 30 seconds, then rubble units can cross | Proposed |
 
 ## Controls

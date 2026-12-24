@@ -2,72 +2,98 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the shelter gates swing open and closed and the radar turns. It doesn't make jets or take damage yet.
+**Status:** the model is waiting for approval. In the viewer you can choose each of the five sizes, fold and swing all the doors, and the radar turns. It doesn't make aircraft or take damage yet.
 
 ## Building
 
 | Rule | Value | State |
 |---|---|---|
-| Role | Makes, rearms and repairs jets | Decided |
+| Role | Keeps, rearms and repairs planes | Decided |
 | Built by | Sappers | Decided |
 | Each side | Has its own airfield | Decided |
 | Colour | Olive green | Decided |
-| Size on the map | 46 by 28 metres, the largest building in the base | Proposed |
-| Cost | 2,000 | Proposed |
-| Time to build | 45 seconds with one engineer team | Proposed |
+| How many | A player can build several | Decided |
 | Needs first | A power plant and a war factory | Proposed |
-| How many | Up to 2 for each player | Proposed |
-| Power | Needs power. Without it, jets take twice as long to make, rearm and repair | Proposed |
+| Power | Needs power. Without it, planes take twice as long to make, rearm and repair | Proposed |
 | Vision | Sees 200 m all round from the control block | Proposed |
 | First-person view | None. Nobody climbs into a building, so the zoom stops outside | Proposed |
 
-Both airfields have the same health, prices and times, so neither side starts ahead.
+Both airfields have the same ground plan, health, prices and times, so neither side starts ahead.
 
-## Making jets
+## Growing
+
+An airfield starts with one hangar. Each upgrade is paid for and adds one hangar (Decided). There are never more than 4 hangars, so never more than 4 planes (Decided). The last upgrade makes room for the giants, such as the Tu-95 (Decided).
+
+| Size | Planes it keeps | Ground, front to back by side to side | Price | State of the price | Time, Proposed |
+|---|---|---|---|---|---|
+| 1 hangar | 1 fighter | 59 x 35 m, and the runway | 2,000 to build | Proposed | 45 seconds with one engineer team |
+| 2 hangars | 2 fighters | 59 x 52 m, and the runway | 1,000 | Decided | 30 seconds |
+| 3 hangars | 3 fighters | 59 x 70 m, and the runway | 1,500 | Decided | 30 seconds |
+| 4 hangars | 4 fighters | 59 x 87 m, and the runway | 2,000 | Decided | 30 seconds |
+| Big hangar | 3 fighters and 1 giant | 98 x 150 m in all | 2,500 | Decided | 60 seconds |
 
 | Rule | Value | State |
 |---|---|---|
-| Makes | Su-57, once it exists | Proposed |
-| Later | Other jets | Proposed |
-| Price and time of a jet | In that jet's own rules | Proposed |
-| Queue | Up to 3 jets, made one after another. Cancelling gives the money back | Proposed |
-| Where they appear | In the shelter mouth, facing the front | Proposed |
-| The gates | Swing open in 3 seconds, let the jet roll out and close again | Proposed |
-| Jets it can look after | 4. One stands in the shelter, the others wait in the air or on a second airfield | Proposed |
-| Something in the way | Keep the strip and the ground in front of the shelter clear. Nothing can be built there, and units standing there step aside | Proposed |
+| Order | One size after another. None can be skipped | Proposed |
+| Big hangar | One big hall takes the place of the 4th hangar, so 4 planes stays the most | Proposed |
+| Plane in the 4th hangar | Must leave before the big hall is started. It needs a free hangar elsewhere | Proposed |
+| Where it grows | To its left. The player sees the ground needed for the next size, and nothing else can be built there | Proposed |
+| While it grows | The other hangars and the runway keep working | Proposed |
+
+## Planes
+
+| Rule | Value | State |
+|---|---|---|
+| Belonging | Every plane belongs to one hangar. Without a free hangar no plane can be made | Decided |
+| Ammunition and fuel | Limited. When they are used up, the plane flies home | Decided |
+| Rearm and refuel | 5 minutes in its hangar before it can fly again | Decided |
+| Why | It makes planes vulnerable on the ground | Decided |
+| While it rearms | It stands in its hangar with the doors open, so it can be hit | Proposed |
+| Repair | In the same 5 minutes, free of charge | Proposed |
+| Makes | Su-57 in a fighter hangar, Tu-95 in the big hall once it exists | Proposed |
+| Price and time of a plane | In that plane's own rules | Proposed |
+| Queue | One plane for each free hangar, made one after another. Cancelling gives the money back | Proposed |
+| If its airfield is gone | A plane in the air moves to a free hangar on another airfield. If there is none, it circles until its fuel runs out and is lost | Proposed |
 
 ## Take-off and landing
 
-A real fighter needs hundreds of metres. This strip is 44 m long, so the game cheats a little.
+The owner asked for a runway long enough to take off and land on (Decided). It is 150 m long and 26 m wide, runs across the front of every shelter, and is there from the first size on (Proposed). A real fighter needs hundreds of metres, so the game still cheats a little.
 
 | Rule | Value | State |
 |---|---|---|
-| Way to the strip | The jet rolls out of the shelter, turns onto the start of the strip and stops in front of the blast wall | Proposed |
-| Take-off | A very short roll of about 25 m with full afterburner, then a steep climb. 4 seconds in all | Proposed |
-| Landing | It comes in over the front end, towards the blast wall, and the arresting wire stops it in 2 seconds | Proposed |
-| One at a time | One jet uses the strip at a time. Others circle | Proposed |
-| Blast | Soldiers standing between a jet and the blast wall are knocked down, not hurt | Proposed |
+| Way to the runway | The jet rolls straight out along the white line, turns on to the runway, rolls to the start by the control block and turns round there | Proposed |
+| Take-off | From the start of the runway, away from the tower, 150 m with full afterburner, then a steep climb. About 5 seconds | Proposed |
+| Landing | On the runway from either end, whichever is free, and stops within its length. The arresting wire catches a damaged jet | Proposed |
+| Giants | Roll straight out of the big hall on to the runway. They are too long to turn round on it, so they back up to the start. They need all of its length | Proposed |
+| One at a time | One plane uses the runway at a time. Others circle, or wait behind the yellow or red line in front of the hangars | Proposed |
+| Something in the way | Nothing can be built on the runway or the concrete, and units standing there step aside | Proposed |
 
-## Rearming and repair
+## Helicopters
 
 | Rule | Value | State |
 |---|---|---|
-| Rearm | 8 seconds for a full load, free of charge | Proposed |
-| Repair | From half to full health in 20 seconds, for a quarter of the jet's price | Proposed |
-| When | By itself, as soon as a damaged or empty jet lands | Proposed |
-| Without an airfield | Jets already flying can't rearm. They circle until they are shot down or another airfield is built | Proposed |
+| When | If the player's heliport is destroyed, helicopters can rearm and refuel at an airfield | Decided |
+| Where | They land beside it or on the tarmac. There is a marked spot beside the hangars for one | Decided |
+| Planes | None can take off or land while a helicopter is doing this | Decided |
+| How long | 1 minute, as at the heliport | Proposed |
 
 ## Damage
 
 | Rule | Value | State |
 |---|---|---|
-| Health | 4,000, against 5,000 for the command centre | Proposed |
-| Rifles and machine guns | Almost no damage | Proposed |
-| Tank guns and anti-tank missiles | Normal damage. Four tanks need a little under a minute | Proposed |
-| Demolition charge | Takes a quarter of its health | Proposed |
-| Jet in the shelter | Safe while the gates are shut. Lost if the building is destroyed | Proposed |
-| Below a quarter of its health | The strip is cratered: no take-off or landing until engineers repair it | Proposed |
-| Repair | Engineers repair it. A team brings it from half to full health in about 60 seconds | Proposed |
+| Health of the airfield | 4,000 for the runway and control block, against 5,000 for the command centre | Proposed |
+| Health of a fighter hangar | 1,500 each | Proposed |
+| Health of the big hall | 3,000 | Proposed |
+| A hangar is destroyed | The plane in it is lost | Proposed |
+| Rebuilding a hangar | Engineers rebuild it for half its price in 30 seconds | Proposed |
+| The airfield is destroyed | Every plane rearming or refuelling in it is destroyed too | Decided |
+| Plane in a hangar, doors open | Shots through the doorway hit the plane | Proposed |
+| Plane in a hangar, doors shut | Safe until the hangar is destroyed | Proposed |
+| Rifles and machine guns | Almost no damage to the buildings | Proposed |
+| Tank guns and anti-tank missiles | Normal damage | Proposed |
+| Demolition charge | Takes a quarter of the health of what it is placed on | Proposed |
+| Below a quarter of its health | The runway is cratered: no take-off or landing until engineers repair it | Proposed |
+| Repair | A team brings it from half to full health in about 60 seconds | Proposed |
 | Defence | It has no guns and can't be garrisoned. It needs units to guard it | Proposed |
 | Capture | It can't be captured, only destroyed | Proposed |
 
@@ -75,25 +101,26 @@ A real fighter needs hundreds of metres. This strip is 44 m long, so the game ch
 
 | Rule | Value | State |
 |---|---|---|
-| Jets being made | Lost, and the money is not returned | Proposed |
-| What is left | A broken shelter that blocks the way for 30 seconds, then sinks to rubble units can cross | Proposed |
+| Planes being made | Lost, and the money is not returned | Proposed |
+| What is left | Broken hangars that block the way for 30 seconds, then sink to rubble units can cross | Proposed |
 
 ## Controls
 
 | Input | Action | State |
 |---|---|---|
-| Left click on it | Select it and show what it can make | Proposed |
-| Right click on the ground | Set the point new jets fly to | Proposed |
-| Right click on it with a jet selected | The jet lands, rearms and is repaired | Proposed |
+| Left click on it | Select it and show its hangars, what it can make and the next upgrade | Proposed |
+| Right click on the ground | Set the point new planes fly to | Proposed |
+| Right click on it with a plane selected | The plane flies home early to rearm, if its own hangar is there | Proposed |
 
 ## Moving parts
 
 Built, and playable from the movement menu in the viewer.
 
-- **Shelter gates:** one heavy leaf on each side, hinged on the portal. Each swings 90 degrees forward on a wheel that runs on a curved rail in the ground. The opening is then 14.4 m wide and 6.6 m high.
+- **Fighter hangar gates:** two heavy leaves on each, hinged on the portal. Each swings 90 degrees forward on a wheel that runs on a curved rail. The opening is 14.7 m wide and 6.6 m high.
+- **Big hall doors:** eight leaves on each side, folding like a concertina along a rail. The opening is 53.3 m wide and 13 m high.
 - **Radar on the control block:** turns all the time, once in about 8 seconds.
 
-The exported `.json` lists every hinge, the radar, and the point where jets appear.
+The exported `.json` lists every hinge, the radar, the five sizes, where each plane stands and where it starts its take-off.
 
 ## Still to do
 
