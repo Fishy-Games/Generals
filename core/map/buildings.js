@@ -65,8 +65,9 @@ function geometry(P,isMark){const g=new THREE.BufferGeometry();g.setAttribute('p
 export async function add(ctx){
   const{low=false,base='assets/map/',plots=PLOTS}=ctx,tex=await textures(base,low),{solid,marks}=materials(tex),group=new THREE.Group(),all=[];group.name='buildings';
   const stats={triangles:0,trianglesFar:0,drawCalls:0,textureMB:Math.round(tex.mb),each:{}};
+  const shapes=new Map(); // plots with the same id, kind and size are the same building: build it once
   for(const p of plots){const b=new THREE.Group();b.name='building:'+(p.name||p.id);b.position.set(p.x,p.y,p.z);b.rotation.y=p.turn+(p.face<0?Math.PI:0);
-    const version=(fine)=>{const K=make(p,fine),v=new THREE.Group(),a=new THREE.Mesh(geometry(K.pile),solid),m=new THREE.Mesh(geometry(K.marks,1),marks);a.castShadow=a.receiveShadow=true;m.receiveShadow=true;m.renderOrder=2;v.add(a,m);v.userData.triangles=K.pile.triangles+K.marks.triangles;b.add(v);return v};
+    const version=(fine)=>{const key=[p.id,p.kind,p.state,p.long,p.wide,fine].join();let K=shapes.get(key);if(!K){const k=make(p,fine);shapes.set(key,K={a:geometry(k.pile),m:geometry(k.marks,1),pile:{triangles:k.pile.triangles},marks:{triangles:k.marks.triangles}})}const v=new THREE.Group(),a=new THREE.Mesh(K.a,solid),m=new THREE.Mesh(K.m,marks);a.castShadow=a.receiveShadow=true;m.receiveShadow=true;m.renderOrder=2;v.add(a,m);v.userData.triangles=K.pile.triangles+K.marks.triangles;b.add(v);return v};
     const light=version(false),close=low?null:version(true);light.name='light';if(close){close.name='close';close.visible=false}
     b.updateMatrixWorld(true);const box=new THREE.Box3().copy((close||light).children[0].geometry.boundingBox).applyMatrix4(b.matrixWorld);b.userData={kind:p.kind,state:p.state,box};
     stats.trianglesFar+=light.userData.triangles;stats.triangles+=(close||light).userData.triangles;stats.each[p.id]=[(close||light).userData.triangles,light.userData.triangles];stats.drawCalls+=2;group.add(b);all.push({box,light,close});await new Promise(r=>setTimeout(r))}

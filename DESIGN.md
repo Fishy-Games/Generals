@@ -243,10 +243,12 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 ## The Dry River map
 
-`river.html`, with its layout in `core/map/river/land.js` and its money in `core/map/river/economy.js`. Everything here is Proposed unless `TODO.md` says Decided.
+`river.html`, with its layout in `core/map/river/land.js` and what stands about in `core/map/river/dress.js`. Everything here is Proposed.
 
-- **Same for both sides.** One half is the other turned half way round, so any random draw of money is fair. `npm run check` tests this.
+- **Same for both sides.** One half is the other turned half way round. `npm run check` tests this.
 - **Three ways across:** the bridge through the town is shortest (about 1,660 m by road), the two fords are longer (about 2,190 m) and open. No vehicle can cross anywhere else.
-- **Money pulls players outwards.** Each side has supplies at its base, then one near (about 400 m), one by the river (730 to 870 m) and one far (820 to 1,060 m), worth $15,000, $12,000, $15,000 and $18,000. Two oil derricks a side lie further off the roads. The match number picks the places.
 - **Four kinds of country:** farmland, pine forest, red rock with cliffs, and the river bed with pools. The ground climbs in steps from the river to the bases.
-- **Still open:** what a supply point is worth, how often a derrick pays, and whether the distances feel right. None of it has been played. The supply points and derricks on the map are stand-ins for the models in `TODO.md`.
+- **Villages:** five on each side besides the town, joined by lanes. Wrecks stand to one side, so every road keeps a lane at least 4.2 m wide. `npm run check` tests this.
+- **Wrecks are generated props:** the burnt car, pickup and bus. Cars and tractors built in code were tried and the owner turned them down. To stay under 250,000 triangles, this map draws lighter copies (`mid.glb`) close to, and lighter still (`light.glb`) further off.
+- **No money on the map for now.** The first version drew supply points and oil derricks for each match. The owner had them taken off on 24 December 2026, until the whole money system is worked out. They are in the history, at commit 565bc3d.
+- **Still open:** whether the distances feel right. Nobody has played on it.

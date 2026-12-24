@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {U,initNoise} from '../../world.js';
 import {shape,pictures,plain,paint,paintLow} from '../ground.js';
-import {SIZE,RIVER,POOLS,height,cover,country,field,pool,along,ahead,riverAt,roadGap,siteGap,baseGap,steep} from './land.js';
+import {SIZE,RIVER,POOLS,height,cover,country,field,pool,along,ahead,riverAt,roadGap,baseGap,steep} from './land.js';
 const wait=()=>new Promise(r=>setTimeout(r,0));
 // where the mesh has to be fine: along the river's edges, then the town, then the rest
 const want=fine=>(x,z)=>{const o=Math.max(Math.abs(x),Math.abs(z))-SIZE/2;if(o>0)return(24+o*.12)*fine;const s=along(x,z),t=ahead(x,z),e=Math.abs(t-riverAt(s));if(e>RIVER.floor-6&&e<RIVER.top+6)return 4.2*fine;return Math.abs(s)<90&&Math.abs(t)<200?6*fine:22*fine};
@@ -12,7 +12,7 @@ async function mask(n){const d=new Uint8Array(n*n*4),half=n*n/2;let clock=perfor
   const t=new THREE.DataTexture(d,n,n);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 // what country it is: forest, badlands, and in the farmland how golden or how dark each field is
 async function zones(n){const d=new Uint8Array(n*n*4),half=n*n/2;let clock=performance.now();
-  for(let k=0;k<half;k++){const i=k%n,j=k/n|0;if(!i&&performance.now()-clock>24){await wait();clock=performance.now()}const x=((i+.5)/n-.5)*SIZE,z=((j+.5)/n-.5)*SIZE,c=country(x,z),a=k*4,b=(n*n-1-k)*4;d[a]=d[b]=c.forest*255;d[a+1]=d[b+1]=c.rock*255;if(c.farm<.4||siteGap(x,z)<4||baseGap(x,z)<12||steep(x,z,4)>.38)continue;const f=field(x,z),e=Math.min(1,Math.max(0,(f.edge-2)/1.5));d[a+2]=d[b+2]=e*[255,0,95][f.crop];d[a+3]=d[b+3]=e*[0,255,0][f.crop]}
+  for(let k=0;k<half;k++){const i=k%n,j=k/n|0;if(!i&&performance.now()-clock>24){await wait();clock=performance.now()}const x=((i+.5)/n-.5)*SIZE,z=((j+.5)/n-.5)*SIZE,c=country(x,z),a=k*4,b=(n*n-1-k)*4;d[a]=d[b]=c.forest*255;d[a+1]=d[b+1]=c.rock*255;if(c.farm<.4||baseGap(x,z)<12||steep(x,z,4)>.38)continue;const f=field(x,z),e=Math.min(1,Math.max(0,(f.edge-2)/1.5));d[a+2]=d[b+2]=e*[255,0,95][f.crop];d[a+3]=d[b+3]=e*[0,255,0][f.crop]}
   for(let k=0;k<n*n;k++)d[k*4+3]=255-d[k*4+3]; // stored the other way up, so nothing is fully see-through
   const t=new THREE.DataTexture(d,n,n);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 // colours of the country: dark needles under the pines, red earth and rock, golden stubble, turned soil with furrows
