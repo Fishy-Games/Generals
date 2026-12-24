@@ -26,6 +26,15 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 Speed, height, guns, armour and damage still need the project owner's decision.
 
+## Rearming and refuelling
+
+| Rule | Value | State |
+|---|---|---|
+| New helicopter | Appears on the heliport, takes off and hovers above it | Decided |
+| When it has to land | On the heliport, once all its ammunition is used up | Decided |
+| Time on the ground | 1 minute | Decided |
+| If the heliport is destroyed | It can land beside an airfield, or on its tarmac, and rearm there. No plane can take off or land meanwhile | Decided |
+
 ## When it is destroyed
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit. Proposed: soldiers aboard are lost if it is destroyed in the air.

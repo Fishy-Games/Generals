@@ -34,6 +34,15 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rockets | None. The real one can carry rocket pods, but the Black Hawk has door guns only | Proposed |
 | Switching weapons | Nothing to switch | Proposed |
 
+## Rearming and refuelling
+
+| Rule | Value | State |
+|---|---|---|
+| New helicopter | Appears on the heliport, takes off and hovers above it | Decided |
+| When it has to land | On the heliport, once all its ammunition is used up | Decided |
+| Time on the ground | 1 minute | Decided |
+| If the heliport is destroyed | It can land beside an airfield, or on its tarmac, and rearm there. No plane can take off or land meanwhile | Decided |
+
 ## Values to test
 
 The Black Hawk has no agreed numbers yet. Whatever it gets, the Mi-8 gets too.
