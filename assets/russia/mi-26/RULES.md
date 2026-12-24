@@ -26,7 +26,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rule | Value | State |
 |---|---|---|
 | A load | Worth 600, the same as the Chinook. A truck load is worth 300 | Proposed |
-| Loading | Hovers over a supply point and lifts the load on a long line. It doesn't land | Proposed |
+| Loading | Hovers over a supply point and lifts the load on a long line. It doesn't land. 12 seconds, the same as the Chinook, against a truck's 5 | Proposed |
+| Where it loads | At supply points only, not at oil derricks, like the Chinook | Proposed |
 | Unloading | Hovers at the supply centre and lowers the load onto the marked square. 5 seconds | Proposed |
 | Working by itself | Goes back and forth until told to stop or the supply point is empty | Proposed |
 | Losing it with a load | The load is lost | Proposed |

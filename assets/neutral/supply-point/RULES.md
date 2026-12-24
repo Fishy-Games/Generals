@@ -22,7 +22,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 |---|---|---|
 | Who fetches | Supply trucks and Chinook helicopters. Russia uses its own truck and the Mi-26 | Decided for the USA, Proposed for Russia |
 | Trucks | Drive in at the back of the steel lane, stop, load, and drive straight out at the front | Proposed |
-| Loading time | 5 seconds | Proposed |
+| Loading time | 5 seconds for a truck, 12 for a helicopter | Proposed |
 | A truck load | Worth 300 | Proposed |
 | Helicopters | Hover above and lift a load on a long line. They don't land | Proposed |
 | A helicopter load | Worth 600 | Proposed |

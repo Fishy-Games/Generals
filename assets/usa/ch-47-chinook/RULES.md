@@ -26,8 +26,10 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Item | Value | State |
 |---|---|---|
+| Against the truck | Flies fast but loads slowly, and carries more | Decided |
+| Where it loads | At supply points only, not at oil derricks | Decided |
 | Supplies | One load is worth 600. A truck load is worth 300 | Proposed |
-| Picking up | Hovers above the supply point and lifts the load on a long line. It doesn't land | Proposed |
+| Picking up | Hovers above the supply point and lifts the load on a long line. It doesn't land. 12 seconds, against a truck's 5 | Proposed |
 | Setting down | Hovers above the marked square at the supply centre and lowers the load, 5 seconds | Proposed |
 | By itself | Once sent to a supply point it goes back and forth until told to stop or the point is empty | Proposed |
 | Light vehicle | One at a time, such as the desert buggy, from the middle hook. Never a tank or a Bradley | Proposed |
