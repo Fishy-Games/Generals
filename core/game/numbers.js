@@ -7,19 +7,21 @@ export const FIELDS={
   health:['Hitpoints','',1,20000,10,'How much damage it takes before it is destroyed'],armour:['Armour type','',ARMOUR,'','','Decides which damage number of a weapon counts'],
   speed:['Speed','m/s',0,400,.1,'Across country. Vehicles are faster on roads'],accel:['Acceleration','m/s²',.1,60,.1,'How quickly it gets up to speed'],turn:['Turning','rad/s',.05,12,.05,'How fast the body turns. 3.14 is half a circle a second'],turret:['Turret turning','rad/s',.05,12,.05,'The same for the turret'],
   sight:['Sight','m',10,2000,10,'How far it sees'],radar:['Radar','m',10,3000,10,'How far it finds aircraft'],height:['Flying height','m',5,400,1,'Above the ground'],men:['Soldiers','',1,12,1,'Men in the squad. Hitpoints are shared between them'],
-  cost:['Price','$',0,50000,50,'Paid when it is ordered'],time:['Time to make','s',1,600,1,'With enough power'],power:['Power','',-50,50,1,'Above 0 makes power, below 0 uses it']};
+  cost:['Price in supplies','$',0,50000,50,'Paid when it is ordered'],oil:['Price in oil','oil',0,50000,50,'Paid when it is ordered, on top of the supplies'],time:['Time to make','s',1,600,1,'With enough power'],power:['Power','',-50,50,1,'Above 0 makes power, below 0 uses it']};
 export const WEAPON={
   range:['Range','m',1,4000,5,'The furthest it can hit'],reload:['Reload between shots','s',.05,120,.05,'The wait after each shot. It varies by 8% either way'],velocity:['Projectile velocity','m/s',5,3000,5,'How fast the shot flies. Slow shots land later'],
   carried:['Carried','',0,20000,1,'All the ammunition on board'],ready:['Ready to fire','',0,20000,1,'In the magazine, on the belt or on the rails'],change:['Changing magazine','s',0,300,.5,'When what is ready has been fired']};
 export const DAMAGE=['Damage','',0,20000,1,'What one hit takes off this kind of target'],TIMES=['Damage taken','×',0,10,.05,'1 is normal, 2 is double'],PRICE=['Price','$',0,50000,50,''];
 export const GAME={
-  'money/start':['Money at the start','$',0,1e6,500],'money/home':['Supplies at home','$',0,1e6,500],'money/out':['Supplies further out','$',0,1e6,500],'money/truck':['One truck load','$',1,1e4,25],'money/loading':['Loading a truck','s',.5,120,.5],'money/unloading':['Unloading a truck','s',.5,120,.5],
-  'money/first':['Oil well, when it is taken','$',0,1e5,50],'money/again':['Oil well, each payment','$',0,1e5,25],'money/every':['Time between oil payments','s',1,600,1],'money/capture':['Taking an oil well','s',1,600,1],'money/sell':['Money back when selling','×',0,1,.05],
+  'money/start':['Supplies at the start','$',0,1e6,500],'money/oil':['Oil at the start','oil',0,1e6,100],'money/home':['Supplies in the cache at home','$',0,1e6,500],'money/out':['Supplies in a cache further out','$',0,1e6,500],'money/truck':['One truck load','$',1,1e4,25],'money/loading':['Loading a truck','s',.5,120,.5],'money/unloading':['Unloading a truck','s',.5,120,.5],
+  'money/first':['Oil well, when it is taken','oil',0,1e5,50],'money/again':['Oil well, each payment','oil',0,1e5,25],'money/every':['Time between oil payments','s',1,600,1],'money/capture':['Taking an oil well','s',1,600,1],'money/sell':['Money back when selling','×',0,1,.05],
   'upgrades/flags/cost':['Capture oil wells','$',0,1e5,50],'upgrades/flags/time':['Capture oil wells, time','s',1,600,1],
   'hit/still':['Chance to hit, target standing still','×',.05,1,.01],'hit/moving':['Chance to hit, target moving','×',.05,1,.01],road:['Vehicles on a road','×',.2,5,.05],reveal:['A seen enemy stays visible','s',0,60,.5],
   'rearm/plane':['Rearming a plane','s',1,3600,10],'rearm/helicopter':['Rearming a helicopter','s',1,3600,5],hangars:['Most planes at one airfield','',1,12,1]};
-export const LEVEL={first:['First attack','s',30,3600,10],gap:['Time between attacks','s',10,3600,10],army:['Most fighting units','',1,100,1],think:['Between decisions','s',.5,60,.5],trucks:['Trucks for each supply centre','',1,10,1],wells:['Oil wells it goes for','',0,6,1],spare:['Money it holds back','$',0,1e5,100]};
+export const LEVEL={first:['First attack','s',30,3600,10],gap:['Time between attacks','s',10,3600,10],army:['Most fighting units','',1,100,1],think:['Between decisions','s',.5,60,.5],trucks:['Trucks for each supply centre','',1,10,1],wells:['Oil wells it goes for','',0,6,1],spare:['Supplies it holds back','$',0,1e5,100]};
 export const KEYS={battle:'Command view',infantry:'Soldiers',vehicle:'Vehicles',helicopter:'Helicopters',plane:'Planes',drone:'Drones'};
+// what something costs, in words: supplies in dollars, and oil
+export const price=T=>[T.cost||!T.oil?'$'+(T.cost||0).toLocaleString('en'):'',T.oil?T.oil.toLocaleString('en')+' oil':''].filter(Boolean).join(' + ');
 export const kindOf=(id,u)=>u.keys||'vehicle';
 
 export const get=(o,path)=>path.split('/').reduce((a,k)=>a?.[k],o);

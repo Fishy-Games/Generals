@@ -13,7 +13,7 @@
     <section id="setup" hidden><h2>Choose your side</h2>
       <div class="sides" role="radiogroup" aria-label="Side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
       <h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p>
-      <p>Map: Dry River. Build a base, earn money from supplies and oil, and destroy every enemy building to win.</p>
+      <p>Map: Dry River. Build a base, bring in supplies and oil, and destroy every enemy building to win.</p>
       <div class="row"><button class="main" id="start">Start battle</button><button data-go="home">Back</button></div></section>
     <section id="maps" hidden><h2>Maps</h2><p>Look round a map.</p>
       <div class="maps"><a href="river.html"><img src="docs/river-land.jpg" alt="" loading="lazy"><span>Dry River</span></a><a href="la.html"><img src="docs/la-far.jpg" alt="" loading="lazy"><span>Los Angeles</span></a><a href="map.html"><img src="docs/map-town.jpg" alt="" loading="lazy"><span>Town</span></a></div>
@@ -28,7 +28,7 @@
 </div>
 
 <div id="hud">
-  <header><button id="pause" aria-label="Pause"><i style="--i:7"></i></button><div id="score"><b id="money">$0</b><span id="power"></span><span id="count"></span><span id="clock">0:00</span></div></header>
+  <header><button id="pause" aria-label="Pause"><i style="--i:7"></i></button><div id="score"><b id="money">$0</b><b id="oil">0 oil</b><span id="power"></span><span id="count"></span><span id="clock">0:00</span></div></header>
   <p id="tip" hidden></p>
   <p id="testing" hidden></p>
   <p id="say" role="status"></p>

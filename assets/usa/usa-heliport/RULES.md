@@ -43,7 +43,8 @@ Both heliports have the same size, pad, health, prices and times, so neither sid
 | New helicopters | Appear in the middle of the pad, take off and hover above the heliport | Decided |
 | Rally point | If one is set, they fly there instead | Proposed |
 | If the pad is in use | The new helicopter waits until it is free | Proposed |
-| Queue | Up to 5, made one after another. Cancelling gives the money back | Proposed |
+| Price of the AH-64 Apache | 600 supplies + 900 oil | Proposed |
+| Queue | Up to 5, made one after another. Cancelling gives the supplies and oil back | Proposed |
 | Prices of helicopters | Set with the economy | Proposed |
 | Rearming and refuelling | A helicopter lands once all its ammunition is used up. Everything is back in 1 minute | Decided |
 | Cost of rearming | Free | Proposed |

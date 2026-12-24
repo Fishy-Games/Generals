@@ -11,11 +11,11 @@ const placed=(plan,side)=>Object.entries(plan).flatMap(([type,at])=>at.map(([s,t
 export const forces=(more={},sides=[0,1])=>[0,1].flatMap(side=>[...placed(START,side),...(sides.includes(side)?placed(more,side):[])]);
 // a parked vehicle is a row of circles
 const obstacles=[...WRECKS,...PROPS.filter(p=>SIZES[p.id])].flatMap(w=>{const[l,b]=SIZES[w.id],n=Math.max(1,Math.round((l-b)/1.6)),o=[];for(let i=0;i<=n;i++){const u=(i/n-.5)*(l-b);o.push({x:w.x+Math.cos(w.turn)*u,z:w.z-Math.sin(w.turn)*u,r:b*.55})}return o});
-export function riverMatch({seed='dry-river',army=forces(),money}={}){const nav=makeNav({size:SIZE,step:STEP,open:{vehicle:unpack(vehicle,N),soldier:unpack(soldier,N)},road:unpack(road,N),barred,room:ROOM,solid:(who,x,z)=>plotGap(x,z)<(who==='vehicle'?1.1:.35)});
+export function riverMatch({seed='dry-river',army=forces(),money,oil}={}){const nav=makeNav({size:SIZE,step:STEP,open:{vehicle:unpack(vehicle,N),soldier:unpack(soldier,N)},road:unpack(road,N),barred,room:ROOM,solid:(who,x,z)=>plotGap(x,z)<(who==='vehicle'?1.1:.35)});
   // ground heights are worked out once for each 5 m square. Houses stand 6 m above it
   const H=new Float32Array((N+1)*(N+1)).fill(NaN),T=new Float32Array(N*N).fill(NaN),lot=(i,j)=>{const k=j*(N+1)+i;return Number.isNaN(H[k])?H[k]=stand(i*STEP-SIZE/2,j*STEP-SIZE/2):H[k]};
   const height=(x,z)=>{const a=Math.max(0,Math.min(N-1e-6,(x+SIZE/2)/STEP)),b=Math.max(0,Math.min(N-1e-6,(z+SIZE/2)/STEP)),i=a|0,j=b|0,u=a-i,v=b-j;return(lot(i,j)*(1-u)+lot(i+1,j)*u)*(1-v)+(lot(i,j+1)*(1-u)+lot(i+1,j+1)*u)*v};
   const tall=(x,z)=>{const i=Math.max(0,Math.min(N-1,Math.floor((x+SIZE/2)/STEP))),j=Math.max(0,Math.min(N-1,Math.floor((z+SIZE/2)/STEP))),k=j*N+i;if(Number.isNaN(T[k])){const X=(i+.5)*STEP-SIZE/2,Z=(j+.5)*STEP-SIZE/2;T[k]=plotGap(X,Z)===0?6:0}return height(x,z)+T[k]};
   // why nothing can be built at a place
   const ground=(x,z)=>Math.max(Math.abs(x),Math.abs(z))>SIZE/2-25?'Too close to the edge of the map':roadGap(x,z)<1.5?'Keep the road clear':plotGap(x,z)<4||propGap(x,z)<2?'Too close to a building':Math.abs(ahead(x,z)-riverAt(along(x,z)))<RIVER.top+4||Math.abs(along(x,z))<BRIDGE.wide&&Math.abs(ahead(x,z))<BRIDGE.half+20?'Not in the river':barred(x,z,x,z,1.5)?'A wall is in the way':obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+2)?'A wreck is in the way':'';
-  return makeMatch({forces:army,sites:SITES,money,nav,height,tall,ground,obstacles,random:seeded(seed)})}
+  return makeMatch({forces:army,sites:SITES,money,oil,nav,height,tall,ground,obstacles,random:seeded(seed)})}

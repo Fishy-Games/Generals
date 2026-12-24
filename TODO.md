@@ -42,7 +42,7 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 1 | Power plant | Powers the base | Generators or turbines, exhaust stacks, transformers, fuel tanks, cooling fans that turn, cables, fence. Service door opens | Decided | **Done** |
 | 2 | Barracks | Makes soldiers | Accommodation block or hardened huts, wide door, kit racks and lockers inside, training or parade corner, flag | Decided | **Done** |
 | 3 | War factory | Makes tanks and other vehicles | Vehicle hall with a door at least 5.5 m wide and 5 m high, crane, tools, tracks and wheels, ramp. An Abrams (3.66 m wide) must fit through | Decided | **Done** |
-| 4 | Supply centre | Supplies are brought here and turned into money | Warehouse, loading dock, pallets and containers, forklift, a clear truck bay, a marked spot for a Chinook to land | Decided | **Done** |
+| 4 | Supply centre | Supplies are brought here to be spent | Warehouse, loading dock, pallets and containers, forklift, a clear truck bay, a marked spot for a Chinook to land | Decided | **Done** |
 | 5 | Heliport | Makes, rearms and repairs helicopters | Landing pad with markings, big enough for the Chinook and the Mi-26 (32 m rotor, 40 m long), hangar, fuel and weapon carts, windsock, lights | Decided | **Done** |
 | 6 | Airfield | Makes, keeps, rearms and repairs planes. Starts with 1 hangar and grows to 4, then a big hall for the AC-130 or Tu-95 | Five sizes, each with its own upgrade. The owner's prices: $1,000, $1,500, $2,000, $2,500 | Decided | **Done** |
 | 7 | Air defence site | Only hits aircraft | USA: Patriot launcher and radar. Russia: S-400 type launcher and radar (Proposed). Launcher turns and raises, radar turns. Real sizes needed | Decided | **Done** |
@@ -144,15 +144,17 @@ They belong to nobody at the start, so one design does for both sides. Both are 
 | Rule | Value | State |
 |---|---|---|
 | Supply points | Fixed places that matter: villages, the bridge, the red rock. This replaces random places (owner, 2026-12-24) | Decided |
-| First supply point | One at each player's base, so money comes in straight away | Decided |
-| First oil derrick | One at each player's base too (owner, 2026-12-24) | Decided |
+| First supply point | One at each player's base, so supplies come in straight away | Decided |
+| First oil derrick | One at each player's base too (owner, 2026-12-24). It has to be captured like the rest (owner, 2026-12-25) | Decided |
+| Two kinds of money | Supplies from the caches, oil from the derricks (owner, 2026-12-25) | Decided |
+| What needs oil | Tanks, vehicles and helicopters, on top of supplies. Buildings, soldiers and trucks need supplies only | Proposed |
 | Fair start | The places are matched for both sides, so neither has a shorter drive | Proposed |
 | Oil derricks | Fixed places that matter, such as the hilltops (owner, 2026-12-24) | Decided |
 | Finding them | Shown on the small map from the start, because the places never change. Before, players had to explore to find them. Who holds one shows as last seen | Proposed |
 | Who captures them | Army Rangers, once their paid "capture point" upgrade is bought | Decided |
 | Russia | Motor Riflemen, with the same upgrade | Proposed |
 | Time to capture | 1 minute | Decided |
-| Reward | A sum at once, then $200 again and again while it is held | Decided |
+| Reward | A sum of oil at once, then 200 oil again and again while it is held | Decided |
 | How much at once, and how often the $200 comes | $500, then every 20 seconds | Proposed |
 | Prices and building times | In `core/game/data.js`, all first guesses | Proposed |
 | If the squad is pinned, killed or leaves | The minute starts again | Proposed |
