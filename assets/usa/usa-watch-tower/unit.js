@@ -10,6 +10,7 @@ import {searchlight,hornPole,cabWall} from '../../../core/base-watch-tower.js';
 
 export const meta={
   id:'usa-watch-tower',name:'Watch Tower',faction:'usa',kind:'building',
+  what:'Watch tower. Sees far and warns of attacks',place:120,
   size:{hull:6.8,width:6.2},   // our own design size: the concrete slab with the barriers on it
   contact:[3.4,3.1],           // half length and half width of the cleared ground
   shelter:[0,-5],              // no running gear to keep dark

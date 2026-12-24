@@ -5,6 +5,7 @@ import * as K from '../../../core/kit-russia.js';
 
 export const meta={
   id:'motor-rifleman',name:'Motor Rifleman',faction:'russia',kind:'infantry',
+  twin:'army-ranger',
   size:{weapon:.90},             // AK-12, 0.875 to 0.935 m depending on the stock
   squad:5,launcher:'upgrade',contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],

@@ -9,6 +9,7 @@ import * as R from '../../../core/base-repair.js';
 
 export const meta={
   id:'usa-repair-bay',name:'Repair Bay',faction:'usa',kind:'building',
+  what:'Repair bay. Repairs vehicles',place:150,
   size:{hull:19,width:16.8},    // our own design size: the concrete slab
   contact:[9.5,8.4],            // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

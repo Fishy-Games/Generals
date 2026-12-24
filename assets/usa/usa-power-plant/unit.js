@@ -10,6 +10,7 @@ import * as K from '../../../core/base.js';
 
 export const meta={
   id:'usa-power-plant',name:'Power Plant',faction:'usa',kind:'building',
+  what:'Power plant. Powers the base',place:20,
   size:{hull:20.1,width:17.2},  // our own design size: the concrete slab
   contact:[10.1,8.7],           // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

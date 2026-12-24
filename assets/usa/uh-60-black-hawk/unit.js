@@ -7,6 +7,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
   id:'uh-60-black-hawk',name:'UH-60M Black Hawk',faction:'usa',kind:'aircraft',
+  what:'Transport helicopter',place:70,
   // published size in metres: fuselage length and width, height to the top of the tail rotor, length with rotors turning
   size:{hull:15.26,width:2.36,height:5.13,overall:19.76},
   contact:[4.6,1.1],shelter:[0,0],dust:.08,gunLimits:[-35,25],

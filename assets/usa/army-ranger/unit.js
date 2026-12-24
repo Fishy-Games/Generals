@@ -5,6 +5,7 @@ import * as K from '../../../core/kit-usa.js';
 
 export const meta={
   id:'army-ranger',name:'Army Ranger',faction:'usa',kind:'infantry',
+  what:'Rifle squad, 5 men',place:120,
   size:{weapon:.838},            // M4A1 with the stock extended, without the suppressor
   squad:5,launcher:'upgrade',contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],

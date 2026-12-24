@@ -7,6 +7,7 @@ import {RunningGear} from '../../../core/running.js';
 
 export const meta={
   id:'pantsir-s1',name:'Pantsir-S1',faction:'russia',kind:'vehicle',antiAir:true,
+  twin:'stryker-shorad',
   // published size of the KamAZ-6560 in metres. The guns and missiles end over the crew cabin, so they add nothing to the length
   size:{hull:10.3,width:2.55,overall:10.3},
   contact:[4.5,1.15],           // half length and half width of the shaded ground patch underneath

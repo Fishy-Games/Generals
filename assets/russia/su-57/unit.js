@@ -7,6 +7,7 @@ import {curve,steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js'
 
 export const meta={
   id:'su-57',name:'Su-57',faction:'russia',kind:'aircraft',
+  twin:'f-22-raptor',
   // published size in metres. A jet has no rotors, so hull and overall are the same length
   size:{hull:20.1,height:4.6,overall:20.1,span:14.1},
   contact:[7.6,1.8],shelter:[0,0],dust:.08,view:{close:16.4,look:2.0,soft:3},

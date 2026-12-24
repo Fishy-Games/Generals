@@ -9,6 +9,7 @@ import * as K from '../../../core/base.js';
 
 export const meta={
   id:'usa-air-defence-site',name:'Patriot Site',faction:'usa',kind:'building',
+  what:'Air defence site. Only hits aircraft',place:100,
   size:{hull:16.2,width:13.9},  // our own design size: the concrete slab
   contact:[8.1,6.95],           // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

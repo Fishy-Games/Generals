@@ -1,6 +1,6 @@
 // Builds ASSETS.md, the list of everything in the game that was not made here, from the records kept beside the files.
 // Run: npm run sources   (npm run check fails if a file has no record or the list is out of date)
-import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {cell,lists} from './lists.mjs';
 const LICENCES={ // what each licence means if the way the game is given out ever changes
   'CC0':{url:'https://creativecommons.org/publicdomain/zero/1.0/',sell:'Yes',open:'Yes',credit:'No, but polite',note:'Public domain in effect. Can be sold, changed and passed on, also as loose files'},
   'US public domain':{url:'https://www.usa.gov/government-copyright',sell:'Yes',open:'Yes',credit:'No, but polite',note:'Made by the US government, so nobody owns the copyright in the US. Name the agency, and do not suggest it backs the game'},
@@ -23,7 +23,6 @@ export function collect(){const list=[...CODE],bad=[],covered=new Set();
   {const f='assets/surfaces/surfaces.json',u=JSON.parse(fs.readFileSync(f,'utf8')),named=new Set([f]);for(const s of u.sheets){for(const x of[...s.files,...s.pictures.map(p=>p.file)]){const p='assets/surfaces/'+x;named.add(p);if(!fs.existsSync(p))bad.push(`${f}: ${x} does not exist`);else if(!fs.readFileSync(p).includes('trainedAlgorithmicMedia'))bad.push(`${p} does not say inside that it was made by AI`)}for(const p of s.pictures)for(const k of['job','prompt'])if(!p[k])bad.push(`${f}: ${p.file} has no ${k}`)}
     for(const x of walk('assets/surfaces'))if(!named.has(x))bad.push(`${x} has no record in ${f}`);list.push({name:u.name,files:['assets/surfaces/'],source:u.licence.terms.join(' '),author:'Made by AI: '+u.generator,licence:'AI output',changed:u.changed})}
   return{list,bad}}
-const cell=s=>String(s).replace(/\|/g,'/').replace(/\n/g,' ');
 export function page(list){const used=[...new Set(list.map(e=>e.licence))];const files=f=>f.length>4?`${f.slice(0,3).map(x=>'`'+x+'`').join('<br>')}<br>and ${f.length-3} more`:f.map(x=>/^assets/.test(x)?'`'+x+'`':x).join('<br>');
   return`# Where our assets come from
 
@@ -45,4 +44,5 @@ This is our reading of the licences, not legal advice.
 |---|---|---|---|---|---|
 ${list.map(e=>`| ${cell(e.name)} | ${cell(e.author)} | ${e.licence} | ${String(e.source).split(' ').map((u,i,a)=>`[${e.licence==='AI output'?'terms':'page'}${a.length>1?' '+(i+1):''}](${u})`).join(', ')} | ${cell(e.changed)} | ${files(e.files)} |`).join('\n')}
 `}
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const{list,bad}=collect();fs.writeFileSync('ASSETS.md',page(list));const c=await(await import('./catalogue.mjs')).catalogue();fs.writeFileSync('CATALOGUE.md',c.page);fs.writeFileSync('wiki/units.json',await(await import('./wiki.mjs')).units());bad.push(...c.bad);bad.forEach(b=>console.log('FAIL '+b));console.log(`ASSETS.md: ${list.length} assets. CATALOGUE.md and wiki/units.json written`);process.exit(bad.length?1:0)}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const{list,bad}=collect(),own=await lists();for(const f in own.files)fs.writeFileSync(f,own.files[f]); // first, because the rest reads assets/index.js
+  fs.writeFileSync('ASSETS.md',page(list));const c=await(await import('./catalogue.mjs')).catalogue();fs.writeFileSync('CATALOGUE.md',c.page);fs.writeFileSync('wiki/units.json',await(await import('./wiki.mjs')).units());bad.push(...own.bad,...c.bad);bad.forEach(b=>console.log('FAIL '+b));console.log(`ASSETS.md: ${list.length} assets. CATALOGUE.md, wiki/units.json, assets/index.js and the README tables written`);process.exit(bad.length?1:0)}

@@ -9,6 +9,7 @@ import * as K from '../../../core/base.js';
 
 export const meta={
   id:'usa-hospital',name:'Field Hospital',faction:'usa',kind:'building',
+  what:'Hospital. Heals soldiers and refills squads that lost men',place:110,
   size:{hull:20.6,width:18.4},  // our own design size: the concrete slab
   contact:[10.3,9.2],           // half length and half width of the cleared ground
   shelter:[0,-5],               // no running gear to keep dark

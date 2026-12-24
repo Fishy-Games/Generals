@@ -10,6 +10,7 @@ import {runPump} from '../../../core/pump.js';
 
 export const meta={
   id:'oil-derrick',name:'Oil Derrick',faction:'neutral',kind:'building',
+  what:'Oil derrick. Pumps oil for whoever holds it',place:20,
   size:{hull:13.6,width:16.6},  // our own layout: the gravel yard
   contact:[5.4,6.8],
   shelter:[0,-5],               // no running gear to keep dark

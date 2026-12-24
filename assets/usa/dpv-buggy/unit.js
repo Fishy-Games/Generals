@@ -16,6 +16,7 @@ import {pose,body,head,follow,mount} from '../../../core/crew-dpv-buggy.js';
 
 export const meta={
   id:'dpv-buggy',name:'Desert Patrol Vehicle',faction:'usa',kind:'vehicle',
+  what:'Fast scout',place:40,
   // published size of the Advanced Light Strike Vehicle: 161 x 83 inches. No gun reaches past the nose, so overall equals the hull
   size:{hull:4.09,width:2.11,overall:4.09},
   contact:[1.75,.86],           // half length and half width of the shaded ground patch underneath

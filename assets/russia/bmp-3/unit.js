@@ -7,6 +7,7 @@ import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 
 export const meta={
   id:'bmp-3',name:'BMP-3',faction:'russia',kind:'vehicle',carries:6,
+  twin:'m2-bradley',
   // published size in metres: hull length, width, height to the turret roof, length with the gun forward
   size:{hull:6.72,width:3.15,roof:2.30,overall:7.14},
   contact:[2.9,1.35],           // half length and half width of the shaded ground patch underneath
