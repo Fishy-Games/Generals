@@ -12,7 +12,7 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 **Where it's heading:** an installable game. Units are built in the browser now and exported later. Godot is the engine being tested. The owner makes the final call.
 
-**Now:** units, one at a time, each finished before the next. Bases, gameplay and networking wait until the owner asks.
+**Now:** units, one at a time, each finished before the next, and the first battle on Dry River. Money, base building, first-person control in battle and networking wait until the owner asks.
 
 ## The quality bar
 
@@ -26,7 +26,7 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 ## Hard rules
 
-1. **Units are built in code. Buildings are built in code or made from model files.** No other downloaded models, textures, photos or sounds, with three exceptions: [Buildings from model files](#buildings-from-model-files), and for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets).
+1. **Units are built in code. Buildings are built in code or made from model files.** No other downloaded models, textures, photos or sounds, with four exceptions: [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine, built from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground units stand on y = 0, centred on the origin.
 4. **Real dimensions.** Put published sizes and at least two full source addresses in `meta`. Width, hull length and overall length must be within 3%, and a tank's turret roof within 0.1 m.
@@ -134,6 +134,9 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/map/`, `map.html` | The map: layout, ground, plants, buildings, clutter, and its viewer |
 | `core/map/la/`, `la.html` | The Los Angeles map. Its fixed layout is in `land.js`. Landmarks there may be shorter than the real ones, with fewer floors, but doors and floors stay life-size |
 | `core/map/river/`, `river.html` | The Dry River map. Both halves must match |
+| `play.html` | The game: main menu and battle |
+| `core/game/` | The battle: rules, route-finding, computer player, drawing and controls |
+| `assets/ui/` | AI-made menu and interface pictures, with their record in `ui.json` |
 | `assets/map/` | Free textures and models for the map, with their sources |
 | `ASSETS.md` | Every outside asset, its source and licence. Written by `npm run sources` |
 | `CATALOGUE.md` | Everything we already have that can be used again. Look here before bringing in or generating anything new. Written by `npm run sources` |

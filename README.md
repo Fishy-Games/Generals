@@ -6,7 +6,7 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 [![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/index.html#m1a2-abrams)
 
-It runs in the browser on a computer or phone. Choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
+It runs in the browser on a computer or phone. In the unit viewer, choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
 **Status:** 29 units, 32 buildings and defences, two neutral places, and three maps are built. You can fight a first battle against the computer on Dry River. There is no money, building, first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
@@ -55,7 +55,7 @@ A war-torn Los Angeles squeezed into 2 km, with a base at each end. It has more 
 
 [![A street in the LA map](docs/la-street.jpg)](https://fishy-games.github.io/Generals/la.html#boulevard)
 
-From high up, units turn into markers: blue rectangles for one side, red diamonds for the other. Click or tap one to see its name and a proposed weapon range. The units are placed to show the scale. They don't move or fight yet. Use **Go to** to jump to a landmark. It is much bigger than the town map, so it takes longer to load.
+From high up, units turn into markers: blue rectangles for one side, red diamonds for the other. Click or tap one to see its name and a proposed weapon range. The units are placed to show the scale. They don't move or fight on this map yet. Use **Go to** to jump to a landmark. It is much bigger than the town map, so it takes longer to load.
 
 ### LA landmarks
 
@@ -154,7 +154,7 @@ Read [AGENTS.md](AGENTS.md) first. It holds the shared rules for quality, scale,
 
     npm start
 
-Open http://localhost:8080 for the units, http://localhost:8080/river.html for the Dry River map, http://localhost:8080/la.html for the LA map, or http://localhost:8080/map.html for the town map. three.js loads from jsDelivr, so you need to be online.
+Open http://localhost:8080 for the game, http://localhost:8080/#m1a2-abrams for the units, http://localhost:8080/river.html for the Dry River map, http://localhost:8080/la.html for the LA map, or http://localhost:8080/map.html for the town map. three.js loads from jsDelivr, so you need to be online.
 
 In the unit viewer:
 
@@ -164,7 +164,7 @@ In the unit viewer:
 | Drag | Look around the unit, or aim in first person |
 | Arrow keys, + and - | Same, from the keyboard |
 
-On either map:
+On the map pages:
 
 | Input | Action |
 |---|---|
