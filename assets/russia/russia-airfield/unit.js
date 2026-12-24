@@ -22,7 +22,7 @@ export const meta={
     'Real gates slide sideways. Ours swing, because the site has no room beside the shelter',
     'The control block, tanks and carts follow human size and photographs, not published drawings',
     'Only the shelter has an inside. The control block is closed, with dark glass',
-    'The arresting wire, blast wall and stripWindsock do not move',
+    'The arresting wire, blast wall and windsock do not move',
     'Lamps are pale surfaces. They do not give off light',
     'No damaged or half-built version yet']
 };
@@ -88,9 +88,9 @@ function shelter(b){
   b.at(0,0,HZ);
   // foot walls with ribs, holding the earth
   for(const s of[-1,1]){b.box((HB+HM)/2+.2,1.10,s*7.60,HM-HB-.4,2.1,.50,.04,CAST);b.box((HB+HM)/2+.2,2.20,s*7.60,HM-HB-.4,.20,.52,.03,CAP);for(let i=0;i<9;i++)b.box(HB+1.5+i*2.3,1.02,s*7.80,.34,2.0,.10,.02,CAP);for(let i=0;i<8;i++)b.box(HB+2.65+i*2.3,.62,s*7.855,.16,.10,.02,.004,HOLE)}
-  K.surface(b,(u,v)=>sod(u,v),46,26,SOIL);K.turf(b,tuft,5200,[shade(CANV,1.9),shade(CANV,1.4),shade(OLV,2.0),shade(OLV,1.6),shade(OLV,1.2)],8);
+  K.surface(b,(u,v)=>sod(u,v),46,26,SOIL);K.turf(b,tuft,4300,[shade(CANV,1.9),shade(CANV,1.4),shade(OLV,2.0),shade(OLV,1.6),shade(OLV,1.2)],8);
   // portal: thick wall that stands above the earth
-  K.archWall(b,HM,HF,HOLE_,portal,CAST,{n:22,bevel:.018,y:S-.02});K.archWall(b,HF-.02,HF+.06,HOLE_,{a:7.42,h:6.86,yv:2.15},GRN2,{n:18,bevel:.008,y:S-.02});
+  K.archWall(b,HM,HF,HOLE_,portal,CAST,{n:32,bevel:.018,y:S-.02});K.archWall(b,HF-.02,HF+.06,HOLE_,{a:7.42,h:6.86,yv:2.15},GRN2,{n:32,bevel:.008,y:S-.02});
   b.box((HM+HF)/2,PT+S+.02,0,HF-HM+.24,.22,P2*2+.2,.03,CAP);for(const s of[-1,1]){const a=[(HM+HF)/2,PT+S+.02,s*(P2+.05)],c=[(HM+HF)/2,P1+S,s*(P0+.02)];K.beam(b,a,c,.20,HF-HM+.24,CAP,[1,0,0],.03)}
   // back wall with the gas channel: a deep hood over the grille
   const N=24,q=x=>[...Array(N+1).keys()].map(i=>{const[z,h]=K.archPoint({a:7.84,h:7.95,yv:2.1},i/N);return[x,h+S-.05,z]});b.loft(q(HB),q(HB+.62),.03,CAST);b.loft(q(HI-.12),q(HI),.01,CAST);
@@ -203,6 +203,6 @@ export function build(){
     for(const s of[1,-1]){b.push(new THREE.Matrix4().makeRotationY(s>0?0:PI));const w=s>0?2.9:1.9,h=s>0?.80:1.25,X=(u,v)=>.52-.5*(v-.45)**2*h-.42*(u-.5)**2,Y=v=>y+.10+v*h,Z=u=>(.5-u)*w*1;K.surface(b,(u,v)=>[X(u,v),Y(v),Z(u)],10,6,shade(GRN,1.3));K.surface(b,(u,v)=>[X(1-u,v)-.04,Y(v),Z(1-u)],10,6,GRN2);for(const v of[0,1])b.tube([...Array(9).keys()].map(i=>[X(i/8,v)-.02,Y(v),Z(i/8)]),.022,GRN2,5,14);for(const u of[0,1])b.tube([0,.25,.5,.75,1].map(v=>[X(u,v)-.02,Y(v),Z(u)]),.022,GRN2,5,8);for(const u of[.25,.75])b.bar([.1,y+.4,Z(u)*.3],[X(u,.5)-.04,Y(.5),Z(u)],.022,GRN2,5);b.bar([.2,y+.18,0],[1.1,y+.42,0],.024,GRN2,6);b.box(1.12,y+.46,0,.12,.12,.34,.015,DARK);b.pop()}}),'radar_mesh'));root.add(spin);
   // markings
   const text=(t,ink,k=.98)=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*k}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h*.54)};
-  for(const[t,x,d,seed]of[['09',-14.6,1,3],['27',15.2,-1,5]]){const m=decal(text(t,'#b9b4a6'),3.2,2.7,256,seed);m.position.set(x,S+.0355,RZ);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,d),new THREE.Vector3(d,0,0),new THREE.Vector3(0,1,0)));root.add(m)}
+  for(const[t,x,d,seed]of[['13',-14.6,1,3],['31',15.2,-1,5]]){const m=decal(text(t,'#b9b4a6'),3.2,2.7,256,seed);m.position.set(x,S+.0355,RZ);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,d),new THREE.Vector3(d,0,0),new THREE.Vector3(0,1,0)));root.add(m)}
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.2,0,HZ);root.add(spawn);
   return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.8}]}}

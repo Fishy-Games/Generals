@@ -1,7 +1,7 @@
 // USA Airfield: makes, rearms and repairs jets. x forward, y up, z right, metres.
 // Our own design. It is put together from real things found on fighter bases: a steel-lined hardened concrete arch shelter with folding
 // armoured doors, a short asphalt strip with an arresting wire and a jet blast deflector, a control tower on a slim shaft,
-// a skid-mounted fuel tank, towed jetMissile carts, earth-filled wire baskets and a stripWindsock.
+// a skid-mounted fuel tank, towed missile carts, earth-filled wire baskets and a windsock.
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
@@ -21,7 +21,7 @@ export const meta={
     'The shelter is drawn round the published size of the F-22 (18.92 m long, 13.56 m wide, 5.08 m high). Its 46 cm steel-lined concrete follows the published figure. Its other sizes are our own estimate',
     'The tower, fuel tank and carts follow human size and photographs, not published drawings',
     'Only the shelter has an inside. The tower is closed, with dark glass',
-    'The arresting wire, blast deflector and stripWindsock do not move',
+    'The arresting wire, blast deflector and windsock do not move',
     'Lamps are pale surfaces. They do not give off light',
     'No damaged or half-built version yet']
 };
@@ -83,7 +83,7 @@ function shelter(b){
   b.at(0,0,HZ);
   // arch in cast sections, foot walls, end walls, blast rim over the door
   K.vault(b,HB,HM+.02,OUT,CAST,{rings:14,groove:.045,nv:40,y:S-.05});for(const s of[-1,1]){b.box((HB+HM)/2,S+.20,s*(OUT.a-.02),HM-HB,.42,.16,.02,CAST2);for(let i=0;i<14;i++)b.box(HB+(i+.5)*(HM-HB)/14,S+.52,s*OUT.a,.16,.16,.05,.01,DARK)}
-  K.archWall(b,HM,HF,HOLE_,FACE,CAST,{n:18,y:S-.02});K.archWall(b,HF-.02,HF+.05,{a:7.1,h:6.62,yv:1.9},{a:7.34,h:6.88,yv:1.95},TAN2,{n:18,bevel:.008,y:S-.02});
+  K.archWall(b,HM,HF,HOLE_,FACE,CAST,{n:36,y:S-.02});K.archWall(b,HF-.02,HF+.05,{a:7.1,h:6.62,yv:1.9},{a:7.34,h:6.88,yv:1.95},TAN2,{n:36,bevel:.008,y:S-.02});
   // back wall: solid, with the exhaust port jets run their engines through
   const p=(t,x)=>{const[z,h]=K.archPoint({a:OUT.a-.05,h:OUT.h-.04,yv:1.9},t);return[x,h+S-.05,z]},N=26,q=x=>[...Array(N+1).keys()].map(i=>p(i/N,x));b.loft(q(HB-.02),q(HI),.03,CAST2);
   b.at(HB,0,0,0,-PI/2,0);b.at(0,S+2.05,.03);b.box(0,0,.02,4.6,2.0,.03,.004,HOLE);K.frame(b,-2.3,2.3,-1.0,1.0,TAN2,{w:.18,d:.12});for(let i=0;i<9;i++)b.at(0,-.88+i*.22,.07,-.7,0,0).box(0,0,0,4.55,.025,.22,.004,DARK).pop();for(const x of[-1.15,0,1.15])b.box(x,0,.10,.09,2.0,.06,.008,TAN2);b.pop();
@@ -197,6 +197,6 @@ export function build(){
   const spin=new THREE.Group();spin.name='radar';spin.position.set(TX+.35,0,TZ-.35);spin.rotation.y=.4;spin.add(mk(shape(b=>{const y=10.42;b.post(0,y-.03,0,.12,.14,TAN2,18,.01);b.box(-.05,y+.24,0,.34,.28,.42,.03,TAN);K.surface(b,(u,v)=>[.30-.25*(v-.5)**2-.28*(u-.5)**2,y+.16+v*.52,(.5-u)*2.3],10,5,TAN);K.surface(b,(u,v)=>[.26-.25*(v-.5)**2-.28*(u-.5)**2,y+.16+v*.52,(u-.5)*2.3],10,5,TAN2);for(const v of[0,1])b.tube([...Array(9).keys()].map(i=>[.28-.0625-.28*(i/8-.5)**2,y+.16+v*.52,(.5-i/8)*2.3]),.018,TAN2,5,14);b.bar([0,y+.2,0],[.75,y+.34,0],.02,TAN2,6);b.box(.76,y+.38,0,.09,.09,.30,.012,DARK)}),'radar_mesh'));root.add(spin);
   // markings: strip numbers, painted flat, and the shelter number on its door
   const text=(t,ink)=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.98}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h*.54)};
-  for(const[t,x,d,seed]of[['09',-14.6,1,3],['27',15.4,-1,5]]){const m=decal(text(t,'#b9b4a6'),3.2,2.9,256,seed);m.position.set(x,S+.0355,RZ);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,d),new THREE.Vector3(d,0,0),new THREE.Vector3(0,1,0)));root.add(m)}
+  for(const[t,x,d,seed]of[['13',-14.6,1,3],['31',15.4,-1,5]]){const m=decal(text(t,'#b9b4a6'),3.2,2.9,256,seed);m.position.set(x,S+.0355,RZ);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,d),new THREE.Vector3(d,0,0),new THREE.Vector3(0,1,0)));root.add(m)}
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.2,0,HZ);root.add(spawn);
   return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:1.1}]}}

@@ -201,7 +201,7 @@ export function turf(b,f,n,mats,seed=1){const R=dice(seed*4513);for(let i=0;i<n;
 export function archShed(b,L,r,mat,dark,ribs=44){for(let i=0;i<ribs;i++){const x0=-L/2+i*L/ribs,x1=x0+L/ribs,xm=(x0+x1)/2,o=.028,ring=(x,R)=>u=>[x,sin(u*PI)*R,cos(u*PI)*R];for(const[a,c,p,q]of[[x0,xm,r-o,r+o],[xm,x1,r+o,r-o]]){const A=ring(a,p),C=ring(c,q);surface(b,(u,v)=>{const P=A(v),Q=C(v);return P.map((t,k)=>t+(Q[k]-t)*(1-u))},1,14,mat,true)}}
   for(const x of[-L/2,0,L/2])b.tube([...Array(15).keys()].map(i=>[x,sin(i/14*PI)*(r+.01),cos(i/14*PI)*(r+.01)]),.045,dark,6,28);for(const s of[-1,1])b.box(0,.05,s*r,L,.12,.16,.012,dark);return b}
 
-// ---------- airfield: arched shelters, runway fittings, control cabs, jetMissile carts
+// ---------- airfield: arched shelters, runway fittings, control cabs, missile carts
 // a point on an arch: straight sides up to yv, then a half ellipse to the top. t runs 0 to 1 from the +z foot over the top to the -z foot. a: half width, h: height
 export const archPoint=({a,h,yv},t,S=.14)=>{if(t<=S)return[a,yv*t/S];if(t>=1-S)return[-a,yv*(1-t)/S];const q=(t-S)/(1-2*S)*PI;return[a*cos(q),yv+(h-yv)*sin(q)]};
 // height of the arch at a distance z from its middle
@@ -215,10 +215,10 @@ export function archWall(b,x0,x1,hole,out,mat,{n=18,bevel=.014,y=0}={}){const T=
   for(let i=0;i<n;i++){const q=x=>[p(hole,T[i],x),p(out,T[i],x),p(out,T[i+1],x),p(hole,T[i+1],x)];b.loft(q(x0),q(x1),bevel,mat)}return b}
 // low runway edge light on a break-away stem. lens: its colour
 export function stripLight(b,lens,body=DARK){b.post(0,0,0,.13,.03,body,12,.005);b.post(0,.03,0,.025,.17,STEEL,7,.003);b.post(0,.19,0,.075,.06,body,12,.008);b.at(0,.25,0,0,0,PI/2).lathe([[0,.062],[.05,.058],[.09,.036],[.10,0]],12,lens).pop();return b}
-// stripWindsock h high, streaming towards -x. two: its two colours
+// windsock h high, streaming towards -x. two: its two colours
 export function stripWindsock(b,h,mat,two){b.box(0,.04,0,.55,.08,.55,.015,CONCRETE);b.post(0,.07,0,.055,h,mat,12,.006);b.post(0,h+.05,0,.075,.08,DARK,12,.01);const f=(u,v)=>{const x=.18+u*2.3,r=.30-.15*u,s=-.10*u-.42*u*u;return[-x,h-.18+s+cos(v*2*PI)*r*(1+.05*sin(u*20+v*9)),sin(v*2*PI)*r]};
   for(let i=0;i<5;i++)surface(b,(u,v)=>f((i+u)/5,v),4,16,two[i%2],true);torus(b,-.18,h-.18,0,.30,.018,STEEL,0,PI/2,0,18);for(const s of[-1,1]){b.bar([0,h-.02,0],[-.18,h-.18,s*.29],.012,STEEL,5)}b.bar([0,h-.02,0],[-.18,h+.12,0],.012,STEEL,5);b.bar([0,h-.46,0],[-.18,h-.48,0],.012,STEEL,5);return b}
-// air-to-air jetMissile along +x, its tail at x=0
+// air-to-air missile along +x, its tail at x=0
 export function jetMissile(b,L,r,body,nose){b.lathe([[0,0],[0,r*.8],[.05,r],[L-r*7,r],[L-r*4,r*.82],[L-r*1.6,r*.42],[L,0]],14,body,[DARK,DARK,body,nose,nose,nose]);for(const u of[.36,.62])b.cyl(L*u,L*u+.05,r*1.02,BRASS,14,.002);
   for(let i=0;i<4;i++){b.at(0,0,0,(i+.5)*PI/2,0,0);b.prism([[.04,r*.9],[.34,r*.9],[.16,r*2.6],[.04,r*2.6]],-.006,.006,.002,body);b.prism([[L*.44,r*.9],[L*.60,r*.9],[L*.46,r*2.4],[L*.44,r*2.4]],-.006,.006,.002,body);b.pop()}return b}
 // towed cart, 3.7 m long with its bar towards +x, carrying four missiles. 1.0 m high
