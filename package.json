@@ -7,6 +7,7 @@
     "check": "node tools/check.mjs",
     "paths": "node tools/paths.mjs",
     "sources": "node tools/sources.mjs",
+    "tune": "node tools/tune.mjs",
     "pictures": "node tools/pictures.mjs",
     "shot": "node tools/screenshot.mjs",
     "export": "node tools/export.mjs"
