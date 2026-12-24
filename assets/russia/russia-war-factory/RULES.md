@@ -13,7 +13,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Each side | Has its own war factory | Decided |
 | Colour | Olive green doors, roof and steelwork on brown brick | Proposed |
 | Price and time to build | 2,000, one engineer team needs 45 seconds | Proposed |
-| Needs first | A power plant | Proposed |
+| Needs first | A barracks | Decided |
+| Needs as well | A power plant | Proposed |
 | Size on the map | About 23 by 19 metres | Proposed |
 | First-person view | None. Nobody climbs into a building, so the zoom stops outside | Proposed |
 | How many | As many as the player can pay for. A second one makes vehicles beside the first, not faster in the first | Proposed |
@@ -27,13 +28,13 @@ Both war factories have the same health, prices and times, so neither side start
 
 | Vehicle | Cost | Time | State |
 |---|---|---|---|
-| T-90M | 1,200 | 30 seconds | Proposed |
-| BMP-3 | 900 | 25 seconds | Proposed |
-| Pantsir-S1 | 900 | 25 seconds | Proposed |
+| T-90M | 600 supplies + 600 oil | 30 seconds | Proposed |
+| BMP-3 | 500 supplies + 400 oil | 25 seconds | Proposed |
+| Pantsir-S1 | 500 supplies + 400 oil | 25 seconds | Proposed |
 
 | Rule | Value | State |
 |---|---|---|
-| Queue | Up to 5 vehicles, made one after another. Cancelling gives the money back | Proposed |
+| Queue | Up to 5 vehicles, made one after another. Cancelling gives the supplies and oil back | Proposed |
 | Where they appear | Inside the hall. They drive out through the main door under their own power | Proposed |
 | The door | Both leaves swing open in 3 seconds, let the vehicle out and close again | Proposed |
 | Room | The doorway is 5.9 m wide and 5.7 m high with the doors open. The hall is 15.7 m deep behind it. The longest vehicle, the Pantsir, is 10.2 m and stands 5.3 m high | Proposed |

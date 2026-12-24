@@ -8,7 +8,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
-| Role | Supplies are brought here and turned into money | Decided |
+| Role | Supplies are brought here and can then be spent. They are one of the two kinds of money. The other is oil | Decided |
 | Brought by | Supply trucks and Mi-26 helicopters | Decided |
 | Built by | Combat engineers | Decided |
 | Each side | Has its own supply centre, as a different design | Decided |
@@ -30,14 +30,14 @@ Both supply centres have the same health, prices and times, so neither side star
 | Rule | Value | State |
 |---|---|---|
 | Where supplies come from | Supply points on the map. One is at each player's base from the start | Decided |
-| A truck load | Worth 300 | Proposed |
-| A helicopter load | Worth 600, but the helicopter costs more and can be shot down | Proposed |
+| A truck load | Worth 450 | Proposed |
+| A helicopter load | Worth 900, but the helicopter costs more and can be shot down | Proposed |
 | Trucks | Stop beside the loading platform, so the whole side can be unloaded, then drive straight out | Proposed |
 | Unloading a truck | 5 seconds. The doors open, then close when it leaves | Proposed |
 | Helicopters | Hover above and lower the load onto the marked square on a long line. They don't land: their rotors are wider than the square | Proposed |
 | Unloading a helicopter | 5 seconds | Proposed |
 | At the same time | One truck and one helicopter. Others wait their turn outside | Proposed |
-| When the money comes | All at once, when unloading is done | Proposed |
+| When the supplies count | All at once, when unloading is done | Proposed |
 | Working by themselves | Once sent to a supply point, trucks and helicopters go back and forth until told to stop or the point is empty | Proposed |
 | Something in the way | Keep 8 m in front of the truck bay clear. Nothing can be built there, and units standing there step aside | Proposed |
 
@@ -67,7 +67,7 @@ Both supply centres have the same health, prices and times, so neither side star
 
 | Rule | Value | State |
 |---|---|---|
-| Money already earned | Kept | Proposed |
+| Supplies already brought in | Kept | Proposed |
 | A load being taken off | Lost | Proposed |
 | Trucks being made | Lost, and the money is not returned | Proposed |
 | Trucks and helicopters on their way | Go to the nearest other supply centre, or stop and wait | Proposed |

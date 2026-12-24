@@ -20,9 +20,9 @@ export const men=u=>spec(u).men?ceil(u.health/(spec(u).health/spec(u).men)):1;
 export function spawn(m,f){const T=spec(f),u={id:m.units.length+1,side:f.side,type:f.type,x:f.x,z:f.z,turn:f.turn,aim:f.turn,speed:0,health:T.health,alt:T.height||0,order:{kind:'idle'},path:null,at:0,cool:T.weapons.map(()=>0),target:0,seen:[-99,-99],hurt:-99,by:0,stuck:0,tries:0,nudge:0,born:m.t};stock(u);if(T.house){u.queue=[];u.work=0;u.open=0}if(f.type==='airfield'){u.size=0;u.doors=[0,0,0,0,0];u.strip=0}m.units.push(u);m.byId.set(u.id,u);return u}
 // forces: [{side, type, x, z, turn}]. height(x,z): the ground. tall(x,z): what blocks a shot, houses included. obstacles: [{x,z,r}], parked cars and wrecks
 // sites: supply caches and oil wells. ground(x,z): why nothing can be built there, or ''
-export function makeMatch({forces,sites=[],money=MONEY.start,nav,height,tall=height,ground=()=>'',obstacles=[],random}){
+export function makeMatch({forces,sites=[],money=MONEY.start,oil=MONEY.oil,nav,height,tall=height,ground=()=>'',obstacles=[],random}){
   const m={t:0,tick:0,units:[],byId:new Map(),nav,height,tall,ground,random,flying:[],events:[],inbox:[],waiting:[],over:null,obstacles:new Map(),lost:[0,0],kills:[0,0]};
-  lay(m,sites,money);const own=forces.map(f=>spawn(m,f));for(const u of own){const h=spec(u).house;if(h)nav.block(u.x,u.z,h[0]+3,h[1]+3,u.turn,u.id)}
+  lay(m,sites,money,oil);const own=forces.map(f=>spawn(m,f));for(const u of own){const h=spec(u).house;if(h)nav.block(u.x,u.z,h[0]+3,h[1]+3,u.turn,u.id)}
   for(const u of own)if(['vehicle','soldier'].includes(spec(u).move))[u.x,u.z]=nav.near(spec(u).move,u.x,u.z);
   for(const o of obstacles){const k=floor(o.x/16)*4096+floor(o.z/16);(m.obstacles.get(k)||m.obstacles.set(k,[]).get(k)).push(o)}
   look(m);return m}

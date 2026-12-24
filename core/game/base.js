@@ -1,6 +1,7 @@
 // Money and bases: supply caches, oil wells, trucks, putting up buildings, power, and making units in them. Only numbers, no drawing.
 // match.js runs it. Orders come in through match.js too.
 import {TYPES,SPECS,spec,UPGRADES,MONEY,MOST,QUEUE,CLEAR,DT} from './rules.js';
+import {price} from './numbers.js';
 import {alive,spawn,give,wrap,facing} from './match.js';
 import {padBusy} from './ammo.js';
 import {berth,freeSlot,slots,based,FOURTH} from './planes.js';
@@ -15,9 +16,11 @@ const DOCK=[19,5.9];                                                 // supply c
 export const edge=(h,x,z)=>{const[l,w]=h.kind?YARD[h.kind]:TYPES[h.type].house,[a,b]=local(h,x,z);return hypot(max(abs(a)-l/2,0),max(abs(b)-w/2,0))};
 
 // ---------- setting out
-export function lay(m,sites,money){m.sides=[0,1].map(()=>({money,earned:money,made:0,used:0,low:false,has:new Set(),paid:new Set()}));
+export function lay(m,sites,money,oil){m.sides=[0,1].map(()=>({money,oil,earned:money,pumped:oil,made:0,used:0,low:false,has:new Set(),paid:new Set()}));
   m.sites=(sites||[]).map((s,i)=>({i,id:s.id,name:s.name,key:s.key,kind:s.kind,home:/^home/.test(s.id)?s.side:-1,x:s.x,z:s.z,turn:s.turn,busy:0,left:s.kind==='cache'?/^home/.test(s.id)?MONEY.home:MONEY.out:0,side:-1,since:0,taking:null,flag:[-1,-1]}));
-  for(const s of m.sites){s.full=s.left;m.nav.block(s.x,s.z,...YARD[s.kind],s.turn,'site'+s.i);if(s.kind==='well'&&s.home>=0){s.side=s.home;s.flag=[s.home,s.home]}}}
+  for(const s of m.sites){s.full=s.left;m.nav.block(s.x,s.z,...YARD[s.kind],s.turn,'site'+s.i)}}
+// both kinds of money at once: supplies and oil
+const pay=(S,T,part=1)=>{S.money-=T.cost*part;S.oil-=(T.oil||0)*part};
 const houses=(m,side)=>m.units.filter(u=>u.side===side&&alive(u)&&spec(u).house);
 export const owns=(m,side,type)=>houses(m,side).some(h=>h.type===type&&done(h));
 export const count=(m,side)=>m.units.reduce((n,u)=>n+(u.side===side&&alive(u)?spec(u).move?1:(u.queue||[]).filter(q=>TYPES[q]).length:0),0);
@@ -41,13 +44,13 @@ const grown=h=>{const n=h.size||0,u=spec(h).upgrades?.[n];return{name:HANGAR[n]|
 export function lacks(m,side,type,h){const T=item(side,type,h),S=m.sides[side];
   if(type==='grow'){if(T.done)return'This airfield is as big as it gets';if(h.queue.includes('grow'))return'It is already growing';if(h.size===3&&based(m,h).some(u=>u.slot===FOURTH))return'The plane in the fourth hangar has no other place to go'}
   if(T.plane){const n=slots(h,type).length,had=based(m,h).filter(u=>u.type===type).length+h.queue.filter(q=>q===type).length;if(!n)return'Needs the big hall';if(had>=n)return'Every hangar has its plane'}
-if(type==='centre'&&houses(m,side).some(h=>h.type==='centre'))return'You already have one';
-  if(T.needs&&!owns(m,side,T.needs))return`Build a ${TYPES[T.needs].name[side].toLowerCase()} first`;if(S.money<T.cost)return`Costs $${T.cost.toLocaleString('en')}`;return''}
+  if(type==='centre'&&houses(m,side).some(h=>h.type==='centre'))return'You already have one';
+  for(const n of T.needs||[])if(!owns(m,side,n))return`Build a ${TYPES[n].name[side].toLowerCase()} first`;const no=S.money<T.cost,dry=S.oil<(T.oil||0);if(no||dry)return`${dry?no?'Not enough supplies or oil':'Not enough oil':'Not enough supplies'}. Costs ${price(T)}`;return''}
 
 // ---------- orders. Each returns true when it was one of these
 export function hear(m,o){const S=m.sides[o.side],no=why=>{m.events.push({kind:'no',side:o.side,why});return true},pick=t=>(o.ids||[]).map(i=>m.byId.get(i)).filter(u=>u&&u.side===o.side&&alive(u)&&(!t||u.type===t));
   if(o.kind==='build'){const T=spec(o);if(!T?.house||![o.x,o.z,o.turn].every(Number.isFinite))return true;let us=pick('engineer');if(!us.length){const all=m.units.filter(u=>u.side===o.side&&u.type==='engineer'&&alive(u)),free=all.filter(u=>u.order.kind==='idle');us=(free.length?free:all).sort((a,b)=>hypot(a.x-o.x,a.z-o.z)-hypot(b.x-o.x,b.z-o.z)||a.id-b.id).slice(0,1)}
-    if(!us.length)return no('You need engineers to build');const why=lacks(m,o.side,o.type)||fits(m,o.side,o.type,o.x,o.z,o.turn);if(why)return no(why);S.money-=T.cost;
+    if(!us.length)return no('You need engineers to build');const why=lacks(m,o.side,o.type)||fits(m,o.side,o.type,o.x,o.z,o.turn);if(why)return no(why);pay(S,T);
     const h=spawn(m,{side:o.side,type:o.type,x:o.x,z:o.z,turn:o.turn});h.built=0;h.health=T.health*.1;m.nav.block(h.x,h.z,T.house[0]+3,T.house[1]+3,h.turn,h.id);m.events.push({kind:'placed',id:h.id});
     // your own units step off the ground
     for(const u of m.units)if(u.side===o.side&&alive(u)&&!u.in&&['vehicle','soldier'].includes(spec(u).move)&&u.order.kind==='idle'&&!us.includes(u)&&edge(h,u.x,u.z)<4){const[x,z]=m.nav.near(spec(u).move,...at(h,T.house[0]/2+14,(u.id%5-2)*5));give(m,u,{kind:'move',x,z});m.waiting.push(u.id)}
@@ -59,11 +62,11 @@ export function hear(m,o){const S=m.sides[o.side],no=why=>{m.events.push({kind:'
   const h=m.byId.get(o.from);
   if(o.kind==='train'){const T=h&&spec(h)?.house&&item(o.side,o.type,h);if(!h||h.side!==o.side||!alive(h)||!T||!spec(h).makes?.includes(o.type))return true;if(!done(h))return no('It isn\'t finished yet');if(h.queue.length>=QUEUE)return no('That building is busy enough');
     if(UPGRADES[o.type]&&(S.has.has(o.type)||houses(m,o.side).some(b=>b.queue.includes(o.type))))return no('You already have that');if(spec(o)&&count(m,o.side)>=MOST)return no(`${MOST} units is the most you can have`);
-    const why=lacks(m,o.side,o.type,h);if(why)return no(why);S.money-=T.cost;h.queue.push(o.type);return true}
-  if(o.kind==='drop'){if(h&&h.side===o.side&&alive(h)&&h.queue?.[o.index]){const[t]=h.queue.splice(o.index,1);S.money+=item(o.side,t,h).cost;if(!o.index)h.work=0}return true}
+    const why=lacks(m,o.side,o.type,h);if(why)return no(why);pay(S,T);h.queue.push(o.type);return true}
+  if(o.kind==='drop'){if(h&&h.side===o.side&&alive(h)&&h.queue?.[o.index]){const[t]=h.queue.splice(o.index,1);pay(S,item(o.side,t,h),-1);if(!o.index)h.work=0}return true}
   if(o.kind==='rally'){if(h&&h.side===o.side&&Number.isFinite(o.x+o.z)){h.rally=[o.x,o.z];h.fetch=o.site!==undefined&&m.sites[o.site]?.kind==='cache'?o.site:undefined}return true}
   // before it is finished all the money comes back, afterwards half. The command centre can't be sold
-  if(o.kind==='sell'){if(h&&h.side===o.side&&alive(h)&&spec(h).house&&h.type!=='centre'){if(h.type==='airfield'&&based(m,h).length)return no('Planes still live here');S.money+=done(h)?spec(h).cost*MONEY.sell:spec(h).cost;for(const q of h.queue)S.money+=item(o.side,q,h).cost;h.queue=[];h.health=0;h.died=m.t;h.sold=true;h.order={kind:'dead'};m.nav.open(h.id);m.events.push({kind:'sold',id:h.id})}return true}
+  if(o.kind==='sell'){if(h&&h.side===o.side&&alive(h)&&spec(h).house&&h.type!=='centre'){if(h.type==='airfield'&&based(m,h).length)return no('Planes still live here');pay(S,spec(h),done(h)?-MONEY.sell:-1);for(const q of h.queue)pay(S,item(o.side,q,h),-1);h.queue=[];h.health=0;h.died=m.t;h.sold=true;h.order={kind:'dead'};m.nav.open(h.id);m.events.push({kind:'sold',id:h.id})}return true}
   return false}
 
 // ---------- every step
@@ -88,23 +91,25 @@ const nearest=(m,h,far=1e9)=>m.sites.filter(s=>s.kind==='cache'&&s.left>0&&hypot
 const seek=(m,u,x,z)=>{const o=u.order;if(!u.path&&!m.waiting.includes(u.id)&&(o.x!==x||o.z!==z||m.t-(u.asked??-9)>2)){o.x=x;o.z=z;m.waiting.push(u.id)}};
 // one truck at a time in the lane and at the dock. The place is free again when that truck is dead, or doing something else
 const mine=(m,p,u,what)=>{const b=m.byId.get(p.busy);if(b&&b!==u&&alive(b)&&b.order.kind==='gather'&&b.order.in===what)return false;p.busy=u.id;u.order.in=what;return true};
+// nothing solid on the last straight stretch. If there is, the truck keeps to its route a little longer
+const clear=(m,u,x,z)=>{const n=Math.ceil(hypot(x-u.x,z-u.z)/2);for(let i=1;i<=n;i++)if(m.nav.solid('vehicle',u.x+(x-u.x)*i/n,u.z+(z-u.z)*i/n))return false;return true};
 function haul(m,u){const o=u.order;if(u.legs?.length)return;const s=m.sites[o.site];
   if(o.phase==='go'){if(!s.left){const next=nearest(m,s,420);if(next){o.site=next.i;u.path=null;return}u.order={kind:'idle'};u.path=null;m.events.push({kind:'empty',id:u.id,site:s.i});return}
-    const e=local(s,u.x,u.z)[0]>0?1:-1,[x,z]=at(s,e*LANE[0],4.6),d=hypot(x-u.x,z-u.z);if(d>16){seek(m,u,...m.nav.near('vehicle',x,z));return}u.path=null;if(!mine(m,s,u,'lane'))return;u.legs=[[x,z],at(s,LANE[1],4.6)];o.end=e;o.phase='load';u.wait=0;return}
+    const e=local(s,u.x,u.z)[0]>0?1:-1,[x,z]=at(s,e*LANE[0],4.6),d=hypot(x-u.x,z-u.z),by=m.nav.near('vehicle',x,z);if(d>16||hypot(by[0]-u.x,by[1]-u.z)>3&&!clear(m,u,x,z)){seek(m,u,...by);return}u.path=null;if(!mine(m,s,u,'lane'))return;u.legs=[[x,z],at(s,LANE[1],4.6)];o.end=e;o.phase='load';u.wait=0;return}
   if(o.phase==='load'){if((u.wait+=DT)<MONEY.loading)return;u.load=min(MONEY.truck,s.left);s.left-=u.load;u.legs=[at(s,-o.end*LANE[0],4.6)];o.phase='leave';if(!s.left)m.events.push({kind:'dry',site:s.i});return}
   if(o.phase==='leave'){o.in='';o.phase=u.load?'home':'go'}
   if(o.phase==='home'){const c=houses(m,u.side).filter(h=>h.type==='supply'&&done(h)).sort((a,b)=>hypot(a.x-u.x,a.z-u.z)-hypot(b.x-u.x,b.z-u.z)||a.id-b.id)[0];if(!c){u.path=null;return}
     const D=TYPES.supply.door[u.side],[x,z]=at(c,DOCK[0],D[1]),d=hypot(x-u.x,z-u.z);if(o.to!==c.id){o.to=c.id;u.path=null}if(d>14){seek(m,u,...m.nav.near('vehicle',x,z));return}u.path=null;if(!mine(m,c,u,'dock'))return;u.legs=[[x,z],[...at(c,DOCK[1],D[1]),true]];c.open=4;o.phase='dock';u.wait=0;return}
   if(o.phase==='dock'){const c=m.byId.get(o.to);if(!c||!alive(c)){u.legs=[];o.in='';o.phase='home';return}c.open=2;if((u.wait+=DT*(m.sides[u.side].low?.5:1))<MONEY.unloading)return;earn(m,u.side,u.load);m.events.push({kind:'paid',side:u.side,sum:u.load,x:u.x,z:u.z});u.load=0;u.legs=[at(c,DOCK[0],D2(c))];o.phase='away';return}
   if(o.phase==='away'){o.in='';o.phase='go'}}
-const D2=c=>TYPES.supply.door[c.side][1],earn=(m,side,n)=>{m.sides[side].money+=n;m.sides[side].earned+=n};
+const D2=c=>TYPES.supply.door[c.side][1],earn=(m,side,n)=>{m.sides[side].money+=n;m.sides[side].earned+=n},gush=(m,side,n)=>{m.sides[side].oil+=n;m.sides[side].pumped+=n};
 
 // ---------- oil wells
-function pump(m,s){if(s.side>=0&&(s.since+=DT)>=MONEY.every){s.since-=MONEY.every;earn(m,s.side,MONEY.again);m.events.push({kind:'paid',side:s.side,sum:MONEY.again,x:s.x,z:s.z,oil:true})}
+function pump(m,s){if(s.side>=0&&(s.since+=DT)>=MONEY.every){s.since-=MONEY.every;gush(m,s.side,MONEY.again);m.events.push({kind:'paid',side:s.side,sum:MONEY.again,x:s.x,z:s.z,oil:true})}
   const on=[false,false],here=[false,false];for(const u of m.units)if(alive(u)&&!u.in&&spec(u).move==='soldier'&&edge(s,u.x,u.z)<9){here[u.side]=true;if(u.order.kind==='capture'&&u.order.site===s.i)on[u.side]=true}
   if(s.taking&&!on[s.taking.side])s.taking=null;if(!s.taking){const side=on.findIndex((v,i)=>v&&i!==s.side);if(side<0)return;s.taking={side,t:0};if(s.side>=0)m.events.push({kind:'taking',site:s.i,side:s.side})}
   if(here[1-s.taking.side])return;                                  // both sides on the yard: nobody gains
-  if((s.taking.t+=DT)<MONEY.capture)return;const side=s.taking.side;s.side=side;s.flag[side]=side;s.since=0;s.taking=null;const S=m.sides[side];if(!S.paid.has(s.i)){S.paid.add(s.i);earn(m,side,MONEY.first)}
+  if((s.taking.t+=DT)<MONEY.capture)return;const side=s.taking.side;s.side=side;s.flag[side]=side;s.since=0;s.taking=null;const S=m.sides[side];if(!S.paid.has(s.i)){S.paid.add(s.i);gush(m,side,MONEY.first);m.events.push({kind:'paid',side,sum:MONEY.first,x:s.x,z:s.z,oil:true})}
   m.events.push({kind:'taken',site:s.i,side});for(const u of m.units)if(u.side===side&&u.order.kind==='capture'&&u.order.site===s.i)u.order={kind:'idle'}}
 
 // ---------- engineers. A second team works half as fast again, and so does each one after

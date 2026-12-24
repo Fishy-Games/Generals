@@ -18,18 +18,18 @@ export const TYPES={
   engineer:{name:['Combat Engineers','Sappers'],ids:['combat-engineer','sapper'],role:'Engineers',sign:'engineer',works:true,move:'soldier',radius:2.6,good:'Putting up and repairing buildings',weak:'Everything. They can\'t fight'},
   truck:{name:['HEMTT Supply Truck','KamAZ Supply Truck'],ids:['hemtt','kamaz-6350'],role:'Supply truck',sign:'truck',works:true,move:'vehicle',radius:4,good:'Bringing supplies home',weak:'Everything. It can\'t fight'},
   // buildings. house: length and width. power: made, or used when it is less than 0. makes: what comes out. door: how far along and across the way out is, for each side.
-  // needs: what has to stand first
+  // needs: what has to stand first, in this order
   centre:{...house('Command Centre','command-centre','hq',[20.1,17.2]),role:'Makes engineers',makes:['engineer'],door:[[8,-1.2],[8,-1.4]]},
-  supply:{...house('Supply Centre','supply-centre','supply',[23,19.2]),role:'Turns supplies into money',makes:['truck'],door:[[5.9,-1.9],[5.9,.95]]},
+  supply:{...house('Supply Centre','supply-centre','supply',[23,19.2]),role:'Brings in supplies',makes:['truck'],door:[[5.9,-1.9],[5.9,.95]]},
   power:{...house('Power Plant','power-plant','power',[20.1,17.2]),role:'Powers the base',makes:[]},
   barracks:{...house('Barracks','barracks','barracks',[18,19.6]),role:'Makes soldiers',makes:['squad','rocket','flags'],door:[[7,0],[7,0]]},
-  factory:{...house('War Factory','war-factory','factory',[22.6,19]),role:'Makes vehicles',needs:'power',makes:['tank','carrier','air'],door:[[-1.5,-.7],[-1.5,-.7]]},
-  heliport:{...house('Heliport','heliport','heliport',[44,40]),role:'Makes helicopters',needs:'power',makes:['heli'],door:[[2,-2.5],[2,-2.5]]},
+  factory:{...house('War Factory','war-factory','factory',[22.6,19]),role:'Makes vehicles',needs:['barracks','power'],makes:['tank','carrier','air'],door:[[-1.5,-.7],[-1.5,-.7]]},
+  heliport:{...house('Heliport','heliport','heliport',[44,40]),role:'Makes helicopters',needs:['power'],makes:['heli'],door:[[2,-2.5],[2,-2.5]]},
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the start, so it can always grow. rough: how uneven the ground may be, in metres
-  airfield:{...house('Airfield','airfield','airfield',[98.6,150.6]),mid:[13,-40],rough:2.4,role:'Makes and keeps planes',needs:'factory',makes:['jet','giant','grow']}};
+  airfield:{...house('Airfield','airfield','airfield',[98.6,150.6]),mid:[13,-40],rough:2.4,role:'Makes and keeps planes',needs:['factory'],makes:['jet','giant','grow']}};
 export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Object.keys(TYPES).filter(k=>TYPES[k].move&&!TYPES[k].works);
-// Money. Decided: caches and wells stand at home and at important places on the map, supplies turn into money at a supply centre,
-// capturing takes 1 minute and pays a sum at once, then $200 again and again. Upgrades are bought once, for a whole side
+// Money. Decided: there are two kinds. Supplies, shown in dollars, come from the caches by truck. Oil comes from the wells. Both stand at home and at important places on the map,
+// and every well has to be captured, the one at home too. That takes 1 minute and pays a sum of oil at once, then 200 again and again. Upgrades are bought once, for a whole side
 // LEVELS: how the computer plays. think: seconds between its decisions. trucks: how many it keeps for each supply centre. wells: how many oil wells it goes for.
 // first and gap: seconds before its first attack, and between attacks. send: how many units go the first time, and how many more each time after.
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees, moves and shoots by the same rules
