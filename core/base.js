@@ -201,7 +201,7 @@ export function turf(b,f,n,mats,seed=1){const R=dice(seed*4513);for(let i=0;i<n;
 export function archShed(b,L,r,mat,dark,ribs=44){for(let i=0;i<ribs;i++){const x0=-L/2+i*L/ribs,x1=x0+L/ribs,xm=(x0+x1)/2,o=.028,ring=(x,R)=>u=>[x,sin(u*PI)*R,cos(u*PI)*R];for(const[a,c,p,q]of[[x0,xm,r-o,r+o],[xm,x1,r+o,r-o]]){const A=ring(a,p),C=ring(c,q);surface(b,(u,v)=>{const P=A(v),Q=C(v);return P.map((t,k)=>t+(Q[k]-t)*(1-u))},1,14,mat,true)}}
   for(const x of[-L/2,0,L/2])b.tube([...Array(15).keys()].map(i=>[x,sin(i/14*PI)*(r+.01),cos(i/14*PI)*(r+.01)]),.045,dark,6,28);for(const s of[-1,1])b.box(0,.05,s*r,L,.12,.16,.012,dark);return b}
 
-// ---------- added for the war factories: ribbed cladding, brickwork, steel windows, steel frames, cranes, spare parts and shop floor kit
+// ---------- added for the war factories: ribbed cladding, factoryBrick, steel windows, steel frames, cranes, spare parts and shop floor kit
 export const SAFETY=mix(BRASS,WHT,.20,{r:.85,m:0,p:.35}); // faded yellow for floor lines and guards
 // box with plain edges: 12 triangles instead of 44, for small or dark things nobody sees close up
 export function plain(b,x,y,z,sx,sy,sz,mat){sx/=2;sy/=2;sz/=2;for(const[n,u,v]of[[[1,0,0],[0,0,-1],[0,1,0]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]]){const N=V(...n),P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([p,q])=>V(x+(n[0]+u[0]*p+v[0]*q)*sx,y+(n[1]+u[1]*p+v[1]*q)*sy,z+(n[2]+u[2]*p+v[2]*q)*sz));b.fan(P,[N,N,N,N],mat,0)}return b}
@@ -212,9 +212,9 @@ export function ribbed(b,L,y0,y1,{holes=[],t=.22,mat,core,pitch=.30,rib=.15,out=
   return b}
 // one raised fold in a metal sheet: a face and two sloping sides
 export function fold(b,u,y0,y1,w,out,mat){const a=w/2,c=w*.32,q=(x0,z0,x1,z1,e)=>{const n=V(z0-z1,0,x1-x0).normalize();b.fan([V(x0,y0,z0),V(x1,y0,z1),V(x1,y1,z1),V(x0,y1,z0)],[n,n,n,n],mat,e)};q(u-a,0,u-c,out,.5);q(u-c,out,u+c,out,0);q(u+c,out,u+a,0,.5);return b}
-// running-bond brickwork over a mortar wall, same frame and holes as wall(). Every brick is one flat face, with its own tone.
+// running-bond factoryBrick over a mortar wall, same frame and holes as wall(). Every brick is one flat face, with its own tone.
 // top(u) gives a sloping upper edge; the wall behind the bricks is then up to the caller
-export function brickwork(b,L,y0,y1,{holes=[],t=.38,mats,mortar,w=.26,h=.088,joint=.012,seed=1,top}={}){const R=dice(seed*611),N=V(0,0,1),z=.004;
+export function factoryBrick(b,L,y0,y1,{holes=[],t=.38,mats,mortar,w=.26,h=.088,joint=.012,seed=1,top}={}){const R=dice(seed*611),N=V(0,0,1),z=.004;
   for(const[u0,u1,v0,v1]of pieces([0,L,...holes.flatMap(q=>[q[0],q[1]])],[y0,y1,...holes.flatMap(q=>[q[2],q[3]])],holes))if(!top)b.box((u0+u1)/2,(v0+v1)/2,-t/2,u1-u0,v1-v0,t,.001,mortar);
   const face=(a,c,d,e,m)=>{if(c-a>.03&&e-d>.02)b.fan([V(a,d,z),V(c,d,z),V(c,e,z),V(a,e,z)],[N,N,N,N],m,0)};
   for(let r=0,y=y0;y<y1-.02;r++,y+=h)for(let u=r%2?-w/2:0;u<L;u+=w){const m=shade(mats[(R()*mats.length)|0],.80+R()*.36);let a=max(0,u)+joint/2,c=min(L,u+w)-joint/2,d=y+joint/2,e=min(top?min(y1,top((a+c)/2)):y1,y+h)-joint/2,gone=false;

@@ -52,7 +52,7 @@ function slab(b){
 function hall(b){
   const L=X1-X0,W=Z1-Z0,cut=(H,a,c)=>H.filter(h=>h[2]<c&&h[3]>a).map(([p,q,v,w])=>[p,q,max(a,v),min(c,w)]);
   const win=f=>WX.map(x=>f==='right'?x-X0:X1-x).map(u=>[u-WW/2,u+WW/2,...WY]),front=[[Z1-DZ-DW/2,Z1-DZ+DW/2,S-.02,DH],[.62,1.57,S-.02,S+2.1]],back=[[1.0,1.95,S-.02,S+2.1],[3.2,5.4,3.0,6.4],[6.6,8.8,3.0,6.4]];
-  const side=(f,x,z,len,H,seed,top)=>onWall(b,f,x,0,z,b=>{K.wall(b,len,S,PL,{mat:PLINTH,core:CAST,holes:cut(H,S-.02,PL),t:T,pitch:2.7,bolt:false,skin:.07,gap:.02,bevel:.016});K.brickwork(b,len,PL,VA,{holes:cut(H,PL,VA),t:T,mats:BRICK,mortar:MORTAR,seed});if(top)K.brickwork(b,len,VA,PK,{mats:BRICK,mortar:MORTAR,seed:seed+7,top})});
+  const side=(f,x,z,len,H,seed,top)=>onWall(b,f,x,0,z,b=>{K.wall(b,len,S,PL,{mat:PLINTH,core:CAST,holes:cut(H,S-.02,PL),t:T,pitch:2.7,bolt:false,skin:.07,gap:.02,bevel:.016});K.factoryBrick(b,len,PL,VA,{holes:cut(H,PL,VA),t:T,mats:BRICK,mortar:MORTAR,seed});if(top)K.factoryBrick(b,len,VA,PK,{mats:BRICK,mortar:MORTAR,seed:seed+7,top})});
   side('front',X1,Z1,W,front,1);side('back',X0,Z0,W,back,2);side('right',X0,Z1,L,win('right'),3,u=>roofAt(X0+u)-.06);side('left',X1,Z0,L,win('left'),4,u=>roofAt(X1-u)-.06);
   // saw-tooth gables: wall behind the bricks, copings
   for(const s of[-1,1]){const z=s>0?Z1:Z0;for(let i=0;i<N;i++){const a=XB[i],c=XB[i+1],pr=[[a,VA],[c,VA],[c,PK-.02]];b.prism(pr,s>0?z-T:z,s>0?z:z+T,.003,MORTAR);
@@ -140,7 +140,7 @@ function lathe(b,m){for(const s of[-1,1])b.box(s*.95,.36,.42,.55,.72,.60,.03,m);
 // boiler house, chimney and the welding corner along the left side
 function annex(b){
   const x0=-9.9,x1=-4.3,z0=-9.05,z1=Z0-.06,h=3.3,W=z1-z0;
-  const side=(f,x,z,len,holes,seed)=>onWall(b,f,x,0,z,b=>K.brickwork(b,len,S,h,{holes,t:.25,mats:BRICK,mortar:MORTAR,seed}));side('left',x1,z0,x1-x0,[[.8,2.0,1.4,2.3],[3.0,3.95,S-.02,S+2.1]],11);side('front',x1,z1,W,[[.8,1.9,1.4,2.3]],12);side('back',x0,z0,W,[],13);
+  const side=(f,x,z,len,holes,seed)=>onWall(b,f,x,0,z,b=>K.factoryBrick(b,len,S,h,{holes,t:.25,mats:BRICK,mortar:MORTAR,seed}));side('left',x1,z0,x1-x0,[[.8,2.0,1.4,2.3],[3.0,3.95,S-.02,S+2.1]],11);side('front',x1,z1,W,[[.8,1.9,1.4,2.3]],12);side('back',x0,z0,W,[],13);
   b.box((x0+x1)/2,h+.08,(z0+z1)/2-.06,x1-x0+.4,.22,W+.24,.025,CAST);b.box((x0+x1)/2,h+.20,(z0+z1)/2-.05,x1-x0+.1,.03,W,.006,ROOF);for(const x of[x0,x1])b.box(x,(S+h)/2,z0,.30,h-S,.30,.02,CAST);
   onWall(b,'left',x1-1.4,1.85,z0,b=>K.windowUnit(b,GRN,GRN2,{w:1.2,h:.9,shutter:false,n:3}));onWall(b,'left',x1-3.475,S,z0,b=>K.door(b,GRN,GRN2,{slit:false}));onWall(b,'front',x1,1.85,z1-1.35,b=>K.louvre(b,1.1,.9,DARK,GRN2));
   // brick chimney: rings of slightly different brick, steel hoops, ladder, lightning rod
