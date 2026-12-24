@@ -30,7 +30,7 @@ const HULL=rows([[0,.985,.010,.010,.012],[.03,.99,.040,.034,.07],[.12,.995,.095,
 const SCOOP=rows([[6.82,.83,.13,.105,.185,2.4,3],[6.88,.83,.14,.125,.205,2.4,3],[7.05,.83,.15,.145,.215,2.4,3],[7.30,.835,.16,.150,.215,2.4,3],[7.47,.85,.16,.150,.195,2.4,3]]);
 const hull=(d,a,o=0)=>HULL(X(d),a,o),scoop=(d,a,o=0)=>SCOOP(X(d),a,o),IN=d=>[X(d),HULL.at(X(d)).y+.08,0];
 // wheel wells: distance from the nose, where the leg's own slot ends, and the angle round the body where the opening stops
-const MW={d:[4.38,5.80],slot:4.72,a:2.10,top:1.325,in:.76},NW={d:[1.97,3.14],slot:2.26,a:2.76,top:1.29,in:1};
+const MW={d:[4.27,5.86],slot:4.58,a:2.10,top:1.312,in:.80},NW={d:[1.97,3.14],slot:2.26,a:2.76,top:1.29,in:1};
 const inWell=(W,d,a)=>d>W.d[0]&&d<W.d[1]&&abs(a)>W.a;
 
 // ---------- thin surfaces: le(h), te(h), half thickness half(h) and place(h,d,q), where q is the distance off the middle plane
@@ -73,7 +73,10 @@ function body(b){
     for(const[d,a]of[[6.62,1.18],[6.62,1.62]]){const f=(D,A)=>hull(D,A);panel(b,f,[d,d+.17],[a-.09,a+.09],[X(d),1.1,0],GRY2,{h:.012,nu:4,nv:3,bevel:.014});panel(b,f,[d-.004,d+.05],[a-.06,a+.06],[X(d),1.1,0],HOLE,{h:.0145,nu:2,nv:3,bevel:.004})}})
 }
 function wings(b){sides(b,s=>{
-  const W=WING,g=.010,one=(z0,z1,z,o)=>foil(b,W,steps(z0,z1,max(1,Math.round((z1-z0)/.40)),.45,.6,.75),W.le,z,GRY,o),cut=z=>hW(z)-g;
+  const W=WING,g=.010,one=(z0,z1,z,o)=>foil(b,W,steps(z0,z1,max(1,Math.round((z1-z0)/.40)),.45,.6,.75),W.le,z,GRY,o),cut=z=>hW(z)+.008; // the fixed part reaches just over the round nose of each flap, so no light shows through
+ 
+  // the top of the wing runs on into the shoulder of the body, which closes the gap above the root
+  sheet(b,(z,v)=>onFoil(W,1)(z,mix(W.le(z),W.te(z),v)),steps(.09,.297,3),VS,GRY,{face:[X(4.5),1,.2]});
   one(.295,FLAP[0]-g,W.te);one(FLAP[0]-g,FLAP[1]+g,cut);one(FLAP[1]+g,AIL[0]-g,W.te);one(AIL[0]-g,AIL[1]+g,cut);foil(b,W,[AIL[1]+g,7.85,7.96,8.01,8.05,8.08,SPAN],W.le,W.te,GRY,{tip:SPAN});
   for(const q of[1,-1]){const f=onFoil(W,q),I=[X(4.6),1.30,4];
     foilStrip(b,f,I);for(const z of[1.95,5.9])seam(b,f,[[z,W.le(z)+.05],[z,hW(z)-.03]],I,LINE);for(const z of[FLAP[0]-g,FLAP[1]+g,AIL[0]-g,AIL[1]+g])joint(b,f,W,z,hW(z)-g,I);joint(b,f,W,4.0,W.te(4)-.01,I);seam(b,f,[[.8,4.42],[7.74,4.48]],I,LINE,{w:.007});
@@ -92,7 +95,7 @@ function wings(b){sides(b,s=>{
 function foilStrip(b,f,I){sheet(b,(z,v)=>{const d=WING.le(z)+v,p=f(z,d);return p.add(V(.003,(p.y>WING.place(z,d,0).y?1:-1)*.0025,0))},steps(.95,7.66,18),[.0,.005,.015,.035,.06],PAN,{face:I})}
 // a joint line across a thin surface, close-set at the front where the skin curves most
 const joint=(b,f,S,h,end,I)=>seam(b,f,[.0005,.004,.012,.03,.07,.14,.26,.42,.6,.8,1].map(t=>[h,mix(S.le(h),end,t)]),I,LINE,{w:.016,h:.003});
-function tail(b){sides(b,s=>{const F=TAIL,cut=h=>hT(h)-.009;foil(b,F,[0,.2,RV[0]-.01],F.le,F.te,GRY);foil(b,F,[RV[0]-.01,.8,1.25,1.8,RV[1]+.01],F.le,cut,GRY);foil(b,F,[RV[1]+.01,2.42,2.48,2.51,2.535,TOP],F.le,F.te,GRY,{tip:TOP});
+function tail(b){sides(b,s=>{const F=TAIL,cut=h=>hT(h)+.006;foil(b,F,[0,.2,RV[0]-.01],F.le,F.te,GRY);foil(b,F,[RV[0]-.01,.8,1.25,1.8,RV[1]+.01],F.le,cut,GRY);foil(b,F,[RV[1]+.01,2.42,2.48,2.51,2.535,TOP],F.le,F.te,GRY,{tip:TOP});
   for(const q of[1,-1]){const f=onFoil(F,q),I=F.place(1.2,7.2,0).toArray();for(const h of[RV[0]-.01,RV[1]+.01])joint(b,f,F,h,hT(h)-.009,I);studs(b,f,[.5,hT(.5)-.045],[2.3,hT(2.3)-.045],26,I,.006);studs(b,f,[.5,F.le(.5)+.16],[2.3,F.le(2.3)+.10],26,I,.006);seam(b,f,[[1.02,F.le(1.02)+.03],[1.02,hT(1.02)-.02]],I,LINE,{w:.007});
     // access plate near the foot of each fin
     const pf=(d,h)=>f(h,d);panel(b,pf,[F.le(.72)+.20,F.le(.72)+.43],[.56,.90],I,GRY,{h:.0035,back:.002,nu:3,nv:3});for(const h of[.59,.87])studs(b,f,[h,F.le(.72)+.225],[h,F.le(.72)+.405],4,I,.005)}
@@ -119,6 +122,10 @@ function details(b){
     // scoop: joint, latches
     seam(b,c,steps(H-.2,PI,14).map(a=>[7.16,a]),[X(7.1),.83,0],LINE,{w:.008});studs(b,c,[7.12,1.7],[7.12,3.0],9,[X(7.1),.83,0],.006);studs(b,c,[7.20,1.7],[7.20,3.0],9,[X(7.1),.83,0],.006)
   });
+  // thin metal strips along the nose cover, which lead lightning away, each held by small screws
+  for(const a of[-.95,-.48,0,.48,.95]){seam(b,f,steps(.62,1.68,12).map(d=>[d,a]),[X(1.2),1,0],STEEL,{w:.011,h:.004});studs(b,f,[.66,a],[1.64,a],8,[X(1.2),1,0],.008)}
+  // wind vane and a short aerial on top of the nose cover
+  {const y=f(1.06,.24);b.prism([[y.x+.05,y.y-.02],[y.x-.01,y.y+.10],[y.x-.045,y.y+.10],[y.x-.055,y.y-.02]],y.z-.006,y.z+.006,.002,PAN)}
   // fixed camera in the tip of the nose, for take-off and landing
   {const p=f(.10,0);b.box(X(.10),p.y+.012,0,.10,.055,.075,.012,DARK);b.at(X(.052),p.y+.016,0).lathe([[-.02,.022],[.006,.022],[.009,.017],[.003,.016]],18,GUNM).lathe([[.004,.016],[.006,0]],16,GLASS).pop()}
   // top: two navigation discs, a blade aerial, a whip, and the orange-red beacon on its hump between the fins
@@ -129,7 +136,7 @@ function details(b){
   // belly: aerials, a drain, and the radio dish in its pod on a short pylon
   for(const[d,h]of[[3.40,.10],[3.98,.12],[6.44,.09]]){const y=f(d,PI).y;b.prism([[X(d)+.085,y+.02],[X(d)+.005,y-h],[X(d)-.055,y-h],[X(d)-.085,y+.02]],-.008,.008,.003,GRY2)}
   panel(b,f,[3.36,3.80],[2.62,2*PI-2.62],[X(3.6),1.1,0],GRY,{h:.004,nu:3,nv:6});
-  {const x=X(6.10),oval=(a,w,y,x0)=>[...Array(12).keys()].map(i=>{const t=i*PI/6;return[x0+cos(t)*a,y,sin(t)*w]});b.loft(oval(.20,.060,.90,x+.02),oval(.115,.040,.66,x-.03),.004,GRY);b.loft(oval(.115,.040,.668,x-.03),oval(.17,.13,.615,x-.03),.004,GRY);
+  {const x=X(6.18),oval=(a,w,y,x0)=>[...Array(12).keys()].map(i=>{const t=i*PI/6;return[x0+cos(t)*a,y,sin(t)*w]});b.loft(oval(.20,.060,.90,x+.02),oval(.115,.040,.66,x-.03),.004,GRY);b.loft(oval(.115,.040,.668,x-.03),oval(.17,.13,.615,x-.03),.004,GRY);
     b.at(x-.03,.59,0,0,0,H,[1,1,.80]).lathe([[-.085,0],[-.080,.09],[-.060,.150],[-.030,.182],[-.012,.188]],40,DOME).lathe([[-.012,.188],[-.010,.192],[.006,.192],[.010,.186],[.030,.160],[.040,.110],[.040,0]],40,GRY).pop();for(let i=0;i<12;i++){const t=i*PI/6;b.at(x-.03+cos(t)*.174,.617,sin(t)*.139).post(0,-.004,0,.006,.008,STEEL,6,.002).pop()}}
   // mount for the camera ball
   b.at(X(BALL[0]),.872,0,0,0,H).lathe([[-.02,0],[-.02,.176],[0,.190],[.05,.200],[.06,.200]],40,GRY2).pop()}
@@ -162,15 +169,15 @@ function prop(b){const{x,y,r}=PROP;b.at(x,y,0);
 const surf=(S,[h0,h1],hinge,n)=>b=>{foil(b,S,steps(h0,h1,n),hinge,S.te,GRY,{round:1});for(const q of[1,-1]){const f=onFoil(S,q),m=(h0+h1)/2,I=S.place(m,mix(hinge(m),S.te(m),.5),0).toArray();for(let i=1;i<4;i++){const h=mix(h0,h1,i/4);seam(b,f,[[h,hinge(h)+.04],[h,S.te(h)-.015]],I,LINE,{w:.006})}studs(b,f,[h0+.05,hinge(h0+.05)+.05],[h1-.05,hinge(h1-.05)+.045],Math.round((h1-h0)*9),I,.006)}};
 
 // ---------- landing gear
-const WR=.195,WT=.125,MG={p:[X(4.52),.965,.145],w:[X(4.74),WR,1.20]},NG={p:[X(2.10),.985,0],w:[X(2.08),.175,0],r:.175};
-function mainLeg(b){const[x,y,z]=MG.p,[wx,wy,wz]=MG.w,k=t=>[mix(x,wx,t),mix(y,wy+.025,t),mix(z,wz-.150,t)],off=(t,o,u=.010)=>{const p=k(t);return[p[0]+o,p[1]+u,p[2]]};
+const WR=.195,WT=.11,MG={p:[X(4.40),.955,.16],w:[X(4.62),WR,1.05]},NG={p:[X(2.10),.985,0],w:[X(2.08),.175,0],r:.175};
+function mainLeg(b){const[x,y,z]=MG.p,[wx,wy,wz]=MG.w,k=t=>[mix(x,wx,t),mix(y,wy+.025,t),mix(z,wz-.105,t)],off=(t,o,u=.010)=>{const p=k(t);return[p[0]+o,p[1]+u,p[2]]};
   b.at(x,y,z).cyl(-.10,.10,.040,GUNM,20,.006).pop();
   // a flat tapering leg, then the sliding tube, collars and a scissor link
   beam(b,k(.02),k(.80),.085,.052,GRY,[0,1,1],.016);b.bar(k(.76),k(1),.024,STEEL,18);for(const t of[.10,.79])beam(b,k(t-.02),k(t+.02),.100,.066,GUNM,[0,1,1],.010);
   const m=off(.90,-.095,.03);beam(b,off(.80,-.045),m,.030,.014,GUNM,[0,1,1],.003);beam(b,m,off(.985,-.03),.030,.014,GUNM,[0,1,1],.003);
   b.tube([k(.08),off(.3,.030,.038),off(.6,.030,.038),off(.80,.040,.030),off(.92,.055,.02),[wx+.04,wy+.04,wz-.08]],.0055,RUB,6,16);for(const t of[.25,.45,.65])b.box(...off(t,.030,.036),.022,.012,.018,.002,STEEL);
   // axle block, axle and brake
-  b.box(wx,wy+.012,wz-.145,.085,.092,.075,.014,GUNM);across(b,wx,wy,wz-.150,b=>{b.cyl(0,.20,.020,STEEL,16);b.lathe([[.036,0],[.036,.072],[.044,.084],[.085,.084],[.092,.072],[.092,0]],26,GUNM)});for(let i=0;i<6;i++)across(b,wx+cos(i*PI/3)*.068,wy+sin(i*PI/3)*.068,wz-.122,b=>b.cyl(0,.016,.009,STEEL,6,.002))}
+  b.box(wx,wy+.012,wz-.103,.085,.092,.058,.012,GUNM);across(b,wx,wy,wz-.110,b=>{b.cyl(0,.145,.020,STEEL,16);b.lathe([[.026,0],[.026,.072],[.032,.084],[.078,.084],[.085,.072],[.085,0]],26,GUNM)});for(let i=0;i<6;i++)across(b,wx+cos(i*PI/3)*.068,wy+sin(i*PI/3)*.068,wz-.088,b=>b.cyl(0,.010,.009,STEEL,6,.002))}
 function noseLeg(b){const[x,y]=NG.p,[wx,wy]=NG.w,k=t=>[mix(x,wx,t),mix(y,wy,t),0],e=[wx+.02,wy+.235];
   b.at(x,y,-.105,0,-H,0).cyl(0,.21,.032,GUNM,18,.005).pop();b.bar(k(0),k(.46),.036,GRY,18);b.bar(k(.44),[e[0],e[1]+.02,0],.025,STEEL,16);b.at(...k(.45),0,0,-H).cyl(-.028,.028,.046,GUNM,18,.005).pop();b.at(...k(.12),0,0,-H).cyl(-.022,.022,.046,GUNM,18,.005).pop();
   // folding brace at the back, the coil spring, then a trailing fork that carries the wheel
@@ -185,12 +192,12 @@ function wheel(b){const[x,y,z]=MG.w,r=WR,h=WT/2;b.at(x,y,z,0,-H,0);b.lathe([[-h*
   for(const s of[1,-1])for(let i=0;i<8;i++){const a=i/8*2*PI;b.at(h*.21*s,cos(a)*r*.27,sin(a)*r*.27).lathe(s>0?[[0,r*.055],[.004,r*.055],[.005,0]]:[[-.005,0],[-.004,r*.055],[0,r*.055]],10,HOLE).pop();b.at(s>0?h*.40:-h*.40-.012,cos(a+.39)*r*.42,sin(a+.39)*r*.42).cyl(0,.012,r*.032,STEEL,6,.002).pop()}b.pop()}
 
 // ---------- doors, drawn shut on the skin they cover. a0 to a1: how far they reach round the belly
-const door=(d0,d1,a0,a1)=>b=>{const f=(d,a)=>hull(d,a),g=.004,n=max(1,Math.round((d1-d0)*3)),q=Math.sign(a1-a0);panel(b,f,[d0+g,d1-g],[a0,a1],IN((d0+d1)/2),GRY,{h:.004,back:.010,nu:max(3,Math.round((d1-d0)*7)),nv:6,liner:pale});
+const door=(d0,d1,a0,a1)=>b=>{const f=(d,a)=>hull(d,a),g=.004,n=max(1,Math.round((d1-d0)*3)),q=Math.sign(a1-a0);panel(b,f,[d0+g,d1-g],[a0,a1],IN((d0+d1)/2),GRY,{h:.004,back:.010,nu:max(3,Math.round((d1-d0)*7)),nv:6,liner:GRY2});
   for(const a of[a0+.08*q,a1-.08*q])studs(b,f,[d0+.04,a],[d1-.04,a],max(3,Math.round((d1-d0)*12)),IN((d0+d1)/2),.006);
-  for(let i=0;i<n;i++){const d=mix(d0,d1,(i+.5)/n),N=t=>HULL.normal(X(d),mix(a0,a1,t)),p=t=>f(d,mix(a0,a1,t)).addScaledVector(N(t),-.016).toArray();beam(b,p(.12),p(.5),.022,.011,GRY2,N(.3).toArray(),.002);beam(b,p(.5),p(.88),.022,.011,GRY2,N(.7).toArray(),.002)}};
+  for(let i=0;i<n;i++){const d=mix(d0,d1,(i+.5)/n),N=t=>HULL.normal(X(d),mix(a0,a1,t)),p=t=>f(d,mix(a0,a1,t)).addScaledVector(N(t),-.016).toArray();beam(b,p(.12),p(.5),.022,.011,GRY,N(.3).toArray(),.002);beam(b,p(.5),p(.88),.022,.011,GRY,N(.7).toArray(),.002)}};
 
 // How a main leg folds: back along the body, with the wheel upright beside the other one. Gives one hinge axis and one angle
-function foldMain(){const p=V(...MG.p),v0=V(...MG.w).sub(p),L=v0.length(),v1=V(0,1.105-p.y,.138-p.z);v1.x=-sqrt(L*L-v1.y**2-v1.z**2);const a=v0.normalize(),e=v1.normalize(),z=V(0,0,1),c=z.dot(a);
+function foldMain(){const p=V(...MG.p),v0=V(...MG.w).sub(p),L=v0.length(),v1=V(0,1.082-p.y,.165-p.z);v1.x=-sqrt(L*L-v1.y**2-v1.z**2);const a=v0.normalize(),e=v1.normalize(),z=V(0,0,1),c=z.dot(a);
   const frame=(u,w)=>{const q=w.clone().addScaledVector(u,-w.dot(u)).normalize();return new THREE.Matrix4().makeBasis(u,q,u.clone().cross(q))},from=frame(a,z);
   const turn=u=>{const q=new THREE.Quaternion().setFromRotationMatrix(frame(e,u).multiply(from.clone().transpose()));if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const t=2*Math.acos(min(1,q.w)),s=sin(t/2);return{axis:[q.x/s,q.y/s,q.z/s],angle:t*180/PI}};
   const A=turn(z),B=turn(z.clone().negate());return A.angle<B.angle?A:B}
