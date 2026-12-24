@@ -13,6 +13,7 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   if(kind==='barracks'){g.moveTo(x-6.5*k,y+4.5*k);g.lineTo(x,y-5*k);g.lineTo(x+6.5*k,y+4.5*k);g.closePath();g.fill()}
   if(kind==='factory'){for(const[u,v]of[[-6.5,4.5],[-6.5,-4],[-2,-.8],[-2,-4],[2.5,-.8],[2.5,-4],[6.5,-1],[6.5,4.5]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
   if(kind==='heliport'){g.lineWidth=2.2*k;g.moveTo(x-3.5*k,y-5*k);g.lineTo(x-3.5*k,y+5*k);g.moveTo(x+3.5*k,y-5*k);g.lineTo(x+3.5*k,y+5*k);g.moveTo(x-3.5*k,y);g.lineTo(x+3.5*k,y);g.stroke()}
+  if(kind==='repair'){g.lineWidth=2.6*k;g.moveTo(x-3.2*k,y+3.2*k);g.lineTo(x+2.4*k,y-2.4*k);g.stroke();for(const[u,v,t]of[[3.6,-3.6,-Math.PI/4],[-4,4,Math.PI*.75]]){g.beginPath();g.arc(x+u*k,y+v*k,2.6*k,t+.75,t-.75+Math.PI*2);g.lineWidth=2*k;g.stroke()}}
   g.restore()}
 // a supply cache or an oil well: a round sign, sand coloured until a side holds it. share: how much is left, drawn as an arc round the edge
 export function place(g,kind,x,y,k,side,share=1){g.save();g.beginPath();g.arc(x,y,11*k,0,7);g.fillStyle=side===0?'#3f83b8':side===1?'#c8483c':share>0?'#7c6a48':'#4a4336';g.fill();g.lineWidth=1.6;g.strokeStyle='#14110d';g.stroke();g.beginPath();

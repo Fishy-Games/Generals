@@ -32,7 +32,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 
 1. **Supply centre** first, close to the supplies at your base. Its trucks fetch supplies by themselves. Supplies pay for everything.
 2. **Barracks** next. Buy "Capture oil wells" there, then send a rifle squad to the **oil well** at your base and keep it there for a minute. Tanks, vehicles and helicopters need oil as well as supplies.
-3. **Power plant**, then a **war factory** for tanks and a **heliport** for helicopters. The war factory needs a barracks first.
+3. **Power plant**, then a **war factory** for tanks and a **heliport** for helicopters. The war factory needs a barracks first. After it, a **repair bay** mends and rearms vehicles.
 4. The supplies at home run out. There are more at the villages, the bridge and the red rock.
 
 | | Computer | Phone |
@@ -46,7 +46,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
 | Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
 
-Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, vehicles at a supply point or your supply centre. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
+Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, vehicles at a supply point, your supply centre or a repair bay. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
@@ -124,7 +124,7 @@ These nine, and the truck wreck and ruined wall, were made with an AI generator.
 
 ## The buildings
 
-Tap a picture to open it in 3D. All of them are built. Command centre, supply centre, power plant, barracks, war factory and heliport work in the battle. The others wait for their turn.
+Tap a picture to open it in 3D. All of them are built. Command centre, supply centre, power plant, barracks, war factory, heliport and repair bay work in the battle. The others wait for their turn.
 
 | | USA | Russia |
 |---|---|---|

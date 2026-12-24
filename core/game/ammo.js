@@ -25,11 +25,11 @@ const reloaded=u=>{u.clip=spec(u).weapons.map((w,i)=>ready(w,u.left[i]))};
 
 // ---------- on the ground. Soldiers: a barracks, or a supply truck that isn't busy. Vehicles: any supply point, or a supply centre
 const near=(u,h)=>h.type==='truck'?hypot(h.x-u.x,h.z-u.z)<TRUCK:edge(h,u.x,u.z)<REACH;
-function places(m,u){const foot=spec(u).move==='soldier',own=m.units.filter(h=>h.side===u.side&&alive(h)&&done(h)&&(foot?h.type==='barracks'||h.type==='truck'&&h!==u:h.type==='supply'));return foot?own:[...own,...m.sites.filter(s=>s.kind==='cache')]}
+function places(m,u){const foot=spec(u).move==='soldier',own=m.units.filter(h=>h.side===u.side&&alive(h)&&done(h)&&(foot?h.type==='barracks'||h.type==='truck'&&h!==u:h.type==='supply'||h.type==='repair'));return foot?own:[...own,...m.sites.filter(s=>s.kind==='cache')]}
 const from=(u,h)=>hypot(h.x-u.x,h.z-u.z)+(h.type==='truck'&&h.order.kind==='gather'?1e6:0);
 const place=(m,u)=>places(m,u).filter(h=>from(u,h)<1e6).sort((a,b)=>from(u,a)-from(u,b)||(a.id??a.i)-(b.id??b.i))[0];
 // the order to go and get more. Side by side at the back, clear of the lane and the doors
-export function fetch(m,u){const h=place(m,u);if(!h)return false;const who=spec(u).move,wide={barracks:19.6,supply:19.2}[h.type]||15.1,[x,z]=h.type==='truck'?[h.x-7*cos(h.turn+u.id),h.z+7*sin(h.turn+u.id)]:at(h,(u.id%5-2)*8,-(wide/2+7+(floor(u.id/5)%2)*7));const[a,b]=m.nav.near(who,x,z,u.x,u.z);give(m,u,{kind:'rearm',x:a,z:b});if(!near(u,h))m.waiting.push(u.id);return true}
+export function fetch(m,u){const h=place(m,u);if(!h)return false;const who=spec(u).move,wide={barracks:19.6,supply:19.2,repair:16.8}[h.type]||15.1,[x,z]=h.type==='truck'?[h.x-7*cos(h.turn+u.id),h.z+7*sin(h.turn+u.id)]:at(h,(u.id%5-2)*8,-(wide/2+7+(floor(u.id/5)%2)*7));const[a,b]=m.nav.near(who,x,z,u.x,u.z);give(m,u,{kind:'rearm',x:a,z:b});if(!near(u,h))m.waiting.push(u.id);return true}
 export function supply(m,u){if(!u.left.length||air(u))return;const o=u.order;
   if((m.tick+u.id)%10===0){u.fed=!full(u)&&u.speed<.2&&places(m,u).some(h=>near(u,h));
     if(o.kind==='rearm'){if(full(u)){give(m,u,{kind:'idle'});m.events.push({kind:'full',id:u.id})}else if(u.fed||!u.path&&m.t-(u.asked??-9)<4)u.fed&&(u.path=null);else if(!u.path&&!m.waiting.includes(u.id)&&!fetch(m,u))give(m,u,{kind:'idle'})}}

@@ -325,6 +325,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 | 5 | Power plant | $800 | Engineers | Power for the rest |
 | 6 | War factory | $2,000 | Barracks, power plant | Tank, $600 + 600 oil. Carrier or air defence, $500 + 400 oil |
 | 7 | Heliport | $2,000 | Power plant | Attack helicopter, $600 + 900 oil |
+| 8 | Repair bay | $1,000 | War factory | Nothing. It repairs and rearms vehicles |
 
 **What needs oil:** tanks, vehicles and helicopters. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
 
@@ -336,7 +337,20 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **The Normal computer player** may now keep 36 fighting units instead of 26. With 26 it sat on supplies and oil it couldn't use and took over 40 minutes to finish off Easy.
 
-**Still to decide:** where the later buildings fit: radar, airfield, hospital, repair bay. The units that aren't in the battle yet have no oil price.
+**Still to decide:** where the later buildings fit: radar, airfield, hospital. The units that aren't in the battle yet have no oil price.
+
+## The repair bay and its surface
+
+**Decided by the owner (2026-12-24):** the repair bay is next, with PBR textures made with Higgsfield, from a checked prompt and with the result reviewed for consistency.
+
+**Proposed**, everything else here:
+- **The model stays in code.** Its size, clear lane and doors already worked, and a generated model would have lost them.
+- **Six grey sheets for both sides:** paint, steel, concrete, canvas, clay and roofing felt. The game's own colours tint them, so desert tan and olive green can't drift apart. They are laid on from three sides in metres, in `core/surface.js`.
+- **The colour picture came first,** and its height and roughness were made from it, so all three line up.
+- **Large soft stains** come from the same pictures, because grain finer than a pixel is lost from the command view.
+- **Only the repair bays use them.** Other buildings can later, one at a time, by swapping two lines in their `unit.js`.
+- **Room to drive:** the bay keeps 20 m open in front and 14 m behind. Without that, the computer built one facing its own command centre and tanks waited there for ever.
+- **A unit walled in by a new building can always drive out.** Before, an engineer could get stuck beside a finished building, and the computer stopped building for the rest of the battle.
 
 ## The first playable battle
 
@@ -344,7 +358,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
 - **What is not:** planes and airfields, radar, drones, healing, carrying soldiers, pinning, limited ammunition, weak zones, most upgrades, first-person control, multiplayer, sound. [TODO.md](TODO.md) lists them as jobs.
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.

@@ -26,12 +26,13 @@ export const count=(m,side)=>m.units.reduce((n,u)=>n+(u.side===side&&alive(u)?sp
 
 // ---------- where a building may stand. Returns '' when it may, or the reason why not
 // each building keeps the ground in front of its door open. Two of these may not meet
-const plot=(x,z,turn,[l,w],front)=>({x:x+cos(turn)*front/2,z:z-sin(turn)*front/2,c:cos(turn),s:sin(turn),l:(l+front)/2,w:w/2});
+const plot=(x,z,turn,[l,w],front,back=0)=>({x:x+cos(turn)*(front-back)/2,z:z-sin(turn)*(front-back)/2,c:cos(turn),s:sin(turn),l:(l+front+back)/2,w:w/2});
 const apart=(a,b,gap)=>{const dx=b.x-a.x,dz=b.z-a.z;for(const[u,v]of[[a.c,-a.s],[a.s,a.c],[b.c,-b.s],[b.s,b.c]]){const half=p=>p.l*abs(p.c*u-p.s*v)+p.w*abs(p.s*u+p.c*v);if(abs(dx*u+dz*v)>half(a)+half(b)+gap)return true}return false};
-export function fits(m,side,type,x,z,turn){const T=TYPES[type],[l,w]=T.house,mine=plot(x,z,turn,T.house,CLEAR);
-  for(const h of m.units){if(!spec(h).house||!alive(h)&&m.t-h.died>30)continue;const d=hypot(h.x-x,h.z-z);if(d<60&&!apart(mine,plot(h.x,h.z,h.turn,spec(h).house,CLEAR),3))return'Too close to another building'}
+export function fits(m,side,type,x,z,turn){const T=TYPES[type],[l,w]=T.house,front=T.front||CLEAR,back=T.back||0,mine=plot(x,z,turn,T.house,front,back);
+  for(const h of m.units){if(!spec(h).house||!alive(h)&&m.t-h.died>30)continue;const d=hypot(h.x-x,h.z-z);if(d<60&&!apart(mine,plot(h.x,h.z,h.turn,spec(h).house,spec(h).front||CLEAR,spec(h).back),3))return'Too close to another building'}
   for(const s of m.sites)if(hypot(s.x-x,s.z-z)<60&&!apart(mine,plot(s.x,s.z,s.turn,[YARD[s.kind][0]+(s.kind==='cache'?22:2),YARD[s.kind][1]],0),3))return s.kind==='cache'?'Leave room for the trucks':'Too close to the oil well';
   let lo=1e9,hi=-1e9;for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const[a,b]=at({x,z,turn},(i/8-.5)*(l+4),(j/8-.5)*(w+4)),why=m.ground(a,b);if(why)return why;if(abs(i-4)<4&&abs(j-4)<4){const y=m.height(a,b);lo=min(lo,y);hi=max(hi,y)}}
+  if(back)for(const a of[l/2+front*.6,l/2+front,-l/2-back*.5,-l/2-back])for(const b of[-3,0,3]){const p=at({x,z,turn},a,b),why=m.ground(...p);if(why)return why;if(!b&&(!m.nav.free('vehicle',...p)||m.nav.pocket('vehicle',...p)))return'Vehicles need room to drive in and out'}
   if(hi-lo>1.3)return'The ground is too uneven';
   for(const u of m.units)if(u.side!==side&&alive(u)&&spec(u).move&&spec(u).move!=='air'&&edge({x,z,turn,type},u.x,u.z)<3)return'Enemy units are in the way';
   return''}
@@ -78,11 +79,11 @@ function come(m,h,type){const T=TYPES[type],D=spec(h).door[h.side],[x,z]=at(h,..
 const nearest=(m,h,far=1e9)=>m.sites.filter(s=>s.kind==='cache'&&s.left>0&&hypot(s.x-h.x,s.z-h.z)<far).sort((a,b)=>hypot(a.x-h.x,a.z-h.z)-hypot(b.x-h.x,b.z-h.z)||a.i-b.i)[0];
 
 // ---------- trucks
-const seek=(m,u,x,z)=>{const o=u.order;if(!u.path&&!m.waiting.includes(u.id)&&(o.x!==x||o.z!==z||m.t-(u.asked??-9)>2)){o.x=x;o.z=z;m.waiting.push(u.id)}};
+export const seek=(m,u,x,z)=>{const o=u.order;if(!u.path&&!m.waiting.includes(u.id)&&(o.x!==x||o.z!==z||m.t-(u.asked??-9)>2)){o.x=x;o.z=z;m.waiting.push(u.id)}};
 // one truck at a time in the lane and at the dock. The place is free again when that truck is dead, or doing something else
 const mine=(m,p,u,what)=>{const b=m.byId.get(p.busy);if(b&&b!==u&&alive(b)&&b.order.kind==='gather'&&b.order.in===what)return false;p.busy=u.id;u.order.in=what;return true};
 // nothing solid on the last straight stretch. If there is, the truck keeps to its route a little longer
-const clear=(m,u,x,z)=>{const n=Math.ceil(hypot(x-u.x,z-u.z)/2);for(let i=1;i<=n;i++)if(m.nav.solid('vehicle',u.x+(x-u.x)*i/n,u.z+(z-u.z)*i/n))return false;return true};
+export const clear=(m,u,x,z)=>{const n=Math.ceil(hypot(x-u.x,z-u.z)/2);for(let i=1;i<=n;i++)if(m.nav.solid('vehicle',u.x+(x-u.x)*i/n,u.z+(z-u.z)*i/n))return false;return true};
 function haul(m,u){const o=u.order;if(u.legs?.length)return;const s=m.sites[o.site];
   if(o.phase==='go'){if(!s.left){const next=nearest(m,s,420);if(next){o.site=next.i;u.path=null;return}u.order={kind:'idle'};u.path=null;m.events.push({kind:'empty',id:u.id,site:s.i});return}
     const e=local(s,u.x,u.z)[0]>0?1:-1,[x,z]=at(s,e*LANE[0],4.6),d=hypot(x-u.x,z-u.z),by=m.nav.near('vehicle',x,z);if(d>16||hypot(by[0]-u.x,by[1]-u.z)>3&&!clear(m,u,x,z)){seek(m,u,...by);return}u.path=null;if(!mine(m,s,u,'lane'))return;u.legs=[[x,z],at(s,LANE[1],4.6)];o.end=e;o.phase='load';u.wait=0;return}

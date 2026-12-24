@@ -48,7 +48,7 @@ async function boot(){
   const clearGround=plots=>{const m=new THREE.Matrix4(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),none=new THREE.Matrix4().makeScale(0,0,0);S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isInstancedMesh)return;if(cleared.has(o))o.instanceMatrix.array.set(cleared.get(o));else if(unit.framing)cleared.set(o,o.instanceMatrix.array.slice());
     for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);const X=m.elements[12],Z=m.elements[14],x=X*c+Z*s,z=-X*s+Z*c;if(plots.some(([a,b,d,e])=>x>a-.4&&x<b+.4&&z>d-.4&&z<e+.4))o.setMatrixAt(i,none)}o.instanceMatrix.needsUpdate=true})};
   if(house&&!unit.framing)clearGround([[-meta.contact[0],meta.contact[0],-meta.contact[1],meta.contact[1]]]);
-  await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);
+  await step('Assembling the '+meta.name+'');const tk=unit.build();tk.root.rotation.y=-W.HEAD;tk.root.position.y=W.H(0,0)-.012;S.add(tk.root);await tk.sheets;
   // a building that grows: each size stands on its own flat spot, and the camera, light and cleared ground go with it.
   // unit.framing: {'Name in states': {close, look, mid: [x,z] what the camera turns round, spot: [x,z] where the building's middle point goes, plots: [[x0,x1,z0,z1], ...] the ground it covers}}
   const settle=name=>{const f=unit.framing?.[name];if(!f)return;const c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),at=(x,z)=>[x*c-z*s,x*s+z*c],P=f.plots,lo=i=>Math.min(...P.map(p=>p[i])),hi=i=>Math.max(...P.map(p=>p[i])),[X,Z]=f.spot;let y=-99;
