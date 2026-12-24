@@ -2,11 +2,13 @@
   "name": "generals",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=20" },
   "scripts": {
     "start": "http-server . -p 8080 -c-1",
     "check": "node tools/check.mjs",
     "paths": "node tools/paths.mjs",
     "sources": "node tools/sources.mjs",
+    "play": "node tools/play.mjs",
     "tune": "node tools/tune.mjs",
     "pictures": "node tools/pictures.mjs",
     "shot": "node tools/screenshot.mjs",

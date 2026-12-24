@@ -4,11 +4,18 @@ import crypto from 'crypto';import fs from 'fs';
 const LOOK=['core/world.js','core/parts.js'];
 // the clips the still pictures are taken in. A new or changed movement elsewhere only makes the movements sheet out of date
 const STILL=['aim','idle','crouch'];
-// us: the unit, or one of each kind of soldier in a mixed team. still: leave out movements the still pictures don't show
-export function fingerprint(us,still=false){const h=crypto.createHash('sha256');for(const f of LOOK)h.update(fs.readFileSync(f));
-  for(const u of[us].flat()){u.root.updateMatrixWorld(true);u.root.traverse(o=>{h.update(o.name+o.matrix.elements.map(v=>v.toFixed(5)).join());if(!o.isMesh)return;for(const k of['position','normal','color','aP','uv','skinIndex','skinWeight']){const a=o.geometry.attributes[k]?.array;if(a)h.update(Buffer.from(a.buffer,a.byteOffset,a.byteLength))}});
-  for(const c of u.clips||[])if(!still||STILL.includes(c.name))for(const t of c.tracks)h.update(t.name).update(Buffer.from(t.values.buffer))}
-  return h.digest('hex').slice(0,16)}
+// us: the unit, or one of each kind of soldier in a mixed team. still: leave out movements the still pictures don't show.
+// The code has two parts. The first is exact: names, counts and the shared code. The second is a row of weighed sums of every measurement.
+// Computers and versions of Node differ in the last digit of a sine, so the sums are compared with a little room. Moving a single corner by 5 mm still shows
+const SUMS=16;
+export function fingerprint(us,still=false){const h=crypto.createHash('sha256'),sum=new Float64Array(SUMS);let n=0;for(const f of LOOK)h.update(fs.readFileSync(f,'utf8').replace(/\r/g,''));
+  const add=a=>{for(let i=0;i<a.length;i++){sum[n%SUMS]+=a[i]*(.5+n*.6180339887498949%1);n++}};
+  for(const u of[us].flat()){u.root.updateMatrixWorld(true);u.root.traverse(o=>{h.update(o.name);add(o.matrix.elements);if(!o.isMesh)return;for(const k of['position','normal','color','aP','uv','skinIndex','skinWeight']){const a=o.geometry.attributes[k]?.array;if(a){h.update(k+a.length);add(a)}}});
+  for(const c of u.clips||[])if(!still||STILL.includes(c.name))for(const t of c.tracks){h.update(t.name+t.values.length);add(t.values)}}
+  return h.digest('hex').slice(0,12)+' '+[...sum].map(v=>+v.toFixed(3)).join(' ')}
+export const ROOM=.004;
+// do two codes show the same unit?
+export function same(a,b){if(typeof a!=='string'||typeof b!=='string')return false;const[x,...p]=a.split(' '),[y,...q]=b.split(' ');return x===y&&p.length===SUMS&&q.length===SUMS&&p.every((v,i)=>Math.abs(v-q[i])<=ROOM)}
 // one of each kind of soldier in the unit, leader first. Most units have only one kind
 export const members=({meta,build})=>(meta.roles||['']).map((r,i)=>[r,i+1]).filter(([r],i,a)=>a.findIndex(x=>x[0]===r)===i).map(([,n])=>n===1?build():build(n));
 // enough of a browser canvas to build a unit in Node. made: every canvas asked for, with what was drawn on it

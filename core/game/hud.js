@@ -6,7 +6,7 @@ import {alive,visible,men} from './match.js';
 import {at as onMap,done} from './base.js';
 import {least,has} from './ammo.js';
 import {riders} from './cabin.js';
-import {CLEAR} from './rules.js';
+import {CLEAR,MONEY} from './rules.js';
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const project=(p,C,w,h)=>{p.project(C);return p.z<1&&p.z>-1?[(p.x*.5+.5)*w,(.5-p.y*.5)*h]:null};
 export function makeHud({sheet,mini,army,ground,point}){
@@ -51,7 +51,7 @@ export function makeHud({sheet,mini,army,ground,point}){
   function grounds(C,match,side,chosen,laying){const e=C.matrixWorld.elements,k=Math.min(1.15,Math.max(.95,innerWidth/1200));
     for(const s of match.sites){const y=ground(s.x,s.z),q=screen(C,s.x,y+8.5,s.z),m=screen(C,s.x,y+1,s.z);if(!q||q[0]<-30||q[0]>innerWidth+30||q[1]<-30||q[1]>innerHeight+30)continue;// low down, only the near ones: the rest would crowd the skyline
       if(Math.hypot(s.x-e[12],s.z-e[14])>200+(e[13]-y)*7)continue;const px=innerHeight/(2*Math.tan(C.fov*Math.PI/360)*Math.hypot(s.x-e[12],y-e[13],s.z-e[14]));places.push({s,x:q[0],y:q[1],mx:m?m[0]:q[0],my:m?m[1]:q[1],r:Math.max(16,8.5*px)});
-      spotSign(g,s.kind,q[0],q[1],k,s.flag[side],s.kind==='cache'?s.left/s.full:1);const t=s.taking;if(t&&(t.side===side||s.side===side)){g.beginPath();g.arc(q[0],q[1],15*k,-Math.PI/2,-Math.PI/2+Math.PI*2*t.t/60);g.lineWidth=3.5;g.strokeStyle=t.side===side?'#ffe3b0':'#ff8d78';g.stroke()}}
+      spotSign(g,s.kind,q[0],q[1],k,s.flag[side],s.kind==='cache'?s.left/s.full:1);const t=s.taking;if(t&&(t.side===side||s.side===side)){g.beginPath();g.arc(q[0],q[1],15*k,-Math.PI/2,-Math.PI/2+Math.PI*2*t.t/MONEY.capture);g.lineWidth=3.5;g.strokeStyle=t.side===side?'#ffe3b0':'#ff8d78';g.stroke()}}
     for(const id of chosen){const h=match.byId.get(id);if(h?.rally&&alive(h)){path(C,[[h.x,h.z],h.rally]);g.lineWidth=2;g.setLineDash([8,6]);g.strokeStyle='#ffe3b0c0';g.stroke();g.setLineDash([]);const q=screen(C,h.rally[0],ground(...h.rally)+.3,h.rally[1]);if(q){g.beginPath();g.ellipse(q[0],q[1],9,5,0,0,7);g.stroke()}}}
     if(laying){const[l,w]=TYPES[laying.type].house,bad=laying.why,c=bad?'#ff8d78':'#ffe3b0',box=(a,b,v)=>[[a,-v],[b,-v],[b,v],[a,v]].map(p=>onMap(laying,...p));path(C,box(l/2,l/2+CLEAR,w/2),true);g.fillStyle=bad?'#ff8d7822':'#ffe3b01c';g.fill();g.setLineDash([6,5]);g.lineWidth=1.5;g.strokeStyle=c;g.stroke();g.setLineDash([]);path(C,box(-l/2,l/2,w/2),true);g.fillStyle=bad?'#ff8d7844':'#ffe3b030';g.fill();g.lineWidth=2.5;g.stroke();
       path(C,[[l/2+2,-3],[l/2+6,0],[l/2+2,3]].map(p=>onMap(laying,...p)));g.stroke()}}
