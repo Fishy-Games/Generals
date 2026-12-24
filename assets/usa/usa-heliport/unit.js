@@ -177,7 +177,7 @@ export function build(){
   copies('container',shape(b=>K.shelter(b,TAN,TAN2)),[[CX,S+.14,CZ]]);
   copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-12.1,S,11.4],[8.4,S,11.4],[-12.1,S,-11.4,PI],[-14.4,S,7.9,PI/2]]);
   copies('fuel_drum',shape(b=>K.fabricDrum(b)),[[-8.8,S,8.6,.05],[-8.75,S,10.05,-.04],[-11.3,S,8.65,-.05],[-11.35,S,10.0,.03]]);
-  copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-7.62,S,-10.7,PI]]);
+  copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-7.62,S,-10.86,PI]]);
   copies('air_conditioner',shape(b=>K.acUnit(b,TAN,TAN2)),[[-14.0,S+2.83,CZ-.7,-PI/2],[-13.6,S,-10.0,PI]]);
   copies('floodlight',shape(b=>K.floodlight(b,4.8,TAN2)),[[-5.0,S,6.6,.55],[-4.9,S,-11.3,-.5]]);
   const L=[],[px,pz]=PAD;for(let i=0;i<6;i++)for(const s of[-1,1]){const t=-7.75+i*3.1;L.push([px+t,S,pz+s*(PH+.22)]);if(s<0||i)L.push([px+s*(PH+(s<0?.24:-.0)),S,s<0&&i===4?1.95:pz+t])}
