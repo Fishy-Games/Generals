@@ -7,24 +7,24 @@ const LAYERS=[['soil',2.3],['track',2.4],['gravel',1.9],['rubble',2.7],['burnt',
 const HALF=2048,wait=()=>new Promise(r=>setTimeout(r,0));
 
 // ---------- mesh: start with two triangles and keep halving the worst one, always together with its neighbour so there are no cracks
-export function shape(most,fine){
+export function shape(most,fine,own={}){
   // longest side allowed at a place
-  const want=(x,z,h)=>{if(h<SEA-4)return 40+Math.hypot(x,z)*.12;for(const k of CRATERS)if((x-k.x)**2+(z-k.z)**2<(k.r*1.9)**2)return .55*fine;
+  const lie=own.height||height,ease=own.ease??.012,want=own.want||((x,z,h)=>{if(h<SEA-4)return 40+Math.hypot(x,z)*.12;for(const k of CRATERS)if((x-k.x)**2+(z-k.z)**2<(k.r*1.9)**2)return .55*fine;
     const s=roadS(x,z),d=Math.abs(roadD(x,z));if(s>22&&s<146&&d<54)return 1.05*fine;
-    const o=Math.max(Math.abs(x),Math.abs(z))-SIZE/2;return o<8?2.1*fine:4+o*.1};
+    const o=Math.max(Math.abs(x),Math.abs(z))-SIZE/2;return o<8?2.1*fine:4+o*.1});
   const N=most*2+16,V=most,VA=new Int32Array(N),VL=new Int32Array(N),VR=new Int32Array(N),NL=new Int32Array(N).fill(-1),NR=new Int32Array(N).fill(-1),NB=new Int32Array(N).fill(-1),CH=new Int32Array(N).fill(-1),MH=new Float32Array(N),key=new Float32Array(N);
   const X=new Float64Array(V),Y=new Float64Array(V),Z=new Float64Array(V);let nv=0,nt=0,live=0;const vert=(x,y,z)=>{X[nv]=x;Y[nv]=y;Z[nv]=z;return nv++};
   const heap=[];const push=t=>{let i=heap.length;heap.push(t);while(i){const p=i-1>>1;if(key[heap[p]]>=key[t])break;heap[i]=heap[p];i=p}heap[i]=t};
   const pop=()=>{const top=heap[0],t=heap.pop(),n=heap.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&key[heap[c+1]]>key[heap[c]])c++;if(key[heap[c]]<=key[t])break;heap[i]=heap[c];i=c}heap[i]=t}return top};
   const tri=(a,l,r)=>{VA[nt]=a;VL[nt]=l;VR[nt]=r;live++;return nt++};
-  const rate=t=>{const l=VL[t],r=VR[t],x=(X[l]+X[r])/2,z=(Z[l]+Z[r])/2,b=NB[t];const h=MH[t]=b>=0&&NB[b]===t&&key[b]>0?MH[b]:height(x,z);
-    const len=Math.hypot(X[l]-X[r],Z[l]-Z[r]),k=len/want(x,z,h);let e=Math.abs(h-(Y[l]+Y[r])/2)/(1+Math.max(0,Math.hypot(x,z)-60)*.012);if(h<SEA-4)e*=.02;
+  const rate=t=>{const l=VL[t],r=VR[t],x=(X[l]+X[r])/2,z=(Z[l]+Z[r])/2,b=NB[t];const h=MH[t]=b>=0&&NB[b]===t&&key[b]>0?MH[b]:lie(x,z);
+    const len=Math.hypot(X[l]-X[r],Z[l]-Z[r]),k=len/want(x,z,h);let e=Math.abs(h-(Y[l]+Y[r])/2)/(1+Math.max(0,Math.hypot(x,z)-60)*ease);if(h<SEA-4)e*=.02;
     key[t]=1e-6+(k>1?1e3*k:len<.7*fine?0:e);push(t)};
   const swap=(t,a,b)=>{if(t<0)return;if(NB[t]===a)NB[t]=b;else if(NL[t]===a)NL[t]=b;else if(NR[t]===a)NR[t]=b};
   const cut=(t,m)=>{const c=tri(m,VA[t],VL[t]),d=tri(m,VR[t],VA[t]);CH[t]=c;live--;NB[c]=NL[t];NL[c]=d;NB[d]=NR[t];NR[d]=c;swap(NL[t],t,c);swap(NR[t],t,d);return c};
   const split=t=>{if(CH[t]>=0)return;if(NB[t]>=0&&NB[NB[t]]!==t)split(NB[t]);const b=NB[t],l=VL[t],r=VR[t],m=vert((X[l]+X[r])/2,MH[t],(Z[l]+Z[r])/2),c=cut(t,m);
     if(b>=0){const e=cut(b,m);NR[c]=e+1;NL[c+1]=e;NR[e]=c+1;NL[e+1]=c;rate(e);rate(e+1)}rate(c);rate(c+1)};
-  const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>vert(x*HALF,height(x*HALF,z*HALF),z*HALF));
+  const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>vert(x*HALF,lie(x*HALF,z*HALF),z*HALF));
   const a=tri(q[0],q[3],q[1]),b=tri(q[2],q[1],q[3]);NB[a]=b;NB[b]=a;rate(a);rate(b);
   while(live<most-64&&heap.length){const t=pop();if(CH[t]<0)split(t)}
   // write the triangles out in walking order, so neighbours lie together in memory
@@ -35,7 +35,7 @@ export function shape(most,fine){
 
 // ---------- pictures: unpacked once into two stacks. Colour with height, and normal x, normal y, roughness, shade
 const canvas=(w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c}; // older Safari has no OffscreenCanvas
-async function pictures(base){
+export async function pictures(base){
   const S=2048,A=S*S*4,col=new Uint8Array(A*LAYERS.length),dat=new Uint8Array(A*LAYERS.length);
   const read=async(name,w,h,W=w,Hh=h)=>{const r=await fetch(`${base}ground/${name}.webp`);if(!r.ok)throw new Error(`${name}: ${r.status}`);
     const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=canvas(W,Hh),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
@@ -130,13 +130,13 @@ gRuf=mix(clamp(.80+(ruf-.55)*.45,.62,1.),.36,wet);
 vec2 q=vec2(dot(P,kH),-P.x*kH.y+P.y*kH.x),bx=max(abs(q)-uFoot,0.);float foot=mix(1.,smoothstep(-.0667*uSoft,uSoft,length(bx)),.82);
 gAO=ao*foot;diffuseColor.rgb=max(col,vec3(.002))*mix(1.,ao,.35);}
 `;
-function paint(tex){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});
+export function paint(tex,own=x=>x,name=''){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,tex);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vGN=normal;');
-    s.fragmentShader='#define FARMIX\n'+s.fragmentShader.replace('#include <common>','#include <common>\n'+PARS).replace('#include <color_fragment>',BODY)
+    s.fragmentShader='#define FARMIX\n'+s.fragmentShader.replace('#include <common>','#include <common>\n'+own(PARS)).replace('#include <color_fragment>',own(BODY))
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRuf;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);')
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO*.6;')};
-  m.customProgramCacheKey=()=>'map-ground';return m}
+  m.customProgramCacheKey=()=>'map-ground'+name;return m}
 
 // ---------- phones: the same surfaces in the same places, with plain pictures and short code that any phone can run
 const PARSLOW=`
@@ -160,13 +160,13 @@ vec2 side=abs(gn.x)>abs(gn.z)?vW.zy:vW.xy;col=mix(col,lay(uRock,side*${f(1/LAYER
 float rut=(1.-smoothstep(.16,.42,abs(ar-1.43)))*road;col*=1.-.20*rut;float wet=smoothstep(${f(SEA+4)},${f(SEA+.8)},vW.y+(b2-.5)*1.5);col*=1.-.58*wet;
 gN=gn;gRuf=mix(.92,.40,wet);vec2 q=vec2(S,-P.x*kH.y+P.y*kH.x),bx=max(abs(q)-uFoot,vec2(0.));gAO=mix(1.,smoothstep(-.0667*uSoft,uSoft,length(bx)),.82);diffuseColor.rgb=max(col,vec3(.002));}
 `;
-async function plain(base){const L=new THREE.TextureLoader(),out={};await Promise.all(LAYERS.map(async([n],i)=>{const u=`${base}ground/${n}-low-color.webp`;
+export async function plain(base){const L=new THREE.TextureLoader(),out={};await Promise.all(LAYERS.map(async([n],i)=>{const u=`${base}ground/${n}-low-color.webp`;
   // a picture that won't load is tried again, then replaced by its average colour: never a hole in the ground
   const t=await L.loadAsync(u).catch(()=>L.loadAsync(u+'?again')).catch(()=>{console.warn('no picture for',n);const c=[[141,118,88],[150,126,98],[139,128,114],[134,120,104],[52,46,42],[128,118,104]][i],d=new THREE.DataTexture(new Uint8Array([...c,255]),1,1);d.needsUpdate=true;return d});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;out['u'+n[0].toUpperCase()+n.slice(1)]={value:t}}));return out}
-function paintLow(tex){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,tex);
+export function paintLow(tex,own=x=>x,name=''){const m=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.75});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,tex);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vGN=normal;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+PARSLOW).replace('#include <color_fragment>',BODYLOW).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRuf;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO*.6;')};
-  m.customProgramCacheKey=()=>'map-ground-low';return m}
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+own(PARSLOW)).replace('#include <color_fragment>',own(BODYLOW)).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRuf;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO*.6;')};
+  m.customProgramCacheKey=()=>'map-ground-low'+name;return m}
 
 export async function add(ctx){const low=!!ctx.low;if(!U.uN.value)initNoise(512);
   const loading=low?plain(ctx.base):pictures(ctx.base);loading.catch(()=>{});await wait();const g=shape(low?148000:345000,low?1.9:1);await wait();const n=low?512:1024,cov=mask(n),pic=await loading;

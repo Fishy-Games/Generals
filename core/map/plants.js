@@ -143,8 +143,10 @@ function farMat(ph,spans,uT){const n=ph.info.length,uni={uMS:MS,uEye:EYE,uOld:OL
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+F1).replace('#include <map_fragment>','if(vFade.y<.5||pick(uC).a<.4)discard;').replace('#include <alphatest_fragment>','')};d.customProgramCacheKey=()=>'plantfarshadow';return[m,d]}
 
 // ================= putting it together
+// another map can lend its own land here: where things grow, heights, size, the height below which nothing grows, and where grass stays short
+const HERE={layout,grassAt,height,SIZE,dry:SEA+7,track:(x,z)=>Math.abs(town(x,z)[1])<3.4};
 export async function add(ctx){
-  const {low,renderer,uT=U.uT}=ctx,base=ctx.base+'plants/',group=new THREE.Group();group.name='plants';bytes=0;
+  const {layout,grassAt,height,SIZE,dry,track}={...HERE,...ctx.grow},HALF=SIZE/2-3,{low,renderer,uT=U.uT}=ctx,base=ctx.base+'plants/',group=new THREE.Group();group.name='plants';bytes=0;
   const J=u=>fetch(base+u).then(r=>{if(!r.ok)throw new Error('plants: '+u+' '+r.status);return r});
   const [pack,bin,leaf,leafA,grass,grassA,weed,weedA,wood,woodN,deb,debN]=await Promise.all([J('plants.json').then(r=>r.json()),J('plants.bin').then(r=>r.arrayBuffer()),...['leaf','leaf_a','grass','grass_a','weed','weed_a','wood','wood_n','debris','debris_n'].map(n=>load(base+n+'.webp',low))]);
   const TX={leaf:{map:picture(leaf,1),alpha:outline(leafA)},grass:{map:picture(grass,1),alpha:outline(grassA)},weed:{map:picture(weed,1),alpha:outline(weedA)},wood:{map:picture(wood,1),normal:picture(woodN)},debris:{map:picture(deb,1),normal:picture(debN)}};
@@ -168,7 +170,7 @@ export async function add(ctx){
   const CELL=12,cells=new Map(),G=low?[9,34]:[15,58],per=low?110:330,cap=[low?1100:4400,low?6400:34000],gm=[];
   const gl=(name,lod,n)=>{const p=models[name][0],o=make(p.geo,plantMat('leaf',p.tex,span(lod?G[0]:0,G[lod]),SW.grass,uT,low,.34),n,lod===0&&!low);o.name=name;o.userData.tris=p.tris;return o};
   for(const n of['grassA','grassB'])gm.push([gl(n+'_0',0,cap[0]),gl(n+'_1',1,cap[1])]);
-  const tuft=(x,z,r,wide)=>{const y=height(x,z),mid=Math.abs(town(x,z)[1])<3.4;if(mid&&wide>1||y<SEA+7||Math.abs(height(x+.7,z)-y)>.75)return null;const green=.6*ss(.54,.72,vn(x*.028+70,z*.028)*.7+vn(x*.11,z*.11+9)*.3),g=.46+r()*.28,s=(.62+r()*.75)*wide*(mid?.36:1);return{green,t:{x,y:y-.02,z,r:r()*TAU,s,h:s*(.72+r()*.62)/wide**.75,rx:0,rz:0,c:[g*(1.02-.26*green),g*(.97+.02*green),g*(.70-.12*green)]}}};
+  const tuft=(x,z,r,wide)=>{const y=height(x,z),mid=track(x,z);if(mid&&wide>1||y<dry||Math.abs(height(x+.7,z)-y)>.75)return null;const green=.6*ss(.54,.72,vn(x*.028+70,z*.028)*.7+vn(x*.11,z*.11+9)*.3),g=.46+r()*.28,s=(.62+r()*.75)*wide*(mid?.36:1);return{green,t:{x,y:y-.02,z,r:r()*TAU,s,h:s*(.72+r()*.62)/wide**.75,rx:0,rz:0,c:[g*(1.02-.26*green),g*(.97+.02*green),g*(.70-.12*green)]}}};
   const cellAt=(i,j)=>{const key=i+','+j;let c=cells.get(key);if(c)return c;const r=seeded(i*7919+j*104729+13),A=[],B=[];if(Math.abs(i*CELL)<SIZE/2+CELL&&Math.abs(j*CELL)<SIZE/2+CELL)for(let q=0;q<per;q++){const x=(i+r())*CELL,z=(j+r())*CELL,keep=r(),kind=r();if(Math.abs(x)>SIZE/2||Math.abs(z)>SIZE/2||keep>grassAt(x,z))continue;const t=tuft(x,z,r,1);if(t)(kind<.10+t.green*.5?B:A).push(t.t)}
     c=[fill(A),fill(B)];cells.set(key,c);return c};
   {const r=seeded(808),l=[];for(let i=0,n=low?30000:100000;i<n;i++){const x=(r()*2-1)*SIZE/2,z=(r()*2-1)*SIZE/2;if(r()>grassAt(x,z)*1.15)continue;const t=tuft(x,z,r,1.2);if(t)l.push(t.t)}

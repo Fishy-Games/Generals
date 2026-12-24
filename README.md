@@ -2,7 +2,7 @@
 
 Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mouse-wheel zoom from the command view into a unit's first-person view.
 
-### [Open the unit viewer](https://fishy-games.github.io/Generals/) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
+### [Open the unit viewer](https://fishy-games.github.io/Generals/) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
 
 [![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/)
 
@@ -11,6 +11,12 @@ It runs in the browser on a computer or phone. Choose a unit and a movement from
 **Status:** 23 units, 32 buildings and defences, and two maps are built. Units and buildings move on the spot in the viewer. On the LA map they stand still, to show the scale. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
 ## The LA map
+
+[![The Dry River map from above](docs/river-plan.jpg)](https://fishy-games.github.io/Generals/river.html)
+
+**Dry River** is a 2 km by 2 km map laid out for the game's money: a base in opposite corners, three ways across the river, and supplies worth more the further out they are. "New match" draws other places for them.
+
+[![The Dry River map: farms, forest, red rock and the river](docs/river-land.jpg)](https://fishy-games.github.io/Generals/river.html)
 
 [![Los Angeles from above](docs/la-far.jpg)](https://fishy-games.github.io/Generals/la.html)
 
@@ -106,7 +112,7 @@ Read [AGENTS.md](AGENTS.md) first. It holds the shared rules for quality, scale,
 
     npm start
 
-Open http://localhost:8080 for the units, http://localhost:8080/la.html for the LA map, or http://localhost:8080/map.html for the town map. three.js loads from jsDelivr, so you need to be online.
+Open http://localhost:8080 for the units, http://localhost:8080/river.html for the Dry River map, http://localhost:8080/la.html for the LA map, or http://localhost:8080/map.html for the town map. three.js loads from jsDelivr, so you need to be online.
 
 In the unit viewer:
 

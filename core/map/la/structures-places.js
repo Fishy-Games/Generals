@@ -88,7 +88,7 @@ export function beam(P,fine){P.ground=-PIVOT;P.bar([-4.2,.05,0],[4.05,.05,0],.36
 
 // ---------- container yard
 const BOX=['#6f4a3e','#84725a','#5a656a','#646a58','#8a857a','#604038','#515d62','#8b7d66','#6d5748','#6c7172'];
-function container(P,l,L,fine,open=0){const w=2.44,h=2.6;P.bx(0,.12,0,l-.1,h-.24,w-.1,L,'vV');P.bx(0,h-.1,0,l-.06,.06,w-.06,{...L,grain:[0,0,1]},'v');for(const s of[-1,1]){P.bx(0,h-.14,s*(w/2-.06),l,.14,.12,L,'v');if(fine)P.bx(0,0,s*(w/2-.06),l,.16,.12,L,'');if(fine)for(const e of[-1,1])P.bx(e*(l/2-.08),0,s*(w/2-.08),.16,h,.16,L,'v')}
+export function container(P,l,L,fine,open=0){const w=2.44,h=2.6;P.bx(0,.12,0,l-.1,h-.24,w-.1,L,'vV');P.bx(0,h-.1,0,l-.06,.06,w-.06,{...L,grain:[0,0,1]},'v');for(const s of[-1,1]){P.bx(0,h-.14,s*(w/2-.06),l,.14,.12,L,'v');if(fine)P.bx(0,0,s*(w/2-.06),l,.16,.12,L,'');if(fine)for(const e of[-1,1])P.bx(e*(l/2-.08),0,s*(w/2-.08),.16,h,.16,L,'v')}
   if(fine){for(const e of[-1,1])P.bx(e*(l/2-.05),h-.16,0,.1,.16,w-.2,L);P.bx(l/2-.02,.18,0,.05,h-.36,w-.34,{...L,l:PAINTED,wear:L.wear*.6},'u');P.bx(l/2+.01,.18,0,.03,h-.36,.05,DARK,'u');for(const z of[-.75,-.3,.3,.75])P.rod([l/2+.05,.16,z],[l/2+.05,h-.16,z],.022,4,GREY)}}
 export function yard(P,W,fine){const o=place('container-yard'),R=seeded('la-yard'),g=G(o.x,o.z);P.ground=g;
   for(const[x,z,w]of[[-21.5,-25,42],[-30.2,13,27.5],[26.3,13,41],[-30.2,37,27.5],[26.3,37,41]]){const y=G(o.x+x,o.z+z+(z<0?0:-0))+.16;P.bx(o.x+x,y-1.2,o.z+z,w,1.2,z<0?17:9.6,CON,'v')}
