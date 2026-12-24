@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the AC-130.
 
-**Status:** waiting for approval. In the viewer the propellers turn, and the crew door and ramp open. The guns, landing gear, flaps and control surfaces move too, but the viewer's menu has no entry for them yet. It doesn't fly or fire yet.
+**Status:** waiting for approval. In the viewer the propellers turn, and the crew door and ramp open. The guns, landing gear, flaps and control surfaces move too, but the viewer's menu has no entry for them yet. The battle has it: it rolls out, takes off, patrols, fights, lands and rearms. Flying it in first person comes later.
 
 ## Unit
 
@@ -29,8 +29,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Home | The big hangar, the last airfield upgrade. It fits nowhere else and belongs to that one hangar | Decided |
 | Rearming and refuelling | 5 minutes in its hangar before it can fly again | Decided |
 | Airfield destroyed | If it is rearming or refuelling there, it is destroyed with it | Decided |
-| Orders from the command view | Circle a place, circle a unit, return to base | Proposed |
-| Time in the air | About 3 minutes over the target, then it flies home by itself | Proposed |
+| Orders from the command view | Move, attack, patrol between two points, circle an area, guard a place or a unit, return | Decided |
+| Time in the air | 5 minutes, then it flies home by itself | Proposed |
 
 ## Weapons
 
@@ -59,7 +59,7 @@ The current AC-130J really has these two guns and up to eight weapons under its 
 | Price | $4,000, 90 seconds to make | Proposed |
 | Hitpoints | 900, three times a fighter | Proposed |
 | Speed | 70 m/s. Slower than the slowest fighter | Proposed |
-| Height above ground | 150 m | Proposed |
+| Height above ground | 46 m in the battle, low enough to be seen from the command view | Proposed |
 | Size of the circle | 250 to 450 m from the target | Proposed |
 | Range | 600 m for the howitzer, 500 m for the cannon, 900 m for the bombs | Proposed |
 | Strong against | Everything on the ground that can't shoot upwards | Proposed |

@@ -263,14 +263,16 @@ Money rules are in [TODO.md](TODO.md), which is newer.
 - **The viewer needs the internet:** three.js and the font load from outside.
 - **Fog** replaces part of three.js's own shader code. Safe while the version stays pinned.
 
+**Decided by the owner (2026-12-25):** ideas and jobs move out of the documents into [issues](https://github.com/Fishy-Games/Generals/issues), one each, so people can work through them at their own pace.
+
 ## Undecided
 
 Not decided, and not to be assumed by contributors: Steam release,
 the game's name ("Generals" is also the name of a Command & Conquer game),
 monetisation, consoles, networking model, which map the game ships with,
 weapon ranges, and whether the finished game is browser or standalone.
-The units and buildings to make, and which are decided, are in
-[TODO.md](TODO.md). Weapon ranges will be set for each unit and kept
+The units, buildings and features to make are
+[issues](https://github.com/Fishy-Games/Generals/issues). Weapon ranges will be set for each unit and kept
 shorter than real life. The ones on the LA map are only proposals. The decision gate above settles the last one.
 
 ## The Dry River map
@@ -325,6 +327,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 | 5 | Power plant | $800 | Engineers | Power for the rest |
 | 6 | War factory | $2,000 | Barracks, power plant | Tank, $600 + 600 oil. Carrier or air defence, $500 + 400 oil |
 | 7 | Heliport | $2,000 | Power plant | Attack helicopter, $600 + 900 oil |
+| 8 | Repair bay | $1,000 | War factory | Nothing. It repairs and rearms vehicles |
 
 **What needs oil:** tanks, vehicles and helicopters. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
 
@@ -336,7 +339,20 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **The Normal computer player** may now keep 36 fighting units instead of 26. With 26 it sat on supplies and oil it couldn't use and took over 40 minutes to finish off Easy.
 
-**Still to decide:** where the later buildings fit: radar, airfield, hospital, repair bay. The units that aren't in the battle yet have no oil price.
+**Still to decide:** where the later buildings fit: radar, airfield, hospital. The units that aren't in the battle yet have no oil price.
+
+## The repair bay and its surface
+
+**Decided by the owner (2026-12-24):** the repair bay is next, with PBR textures made with Higgsfield, from a checked prompt and with the result reviewed for consistency.
+
+**Proposed**, everything else here:
+- **The model stays in code.** Its size, clear lane and doors already worked, and a generated model would have lost them.
+- **Six grey sheets for both sides:** paint, steel, concrete, canvas, clay and roofing felt. The game's own colours tint them, so desert tan and olive green can't drift apart. They are laid on from three sides in metres, in `core/surface.js`.
+- **The colour picture came first,** and its height and roughness were made from it, so all three line up.
+- **Large soft stains** come from the same pictures, because grain finer than a pixel is lost from the command view.
+- **Only the repair bays use them.** Other buildings can later, one at a time, by swapping two lines in their `unit.js`.
+- **Room to drive:** the bay keeps 20 m open in front and 14 m behind. Without that, the computer built one facing its own command centre and tanks waited there for ever.
+- **A unit walled in by a new building can always drive out.** Before, an engineer could get stuck beside a finished building, and the computer stopped building for the rest of the battle.
 
 ## The first playable battle
 
@@ -344,8 +360,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** planes and airfields, radar, drones, healing, carrying soldiers, pinning, limited ammunition, weak zones, most upgrades, first-person control, multiplayer, sound. [TODO.md](TODO.md) lists them as jobs.
+- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is not:** radar, drones, healing, pinning, most upgrades, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
@@ -381,6 +397,18 @@ In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/gam
 - **Proposed:** a standing vehicle turns its front to what it fights. Otherwise every fight would need the player to turn tanks by hand.
 - **Proposed:** the Javelin and the Kornet both come down on the roof. The real Kornet flies straight. With only the Javelin doing it, Russia's anti-tank team would do less than half the damage from the front. `top` in `data.js` turns it off.
 - **Not yet:** a hit on the tracks stopping a tank, and the half damage for pinned soldiers.
+
+## Planes, passengers and standing orders
+
+In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js` and `duty.js`. `tools/orders.mjs` tests it.
+
+- **Decided:** soldiers get in and out of vehicles, planes take off from and land at the airfield, and units can patrol between two points, circle an area or guard something.
+- **A plane rolls along lines** laid on the airfield's own plan, `core/base-airfield.js`, so it goes where the paint is. In the air it always moves forward and turns at the rate in `data.js`. It comes home along a circle that touches the line of the runway, which works from any direction.
+- **Proposed:** jets fly at 34 m and giants at 46 m. Higher would put them above the camera at the usual zoom.
+- **Proposed:** a plane with its doors shut can't be seen or hit. While it rearms the doors stay open and any weapon can hit it.
+- **The airfield takes all of its ground at once,** 99 by 151 m, so an upgrade can never be blocked. Both bases have level ground for it.
+- **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
+- **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
 
 ## One set of numbers
 

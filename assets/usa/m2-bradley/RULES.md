@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Bradley.
 
-**Status:** the model is waiting for approval. In the viewer the turret and gun can be aimed, the wheels and tracks run on the spot, the ramp drops and the missile launcher swings up. It doesn't drive, fire or carry soldiers yet.
+**Status:** the model is waiting for approval. In the viewer the turret and gun can be aimed, the wheels and tracks run on the spot, the ramp drops and the missile launcher swings up. In the battle it drives, fires, and carries soldiers, who walk up the ramp and sit down. Driving it in first person comes later.
 
 ## Unit
 
@@ -20,7 +20,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Left click | Fire the chosen weapon | Proposed |
 | Right click | Zoomed gunner's sight | Proposed |
 | 1, 2, 3 | Choose cannon, machine gun or missiles | Proposed |
-| E | Let the troops out, or call them back in | Proposed |
+| E | In first person: let the troops out, or call them back in | Proposed |
 | Speed | 56 km/h on a road, 35 km/h across country, 10 km/h in reverse | Proposed |
 
 ## Weapons
@@ -77,4 +77,4 @@ The exported `.json` lists every hinge, wheel, radius and track, and the point w
 
 - Wheels that rise and fall over bumps
 - A launcher that tips up and down with the target
-- Soldiers seen sitting inside and walking down the ramp
+- Soldiers who shoot or look out from inside

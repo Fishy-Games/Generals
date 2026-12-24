@@ -2,7 +2,9 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer you can choose each of its five sizes, open and close all hangar doors, and see the radar turn. It doesn't make planes or take damage yet.
+**Status:** the model is waiting for approval. In the viewer you can choose each of its five sizes, open and close all hangar doors, and see the radar turn. In the battle it makes planes, grows, opens each hangar's own doors and rearms planes.
+
+**In the battle now, simpler than the rules below:** the airfield has one health for everything, 4,000. Hangars can't be destroyed or rebuilt one by one, a badly damaged runway still works, nobody is knocked down by jet blast, and repair in the hangar is free. It covers all the ground it could ever need, 99 by 151 m, from the start.
 
 ## Building
 
@@ -59,7 +61,7 @@ The owner asked for a runway long enough to take off and land on (**Decided**). 
 |---|---|---|
 | Way to the runway | The jet rolls straight out of its hangar along the yellow line, turns on to the runway, rolls to the start by the tower and turns round there | Proposed |
 | Take-off | From the start of the runway, away from the tower, 150 m with full afterburner, then a steep climb. About 5 seconds | Proposed |
-| Landing | On the runway from either end, whichever is free, and stops within its length. The arresting wire catches a damaged jet | Proposed |
+| Landing | On the runway from the end with more map behind it, and it stops within its length. Then it rolls backward into its hangar, so it stands facing out | Proposed |
 | Giants | Roll straight out of the hall on to the runway. They are too long to turn round on it, so they back up to the start. They need all of its length | Proposed |
 | One at a time | One plane uses the runway at a time. Others circle, or wait behind the yellow or red line in front of the hangars | Proposed |
 | Blast | Soldiers standing between a jet and the deflector are knocked down, not hurt | Proposed |

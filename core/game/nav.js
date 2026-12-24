@@ -2,22 +2,24 @@
 // open: {vehicle, soldier}, one byte for each square. barred(ax,az,bx,bz,r): true if a wall or fence is in the way
 // solid(who,x,z): true inside a house, or too close to one. It is finer than the squares
 export function makeNav({size,step,open,road,barred,room,solid=()=>false}){
-  const N=Math.round(size/step),H=size/2,grid={vehicle:open.vehicle.slice(),soldier:open.soldier.slice()},label={},all=N*N;
+  const N=Math.round(size/step),H=size/2,grid={vehicle:open.vehicle.slice(),soldier:open.soldier.slice()},label={},many={},all=N*N;
   const col=x=>Math.max(0,Math.min(N-1,Math.floor((x+H)/step))),at=(x,z)=>col(z)*N+col(x),X=k=>(k%N+.5)*step-H,Z=k=>((k/N|0)+.5)*step-H;
   const inside=(x,z)=>Math.abs(x)<H-3&&Math.abs(z)<H-3,free=(who,x,z)=>inside(x,z)&&grid[who][at(x,z)]===1;
   // squares that join up share a number, so nobody searches the whole map for a place that can't be reached
-  const join=who=>{const g=grid[who],L=label[who]=new Int32Array(all),st=[];let n=0;for(let s=0;s<all;s++){if(!g[s]||L[s])continue;L[s]=++n;st.push(s);while(st.length){const k=st.pop(),i=k%N;for(const q of[i?k-1:-1,i<N-1?k+1:-1,k-N,k+N])if(q>=0&&q<all&&g[q]&&!L[q]){L[q]=n;st.push(q)}}}};
+  const join=who=>{const g=grid[who],L=label[who]=new Int32Array(all),st=[],sum=many[who]=[0];let n=0;for(let s=0;s<all;s++){if(!g[s]||L[s])continue;L[s]=++n;sum[n]=0;st.push(s);while(st.length){const k=st.pop(),i=k%N;sum[n]++;for(const q of[i?k-1:-1,i<N-1?k+1:-1,k-N,k+N])if(q>=0&&q<all&&g[q]&&!L[q]){L[q]=n;st.push(q)}}}};
   join('vehicle');join('soldier');
   // closes the ground under a building, and open(id) gives it back when the building is gone. Two buildings may share a square
   const shutBy=new Map(),taken=new Uint8Array(all),block=(x,z,l,w,turn,id)=>{const c=Math.cos(turn),s=Math.sin(turn),ks=new Set();for(let a=-l/2;a<=l/2;a+=1)for(let b=-w/2;b<=w/2;b+=1)ks.add(at(x+a*c+b*s,z-a*s+b*c));for(const k of ks){taken[k]++;grid.vehicle[k]=grid.soldier[k]=0}if(id!==undefined)shutBy.set(id,ks);join('vehicle');join('soldier')};
   const reopen=id=>{const ks=shutBy.get(id);if(!ks)return;shutBy.delete(id);for(const k of ks)if(!--taken[k])for(const who of['vehicle','soldier'])grid[who][k]=open[who][k];join('vehicle');join('soldier')};
+  // a few open squares shut in on all sides, such as between a new building and a supply yard
+  const POCKET=60,pocket=(who,x,z)=>{const k=at(x,z);return grid[who][k]===1&&many[who][label[who][k]]<POCKET};
   // the open square nearest to a point, that can be reached from `from`
-  function nearest(who,x,z,from){const g=grid[who],L=label[who],want=from===undefined?0:L[from],ci=col(x),cj=col(z);for(let r=0;r<60;r++){let best=-1,bd=1e9;for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!==r||i<1||j<1||i>=N-1||j>=N-1)continue;const k=j*N+i;if(!g[k]||want&&L[k]!==want)continue;const d=Math.hypot(X(k)-x,Z(k)-z);if(d<bd){bd=d;best=k}}if(best>=0)return best}return-1}
+  function nearest(who,x,z,from,out){const g=grid[who],L=label[who],want=from===undefined?0:L[from],ci=col(x),cj=col(z);for(let r=0;r<60;r++){let best=-1,bd=1e9;for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!==r||i<1||j<1||i>=N-1||j>=N-1)continue;const k=j*N+i;if(!g[k]||want&&L[k]!==want||out&&many[who][L[k]]<POCKET)continue;const d=Math.hypot(X(k)-x,Z(k)-z);if(d<bd){bd=d;best=k}}if(best>=0)return best}return-1}
   // is the straight line open the whole way?
   function clear(who,ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/2.2),g=grid[who];for(let i=0;i<=n;i++){const t=n?i/n:0;const x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(!g[at(x,z)]||i&&i<n&&solid(who,x,z))return false}return!barred(ax,az,bx,bz,room[who])}
   const G=new Float32Array(all),F=new Float32Array(all),from=new Int32Array(all),mark=new Uint32Array(all),shut=new Uint32Array(all),heap=new Int32Array(all*4);let run=0,looked=0;
   function find(who,ax,az,bx,bz){
-    let s=at(ax,az);if(!grid[who][s])s=nearest(who,ax,az);if(s<0)return null;
+    let s=at(ax,az);if(!grid[who][s])s=nearest(who,ax,az);if(s>=0&&many[who][label[who][s]]<POCKET){const o=nearest(who,ax,az,undefined,true);if(o>=0&&at(bx,bz)!==s)s=o}if(s<0)return null;
     // a fence can run through the unit's own square: start from the nearest one on its side of the fence
     if(barred(ax,az,X(s),Z(s),.05)){let bd=1e9;const ci=col(ax),cj=col(az);for(let j=cj-2;j<=cj+2;j++)for(let i=ci-2;i<=ci+2;i++){if(i<1||j<1||i>=N-1||j>=N-1)continue;const k=j*N+i,d=Math.hypot(X(k)-ax,Z(k)-az);if(d<bd&&grid[who][k]&&!barred(ax,az,X(k),Z(k),.05)&&!solid(who,X(k),Z(k))){bd=d;s=k}}}
     const e=nearest(who,bx,bz,s);if(e<0)return null;
@@ -33,7 +35,7 @@ export function makeNav({size,step,open,road,barred,room,solid=()=>false}){
     // pull the route tight: skip corners that can be cut, but stay on roads
     const out=[];let i=0;while(i<way.length-1){let j=i+1;for(let t=Math.min(way.length-1,i+14);t>i+1;t--){const same=!car||!road[at(...way[i])]||way.slice(i,t+1).every(p=>road[at(...p)]);if(same&&clear(who,...way[i],...way[t])){j=t;break}}out.push(way[j]);i=j}
     return out.length?out:[[ex,ez]]}
-  const start=(who,x,z,fx,fz)=>{let s;if(fx!==undefined){s=at(fx,fz);if(!grid[who][s])s=nearest(who,fx,fz)}const k=nearest(who,x,z,s);return k<0?[x,z]:grid[who][at(x,z)]&&at(x,z)===k&&!solid(who,x,z)?[x,z]:[X(k),Z(k)]};
-  return{find,clear,free,block,open:reopen,near:start,onRoad:(x,z)=>road[at(x,z)]===1,solid,wall:(ax,az,bx,bz,r)=>barred(ax,az,bx,bz,r),room,N,step,stats:()=>looked}}
+  const start=(who,x,z,fx,fz)=>{let s;if(fx!==undefined){s=at(fx,fz);if(!grid[who][s])s=nearest(who,fx,fz);if(s>=0&&many[who][label[who][s]]<POCKET){const o=nearest(who,fx,fz,undefined,true);if(o>=0)s=o}}const k=nearest(who,x,z,s);return k<0?[x,z]:grid[who][at(x,z)]&&at(x,z)===k&&!solid(who,x,z)?[x,z]:[X(k),Z(k)]};
+  return{find,clear,free,pocket,block,open:reopen,near:start,onRoad:(x,z)=>road[at(x,z)]===1,solid,wall:(ax,az,bx,bz,r)=>barred(ax,az,bx,bz,r),room,N,step,stats:()=>looked}}
 // opens the packed squares written by tools/paths.mjs
 export function unpack(text,N){const s=atob(text),half=N*N/2,o=new Uint8Array(N*N);for(let k=0;k<half;k++)if(s.charCodeAt(k>>3)>>(k&7)&1)o[k]=o[N*N-1-k]=1;return o}

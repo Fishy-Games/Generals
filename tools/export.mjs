@@ -22,6 +22,9 @@
 // which is verified by godot/vehicle.gdshader actually using them. Decal
 // meshes keep their real UVs in TEXCOORD_0 and a textured material instead.
 //
+// Surface sheets: a building made with core/surface.js adds 2 to the paint for each sheet. That goes out as TEXCOORD_2 = (sheet, 0),
+// whole numbers in unsigned bytes / 255, and the sheets themselves stay in assets/surfaces/, named in the material and the JSON.
+//
 // Soldiers: a unit whose build() returns skinned meshes and clips also gets a glTF skin (JOINTS_0, WEIGHTS_0,
 // inverse bind matrices, standard humanoid bone names) and one glTF animation per clip. Clips are plain bone
 // keyframes, so nothing from core/soldier.js is needed in the engine.
@@ -29,6 +32,7 @@ import fs from 'fs';
 import zlib from 'zlib';
 import {UNITS} from '../assets/index.js';
 import {PUMP_HOW} from '../core/pump.js';
+import {SHEETS, FILES} from '../core/surface.js';
 
 // ---------- deterministic random ----------
 function seededRandom(seed) {
@@ -321,7 +325,7 @@ function weld(geo, kind) {
   const srcIndex = geo.index ? geo.index.array : null;
   const triCount = (srcIndex ? srcIndex.length : count) / 3;
   const map = new Map();
-  const outPos = [], outNor = [], outCol = [], outUv0 = [], outUv1 = [], outIndex = [];
+  const outPos = [], outNor = [], outCol = [], outUv0 = [], outUv1 = [], outUv2 = [], outIndex = [];
   const col = geo.attributes.color?.array;
   const ap = geo.attributes.aP?.array;
   const uv = geo.attributes.uv?.array;
@@ -333,12 +337,14 @@ function weld(geo, kind) {
   const vertex = i => {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
     const nx = nor[i * 3], ny = nor[i * 3 + 1], nz = nor[i * 3 + 2];
-    let key, c, u0, u1;
+    let key, c, u0, u1, u2;
     if (kind === 'vehicle') {
       c = [toByte(col[i * 3]), toByte(col[i * 3 + 1]), toByte(col[i * 3 + 2])];
       u0 = [toByte(ap[i * 4]), toByte(ap[i * 4 + 1])];       // edge, roughness
-      u1 = [toByte(ap[i * 4 + 2]), toByte(ap[i * 4 + 3] / 2)]; // metalness, paint/2 (camo shifts paint past 1)
-      key = [x, y, z, nx, ny, nz, ...c, ...u0, ...u1].join(',');
+      const sheet = sheeted ? Math.floor((ap[i * 4 + 3] + .25) / 2) : 0;
+      u1 = [toByte(ap[i * 4 + 2]), toByte((ap[i * 4 + 3] - sheet * 2) / 2)]; // metalness, paint/2 (camo shifts paint past 1)
+      if (sheeted) u2 = [sheet, 0];
+      key = [x, y, z, nx, ny, nz, ...c, ...u0, ...u1, ...(u2 || [])].join(',');
       if (si) for (let a = 0; a < 4; a++) key += `,${si[i * 4 + a]},${sw[i * 4 + a]}`;
       if (mp) for (let a = 0; a < 3; a++) key += `,${mp[i * 3 + a]},${mn[i * 3 + a]}`;
     } else {
@@ -353,6 +359,7 @@ function weld(geo, kind) {
       if (c) outCol.push(...c);
       outUv0.push(...u0);
       if (u1) outUv1.push(...u1);
+      if (u2) outUv2.push(...u2);
       if (si) for (let a = 0; a < 4; a++) { outJoints.push(si[i * 4 + a]); outWeights.push(sw[i * 4 + a]); }
       if (mp) for (let a = 0; a < 3; a++) { outMorphPos.push(mp[i * 3 + a]); outMorphNor.push(mn[i * 3 + a]); }
       for (let a = 0; a < 3; a++) {
@@ -369,7 +376,7 @@ function weld(geo, kind) {
     const c = srcIndex ? srcIndex[t * 3 + 2] : t * 3 + 2;
     outIndex.push(vertex(a), vertex(b), vertex(c));
   }
-  return {outPos, outNor, outCol, outUv0, outUv1, outJoints, outWeights, outMorphPos, outMorphNor, outIndex, min, max, triCount};
+  return {outPos, outNor, outCol, outUv0, outUv1, outUv2, outJoints, outWeights, outMorphPos, outMorphNor, outIndex, min, max, triCount};
 }
 
 function meshPrimitive(glb, geo, kind, material) {
@@ -387,6 +394,8 @@ function meshPrimitive(glb, geo, kind, material) {
     attrs.TEXCOORD_0 = glb.addAccessor(Buffer.from(w.outUv0), 5121, 'VEC2', w.outUv0.length / 2,
       {target: 34962, normalized: true});
     attrs.TEXCOORD_1 = glb.addAccessor(Buffer.from(w.outUv1), 5121, 'VEC2', w.outUv1.length / 2,
+      {target: 34962, normalized: true});
+    if (sheeted) attrs.TEXCOORD_2 = glb.addAccessor(Buffer.from(w.outUv2), 5121, 'VEC2', w.outUv2.length / 2,
       {target: 34962, normalized: true});
   } else {
     attrs.TEXCOORD_0 = glb.addAccessor(
@@ -429,10 +438,11 @@ if (!UNITS[id]) { console.error('Unknown unit ' + id); process.exit(1); }
 globalThis.document = {createElement: () => new RecCanvas()};
 const realRandom = Math.random;
 Math.random = seededRandom(0xF15E1);
-let meta, unit;
+let meta, unit, sheeted = false;
 try {
   ({meta, build: unit} = await UNITS[id]());
   unit = member === 1 ? unit() : unit(member);
+  sheeted = !!unit.sheets;
 } finally {
   Math.random = realRandom;
 }
@@ -579,6 +589,7 @@ const metaOut = {
       how: 'd = metres that side has moved forward. Wheel: rotate about +z by -d/radius. Track: blend shape = fraction part of d/pitch. steerNode: rotate about +y, up to steer degrees either way; positive is left',
     }} : {}),
     axes: '+x forward, +y up, +z right, unchanged from authoring (right-handed)',
+    ...(sheeted ? {sheets: {names: SHEETS.map(([name, metres]) => ({name, metres})), files: FILES.map(f => 'assets/surfaces/' + f), how: 'TEXCOORD_2.x * 255 rounded: 0 is no sheet, 1 the first name, and so on. Lay the sheet on from three sides, one repeat every so many metres. core/surface.js shows how it changes the paint'}} : {}),
     paintData: 'TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint/2), ubyte normalised; COLOR_0 linear vertex colour',
   },
 };

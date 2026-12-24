@@ -1,0 +1,21 @@
+name: Idea or job
+description: One idea for the game, or one thing that needs doing
+labels: [proposed]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: One idea only. In plain words, what should happen in the game?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What does it make better for the player?
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How do we see that it is finished?

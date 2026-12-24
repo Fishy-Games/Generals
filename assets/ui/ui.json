@@ -221,6 +221,20 @@
       "prompt": "Building portrait for a realistic military strategy game: the exact olive green vehicle factory hall from the reference picture. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
     },
     {
+      "file": "usa-repair-bay.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "7779145f-4d2e-4779-930f-de99204a4a9d",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan vehicle repair bay from the reference picture, with its arched fabric roof, open drive-through lane, yellow crane and tan containers. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. The sign shows only a plain spanner shape. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-repair-bay.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "dc15a875-9247-4749-82c9-d48ba20eaf9f",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact olive green vehicle repair bay from the reference picture, with its concrete canopy, lattice gantry crane and small brick workshop. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. The sign shows only a plain spanner shape. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
       "file": "usa-heliport.webp",
       "generator": "Seedream 5.5 through Higgsfield",
       "job": "64c8c304-4976-4059-8c17-d710c364c1cf",
@@ -259,5 +273,16 @@
     "termsDate": "16 December 2026",
     "conditions": "Never present them as made by a person. The AI-origin mark is written inside each file. Outputs may not be unique",
     "note": "Our reading of the terms, not legal advice. The terms of the two picture models were not read separately"
+  },
+  "ownRenders": {
+    "note": "Cut from the standard renders of our own models, not made by AI",
+    "files": [
+      "f-22-raptor.webp",
+      "su-57.webp",
+      "ac-130.webp",
+      "tu-95.webp",
+      "usa-airfield.webp",
+      "russia-airfield.webp"
+    ]
   }
 }

@@ -11,6 +11,9 @@ export const TYPES={
   heli:{name:['AH-64 Apache','Ka-52'],ids:['ah-64-apache','ka-52'],role:'Attack helicopter',sign:'heli',move:'air',radius:9,good:'Tanks and vehicles',weak:'Air defence'},
   squad:{name:['Army Rangers','Motor Riflemen'],ids:['army-ranger','motor-rifleman'],role:'Rifle squad',sign:'foot',move:'soldier',radius:3.4,good:'Other soldiers',weak:'Carriers and tanks'},
   rocket:{name:['Javelin Team','Kornet Team'],ids:['javelin-team','kornet-team'],role:'Anti-tank team',sign:'rocket',move:'soldier',radius:2.6,good:'Tanks and vehicles',weak:'Rifle squads and carriers'},
+  // planes. They live in the hangars of an airfield and never stop in the air: planes.js
+  jet:{name:['F-22 Raptor','Su-57'],ids:['f-22-raptor','su-57'],role:'Fighter jet',sign:'jet',move:'air',plane:true,radius:9,good:'Helicopters and planes',weak:'Air defence, and anything while it stands on the ground'},
+  giant:{name:['AC-130 Ghostrider','Tu-95'],ids:['ac-130','tu-95'],role:'Heavy plane',sign:'giant',move:'air',plane:true,radius:16,good:'Everything on the ground',weak:'Fighter jets and air defence'},
   // these two work and don't fight. An order to the whole army leaves them alone
   engineer:{name:['Combat Engineers','Sappers'],ids:['combat-engineer','sapper'],role:'Engineers',sign:'engineer',works:true,move:'soldier',radius:2.6,good:'Putting up and repairing buildings',weak:'Everything. They can\'t fight'},
   truck:{name:['HEMTT Supply Truck','KamAZ Supply Truck'],ids:['hemtt','kamaz-6350'],role:'Supply truck',sign:'truck',works:true,move:'vehicle',radius:4,good:'Bringing supplies home',weak:'Everything. It can\'t fight'},
@@ -21,7 +24,11 @@ export const TYPES={
   power:{...house('Power Plant','power-plant','power',[20.1,17.2]),role:'Powers the base',makes:[]},
   barracks:{...house('Barracks','barracks','barracks',[18,19.6]),role:'Makes soldiers',makes:['squad','rocket','flags'],door:[[7,0],[7,0]]},
   factory:{...house('War Factory','war-factory','factory',[22.6,19]),role:'Makes vehicles',needs:['barracks','power'],makes:['tank','carrier','air'],door:[[-1.5,-.7],[-1.5,-.7]]},
-  heliport:{...house('Heliport','heliport','heliport',[44,40]),role:'Makes helicopters',needs:['power'],makes:['heli'],door:[[2,-2.5],[2,-2.5]]}};
+  heliport:{...house('Heliport','heliport','heliport',[44,40]),role:'Makes helicopters',needs:['power'],makes:['heli'],door:[[2,-2.5],[2,-2.5]]},
+  // lane: where a vehicle stands while it is mended. front and back: ground kept open before and behind it, for driving in and out
+  repair:{...house('Repair Bay','repair-bay','repair',[19,16.8]),role:'Repairs vehicles',needs:['factory'],makes:[],lane:[[-2,0],[-2.6,-1.7]],front:20,back:14},
+  // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the start, so it can always grow. rough: how uneven the ground may be, in metres
+  airfield:{...house('Airfield','airfield','airfield',[98.6,150.6]),mid:[13,-40],rough:2.4,role:'Makes and keeps planes',needs:['factory'],makes:['jet','giant','grow']}};
 export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Object.keys(TYPES).filter(k=>TYPES[k].move&&!TYPES[k].works);
 // Money. Decided: there are two kinds. Supplies, shown in dollars, come from the caches by truck. Oil comes from the wells. Both stand at home and at important places on the map,
 // and every well has to be captured, the one at home too. That takes 1 minute and pays a sum of oil at once, then 200 again and again. Upgrades are bought once, for a whole side
@@ -30,11 +37,11 @@ export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Obj
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees, moves and shoots by the same rules
 const FIRST=JSON.stringify(DATA);      // the numbers as they are in data.js, before any test numbers
 export const original=()=>JSON.parse(FIRST);
-export const MONEY={},UPGRADES={},HIT={},REARM={},LEVELS={},SPECS=[{},{}];
+export const MONEY={},UPGRADES={},HIT={},REARM={},MEND={},LEVELS={},SPECS=[{},{}];
 export let ROAD=1,REVEAL=1;            // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at you
 export const spec=u=>SPECS[u.side][u.type];
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
-export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[REARM,G.rearm],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;
+export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[REARM,G.rearm],[MEND,G.repair],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;
   for(const side of[0,1])for(const[k,T]of Object.entries(TYPES)){const n=D.units[T.ids[side]],S=SPECS[side][k]||={};Object.assign(S,T,n,{weapons:(n.weapons||[]).filter(w=>w.on)})}return bad}
 retune(typeof localStorage==='undefined'?{}:draft().on?draft().changes:{});
 export const MOST=100;                 // units for each side. Decided. A squad counts as one

@@ -26,11 +26,11 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 ## Hard rules
 
-1. **Units are built in code. Buildings are built in code or made from model files.** No other downloaded models, textures, photos or sounds, with four exceptions: [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
+1. **Units are built in code. Buildings are built in code or made from model files.** No other downloaded models, textures, photos or sounds, with five exceptions: textures on buildings (rule 5), [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine, built from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground units stand on y = 0, centred on the origin.
 4. **Real dimensions.** Put published sizes and at least two full source addresses in `meta`. Width, hull length and overall length must be within 3%, and a tank's turret roof within 0.1 m.
-5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green. A building made from a model file has its own textures, matched to these colours.
+5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green. Buildings may use textures, however the building was made. They must be AI-made or CC0, with a record of where they came from, no logos or lettering, and matched to our colours. Share them between buildings where possible.
 6. **Shared materials only:** `vehicleMat(meta)` for vehicles, `infantryMat(meta)` for soldiers. No unit has its own shader.
 7. **Fix the unit, not the scene.** Don't change light, sky, camera, exposure or colour grading to flatter a unit.
 8. **The same code builds the same unit, every time.** No `Math.random` in a unit or in anything a unit calls. Both players must see the same thing.
@@ -145,6 +145,8 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 | `core/viewer.js` | Camera, zoom, input |
 | `tools/` | Checker, renderer, exporter |
 | `godot/` | Godot test project |
+| `TODO.md` | How to pick up a job and finish it. The jobs are [issues](https://github.com/Fishy-Games/Generals/issues) |
+| `.github/ISSUE_TEMPLATE/` | The forms for a new idea and for something that is wrong |
 | `DESIGN.md` | Why decisions were made, and the open questions |
 
 Faction is `usa`, `russia`, or `neutral` for places on the map that belong to nobody. Unit ids are lower case with hyphens, such as `t-90m`.
@@ -218,6 +220,18 @@ These are decided for every unit.
 - The paint and camouflage are shaders, so an engine rebuilds them once from the data in the file. That's why no unit may have its own.
 - When gameplay starts, orders, combat and pathfinding go in modules that never import three.js.
 - No setting may exist only inside an engine's editor. Everything must be rebuilt from the repo by command.
+
+## Ideas and jobs
+
+Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-Games/Generals/issues), so anyone can pick one up and work through it at their own pace.
+
+- **One idea, one issue.** Two ideas in one issue get split.
+- **New ideas go there,** not in a list in a file and not in the text of a pull request. If you leave something for later, open an issue for it.
+- **An issue says** what should happen, where to look, and how we see that it is finished.
+- **Labels say what is settled:** `decided` means the owner asked for it, `proposed` is a suggestion, `needs the owner` waits for his choice. Only the owner turns a proposal into a decision.
+- **To take one,** say so in a comment before you start. There is no deadline. If you stop, say that too, so someone else can carry on.
+- **The pull request names its issue** with `Closes #12`, so the issue closes when it is merged.
+- `TODO.md` explains how to do a job. It doesn't list them.
 
 ## Adding or changing a unit
 

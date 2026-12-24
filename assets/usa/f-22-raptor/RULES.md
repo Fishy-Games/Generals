@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Raptor.
 
-**Status:** the model is approved. In the viewer the control surfaces and nozzles move, the weapon bays and canopy open, and the landing gear folds. It doesn't fly or fire yet.
+**Status:** the model is approved. In the viewer the control surfaces and nozzles move, the weapon bays and canopy open, and the landing gear folds. The battle has it: it rolls out, takes off, patrols, fights, lands and rearms. Flying it in first person comes later.
 
 ## Unit
 
@@ -27,9 +27,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Home | One hangar at an airfield. It belongs to that hangar, and an airfield has 4 at most | Decided |
 | Rearming and refuelling | 5 minutes in its hangar before it can fly again | Decided |
 | Airfield destroyed | A plane that is rearming or refuelling there is destroyed with it | Decided |
-| Take-off | Rolls about 300 m, or launches by itself if the map is too small for a runway | Proposed |
-| Orders from the command view | Attack a target, patrol an area, return to base | Proposed |
-| Time in the air | About 3 minutes, then it flies home by itself | Proposed |
+| Take-off | About 100 m along the runway, away from the tower, at 62 m/s | Proposed |
+| Orders from the command view | Move, attack, patrol between two points, circle an area, guard a place or a unit, return | Decided |
+| Time in the air | 3 minutes, then it flies home by itself | Proposed |
 | Player in the cockpit when fuel runs low | A warning first, then it turns for home | Proposed |
 
 ## Weapons
@@ -49,7 +49,7 @@ The bay doors open before a missile leaves and shut straight after, about 2.5 se
 | Item | Value | State |
 |---|---|---|
 | Speed | 90 m/s slowest, 160 m/s cruising, 250 m/s fastest. Far below the real jet, so it stays on the map | Proposed |
-| Height above ground | 60 to 300 m | Proposed |
+| Height above ground | 34 m in the battle, low enough to be seen from the command view | Proposed |
 | Stealth | Enemy units see it at half the normal distance | Proposed |
 | Stealth lost | While a bay door or the landing gear is open, and for 3 seconds after firing | Proposed |
 | Strong against | Helicopters and other aircraft | Proposed |
@@ -57,7 +57,7 @@ The bay doors open before a missile leaves and shut straight after, about 2.5 se
 | Armour | Dies to one anti-air missile. Rifles can't reach it in the air | Proposed |
 | On the ground | Any weapon can destroy it while it is parked | Proposed |
 
-Price and build time wait for the economy.
+The battle uses one speed, 160 m/s, and slows down to turn and to land. Price and every other number are in `core/game/data.js`.
 
 ## When it is destroyed
 
