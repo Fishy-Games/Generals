@@ -2,6 +2,7 @@
 // match.js runs it. Orders come in through match.js too.
 import {TYPES,SPECS,spec,UPGRADES,MONEY,MOST,QUEUE,CLEAR,DT} from './rules.js';
 import {alive,spawn,give,wrap,facing} from './match.js';
+import {padBusy} from './ammo.js';
 const {PI,hypot,cos,sin,abs,min,max}=Math;
 export const at=(h,a,b)=>[h.x+a*cos(h.turn)+b*sin(h.turn),h.z-a*sin(h.turn)+b*cos(h.turn)]; // a metres forward and b to the right of a thing, on the map
 const local=(h,x,z)=>[(x-h.x)*cos(h.turn)-(z-h.z)*sin(h.turn),(x-h.x)*sin(h.turn)+(z-h.z)*cos(h.turn)];
@@ -66,7 +67,8 @@ export function run(m){const all=[[],[]];for(const u of m.units)if(spec(u).house
 // a new unit starts inside the door and comes out by itself, then goes to the meeting point
 function come(m,h,type){const T=TYPES[type],D=spec(h).door[h.side],[x,z]=at(h,...D),[l]=spec(h).house;
   if(m.units.some(u=>alive(u)&&u.way1===h.id&&u.legs?.length))return null; // the last one is still in the doorway
-  const u=spawn(m,{side:h.side,type,x,z,turn:h.turn});h.open=6;m.events.push({kind:'made',id:u.id,from:h.id});
+  if(T.move==='air'&&padBusy(m,h))return null; // another helicopter is on the pad
+  const u=spawn(m,{side:h.side,type,x,z,turn:h.turn});h.open=6;if(T.move==='air'){h.pad=u.id;u.alt=.3}m.events.push({kind:'made',id:u.id,from:h.id});
   if(T.move!=='air'){u.way1=h.id;u.legs=[[...at(h,l/2+(T.move==='vehicle'?9:5),D[1])]];u.legs.out=true}
   const fetch=type==='truck'&&(m.sites[h.fetch]?.left?m.sites[h.fetch]:h.rally?null:nearest(m,h));
   if(fetch)u.order={kind:'gather',site:fetch.i,phase:'go',to:0};else{const n=h.sent=(h.sent||0)+1,[a,b]=h.rally||at(h,l/2+24,D[1]);let q=[a+(n%4-1.5)*7*sin(h.turn),b+(n%4-1.5)*7*cos(h.turn)];if(T.move!=='air')q=m.nav.near(T.move,...q);u.order={kind:'move',x:q[0],z:q[1]};m.waiting.push(u.id)}return u}

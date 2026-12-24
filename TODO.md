@@ -113,13 +113,12 @@ If a new kind of thing needs a change in `core/` or `tools/`, make the smallest 
 
 ## What the battle still needs
 
-The battle is in `core/game/`, built by Grasshopper. **Tell him before you start one of these,** because they change the same files. Their numbers are ready in `core/game/data.js`, where they are marked as not in the battle.
+The battle is in `core/game/`, built by Grasshopper. **Tell him before you start one of these,** because they change the same files. Their numbers are ready in `core/game/data.js`, where they are marked as not in the battle. Ammunition, rearming and weak zones are done: `core/game/ammo.js` and `core/game/zones.js`.
 
 | Job | Rule | State | Who |
 |---|---|---|---|
-| Limited ammunition | Units carry what `data.js` says, and get more at a base or a supply point | Decided for aircraft, Proposed for the rest | Claimed: Claude, 2026-12-25 |
-| Helicopters rearm | They hover above the heliport, and land once everything is fired. 1 minute | Decided | Claimed: Claude, 2026-12-25 |
-| Weak zones | The side a hit comes from counts | Proposed | Claimed: Claude, 2026-12-25 |
+| Helicopters rearm at an airfield | When no heliport is left, beside it or on the tarmac. No plane can take off or land meanwhile. Needs airfields in the battle | Decided | Free |
+| A hit on the tracks stops a tank | Until engineers repair it. Engineers can't repair vehicles yet | Proposed | Free |
 | Planes and airfields | One plane for each hangar, 5 minutes to rearm. Lost with the airfield while rearming | Decided | Free |
 | Level ground for an airfield | It covers 98 by 150 m, far more than any other building. Dry River needs places that big near each base | Proposed | Free |
 | Machine gun teams pin soldiers | Free 1 second after the fire stops | Decided | Free |
