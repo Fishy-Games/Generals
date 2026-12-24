@@ -4,13 +4,23 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 [![Play the game](docs/play-button.svg)](https://fishy-games.github.io/Generals/play.html)
 
-### [Open the unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
+### [Wiki](https://fishy-games.github.io/Generals/wiki.html) · [Tuning](https://fishy-games.github.io/Generals/tune.html) · [Open the unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
 
 [![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/index.html#m1a2-abrams)
 
 It runs in the browser on a computer or phone. In the unit viewer, choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
 **Status:** 32 units, 32 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, earn money, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+
+## Wiki
+
+[The wiki](https://fishy-games.github.io/Generals/wiki.html) has every unit's hitpoints, armour, speed, weapons, reload times, weak zones and upgrades, how the game works, a glossary, an A to Z index and a search. Keep it open beside the game, or press I during a battle to read it there. Articles and glossary are in [`wiki/pages.js`](wiki/pages.js). Run `npm run sources` after changing a `RULES.md`.
+
+## Tuning
+
+[The tuning panel](https://fishy-games.github.io/Generals/tune.html) changes the numbers of every unit and the keys, and tests them in fights. It is also in the pause menu, or press F2 during a battle: changes work at once. Only your own browser uses them until you press **Save for everyone**.
+
+All numbers live in [`core/game/data.js`](core/game/data.js), one set for each unit. The battle, the wiki and the tuning panel read that one file. [`core/game/numbers.js`](core/game/numbers.js) holds the limits. A saved request can also be put in by hand with `npm run tune -- <number of the request>`.
 
 ## Play a battle
 
@@ -35,7 +45,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
 | Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
 
-You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/rules.js`.
+You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
 ## The Dry River map
 

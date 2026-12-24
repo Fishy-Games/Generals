@@ -1,0 +1,37 @@
+# "Save for everyone" in the tuning panel opens a request whose title starts with "Tuning:". This puts its numbers on a branch and replies with a link to finish it.
+# Only for people who can change the game. The numbers are checked by tools/tune.mjs, and nothing from the request is ever run
+name: Tuning
+on:
+  issues:
+    types: [opened, reopened]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  tune:
+    if: startsWith(github.event.issue.title, 'Tuning:') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      N: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          jq -r .issue.body "$GITHUB_EVENT_PATH" > /tmp/request.txt
+          if ! node tools/tune.mjs /tmp/request.txt > /tmp/done.txt 2> /tmp/why.txt; then
+            { echo "These numbers could not be saved:"; echo '```'; head -c 3000 /tmp/why.txt; echo '```'; } > /tmp/reply.md
+            gh issue comment "$N" --body-file /tmp/reply.md; exit 0
+          fi
+          if git diff --quiet; then gh issue comment "$N" --body "These numbers are already in the game."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "tuning/$N"
+          git commit -am "Tuning from request $N"
+          git push -f origin "tuning/$N"
+          { echo "Ready. **[Put these numbers in the game](https://github.com/$GH_REPO/compare/main...tuning/$N?expand=1&title=Tuning%20$N&body=Closes%20%23$N)**: press **Create pull request**, then merge it."; echo; echo '```'; head -c 3000 /tmp/done.txt; echo '```'; } > /tmp/reply.md
+          gh issue comment "$N" --body-file /tmp/reply.md

@@ -134,7 +134,7 @@ They belong to nobody at the start, so one design does for both sides. The check
 | Time to capture | 1 minute | Decided |
 | Reward | A sum at once, then $200 again and again while it is held | Decided |
 | How much at once, and how often the $200 comes | $500, then every 20 seconds | Proposed |
-| Prices and building times | In `core/game/rules.js`, all first guesses | Proposed |
+| Prices and building times | In `core/game/data.js`, all first guesses | Proposed |
 | If the squad is pinned, killed or leaves | The minute starts again | Proposed |
 | Taking one back | The enemy captures it the same way | Proposed |
 
