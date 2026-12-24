@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>if(!location.hash&&!location.search)location.replace('play.html')</script>
 <title>Generals unit viewer</title>
 <meta name="claude:search" content="Real-time 3D look test for a browser RTS game: an Abrams-style main battle tank on a dry coastal headland at low sun. Scroll or pinch to zoom from the command view down to the tank and into the commander's seat; drag to orbit or aim the turret.">
 <style>
@@ -21,7 +22,7 @@ button{font:inherit;color:#fff;background:none;border:0;border-radius:4px;min-he
 </style></head><body>
 <canvas id="c" aria-label="Interactive 3D view of a military unit on a coastal headland"></canvas>
 <header><h1>Generals</h1><p id="unit"></p><p id="soft" hidden>Reduced detail: this browser isn't using a graphics card</p><select id="pick" aria-label="Choose a unit" hidden></select><select id="kit" aria-label="Choose the squad's kit" hidden></select><select id="clip" aria-label="Choose a movement" hidden></select></header>
-<a id="go" href="la.html">Explore the map</a>
+<a id="go" href="play.html">Main menu</a>
 <svg id="ret" viewBox="-60 -60 120 120" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true"><path d="M-50 0H-14M14 0H50M0 14V50M-9 24H9M-6 34H6"/><circle r="1.6" fill="#fff"/></svg>
 <div id="hint"><span class="orb">Scroll or pinch to zoom, drag to look around</span><span class="aim">Drag to aim</span></div>
 <nav aria-label="View"><button id="b0" aria-pressed="false">Command</button><button id="b1" aria-pressed="true">Close</button><button id="b2" aria-pressed="false">First person</button></nav>

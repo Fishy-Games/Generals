@@ -6,8 +6,8 @@ export const ROOM={vehicle:1.9,soldier:.4};                  // metres each side
 // a bank can be narrower than a square, so look at nine places in each
 const easy=(x,z,most)=>{for(const a of[0,-2,2])for(const b of[0,-2,2])if(steep(x+a,z+b,2)>=most)return false;return true};
 // a road is always gentle enough (npm run check tests it), whatever the banks beside it
-const STEP=5,N=SIZE/STEP;const grids={};
-function grid(who){if(grids[who])return grids[who];const g=new Uint8Array(N*N);for(let j=0;j<N/2;j++)for(let i=0;i<N;i++){const x=(i+.5)*STEP-SIZE/2,z=(j+.5)*STEP-SIZE/2,onBridge=Math.abs(along(x,z))<BRIDGE.wide*.75&&Math.abs(ahead(x,z))<BRIDGE.half+8;
+export const STEP=5,N=SIZE/STEP;const grids={};
+export function grid(who){if(grids[who])return grids[who];const g=new Uint8Array(N*N);for(let j=0;j<N/2;j++)for(let i=0;i<N;i++){const x=(i+.5)*STEP-SIZE/2,z=(j+.5)*STEP-SIZE/2,onBridge=Math.abs(along(x,z))<BRIDGE.wide*.75&&Math.abs(ahead(x,z))<BRIDGE.half+8;
     g[j*N+i]=g[N*N-1-j*N-i]=onBridge||plotGap(x,z)>(who==='vehicle'?2:.6)&&!barred(x,z,x,z,ROOM[who])&&(roadGap(x,z)<1.6||easy(x,z,CLIMB[who]))?1:0}
   if(who==='vehicle')for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)*STEP-SIZE/2,z=(j+.5)*STEP-SIZE/2;if(Math.abs(ahead(x,z))<BRIDGE.half-4&&Math.abs(along(x,z))>=BRIDGE.wide*.75&&Math.abs(along(x,z))<BRIDGE.wide*1.6)g[j*N+i]=0}
   return grids[who]=g}

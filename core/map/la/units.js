@@ -5,6 +5,7 @@ import {UNITS} from '../../../assets/index.js';
 import * as LAND from './land.js';
 import * as LA from './forces.js';
 import {flatten,lighter,again,steady} from './lighter.js';
+import {sign} from '../signs.js';
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},MEN=[[0,0,0],[-1.9,-2.2,.1],[-2.3,2,-.14],[-4.4,-3.9,.22],[-4.9,.5,-.05]];
 const NEAR=48,MID=135,GONE=345; // metres from the camera: full unit, lighter copy, lightest copy, then only the marker
 // another map can lend its own units and heights as `army`
@@ -31,11 +32,6 @@ export async function add({low,army={}}){const {FORCES,TYPES,height}={...LA,heig
 
   // ---------- markers, on a flat sheet over the picture. Shapes follow the public military map signs: a blue box is ours, a red diamond is theirs, so colour is never the only clue
   let sheet,g,W=0,H=0,ratio=1,picked=null,spots=[];const p=new THREE.Vector3();
-  const sign=(kind,x,y,k,side,line)=>{const w=side?11*k:13*k,h=side?11*k:9*k;g.beginPath();if(side){g.moveTo(x,y-h*1.35);g.lineTo(x+w*1.35,y);g.lineTo(x,y+h*1.35);g.lineTo(x-w*1.35,y);g.closePath()}else g.rect(x-w,y-h,w*2,h*2);
-    g.fillStyle=side?'#c8483c':'#3f83b8';g.fill();g.lineWidth=line;g.strokeStyle='#14110d';g.stroke();g.save();g.clip();g.strokeStyle=g.fillStyle='#fff';g.lineWidth=1.7*k;g.beginPath();const a=side?7.4*k:7.6*k,b=side?4.6*k:4.8*k;
-    if(kind==='armour'||kind==='mech')g.ellipse(x,y,a,b,0,0,7);if(kind==='foot'||kind==='mech'){const u=side?8*k:w,v=side?8*k:h;g.moveTo(x-u,y-v);g.lineTo(x+u,y+v);g.moveTo(x-u,y+v);g.lineTo(x+u,y-v)}
-    if(kind==='air'){g.moveTo(x-a,y+b+1*k);g.quadraticCurveTo(x,y-b*2,x+a,y+b+1*k)}if(kind==='hq'){g.moveTo(x-a*.6,y+b);g.lineTo(x-a*.6,y-b);g.lineTo(x+a*.8,y-b*.35);g.lineTo(x-a*.6,y+b*.2)}g.stroke();
-    if(kind==='heli'){g.beginPath();g.moveTo(x-a,y-b);g.lineTo(x,y);g.lineTo(x-a,y+b);g.closePath();g.moveTo(x+a,y-b);g.lineTo(x,y);g.lineTo(x+a,y+b);g.closePath();g.fill()}g.restore()};
   const text=(s,x,y,size=15)=>{g.font=`600 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#14110dcc';g.strokeText(s,x,y);g.fillStyle='#fff';g.fillText(s,x,y)};
   G.userData.pick=(x,y)=>{let best=null,d=26;for(const s of spots){const e=Math.hypot(s.x-x,s.y-y);if(e<d){d=e;best=s}}picked=best?best.f[0]:null;last='';return picked};
   G.userData.markers=(camera,zoom,cv)=>{if(!sheet){sheet=document.createElement('canvas');sheet.id='markers';sheet.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none';cv.after(sheet);g=sheet.getContext('2d');
@@ -50,7 +46,7 @@ export async function add({low,army={}}){const {FORCES,TYPES,height}={...LA,heig
     const k=Math.min(1.25,Math.max(1,w/1100));spots.sort((a,b)=>a.y-b.y);
     for(const s of spots){const f=s.f[0],n=s.f.length,sel=f===picked;g.globalAlpha=s.a;if(sel){g.beginPath();g.arc(s.x,s.y,21*k,0,7);g.lineWidth=2.5;g.strokeStyle='#ffe9bd';g.stroke()}
       const c=Math.cos(f.turn),q=on(f.x+c*30,f.y,f.z-Math.sin(f.turn)*30);if(q&&n===1&&!TYPES[f.type].house){const o=on(f.x,f.y,f.z);if(o){const a=Math.atan2(q[1]-o[1],q[0]-o[0]);g.beginPath();g.moveTo(s.x+Math.cos(a)*13*k,s.y+Math.sin(a)*13*k);g.lineTo(s.x+Math.cos(a)*23*k,s.y+Math.sin(a)*23*k);g.lineWidth=3;g.strokeStyle='#14110d';g.stroke();g.lineWidth=1.6;g.strokeStyle='#fff';g.stroke()}}
-      sign(TYPES[f.type].sign,s.x,s.y,k,f.side,1.6);const hp=s.f.reduce((t,f)=>t+f.health,0)/n,y=s.y+(f.side?16.5:11.5)*k;g.fillStyle='#14110dcc';g.fillRect(s.x-13*k,y,26*k,4.6);g.fillStyle=hp>.6?'#a9c96a':'#e0b04c';g.fillRect(s.x-12*k,y+1,24*k*hp,2.6);
+      sign(g,TYPES[f.type].sign,s.x,s.y,k,f.side,1.6);const hp=s.f.reduce((t,f)=>t+f.health,0)/n,y=s.y+(f.side?16.5:11.5)*k;g.fillStyle='#14110dcc';g.fillRect(s.x-13*k,y,26*k,4.6);g.fillStyle=hp>.6?'#a9c96a':'#e0b04c';g.fillRect(s.x-12*k,y+1,24*k*hp,2.6);
       if(n>1)text('×'+n,s.x+24*k,s.y+5,16);if(sel){const T=TYPES[f.type];text(T.name+(T.range?`, range ${T.range} m (proposed)`:''),s.x,s.y-27*k,17)}}
     g.globalAlpha=1};
   G.userData.stats={triangles:0,drawCalls:0};return G}
