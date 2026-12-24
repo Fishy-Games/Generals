@@ -16,7 +16,11 @@ async function zones(n){const d=new Uint8Array(n*n*4),half=n*n/2;let clock=perfo
   for(let k=0;k<n*n;k++)d[k*4+3]=255-d[k*4+3]; // stored the other way up, so nothing is fully see-through
   const t=new THREE.DataTexture(d,n,n);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 // colours of the country: dark needles under the pines, red earth and rock, golden stubble, turned soil with furrows
-const LAND=(noise)=>`{vec4 zo=texture2D(uZone,(P+(${noise}-.5)*9.)/${SIZE}.+.5);float plain_=1.-road;float grey=dot(col,vec3(.35,.45,.2));
+const LAND=(noise)=>`{vec4 zo=texture2D(uZone,(P+(${noise}-.5)*9.)/${SIZE}.+.5);float plain_=1.-road;
+  // the open land isn't one colour: greener hollows, straw-coloured rises and bare red-brown earth, in patches a few hundred metres wide
+  float w1_=texture2D(uN,P*.00131+.17).r,w2_=texture2D(uN,P.yx*.0031+.61).g,wide_=w1_*.7+w2_*.3,open_=(1.-m.r)*(1.-m.b)*(.35+.65*plain_)*smoothstep(.90,.975,normalize(vGN).y);
+  col=mix(col,vec3(.88,.94,.52)*dot(col,vec3(.35,.45,.2)),smoothstep(.54,.76,wide_)*.62*open_);col=mix(col,vec3(1.52,1.20,.74)*dot(col,vec3(.35,.45,.2)),smoothstep(.46,.24,wide_)*.55*open_);col*=mix(1.,.80+.42*w2_,open_);
+  float grey=dot(col,vec3(.35,.45,.2));
   col=mix(col,vec3(.62,.72,.42)*(grey*.75+.012),zo.r*.62*plain_);col=mix(col,vec3(1.62,.93,.60)*grey*1.12,zo.g*.68);
   vec4 fi=texture2D(uZone,P/${SIZE}.+.5);float D_=length(vViewPosition);vec2 q_=vec2(dot(P,vec2(.7071)),dot(P,vec2(.7071,-.7071)));q_*=q_.y>0.?-1.:1.;float v_=q_.x*.2377+q_.y*.9713,fw_=1.-smoothstep(60.,320.,D_),fur=sin(v_*5.2)*fw_;
   float gold=smoothstep(.6,.95,fi.b),green=smoothstep(.15,.33,fi.b)*(1.-gold),dark=1.-fi.a;col=mix(col,vec3(1.75,1.36,.70)*grey*(1.+.10*fur),gold*.72*plain_);col=mix(col,vec3(.74,1.02,.42)*grey*(1.+.16*fur),green*.75*plain_);col=mix(col,vec3(.92,.66,.47)*grey*(.80+.22*fur),dark*.85*plain_);}
@@ -39,6 +43,8 @@ const near=s=>s.includes('kS[6]')?'uniform sampler2D uZone;'+s:size(swap(s,[
   ['on=road*(1.-hump)*','on=0.*'],
   ['float foot=mix(1.,','float foot=mix(1.,1.+0.*']]));
 const far=s=>s.includes('uSoil,uTrack')?'uniform sampler2D uZone;'+s:size(swap(s,[
+  // from high up the small patterns would show as rows of tiles
+  ['vec4 m=texture2D(uMask','float hz=smoothstep(350.,1100.,D);key=mix(key,.52,hz);b1=mix(b1,.5,hz);b2=mix(b2,.5,hz);a2=mix(a2,.5,hz);vec4 m=texture2D(uMask'],
   ['road=1.-smoothstep(2.5,3.9,ar+(b2-.5)*2.2+(b1-.5)*1.4)','road=smoothstep(.25,.75,m.a+(b2-.5)*.5)'],
   ['col*=mix(vec3(1.),vec3(.50,.46,.43),smoothstep(0.,.75,m.b));',LAND('vec2(b2,b1)')+'col=mix(col,col*.55+vec3(.215,.180,.135),road*.55);'],
   ['lay(uBurnt,','lay(uGravel,'],

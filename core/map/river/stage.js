@@ -1,5 +1,6 @@
 // The Dry River map on the screen: light, effects, camera and shadows. The map page and the game both use it. Same light and effects as core/map/viewer.js
 import * as THREE from 'three';
+import {daylight,fineShadows} from '../light.js'; // before anything that reads where the sun is
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
@@ -16,11 +17,10 @@ const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const mix=(a,b,t)=>a+(b-a)*t,reach=zoom=>Math.exp(mix(Math.log(FAR),Math.log(1.2),zoom)); // metres from the camera to the point it looks at
 // LOW: the lighter version, for phones. say(text): a problem worth showing. step(name): one more part of the map is up
 export async function makeStage({cv,LOW,only,say=()=>{},step=()=>{}}){
-  const r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;
+  const r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.06;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;
   // a phone that can't run one part's paint would leave a hole there: say so, and draw the ground in a plain colour
   let plainGround=false;const broken=new Set();r.debug.onShaderError=(gl,p,v,fs)=>{const why=(gl.getShaderInfoLog(fs)||gl.getShaderInfoLog(v)||gl.getProgramInfoLog(p)||'no reason given').trim().slice(0,160);console.error('shader failed:',why);broken.add(why);say('This device could not draw part of the map: '+[...broken][0]);if(/uSoil|uCol/.test(gl.getShaderSource(fs)))plainGround=true};
-  W.initNoise(512);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.0004);S.environment=W.makeEnv(r);S.environmentIntensity=1.05;const sky=W.makeSky();S.add(sky);
-  const sun=new THREE.DirectionalLight('#ffcf9a',5.1),sc=sun.shadow.camera;sun.castShadow=true;sc.near=10;sc.far=5200;sun.shadow.mapSize.setScalar(LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.radius=1.6;S.add(sun,sun.target);
+  W.initNoise(512);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.0004);if(!LOW)fineShadows();const day=await daylight(S,r,{low:LOW,base:new URL('../../../assets/map/',import.meta.url).href,floor:9}),{sky,sun}=day,sc=sun.shadow.camera;sc.near=10;sc.far=5200;
   const map=await addMap(S,{low:LOW,renderer:r,uT:W.U.uT,only},step);
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,...(LOW?{}:{depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)})})),first=new RenderPass(S,C),draw=first.render.bind(first);let deep=null;first.render=(r,w,read,...a)=>{deep=read.depthTexture;draw(r,w,read,...a)};comp.addPass(first);
   // the same repair as core/viewer.js: one invalid pixel would turn the whole frame black in the bloom
@@ -43,12 +43,12 @@ export async function makeStage({cv,LOW,only,say=()=>{},step=()=>{}}){
     
     // shadows follow the view in steps, so they don't crawl
     const hs=Math.max(26,Math.min(1450,d*1.05)),fx=v.x-Math.sin(v.yaw)*(hs-26)*.3-(o>.7?Math.sin(v.yaw)*18:0),fz=v.z-Math.cos(v.yaw)*(hs-26)*.3-(o>.7?Math.cos(v.yaw)*18:0);
-    if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08){gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(W.SUN).multiplyScalar(2400).add(sun.target.position);sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
+    if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08){gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(W.SUN).multiplyScalar(2400).add(sun.target.position);sun.shadow.normalBias=.0011*hs;day.blur(hs);r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=v.zoom>.3}
   const pan=(a,b)=>{const c=Math.cos(t.yaw),s=Math.sin(t.yaw),m=SIZE/2-12;t.x=Math.max(-m,Math.min(m,t.x-a*c-b*s));t.z=Math.max(-m,Math.min(m,t.z+a*s-b*c))},zoom=d=>t.zoom=Math.max(0,Math.min(1,t.zoom+d)),turn=(a,b)=>{t.yaw-=a*.005;t.pit=Math.max(-.5,Math.min(.5,t.pit+b*.003))};
   // moving things need their shadows drawn again
   const redraw=()=>r.shadowMap.needsUpdate=true;let T=0;
-  function frame(dt,before){if(plainGround){plainGround=false;map.parts.ground?.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d7658',roughness:.95})})}T+=dt;W.U.uT.value=T;
+  function frame(dt,before){if(plainGround){plainGround=false;map.parts.ground?.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d7658',roughness:.95})})}T+=dt;W.U.uT.value=T;day.tick(T);
     const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();before?.();if(map.update(C))redraw();comp.render()}
   const info=()=>{r.info.autoReset=false;r.info.reset();comp.render();const i={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures};r.info.autoReset=true;return i};
   // draws with fewer pixels when the device can't keep up

@@ -287,6 +287,18 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Money is back on the map, in fixed places.** The owner had it taken off on 24 December 2026, and asked for it again the same day: supply caches and oil wells at important places and at each home base. They are in `SITES` in `core/map/river/land.js`, six of each a side.
 - **Still open:** whether the distances feel right. It can be played now, but the owner hasn't given a verdict yet.
 
+## Light on the maps
+
+**Decided by the owner (2026-12-24):** lift the graphics a little with an HDRI sky, better materials and soft shadows. Leave the units as they are. The light was too uniform across the map.
+
+**Proposed**, how it is done, all in `core/map/light.js`:
+- **Sky:** Table Mountain 1 from Poly Haven (CC0). It is seen, and it also lights the shade.
+- **Higher sun:** 24 degrees on the maps, 16 in the unit viewer. At 16 degrees level ground hardly catches the sun, which is why everything looked equally dull. The viewer keeps its own light, so approved units look the same there.
+- **Cloud shadows** drift over the ground. They are only for looks and hide nothing.
+- **Haze** lies in the low land by the river.
+- **Shadows** are about as soft as real ones: sharp close to, softer from the command view. They don't yet get softer further from what casts them.
+- **Ground on Dry River:** greener hollows, straw-coloured rises and bare earth, in patches a few hundred metres wide.
+
 ## The first playable battle
 
 **Decided by the owner (2026-12-24):** start on game mechanics, the main menu and the interface. Use Higgsfield for the menu and interface pictures. Make the menu 3D too.

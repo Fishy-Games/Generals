@@ -1,5 +1,6 @@
 // Walks round the map: command view, street view, and any height between. Same light and effects as core/viewer.js
 import * as THREE from 'three';
+import {daylight,fineShadows} from './light.js'; // before anything that reads where the sun is
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
@@ -16,11 +17,10 @@ const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix
 const PLACES={town:['The whole town',78,0,.03,.9],street:['Main street',40,0,1,-2.2],checkpoint:['Checkpoint',33,0,.55,1],barricade:['Barricade',74,0,.6,.6],
   'burnt-car':['Burnt car',57,-5.5,.72,1.2,.25],'burnt-bus':['Burnt bus',90,6.7,.5,.9],'market-stall':['Market stall',52,6.6,.62,1],'stone-well':['Stone well',63,-26,.68,.6],'rubble-heap':['Rubble heap',62,28,.62,3.6],'water-tower':['Fallen water tower',29,31,.45,.6],'shelled-house':['Shelled house',134,-17,.4,.6],'collapsed-house':['Collapsed house',134,17,.4,.6],'petrol-station':['Petrol station',22,-15,.38,.5,-.25]};
 async function boot(){
-  const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;
+  const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.06;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;
   // a phone that can't run one part's paint would leave a hole there: say so, and draw the ground in a plain colour
   let plainGround=false;const broken=new Set();r.debug.onShaderError=(gl,p,v,fs)=>{const why=(gl.getShaderInfoLog(fs)||gl.getShaderInfoLog(v)||gl.getProgramInfoLog(p)||'no reason given').trim().slice(0,160);console.error('shader failed:',why);broken.add(why);const cur=$('note');cur.textContent='This device could not draw part of the map: '+[...broken][0];if(/uSoil|uCol/.test(gl.getShaderSource(fs)))plainGround=true};
-  W.initNoise(512);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);S.environment=W.makeEnv(r);S.environmentIntensity=1.05;const sky=W.makeSky();S.add(sky,W.makeSea());
-  const sun=new THREE.DirectionalLight('#ffcf9a',5.1),sc=sun.shadow.camera;sun.castShadow=true;sc.near=10;sc.far=420;sun.shadow.mapSize.setScalar(LOW?2048:4096);sun.shadow.bias=-.00025;sun.shadow.radius=1.6;S.add(sun,sun.target);
+  W.initNoise(512);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);S.add(W.makeSea());if(!LOW)fineShadows();const day=await daylight(S,r,{low:LOW,base:new URL('../../assets/map/',import.meta.url).href}),{sky,sun}=day,sc=sun.shadow.camera;sc.near=10;sc.far=420;
   let n=0;const map=await addMap(S,{low:LOW,renderer:r,uT:W.U.uT},name=>{$('load').firstElementChild.textContent=`Loading the map, ${++n} of 5`});
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(S,C));
   // the same repair as core/viewer.js: one invalid pixel would turn the whole frame black in the bloom
@@ -35,9 +35,9 @@ async function boot(){
     a.set(v.x+Math.sin(v.yaw)*Math.cos(ph)*d,y+Math.sin(ph)*d,v.z+Math.cos(v.yaw)*Math.cos(ph)*d);a.y=Math.max(a.y,height(a.x,a.z)+1.2);C.lookAt(v.x,y,v.z);C.fov=mix(34,55,o)*(C.aspect<1?1.25:1);C.near=mix(.6,.1,o);C.updateProjectionMatrix();sky.position.copy(a);
     // shadows follow the view in steps, so they don't crawl
     const hs=Math.max(26,Math.min(95,d*1.05)),fx=v.x-Math.sin(v.yaw)*(hs-26)*.3-(o>.7?Math.sin(v.yaw)*18:0),fz=v.z-Math.cos(v.yaw)*(hs-26)*.3-(o>.7?Math.cos(v.yaw)*18:0);
-    if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08){gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(W.SUN).multiplyScalar(200).add(sun.target.position);sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
+    if(Math.hypot(fx-gx,fz-gz)>hs*.12||Math.abs(hs/gs-1)>.08){gx=fx;gz=fz;gs=hs;sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.target.position.set(gx,height(gx,gz),gz);sun.position.copy(W.SUN).multiplyScalar(200).add(sun.target.position);sun.shadow.normalBias=.0011*hs;day.blur(hs);r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=v.zoom>.3;for(const[b,z]of[['b0',0],['b1',.55],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(t.zoom-z)<.13))}
-  let T=0;function frame(dt){if(plainGround){plainGround=false;map.parts.ground?.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d7658',roughness:.95})})}T+=dt;W.U.uT.value=T;const sp=mix(42,5,ss(0,1,t.zoom))*dt,f=(keys.has('w')||keys.has('ArrowUp')?1:0)-(keys.has('s')||keys.has('ArrowDown')?1:0),g=(keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('ArrowLeft')?1:0);
+  let T=0;function frame(dt){if(plainGround){plainGround=false;map.parts.ground?.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d7658',roughness:.95})})}T+=dt;W.U.uT.value=T;day.tick(T);const sp=mix(42,5,ss(0,1,t.zoom))*dt,f=(keys.has('w')||keys.has('ArrowUp')?1:0)-(keys.has('s')||keys.has('ArrowDown')?1:0),g=(keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('ArrowLeft')?1:0);
     if(f||g)pan(-g*sp,f*sp);const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();if(map.update(C))r.shadowMap.needsUpdate=true;comp.render()}
   const pan=(a,b)=>{const c=Math.cos(t.yaw),s=Math.sin(t.yaw),m=SIZE/2-12;t.x=Math.max(-m,Math.min(m,t.x-a*c-b*s));t.z=Math.max(-m,Math.min(m,t.z+a*s-b*c))},zoom=d=>t.zoom=Math.max(0,Math.min(1,t.zoom+d)),turn=(a,b)=>{t.yaw-=a*.005;t.pit=Math.max(-.5,Math.min(.5,t.pit+b*.003))};
   const P=new Map();let pd=0,mode=0;cv.oncontextmenu=e=>e.preventDefault();cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.06,Math.abs(e.deltaY)*.0007))},{passive:false});

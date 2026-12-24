@@ -104,7 +104,7 @@ export async function add(ctx){
 
   // ================= rubble spilling from broken buildings, and what people threw out
   start('rubble');
-  for(const l of LOTS){if(l.state==='normal')continue;const bad=l.state==='ruined',n=bad?6:2,a=l.wide/2,b=l.deep/2,ok=(x,z,r)=>P.lane(x,z,0,r*1.7,r*1.7)&&!inRiver(x,z,1)&&!P.nearPlace(x,z,0)&&(P.inLot(x,z,-.4)||l)===l&&!troops(x,z,5);
+  for(const l of LOTS){if(l.state==='normal')continue;const bad=l.state==='ruined',n=bad?6:2,a=l.wide/2,b=l.deep/2,ok=(x,z,r)=>P.lane(x,z,0,r*1.7,r*1.7)&&!inRiver(x,z,1)&&!P.nearPlace(x,z,0)&&(P.inLot(x,z,-.4)||l)===l;
     for(let i=0;i<n;i++){const side=[0,0,1,2,3,0][i],face=l.front==='n'?-1:1,r=R(1.5,bad?3.5:2.1)*(l.floors>3?1.25:1),u=R(-.85,.85),x=l.x+(side<2?u*a:(side===2?1:-1)*(a+r*.2)),z=l.z+(side<2?(side?-face:face)*(b+r*.25):u*b);if(!ok(x,z,r)||P.hit(x,z,r*.35))continue;put('heap',x,z,{turn:R(0,6),shape:[r,r*R(.2,.36),r*R(.75,1)],big:true,tint:shade(.82,1.12),r,lift:-.04})}
     const m=Math.round((bad?34:9)*(low?.35:1));for(let i=0;i<m;i++){const side=R()<.5?(l.front==='n'?-1:1):pick([-1,1]),end=R()<.3,d=R()**1.7*6,x=l.x+(end?pick([-1,1])*(a+d):R(-1.1,1.1)*a),z=l.z+(end?R(-1,1)*b:side*(b+d)),s=.16+1.05*R()**2.6;if(P.inLot(x,z,.1)||!ok(x,z,s*.6)||P.hit(x,z,.15))continue;const k=pick(['lumpA','lumpA','lumpB','lumpC','lumpC','block','floor']);
       put(k,x,z,{turn:R(0,6),size:k==='block'?1:k==='floor'?R(.7,1.3):s,shape:k==='block'||k==='floor'?undefined:[1,R(.7,1),R(.65,1.2)],tip:[R(-.4,.4),0,R(-.4,.4)],lift:-.03,tint:shade(.78,1.1)})}
