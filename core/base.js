@@ -634,3 +634,15 @@ export function heliSheet(b,a,c,e,f,ribs,mat,{d=.028}={}){const P=(p,q,t)=>p.map
     surface(b,(u,v)=>{const p=P(P(a,c,u0+(u1-u0)*u),P(e,f,u0+(u1-u0)*u),v),h=h0+(h1-h0)*u;return p.map((q,j)=>q+n.getComponent(j)*h)},1,1,m,true)}return b}
 // small wind gauge: three cups that spin about their own post
 export function windGauge(b){b.post(0,-.02,0,.03,.10,DARK,10,.004);for(let i=0;i<3;i++){const a=i/3*2*PI;b.bar([0,.05,0],[cos(a)*.24,.05,sin(a)*.24],.007,STEEL,5);b.at(cos(a)*.26,.05,sin(a)*.26,0,-a+PI/2,0).lathe([[-.05,0],[-.04,.035],[0,.055],[.004,.052],[.004,0]],10,DARK).pop()}return b}
+
+// ---------- air defence site: jacks, cables on the ground, and rams for anything that is raised
+// screw jack standing on a timber pad at the origin, its head at height h
+export function jack(b,h,mat){b.box(0,.04,0,.56,.08,.56,.014,shade(CANV,.6));b.post(0,.08,0,.19,.04,STEEL,18,.008);b.post(0,.11,0,.045,h-.11,STEEL,12,.004);b.post(0,h*.45,0,.085,h*.55,mat,14,.008);b.post(0,h-.01,0,.10,.06,DARK,14,.010);b.bar([0,h+.02,0],[.20,h+.02,0],.012,STEEL,5);b.bar([.20,h+.02,0],[.20,h+.13,0],.012,STEEL,5);return b}
+// bundle of n cables lying along a list of [x,z] points at height y
+export function cables(b,pts,y,n=3,r=.026){for(let i=0;i<n;i++)b.tube(pts.map(([x,z],k)=>[x+(i-(n-1)/2)*r*2.3,y+r,z+(i-(n-1)/2)*r*2.3+.05*sin(k*2.1+i*1.7)]),r,i%2?RUB:STRAP,6,max(8,pts.length*6));return b}
+// a ram that lifts a part turning about H (on z). P: pin on the fixed side, Q: pin on the lifted part when it is down. All are [x,y].
+// lift: [[lever setting, degrees], ...]. Returns the length when down and up, and the [setting, degrees] lists for the barrel and the rod.
+// The rod hangs on the lifted part, so its own lift is taken off again and both halves stay in one line
+export function ram(P,Q,H,lift,n=8){const at=d=>{const a=d*PI/180,x=Q[0]-H[0],y=Q[1]-H[1];return[H[0]+x*cos(a)-y*sin(a)-P[0],H[1]+x*sin(a)+y*cos(a)-P[1]]},A=d=>{const[x,y]=at(d);return Math.atan2(y,x)*180/PI},barrel=[],rod=[];
+  for(let k=1;k<lift.length;k++){const[s0,a0]=lift[k-1],[s1,a1]=lift[k],m=a0===a1?1:n;for(let i=k===1?0:1;i<=m;i++){const t=i/m,d=a0+(a1-a0)*t,q=A(d)-A(0);barrel.push([s0+(s1-s0)*t,q]);rod.push([s0+(s1-s0)*t,q-d])}}
+  return{down:hypot(...at(0)),up:hypot(...at(lift.at(-1)[1])),angle:A(0)*PI/180,barrel,rod}}

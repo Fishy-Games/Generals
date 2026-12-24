@@ -22,6 +22,7 @@ export const UNITS={
   'usa-heliport':()=>import('./usa/usa-heliport/unit.js'),
   'usa-walls':()=>import('./usa/usa-walls/unit.js'),
   'usa-tank-traps':()=>import('./usa/usa-tank-traps/unit.js'),
+  'usa-air-defence-site':()=>import('./usa/usa-air-defence-site/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'ka-52':()=>import('./russia/ka-52/unit.js'),
@@ -41,4 +42,5 @@ export const UNITS={
   'russia-heliport':()=>import('./russia/russia-heliport/unit.js'),
   'russia-walls':()=>import('./russia/russia-walls/unit.js'),
   'russia-tank-traps':()=>import('./russia/russia-tank-traps/unit.js'),
+  'russia-air-defence-site':()=>import('./russia/russia-air-defence-site/unit.js'),
 };
