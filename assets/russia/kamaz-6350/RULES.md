@@ -18,9 +18,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | W and S | Drive forward and back | Proposed |
 | A and D | Steer with the front four wheels. It can't turn on the spot | Proposed |
 | Left and right click | Nothing. It has no weapons | Proposed |
-| Speed | 80 km/h on the road, 45 km/h across country, 10 km/h in reverse. The same with a load | Proposed |
-| Turning circle | About 12 m radius | Proposed |
-| Sight | Sees enemies from 250 m | Proposed |
+| Speed | 80 km/h on the road, 45 km/h across country, 15 km/h in reverse. A loaded truck is 10 percent slower | Proposed |
+| Turning circle | About 14 m radius | Proposed |
+| Sight | 150 m | Proposed |
 
 The published top speed is 95 km/h. The game uses less so both sides' trucks are equal.
 
@@ -43,7 +43,7 @@ It has no weapons and light armour only: a plain steel cab.
 
 | Hit by | Result | State |
 |---|---|---|
-| Rifles | Destroyed after about 15 seconds of steady fire from a squad | Proposed |
+| Rifles | A squad needs about 12 seconds | Proposed |
 | Machine guns | Destroyed in about 6 seconds | Proposed |
 | 25 mm and 30 mm guns, grenades | Destroyed in 3 or 4 hits | Proposed |
 | Tank gun, missile or rocket | Destroyed in 1 hit | Proposed |

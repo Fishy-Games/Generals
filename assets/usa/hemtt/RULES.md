@@ -22,7 +22,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | A and D | Steer with the front four wheels. It can't turn on the spot | Proposed |
 | Left and right click | Nothing. It has no weapons | Proposed |
 | Top speed | 80 km/h on roads, 45 km/h across country, 15 km/h in reverse. A loaded truck is 10 percent slower | Proposed |
-| Turning circle | About 15 m radius | Proposed |
+| Turning circle | About 14 m radius | Proposed |
 | Sight | 150 m | Proposed |
 
 The numbers are the same for the Russian supply truck, so neither side earns faster. The real HEMTT is listed at 100 km/h.

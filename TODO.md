@@ -85,8 +85,8 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 |---|---|---|---|---|---|---|
 | Spy drone, MQ-9 Reaper | USA | aircraft | Circles a spot the player picks and clears the fog of war below it | F-22 | Decided | **Done** |
 | Spy drone, Orion | Russia | aircraft | The same | F-22 | Type Proposed | Free |
-| Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | Claimed: Claude |
-| Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | Claimed: Claude |
+| Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | **Done** |
+| Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | **Done** |
 | Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | **Done** |
 | Desert buggy, Chaborz M-3 | Russia | vehicle | Fast scout with a grenade launcher at the back | Stryker SHORAD | Decided | **Done** |
 | Medical Humvee, M997 | USA | vehicle | Healing point that moves | Stryker SHORAD | Decided, type Proposed | Free |
