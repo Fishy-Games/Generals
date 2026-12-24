@@ -183,7 +183,7 @@ export function build(){
   copies('missile_trolley',shape(b=>{K.weaponTrailer(b,2.6,1.05,GRN,GRN2);b.at(0,.54,0);K.tubePack(b,2.95,.095,3,2,shade(OLV,.85,{r:.7}),GRN2);b.pop()}),[[8.6,S,8.15,.05],[-4.65,S,2.6,PI/2+.08]]);
   copies('rocket_trolley',shape(b=>{K.weaponTrailer(b,2.2,1.25,GRN,GRN2);for(const s of[-1,1]){for(const u of[-.45,.45])b.prism([[u-.05,.50],[u+.05,.50],[u+.05,.64],[u-.05,.64]],s*.31-.24,s*.31+.24,.01,GRN2);b.at(0,.88,s*.31);K.rocketPod(b,1.70,.26,[1,7,12],shade(GRN,1.05),shade(OLV,1.1));b.pop()}}),[[12.0,S,8.1,-.08]]);
   copies('work_platform',shape(b=>K.workStand(b,7,GRN,DARK)),[[-6.9,S,2.7,PI/2]]);
-  root.add(mk(shape(b=>{const f=(u,v)=>[6.0+7.8*u,3.0-.45*v+.10*cos(u*4*PI)-.30*sin(PI*v)*(1-.4*abs(sin(u*2*PI))),8.9+v*2.9];K.camoNet(b,f,[CAN2,OLV,GRN,PAN],{n:1100,seed:6});for(const u of[0,.5,1])for(const v of[0,1]){const p=f(u,v);b.bar([p[0],S,p[2]],[p[0],p[1]+.05,p[2]],.03,GRN2,7)}}),'net'));
+  root.add(mk(shape(b=>{const f=(u,v)=>[6.0+7.8*u,3.0-.45*v+.10*cos(u*4*PI)-.30*sin(PI*v)*(1-.4*abs(sin(u*2*PI))),8.9+v*2.9];K.camoNet(b,f,[CAN2,OLV,GRN,PAN],{n:1000,seed:6});for(const u of[0,.5,1])for(const v of[0,1]){const p=f(u,v);b.bar([p[0],S,p[2]],[p[0],p[1]+.05,p[2]],.03,GRN2,7)}}),'net'));
   // two swing doors
   const moving=[1,-1].map(s=>{const name=s>0?'door_right':'door_left';return{node:K.hinged(root,mk(leaf(s),''),name,[HX,0,SZ+s*DW/2]),name,axis:[0,1,0],limits:s>0?[-100,0]:[0,100],moves:{doors:[[0,0],[1,-100*s]]}}});
   const spin=new THREE.Group();spin.name='wind_gauge';spin.position.set((TX0+TX1)/2+.42,TH+2.05,(TZ0+TZ1)/2-.42);spin.add(mk(shape(K.windGauge),'wind_gauge_mesh'));root.add(spin);

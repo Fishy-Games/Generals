@@ -146,7 +146,7 @@ function fuel(b){
   b.box(1.5,S+.06,9.45,.16,.10,.16,.01,STEEL);
   K.fuelHose(b,[[1.5,9.4],[1.2,8.3],[.2,7.75],[-.9,7.3],[-1.1,6.4],[-.1,5.75],[1.0,5.4]],PT+.01);K.fuelHose(b,[[1.55,9.4],[2.4,8.6],[3.9,8.05],[5.2,8.0],[5.9,7.5],[6.1,6.5],[5.4,5.8]],PT+.01);
   // hose hangers with spare nozzles, earthing rod with its wire
-  for(let i=0;i<4;i++)K.torus(b,1.95,S+.05+i*.05,11.2,.42,.030,RUB,PI/2,0,0,26);b.bar([2.05,S,8.3],[2.05,S+.62,8.3],.012,BR,6);b.tube([[2.05,S+.55,8.3],[2.4,S+.1,8.1],[2.9,S+.03,7.6],[3.1,S+.06,6.9]],.006,STEEL,4,10);
+  for(let i=0;i<4;i++)K.torus(b,1.75,S+.05+i*.05,11.2,.42,.030,RUB,PI/2,0,0,26);b.bar([2.05,S,8.3],[2.05,S+.62,8.3],.012,BR,6);b.tube([[2.05,S+.55,8.3],[2.4,S+.1,8.1],[2.9,S+.03,7.6],[3.1,S+.06,6.9]],.006,STEEL,4,10);
   b.at(-1.2,S,8.0,0,-.6,0);K.extinguisherCart(b);b.pop();for(const x of[-2.0,-2.35]){b.at(x,S,7.75);K.jerryCan(b,OLV);b.pop()}
 }
 const BR=MAT.brass;
@@ -175,9 +175,9 @@ export function build(){
   for(const[n,f]of[['slab',slab],['pad',pad],['shelter',shelter],['control_cabin',cabin],['shelter_inside',inside],['fuel_point',fuel],['weapon_store',arms],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('container',shape(b=>K.shelter(b,TAN,TAN2)),[[CX,S+.14,CZ]]);
-  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-12.1,S,11.4],[8.4,S,11.4],[-11.9,S,-11.4,PI],[-14.4,S,7.9,PI/2]]);
+  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-12.1,S,11.4],[8.4,S,11.4],[-12.1,S,-11.4,PI],[-14.4,S,7.9,PI/2]]);
   copies('fuel_drum',shape(b=>K.fabricDrum(b)),[[-8.8,S,8.6,.05],[-8.75,S,10.05,-.04],[-11.3,S,8.65,-.05],[-11.35,S,10.0,.03]]);
-  copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-7.75,S,-10.7,PI]]);
+  copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-7.62,S,-10.7,PI]]);
   copies('air_conditioner',shape(b=>K.acUnit(b,TAN,TAN2)),[[-14.0,S+2.83,CZ-.7,-PI/2],[-13.6,S,-10.0,PI]]);
   copies('floodlight',shape(b=>K.floodlight(b,4.8,TAN2)),[[-5.0,S,6.6,.55],[-4.9,S,-11.3,-.5]]);
   const L=[],[px,pz]=PAD;for(let i=0;i<6;i++)for(const s of[-1,1]){const t=-7.75+i*3.1;L.push([px+t,S,pz+s*(PH+.22)]);if(s<0||i)L.push([px+s*(PH+(s<0?.24:-.0)),S,s<0&&i===4?1.95:pz+t])}
