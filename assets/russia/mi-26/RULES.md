@@ -58,9 +58,10 @@ Price and build time wait for the economy.
 
 | Rule | Value | State |
 |---|---|---|
-| Heliport | Its rotor is 32 m across and the pad is 18 m, so it doesn't fit | Proposed |
-| Where it appears and is repaired | On open flat ground beside the heliport, at least 45 by 36 m clear | Proposed |
-| No clear ground | It hovers beside the heliport and is repaired there at half speed | Proposed |
+| Heliport | It lands on the pad. Both heliports were made bigger to fit it | Decided |
+| Room on the pad | At least 1.5 m between the turning rotors and anything tall | Proposed |
+| Where it appears and is repaired | On the pad, with its middle point on the large H, facing the front edge | Proposed |
+| Pad in use | It waits in the air nearby, like the other helicopters | Proposed |
 
 ## What beats what
 

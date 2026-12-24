@@ -18,12 +18,12 @@ export const meta={
   sources:['https://www.globalsecurity.org/military/library/policy/army/fm/1-111/j63-84.htm','https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168362/agm-114bkmn-hellfire-missile','https://apps.dtic.mil/sti/pdfs/ADA429168.pdf','https://www.marcorsyscom.marines.mil/Portals/105/PfM/LCES/ES/Bulk%20Fuel%20and%20Water%20Systems/Bulk%20Fuel%20Systems/Info%20Sheets/DRUMFABRICCOLLAPSIBLELIQUIDFUEL500GALLON.pdf','https://www.globalsecurity.org/military/systems/aircraft/uh-60a-specs.htm'],
   known:[
     'An original design, not a real heliport. The missiles (1.62 m long, 0.18 m thick), the metal planks of the pad (0.61 x 3.66 m, 38 mm thick), the fuel drums (2.03 m long) and the container shelter follow published sizes. Everything else is our own estimate, drawn round the Chinook and the Russian Mi-26, so both sides have the same pad',
-    'Real forward refuelling points keep helicopters 30 m or more apart. Here one pad stands close to its stores, to save room on the map',
+    'Real forward refuelling points keep helicopters 30 m or more apart. Here one pad stands close to its stores, to save room on the map, with 1.5 m to spare round the rotors of the Mi-26',
     'The shelter is for parts and engines. A whole helicopter does not fit inside, so repairs happen on the pad',
     'Only the maintenance shelter has an inside. The control cabin and the container are closed, with dark glass',
     'The pad is 0.20 m above the ground, so a helicopter standing on it must be lifted by that much',
     'Lamps are pale surfaces. They do not give off light',
-    'The wind sock, the flag, the hoses and the carts do not move',
+    'The wind sock, the flag, the hoses, the tractor and the carts do not move',
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
@@ -38,7 +38,7 @@ const FX=-12,BX=-21.4,SZ=11,WK=5.8/4.5;   // maintenance shelter: front, back, m
 const DW=7.2,DH=5.0,HX=FX+.10;            // its door: width, top, hinge line
 const CZ=-14.6,CX=-16;                    // container under the control cabin
 // outline of the shelter from the right foot over the top to the left foot, [z,y]
-const HALF=new THREE.CatmullRomCurve3([[4.5,S],[4.46,1.5],[4.28,2.7],[3.7,3.85],[2.6,4.85],[1.3,5.55],[0,5.95]].map(([z,y])=>new THREE.Vector3(z*WK,S+(y-S)*WK,0))),NP=10;
+const HALF=new THREE.CatmullRomCurve3([[4.5,S],[4.46,1.5],[4.28,2.7],[3.7,3.85],[2.6,4.98],[1.3,5.74],[0,5.92]].map(([z,y])=>new THREE.Vector3(z*WK,S+(y-S)*WK,0))),NP=10;
 const RIGHT=Array.from({length:NP+1},(_,i)=>{const p=HALF.getPoint(i/NP);return[p.x,p.y]}),ARCH=[...RIGHT,...RIGHT.slice(0,-1).reverse().map(([z,y])=>[-z,y])];
 const archAt=v=>{const t=v*(ARCH.length-1),i=min(ARCH.length-2,Math.floor(t)),k=t-i;return[ARCH[i][0]+(ARCH[i+1][0]-ARCH[i][0])*k,ARCH[i][1]+(ARCH[i+1][1]-ARCH[i][1])*k]};
 const zAt=y=>{for(let i=0;i<NP;i++)if(RIGHT[i+1][1]>=y){const k=(y-RIGHT[i][1])/(RIGHT[i+1][1]-RIGHT[i][1]);return RIGHT[i][0]+(RIGHT[i+1][0]-RIGHT[i][0])*k}return 0};

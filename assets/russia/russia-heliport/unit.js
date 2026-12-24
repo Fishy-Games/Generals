@@ -18,13 +18,13 @@ export const meta={
   sources:['https://productcenter.ru/products/92464/aerodromnaia-plita-pag14-nagruzka-50-t-6kh2-m','https://en.wikipedia.org/wiki/Marston_Mat','https://en.wikipedia.org/wiki/9K121_Vikhr','https://en.wikipedia.org/wiki/Kamov_Ka-50'],
   known:[
     'An original design, not a real heliport. The pad slabs (6 x 2 m) and the pierced steel mats (3.05 x 0.38 m) follow published sizes. Everything else is our own estimate, drawn round the Mi-26 and the American Chinook, so both sides have the same pad',
-    'The missile tubes are drawn round a missile 2.80 m long and 0.13 m thick. No source gave the size of the tube itself',
+    'One pad stands close to its stores, to save room on the map, with 1.5 m to spare round the rotors of the Mi-26','The missile tubes are drawn round a missile 2.80 m long and 0.13 m thick. No source gave the size of the tube itself',
     'The workshop is for parts and engines. A whole helicopter does not fit inside, so repairs happen on the pad',
     'Only the workshop has an inside. The control hut is closed, with dark glass',
     'The pad is 0.16 m above the ground, so a helicopter standing on it must be lifted by that much',
     'The small door in the right workshop door does not open by itself',
     'Lamps are pale surfaces. They do not give off light',
-    'The wind sock, the flag, the netting, the hoses and the trolleys do not move',
+    'The wind sock, the flag, the netting, the hoses, the tractor and the trolleys do not move',
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BR}=MAT;
@@ -196,7 +196,7 @@ export function build(){
   for(const[n,f]of[['slab',slab],['pad',pad],['workshop',workshop],['control_hut',hut],['workshop_inside',inside],['fuel_point',fuel],['weapon_store',arms],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('fuel_tank',shape(b=>K.fuelTank(b,4.3,.90,1.22,GRN,GRN2)),[[-6.1,S,16.45],[-6.1,S,18.55]]);
-  copies('fence_panel',shape(b=>K.fencePanel(b,{cols:5,rows:4})),[[-21.75,S,-18.1,PI/2],[-21.75,S,-15.1,PI/2],[-21.75,S,-12.1,PI/2],[-20.1,S,-19.75],[-17.1,S,-19.75],[-14.1,S,-19.75],[-11.1,S,-19.75],[-8.1,S,-19.75]]);
+  copies('fence_panel',shape(b=>K.fencePanel(b,{cols:5,rows:4})),[[-21.66,S,-18.1,PI/2],[-21.66,S,-15.1,PI/2],[-21.66,S,-12.1,PI/2],[-20.1,S,-19.66],[-17.1,S,-19.66],[-14.1,S,-19.66],[-11.1,S,-19.66],[-8.1,S,-19.66]]);
   copies('generator',shape(b=>K.generator(b,GRN,GRN2)),[[-9.2,S,-18.7,PI]]);
   copies('air_conditioner',shape(b=>K.acUnit(b,GRN,GRN2)),[[-16.95,S,5.6,PI]]);
   copies('floodlight',shape(b=>K.floodlight(b,6.6,GRN2)),[[-9.6,S,19.3,.85],[-6.9,S,-17.6,-.6],[21.2,S,16.0,PI-.7],[21.2,S,-19.3,PI+.7]]);

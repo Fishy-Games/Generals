@@ -14,8 +14,8 @@ export const inClear=(x,z,o=0)=>{const X=x-PAD[0],Z=z-PAD[1];return CLEAR.discs.
 // ground laid in separate slabs over a dark bed, so the gaps between them are real joints. nx, nz: how many each way. bond: shift every other row by half a slab
 export function paving(b,x0,x1,z0,z1,y,nx,nz,mat,{seed=1,gap=.022,t=.05,vary=.26,bond=false,old=[]}={}){const R=K.dice(seed*1601),w=(x1-x0)/nx,d=(z1-z0)/nz;
   for(let j=0;j<nz;j++){const s=bond&&j%2?w/2:0;for(let i=0;i<=nx;i++){const a=max(x0,x0+i*w-s),c=Math.min(x1,x0+(i+1)*w-s),k=1-vary/2+R()*vary,m=old.length&&R()<.10?old[(R()*old.length)|0]:mat;if(c-a>.05)b.box((a+c)/2,y-t/2,z0+(j+.5)*d,c-a-gap,t,d-gap,.010,shade(m,k))}}return b}
-// a crack that wanders across a slab
-export function crack(b,x,z,a,L,y,seed=1){const R=K.dice(seed*271);let p=[x,z];for(let i=0,n=Math.ceil(L/.45);i<n;i++){a+=(R()-.5)*1.1;const q=[p[0]+cos(a)*.45,p[1]+sin(a)*.45],w=.012*(1-i/n)+.005,u=-sin(a)*w,v=cos(a)*w;K.flat(b,[[p[0]+u,p[1]+v],[q[0]+u,q[1]+v],[q[0]-u,q[1]-v],[p[0]-u,p[1]-v]],y,shade(DARK,.9,{m:0,r:.97}));p=q}return b}
+// a crack that wanders across a slab and stops at the edge of the ground
+export function crack(b,x,z,a,L,y,seed=1){const R=K.dice(seed*271);let p=[x,z];for(let i=0,n=Math.ceil(L/.45);i<n;i++){a+=(R()-.5)*1.1;const q=[p[0]+cos(a)*.45,p[1]+sin(a)*.45];if(abs(q[0])>HALF[0]-.5||abs(q[1])>HALF[1]-.3)break;const w=.012*(1-i/n)+.005,u=-sin(a)*w,v=cos(a)*w;K.flat(b,[[p[0]+u,p[1]+v],[q[0]+u,q[1]+v],[q[0]-u,q[1]-v],[p[0]-u,p[1]-v]],y,shade(DARK,.9,{m:0,r:.97}));p=q}return b}
 // two faint tyre marks along a path of [x,z] points
 export function tyreMarks(b,pts,y,mat,{gauge=1.1,w=.16}={}){for(let i=1;i<pts.length;i++){const[a,c]=[pts[i-1],pts[i]],L=hypot(c[0]-a[0],c[1]-a[1]),u=-(c[1]-a[1])/L,v=(c[0]-a[0])/L;for(const s of[-1,1]){const p=(q,k)=>[q[0]+u*(s*gauge/2+k),q[1]+v*(s*gauge/2+k)];K.flat(b,[p(a,w/2),p(c,w/2),p(c,-w/2),p(a,-w/2)],y,mat)}}return b}
 // edge of the space to keep clear: round the biggest rotor, then back along both sides of the tail

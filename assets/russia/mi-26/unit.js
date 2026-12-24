@@ -14,7 +14,7 @@ export const meta={
   view:{close:41,look:4.2,soft:3.2,clear:{plants:38,props:[22,17]}},
   sources:['https://en.wikipedia.org/wiki/Mil_Mi-26','https://man.fas.org/dod-101/sys/ac/row/mi-26.htm','https://www.redstar.gr/en/russian-aerial-means/helicopters/russian-helicopters-mil/mi-26-multipurpose-transport-helicopter.html','https://airvectors.net/avhvmil.html','https://vertipedia.vtol.org/aircraft/getAircraft/aircraftID/332'],
   known:['The published height, 8.145 m, is to the top of the main rotor head, and the model matches it. The checker measures over the turning tail rotor, so 11.6 m is used there: that figure is not in the listed sources',
-    'Fuselage length is published as 33.5 to 35.9 m; 33.73 is used','The rotors are too wide for the 18 m heliport pads, and for the supply centre square','Shapes between the published sizes are judged by eye',
+    'Fuselage length is published as 33.5 to 35.9 m; 33.73 is used','It lands on the heliport pad. The rotors are too wide for the supply centre square','Shapes between the published sizes are judged by eye',
     'The round windows, the crew doors and the cargo hook hatch do not open or show through','Windows are dark from outside and clear from the pilot\'s seat','No hydraulic rams on the ramp and rear doors','Rotor blades hang as if parked; they do not lift, flex or change pitch yet',
     'The legs do not squat for loading, and the nose wheels do not steer yet','The hold seats are built folded up only']
 };
