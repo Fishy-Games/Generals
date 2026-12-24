@@ -1,4 +1,4 @@
-// Opens the pages of the game in a real browser and fails on any error: the menu, the start of a battle with orders given, the viewer, the wiki and the tuning panel.
+// Opens the pages of the game in a real browser and fails on any error: the menu, the start of a battle with orders given, the viewer, the wiki, the tuning panel and the news.
 //   npm run play              all pages
 //   npm run play -- wiki      only pages whose name has this in it
 // PICTURES=folder keeps a picture of each. CHROME=/path uses that browser
@@ -17,6 +17,10 @@ await visit('battle','play.html?low&still&only=ground,sites',DESK,async p=>{awai
     if(!mine.some(i=>m.byId.get(i).speed>0))return'nobody moves';if(!document.querySelector('#cards').children.length)return'no unit cards';g.select([me.id]);run(8);if(!document.querySelector('#cards .make'))return'nothing can be made at the command centre';return''})});
 for(const[n,s]of[['phone',PHONE],['desk',DESK]]){
   await visit(`wiki, ${n}`,'wiki.html#/unit/m1a2-abrams',s,async p=>{await p.waitForSelector('h1');return p.evaluate(()=>/undefined|NaN|\[\[/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':'')});
-  await visit(`tuning, ${n}`,'tune.html#/unit/t-90m',s,async p=>{await p.waitForSelector('h1');return p.evaluate(()=>/undefined|NaN/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':'')})}
+  await visit(`tuning, ${n}`,'tune.html#/unit/t-90m',s,async p=>{await p.waitForSelector('h1');return p.evaluate(()=>/undefined|NaN/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':'')});
+  await visit(`news, ${n}`,'news.html#version-1',s,async p=>{await p.waitForSelector('#posts article,#posts [role=alert]');return p.evaluate(async()=>{const posts=await fetch('news/news.json').then(r=>r.json());await document.querySelector('#posts img')?.decode();
+    return document.querySelectorAll('#posts article').length!==posts.length?'not every post is shown':/undefined|NaN|Invalid Date|\[object/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':''})});
+  await visit(`news in the menu, ${n}`,'play.html?low&still&only=ground,sites',s,async p=>{await p.waitForFunction(()=>document.querySelector('#version').textContent,null,{timeout:30000});return p.evaluate(async()=>{const[newest]=await fetch('news/news.json').then(r=>r.json()),menu=document.querySelector('#menu main');
+    return document.querySelector('#version').innerText!==`Version ${newest.version}`?'the menu does not show the version':menu.scrollHeight>menu.clientHeight?'the menu does not fit':''})})}
 await visit('viewer','?still=1&unit=m1a2-abrams',DESK,async p=>{await p.waitForFunction(()=>window.ready);return''});
 await b.close();srv.close();process.exit(bad?1:0);

@@ -1,0 +1,33 @@
+[
+  {
+    "version": 1,
+    "date": "2026-12-25",
+    "title": "Build a base and fight the computer",
+    "items": [
+      {
+        "head": "Start with one building",
+        "text": "You begin with a command centre and some supplies. Make engineers there, and they put up the rest of your base."
+      },
+      {
+        "head": "Two kinds of money",
+        "text": "Trucks bring in supplies, which pay for everything. Tanks, helicopters and planes need oil as well. Your riflemen take oil wells, once you buy that upgrade at the barracks."
+      },
+      {
+        "head": "See further, build further",
+        "text": "A base radar can send up a spy drone, which shows a place you pick for a minute. A mobile command post drives out and unpacks, once, into a second command centre."
+      },
+      {
+        "head": "Planes fly and soldiers ride",
+        "text": "Jets and heavy planes take off from your airfield, fight, and come home to rearm. A Bradley or BMP-3 can carry a squad of soldiers."
+      },
+      {
+        "head": "Ammunition and repairs",
+        "text": "Every fighting unit carries a fixed amount of ammunition and has to go back for more. A repair bay mends damaged vehicles for a price, and fills up their ammunition."
+      }
+    ],
+    "missing": "The game has no sound yet.",
+    "next": "Shots that really fly. Fire from too far away, and they drop short.",
+    "picture": "news/version-1.jpg",
+    "alt": "A desert base from above, with a barracks, a war factory, soldiers and tanks. The bar at the top shows supplies in dollars and oil."
+  }
+]
