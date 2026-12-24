@@ -30,7 +30,7 @@ export const TYPES={
   power:{...house('Power Plant','power-plant','power',[20.1,17.2],2500,60),role:'Powers the base',cost:800,time:30,power:10,makes:[]},
   barracks:{...house('Barracks','barracks','barracks',[18,19.6],2500,60),role:'Makes soldiers',cost:800,time:25,power:-2,makes:['squad','rocket','flags'],door:[[7,0],[7,0]]},
   factory:{...house('War Factory','war-factory','factory',[22.6,19],4000,60),role:'Makes vehicles',cost:2000,time:45,power:-3,needs:'power',makes:['tank','carrier','air'],door:[[-1.5,-.7],[-1.5,-.7]]},
-  heliport:{...house('Heliport','heliport','heliport',[30,24],3000,100),role:'Makes helicopters',cost:2000,time:45,power:-3,needs:'power',makes:['heli'],door:[[5.4,-2.3],[5.4,-2.3]]}};
+  heliport:{...house('Heliport','heliport','heliport',[44,40],3000,100),role:'Makes helicopters',cost:2000,time:45,power:-3,needs:'power',makes:['heli'],door:[[2,-2.5],[2,-2.5]]}};
 export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Object.keys(TYPES).filter(k=>TYPES[k].weapons.length);
 // bought once, for every squad of that side. Decided: Rangers capture oil wells only after a paid upgrade
 export const UPGRADES={flags:{name:'Capture oil wells',role:'Lets rifle squads take oil wells',cost:500,time:20}};
