@@ -1,0 +1,158 @@
+{
+  "name": "Menu and battle screen pictures",
+  "madeByAI": true,
+  "date": "2026-12-24",
+  "pictures": [
+    {
+      "file": "m1a2-abrams.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "a29c8daa-00e6-46c0-9b09-25281c010271",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact desert tan main battle tank from the reference picture, same shape, same colour, same equipment. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "t-90m.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "7cfbe95a-b1f6-489c-88a5-e5fcad8ee85c",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact olive green main battle tank from the reference picture, same shape, same colour, same equipment. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "m2-bradley.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "a3997d5c-6d24-4987-bcc8-469228db8ff4",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact desert tan tracked infantry carrier from the reference picture, same shape, same colour, same equipment. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "bmp-3.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "69a3ea8c-94b4-40f1-ae1f-7f03000a1250",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact olive green tracked infantry carrier from the reference picture, same shape, same colour, same equipment. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "stryker-shorad.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "963ad75f-84d3-4d29-911a-5b7f1b622f24",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact desert tan eight-wheeled anti-aircraft vehicle from the reference picture, same shape, same colour, same missiles and gun. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "pantsir-s1.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "8e969da4-bdca-45ca-81b1-65ba9c6c9796",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact olive green anti-aircraft truck with missile tubes from the reference picture, same shape, same colour, same equipment. Low three-quarter front view facing right, filling the frame, dusty worn paint, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "ah-64-apache.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "f2c4bf89-d3b8-4412-a8be-ebc910a8709a",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact attack helicopter from the reference picture, same shape, same colour, same weapons, flying low with blades turning. Three-quarter front view facing right, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "ka-52.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "f0633d55-379c-4e03-811a-ae22d1054816",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: the exact attack helicopter with two stacked rotors and no tail rotor from the reference picture, same shape, same olive green colour, same weapons, flying low with blades turning. Three-quarter front view facing right, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind, no other objects. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "army-ranger.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "7c7fd904-c189-4c49-ac97-c1f873a5d8b7",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: a generic soldier in exactly the desert uniform, helmet and kit from the reference picture, holding the same rifle, chest up, face mostly hidden by goggles, scarf and shadow, looking to the right. Low warm evening sun from the left, soft dark brown dusty haze behind, two squad mates blurred behind him. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "motor-rifleman.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "1d8f21e7-a305-4fed-9238-99435b610d79",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: a generic soldier in exactly the green camouflage uniform, helmet and kit from the reference picture, holding the same rifle, chest up, face mostly hidden by goggles, scarf and shadow, looking to the right. Low warm evening sun from the left, soft dark brown dusty haze behind, two squad mates blurred behind him. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "javelin-team.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "cdb05c45-6160-477b-80fe-98c0ddf0ab28",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: a generic soldier in exactly the desert uniform, helmet and kit from the reference picture, aiming the same anti-tank missile launcher on his shoulder, waist up, face mostly hidden, facing right. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "kornet-team.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "c488867a-3059-4933-9f0a-1358e4641cc0",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Unit portrait for a realistic military strategy game: a generic soldier in exactly the green camouflage uniform, helmet and kit from the reference picture, kneeling behind an anti-tank missile launcher on a low tripod, face mostly hidden, facing right. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "usa-command-centre.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "8bffc599-6c16-4fcc-92d7-1ab209b937e3",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan field command centre from the reference picture, same shape, colour and aerials. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-command-centre.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "b8f89187-9d24-43a3-9ab4-206b456206e6",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact olive green and concrete command centre from the reference picture, same shape, colour and aerials. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "menu.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "67469c25-47d2-4a63-a247-b3ddecad6491",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Wide cinematic main menu background for a realistic modern military strategy game. A column of desert tan main battle tanks like the reference drives along a dirt road through a wide dry river valley at sunrise, dust hanging in the air, an attack helicopter like the reference low in the distance, red rock hills, scattered pine trees, a small stone village with a thin column of black smoke far off. The lead tank is on the RIGHT third of the picture. The whole LEFT third is calm, dark, hazy empty ground and sky for menu text. Photorealistic, natural muted colours, no lettering, no numbers, no logos, no flags, no interface."
+    },
+    {
+      "file": "side-usa.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "daec3604-4739-40ce-bc94-584a7fc82f87",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Side selection picture for a realistic modern military strategy game: a desert tan tank and three soldiers in desert uniform, exactly like the references, waiting on a dry ridge in warm morning light, dust, seen from low down, soldiers' faces in shadow. Calm darker area along the bottom. Photorealistic, muted natural colours, no lettering, no numbers, no logos, no flags."
+    },
+    {
+      "file": "side-russia.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "825b9813-6959-4cb0-8637-a3fe7ba6d3a5",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Side selection picture for a realistic modern military strategy game: an olive green tank and three soldiers in green camouflage uniform, exactly like the references, waiting on a dry ridge under a cooler overcast evening sky, dust, seen from low down, soldiers' faces in shadow. Calm darker area along the bottom. Photorealistic, muted natural colours, no lettering, no numbers, no logos, no flags."
+    },
+    {
+      "file": "victory.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "dd82b09b-9dae-465d-92df-89ea881ed2da",
+      "from": "Words only",
+      "prompt": "End of battle background for a realistic military strategy game, victory: a quiet dry river valley at golden sunrise after a battle, tanks parked on a ridge as small dark shapes seen from behind, dust and thin smoke drifting, wide empty sky for text. Photorealistic, muted warm colours, no people in focus, no lettering, no numbers, no logos, no flags."
+    },
+    {
+      "file": "defeat.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "ae5cccb5-330a-46c7-bdec-cd6a74948ec2",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "End of battle background for a realistic modern military strategy game, defeat: the same dry river valley as the second reference at dusk, with one burnt-out, blackened, empty modern main battle tank with the exact shape of the first reference standing abandoned on the dirt road, low angular turret, gun drooping, thin dark smoke, ash on the ground, cold blue-grey sky with much empty space for text. Photorealistic, muted colours, no people, no lettering, no numbers, no logos, no flags."
+    },
+    {
+      "file": "icons.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "92e4bc43-015c-44eb-bbfb-5d03071567e1",
+      "from": "Words only",
+      "prompt": "A sheet of 12 flat single-colour pictogram icons for a military strategy game interface, arranged in an exact grid of 4 columns and 3 rows, evenly spaced, every icon the same size and centred in its cell, wide empty gaps between them. Solid pale sand colour, simple bold filled shapes like stencil paint, readable at 24 pixels, on a fully transparent background. Row 1: a bold arrow pointing up and right; a crosshair target; an arrow pointing into a crosshair; a solid octagon. Row 2: a plain shield; a dashed square selection box; four small squares close together; a pause symbol of two bars. Row 3: a curved arrow turning back; a gear wheel; a map with a fold and a cross mark; a tank seen from the side. No lettering, no numbers, no borders, no shading, no grid lines."
+    }
+  ],
+  "changed": "Made smaller and saved as WebP. The icons were cut out of one sheet, recoloured and set in a row",
+  "licence": {
+    "checked": "2026-12-24",
+    "commercialUse": "Allowed. Higgsfield terms section 4.4 does not restrict commercial use of outputs. No ban on publishing outputs was found",
+    "terms": [
+      "https://higgsfield.ai/terms-of-use-agreement"
+    ],
+    "termsDate": "16 December 2026",
+    "conditions": "Never present them as made by a person. The AI-origin mark is written inside each file. Outputs may not be unique",
+    "note": "Our reading of the terms, not legal advice. The terms of the two picture models were not read separately"
+  }
+}

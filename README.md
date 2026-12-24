@@ -2,13 +2,31 @@
 
 Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mouse-wheel zoom from the command view into a unit's first-person view.
 
-### [Open the unit viewer](https://fishy-games.github.io/Generals/) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
+### [Play](https://fishy-games.github.io/Generals/play.html) · [Open the unit viewer](https://fishy-games.github.io/Generals/index.html#m1a2-abrams) · [Explore the Dry River map](https://fishy-games.github.io/Generals/river.html) · [Explore the LA map](https://fishy-games.github.io/Generals/la.html) · [Explore the town map](https://fishy-games.github.io/Generals/map.html)
 
-[![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/)
+[![M1A2 Abrams](assets/usa/m1a2-abrams/hero.jpg)](https://fishy-games.github.io/Generals/index.html#m1a2-abrams)
 
 It runs in the browser on a computer or phone. Choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 23 units, 32 buildings and defences, two neutral places, and three maps are built. Units and buildings move on the spot in the viewer. On the LA map they stand still, to show the scale. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 23 units, 32 buildings and defences, two neutral places, and three maps are built. You can fight a first battle against the computer on Dry River. There is no money, building, first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+
+## Play a battle
+
+[![The main menu, over the live map](docs/play-menu.jpg)](https://fishy-games.github.io/Generals/play.html)
+
+Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. Destroy the enemy command centre, or their whole army, to win. Test battles, computer against computer, lasted about 4 to 12 minutes.
+
+[![A battle on Dry River](docs/play-battle.jpg)](https://fishy-games.github.io/Generals/play.html)
+
+| | Computer | Phone |
+|---|---|---|
+| Select | Click, or drag a box | Tap, or **Box** then drag |
+| Move or attack | Right click | Tap |
+| Move, but stop to fight | F, then click | **Attack**, then tap |
+| Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
+| Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
+
+You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/rules.js`.
 
 ## The Dry River map
 
@@ -18,7 +36,7 @@ It runs in the browser on a computer or phone. Choose a unit and a movement from
 
 [![The Dry River map: burnt cars on the road to the town](docs/river-land.jpg)](https://fishy-games.github.io/Generals/river.html)
 
-Both sides get exactly the same ground: one half is the other turned half way round. Use **Go to** to jump to a village, a ford or the burnt column. There is no money on this map yet. Units are placed to show the scale and don't move.
+Both sides get exactly the same ground: one half is the other turned half way round. Use **Go to** to jump to a village, a ford or the burnt column. There is no money on this map yet. On this page units stand still, to show the scale. [Play a battle](#play-a-battle) to see them move.
 
 ### Dry River vehicles
 

@@ -1,6 +1,6 @@
 # Where our assets come from
 
-Everything in the game that we did not make in our own code. **Don't edit this file:** it is written by `npm run sources` from `assets/map/*/sources.json` and `assets/props/*/prop.json`.
+Everything in the game that we did not make in our own code. **Don't edit this file:** it is written by `npm run sources` from `assets/map/*/sources.json` , `assets/props/*/prop.json` and `assets/ui/ui.json`.
 
 Units and everything else built in code are our own work and are not listed. For everything we have to use again, see [CATALOGUE.md](CATALOGUE.md).
 
@@ -122,3 +122,4 @@ This is our reading of the licences, not legal advice.
 | Burnt-out pickup truck | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5 Fast, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/truck-wreck/` |
 | Shelled railway station | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/union-station/` |
 | Toppled water tower | Made by AI: GPT Image 2.6 through Higgsfield, then Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield | AI output | [terms 1](https://higgsfield.ai/terms-of-use-agreement), [terms 2](https://hyper3d.ai/legal/terms) | Resized, set to real size | `assets/props/water-tower/` |
+| Menu and battle screen pictures | Made by AI: Nano Banana 3 through Higgsfield and Seedream 5.5 through Higgsfield | AI output | [terms](https://higgsfield.ai/terms-of-use-agreement) | Made smaller and saved as WebP. The icons were cut out of one sheet, recoloured and set in a row | `assets/ui/` |
