@@ -24,9 +24,11 @@ changes, with the date and the evidence that changed it.
   AGENTS.md); no other downloaded models, textures, photos or
   sounds. Real vehicles from public reference, original
   work only.
-- Current stage (2026-12-24): models. 23 units, 18 buildings and defences,
-  and three maps are built. No gameplay, base building or networking yet, and
-  none starts until the owner asks.
+- Current stage (2026-12-24): 27 units, 32 buildings and defences and three
+  maps are built, and the owner has started gameplay: see
+  [The first playable battle](#the-first-playable-battle). No money, base
+  building, first-person control in a battle or networking yet, and none
+  starts until the owner asks.
 
 ## Platform decision: browser now, standalone later
 
@@ -131,7 +133,12 @@ have not been measured.
 
 ## Performance architecture (100 units per team)
 
-These are intentions to design for now, not systems that exist yet:
+The first battle uses lighter copies, drawing many of a kind at once, and
+battle rules without three.js. Measured on 2026-12-24, one view each: 1.13 million triangles
+and 119 draw calls in a fight on a computer, 0.27 million and 43 on the
+phone setting. The rules alone, with 100 units a side, took about 1 ms a step
+and 59 ms at worst. Drawing 100 a side, a real phone and a real graphics
+card are untested. The aims:
 
 - **LOD tiers.** The triangle budgets in AGENTS.md are the close-up hero
   model only: the unit zoomed into and its neighbours. Command-distance
@@ -182,7 +189,8 @@ Before committing to a gameplay platform:
 2. Run the Godot stress scene on a real GPU and record the frame rate.
 3. Owner decides browser vs standalone (Godot) on that evidence.
 
-Until then: no port, and no gameplay that assumes a platform.
+Until then: no port, and no gameplay that assumes a platform. The first
+battle keeps to this: its rules are separate from the browser drawing.
 
 ## Migration checklist (when/if standalone is chosen)
 
@@ -258,6 +266,7 @@ Money rules are in [TODO.md](TODO.md), which is newer.
 ## Undecided
 
 Not decided, and not to be assumed by contributors: Steam release,
+the game's name ("Generals" is also the name of a Command & Conquer game),
 monetisation, consoles, networking model, which map the game ships with,
 weapon ranges, and whether the finished game is browser or standalone.
 The units and buildings to make, and which are decided, are in
@@ -276,14 +285,14 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Fences are built in code** (`core/map/river/farm.js`): stone wall, post and wire, split rail, boards, roofing sheet and steel gates. Each yard has its own kind.
 - **Walls and fences block every unit.** The route-finding in `core/map/river/paths.js` works on 5 m squares and treats each piece as a line. A vehicle needs a gap of 3.8 m, a soldier 0.8 m. They stand at least 2.3 m back from roads. `npm run check` tests that they block, and that they never cut off a road, village or yard. Tanks crushing fences isn't built.
 - **No money on the map for now.** The first version drew supply points and oil derricks for each match. The owner had them taken off on 24 December 2026, until the whole money system is worked out. They are in the history, at commit 565bc3d. The supply point and oil derrick models are in `assets/neutral/`, ready for when money comes back.
-- **Still open:** whether the distances feel right. Nobody has played on it.
+- **Still open:** whether the distances feel right. It can be played now, but the owner hasn't given a verdict yet.
 
 ## The first playable battle
 
 **Decided by the owner (2026-12-24):** start on game mechanics, the main menu and the interface. Use Higgsfield for the menu and interface pictures. Make the menu 3D too.
 
 **Proposed**, everything else here:
-- **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen.
+- **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
 - **What is in:** select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
 - **What is not:** money, building, first-person control, multiplayer, sound.
 - **Each side starts with** 6 tanks, 3 carriers, 2 air defence vehicles, 2 helicopters, 6 rifle squads, 3 anti-tank teams and a command centre. Easy gives the computer fewer, Hard gives it more.
@@ -293,5 +302,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **The small map** is drawn from the real map data, not a generated picture, so it is always right.
 
 **How it is split:** `rules.js`, `nav.js`, `match.js`, `enemy.js` and `river.js` in `core/game/` never use three.js, so they can move to another engine. `army.js`, `effects.js`, `hud.js` and `main.js` draw it and read the player's hands.
+
+**When you change it:** run `npm run paths` after moving anything on Dry River, because the battle uses a saved map of where units can go. `npm run check` fails if it is out of date. It also fights test battles: the same orders must give the same result, nobody may stand inside a building, an army must reach every village, and a stronger computer must win more often.
 
 **Known gaps:** units pass through trees and bushes. Buildings can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
