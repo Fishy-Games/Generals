@@ -29,7 +29,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Home | The big hall, which is the last airfield upgrade. It belongs to that hall, one plane for each | Decided |
 | Rearming and refuelling | 5 minutes in its hall before it can fly again | Decided |
 | Airfield destroyed | A plane that is rearming or refuelling there is destroyed with it | Decided |
-| Size | 50.04 m wide, 49.13 m long, 12.1 m high. It fits through the hall doors with its wheels down | Decided |
+| Size | 50.04 m wide, 49.13 m long, 12.1 m high. It fits through the hall doors with its wheels down | Proposed |
 | Take-off | Rolls the length of the runway and climbs slowly | Proposed |
 | Orders from the command view | Draw a bombing line, circle, return to base | Proposed |
 | Time in the air | About 4 minutes, then it flies home by itself | Proposed |
