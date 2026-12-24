@@ -8,7 +8,7 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 It runs in the browser on a computer or phone. Choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 23 units, 32 buildings and defences, and two maps are built. Units and buildings move on the spot in the viewer. On the LA map they stand still, to show the scale. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 23 units, 32 buildings and defences, two neutral places, and two maps are built. Units and buildings move on the spot in the viewer. On the LA map they stand still, to show the scale. Nothing drives, flies or shoots yet, and there is no multiplayer. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
 ## The LA map
 
@@ -77,6 +77,14 @@ Tap a picture to open it in 3D. Still to come: air defence site, hospital, watch
 | Machine gun nest. Heavy gun behind sandbags | [![Machine Gun Nest](assets/usa/usa-machine-gun-nest/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-machine-gun-nest)<br>**Machine Gun Nest**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-machine-gun-nest) · [Rules](assets/usa/usa-machine-gun-nest/RULES.md) · [Pictures](assets/usa/usa-machine-gun-nest) | [![Machine Gun Nest](assets/russia/russia-machine-gun-nest/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-machine-gun-nest)<br>**Machine Gun Nest**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-machine-gun-nest) · [Rules](assets/russia/russia-machine-gun-nest/RULES.md) · [Pictures](assets/russia/russia-machine-gun-nest) |
 | Repair bay. Repairs vehicles | [![Repair Bay](assets/usa/usa-repair-bay/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-repair-bay)<br>**Repair Bay**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-repair-bay) · [Rules](assets/usa/usa-repair-bay/RULES.md) · [Pictures](assets/usa/usa-repair-bay) | [![Repair Bay](assets/russia/russia-repair-bay/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-repair-bay)<br>**Repair Bay**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-repair-bay) · [Rules](assets/russia/russia-repair-bay/RULES.md) · [Pictures](assets/russia/russia-repair-bay) |
 | Base radar. Sends up a spy drone | [![Base Radar](assets/usa/usa-base-radar/thumb.jpg)](https://fishy-games.github.io/Generals/#usa-base-radar)<br>**Base Radar**<br>[See it in 3D](https://fishy-games.github.io/Generals/#usa-base-radar) · [Rules](assets/usa/usa-base-radar/RULES.md) · [Pictures](assets/usa/usa-base-radar) | [![Base Radar](assets/russia/russia-base-radar/thumb.jpg)](https://fishy-games.github.io/Generals/#russia-base-radar)<br>**Base Radar**<br>[See it in 3D](https://fishy-games.github.io/Generals/#russia-base-radar) · [Rules](assets/russia/russia-base-radar/RULES.md) · [Pictures](assets/russia/russia-base-radar) |
+
+## Out on the map
+
+These belong to neither side.
+
+| Supply point. Holds the supplies trucks fetch | Oil derrick. Pays whoever holds it |
+|---|---|
+| [![Supply Point](assets/neutral/supply-point/thumb.jpg)](https://fishy-games.github.io/Generals/#supply-point)<br>**Supply Point**<br>[See it in 3D](https://fishy-games.github.io/Generals/#supply-point) · [Rules](assets/neutral/supply-point/RULES.md) · [Pictures](assets/neutral/supply-point) | [![Oil Derrick](assets/neutral/oil-derrick/thumb.jpg)](https://fishy-games.github.io/Generals/#oil-derrick)<br>**Oil Derrick**<br>[See it in 3D](https://fishy-games.github.io/Generals/#oil-derrick) · [Rules](assets/neutral/oil-derrick/RULES.md) · [Pictures](assets/neutral/oil-derrick) |
 
 ## The units
 

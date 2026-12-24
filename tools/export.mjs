@@ -28,6 +28,7 @@
 import fs from 'fs';
 import zlib from 'zlib';
 import {UNITS} from '../assets/index.js';
+import {PUMP_HOW} from '../core/pump.js';
 
 // ---------- deterministic random ----------
 function seededRandom(seed) {
@@ -565,6 +566,9 @@ const metaOut = {
     ...(unit.rotors?.length ? {rotors: unit.rotors.map(r => ({node: r.name, axis: r.axis, diameter: r.diameter, speed: r.speed}))} : {}),
     ...(unit.spawn ? {spawn: {node: 'spawn', position: (unit.root.updateMatrixWorld(true), unit.spawn.getWorldPosition(unit.spawn.position.clone()).toArray().map(v => +v.toFixed(3))), how: 'Where new units appear. The node faces the way they walk out'}} : {}),
     ...(unit.exit ? {exit: {node: 'exit', position: (unit.root.updateMatrixWorld(true), unit.exit.getWorldPosition(unit.exit.position.clone()).toArray().map(v => +v.toFixed(3))), how: 'Where troops step out. The node faces the way they walk'}} : {}),
+    ...(unit.states ? {states: unit.states, statesHow: 'For each state, the nodes to hide. All other nodes are shown. The first state is how the unit starts'} : {}),
+    ...(unit.loads ? {loads: unit.loads, loadsHow: 'Goods, in the order they are used up. Hide each node as it is taken'} : {}),
+    ...(unit.pump ? {pump: {...Object.fromEntries(['crank', 'pitman', 'beam', 'rod', 'bridle'].map(k => [k, unit.pump[k].name])), ...Object.fromEntries(['front', 'back', 'arm', 'reach', 'saddle', 'shaft', 'hang', 'start', 'speed'].map(k => [k, unit.pump[k]])), how: PUMP_HOW}} : {}),
     ...(unit.radars?.length ? {radars: unit.radars.map(r => ({node: r.name, axis: r.axis, speed: r.speed}))} : {}),
     ...(unit.running ? {running: {
       wheels: unit.running.wheels.map(w => ({node: w.node.name, side: w.side, radius: w.radius, ...(w.steerNode ? {steerNode: w.steerNode.name, steer: w.steer} : {})})),

@@ -114,8 +114,8 @@ If a new kind of thing needs a change in `core/` or `tools/`, make the smallest 
 
 | Item | What to show | State | Who |
 |---|---|---|---|
-| Supply point | Pallets, crates and containers under netting, with room for a truck beside it | Decided | Free |
-| Oil derrick | Pump jack that nods, wellhead, pipes, small tank, and a flagpole showing who holds it | Decided | Free |
+| Supply point | Pallets, crates and containers under netting, with room for a truck beside it | Decided | **Done** |
+| Oil derrick | Pump jack that nods, wellhead, pipes, small tank, and a flagpole showing who holds it | Decided | **Done** |
 
 They belong to nobody at the start, so one design does for both sides. The checker only knows `usa` and `russia` so far, so the first of these needs a small change there. Ask the owner first.
 

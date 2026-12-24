@@ -55,4 +55,6 @@ export const UNITS={
   'russia-bunker':()=>import('./russia/russia-bunker/unit.js'),
   'russia-repair-bay':()=>import('./russia/russia-repair-bay/unit.js'),
   'russia-base-radar':()=>import('./russia/russia-base-radar/unit.js'),
+  'supply-point':()=>import('./neutral/supply-point/unit.js'),
+  'oil-derrick':()=>import('./neutral/oil-derrick/unit.js'),
 };
