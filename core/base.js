@@ -15,6 +15,9 @@ export const CONCRETE=shade(WHT,.40,{r:.95,p:.45}),CONCRETE_DARK=shade(WHT,.27,{
 export const still=(m,p=.45)=>({...m,p});
 export const FACE={right:0,front:PI/2,left:PI,back:-PI/2};
 export const onWall=(b,face,x,y,z,f)=>{b.at(x,y,z,0,typeof face==='string'?FACE[face]:face,0);f(b);b.pop();return b};
+// a builder whose thicker bars and pipes have closed ends: const Builder=capped(Surfaced)
+export const capped=B=>class extends B{bar(a,c,r,mat,seg=7){if(r<.02)return super.bar(a,c,r,mat,seg);const g=new THREE.TubeGeometry(new THREE.LineCurve3(V(...a),V(...c)),1,r,seg),p=g.attributes.position,d=V(...c).sub(V(...a)).normalize(),at=k=>Array.from({length:seg},(_,i)=>V(p.getX(k+i),p.getY(k+i),p.getZ(k+i)));this.geo(g,mat);
+  for(const[k,n]of[[0,d.clone().negate()],[seg+1,d]]){const P=at(k);if(P[1].clone().sub(P[0]).cross(P[2].clone().sub(P[0])).dot(n)<0)P.reverse();this.fan(P,P.map(()=>n),mat,0)}return this}};
 // repeatable pseudo-random numbers, so both players see the same scatter
 export const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export const torus=(b,x,y,z,r,t,mat,rx=0,ry=0,rz=0,n=16)=>b.at(x,y,z,rx,ry,rz).geo(new THREE.TorusGeometry(r,t,5,n),mat).pop();

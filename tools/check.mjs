@@ -195,6 +195,8 @@ TESTS.website=async()=>{const er=[],out=fs.readFileSync('_config.yml','utf8').sp
   if(mb>=800)er.push(`the website is ${mb} MB. GitHub stops at 1,000. Biggest: ${Object.entries(size).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([f,n])=>`${f} ${Math.round(n/1e6)} MB`).join(', ')}`);
   for(const id in UNITS){const f=(await UNITS[id]()).meta.faction;for(const v of['hero','thumb'])if(!left(`assets/${f}/${id}/${v}.jpg`)||!fs.existsSync(`assets/${f}/${id}/${v}.jpg`))er.push(`the wiki needs assets/${f}/${id}/${v}.jpg on the website`)}
   console.log(`${er.length?'FAIL':'ok  '} website: ${mb} MB of at most 800`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// the nightly balance report: its sums, its words and its posting. No whole battle is played here
+TESTS.balance=async()=>{const er=await(await import('./balance.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} balance report: the limit, the battles, the warnings and the posting`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 // the BMM-80 ambulance: eight wheels, the front four steer, doors that open into a real inside, and a white cross on green, never red
 TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS['bmm-80'];
