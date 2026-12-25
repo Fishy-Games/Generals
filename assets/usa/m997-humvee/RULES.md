@@ -11,12 +11,30 @@ Status: proposed. The type is a proposal (issue #63). The healing itself is issu
 | Crew | 1 driver and 1 medic | Proposed |
 | Health | 280 | Proposed |
 | Armour | Light | Proposed |
-| Top speed | 22 m/s | Proposed |
+| Top speed | 20 m/s, so the two desert buggies stay the fastest on the ground | Proposed |
 | Cost | 450 | Proposed |
 | Build time | 14 s | Proposed |
 | Sight | 150 m | Proposed |
 
 The same numbers are in `core/game/data.js`. It is not in the battle yet.
+
+## First person
+
+| Rule | Value | State |
+|---|---|---|
+| First-person view | The driver's, on the left of the cab, over the steering wheel (works in the viewer) | Proposed |
+| Mouse | Looks round from the driver's seat (works in the viewer) | Proposed |
+| W / S | Drive forward / brake and reverse | Proposed |
+| A / D | Steer the front wheels | Proposed |
+| Left and right click | Nothing. It has no weapons | Proposed |
+
+## Size and load
+
+| Rule | Value | State |
+|---|---|---|
+| Length, width, height | 5.13 x 2.16 x 2.59 m, the FAS figures for the M997 | Proposed |
+| Other published sizes | 5.20 x 2.18 x 2.59 m (Army Recognition, M997A2) and 5.25 x 2.21 x 2.62 m (AM General, M997A3) | Proposed |
+| Patients in the real vehicle | 4 lying or 8 sitting | Proposed |
 
 ## Healing
 
@@ -38,12 +56,12 @@ Light. Rifle fire hurts it slowly. **Proposed**
 | Weak place | Damage | From | State |
 |---|---|---|---|
 | Cab and engine | 1.3 times | Front | Proposed |
-| Box body (thin aluminium) | 1.2 times | Sides, rear and above | Proposed |
+| Box body (basic armour only) | 1.2 times | Sides, rear and above | Proposed |
 | Wheels and tyres (1 hit in 10) | 1 times. Shot-out tyres halve the speed | Front, sides, rear | Proposed |
 
 ## What beats it
 
-Anything with a gun or a rocket. It is slow to turn and cannot fire back. **Proposed**
+Anything with a gun or a rocket. It cannot fire back. **Proposed**
 
 ## When it is destroyed
 

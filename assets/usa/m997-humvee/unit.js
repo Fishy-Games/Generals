@@ -9,8 +9,8 @@ import * as K from '../../../core/base.js';
 export const meta={
   id:'m997-humvee',name:'M997 Ambulance',faction:'usa',kind:'vehicle',
   what:'Ambulance',place:52,
-  // published size of the M997 in metres. Its height is 2.59 to 2.62
-  size:{hull:5.16,width:2.18,overall:5.16},
+  // the FAS figures for the M997 in metres: 202 by 85 inches. Its height there is 2.59 (102 inches)
+  size:{hull:5.13,width:2.16,overall:5.13},
   contact:[2.3,1.02],           // half length and half width of the shaded ground patch underneath
   shelter:[1.00,.92],           // running gear inside this half width and below this height is kept dark
   view:{close:5.6,look:1.45,soft:1.2,doors:[
@@ -20,10 +20,10 @@ export const meta={
     ['From above',{doors:1},[.66,2.6,.70,0,0,0]]]},
   sources:['https://www.amgeneral.com/wp-content/uploads/2019/12/M997A3-Ambulance.pdf','https://man.fas.org/dod-101/sys/land/m998.htm','https://armyrecognition.com/military-products/army/tactical-and-logistic-vehicles/light-tactical-vehicles/m997a2-united-states-uk','https://warwheels.net/images/HMMWVm997a3specSheetAMG.pdf'],
   known:[
-    'Sources disagree on the size. Length: 5.13 m (FAS), 5.16 m (used here), 5.20 m (Army Recognition), 5.25 m (AM General, M997A3). Width: 2.16, 2.18 (used here) or 2.21 m. Height: 2.59 or 2.62 m',
+    'Sources disagree on the size. Length, width and height: 5.13 x 2.16 x 2.59 m (FAS, used here, as it is for the M997 itself), 5.20 x 2.18 x 2.59 m (Army Recognition, M997A2), 5.25 x 2.21 x 2.62 m (AM General, M997A3). The model is 5.17 x 2.20 m',
     'The wheelbase (3.30 m) and the track (1.82 m) are published. The overhangs, the roof line, the doors, the step and the windows are worked out by eye from photographs',
     'The badge is a white cross on green. The real vehicle carries a red cross, which is protected by law. The cross on the roof is added so the player can tell what it is from above',
-    'The inside is simplified: two benches, three litters, one folded rack, an oxygen bottle, a chest, lamps and a drip. No crew and no patients',
+    'The real one carries 4 patients lying or 8 sitting. The inside is simplified: two benches, three litters, one folded rack for the fourth, an oxygen bottle, a chest, lamps and a drip. No crew and no patients',
     'The cab doors do not open. The rear windows of the cab are not built',
     'The steering wheel does not turn, and there are no pedals',
     'Windows look dark from outside. The game hides the glass in the first-person view',
@@ -77,7 +77,7 @@ function chassis(){const b=new Builder();
       across(b,x,WR,.12,.80,.030,STEEL,10);b.at(x,WR,.73,0,-PI/2,0).lathe([[-.05,.05],[0,.10],[.05,.11],[.09,.07],[.09,0]],16,DARK).pop();
       for(const[y0,y1]of[[.58,.37],[.70,.62]])for(const d of[-.13,.13])b.bar([x+d,y0,.36],[x,y1,.70],.022,DARK,7);
       const sx=x+(i?.16:-.16),pts=[];for(let k=0;k<=56;k++){const a=k/8*2*PI;pts.push([sx+cos(a)*.070,.46+k/56*.40,.54+sin(a)*.070])}b.tube(pts,.015,BLACK,5,112);
-      b.bar([sx,.40,.54],[sx,.92,.54],.026,STEEL,8);b.box(sx,.92,.52,.18,.04,.26,.008,DARK);b.box(sx,.42,.54,.18,.05,.20,.008,DARK)});
+      b.bar([sx,.40,.54],[sx,.92,.54],.026,STEEL,8);b.box(sx,.92,.52,.18,.04,.26,.008,DARK);b.box(sx,.42,.53,.18,.05,.14,.008,DARK)});
   });
   WX.forEach(x=>{b.at(x,.50,0).lathe([[-.17,0],[-.16,.07],[-.09,.13],[0,.145],[.09,.12],[.14,.07],[.17,.06],[.17,0]],18,DARK).pop()});
   across(b,2.30,.62,-.40,.40,.035,DARK);across(b,-2.20,.66,-.40,.40,.035,DARK);across(b,.45,.60,-.36,.36,.045,DARK);across(b,-.75,.60,-.36,.36,.045,DARK);
@@ -92,7 +92,7 @@ function chassis(){const b=new Builder();
   // rear beam, pintle hook, bumperettes and mud flaps
   span(b,-2.40,-2.28,.56,.72,-.86,.86,.016,DARK);b.box(-2.415,.63,0,.05,.12,.16,.01,DARK);torus(b,-2.478,.63,0,.045,.018,STEEL,PI/2);
   mirror(b,()=>{span(b,-2.47,-2.38,.56,.66,.50,.78,.018,DARK);torus(b,-2.445,.60,.28,.038,.014,STEEL,0,PI/2);
-    span(b,-2.215,-2.185,.27,.78,.73,1.065,.006,RUB);span(b,-2.225,-2.175,.76,.81,.40,1.065,.006,DARK);for(const z of[.82,.93,1.02])nut(b,-2.185,.78,z,.012,.010,STEEL)});
+    span(b,-2.215,-2.185,.27,.78,.73,1.05,.006,RUB);span(b,-2.225,-2.175,.76,.81,.40,1.055,.006,DARK);for(const z of[.82,.93,1.02])nut(b,-2.180,.78,z,.012,.010,STEEL)});
   // right: fuel tank and exhaust. left: batteries and air cleaner box
   for(const[x0,x1]of[[-.92,.02]]){span(b,x0,x1,.42,.70,.50,.96,.06,DARK);for(const x of[x0+.18,x1-.18]){span(b,x-.025,x+.025,.415,.705,.495,.965,.004,TAN2)}}
   b.tube([[1.30,.66,.22],[.60,.50,.34],[-.20,.46,.44],[-1.10,.52,.46],[-1.55,.74,.42],[-2.05,.62,.46],[-2.44,.52,.50]],.040,shade(STEEL,.7),9,28);across(b,-1.0,.50,.36,.56,.09,DARK,14,.02);
@@ -150,7 +150,7 @@ function cab(){const b=new Builder();
     handle(b,[.80,1.00,1.045],[.80,1.30,1.045],[0,0,.040],.012);
     // step under the door
     span(b,-.16,.86,.50,.54,.86,1.075,.008,DARK);for(let i=0;i<9;i++)b.box(-.11+i*.115,.546,.97,.025,.012,.19,.003,STEEL);for(const x of[-.06,.76])b.bar([x,.52,.90],[x,.66,.80],.018,DARK,6);
-    span(b,-.25,.99,.64,.72,.80,1.0,.01,TAN2);
+    span(b,BX1+.012,.99,.64,.72,.80,1.0,.01,TAN2);
     // mirror on its arms
     for(const[y0,y1]of[[1.30,1.40],[1.60,1.70],[1.86,1.72]])b.bar([.98,y0,1.035],[1.17,y1,1.042],.011,DARK,6);span(b,1.155,1.21,1.36,1.76,.985,1.095,.022,TAN2);span(b,1.148,1.158,1.39,1.73,1.0,1.08,.003,shade(GLASS,3));
   });
@@ -162,13 +162,13 @@ function cab(){const b=new Builder();
     b.post(1.006,y0-.070,.52,.018,.045,DARK,8,.004);b.bar([1.012,y0-.035,.52],[1.012,y0+.014,.40],.005,BLACK,5);span(b,1.004,1.018,y0+.008,y0+.020,.14,.50,.002,BLACK);
     row(b,[1.0,1.33],[1.0,1.33],0,2);bolts(b,[.15,.35,.55,.75,.95].map(z=>[1.0,1.36,z,0,-PI/2]),TAN2,.009,.007)});
   // air intake pipe up the right windscreen post
-  b.post(1.055,1.26,.945,.052,.62,TAN,16,.008);for(const y of[1.30,1.84])b.post(1.055,y,.945,.062,.05,TAN2,16,.006);b.post(1.055,1.26,.945,.066,.03,BLACK,16,.005);for(const y of[1.45,1.80])b.bar([1.0,y,.945],[1.05,y,.945],.014,DARK,6);
+  b.post(1.055,1.26,.945,.052,.62,TAN,16,.008);for(const y of[1.30,1.84])b.post(1.055,y,.945,.062,.05,TAN2,16,.006);b.post(1.055,1.254,.945,.066,.03,BLACK,16,.005);for(const y of[1.45,1.80])b.bar([1.0,y,.945],[1.05,y,.945],.014,DARK,6);
   return b.geometry()}
 function glass(){const b=new Builder(),{x,y0,y1,z0,z1}=SCREEN;mirror(b,()=>{span(b,x-.040,x-.032,y0-.01,y1+.01,z0-.01,z1+.01,.002,GLASS);span(b,WIN.x0-.01,WIN.x1+.01,WIN.y0-.01,WIN.y1+.01,1.014,1.022,.002,GLASS)});return b.geometry()}
 
 // ---------- what the driver sees, and the cab behind him
 function cabInside(){const b=new Builder(),D=BLACK,SEAT=-.62;
-  span(b,BX1,.99,.60,.66,-1.0,1.0,.008,DARK);span(b,BX1,.82,.66,1.08,-.30,.30,.05,shade(DARK,1.15));          // floor and the wide tunnel
+  span(b,BX1,.99,.60,.66,-1.0,1.0,.008,DARK);span(b,BX1+.012,.82,.66,1.08,-.30,.30,.05,shade(DARK,1.15));          // floor and the wide tunnel
   // dashboard with its hood, instruments on the driver's side, switches and radio
   span(b,.80,.95,1.14,1.36,-1.0,1.0,.030,shade(TAN2,.62));b.loft([[.74,1.34,-1.0],[.95,1.34,-1.0],[.95,1.34,1.0],[.74,1.34,1.0]],[[.76,1.375,-1.0],[.95,1.40,-1.0],[.95,1.40,1.0],[.76,1.375,1.0]],.010,D);
   span(b,.785,.805,1.17,1.34,-.90,-.34,.006,D);for(const[z,y,r]of[[-.74,1.27,.055],[-.60,1.27,.055],[-.84,1.21,.032],[-.50,1.21,.032],[-.42,1.28,.032]]){b.at(.786,y,z,0,PI,0).lathe([[0,r+.008],[.008,r+.006],[.008,r]],18,STEEL).lathe([[.006,r],[.007,0]],18,HOLE).pop();b.at(.775,y+r*.25,z+r*.2,.7,0,0).box(0,0,0,.004,r*1.1,.006,.001,WHT).pop()}
@@ -223,10 +223,10 @@ function body(){const b=new Builder();
   for(const[x,z]of[[-2.33,-.72],[-2.33,.72],[-.55,-.72],[-.55,.72]]){b.box(x,roofY(x)+.014,z,.16,.03,.07,.006,TAN2);torus(b,x,roofY(x)+.050,z,.032,.010,STEEL,PI/2)}
   // nose: front face, its sloped foot, the underside and the lip
   span(b,OX-.03,OX,2.03,roofY(OX)-.004,-1.005,1.005,.008,TAN);plate(b,[[1.04,UNDER],[1.07,UNDER],[OX,2.03],[OX-.03,2.04]],-1.005,1.005,.006,TAN);
-  span(b,BX1,1.07,UNDER,UNDER+.035,-1.005,1.005,.008,TAN2);span(b,OX-.004,OX+.008,2.025,2.045,-1.04,1.04,.003,TAN2);
+  span(b,BX1,1.04,UNDER,UNDER+.035,-1.005,1.005,.008,TAN2);span(b,OX-.004,OX+.008,2.025,2.045,-1.04,1.04,.003,TAN2);
   bolts(b,[-.93,-.70,-.47,-.24,0].map(z=>[OX,2.33,z,0,-PI/2]),TAN2,.009,.007);
   // air conditioner: a half drum on the right of the nose, with its end caps and straps
-  across(b,OX,2.17,.10,.92,.155,TAN,24,.02);for(const z of[.10,.90])across(b,OX,2.17,z,z+.035,.163,TAN2,24,.006);for(const z of[.36,.65])across(b,OX,2.17,z,z+.02,.160,TAN2,24,.003);
+  across(b,OX,2.17,.10,.92,.155,TAN,24,.02);for(const z of[.095,.90])across(b,OX,2.17,z,z+.035,.163,TAN2,24,.006);for(const z of[.36,.65])across(b,OX,2.17,z,z+.02,.160,TAN2,24,.003);
   for(let i=0;i<5;i++)b.at(OX,2.17,.52,0,0,-.55+i*.20).box(.156,0,0,.006,.014,.22,.002,HOLE).pop();
   // its grille on the right side of the nose, and lamps at the corners
   K.onWall(b,'right',.62,2.14,W+.002,b=>{b.box(0,0,.004,.48,.24,.008,.002,HOLE);K.frame(b,-.24,.24,-.12,.12,TAN2,{w:.025,d:.022,sill:false});b.box(0,-.133,.011,.53,.025,.022,.004,TAN2);for(let i=0;i<11;i++)b.box(-.20+i*.04,0,.014,.008,.24,.006,.001,TAN2);for(const y of[-.04,.04])b.box(0,y,.018,.48,.008,.006,.001,TAN2)});
@@ -281,6 +281,7 @@ function interior(){const b=new Builder(),x0=BX0+.04,x1=BX1-.035;
   span(b,-2.34,-.54,1.42,1.82,-.99,-.93,.025,PAD);for(const x of[-2.2,-1.44,-.68]){span(b,x-.02,x+.02,1.40,1.84,-.932,-.916,.003,STRAP);b.box(x,1.62,-.914,.05,.07,.008,.002,STEEL)}
   // bulkhead: the way through to the cab, with a cabinet and fittings each side
   mirror(b,()=>{plate(b,[[x1,FL],[BX1,FL],[BX1,roofY(BX1)-CUT],[x1,roofY(BX1)-CUT]],.25,.992,.003,CREAM);
+    span(b,x1,BX1,roofY(BX1)-CUT-.01,roofY(BX1)-.07,.25,.93,.003,CREAM);
     span(b,-.47,x1,FL,1.19,.40,.99,.012,GREY);span(b,x1-.02,x1,1.87,2.12,.30,.60,.004,GREY);for(let i=0;i<3;i++)b.box(x1-.025,1.93+i*.065,.45,.008,.022,.24,.002,HOLE);
     span(b,x1-.015,x1,FL,1.86,.225,.262,.004,STEEL)});
   span(b,x1,BX1,1.86,roofY(BX1)-.07,-.25,.25,.003,CREAM);
