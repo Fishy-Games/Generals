@@ -1075,7 +1075,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         o.matrixWorld.copy(place);
         return o;
       });
-      c.begin(feel(all, l.m, K.crew.lane[1] + 3.2), Q.half[0] * 2, guest.type === 'tank' ? 1 : -1, due, short);
+      c.begin(feel(all, l.m, K.crew.lane[1] + 3.2), Q.half[0] * 2, guest.type === 'tank' ? 1 : -1, due, short, Q.half[1]);
       if (away && left) c.jump(left);
     }
     if (!guest) c.guest = 0;
