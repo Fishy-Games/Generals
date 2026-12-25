@@ -112,7 +112,7 @@ function pilotSeat(b,z){b.at(1.93,FLOOR,z);
   for(const s of[-.15,.15])b.box(.04,.09,s,.40,.16,.025,.006,STEEL);b.box(.05,.22,0,.42,.07,.40,.025,OLV);b.at(-.18,.55,0,0,0,.14).box(0,0,0,.06,.66,.40,.025,OLV).box(-.04,.02,0,.02,.72,.44,.010,DARK).box(.0,.42,0,.06,.17,.24,.025,OLV).pop();
   for(const s of[-1,1]){b.loft([[.12,.22,s*.215],[-.24,.22,s*.215],[-.24,.22,s*.230],[.12,.22,s*.230]],[[-.10,.74,s*.215],[-.30,.74,s*.215],[-.30,.74,s*.230],[-.10,.74,s*.230]],.005,DARK);b.tube([[-.24,.88,s*.08],[-.12,.70,s*.09],[-.10,.42,s*.08],[.04,.27,s*.03]],.012,STRAP,5,9)}b.box(.05,.268,0,.06,.02,.06,.004,STEEL);b.pop()}
 function inside(b){
-  liner(b,.12,3.62,x=>x>1.45?DARK:PANEL,.03);
+  b.at(3.65,1.086,0).cyl(0,.01,.236,DARK,28,.002).pop();liner(b,.12,3.66,x=>x>1.45?DARK:PANEL,.03);
   b.box(1.45,FLOOR-.015,0,2.66,.03,1.18,.006,DARK);b.box(2.95,FLOOR+.01,0,.55,.03,.80,.006,DARK);for(const x of[.45,.8,1.15])for(const z of[-.38,0,.38])b.at(x,FLOOR+.002,z).post(0,0,0,.028,.006,STEEL,10,.002).pop();
   // back wall, with a net and radio boxes; the post between the seats; roof beam
   b.box(.20,1.30,0,.03,1.16,1.06,.008,PANEL);for(let i=-2;i<=2;i++)b.box(.225,1.30,i*.2,.02,1.10,.018,.004,DARK);for(let j=0;j<4;j++)b.box(.225,.88+j*.26,0,.02,.018,1.0,.004,DARK);
