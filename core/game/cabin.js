@@ -30,7 +30,7 @@ const behind = v => at(v, ...(spec(v).stand?.[v.side] || [-OUT, 0])); // where s
 // Engineers don't go into what needs work: they do the work. Load still puts them into a damaged carrier
 export const boarders = (us, v) => {
   if (!v || !carries(v)) return [];
-  const work = spec(v).house ? !done(v) || v.health < spec(v).health : worn(v);
+  const work = spec(v).house ? !done(v) || v.health < spec(v).health : worn(v) || v.lamed;
   return us.filter(u => spec(u).move === 'soldier' && u !== v && !(work && u.type === 'engineer'));
 };
 // orders. Returns true when it was one of these

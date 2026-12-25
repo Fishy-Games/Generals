@@ -122,6 +122,8 @@ export const GAME = {
   'repair/full': ['Repair bay, from wrecked to full health', 's', 1, 600, 1],
   'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
   'repair/field': ['Engineers, from a wrecked vehicle to full health', 's', 1, 600, 1],
+  'repair/track': ['Engineers, to put a thrown track back on', 's', 1, 600, 1],
+  'repair/snap': ['Shell or missile on the tracks, chance that it throws one', '×', 0, 1, 0.01],
   'hospital/full': ['Hospital, healing a badly hurt squad', 's', 1, 600, 1],
   'hospital/man': ['Hospital, replacing one lost man', 's', 1, 600, 1],
   'hospital/share': ["Hospital, price of a new man, of his share of the squad's", '×', 0, 2, 0.05],

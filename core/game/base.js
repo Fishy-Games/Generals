@@ -164,13 +164,14 @@ export function fits(m, side, type, x, z, turn) {
   if (hi - lo > (T.rough || 1.3)) return 'The ground is too uneven';
   for (const u of m.units)
     if (
-      u.side !== side &&
+      // a stuck tank of your own too (tracks.js): it can't drive out, and engineers could not get to it
+      (u.side !== side || u.lamed) &&
       alive(u) &&
       spec(u).move &&
       spec(u).move !== 'air' &&
       edge({ x, z, turn, type }, u.x, u.z) < 3
     )
-      return 'Enemy units are in the way';
+      return u.side === side ? 'Your stuck tank is in the way' : 'Enemy units are in the way';
   return '';
 }
 // what is in a queue: a unit, an upgrade for the whole side, or one more hangar for this airfield
@@ -276,7 +277,7 @@ export function hear(m, o) {
   }
   if (o.kind === 'work') {
     const h = m.byId.get(o.target);
-    if (h && alive(h) && h.side === o.side && (spec(h).house || worn(h)))
+    if (h && alive(h) && h.side === o.side && (spec(h).house || worn(h) || h.lamed))
       for (const u of pick('engineer')) give(m, u, { kind: 'work', target: h.id });
     return true;
   }

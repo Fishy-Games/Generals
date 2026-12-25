@@ -147,6 +147,12 @@ export function makeEnemy(m, side, level = 'normal') {
         ['idle', 'advance', 'hold'].includes(u.order.kind),
     );
     if (dry.length) give({ kind: 'rearm', ids: dry.map(u => u.id) }); // what is badly damaged and not too far away goes to the repair bay
+    // a tank with a thrown track drops out of its attack, so nobody waits for it. Engineers see to it
+    for (const u of army)
+      if (u.lamed) {
+        sent.delete(u.id);
+        for (const g of groups) g.ids.delete(u.id);
+      }
     const shop = mine.some(h => h.type === 'repair' && done(h)) && S.money > 60,
       line = mine.filter(u => u.order.kind === 'mend').length,
       weak =
@@ -155,6 +161,7 @@ export function makeEnemy(m, side, level = 'normal') {
               .filter(
                 u =>
                   worn(u) &&
+                  !u.lamed &&
                   !u.target &&
                   !dry.includes(u) &&
                   ['idle', 'advance', 'hold'].includes(u.order.kind) &&
@@ -173,7 +180,9 @@ export function makeEnemy(m, side, level = 'normal') {
     if (ill.length) give({ kind: 'treat', ids: ill.map(u => u.id) });
     if (near.length) for (const o of recall(mine)) give(o);
     const away = u =>
-      ['rearm', 'mend', 'treat', 'retreat'].includes(u.order.kind) || [dry, weak, ill].some(l => l.includes(u));
+      u.lamed ||
+      ['rearm', 'mend', 'treat', 'retreat'].includes(u.order.kind) ||
+      [dry, weak, ill].some(l => l.includes(u));
     for (const o of escort(army.filter(u => !away(u)))) give(o);
     const soldiers = army.filter(u => !spec(u).heals); // medics don't lead a charge
     // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
@@ -368,7 +377,7 @@ export function makeEnemy(m, side, level = 'normal') {
       if (idle(u)) {
         const car = casualty(m, mine, spot, foes);
         if (hurt && !foes.some(f => far(f, hurt) < 200)) give({ kind: 'work', target: hurt.id, ids: [u.id] });
-        else if (car && S.money > 100) give({ kind: 'work', target: car.id, ids: [u.id] });
+        else if (car && (car.lamed || S.money > 100)) give({ kind: 'work', target: car.id, ids: [u.id] });
         else if (!bases.some(h => far(u, h) < 160) && !building)
           give({ kind: 'move', ids: [u.id], x: spot.x + 30, z: spot.z + 10 });
       }
