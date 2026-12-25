@@ -122,6 +122,7 @@ export function makeEnemy(m, side, level = 'normal') {
           .filter(t => (spec(t).house || spec(t).move === 'vehicle') && safe(t))
           .sort((a, b) => far(a, spot) - far(b, spot))[0];
         if (t) give({ kind: 'attack', ids: [u.id], target: t.id });
+        else if (u.phase === 'air') give({ kind: 'home', ids: [u.id] });
       }
     }
   }

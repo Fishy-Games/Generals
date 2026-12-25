@@ -4,7 +4,8 @@ import { riverMatch } from '../core/game/river.js';
 import { step, order, alive, spawn } from '../core/game/match.js';
 import { spec, SPECS, TYPES, BUILDINGS } from '../core/game/rules.js';
 import { lacks, done } from '../core/game/base.js';
-import { aloft } from '../core/game/planes.js';
+import { aloft, onGround } from '../core/game/planes.js';
+import { fight } from '../core/game/duel.js';
 import { cover } from '../core/game/airsite.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { pathToFileURL } from 'node:url';
@@ -99,16 +100,20 @@ export function test() {
     }
 
   // one missile kills a helicopter or a drone, and takes two thirds of a jet. Missiles are at least 3 seconds apart
-  for (const [type, hits] of [
-    ['heli', 1],
-    ['drone', 1],
-    ['jet', 2],
+  // the wiki's test fights give the same number as the battle
+  for (const [side, type, hits] of [
+    [0, 'heli', 1],
+    [0, 'drone', 1],
+    [0, 'jet', 2],
+    [1, 'jet', 2],
+    [0, 'giant', 5], // the Tu-95
+    [1, 'giant', 5], // the AC-130
   ]) {
     const m = field(),
-      h = site(m),
-      u = add(m, 1, type, 500, 0);
+      h = site(m, side),
+      u = add(m, 1 - side, type, 500, 0);
     u.order = { kind: 'hold' };
-    if (type === 'jet') {
+    if (spec(u).plane) {
       aloft(u);
       u.order = { kind: 'circle', cx: 0, cz: 0, r: 450 };
       u.z = -450;
@@ -124,6 +129,9 @@ export function test() {
     });
     const T = spec(u);
     ok(had.length && Math.ceil(T.health / had[0]) === hits, `a ${type} takes ${had[0]} from one missile`);
+    // (hit zones are left out: they depend on the angle the missile comes from)
+    const said = fight(spec(h).weapons[0], { ...T, zones: [] }, spec(h)).shots;
+    ok(said === hits, `the wiki says a ${spec(u).ids[1 - side]} dies from ${said} missiles, not ${hits}`);
     for (let i = 1; i < s.at.length; i++) ok(s.at[i] - s.at[i - 1] > 2.7, 'missiles come faster than every 3 seconds');
   }
 
@@ -274,27 +282,37 @@ export function test() {
     );
   }
 
-  // and its planes keep away from a site it knows about
+  // its heavy plane does not go for what a site it knows about covers, and goes home when nothing else is left to attack
   {
     const m = field(),
-      mine = add(m, 1, 'centre', 0, 800),
-      yours = add(m, 0, 'centre', 0, -800),
+      centres = [add(m, 1, 'centre', 300, 1000), add(m, 0, 'centre', 0, -1000)],
+      field1 = add(m, 1, 'airfield', 0, 1000),
       h = site(m, 0, 0, -600),
-      tank = add(m, 0, 'tank', 0, -400),
-      giant = add(m, 1, 'giant', 0, 500);
-    void [mine, yours];
+      covered = add(m, 0, 'tank', 0, -400),
+      free = add(m, 0, 'tank', 0, 350), // 950 m from the site: just outside its range
+      giant = add(m, 1, 'giant', 0, 800);
+    void centres;
+    m.over = null; // the computer player gives no orders in a battle that is over
+    field1.size = 4; // it has the big hall
     aloft(giant);
-    tank.seen[1] = h.seen[1] = Infinity;
-    const ai = makeEnemy(m, 1, 'normal');
-    for (let i = 0; i < 100; i++) {
-      ai();
-      step(m);
-      m.events.length = 0;
-    }
-    ok(
-      giant.order.kind !== 'attack' || hypot(m.byId.get(giant.order.target).x - h.x, m.byId.get(giant.order.target).z - h.z) > cover(h),
-      'its heavy plane flies into an air defence site it knows about',
-    );
+    giant.fuel = 1000;
+    covered.seen[1] = free.seen[1] = h.seen[1] = Infinity;
+    for (const t of [covered, free]) t.order = { kind: 'hold' };
+    const ai = makeEnemy(m, 1, 'normal'),
+      think = n => {
+        for (let i = 0; i < n * 10; i++) {
+          ai();
+          step(m);
+          m.events.length = 0;
+        }
+      };
+    think(3);
+    ok(giant.order.target === free.id, `its heavy plane does not pick the target that no site covers: ${giant.order.kind}`);
+    for (let i = 0; i < 120 && alive(free); i++) think(1); // the plane destroys it itself
+    ok(!alive(free), 'its heavy plane does not destroy the tank outside the range');
+    think(150);
+    ok(alive(giant) && onGround(giant), 'its heavy plane hangs about until a site shoots it down');
+    ok(!covered.health || covered.health === spec(covered).health, 'it attacks what a site covers');
   }
 
   // balance: one site does not make planes useless, and two do not either. Turning away on the warning saves planes
