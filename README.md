@@ -41,14 +41,17 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Put up a building | B, pick one, click the ground. R turns it | **Build**, pick one, tap the ground, **Build here** |
 | Make a unit | Click a building, then a picture | Tap a building, then a picture |
 | Select | Click, or drag a box | Tap, or **Box** then drag |
-| Move or attack | Right click | Tap |
-| Move, but stop to fight | F, then click | **Attack**, then tap |
+| Move | Right click the ground | Tap |
+| Fire at an enemy | Right click it. Units fire from where they stand, and a shot from too far away falls short | Tap it |
+| Move, but stop to fight | F, then click the ground or an enemy | **Attack**, then tap |
 | Get more ammunition | G, or **Rearm** | **Rearm** |
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
 | Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
+
+![Three tanks fire at an enemy 470 m away, and the shells land at the red line that shows their range](docs/shots.jpg)
 
 Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, vehicles at a supply point, your supply centre or a repair bay. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
 

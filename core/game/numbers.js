@@ -38,9 +38,17 @@ export const FIELDS = {
   power: ['Power', '', -50, 50, 1, 'Above 0 makes power, below 0 uses it'],
 };
 export const WEAPON = {
-  range: ['Range', 'm', 1, 4000, 5, 'The furthest it can hit'],
+  range: ['Range', 'm', 1, 4000, 5, 'The furthest it can hit. Fired at something further away, the shot falls short'],
+  real: ['Real range', 'm', 1, 100000, 50, 'Of the real weapon, from published figures. Only for the wiki'],
   reload: ['Reload between shots', 's', 0.05, 120, 0.05, 'The wait after each shot. It varies by 8% either way'],
-  velocity: ['Projectile velocity', 'm/s', 5, 3000, 5, 'How fast the shot flies. Slow shots land later'],
+  velocity: [
+    'Projectile velocity',
+    'm/s',
+    5,
+    3000,
+    5,
+    'How fast the shot flies. Slow shots land later and miss more of what turns away',
+  ],
   carried: ['Carried', '', 0, 20000, 1, 'All the ammunition on board. For soldiers, what each man carries'],
   ready: ['Ready to fire', '', 1, 20000, 1, 'In the magazine, on the belt or on the rails'],
   rounds: ['Rounds in each burst', '', 1, 200, 1, 'What one shot takes from the ammunition'],
@@ -67,6 +75,7 @@ export const GAME = {
   'upgrades/flags/time': ['Capture oil wells, time', 's', 1, 600, 1],
   'hit/still': ['Chance to hit, target standing still', '×', 0.05, 1, 0.01],
   'hit/moving': ['Chance to hit, target moving', '×', 0.05, 1, 0.01],
+  'hit/far': ['The same at the end of the range', '×', 0.05, 1, 0.01],
   road: ['Vehicles on a road', '×', 0.2, 5, 0.05],
   reveal: ['A seen enemy stays visible', 's', 0, 60, 0.5],
   'rearm/plane': ['Rearming a plane', 's', 1, 3600, 10],

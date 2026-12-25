@@ -122,6 +122,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 |---|---|
 | `match.js` | Orders, moving, seeing, shooting |
 | `ammo.js`, `zones.js` | Ammunition and rearming, weak zones |
+| `ballistics.js` | Shots in the air: how far they get, what they hit |
 | `duty.js` | Patrol, circle and guard |
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `planes.js` | Planes and their airfields |
@@ -131,7 +132,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
 | `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
 
-Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs` and `tools/orders.mjs`.
+Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs`, `tools/orders.mjs` and `tools/shots.mjs`.
 
 **Changing a number** needs no code: use the [tuning panel](https://fishy-games.github.io/Generals/tune.html). Every unit and building must have its line in `core/game/data.js`, and `npm run check` fails without it.
 
