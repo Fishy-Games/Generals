@@ -20,13 +20,15 @@ import { alive, men, visible, wrap, facing } from './match.js';
 import { feet, trail, ride } from './ride.js';
 import { locked, carriers, primed } from './kit.js';
 import { harm } from './ballistics.js';
+import { load as loadLook } from './looks.js';
+import { gone as faded, dress } from './fade.js';
 const NEAR = 46,
   MID = 140,
   GONE = 420,
   V = THREE.Vector3,
   M4 = THREE.Matrix4,
   UP = new V(0, 1, 0);
-const MOST = {
+export const MOST = {
   tank: [14000, 3600],
   carrier: [12000, 3200],
   air: [12000, 3200],
@@ -54,11 +56,24 @@ const MEN = [
   BOARD = 4,
   WORK = 4,
   ROOM = { vehicle: 60, men: 200, house: 16 }; // a loose wedge, the pictures in one running stride, and the most copies of one kind
-const MARK = new THREE.Color('#ffffff'),
+const TINT = new THREE.Color(),
+  MARK = new THREE.Color('#ffffff'),
   BURNT = new THREE.Color('#1d1916'),
   PLAN = new THREE.Color('#fff3d6'),
   WRONG = new THREE.Color('#a8483a');
 
+// a unit looks damaged below this share of its health. A building that is going up shows its frame, which has risen out of
+// the ground at the second number, and a destroyed one falls into its ruin in so many seconds
+const HURT = 0.5,
+  FRAME = 0.3,
+  FALL = 1.8;
+// wrecks and fallen soldiers lie for so many seconds and then fade away. A ruin goes when its ground is free to build on
+// again. When there are more wrecks or fallen soldiers than this, the oldest go early, which keeps a long battle fast
+const LIE = 180,
+  RUIN = 30,
+  FADE = 6,
+  WRECKS = 40,
+  FALLEN = 100;
 const CLIMB = RUN + 2,
   SIT = CLIMB + BOARD,
   TOIL = SIT + 1, // where these pictures start in the list of poses
@@ -108,6 +123,11 @@ const LEVERS = {
   airfield: ['doors'],
   repair: ['doors', 'along', 'across', 'hook'],
 };
+// the doors of a building are drawn shut or open
+const DOOR = {
+  shut: { door: 'shut', when: u => !(u.open > 0) },
+  open: { door: 'open', when: u => u.open > 0 },
+};
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
 export function pieces(u, type) {
   const nodes = [];
@@ -150,7 +170,7 @@ export function pieces(u, type) {
             })
         : [];
   if (load) nodes.push({ node: load, share: 0.25, when: u => u.load > 0 });
-  for (const n of doors) nodes.push({ node: n, share: 0.04, when: u => !(u.open > 0) });
+  for (const n of doors) nodes.push({ node: n, share: 0.04, ...DOOR.shut });
   // hinged parts, each with the hinges it hangs on, outermost first. An airfield's hangars come and go as it grows
   if (levers) {
     const turns = u.moving.filter(m => levers.some(c => c in m.moves)),
@@ -226,7 +246,7 @@ export function pieces(u, type) {
   if (doors.length) {
     setMoving(u.moving, { doors: 1 });
     u.root.updateMatrixWorld(true);
-    for (const n of doors) take({ node: n, share: 0.04, when: u => u.open > 0 });
+    for (const n of doors) take({ node: n, share: 0.04, ...DOOR.open });
   }
   return out;
 }
@@ -576,8 +596,45 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         G.add(u.root);
       }
     }
+    if (unit.meta.versions && !T.men) {
+      K.meta = unit.meta;
+      K.looks = {};
+    }
     K.ready = true;
   }
+  // how the unit looks when it is damaged, destroyed or half-built, for the units that have it. The files are fetched when
+  // the first of its kind is on the map. Until they are in, the unit looks as it did before
+  async function bringLooks(K) {
+    K.asked = true;
+    for (const name of K.meta.versions)
+      try {
+        const { pieces: list, shapes } = await loadLook(K.meta, name),
+          room = SPECS[K.side][K.type].house ? ROOM.house : ROOM.vehicle;
+        for (const s of shapes) steady(s.material);
+        const made = list.map((p, i) => ({
+          turret: p.turret,
+          axis: p.turret && UP,
+          pivot: p.pivot && new V(...p.pivot),
+          ...DOOR[p.door],
+          levels: [low ? 1 : 0, 2].map((level, far) =>
+            copies(
+              shapes.filter(s => s.piece === i && s.level === level),
+              room,
+              far,
+            ),
+          ),
+        }));
+        K.looks[name] = made;
+        await new Promise(r => setTimeout(r, 30));
+      } catch (e) {
+        console.warn('look left out:', K.type, name, e);
+      }
+  }
+  const lookNow = (u, K) => {
+    if (!K.looks || u.sold) return null;
+    if (u.built < 1) return K.looks['Half-built'];
+    return !alive(u) ? K.looks.Destroyed : u.health < spec(u).health * HURT ? K.looks.Damaged : null;
+  };
   // what every battle starts with comes first, then whatever is on the map, then the rest while the game is running
   const LIST = [
       'centre',
@@ -961,20 +1018,22 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     for (const K of kinds.values()) {
       K.close = null;
       K.cd = NEAR;
-      const zero = ls => ls.forEach(l => l.forEach(m => (m.count = 0)));
+      const zero = ls => ls.forEach(l => l.forEach(m => ((m.count = 0), (m.userData.fading = false))));
       if (!K.ready) continue;
       K.pieces?.forEach(p => {
         zero(p.levels);
         if (p.blur) p.blur.count = 0;
       });
+      for (const n in K.looks) K.looks[n].forEach(p => zero(p.levels));
       K.men.forEach(k => k.poses.forEach(zero));
       K.tube?.poses?.forEach(zero);
     }
-    const put = (ms, m, tint) => {
+    const put = (ms, m, tint, fade = 0) => {
       for (const i of ms) {
         if (i.count >= i.instanceMatrix.count) continue;
         i.setMatrixAt(i.count, m);
-        i.setColorAt(i.count, tint);
+        i.setColorAt(i.count, fade > 0 ? faded(tint, fade, TINT) : tint);
+        if (fade > 0) i.userData.fading = true;
         i.count++;
       }
     };
@@ -986,12 +1045,21 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           setTimeout(() => tube.make?.(), 50);
         }
       }
+    const wrecks = match.units.filter(
+      u => !alive(u) && !spec(u).house && !spec(u).men && match.t - u.died < LIE + FADE,
+    );
+    wrecks.sort((a, b) => b.died - a.died);
+    for (const u of wrecks.slice(WRECKS)) lookOf(u).end ??= match.t;
     for (const u of match.units) {
       const T = spec(u),
         K = kinds.get(u.type + u.side),
         l = lookOf(u),
         on = alive(u),
-        gone = !on && match.t - u.died > (T.house ? (u.sold ? 4 : 36) : 75);
+        look = K?.ready ? lookNow(u, K) : null,
+        // how far a wreck or a ruin has faded
+        fade = on || u.sold ? 0 : (match.t - Math.min(l.end ?? Infinity, u.died + (T.house ? RUIN : LIE))) / FADE,
+        gone = !on && (u.sold ? match.t - u.died > 4 : fade >= 1);
+      if ((l.fade = fade) > 0 && !gone) moving = true;
       if (u.px === undefined) {
         u.px = u.x;
         u.pz = u.z;
@@ -1038,7 +1106,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.y = l.gy + l.up;
       }
       const works = K?.ready && K.job && u.built !== 0 && !(u.built < 1) && mending(u, l, K, dt);
-      l.seen = (u.side === side || (on ? visible(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
+      l.seen = (u.side === side || (on ? visible(match, u, side) : !gone)) && !(on && u.in && T.plane);
+      if (K?.looks && !K.asked) bringLooks(K);
       if (!K?.ready || !l.seen || gone) {
         l.shown = false;
         continue;
@@ -1128,7 +1197,6 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
                   turn: k.turn + ((i % 3) - 1) * 0.7,
                   t: match.t,
                 });
-              if (dead.length > 90) dead.shift();
             }
             return;
           }
@@ -1219,13 +1287,19 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.z = z;
         l.t = turn;
       }
+      if (look !== l.looks) {
+        l.looks = look;
+        moving = true;
+      }
       if (T.house) {
-        // rises as it is built, sinks when it is sold or burnt out
+        // rises as it is built, sinks when it is sold
         const down = on
           ? u.built < 1
-            ? (1 - u.built) * K.tall
+            ? (look ? Math.max(0, 1 - u.built / FRAME) : 1 - u.built) * K.tall
             : 0
-          : Math.max(0, (match.t - u.died - (u.sold ? 0 : 30)) / (u.sold ? 3 : 5)) * K.tall;
+          : u.sold
+            ? Math.max(0, (match.t - u.died) / 3) * K.tall
+            : 0;
         if (down || l.down) moving = true;
         l.down = down;
         l.m.makeRotationY(turn).setPosition(x, l.gy - down, z);
@@ -1233,26 +1307,28 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           l.m.multiply(shiftField);
           if (u.doors.some(v => v > 0 && v < 1)) moving = true;
         }
-        if (on && u.built < 1) scaffold(u, l, K);
+        if (on && u.built < 1 && !look) scaffold(u, l, K);
         if (u.open > 0 !== l.open) {
           l.open = u.open > 0;
           moving = true;
         }
         if (works && !lod) moving = true;
       }
-      if (K.full && on && d < K.cd) {
+      if (K.full && on && !look && d < K.cd) {
         K.close = u;
         K.cd = d;
       }
       l.lod = lod;
     }
-    for (const u of match.units) {
+    // whoever is alive comes first, so that wrecks never take the place of a unit
+    for (const u of [...match.units.filter(alive), ...match.units.filter(u => !alive(u)).reverse()]) {
       const T = spec(u),
         l = looks.get(u.id),
         K = kinds.get(u.type + u.side);
       if (T.men || !l.shown) continue;
       const on = alive(u),
-        tint = on ? MARK : BURNT;
+        look = l.looks,
+        tint = on || (look && look !== K.looks['Half-built']) ? MARK : BURNT;
       if (K.close === u) {
         const f = K.full;
         f.root.matrix.copy(l.m);
@@ -1273,7 +1349,14 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         for (const p of K.pieces) if (p.blur) put([p.blur], l.m, MARK);
         continue;
       }
-      for (const p of K.pieces) {
+      const fall = T.house && !on && look && !u.sold ? (match.t - u.died) / FALL : 1;
+      if (fall < 1 && look === K.looks.Destroyed) {
+        moving = true;
+        A.copy(l.m);
+        A.elements[13] -= fall * fall * K.tall;
+        for (const p of K.looks.Damaged || K.pieces) if (!p.when || p.when(u)) put(p.levels[l.lod], A, MARK);
+      }
+      for (const p of look || K.pieces) {
         if (p.when && !p.when(u)) continue;
         let m = l.m;
         if (p.chain) m = hung(l.m, p.chain, levers(u, l, p.slot));
@@ -1284,7 +1367,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             .multiply(A.makeRotationAxis(p.axis, a))
             .multiply(B.makeTranslation(-p.pivot.x, -p.pivot.y, -p.pivot.z));
         }
-        put(p.levels[l.lod], m, tint);
+        put(p.levels[l.lod], m, tint, l.fade);
         if (p.blur && ((on && u.phase !== 'rearm') || l.up > 1)) put([p.blur], l.m, MARK);
       }
     }
@@ -1307,12 +1390,15 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           );
       moving = true;
     }
-    dead = dead.filter(k => match.t - k.t < 60);
+    for (const k of dead.slice(0, -FALLEN)) k.end ??= match.t;
+    dead = dead.filter(k => match.t - (k.end ?? k.t + LIE) < FADE);
     for (const k of dead) {
+      const fade = (match.t - (k.end ?? k.t + LIE)) / FADE;
       const d = Math.hypot(k.x - eye.x, k.z - eye.z, eye.y - ground(k.x, k.z));
       if (d > GONE) continue;
       A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
-      put(k.shape[d < MID ? 0 : 1], A, MARK);
+      if (fade > 0) moving = true;
+      put(k.shape[d < MID ? 0 : 1], A, MARK, fade);
     }
     for (const m of [poles, boards]) {
       m.visible = m.count > 0;
@@ -1322,6 +1408,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     const done = m => {
       m.visible = m.count > 0;
       if (m.count) {
+        dress(m, m.userData.fading);
         m.instanceMatrix.needsUpdate = true;
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
@@ -1334,6 +1421,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         p.levels.forEach(l => l.forEach(done));
         if (p.blur) done(p.blur);
       });
+      for (const n in K.looks) K.looks[n].forEach(p => p.levels.forEach(l => l.forEach(done)));
       K.men.forEach(k => k.poses.forEach(ls => ls.forEach(l => l.forEach(done))));
       K.tube?.poses?.forEach(ls => ls.forEach(l => l.forEach(done)));
     }
