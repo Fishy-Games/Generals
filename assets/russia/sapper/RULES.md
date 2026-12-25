@@ -25,6 +25,23 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Armour | Heavier than the Combat Engineer's, but slower | Proposed |
 | Weak point | Can't shoot while working | Proposed |
 
+## Repairing vehicles
+
+In the battle. All proposed, except that engineers repair vehicles at all, which the issue asks for.
+
+| Item | Value | State |
+|---|---|---|
+| How | Select engineers and right click a damaged vehicle of yours, or tap it on a phone. They walk to it, kneel beside it and weld | Proposed |
+| What | Vehicles on the ground. Not helicopters or jets: they have their own buildings | Proposed |
+| Speed | One team: from almost destroyed to full health in 90 seconds. The repair bay takes 40 | Proposed |
+| More teams | A second team works half as fast again: 60 seconds. There is no room for a third | Proposed |
+| Price | The same as in the repair bay: a full repair costs a fifth of the supplies the vehicle cost, bit by bit. It never costs oil. Out of money, they stop. Power makes no difference | Proposed |
+| The vehicle moves | Nothing is repaired while it moves. Engineers still on their way follow it. Once they have reached it, they let it go when it is more than 30 m from them | Proposed |
+| Under fire | They go on, and the hits count. A pinned team stops until the fire ends | Proposed |
+| Thrown track | A tank stopped by a hit on its tracks can move again after 15 seconds of one team's work, free | Proposed |
+| Soldiers inside | Engineers riding in a vehicle can't repair it: let them out first. Right click on a damaged carrier with engineers repairs it. To put them inside, use Load | Proposed |
+| In a repair bay | A vehicle inside a bay is left to the bay | Proposed |
+
 ## Controls
 
 Mouse, W A S D, left click, right click, Space, C and Z work as they do for every soldier. R reloads (Proposed).
@@ -50,7 +67,7 @@ All proposed. Walking, crouching, prone and jump are the same as the Motor Rifle
 | Item | Value |
 |---|---|
 | Weapon | AK-12, 5.45 mm, 30 rounds |
-| Repair speed | A damaged tank in about 20 seconds with all three |
+| Repair speed | For vehicles, see Repairing vehicles |
 | Capture time | 10 seconds |
 
 ## Movements

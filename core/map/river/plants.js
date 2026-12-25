@@ -6,7 +6,7 @@ import {SIZE,ROADS,VILLAGES,down,length,country,field,pool,height,free as open,c
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},TAU=Math.PI*2;
 const free=(x,z,r=0)=>open(x,z,r)&&thingGap(x,z)>r*.7+.3;
 const thick=(x,z,f,o)=>noise(x*f+o,z*f-o)*.62+noise(x*f*2.7+o,z*f*2.7+o)*.38;
-function layout(low){const L=Object.fromEntries(['olive','acacia','pine','cypress','bare','snag','mastic','greywillow','broom','weed0','weed1','weed2','weed3','log1','log2','stickA','stickB','stump'].map(n=>[n,[]])),r=seeded('dry-river-plants'),trees=[],crown={olive:2.5,acacia:3.4,pine:3.3,cypress:1.1,bare:1.6,snag:1.2};
+export function layout(low){const L=Object.fromEntries(['olive','acacia','pine','cypress','bare','snag','mastic','greywillow','broom','weed0','weed1','weed2','weed3','log1','log2','stickA','stickB','stump'].map(n=>[n,[]])),r=seeded('dry-river-plants'),trees=[],crown={olive:2.5,acacia:3.4,pine:3.3,cypress:1.1,bare:1.6,snag:1.2};
   const tone=(k,v,warm=0)=>{const g=1+(r()-.5)*v,w=1+warm*r();return[k[0]*g*w,k[1]*g,k[2]*g*(2-w)]};
   const both=(n,x,z,s,c,h,sink)=>{const turn=r()*TAU,rx=(r()-.5)*.09,rz=(r()-.5)*.09;for(const g of[1,-1])L[n].push({x:x*g,y:height(x*g,z*g)-sink,z:z*g,r:turn+(g<0?Math.PI:0),s,h:s*h,rx,rz,c})};
   const tree=(n,x,z,s=.82+r()*.42,near=.72)=>{const R=crown[n]*s;if(ahead(x,z)>0)return 0;if(!free(x,z,Math.min(R,2.6))||steep(x,z,2)>.5||cover(x,z).river>.1)return 0;for(const t of trees)if(Math.hypot(t.x-x,t.z-z)<(R+t.R)*near)return 0;trees.push({x,z,R});both(n,x,z,s,n==='bare'||n==='snag'?tone([.72,.66,.60],.3):tone([1,1,1],.35,.16),.9+r()*.22,.06);return 1};

@@ -4,6 +4,9 @@
 // Only army.js, effects.js, hud.js and main.js draw. Nothing else in core/game/ uses three.js, so the match can run in any engine.
 import { DATA } from './data.js';
 import { apply, draft } from './numbers.js';
+import { ranked } from './veterans.js';
+import { FIGHTER, HALL, BAY } from '../base-airfield.js';
+import { quicken } from './quick.js';
 const house = (name, id, sign, size) => ({
   name: [name, name],
   ids: ['usa-' + id, 'russia-' + id],
@@ -45,6 +48,20 @@ export const TYPES = {
     good: 'Helicopters',
     weak: 'Tanks and anti-tank teams',
   },
+  // open: the crew sit in an open frame, so rifles and grenades hurt it. buggy: it drives in bends and never turns on
+  // the spot
+  scout: {
+    name: ['Desert Patrol Vehicle', 'Chaborz M-3'],
+    ids: ['dpv-buggy', 'chaborz-m3'],
+    role: 'Scout buggy',
+    sign: 'scout',
+    move: 'vehicle',
+    open: true,
+    buggy: true,
+    radius: 2.4,
+    good: 'Finding the enemy, soldiers and supply trucks',
+    weak: 'Tanks, carriers and anti-tank teams',
+  },
   heli: {
     name: ['AH-64 Apache', 'Ka-52'],
     ids: ['ah-64-apache', 'ka-52'],
@@ -52,8 +69,26 @@ export const TYPES = {
     sign: 'heli',
     move: 'air',
     radius: 9,
+    helicopter: true,
     good: 'Tanks and vehicles',
     weak: 'Air defence',
+  },
+  // carries a squad and has no weapons in the battle: lift.js lands it
+  lift: {
+    name: ['UH-60M Black Hawk', 'Mi-8'],
+    ids: ['uh-60-black-hawk', 'mi-8'],
+    role: 'Transport helicopter',
+    sign: 'heli',
+    move: 'air',
+    helicopter: true,
+    radius: 9,
+    // soldiers get in and out at its left door
+    stand: [
+      [0, -5],
+      [0, -5],
+    ],
+    good: 'Flying a squad over the river',
+    weak: 'Air defence, jets and anything that hits it while it is down',
   },
   squad: {
     name: ['Army Rangers', 'Motor Riflemen'],
@@ -96,6 +131,17 @@ export const TYPES = {
     good: 'Pinning soldiers down',
     weak: 'Vehicles, and more than one squad',
   },
+  // one man, hard to spot: sniper.js
+  sniper: {
+    name: ['Sniper', 'SVDM Sniper'],
+    ids: ['sniper', 'svdm-sniper'],
+    role: 'Marksman, hard to spot',
+    sign: 'sniper',
+    move: 'soldier',
+    radius: 1.2,
+    good: 'Soldiers, from far away',
+    weak: 'Vehicles, aircraft and anything close',
+  },
   // planes. They live in the hangars of an airfield and never stop in the air: planes.js
   jet: {
     name: ['F-22 Raptor', 'Su-57'],
@@ -128,7 +174,7 @@ export const TYPES = {
     works: true,
     move: 'soldier',
     radius: 2.6,
-    good: 'Putting up and repairing buildings',
+    good: 'Putting up buildings, and repairing buildings and vehicles',
     weak: "Everything. They can't fight",
   },
   truck: {
@@ -194,7 +240,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'medic', 'mg', 'flags', 'rockets'],
+    makes: ['squad', 'rocket', 'sniper', 'medic', 'mg', 'flags', 'rockets'],
     door: [
       [7, 0],
       [7, 0],
@@ -204,7 +250,7 @@ export const TYPES = {
     ...house('War Factory', 'war-factory', 'factory', [22.6, 19]),
     role: 'Makes vehicles',
     needs: ['barracks', 'power'],
-    makes: ['tank', 'carrier', 'air', 'post'],
+    makes: ['tank', 'carrier', 'air', 'scout', 'post'],
     door: [
       [-1.5, -0.7],
       [-1.5, -0.7],
@@ -214,7 +260,7 @@ export const TYPES = {
     ...house('Heliport', 'heliport', 'heliport', [44, 40]),
     role: 'Makes helicopters',
     needs: ['power'],
-    makes: ['heli'],
+    makes: ['heli', 'lift'],
     door: [
       [2, -2.5],
       [2, -2.5],
@@ -262,6 +308,90 @@ export const TYPES = {
     makes: ['vehicles', 'infantry', 'aircraft', 'fences'].flatMap(l => [1, 2, 3].map(n => l + n)),
     one: true,
   },
+  // only shoots at aircraft: airsite.js. most: how many a side can have
+  sam: {
+    ...house('Air Defence Site', 'air-defence-site', 'sam', [16.2, 13.9]),
+    name: ['Patriot Site', 'S-400 Site'],
+    role: 'Shoots down aircraft',
+    needs: ['power'],
+    makes: [],
+    most: 3,
+    good: 'Helicopters, planes and drones',
+    weak: 'Soldiers, tanks and everything on the ground',
+  },
+  // buildings that soldiers go into (works.js). stand: where a squad lines up to get in, along and across, for each
+  // side. arc: the least and the most angle from its front that they can shoot at. up: how high they shoot from.
+  // hands: how many of the squad fire. blast: what reaches them of a shell or a missile.
+  // rubble: seconds its wreck blocks the way
+  bunker: {
+    ...house('Bunker', 'bunker', 'bunker', [8.5, 7.5]),
+    role: 'A squad shoots out of it',
+    good: 'Holding ground against soldiers',
+    makes: [],
+    garrison: true,
+    slits: true,
+    noMissile: true,
+    arc: [Math.PI / 4, Math.PI],
+    up: 1.6,
+    stand: [
+      [6.6, -0.5],
+      [6.6, -0.25],
+    ],
+    most: 4,
+    blast: 0,
+    rubble: 30,
+  },
+  // gun: it fires its own weapon. bareBack: no cover from behind. tip: how far up its gun goes, as height for distance.
+  // posts: where the men stand who are drawn: along, across and up. back: ground kept open behind it
+  nest: {
+    ...house('Machine Gun Nest', 'machine-gun-nest', 'nest', [5.8, 5.8]),
+    role: 'A soldier fires its machine gun',
+    good: 'Soldiers',
+    makes: [],
+    garrison: true,
+    gun: true,
+    bareBack: true,
+    arc: [0, Math.PI / 3],
+    tip: 0.21,
+    up: 1.4,
+    stand: [
+      [-5.5, 0],
+      [-5.5, 0],
+    ],
+    posts: [
+      [-0.45, 0, 0],
+      [-1.5, -1.2, 0],
+      [-1.5, 1.2, 0],
+    ],
+    most: 4,
+    hands: 1,
+    blast: 1,
+    rubble: 0,
+    back: 6,
+  },
+  // warns: it tells its side when an enemy comes into sight
+  tower: {
+    ...house('Watch Tower', 'watch-tower', 'tower', [6.8, 6.2]),
+    role: 'Sees far and warns of attacks',
+    good: 'Seeing the enemy early',
+    makes: [],
+    garrison: true,
+    warns: true,
+    arc: [0, Math.PI],
+    up: 8,
+    stand: [
+      [6, -0.35],
+      [6, 0.9],
+    ],
+    posts: [
+      [0.3, -0.6, 6.8],
+      [0.3, 0.6, 6.8],
+    ],
+    most: 4,
+    hands: 2,
+    blast: 0.5,
+    rubble: 15,
+  },
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the
   // start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield: {
@@ -283,6 +413,7 @@ export const BUILDINGS = Object.keys(TYPES).filter(k => TYPES[k].house),
 // centre. wells: how many oil wells it goes for.
 // first and gap: seconds before its first attack, and between attacks. send: how many units go the first time, and how
 // many more each time after.
+// wait: when they are not all there yet, how many times the gap it waits for them before it goes with what it has
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees,
 // moves and shoots by the same rules
 const FIRST = JSON.stringify(DATA); // the numbers as they are in data.js, before any test numbers
@@ -296,6 +427,7 @@ export const MONEY = {},
   AID = {},
   SPY = {},
   PIN = {},
+  VETERANS = {},
   LEVELS = {},
   SPECS = [{}, {}];
 export let ROAD = 1,
@@ -304,13 +436,19 @@ export let ROAD = 1,
   // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at
   // you. REACH: how far from the command centre a side can build. UNPACK: seconds a mobile command post takes to become
   // a command centre
-  UNPACK = 1;
-export const spec = u => SPECS[u.side][u.type];
+  UNPACK = 1,
+  // seconds after which a Quick battle ends. 0: a battle has no time limit
+  LIMIT = 0;
+// a unit whose crew has a rank is a little better: veterans.js
+export const spec = u => (u.vet?.rank ? ranked(SPECS[u.side][u.type], u.vet.rank) : SPECS[u.side][u.type]);
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
-export function retune(changes) {
+let CHANGES, QUICK;
+// quick: the next battle is a Quick battle (quick.js). Both stay as they were when left out
+export function retune(changes = CHANGES, quick = QUICK) {
   const D = original(),
-    bad = apply(D, changes),
+    bad = apply(D, (CHANGES = changes)),
     G = D.game;
+  if ((QUICK = quick)) quicken(D);
   Object.assign(DATA, D);
   for (const [a, b] of [
     [MONEY, G.money],
@@ -322,6 +460,7 @@ export function retune(changes) {
     [AID, G.aid],
     [SPY, G.drone],
     [PIN, G.pin],
+    [VETERANS, G.veterans],
     [LEVELS, G.levels],
   ])
     Object.assign(a, b);
@@ -329,12 +468,39 @@ export function retune(changes) {
   REVEAL = G.reveal;
   REACH = G.reach;
   UNPACK = G.unpack;
+  LIMIT = QUICK ? G.quick.limit : 0;
   for (const side of [0, 1])
     for (const [k, T] of Object.entries(TYPES)) {
       const n = D.units[T.ids[side]],
         S = (SPECS[side][k] ||= {});
       Object.assign(S, T, n, { weapons: (n.weapons || []).filter(w => w.on) });
     }
+  // The hangars of an airfield are units of their own (hangars.js). Nobody builds or draws one by itself. So they are
+  // found by name, but stay out of every list of kinds
+  const unlisted = (o, k, value) => Object.defineProperty(o, k, { configurable: true, value });
+  for (const [k, name, size, step, time] of [
+    ['hangar', 'Hangar', [FIGHTER.x[1] - FIGHTER.x[0], BAY - 1], 0, 30],
+    ['hall', 'Big hall', [HALL.front - HALL.back, HALL.half * 2], 3, 60],
+  ]) {
+    unlisted(TYPES, k, { ...house(name, 'airfield', 'airfield', size), part: true });
+    for (const side of [0, 1]) {
+      const F = SPECS[side].airfield;
+      unlisted(SPECS[side], k, {
+        ...TYPES[k],
+        ids: F.ids,
+        role: name,
+        weak: F.weak,
+        health: F[k],
+        armour: F.armour,
+        cost: F.upgrades[step].price / 2,
+        time,
+        power: 0,
+        sight: 0,
+        weapons: [],
+        makes: [],
+      });
+    }
+  }
   return bad;
 }
 retune(typeof localStorage === 'undefined' ? {} : draft().on ? draft().changes : {});

@@ -54,6 +54,7 @@ export function test() {
       'Version: 7',
       'Side: Russia',
       'Enemy strength: Hard',
+      'Battle: Normal',
       'Map: Dry River',
       'Battle number: 1766650000000-2',
       'Battle time: 12:34',

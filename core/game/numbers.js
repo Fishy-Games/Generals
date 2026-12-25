@@ -11,6 +11,7 @@ export const ARMOUR = {
 };
 export const KINDS = {
   shell: 'Shell',
+  grenade: 'Grenades',
   bullet: 'Bullets',
   burst: 'Cannon rounds',
   missile: 'Missile or rocket',
@@ -22,6 +23,8 @@ export const KINDS = {
 // field: [name, unit, least, most, step, what it does]
 export const FIELDS = {
   health: ['Hitpoints', '', 1, 20000, 10, 'How much damage it takes before it is destroyed'],
+  hangar: ['Hitpoints of a hangar', '', 1, 20000, 10, 'Each one on its own. Lose it and only its plane is lost'],
+  hall: ['Hitpoints of the big hall', '', 1, 20000, 10, 'The hangar for the giants'],
   armour: ['Armour type', '', ARMOUR, '', '', 'Decides which damage number of a weapon counts'],
   speed: ['Speed', 'm/s', 0, 400, 0.1, 'Across country. Vehicles are faster on roads'],
   accel: ['Acceleration', 'm/s²', 0.1, 60, 0.1, 'How quickly it gets up to speed'],
@@ -29,14 +32,32 @@ export const FIELDS = {
   turret: ['Turret turning', 'rad/s', 0.05, 12, 0.05, 'The same for the turret'],
   sight: ['Sight', 'm', 10, 2000, 10, 'How far it sees'],
   radar: ['Radar', 'm', 10, 3000, 10, 'How far it finds aircraft'],
+  spot: ['Hidden, seen from', 'm', 10, 2000, 5, 'Lying still, he is only seen from this close'],
+  shown: ['Given away after a shot', 's', 0, 60, 0.5, 'Then he is hidden again'],
   height: ['Flying height', 'm', 5, 400, 1, 'Above the ground'],
   fuel: ['Time in the air', 's', 10, 3600, 10, 'Then it flies home by itself'],
   seats: ['Seats for soldiers', '', 1, 40, 1, 'How many can ride in it'],
+  enter: ['Getting in or out', 's', 0.5, 60, 0.5, 'How long a squad takes to get in or out of a building'],
+  cover: [
+    'Damage through the walls',
+    '×',
+    0,
+    1,
+    0.05,
+    'Share of rifle and machine gun damage that reaches soldiers inside',
+  ],
+  further: ['Range and sight from inside', '×', 0.5, 3, 0.05, 'How much further soldiers inside see and shoot'],
+  mend: ['Repair by engineers', 's', 1, 600, 1, 'One team, from nothing to full health'],
   men: ['Soldiers', '', 1, 12, 1, 'Men in the squad. Hitpoints are shared between them'],
   cost: ['Price in supplies', '$', 0, 50000, 50, 'Paid when it is ordered'],
   oil: ['Price in oil', 'oil', 0, 50000, 50, 'Paid when it is ordered, on top of the supplies'],
   time: ['Time to make', 's', 1, 600, 1, 'With enough power'],
   power: ['Power', '', -50, 50, 1, 'Above 0 makes power, below 0 uses it'],
+  closest: ['Closest range', 'm', 0, 500, 10, 'It cannot fire at an aircraft nearer than this'],
+  lock: ['Lock-on time', 's', 0, 20, 0.5, 'Before the first missile at each aircraft. The pilot is warned'],
+  load: ['Loading new missiles', 's', 1, 600, 1, 'For all of them, at no cost'],
+  planeDamage: ['Damage to planes', '', 1, 20000, 10, 'What one missile takes off a jet or a heavy plane'],
+  damagedRange: ['Range when damaged', 'm', 1, 4000, 5, 'Below half health its radar reaches no further than this'],
 };
 export const WEAPON = {
   range: ['Range', 'm', 1, 4000, 5, 'The furthest it can hit. Fired at something further away, the shot falls short'],
@@ -56,6 +77,12 @@ export const WEAPON = {
   ready: ['Ready to fire', '', 1, 20000, 1, 'In the magazine, on the belt or on the rails'],
   rounds: ['Rounds in each burst', '', 1, 200, 1, 'What one shot takes from the ammunition'],
   change: ['Changing magazine', 's', 0, 300, 0.5, 'When what is ready has been fired'],
+  least: ['Shortest range', 'm', 0, 4000, 5, 'Closer than this it is not fired'],
+  blast: ['Blast', 'm', 0, 50, 0.5, 'Also hurts enemy soldiers this close to where it lands'],
+  arc: ['Front gun, to each side', '°', 0, 180, 5, 'It fires by itself at soldiers this far from straight ahead'],
+  arcLeft: ['Front gun, to the left', '°', 0, 180, 5, 'When it turns less far to the left than to the right'],
+  shaky: ['Aims worse above', 'm/s', 0, 100, 1, 'Driving faster than this, it misses more'],
+  shake: ['Aim when driving fast', '×', 0.05, 1, 0.05, ''],
 };
 // for a unit that heals soldiers in the field: the heals entry in its numbers
 export const HEALS = {
@@ -68,6 +95,11 @@ export const DAMAGE = ['Damage', '', 0, 20000, 1, 'What one hit takes off this k
   CHANCE = ['Chance to be hit there', '×', 0, 1, 0.01, 'Of the hits that come from that side'],
   PRICE = ['Price', '$', 0, 50000, 50, ''];
 export const GAME = {
+  'quick/money': ['Quick battle, supplies at the start', '$', 0, 1e6, 500],
+  'quick/time': ['Quick battle, building and training time', '×', 0.05, 1, 0.05],
+  'quick/house': ['Quick battle, hitpoints of buildings', '×', 0.05, 1, 0.05],
+  'quick/attack': ['Quick battle, computer player waits between attacks', '×', 0.05, 1, 0.05],
+  'quick/limit': ['Quick battle, ends at the latest after', 's', 60, 3600, 30],
   'money/start': ['Supplies at the start', '$', 0, 1e6, 500],
   'money/oil': ['Oil at the start', 'oil', 0, 1e6, 100],
   'money/home': ['Supplies in the cache at home', '$', 0, 1e6, 500],
@@ -101,6 +133,9 @@ export const GAME = {
   'drone/circle': ['Spy drone, from the middle of its circle to the edge', 'm', 55, 500, 5],
   'repair/full': ['Repair bay, from wrecked to full health', 's', 1, 600, 1],
   'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
+  'repair/field': ['Engineers, from a wrecked vehicle to full health', 's', 1, 600, 1],
+  'repair/track': ['Engineers, to put a thrown track back on', 's', 1, 600, 1],
+  'repair/snap': ['Shell or missile on the tracks, chance that it throws one', '×', 0, 1, 0.01],
   'hospital/full': ['Hospital, healing a badly hurt squad', 's', 1, 600, 1],
   'hospital/man': ['Hospital, replacing one lost man', 's', 1, 600, 1],
   'hospital/share': ["Hospital, price of a new man, of his share of the squad's", '×', 0, 2, 0.05],
@@ -116,6 +151,13 @@ export const GAME = {
   'pin/free': ['A pinned squad gets up this long after the fire stops', 's', 0.5, 30, 0.5],
   'pin/near': ['How close a machine gun shot has to land to count', 'm', 1, 50, 1],
   'pin/setup': ['A machine gun team stands still this long before it can pin', 's', 0, 30, 0.5],
+  'veterans/bonus': ['Veterans, better with each rank', '×', 0, 0.1, 0.005],
+  ...Object.fromEntries(
+    [0, 1, 2, 3, 4, 5].map(i => [
+      'veterans/ranks/' + i,
+      [`Rank ${i + 1}, destroyed for its own price`, '×', 0.5, 100, 0.5],
+    ]),
+  ),
 };
 // the research centre: three levels in each line. less: how much less damage those units take
 for (const [k, name] of Object.entries({
@@ -137,6 +179,8 @@ export const LEVEL = {
   think: ['Between decisions', 's', 0.5, 60, 0.5],
   trucks: ['Trucks for each supply centre', '', 1, 10, 1],
   wells: ['Oil wells it goes for', '', 0, 6, 1],
+  snipers: ['Snipers it keeps', '', 0, 20, 1],
+  scouts: ['Scout buggies it buys', '', 0, 6, 1],
   spare: ['Supplies it holds back', '$', 0, 1e5, 100],
 };
 export const KEYS = {
