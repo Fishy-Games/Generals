@@ -253,6 +253,26 @@ export function test(say = () => {}) {
     ok(chase(290) && !m.flying.length && alive(t), 'a missile never burns out');
   }
 
+  // a jet that has taxied still has its list of taxi pieces in `way`, empty by now. Guns lead along its nose all the same
+  {
+    const m = field(),
+      u = add(m, 0, 'air', 0),
+      t = add(m, 1, 'jet', 250, 0, Math.PI / 2),
+      i = spec(u).weapons.findIndex(w => w.kind !== 'missile' && w.damage.air);
+    m.random = () => 0.5; // none of these shots misses
+    Object.assign(t, { alt: 40, speed: 70, way: [] });
+    const f = launch(m, u, t, i, 1),
+      off = Math.hypot(f.end[0] - t.x, f.end[2] - (t.z - t.speed * f.time));
+    ok(off < 8, `guns lead ${off.toFixed(0)} m beside a jet that has taxied`);
+    // still rolling, on taxi pieces as planes.js makes them: nose first, then tail first
+    for (const back of [false, true]) {
+      Object.assign(t, { alt: 0, speed: 8, way: [{ pts: [], back }] });
+      const f = launch(m, u, t, i, 1),
+        off = Math.hypot(f.end[0] - t.x, f.end[2] - (t.z - (back ? -1 : 1) * t.speed * f.time));
+      ok(off < 1, `guns lead ${off.toFixed(1)} m beside a jet that rolls ${back ? 'tail' : 'nose'} first`);
+    }
+  }
+
   for (const S of SPECS)
     for (const T of Object.values(S))
       for (const w of T.weapons || [])
