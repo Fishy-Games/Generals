@@ -12,8 +12,10 @@ import { cabin, board, doors, wrecked, carries } from './cabin.js';
 import { fly, hangars, fieldLost } from './planes.js';
 import { hearMend, mend } from './repair.js';
 import { hearHeal, care } from './heal.js';
+import { escort, follow, aid } from './aid.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
+import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
 import { settle, cover, listening, hearRetreat } from './pin.js';
 import { earn } from './veterans.js';
@@ -53,6 +55,7 @@ export function spawn(m, f) {
       target: 0,
       seen: [-99, -99],
       hurt: -99,
+      shot: -99,
       by: 0,
       stuck: 0,
       tries: 0,
@@ -63,6 +66,7 @@ export function spawn(m, f) {
       pinned: false,
       firedFrom: -99,
       firedOn: -99,
+      bought: new Set(), // the upgrades this unit has paid for itself
     };
   stock(u);
   if (T.house) {
@@ -132,7 +136,8 @@ export function makeMatch({
 // kinds: move, advance (move, but stop to fight), stop, hold, attack (needs target: fires at it from where it stands,
 // however far that is, but planes fly there), and those in base.js: build, work, gather, capture, train, drop, rally, sell
 // patrol, circle and guard are in duty.js, load and unload in cabin.js, home (a plane flies back) in planes.js, mend
-// (go to a repair bay) in repair.js, treat and discharge (into a field hospital and out again) in heal.js
+// (go to a repair bay) in repair.js, treat and discharge (into a field hospital and out again) in heal.js. Guard, given
+// to a supply truck, makes it follow: aid.js
 // rearm (get more ammunition) is for units on the ground. A helicopter does it by itself. On the pad it first finishes,
 // then does what it was told
 export const give = (m, u, ord) => {
@@ -156,6 +161,7 @@ function obey(m, o) {
     hearHeal(m, o) ||
     hearDrone(m, o) ||
     hearPost(m, o, give) ||
+    hearEquip(m, o) ||
     !o.ids
   )
     return;
@@ -165,6 +171,7 @@ function obey(m, o) {
   if (!us.length) return;
   if (cabin(m, us, o)) return;
   us = us.filter(u => !u.in || spec(u).plane);
+  us = escort(m, us, o);
   if (!us.length || watch(m, us, o)) return;
   if (o.kind === 'home') {
     for (const u of us) if (spec(u).plane) give(m, u, { kind: 'home' });
@@ -182,8 +189,8 @@ function obey(m, o) {
         kind: 'no',
         side: o.side,
         why: need.some(u => spec(u).move === 'soldier')
-          ? 'Soldiers rearm at a barracks or beside a waiting supply truck'
-          : 'Vehicles rearm at a supply point, a supply centre or a repair bay',
+          ? 'Soldiers rearm at a barracks or beside a supply truck with a load'
+          : 'Vehicles rearm at a supply point, a supply centre, a repair bay or a supply truck with a load',
       });
     return;
   }
@@ -319,13 +326,19 @@ function choose(m, u) {
   }
   let top = null,
     score = 0;
+  // on a move order soldiers don't stop, so they can't fire rockets
+  const ready = !u.path || o.kind === 'advance' || WATCH.includes(o.kind);
   for (const t of m.units) {
     if (t.side === u.side || !out(t) || !visible(m, t, u.side)) continue;
     const d = gapTo(u, t);
     let s = 0;
+    // a loaded rocket comes first, then the rifles go on until the launchers are loaded again
     for (const [i, w] of T.weapons.entries())
       if (harm(u, w, t) && d <= w.range && has(u, i))
-        s = max(s, (min(harm(u, w, t), t.health) / w.reload / spec(t).health) * 100);
+        s = max(
+          s,
+          (min(harm(u, w, t), t.health) / (ready && primed(u, i) ? w.pause || 1 : w.reload) / spec(t).health) * 100,
+        );
     if (!s) continue;
     s *= (1.6 - d / 700) * (t.id === u.target ? 1.35 : 1) * (t.target === u.id ? 1.2 : 1) * (spec(t).house ? 0.35 : 1);
     if (s > score && sightline(m, u, t)) {
@@ -341,8 +354,11 @@ export function fire(m, u, t, i, wait = 0) {
   const w = spec(u).weapons[i];
   if (!loaded(u, i)) return;
   u.cool[i] = w.reload * (0.92 + m.random() * 0.16);
-  const f = launch(m, u, t, i, use(m, u, i), wait);
-  u.seen[t.side] = m.t;
+  const man = w.by ? turnOf(u, i) : 0,
+    some = use(m, u, i);
+  if (another(u, i)) u.cool[i] = w.pause || 0;
+  const f = launch(m, u, t, i, some, wait);
+  u.seen[t.side] = u.shot = m.t;
   m.events.push({
     kind: 'shot',
     id: f.id,
@@ -350,6 +366,7 @@ export function fire(m, u, t, i, wait = 0) {
     to: t.id,
     weapon: i,
     shot: w.kind,
+    man,
     end: f.end,
     g: f.g,
     time: f.time,
@@ -373,7 +390,7 @@ function shoot(m, u) {
   let line = null;
   T.weapons.forEach((w, i) => {
     if (u.cool[i] > 0 || !harm(u, w, t) || (d > w.range && !(told && w.range === far))) return;
-    if (T.move === 'soldier' && w.kind === 'missile' && u.speed > 0.2) return;
+    if (T.move === 'soldier' && ['missile', 'rocket'].includes(w.kind) && u.speed > 0.2) return;
     line ??= sightline(m, u, t);
     if (!line || !loaded(u, i)) return;
     fire(m, u, t, i);
@@ -717,6 +734,7 @@ export function step(m) {
   run(m);
   care(m);
   drones(m);
+  fitOut(m);
   for (const u of m.units) {
     const T = spec(u);
     if (T.plane) {
@@ -749,6 +767,10 @@ export function step(m) {
     if (u.type === 'post') {
       post(m, u);
       if (!alive(u)) continue;
+    }
+    if (u.type === 'truck') {
+      if (u.order.kind === 'follow') follow(m, u);
+      aid(m, u);
     }
     supply(m, u);
     if (u.order.kind === 'attack' && spent(u)) {

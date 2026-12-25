@@ -13,14 +13,16 @@ export function steady(m){if(steadied.has(m)||!m.onBeforeCompile||!m.vertexColor
 // room for so many corners, in compact arrays: ordinary lists took hundreds of megabytes while loading, too much for a phone
 const room=n=>Object.fromEntries(KEEP.map(([name,s])=>[name,new Float32Array(n*s)]));
 const seen=(o,root)=>{for(let p=o;p&&p!==root.parent;p=p.parent)if(!p.visible)return false;return true};
+// a mirrored part has its triangles the wrong way round, and would show black from outside. from, to: corners in the list
+export const turnOver=(L,from=0,to=L.position.length/3)=>{for(let i=from;i<to;i+=3)for(const[name,s]of KEEP)for(let e=0;e<s;e++){const a=(i+1)*s+e,b=a+s,t=L[name][a];L[name][a]=L[name][b];L[name][b]=t}};
 // one flat list of corners for each paint, in the unit's own space. Soldiers are frozen in the pose they stand in
 export function flatten(root){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),by=new Map(),v=new THREE.Vector3(),n=new THREE.Vector3();
   const list=[],many=o=>(o.geometry.index||o.geometry.attributes.position).count*(o.isInstancedMesh?o.count:1);root.traverse(o=>{if(o.isMesh&&seen(o,root)&&o.geometry.attributes.aP){list.push(o);by.set(o.material,(by.get(o.material)||0)+many(o))}});for(const[m,n]of by)by.set(m,{...room(n),at:0});
   list.forEach(o=>{const g=o.geometry,A=g.attributes,ix=g.index,count=ix?ix.count:A.position.count,L=by.get(o.material);if(o.isSkinnedMesh)o.skeleton.update();
-    for(let c=0;c<(o.isInstancedMesh?o.count:1);c++){const M=inv.clone().multiply(o.matrixWorld);if(o.isInstancedMesh){const q=new THREE.Matrix4();o.getMatrixAt(c,q);M.multiply(q)}const N=new THREE.Matrix3().getNormalMatrix(M);
+    for(let c=0;c<(o.isInstancedMesh?o.count:1);c++){const M=inv.clone().multiply(o.matrixWorld);if(o.isInstancedMesh){const q=new THREE.Matrix4();o.getMatrixAt(c,q);M.multiply(q)}const N=new THREE.Matrix3().getNormalMatrix(M),from=L.at;
       for(let k=0;k<count;k++){const i=ix?ix.getX(k):k;v.fromBufferAttribute(A.position,i);n.fromBufferAttribute(A.normal,i);
         if(o.isSkinnedMesh){const t=v.clone().addScaledVector(n,.01);o.applyBoneTransform(i,v);o.applyBoneTransform(i,t);n.copy(t.sub(v))}
-        v.applyMatrix4(M);n.applyMatrix3(N).normalize();const e=L.at++;L.position.set([v.x,v.y,v.z],e*3);L.normal.set([n.x,n.y,n.z],e*3);L.color.set([A.color.getX(i),A.color.getY(i),A.color.getZ(i)],e*3);L.aP.set([A.aP.getX(i),A.aP.getY(i),A.aP.getZ(i),A.aP.getW(i)],e*4)}}});
+        v.applyMatrix4(M);n.applyMatrix3(N).normalize();const e=L.at++;L.position.set([v.x,v.y,v.z],e*3);L.normal.set([n.x,n.y,n.z],e*3);L.color.set([A.color.getX(i),A.color.getY(i),A.color.getZ(i)],e*3);L.aP.set([A.aP.getX(i),A.aP.getY(i),A.aP.getZ(i),A.aP.getW(i)],e*4)}if(M.determinant()<0)turnOver(L,from,L.at)}});
   return[...by].map(([material,list])=>({material,list}))}
 function snap(L,cell){const P=L.position,N=L.normal,count=P.length/3,cells=new Map(),sum=[],num=[],of=new Int32Array(count);
   for(let i=0;i<count;i++){const k=(Math.round(P[i*3]/cell)+2048)*16777216+(Math.round(P[i*3+1]/cell)+2048)*4096+Math.round(P[i*3+2]/cell)+2048;let c=cells.get(k);if(c===undefined){cells.set(k,c=num.length);num.push(0);sum.push(0,0,0)}of[i]=c;num[c]++;for(let q=0;q<3;q++)sum[c*3+q]+=P[i*3+q]}

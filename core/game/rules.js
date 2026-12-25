@@ -140,7 +140,7 @@ export const TYPES = {
     works: true,
     move: 'vehicle',
     radius: 4,
-    good: 'Bringing supplies home',
+    good: 'Bringing supplies home. With a load it can also follow the army, rearm it and repair vehicles',
     weak: "Everything. It can't fight",
   },
   // made at the war factory. becomes: the building it unpacks into, once
@@ -195,7 +195,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'medic', 'flags', 'mg'],
+    makes: ['squad', 'rocket', 'medic', 'mg', 'flags', 'rockets'],
     door: [
       [7, 0],
       [7, 0],
@@ -294,6 +294,7 @@ export const MONEY = {},
   REARM = {},
   MEND = {},
   HOSPITAL = {},
+  AID = {},
   SPY = {},
   PIN = {},
   VETERANS = {},
@@ -321,6 +322,7 @@ export function retune(changes) {
     [REARM, G.rearm],
     [MEND, G.repair],
     [HOSPITAL, G.hospital],
+    [AID, G.aid],
     [SPY, G.drone],
     [PIN, G.pin],
     [VETERANS, G.veterans],
