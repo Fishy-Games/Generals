@@ -226,7 +226,7 @@ const arc = (u, i) => {
     w = T.weapons[i];
   return ARC[id]?.[i] || ARC.jet[w.kind] || [0, 0.3];
 };
-const coming = (m, t) => m.flying.reduce((n, f) => n + (f.to === t.id ? f.hurt : 0), 0);
+export const coming = (m, t) => m.flying.reduce((n, f) => n + (f.to === t.id ? f.hurt : 0), 0);
 function shoot(m, u, t) {
   const T = spec(u);
   T.weapons.forEach((w, i) => {
