@@ -358,6 +358,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Vehicles see wrecks ahead and steer round them,** in `core/game/steer.js`. Before, they drove at them and were pushed aside, up to a metre at once.
 - **Road speed comes and goes over 2 seconds.** Driving along the edge of a road used to switch it on and off twice a second.
 - **Hard attacks less often with more units:** 16 at first instead of 8. With the old waves it ran out of supplies before it could finish.
+- **Hard waits for its whole attack,** up to 9 minutes longer than planned, and then goes with what it has. Before, it sent 4 units after 8 minutes. They were lost, and nobody guarded its trucks. After 22 minutes 20 units are enough, and one fewer each minute down to 8. Before, 8 were enough from minute 22.
 
 ## The repair bay and its surface
 
