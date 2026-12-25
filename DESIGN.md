@@ -368,7 +368,9 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **The colour picture came first,** and its height and roughness were made from it, so all three line up.
 - **Large soft stains** come from the same pictures, because grain finer than a pixel is lost from the command view.
 - **The bay moves while it works (the owner asked for it, 2026-12-25).** Doors open, the crane goes round and there are welding sparks. Parts can now slide as well as turn: `slide: true` in `moving`. The round of a crane is a list of stops, `job`, in the building's own file. `core/crane.js` plays it in the viewer and in the battle.
-- **Only the repair bays use them.** Other buildings can later, one at a time, by swapping two lines in their `unit.js`.
+- **The command centres, barracks and war factories use them too (the owner asked for it, 2026-12-25).** The models are still the ones in code: same size, doors and places to drive. Each material is named in its `unit.js`: brick, cast concrete, roofing felt, sandbag cloth, painted steel. The other buildings can follow one at a time.
+- **Brick stays brick in battle.** The lighter copies drop single bricks, which left bare mortar. A building's `bed` names the paint of its mortar and its bricks, and the lighter copies use the second for both.
+- **Edges were checked on those six:** large visible edges are rounded by 0.4 cm or more, as real steel and concrete are, and corners stay crisp.
 - **Room to drive:** the bay keeps 20 m open in front and 14 m behind. Without that, the computer built one facing its own command centre and tanks waited there for ever.
 - **A unit walled in by a new building can always drive out.** Before, an engineer could get stuck beside a finished building, and the computer stopped building for the rest of the battle.
 

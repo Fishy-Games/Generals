@@ -89,7 +89,7 @@ In `core/base.js`, for buildings that players use. Call one by the name in the m
 | Stairs | `stairs` | Steel stairs that climb along +x from the origin. Returns the height gained |
 | Railing | `railing` | Railing 1.1 m high along a list of floor points, with a middle rail and a kick plate |
 | Ladder | `ladder` | Ladder standing out from a wall, with a safety cage from cage metres up |
-| Basket wall | `basketWall` | Earth-filled wire baskets lined with cloth. n cells along x, centred. 1.37 m high and 1.06 m deep by default, as sold |
+| Basket wall | `basketWall` | Earth-filled wire baskets lined with cloth. n cells along x, centred. 1.37 m high and 1.06 m deep by default, as sold. lip also draws the inside of the cloth above the earth |
 | Sandbags | `sandbags` | Sandbags laid like bricks along a path of [x,z] points, rows high |
 | Blast wall | `blastWall` | Tall cast concrete wall unit with a wide foot, w along x |
 | Bollard | `bollard` |  |

@@ -171,4 +171,4 @@ export function build(){
   put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.32,l=h*.40,r=w*.32;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
     g.font=`700 ${h*.60}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('РЕМОНТ',w*.70,y+h*.03)},3.3,.76,sx+.0515,sy,BZ,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.9,0,BZ);root.add(spawn);
-  return{root,spawn,moving,job,radars:[],sheets:surfacesReady()}}
+  return{root,spawn,moving,job,radars:[],sheets:surfacesReady(),bed:[R.MORTAR,R.BRICK]}}
