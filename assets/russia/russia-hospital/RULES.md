@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the doors open and close and the roof ventilators turn. It doesn't heal anyone or take damage yet.
+**Status:** the model is waiting for approval. In the viewer the doors open and close and the roof ventilators turn. In the battle it is built, heals soldiers and replaces lost men.
 
 ## Building
 
@@ -36,7 +36,7 @@ Both hospitals have the same health, prices and times, so neither side starts ah
 | Coming out | On the ground in front of the double doors, walking away from them, with full ammunition | Proposed |
 | Rally point | The player picks a spot and treated squads walk there by themselves | Proposed |
 | Calling a squad out early | It leaves at once with the healing it has had so far | Proposed |
-| Something in the way | Keep 8 m in front of the doors clear. Units standing there step aside | Proposed |
+| Something in the way | Keep 8 m in front of the doors clear. Units standing there step aside. Not in the battle yet | Proposed |
 | Not enough money | Healing goes on, refilling waits | Proposed |
 | Compared with medics | The [Field Medic](../field-medic/RULES.md) heals in the field but can't replace lost men | Proposed |
 | Pinned squads | A squad under machine gun fire has to retreat to base before it can be treated | Proposed |
@@ -65,7 +65,7 @@ Both hospitals have the same health, prices and times, so neither side starts ah
 
 | Rule | Value | State |
 |---|---|---|
-| Squads inside | They come out with the health they had, and without the men still being replaced. That money is returned | Proposed |
+| Squads inside | They come out with the health they had, and without the men still being replaced. A man is paid for only when he joins, so no money is lost | Proposed |
 | What is left | A wreck that blocks the way for 30 seconds, then sinks to rubble units can cross | Proposed |
 
 ## Controls

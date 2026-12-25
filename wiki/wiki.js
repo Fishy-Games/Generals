@@ -156,6 +156,8 @@ function unitPage(u) {
             : '')
         : ''
     }${s.refill ? `<p><b>Getting more:</b> ${esc(s.refill)}.</p>` : ''}`;
+  if (s.heals || u.id.endsWith('-hospital'))
+    h += `<h2>Healing</h2><p>${now(true)} ${s.heals ? `It heals a soldier squad within ${s.heals.reach} m while both stand still.` : 'It heals soldier squads and replaces their lost men.'} <a href="#/healing">How healing works</a></p>`;
   if (s.zones) {
     const max = Math.max(...s.zones.map(z => z.times));
     h += `<h2>Weak zones</h2><p>${t ? now(true) : later} 1 is normal damage, 2 is double. <a href="#/combat">How a hit is worked out</a></p><div class="zones">${table(
