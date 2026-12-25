@@ -498,6 +498,16 @@ In the unit viewer since 2026-12-26, for the four helicopters that carry soldier
 - **`npm run check` tests every seat, in and out:** feet that stand don't slide, hands and feet reach, heads stay under the roof, and he ends up on his seat.
 - **Not yet:** the battle, where the helicopters don't fly yet. And the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
 
+## Bodies that move like bodies
+
+**Decided by the owner (2026-12-26):** people in the game move as real bodies do. Arms and legs never spin backwards, and crews may run when there is reason to.
+
+- **`core/joints.js` holds how far each joint goes,** taken from measurements of healthy adults. The sources are named in the file.
+- **`core/soldier.js` keeps every movement inside those limits.** An elbow moves aside before a forearm twists too far, and a heel leaves the ground when the ankle can bend no further. A hand that can't be turned that way gives way.
+- **`tools/joints.mjs` checks every movement of every person 30 times a second,** climbing into helicopters included. It is part of `npm run check`. It reports a joint that goes too far, a knee that bends the wrong way, and a limb that turns faster than a fast runner's.
+- **A rocket launcher is drawn over the shoulder by its sling.** The old movement put the hand in the middle of the back, where nobody can reach.
+- **Not simulated:** weight and balance. The poses are worked out from the feet up and then checked. There are no falling rag dolls.
+
 ## Shots in the air
 
 In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `tools/shots.mjs` tests it.
