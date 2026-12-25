@@ -454,16 +454,16 @@ function tell(s, bad) {
   hush = bad ? 3 : 4.5;
 }
 function cards() {
-  const us = match.units.filter(u => chosen.has(u.id));
-  for (const u of us) if (!alive(u) || (u.in && !spec(u).plane)) chosen.delete(u.id);
-  const by = {};
-  for (const u of us) if (alive(u)) (by[u.type] ||= []).push(u);
+  for (const u of match.units) if (chosen.has(u.id) && (!alive(u) || (u.in && !spec(u).plane))) chosen.delete(u.id);
+  const us = match.units.filter(u => chosen.has(u.id)),
+    by = {};
+  for (const u of us) (by[u.type] ||= []).push(u);
   const types = Object.keys(TYPES).filter(t => by[t]),
     key = types
       .map(t => t + by[t].length + ':' + Math.round(by[t].reduce((n, u) => n + u.health, 0) / by[t].length))
       .join();
   const S = match.sides[side],
-    one = us.filter(alive).length === 1 && spec(us[0]).house ? us[0] : null,
+    one = us.length === 1 && spec(us[0]).house ? us[0] : null,
     choices = one
       ? done(one)
         ? spec(one).makes.filter(t => {
@@ -486,7 +486,7 @@ function cards() {
     b.style.width = n * 100 + '%';
   }
   const words = $('cards').querySelector('[data-left]');
-  if (words && us[0]) words.textContent = TYPES[types[0]].spy ? hover() : left(by[types[0]] || [us[0]]);
+  if (words && us[0]) words.textContent = TYPES[types[0]].spy ? hover() : left(by[types[0]]);
   const sent = one && done(one) && spec(one).sends,
     cant = sent ? unready(match, side) : '',
     out = sent ? busy(match, side) : null,
