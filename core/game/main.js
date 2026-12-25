@@ -36,7 +36,7 @@ import { unready, busy, share } from './drone.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
-import { record, watch, load, download } from './replay.js';
+import { record, watch, load, download, numbers } from './replay.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -478,9 +478,11 @@ const about = () => {
 const tuned = () => {
   const d = draft(),
     n = d.on ? Object.keys(d.changes).length : 0,
-    was = match && new Map(match.units.map(u => [u, { health: spec(u).health, weapons: spec(u).weapons }]));
+    was = match && new Map(match.units.map(u => [u, { health: spec(u).health, weapons: spec(u).weapons }])),
+    before = numbers();
   retune(d.on ? d.changes : {});
-  if (match)
+  // a change of only a key leaves the battle alone: a saved one would play back differently otherwise
+  if (match && numbers() !== before)
     for (const u of match.units) {
       if (alive(u)) u.health *= spec(u).health / was.get(u).health;
       restock(u, was.get(u).weapons);
@@ -695,8 +697,12 @@ function cards() {
         col.append(b);
       };
     if (one.queue.length)
-      put('Cancel one', 'Cancel the last one and get the money back', () =>
-        order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
+      put(
+        'Cancel one',
+        'Cancel the last one and get the money back',
+        () =>
+          // the button stays a moment after the last one has gone
+          one.queue.length && order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
       );
     if ((spec(one).makes.length || one.type === 'repair') && done(one) && touch)
       put('Meet here', 'Choose where units go when they come out', () => arm('meet'));

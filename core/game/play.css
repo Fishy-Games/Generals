@@ -64,3 +64,5 @@ dl{display:grid;grid-template-columns:auto auto;gap:4px 28px;justify-content:sta
 #haste{display:none;height:48px;padding:0 14px;background:var(--panel);border-radius:4px;color:var(--sand);font-weight:600;white-space:nowrap}body[data-watch] #haste{display:block}body[data-watch] :is(#orders,#acts,#place,.card.make,#paused [data-save]){display:none!important}
 #refused{color:#ffb7a8;margin-top:12px;max-width:30em}#refused:empty,[data-saved]:empty{display:none}#end [data-saved]{font-size:17px;margin-top:12px}
 @media(max-height:480px){#paused>div{grid-template-columns:1fr 1fr;width:min(520px,86vw)}#paused :is(h2,p,.main){grid-column:1/-1}}
+/* narrow screens: the speed button goes under the bar, which the money and power can fill */
+@media(max-width:760px){#haste{position:fixed;top:calc(var(--t) + 56px);right:var(--r)}}
