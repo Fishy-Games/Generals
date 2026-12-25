@@ -22,21 +22,22 @@ export const meta={
     'The pit in the floor is a shallow recess under its gratings, not a full pit',
     'High windows let daylight in and can be seen through from inside, but look like dark glass from outside',
     'Lamps are pale surfaces. They do not give off light',
-    'No damaged or half-built version yet']
+    'Damaged, destroyed and half-built are still shapes: nothing breaks piece by piece'],
+  versions:['Damaged','Destroyed','Half-built'] // made in wreck.js
 };
-const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,SAFETY}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,abs,cos,sin,min,max}=Math;
-const SHEET=K.still(shade(PAINT.usa.main,1.10),.38),ROOF=mix(PAINT.usa.main,WHT,.30,{r:.80,p:.38}),FRAME=K.still(shade(PAINT.usa.dark,.72),.5);
+export const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+export const CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET);const {shade,mix,onWall,SAFETY}=K,{PI,abs,cos,sin,min,max}=Math;
+export const SHEET=K.still(shade(PAINT.usa.main,1.10),.38),ROOF=mix(PAINT.usa.main,WHT,.30,{r:.80,p:.38}),FRAME=K.still(shade(PAINT.usa.dark,.72),.5);
 
 // ---------- the main sizes
-const S=.16;                                           // top of the slab
-const X0=-10.2,X1=6.0,Z0=-6.3,Z1=4.9,EAVE=8.1,RIDGE=9.0,ZC=(Z0+Z1)/2; // the hall: back, front, left, right, eaves, ridge
-const PL=2.4,T=.22;                                    // height of the block plinth, wall thickness
-const DZ=ZC,DW=6.4,DH=5.98;                            // main door: middle, width, top of the opening
+export const S=.16;                                           // top of the slab
+export const X0=-10.2,X1=6.0,Z0=-6.3,Z1=4.9,EAVE=8.1,RIDGE=9.0,ZC=(Z0+Z1)/2; // the hall: back, front, left, right, eaves, ridge
+export const PL=2.4,T=.22;                                    // height of the block plinth, wall thickness
+export const DZ=ZC,DW=6.4,DH=5.98;                            // main door: middle, width, top of the opening
 const HX=X1+.23,LT=.10,LW=DW/4;                        // folding leaves: outer face, thickness, width
-const FR=[-9.95,-6.1,-2.2,1.7,5.62],WY=[4.15,5.85],WW=2.7,WX=FR.slice(1).map((x,i)=>(x+FR[i])/2); // steel frames, high windows
+export const FR=[-9.95,-6.1,-2.2,1.7,5.62],WY=[4.15,5.85],WW=2.7,WX=FR.slice(1).map((x,i)=>(x+FR[i])/2); // steel frames, high windows
 const CR=6.72;                                         // underside of the crane girders
-const slope=(RIDGE-EAVE)/((Z1-Z0)/2),dim=x=>.50+.42*max(0,min(1,(x-X0)/(X1-X0))); // how much daylight reaches this far into the hall
+export const slope=(RIDGE-EAVE)/((Z1-Z0)/2),dim=x=>.50+.42*max(0,min(1,(x-X0)/(X1-X0))); // how much daylight reaches this far into the hall
 
 function slab(b){
   b.prism([[-11.3,-.7],[11.3,-.7],[11.3,.02],[10.7,S],[-11.3,S]],-9.5,9.5,.03,CONCRETE);
@@ -190,7 +191,7 @@ function turbine(b){for(const z of[-.42,.42]){b.box(0,.22,z,2.0,.10,.08,.008,SAF
   b.box(-.62,1.32,.10,.36,.16,.26,.02,TAN2);b.at(.05,.70,.36,0,PI/2,0).cyl(-.08,.10,.09,MAT.brass,14,.01).pop()}
 
 // one folding leaf, drawn shut. k: 0 the outer leaf on the frame, 1 the inner one. s: side
-function leaf(s,k){const b=new Builder(),x=HX-LT/2,zc=DZ+s*(DW/2-LW*(k+.5)),y0=S+.08,y1=DH+.01,h=y1-y0,ym=(y0+y1)/2,w=LW-.012;
+export function leaf(s,k){const b=new Builder(),x=HX-LT/2,zc=DZ+s*(DW/2-LW*(k+.5)),y0=S+.08,y1=DH+.01,h=y1-y0,ym=(y0+y1)/2,w=LW-.012;
   b.box(x,ym,zc,LT,h,w,.014,TAN2);
   // outside: flat panels, two windows. Inside: shallow frame only, so the leaves can fold flat together
   const rows=[[y0+.10,2.0],[2.08,3.35],[3.43,4.72],[4.80,y1-.10]];rows.forEach(([a,c],i)=>{b.box(HX+.010,(a+c)/2,zc,.024,c-a,w-.18,.010,TAN);if(i===1||i===2){b.box(HX+.026,(a+c)/2,zc,.016,c-a-.30,w-.50,.006,TAN2);b.box(HX+.034,(a+c)/2,zc,.010,c-a-.42,w-.62,.003,GLASS);b.box(HX+.040,(a+c)/2,zc,.010,.03,w-.60,.003,TAN2)}else for(const q of[-.28,0,.28])b.box(HX+.026,(a+c)/2,zc+q,.014,c-a-.16,.05,.005,TAN2)});
@@ -223,3 +224,5 @@ export function build(){
   put('BAY 1',1.9,.60,X1+.1615,7.35,DZ,PI/2,3);put('5.6 M',.62,.26,X1+.1515,3.32,3.72,PI/2,7);put('MAX',.55,.24,X1+.1515,3.0,3.72,PI/2,8);put('DIESEL',1.3,.40,7.9,S+1.23,7.65-.8415,PI,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(11.9,0,DZ);root.add(spawn);
   return{root,sheets:surfacesReady(),spawn,moving,radars}}
+// broken, burnt out and half built. Loaded only when they are needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
