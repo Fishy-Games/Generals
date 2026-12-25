@@ -258,6 +258,14 @@ TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS[
     // nothing inside stands across a side doorway, from the sill to the top: people and stretchers get in
     for(const[n,s]of[['right',1],['left',-1]]){const hit=[];for(let y=.90;y<1.80;y+=.05)for(const x of[-.18,.05,.27])if(into([x,y,s*4],[0,0,-s])<3.3)hit.push(y.toFixed(2));ok(!hit.length,`something stands across the ${n} doorway, at height ${[...new Set(hit)].join(', ')} m`)}}
   console.log(`${er.length?'FAIL':'ok  '} BMM-80 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// the M997 ambulance: cab doors on front hinges that open a real way into the cab, and their glass is hidden with the windscreen
+TESTS['ambulance-m997']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS['m997-humvee'];
+  if(!load)er.push('there is no m997-humvee');else{const u=(await load()).build(),solid=[],ray=new THREE.Raycaster();u.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});solid.push(o)}});
+    const into=s=>{u.root.updateMatrixWorld(true);ray.set(new V(.2,1.2,s*4),new V(0,0,-s));return ray.intersectObjects(solid,false)[0]?.distance??99},doors=[['right',1],['left',-1]],shut=doors.map(([,s])=>into(s));
+    for(const[n]of doors){const m=u.moving.find(m=>m.name===`door_cab_${n}`);ok(m?.moves.doors,`the ${n} cab door must open with the other doors`);if(m)ok(m.node.position.x>=new THREE.Box3().setFromObject(m.node).max.x,`the ${n} cab door must hang on its front edge`)}
+    setMoving(u.moving,{doors:1});doors.forEach(([n,s],i)=>{const open=into(s);ok(shut[i]<3.1&&open>3.5,`the ${n} cab door must be a real opening: ${shut[i].toFixed(2)} m shut, ${open.toFixed(2)} m open`)});
+    u.glazing.visible=false;const glass=solid.filter(o=>o.name.startsWith('glazing'));ok(glass.length===3&&glass.every(o=>!o.visible),'the door windows must be hidden with the windscreen')}
+  console.log(`${er.length?'FAIL':'ok  '} M997 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // veterans: who is credited with a kill, and what a rank does
 TESTS.veterans=async()=>{const er=(await import('./veterans.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} veterans`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // "Report a bug" in the pause menu: the address it opens, and the errors it keeps
