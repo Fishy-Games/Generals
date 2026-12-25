@@ -14,12 +14,14 @@ import { outfit, lighten, Crew, feel } from '../mechanics.js';
 import { ready as readyIn, soon, guest } from './repair.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
+import { at } from './base.js';
 import { on as onField } from './planes.js';
 import { TYPES, SPECS, spec } from './rules.js';
 import { hidden } from './sniper.js';
-import { alive, men, visible, wrap, facing } from './match.js';
+import { alive, men, wrap, facing } from './match.js';
 import { rested } from './pin.js';
 import { swing } from './airsite.js';
+import { drawn } from './works.js';
 import { feet, trail, ride } from './ride.js';
 import { locked, carriers, primed } from './kit.js';
 import { harm } from './ballistics.js';
@@ -59,6 +61,9 @@ export const KINDS = [
   'airfield',
   'jet',
   'giant',
+  'bunker',
+  'nest',
+  'tower',
 ];
 // kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js
 export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'traps']);
@@ -167,10 +172,11 @@ export function pieces(u, type) {
       });
   }
   // the aerial of a base radar turns as fast as the real one, and so does the search radar of an air defence site
-  if (['radar', 'sam', 'lab'].includes(type))
+  if (['radar', 'sam', 'tower', 'lab'].includes(type))
     for (const r of u.radars)
       nodes.push({ node: r.node, axis: UP, speed: r.speed, pace: 1, share: type === 'lab' ? 0.02 : 0.2 });
   if (u.turret && type !== 'heli') nodes.push({ node: u.turret, turret: true, axis: UP });
+  if (u.gunTurn) nodes.push({ node: u.gunTurn, turret: true, axis: UP });
   for (const r of u.rotors || [])
     nodes.push({
       node: r.node,
@@ -568,7 +574,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       const all = ps.reduce((n, p) => n + tris(p.parts), 0);
       u.root.updateMatrixWorld(true);
       K.feet = T.move === 'vehicle' ? feet(u) : null;
-      K.muzzle = u.muzzle ? new V().setFromMatrixPosition(u.muzzle.matrixWorld) : new V(0, 6, 0);
+      const mouth = u.muzzle || u.root.getObjectByName('gun_muzzle');
+      K.muzzle = mouth ? new V().setFromMatrixPosition(mouth.matrixWorld) : new V(0, 6, 0);
       // missiles leave from the raised launcher
       if (type === 'sam') {
         setMoving(u.moving, { doors: 1 });
@@ -1102,7 +1109,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         s.aim = swing(s.aim, l.aim - l.turn, dt);
         if (s.doors !== was[0] || s.aim !== was[1] || u.target) moving = true;
       }
-      l.seen = (u.side === side || (on ? visible(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
+      l.seen = (u.side === side || (on ? drawn(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
       if (!K?.ready || !l.seen || gone) {
         l.shown = false;
         continue;
@@ -1131,6 +1138,37 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         if (u.in || u.boarding) {
           const v = match.byId.get(u.in || u.boarding.v),
             L = v && looks.get(v.id);
+          if (v && spec(v).house) {
+            // a building: in at the door on foot. Inside, only those with a post in the open are drawn
+            const posts = u.in && L?.shown ? spec(v).posts : null,
+              b = u.boarding,
+              [a, z2] = spec(v).stand[v.side],
+              door = at(v, a * 0.6, z2);
+            moving = true;
+            for (let i = 0; i < n; i++) {
+              const k = l.men[i];
+              let pose = 0;
+              if (posts) {
+                const p = posts[i];
+                if (!p) continue;
+                [k.x, k.z] = at(v, p[0], p[1]);
+                k.turn = i ? v.turn : (L.aim ?? v.turn);
+                A.makeRotationY(k.turn).setPosition(k.x, L.gy + p[2], k.z);
+              } else {
+                if (!b) continue;
+                const q = Math.max(0, Math.min(1, ((b.t + part * 0.1) / spec(v).enter) * n - i)),
+                  f = b.out ? 1 - q : q;
+                if (f >= 1) continue;
+                k.x = u.x + (door[0] - u.x) * f;
+                k.z = u.z + (door[1] - u.z) * f + (f ? 0 : (i - 2) * 0.8);
+                if (q > 0 && q < 1) pose = 1 + ((((time * 1.6 + i * 0.4) % 1) * RUN) | 0);
+                k.turn = facing(door[0] - u.x, door[1] - u.z) + (b.out ? Math.PI : 0);
+                A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
+              }
+              put(K.men[Math.min(i, K.men.length - 1)].poses[pose][lod], A, MARK);
+            }
+            continue;
+          }
           if (!L?.shown || (u.in && !(v.door > 0))) {
             l.men.forEach(k => {
               k.x = x;
@@ -1265,7 +1303,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       }
       if (on && (u.speed || (T.move === 'air' && !T.plane) || u.door > 0)) moving = true;
       l.run += u.speed * dt;
-      if (!['radar', 'sam', 'lab'].includes(u.type)) l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
+      if (!['radar', 'sam', 'tower', 'lab'].includes(u.type)) l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
       else if (on && u.built !== 0 && !(u.built < 1) && !match.sides[u.side].low) {
         l.spin += dt;
         if (!lod) moving = true;
@@ -1303,7 +1341,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           ? u.built < 1
             ? (1 - u.built) * K.tall
             : 0
-          : Math.max(0, (match.t - u.died - (u.sold ? 0 : 30)) / (u.sold ? 3 : 5)) * K.tall;
+          : Math.max(0, (match.t - u.died - (u.sold ? 0 : (T.rubble ?? 30))) / (u.sold ? 3 : 5)) * K.tall;
         if (down || l.down) moving = true;
         l.down = down;
         l.m.makeRotationY(turn).setPosition(x, l.gy - down, z);
@@ -1339,7 +1377,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           f.load ??= f.root.getObjectByName('load');
           f.load.visible = u.load > 0;
         }
-        if (f.turret && T.turret) f.turret.rotation.y = wrap(l.aim - l.turn);
+        const top = f.turret || f.gunTurn;
+        if (top && T.turret) top.rotation.y = wrap(l.aim - l.turn);
         if (f.moving && LEVERS[u.type]) {
           const t = levers(u, l, 0);
           t.bank = l.bank || 0;
@@ -1436,7 +1475,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       a = (T.turret ? l.aim : l.turn) ?? u.turn;
     return to.set(
       (l.X ?? u.x) + Math.cos(a) * q.x + Math.sin(a) * q.z,
-      (l.y ?? ground(u.x, u.z)) + q.y,
+      (l.y ?? ground(u.x, u.z)) + (u.in && u.up ? u.up : q.y), // the men up a tower shoot from its top
       (l.Z ?? u.z) - Math.sin(a) * q.x + Math.cos(a) * q.z,
     );
   };
