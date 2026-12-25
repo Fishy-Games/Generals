@@ -2,9 +2,8 @@
 // Our own design. It is put together from real things found at army aid stations: a low brick house on a concrete base with a pitched
 // metal roof, a cast entrance porch, a USB-56 medical tent on a timber floor with its stove pipes, and a drive-through ambulance canopy.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS,CLAY} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -14,7 +13,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:26,look:2.9,soft:2.2},
   sources:['https://meganorm.ru/mega_doc/norm/instrukciya/2/rukovodstvo_po_ekspluatatsii_i_khraneniyu_palatok_v.html','https://unicat.msf.org/cat/product/12947','https://unicat.msf.org/cat/product/12988'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'An original design, not a real hospital. The tent (USB-56, 9.76 x 6.26 m, walls 1.75 m, ridge 3.55 m), the beds (2.00 x 0.75 m) and the stretchers follow published sizes. Everything else is our own estimate',
     'Only the ward behind the double doors has an inside. The tent and the other rooms are closed',
     'The other doors and the tent flaps do not move',
@@ -24,8 +23,10 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
 const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,LAMP,CLEAN,SHEET}=K,{PI,sin,cos,min,max,abs,atan2,hypot}=Math;
-const BRICK=mix(mix(RED,CANV,.52),GRN,.22,{r:.96,p:.25,m:0}),CAST=mix(GRN,CONCRETE,.45,{r:.94,p:.4}),ROOF=mix(GRN,OLV,.25,{r:.80,p:.5}),TENT=mix(OLV,GRN,.35,{r:.96,p:.15}),HEM=shade(TENT,.72),WOOD=shade(CANV,.72),WOOD2=shade(CANV,.52);
+const MORTAR=shade(CONCRETE_DARK,1.04),BRICK=on(mix(mix(RED,CANV,.52),GRN,.22,{r:.96,p:.25,m:0}),CLAY),CAST=on(mix(GRN,CONCRETE,.45,{r:.94,p:.4}),CAST_SHEET),ROOF=mix(GRN,OLV,.25,{r:.80,p:.5}),TENT=on(mix(OLV,GRN,.35,{r:.96,p:.15}),CANVAS),HEM=shade(TENT,.72),WOOD=shade(CANV,.72),WOOD2=shade(CANV,.52);
 
 // ---------- the main sizes
 const S=.16,CLEAR=3;                                       // top of the slab
@@ -49,7 +50,7 @@ function house(b){
   const PL=.62,W={mat:BRICK},win=(u,w=1.15)=>[u-w/2,u+w/2,1.35,2.45];
   // concrete base, brick above, cast frame at the corners and under the eaves
   const wall=(face,x,z,L,holes,seed)=>onWall(b,face,x,0,z,b=>{const low=holes.filter(h=>h[2]<.5),us=[0,...low.flatMap(h=>[h[0],h[1]]),L];for(let i=0;i<us.length;i+=2)b.box((us[i]+us[i+1])/2,(S+PL)/2-.01,-.14,us[i+1]-us[i],PL-S+.02,.44,.02,CAST);
-    K.hospitalBrick(b,L,PL,WH-.20,{...W,seed,holes});b.box(L/2,WH-.09,-.16,L,.22,.44,.015,CAST);
+    K.hospitalBrick(b,L,PL,WH-.20,{...W,seed,holes,mortar:MORTAR});b.box(L/2,WH-.09,-.16,L,.22,.44,.015,CAST);
     for(const h of holes){const m=(h[0]+h[1])/2,w=h[1]-h[0];b.box(m,h[3]+.10,-.10,w+.40,.20,.27,.012,CAST);if(h[2]>.5){b.box(m,h[2]-.04,-.06,w+.24,.08,.36,.012,CAST);b.at(m,(h[2]+h[3])/2,-.10);K.windowUnit(b,GRN,shade(CLEAN,.85),{w:w-.10,h:h[3]-h[2]-.10,n:3,shutter:false});b.box(0,.16,.03,w-.12,.05,.07,.008,shade(CLEAN,.85));for(let i=0;i<7;i++)b.bar([-w/2+.12+i*(w-.24)/6,-(h[3]-h[2])/2+.03,.12],[-w/2+.12+i*(w-.24)/6,(h[3]-h[2])/2-.03,.12],.009,DARK,5);b.pop();
         for(const s of[-1,1]){b.box(m+s*(w/2+.32),(h[2]+h[3])/2,.045,.56,h[3]-h[2]+.04,.045,.010,GRN);for(const y of[-.34,.34])b.box(m+s*(w/2+.32),(h[2]+h[3])/2+y,.074,.50,.09,.02,.006,GRN2)}}}});
   const F=Z1-Z0,D=X1-X0;
@@ -72,7 +73,7 @@ function house(b){
     // barge boards
     for(const q of[-1,1]){const e=s<0?Z0-EV:Z1+.16;K.beam(b,[RX,RY+.03,e],[RX+q*(ex-RX),ey+.03,e],.20,.05,GRN2,[0,0,1],.008)}}
   // two brick chimneys with caps
-  for(const[x,z]of[[-5.9,-1.0],[-5.2,-6.6]]){const y0=slopeY(x)-.1,y1=RY+.95;b.at(x,0,z);for(const f of['front','right','back','left']){b.at(0,0,0,0,K.FACE[f],0);b.at(-.30,0,.30);K.hospitalBrick(b,.60,y0,y1,{mat:BRICK,seed:z*7+K.FACE[f]*3|0,t:.02});b.pop().pop()}b.box(0,y1+.05,0,.76,.12,.76,.02,CAST);b.box(0,y1+.12,0,.40,.06,.40,.01,HOLE);for(const s of[-1,1])for(const q of[-1,1])b.bar([s*.27,y1+.1,q*.27],[s*.27,y1+.36,q*.27],.012,STEEL,5);b.loft([[-.42,y1+.36,-.42],[.42,y1+.36,-.42],[.42,y1+.36,.42],[-.42,y1+.36,.42]],[[-.05,y1+.54,-.05],[.05,y1+.54,-.05],[.05,y1+.54,.05],[-.05,y1+.54,.05]],.01,GRN2);b.box(0,y0+.12,0,.80,.10,.80,.012,GRN2);b.pop()}
+  for(const[x,z]of[[-5.9,-1.0],[-5.2,-6.6]]){const y0=slopeY(x)-.1,y1=RY+.95;b.at(x,0,z);for(const f of['front','right','back','left']){b.at(0,0,0,0,K.FACE[f],0);b.at(-.30,0,.30);K.hospitalBrick(b,.60,y0,y1,{mat:BRICK,mortar:MORTAR,seed:z*7+K.FACE[f]*3|0,t:.02});b.pop().pop()}b.box(0,y1+.05,0,.76,.12,.76,.02,CAST);b.box(0,y1+.12,0,.40,.06,.40,.01,HOLE);for(const s of[-1,1])for(const q of[-1,1])b.bar([s*.27,y1+.1,q*.27],[s*.27,y1+.36,q*.27],.012,STEEL,5);b.loft([[-.42,y1+.36,-.42],[.42,y1+.36,-.42],[.42,y1+.36,.42],[-.42,y1+.36,.42]],[[-.05,y1+.54,-.05],[.05,y1+.54,-.05],[.05,y1+.54,.05],[-.05,y1+.54,.05]],.01,GRN2);b.box(0,y0+.12,0,.80,.10,.80,.012,GRN2);b.pop()}
   // meter box, cable from the pole, lamps
   onWall(b,'back',X0-.02,0,-2.0,b=>{b.box(0,1.6,.10,.6,.8,.18,.016,GRN2);b.box(0,1.6,.195,.48,.66,.012,.006,GRN);K.line(b,[[0,2.0,.08],[0,WH-.1,.08]],.022,STEEL)});for(const z of[-6.0,-8.35])onWall(b,'front',X1+.02,2.72,z,b=>K.bulkhead(b));onWall(b,'left',-4.6,2.75,Z0-.01,b=>K.bulkhead(b));
 }
@@ -155,14 +156,14 @@ function yard(b){
   // rack of folded stretchers beside the porch
   b.at(2.05,S,1.35);for(const s of[-1,1])for(const z of[-.30,.30])b.box(s*.62,.80,z,.06,1.6,.06,.008,GRN2);for(const y of[.22,.62,1.02,1.42]){for(const s of[-1,1])b.box(s*.62,y,0,.05,.05,.66,.006,GRN2);for(const z of[-.16,.10]){for(const q of[-.05,.05])b.bar([-.95,y+.06,z+q],[1.10,y+.06,z+q],.017,WOOD,7);b.bag(.08,y+.08,z,1.62,.10,.17,shade(CAN2,.9+z),y*9+z*5,10);for(const u of[-.5,.1,.65])b.box(u,y+.08,z,.04,.12,.19,.01,STRAP)}}b.box(0,1.68,0,1.7,.03,.85,.008,ROOF);b.pop();
   // stores and guard wall
-  K.sandbags(b,[[9.15,4.9],[9.15,8.85],[7.2,8.85]],6,{y:S,seed:17,mat:shade(CAN2,1.15),seg:7});
+  K.sandbags(b,[[9.15,4.9],[9.15,8.85],[7.2,8.85]],6,{y:S,seed:17,mat:on(shade(CAN2,1.15),CANVAS),seg:7});
   for(const[x,z,w,h,d,m,y,r]of[[8.45,8.05,1.0,.45,.6,OLV,0,.06],[8.45,8.05,.8,.38,.5,GRN2,.45,-.05],[8.4,5.9,.7,.5,1.0,OLV,0,.04],[-9.3,-8.1,.9,.6,1.0,OLV,0,.05],[5.35,2.55,.8,.42,.5,OLV,0,-.1]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   // behind: generator, fuel, coal box, cable
   b.at(-9.45,S,.6,0,-PI/2,0);K.generator(b,GRN,GRN2);b.pop();for(const z of[2.75,3.4])K.barrel(b,-9.5,S,z,GRN);b.at(-9.4,S,4.0);K.jerryCan(b,OLV);b.pop();b.tube([[-9.2,S+1,-.7],[-8.9,S+.4,-1.1],[-8.7,S+.9,-1.8],[-8.52,1.25,-2.0]],.028,RUB,6,14);
   b.box(-9.3,S+.40,-6.1,1.2,.80,1.8,.02,WOOD2);b.at(-9.3,S+.86,-6.1,0,0,.10).box(0,0,0,1.35,.05,1.95,.012,ROOF).pop();for(const z of[-.6,0,.6])b.box(-9.92,S+.4,-6.1+z,.05,.78,.08,.008,WOOD);
   // flag pole between the porch and the canopy
   b.post(8.7,S-.05,-4.5,.24,.32,CONCRETE,18,.03);b.post(8.7,S+.2,-4.5,.05,7.4,shade(WHT,.65,{r:.5}),14,.01);b.post(8.7,S+7.6,-4.5,.085,.12,MAT.brass,12,.05);
-  b.at(8.65,S+6.0,-4.5,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.2,1.35,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
+  b.at(8.65,S+6.0,-4.5,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),K.FLAGBLUE,shade(WHT,.85,{r:.95})];K.flag(b,2.2,1.35,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
   // wash stand: a long trough with taps
   b.at(5.6,S,1.25);for(const x of[-.6,.6])b.box(x,.42,0,.08,.84,.5,.012,CAST);b.box(0,.88,0,1.5,.14,.52,.02,STEEL);b.box(0,.955,0,1.36,.012,.40,.003,shade(STEEL,.45));b.box(0,1.45,-.22,1.4,.24,.24,.02,GRN);for(const x of[-.7,.7])b.box(x,1.12,-.22,.05,.70,.05,.006,GRN2);for(let i=0;i<4;i++)b.post(-.5+i*.333,1.26,-.18,.014,.08,MAT.brass,7,.002);b.pop();
 }
@@ -176,7 +177,7 @@ function leaf(s){const b=new Builder(),w=DW/2-.012,z=DZ+s*(w/2+.004),x=PX+.10,y=
 function cowl(){const b=new Builder(),y=RY+.52;b.post(0,y-.02,0,.17,.03,STEEL,20,.006);for(let i=0;i<14;i++){const a=i/14*2*PI;b.at(0,y,0,0,-a,0);K.surface(b,(u,v)=>{const t=u*PI*.5,r=.17+.11*sin(v*PI);return[r*cos(t*.45),.02+v*.32,r*sin(t*.45)+0]},2,5,shade(STEEL,1.7),true);b.pop()}b.at(0,y+.33,0,0,0,PI/2).lathe([[0,.185],[.02,.18],[.07,.07],[.08,0]],20,shade(STEEL,1.6)).pop();return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   const signs=b=>{for(const[s,z]of[[1,-5.75],[-1,-3.6]]){const a=atan2(RY-WH,X1-RX),d=2.55;b.at(RX+s*(cos(a)*d+sin(a)*.17),RY-sin(a)*d+cos(a)*.17,z,0,0,-s*a).box(0,0,0,3.0,.05,3.0,.01,GRN2).pop()}for(const z of[.6,-7.2]){b.post(RX,RY+.10,z,.16,.42,GRN2,18,.01);b.box(RX,RY+.14,z,.5,.10,.44,.012,GRN2)}};
   for(const[n,f]of[['slab',slab],['house',house],['roof_signs',signs],['porch',porch],['tent',tent],['ambulance_canopy',canopy],['yard',yard]])root.add(mk(shape(f),n));
@@ -197,4 +198,4 @@ export function build(){
   const ink='#c9c4b2',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const sign=decal(text('МЕДПУНКТ'),1.7,.30,384,6);put(sign,PX+.0515,2.73,DZ,0,PI/2);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(10.7,0,DZ);root.add(spawn);
-  return{root,spawn,moving,radars}}
+  return{root,sheets:surfacesReady(),bed:[MORTAR,BRICK],spawn,moving,radars}}

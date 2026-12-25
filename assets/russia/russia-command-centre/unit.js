@@ -3,9 +3,8 @@
 // against it, a deep portal with two steel blast doors, an eight-sided observation post with slits, a slow-turning aerial array of two
 // rows of eight, a box-body shelter on stands, a corrugated generator shed, diamond-pattern concrete fencing and tank teeth.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET,FELT,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:26,look:4.3,soft:2.2},
   sources:['https://en.wikipedia.org/wiki/Bunker','https://patenton.ru/patent/RU2721552C1/en','https://patenton.ru/patent/RU2676342C1/en','https://grokipedia.com/page/P-18_radar','https://www.ausairpower.net/APA-Rus-Low-Band-Radars.html'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real building. No source gives sizes for a protected command post, so its sizes are our own estimate, drawn round doors, steps and railings of human size',
     'The turning aerial has two rows of eight, like the real P-18, but it is smaller and simpler',
     'Only the entrance hall behind the blast doors has an inside. The other rooms are closed, with dark glass',
@@ -25,8 +24,8 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,EARTH}=K,{PI,cos,sin,min,max,abs}=Math;
-const CAST=mix(GRN,CONCRETE,.13,{r:.92,p:.26}),CAP=mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),SOIL=shade(EARTH,1.15),ROOF=mix(GRN,EARTH,.12,{r:.92,p:.4});
+const {shade,mix,onWall,EARTH}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,cos,sin,min,max,abs}=Math;
+const SACK=on(CAN2,CANVAS),CAST=on(mix(GRN,CONCRETE,.13,{r:.92,p:.26}),CAST_SHEET),CAP=on(mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),CAST_SHEET),SOIL=shade(EARTH,1.15),ROOF=on(mix(GRN,EARTH,.12,{r:.92,p:.4}),FELT);
 
 // ---------- the main sizes
 const S=.16,RF=5.0;                                  // top of the slab, roof of the bunker
@@ -124,7 +123,7 @@ function roofs(b){
   K.railing(b,[[xe-.02,y,4.70],[xe-1.2,y,4.70],[xe-1.2,y,e]],GRN2,{kick:false});K.railing(b,[[xe+.1,y,e],[B1[1]+.05,y,e],[B1[1]+.05,y,B1[2]-.05],[-2,y,B1[2]-.05]],GRN2,{kick:false});K.railing(b,[[xe-1.2,y,e],[B1[0]-.05,y,e]],GRN2,{kick:false});
   // vents with blast caps, intake pipes, hatch, sandbags round the terrace edge
   for(const[x,z,h,k]of[[-.6,1.4,.9,1],[-1.6,-.1,.75,.7]]){b.post(x,RF+.1,z,.20*k,h,GRN2,18,.01);b.post(x,RF+.1+h,z,.36*k,.10,GRN2,22,.03);b.post(x,RF+.2+h,z,.30*k,.09,GRN,22,.04);for(let i=0;i<4;i++){const a=i*PI/2;b.bar([x+cos(a)*.30*k,RF+.1+h,z+sin(a)*.30*k],[x+cos(a)*.20*k,RF+h-.12,z+sin(a)*.20*k],.012,STEEL,4)}}
-  K.sandbags(b,[[2.55,-.4],[2.55,2.55],[-.3,2.55]],3,{y,seed:12,mat:shade(CAN2,1.1)});b.box(.4,RF+.17,.2,1.0,.12,1.0,.02,GRN2);b.box(.4,RF+.25,.2,.8,.06,.8,.015,GRN);
+  K.sandbags(b,[[2.55,-.4],[2.55,2.55],[-.3,2.55]],3,{y,seed:12,mat:shade(SACK,1.1)});b.box(.4,RF+.17,.2,1.0,.12,1.0,.02,GRN2);b.box(.4,RF+.25,.2,.8,.06,.8,.015,GRN);
   // pair of dishes on one stand, for the long-range link
   b.at(1.35,y,1.45,0,.12,0);b.box(0,.03,0,1.1,.06,1.3,.012,GRN2);for(const s of[-1,1])b.bar([-.35,.05,s*.5],[0,1.25,0],.035,GRN2,7);b.bar([.42,.05,0],[0,1.25,0],.035,GRN2,7);b.post(0,.05,0,.08,1.45,GRN2,14);b.box(-.05,1.55,0,.20,.20,1.5,.02,GRN2);b.box(-.35,1.55,0,.42,.40,.5,.03,GRN);
   for(const s of[-1,1]){b.at(.28,1.62,s*.80,0,0,.10);K.dish(b,.76,AER,GRN2);b.pop()}b.pop();
@@ -147,7 +146,7 @@ function berm(b){
   // retaining walls at both ends of the bank
   const pr=[[0,S-.3],[2.75,S-.3],[2.75,.75],[1.9,1.5],[.9,3.2],[.2,4.0],[0,4.0]];b.at(2.6,0,-5.85,0,PI/2,0).prism(pr,-.02,.34,.03,CAST).pop();b.at(-6.95,0,2.9,0,PI,0).prism([...pr.map(([x,y])=>[x*1.38,y])],-.34,.02,.03,CAST).pop();
   // sandbags along the crest and vent pipes out of the earth
-  K.sandbags(b,[[2.2,-6.2],[-4.5,-6.2]],2,{y:S+3.32,seed:40,mat:shade(CAN2,1.1)});for(const[x,z,h]of[[-.8,-7.2,2.9],[-4.4,-7.2,2.9],[-8.8,-1.6,2.8]]){b.post(x,1.2,z,.10,h-1.2,GRN2,14,.01);for(let i=0;i<4;i++){const a=i*PI/2;b.bar([x+cos(a)*.08,h-.04,z+sin(a)*.08],[x+cos(a)*.17,h+.10,z+sin(a)*.17],.010,STEEL,4)}b.post(x,h+.08,z,.23,.07,GRN2,20,.02);b.post(x,h+.14,z,.17,.06,GRN2,20,.03)}
+  K.sandbags(b,[[2.2,-6.2],[-4.5,-6.2]],2,{y:S+3.32,seed:40,mat:shade(SACK,1.1)});for(const[x,z,h]of[[-.8,-7.2,2.9],[-4.4,-7.2,2.9],[-8.8,-1.6,2.8]]){b.post(x,1.2,z,.10,h-1.2,GRN2,14,.01);for(let i=0;i<4;i++){const a=i*PI/2;b.bar([x+cos(a)*.08,h-.04,z+sin(a)*.08],[x+cos(a)*.17,h+.10,z+sin(a)*.17],.010,STEEL,4)}b.post(x,h+.08,z,.23,.07,GRN2,20,.02);b.post(x,h+.14,z,.17,.06,GRN2,20,.03)}
 }
 
 function yard(b){
@@ -163,12 +162,12 @@ function yard(b){
   b.at(1.3,S,6.9);for(let i=0;i<3;i++){const a=i/3*2*PI+.5;b.bar([cos(a)*.95,.05,sin(a)*.95],[0,1.7,0],.032,GRN2,7);b.box(cos(a)*.95,.03,sin(a)*.95,.24,.05,.24,.01,DARK)}b.post(0,.3,0,.055,5.6,GRN2,12);b.post(0,1.55,0,.10,.30,DARK,12);
   b.at(0,5.95,0,0,-.35,.10);b.box(.2,0,0,3.3,.07,.05,.008,GRN2);for(let i=0;i<13;i++){const u=1.75-i*.255,l=.20*1.17**i;b.bar([u,.035,0],[u,.035,l*(i%2?1:-1)],.012,STEEL,5);b.bar([u,-.035,0],[u,-.035,-l*(i%2?1:-1)],.012,STEEL,5)}b.pop();for(let i=0;i<3;i++){const a=i/3*2*PI+1.4;b.bar([0,4.9,0],[cos(a)*1.45,.02,sin(a)*1.45],.006,STEEL,4)}b.pop();
   // guard nest, stores and fuel by the front corner
-  K.sandbags(b,[[8.3,4.7],[8.3,7.6],[5.6,7.6]],7,{y:S,seed:17,mat:shade(CAN2,1.15)});K.sandbags(b,[[5.6,4.5],[7.2,4.5]],7,{y:S,seed:18,mat:shade(CAN2,1.15)});
+  K.sandbags(b,[[8.3,4.7],[8.3,7.6],[5.6,7.6]],7,{y:S,seed:17,mat:shade(SACK,1.15)});K.sandbags(b,[[5.6,4.5],[7.2,4.5]],7,{y:S,seed:18,mat:shade(SACK,1.15)});
   for(const[X,Z,w,h,d,m,y,r]of[[6.0,7.0,1.0,.4,.5,OLV,0,.04],[6.02,7.0,1.0,.4,.5,GRN2,.41,-.03],[7.3,7.05,.8,.45,.5,OLV,0,-.1],[3.6,6.2,1.1,.55,.7,GRN2,0,.2],[3.6,6.2,.9,.4,.55,OLV,.56,.1],[3.8,-7.0,1.2,.6,.7,OLV,0,.1],[5.1,-7.3,1.0,.5,.6,GRN2,0,-.1]]){b.at(X,S+y,Z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const[X,Z]of[[-.6,5.45],[.05,5.4],[-.25,6.0]])K.barrel(b,X,S,Z,GRN);
   // flag pole beside the portal
   b.post(7.3,S-.05,-6.9,.24,.32,CONCRETE,18,.03);b.post(7.3,S+.2,-6.9,.055,8.6,shade(WHT,.65,{r:.5}),14,.01);b.post(7.3,S+8.8,-6.9,.09,.12,MAT.brass,12,.05);
-  b.at(7.25,S+7.0,-6.9,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
+  b.at(7.25,S+7.0,-6.9,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),K.FLAGBLUE,shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
 }
 
 // one leaf of the blast door, drawn shut. s: 1 for the right leaf, -1 for the left
@@ -193,7 +192,7 @@ function aerial(){const b=new Builder(),y=11.6,arms=[-1.15,1.15],w=7.0;b.post(0,
   b.box(-.42,y-.55,0,.50,.55,.62,.03,GRN);b.bar([-.2,y-.2,0],[-.1,y+.1,0],.03,GRN2,6);return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['bunker',bunker],['upper_floor',upper],['earth_bank',berm],['entrance_hall',hall],['roof_kit',roofs],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -214,4 +213,4 @@ export function build(){
   const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put(text('КП-1'),1.0,.46,-4.61,3.9,4.7715,0,3);put(text('1'),.40,.55,PX+.0015,2.95,DZ-DW/2-.62,PI/2,5);put(star,.62,.62,-7.6-2.5-.0015,2.35,6.35,-PI/2,9);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.6,0,DZ);root.add(spawn);centre();
-  return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.63}]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.63}]}}

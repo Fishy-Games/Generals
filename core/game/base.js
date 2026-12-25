@@ -5,6 +5,7 @@ import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
 import { padBusy } from './ammo.js';
 import { berth, freeSlot, slots, based, FOURTH } from './planes.js';
+import { lineOf, barred } from './research.js';
 const { PI, hypot, cos, sin, abs, min, max } = Math;
 // a metres forward and b to the right of a thing, on the map
 export const at = (h, a, b) => [h.x + a * cos(h.turn) + b * sin(h.turn), h.z - a * sin(h.turn) + b * cos(h.turn)];
@@ -180,6 +181,11 @@ const grown = h => {
 export function lacks(m, side, type, h) {
   const T = item(side, type, h),
     S = m.sides[side];
+  if (lineOf(type)) {
+    const why =
+      barred(m, side, type) || (houses(m, side).some(b => b.queue.includes(type)) ? 'It is being researched' : '');
+    if (why) return why;
+  }
   if (type === 'grow') {
     if (T.done) return 'This airfield is as big as it gets';
     if (h.queue.includes('grow')) return 'It is already growing';
@@ -286,7 +292,11 @@ export function hear(m, o) {
     if (!h || h.side !== o.side || !alive(h) || !T || !spec(h).makes?.includes(o.type)) return true;
     if (!done(h)) return no("It isn't finished yet");
     if (h.queue.length >= QUEUE) return no('That building is busy enough');
-    if (UPGRADES[o.type] && (S.has.has(o.type) || houses(m, o.side).some(b => b.queue.includes(o.type))))
+    if (
+      UPGRADES[o.type] &&
+      !lineOf(o.type) &&
+      (S.has.has(o.type) || houses(m, o.side).some(b => b.queue.includes(o.type)))
+    )
       return no('You already have that');
     if (spec(o) && count(m, o.side) >= MOST) return no(`${MOST} units is the most you can have`);
     const why = lacks(m, o.side, o.type, h);
@@ -356,6 +366,7 @@ export function run(m) {
       if (!done(h) || !h.queue.length) continue;
       const q = h.queue[0],
         T = item(side, q, h);
+      if (h.type === 'lab' && !S.low) h.open = 1;
       h.work += DT * (S.low && h.type !== 'centre' ? 0.5 : 1);
       if (h.work < T.time) continue;
       if (q === 'grow') {

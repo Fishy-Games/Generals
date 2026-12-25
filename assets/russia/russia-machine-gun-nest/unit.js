@@ -2,9 +2,8 @@
 // Our own design round a real gun: the 12.7 mm Kord on its 6T7 tripod with shoulder stock, on a table of sandbags and planks, behind a
 // curved sandbag wall with earth heaped against it. A roof of logs and earth covers the way in.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import {bagRing,firingTable,duckboard,belt,cases,ammoCan,spade,TIMBER} from '../../../core/base-machine-gun-nest.js';
 
@@ -16,7 +15,7 @@ export const meta={
   view:{close:6.2,look:1.1,soft:1.1},
   gun:{length:1.980,lengthWithoutStock:1.625,barrel:1.070,turn:60,tip:[-5,12]}, // Kord on the 6T7 mount, published metres. turn and tip in degrees
   sources:['https://weaponsystems.net/system/748-Kord','https://modernfirearms.net/en/machineguns/russia-machineguns/kord-12-7-eng/'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'The gun follows its published length (1.980 m with the stock, 1.625 m without) and barrel (1.070 m). Its smaller parts are drawn by eye',
     'No source gives sizes for the 6T7 tripod, so they are our own estimate',
     'The ammunition box hangs on the gun and turns with it. The belt does not move',
@@ -25,7 +24,9 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,gunmetal:GUN,headLight:WHT}=MAT;
-const {shade,EARTH}=K,{PI,cos,sin}=Math,GUN2=shade(GUN,1.40,{r:.52,m:.55}),GUN3=shade(GUN,.75,{r:.6}),MOUNT=shade(PAN,.95,{r:.7,p:.3}),BAGS=shade(CAN2,1.15),SOIL=shade(EARTH,1.05),LOG=shade(CANV,.55),PLASTIC=shade(DARK,.85,{r:.6,m:0});
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,EARTH}=K,{PI,cos,sin}=Math,GUN2=shade(GUN,1.40,{r:.52,m:.55}),GUN3=shade(GUN,.75,{r:.6}),MOUNT=shade(PAN,.95,{r:.7,p:.3}),BAGS=on(shade(CAN2,1.15),CANVAS),SOIL=shade(EARTH,1.05),LOG=shade(CANV,.55),PLASTIC=shade(DARK,.85,{r:.6,m:0});
 
 // ---------- the main sizes
 const S=.10,TT=S+1.01,PX=.72,HEAD=TT+.250,PY=TT+.315,B=.075; // floor, table top, tripod post, top of its head, gun hinge, barrel above the hinge
@@ -108,10 +109,10 @@ function net(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['ground',ground],['sandbag_wall',walls],['earth_bank',berm],['roof',shelterRoof],['table',table],['tripod',tripod],['net',net],['stores',stores]])root.add(mk(shape(f),n));
   const post=[PX,HEAD,0],turn=K.hinged(root,mk(shape(fork),''),'gun_turn',post),gun=K.hinged(turn,mk(shape(kord),''),'gun',[PX,PY,0],post);
   const muzzle=new THREE.Object3D();muzzle.name='gun_muzzle';muzzle.position.set(1.18,B,0);gun.add(muzzle);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.1,0,0);root.add(spawn);
-  return{root,spawn,gunTurn:turn,gun,radars:[]}}
+  return{root,sheets:surfacesReady(),spawn,gunTurn:turn,gun,radars:[]}}

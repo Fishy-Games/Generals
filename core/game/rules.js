@@ -221,6 +221,14 @@ export const TYPES = {
     sends: 'drone',
     one: true,
   },
+  // what it can research is in research.js
+  lab: {
+    ...house('Research Centre', 'research-centre', 'lab', [22, 18]),
+    role: 'Better armour and fences',
+    needs: ['factory'],
+    makes: ['vehicles', 'infantry', 'aircraft', 'fences'].flatMap(l => [1, 2, 3].map(n => l + n)),
+    one: true,
+  },
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the
   // start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield: {

@@ -33,6 +33,7 @@ import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
 import { unready, busy, share } from './drone.js';
+import { lineOf, next, role, armourLevel } from './research.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
@@ -463,7 +464,16 @@ function cards() {
       .join();
   const S = match.sides[side],
     one = us.filter(alive).length === 1 && spec(us[0]).house ? us[0] : null,
-    choices = one ? (done(one) ? spec(one).makes : []) : types[0] === 'engineer' && types.length === 1 ? BUILDINGS : [],
+    choices = one
+      ? done(one)
+        ? spec(one).makes.filter(t => {
+            const l = lineOf(t);
+            return !l || next(match, side, l) === t;
+          })
+        : []
+      : types[0] === 'engineer' && types.length === 1
+        ? BUILDINGS
+        : [],
     why = choices.map(t => lacks(match, side, t, one));
   for (const b of all('#orders [data-o]'))
     if (['advance', 'hold', 'stop'].includes(b.dataset.o))
@@ -557,8 +567,8 @@ function cards() {
     if (had || (t === 'grow' && T.done)) return;
     add(
       'card make' + (why[i] ? ' off' : ''),
-      `<img src="assets/ui/${up ? 'capture' : t === 'grow' ? spec(one).ids[side] : T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
-      `${name}. ${T.role || T.what}. Costs ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
+      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : 'capture') : t === 'grow' ? spec(one).ids[side] : T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
+      `${name}. ${role(t) || T.role || T.what}. Costs ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
       () => {
         const no = lacks(match, side, t, one);
         if (no) return tell(no, true);
@@ -643,7 +653,7 @@ function cards() {
       put('Cancel one', 'Cancel the last one and get the money back', () =>
         order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
       );
-    if ((spec(one).makes.length || one.type === 'repair') && done(one) && touch)
+    if ((spec(one).makes.some(t => TYPES[t]) || one.type === 'repair') && done(one) && touch)
       put('Meet here', 'Choose where units go when they come out', () => arm('meet'));
     if (one.type !== 'centre') {
       const back = done(one) ? spec(one).cost * MONEY.sell : spec(one).cost;
@@ -689,7 +699,9 @@ function cards() {
                     ? `<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`
                     : sent
                       ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
-                      : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+                      : t === 'lab'
+                        ? '<p>Everything here is researched</p>'
+                        : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
     i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${text}`;
     box.append(i);
   }
@@ -924,7 +936,11 @@ function news(e) {
     tell(`${spec(u).name[side]} ready`);
     cardKey = '';
   } else if (e.kind === 'learnt' && e.side === side)
-    tell(e.what === 'flags' ? 'Rifle squads can now take oil wells' : `${UPGRADES[e.what].name}: ready`);
+    tell(
+      e.what === 'flags'
+        ? 'Rifle squads can now take oil wells'
+        : `${UPGRADES[e.what].name}: ${role(e.what)[0].toLowerCase() + role(e.what).slice(1)}`,
+    );
   else if (e.kind === 'paid' && e.side === side) hud.pay(e.x, e.z, e.oil ? `+${e.sum} oil` : '+$' + e.sum);
   else if (e.kind === 'taking' && e.side === side) {
     hud.ping(s.x, s.z);
@@ -1027,7 +1043,7 @@ function send(x, y, kind) {
   // a building was picked: this is where its new units meet
   if (one && !mine().length) {
     const p = site && one.type === 'supply' ? [site.x, site.z] : under(x, y);
-    if (p && (spec(one).makes.length || one.type === 'repair')) {
+    if (p && (spec(one).makes.some(t => TYPES[t]) || one.type === 'repair')) {
       order(match, side, { kind: 'rally', from: one.id, x: p[0], z: p[1], ...(site ? { site: site.i } : {}) });
       hud.call(...p);
     }
@@ -1618,6 +1634,7 @@ async function boot() {
   const ground = floor;
   army = makeArmy({ scene: s.scene, low: LOW, ground, say: t => ($('note').textContent = t) });
   fx = makeEffects({ scene: s.scene, low: LOW, ground, overlay: s.overlay });
+  army.weld = fx.weld;
   hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
   stage = s;
   hands($('c'));

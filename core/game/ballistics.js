@@ -8,6 +8,7 @@
 import { spec, HIT, DT } from './rules.js';
 import { alive, out, men, wreck } from './match.js';
 import { part, skin } from './zones.js';
+import { through } from './research.js';
 const { hypot, cos, sin, min, max, floor, PI } = Math;
 const RAISE = { shell: 5, burst: 4.5, bullet: 4, charge: 20 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
@@ -76,7 +77,7 @@ export function launch(m, u, t, i, some, wait) {
     by: { side: u.side, type: u.type, x: u.x, z: u.z, alt: u.alt },
     w,
     load: full * some,
-    hurt: well && !short ? harm(u, w, t) * full * some : 0,
+    hurt: well && !short ? harm(u, w, t) * full * some * through(m, t) : 0,
     born: m.t,
     x: u.x,
     y: y0,
@@ -202,7 +203,7 @@ function land(m, f, a, b, k, t) {
     e = { kind: 'land', id: f.id, shot: f.w.kind, by: f.from, x: at(0), y: at(1), z: at(2), short: f.short };
   if (t) {
     const z = part(t, f.by, f.w, m.random()),
-      hurt = harm(f.by, f.w, t) * f.load * (z ? z.times : 1);
+      hurt = harm(f.by, f.w, t) * f.load * (z ? z.times : 1) * through(m, t);
     e.hit = t.id;
     e.hurt = hurt;
     e.zone = z?.where;

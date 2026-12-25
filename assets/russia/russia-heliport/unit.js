@@ -3,9 +3,8 @@
 // a concrete and brick workshop with a corrugated roof and two steel swing doors, a brick control hut with a glazed upper room,
 // steel fuel tanks on saddles, a red fire board, trolleys with missiles in tubes and rocket pods, sandbags, netting and cast fencing.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS,CLAY} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as H from '../../../core/base-heliport.js';
 
@@ -16,7 +15,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:53,look:2.6,soft:2.6,clear:{plants:40}},
   sources:['https://productcenter.ru/products/92464/aerodromnaia-plita-pag14-nagruzka-50-t-6kh2-m','https://en.wikipedia.org/wiki/Marston_Mat','https://en.wikipedia.org/wiki/9K121_Vikhr','https://en.wikipedia.org/wiki/Kamov_Ka-50'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real heliport. The pad slabs (6 x 2 m) and the pierced steel mats (3.05 x 0.38 m) follow published sizes. Everything else is our own estimate, drawn round the Mi-26 and the American Chinook, so both sides have the same pad',
     'One pad stands close to its stores, to save room on the map, with 1.5 m to spare round the rotors of the Mi-26','The missile tubes are drawn round a missile 2.80 m long and 0.13 m thick. No source gave the size of the tube itself',
     'The workshop is for parts and engines. A whole helicopter does not fit inside, so repairs happen on the pad',
@@ -28,8 +27,10 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BR}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,ROADPAINT,AMBER,SIGNRED}=K,{PI,sin,cos,abs,sign,min,max}=Math;
-const PANEL=mix(GRN,CONCRETE,.30,{r:.92,p:.35}),TIN=mix(GRN,STEEL,.18,{r:.8,m:.1,p:.5}),BRICK=mix(shade(RED,1.25),CANV,.42,{r:.93,p:.4});
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,mix,onWall,SIGNRED}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),ROADPAINT=on(K.ROADPAINT,CAST_SHEET),AMBER=on(K.AMBER,CAST_SHEET),{PI,sin,cos,abs,sign,min,max}=Math;
+const PANEL=on(mix(GRN,CONCRETE,.30,{r:.92,p:.35}),CAST_SHEET),TIN=mix(GRN,STEEL,.18,{r:.8,m:.1,p:.5}),BRICK=on(mix(shade(RED,1.25),CANV,.42,{r:.93,p:.4}),CLAY),MORTAR=shade(CONCRETE,.905);
 
 // ---------- the main sizes
 const S=.16;                              // top of the slab, and of the pad, which lies level with it
@@ -76,14 +77,16 @@ function workshop(b){
   onWall(b,'right',BX,0,Z1,b=>K.wall(b,L,S,EV,{...W,holes:win}));onWall(b,'left',FX,0,Z0,b=>K.wall(b,L,S,EV,{...W,holes:win}));onWall(b,'back',BX,0,Z0,b=>K.wall(b,D,S,EV,{...W,holes:[[7.505,8.455,S-.02,S+2.1]]}));
   for(const u of[1.8,4.45,7.1]){onWall(b,'right',BX+u,3.6,Z1,b=>glazed(b,1.6,.8,4));onWall(b,'left',FX-u,3.6,Z0,b=>glazed(b,1.6,.8,4))}onWall(b,'back',BX,S,Z0+7.98,b=>K.door(b,GRN,GRN2));
   // front: brick between concrete piers, with the door opening in it
-  onWall(b,'front',FX,0,Z1,b=>K.heliBrick(b,D,S,EV,{holes:[[D/2-DW/2,D/2+DW/2,S-.02,DH]],brick:BRICK,seed:5}));
+  onWall(b,'front',FX,0,Z1,b=>K.heliBrick(b,D,S,EV,{holes:[[D/2-DW/2,D/2+DW/2,S-.02,DH]],brick:BRICK,mortar:MORTAR,seed:5}));
   for(const s of[-1,1]){b.box(FX+.06,(S+EV)/2,SZ+s*(D/2-.16),.34,EV-S,.38,.03,PANEL);b.box(FX+.05,(S+DH)/2,SZ+s*(DW/2+.14),.24,DH-S,.28,.025,CONCRETE);b.box(FX+.26,S+.45,SZ+s*(DW/2+.34),.24,.9,.24,.03,shade(CONCRETE,.95));for(const y of[.62,.80])b.box(FX+.26,y+.02,SZ+s*(DW/2+.34),.252,.08,.252,.004,y>.7?SIGNRED:ROADPAINT)}
   b.box(FX+.05,DH+.16,SZ,.28,.32,DW+.56,.025,CONCRETE);for(const x of[BX,FX])for(const z of[Z0,Z1])b.box(x+(x<-17?.02:-.02),(S+EV)/2,z,.30,EV-S,.30,.025,PANEL);
   for(const z of[Z0,Z1])b.box((BX+FX)/2,S+.14,z+sign(z-SZ)*.08,L,.28,.14,.02,CONCRETE_DARK);b.box((BX+FX)/2,EV-.06,Z0,L+.1,.16,.36,.02,CONCRETE);b.box((BX+FX)/2,EV-.06,Z1,L+.1,.16,.36,.02,CONCRETE);
   // gable ends in corrugated metal, ventilator, rafters and the roof
   for(const[x,s]of[[FX,1],[BX,-1]]){const g=[[Z0+.05,EV],[Z1-.05,EV],[SZ,RG-.04]];b.loft(g.map(([z,y])=>[x-s*.10,y,z]),g.map(([z,y])=>[x,y,z]),.01,GRN);for(let i=1;i<32;i++){const z=Z0+i*D/32,h=(1-abs(z-SZ)/(D/2))*(RG-.06-EV);if(h>.12)b.box(x+s*.012,EV+h/2,z,.035,h,.09,.008,GRN)}}
   onWall(b,'front',FX+.03,6.35,SZ,b=>K.louvre(b,1.4,.7,DARK,GRN2));
-  const e=.42,o=.45,ye=EV+.05-(RG-EV)/(D/2)*o;for(const s of[-1,1]){const z=SZ+s*(D/2+o);K.heliSheet(b,[BX-e,ye+.10,z],[FX+e,ye+.10,z],[BX-e,RG+.08,SZ],[FX+e,RG+.08,SZ],56,TIN);
+  const e=.42,o=.45,ye=EV+.05-(RG-EV)/(D/2)*o;for(const s of[-1,1]){const z=SZ+s*(D/2+o);K.heliSheet(b,[BX-e,ye+.10,z],[FX+e,ye+.10,z],[BX-e,RG+.08,SZ],[FX+e,RG+.08,SZ],56,TIN,{both:false});
+    // solid deck under the sheet: without it the lighter battle copy loses the roof
+    {const h=RG-ye-.02,w=D/2+o;b.at((BX+FX)/2,(ye+RG)/2+.09-.062,SZ+s*w/2,s*Math.atan2(h,w),0,0).box(0,0,0,L+e*2,.05,Math.hypot(h,w),.006,TIN).pop()}
     b.box((BX+FX)/2,ye+.04,z-s*.02,L+e*2,.13,.06,.008,GRN2);b.at((BX+FX)/2,ye+.04,z+s*.06).cyl(-L/2-e,L/2+e,.075,GRN2,10,.01).pop();for(const x of[BX-.1,FX+.05])K.line(b,[[x,ye,z+s*.06],[x,ye-.25,z],[x,EV-.6,Z0*(s<0)+Z1*(s>0)+s*.14],[x,S+.3,Z0*(s<0)+Z1*(s>0)+s*.14],[x+.1,S+.12,Z0*(s<0)+Z1*(s>0)+s*.3]],.045,GRN2,8);
     for(const x of[BX-e+.02,FX+e-.02])K.beam(b,[x,ye+.05,z],[x,RG+.03,SZ],.16,.05,GRN2,[1,0,0],.008)}
   b.at((BX+FX)/2,RG+.10,SZ).cyl(-L/2-e,L/2+e,.13,GRN2,12,.02).pop();
@@ -129,7 +132,7 @@ function leaf(s){const b=new Builder(),w=DW/2-.015,z=SZ+s*(w/2+.008),y0=S+.05,y1
 function hut(b){
   const w=TX1-TX0,d=TZ1-TZ0,cx=(TX0+TX1)/2,cz=(TZ0+TZ1)/2,y1=TF-.12;
   // brick ground floor on a concrete footing
-  const F=(f,x,z,L,holes,seed)=>onWall(b,f,x,0,z,b=>K.heliBrick(b,L,S+.3,y1,{holes,brick:BRICK,seed}));
+  const F=(f,x,z,L,holes,seed)=>onWall(b,f,x,0,z,b=>K.heliBrick(b,L,S+.3,y1,{holes,brick:BRICK,mortar:MORTAR,seed}));
   F('front',TX1,TZ1,d,[[2.55,3.5,S,S+2.4],[.7,1.7,1.35,2.35]],11);F('right',TX0,TZ1,w,[[1.4,2.6,1.35,2.35]],12);F('left',TX1,TZ0,w,[],13);onWall(b,'back',TX0,0,TZ0,b=>K.wall(b,d,S+.3,y1,{holes:[[1.4,2.6,1.6,2.4]],mat:PANEL,core:CONCRETE_DARK,pitch:2,rows:[1.6],bolt:false,skin:.04}));
   for(const[x,z,l,q]of[[cx,TZ0,w,0],[cx,TZ1,w,0],[TX0,cz,d,1],[TX1,cz,d,1]])q?b.box(x+sign(x-cx)*-.08,S+.15,z+(x>cx?.55-.55:0),.34,.32,l+.18,.02,CONCRETE_DARK):b.box(x,S+.15,z-sign(z-cz)*.08,l+.18,.32,.34,.02,CONCRETE_DARK);
   onWall(b,'front',TX1+.02,S+.30,TZ1-3.025,b=>K.door(b,GRN,GRN2,{h:2.04,lamp:true,side:-1}));b.box(TX1+.45,S+.09,TZ1-3.025,.75,.18,1.3,.02,CONCRETE);b.box(TX1+.25,S+.22,TZ1-3.025,.35,.16,1.2,.02,CONCRETE);
@@ -171,7 +174,7 @@ function fuel(b){
 function arms(b){
   b.at(7.4,0,7.8);
   // sandbag bay with long ammunition boxes and fuel cans
-  K.sandbags(b,[[6.2,11.55],[13.9,11.55],[13.9,8.9]],4,{y:S,seed:17,mat:shade(CAN2,1.15),seg:8});K.sandbags(b,[[5.9,9.6],[5.9,11.4]],4,{y:S,seed:18,mat:shade(CAN2,1.15),seg:8});
+  K.sandbags(b,[[6.2,11.55],[13.9,11.55],[13.9,8.9]],4,{y:S,seed:17,mat:on(shade(CAN2,1.15),CANVAS),seg:8});K.sandbags(b,[[5.9,9.6],[5.9,11.4]],4,{y:S,seed:18,mat:on(shade(CAN2,1.15),CANVAS),seg:8});
   for(const[x,z,y,r,L]of[[7.7,10.75,0,.02,2.6],[7.72,10.75,.37,-.02,2.6],[7.7,10.1,0,-.03,2.6],[7.68,10.72,.74,.02,2.6],[10.4,10.8,0,.02,1.9],[10.42,10.8,.37,.04,1.9],[10.4,10.15,0,-.02,1.9]]){b.at(x,S+y,z,0,r,0);K.longCrate(b,L,.33,.48,y===.37?shade(OLV,.9):OLV);b.pop()}
   for(let i=0;i<2;i++){b.at(12.3+i*.55,S,10.75,0,.06*i,0);K.crate(b,.46,.30,.36,i%2?GRN2:OLV);b.pop()}
   b.pop();
@@ -180,7 +183,7 @@ function arms(b){
 function yard(b){
   b.at(9.8,S,19.0);K.windsock(b,6.0,GRN2,[SIGNRED,ROADPAINT]);b.pop();
   const fx=-13.4,fz=-10.4;b.post(fx,S-.05,fz,.24,.32,CONCRETE,18,.03);b.post(fx,S+.2,fz,.055,8.6,shade(WHT,.65,{r:.5}),14,.01);b.post(fx,S+8.8,fz,.09,.12,BR,12,.05);
-  b.at(fx-.05,S+7.0,fz,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
+  b.at(fx-.05,S+7.0,fz,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),K.FLAGBLUE,shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
   // stores between the hut and the workshop, drums by the fence
   for(const[x,z,w,h,d,m,y,r]of[[-13.4,-18.5,1.1,.55,.7,GRN2,0,.1],[-13.4,-18.5,.9,.4,.55,OLV,.56,.02],[-12.1,-18.5,.9,.5,.6,OLV,0,-.1]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const[x,z]of[[-15.8,-19.0],[-15.15,-18.95],[-15.5,-18.3]])K.barrel(b,x,S,z,GRN);for(let i=0;i<4;i++){b.at(1.0-i*.21,S,18.9,0,PI/2,0);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
@@ -191,7 +194,7 @@ function yard(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['pad',pad],['workshop',workshop],['control_hut',hut],['workshop_inside',inside],['fuel_point',fuel],['weapon_store',arms],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -215,4 +218,4 @@ export function build(){
   const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put(text('ВП-1'),1.05,.24,FX+.1915,DH+.16,SZ,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(PAD[0],0,PAD[1]);root.add(spawn);
-  return{root,spawn,moving,radars:[{node:spin,name:'wind_gauge',axis:'y',speed:2.6}]}}
+  return{root,sheets:surfacesReady(),bed:[MORTAR,BRICK],spawn,moving,radars:[{node:spin,name:'wind_gauge',axis:'y',speed:2.6}]}}

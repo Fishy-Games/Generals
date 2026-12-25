@@ -3,9 +3,8 @@
 // under one metal roof, a steel gallery with outside stairs, an air conditioner for every room, cleaning benches under netting,
 // a pull-up frame, a small sandbagged training corner and a painted square where platoons line up.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -16,7 +15,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:25,look:3.4,soft:2.2},
   sources:['https://www.seabox.com/products/detail/SB861.9.CHU-2M-accommodations-module-2m','https://www.army.mil/article/263726/usag_wiesbaden_containerized_housing_units_provide_soldier_billeting_solutions','https://www.mod-sales.com/stock/hesco-concertainer-mil-1'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real building. Each living module follows the published outside size of a 20-foot housing unit (6.10 x 2.44 x 2.90 m) and the earth baskets follow theirs. Everything else is our own estimate',
     'Only the bunk room behind the double door has an inside. The other rooms are closed, with dark glass',
     'The room doors, the stairs and the targets do not move',
@@ -25,7 +24,7 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK}=K,{PI}=Math,NAVY=shade(GLASS,2.0,{r:.95,m:0}),STRIPE=shade(RED,1.25,{r:.95}),CLOTHWHITE=shade(WHT,.85,{r:.95}),MARK=shade(WHT,.62,{r:.95,p:.5}),ROOFING=mix(TAN,WHT,.22,{r:.8,p:.5});
+const {shade,mix,onWall}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI}=Math,SACK=on(K.SANDBAG,CANVAS),NAVY=shade(GLASS,2.0,{r:.95,m:0}),STRIPE=shade(RED,1.25,{r:.95}),CLOTHWHITE=shade(WHT,.85,{r:.95}),MARK=shade(WHT,.62,{r:.95,p:.5}),ROOFING=mix(TAN,WHT,.22,{r:.8,p:.5});
 
 // ---------- the main sizes
 const S=.16;                                // top of the slab
@@ -141,7 +140,7 @@ function services(b){
 
 function yard(b){
   // training corner: sandbags on two sides, steel targets, a firing bench of bags
-  K.sandbags(b,[[2.6,-9.35],[7.4,-9.35],[7.4,-7.0]],7,{y:S,seed:21,seg:7});K.sandbags(b,[[3.0,-7.15],[4.4,-7.15]],4,{y:S,seed:25,seg:7});
+  K.sandbags(b,[[2.6,-9.35],[7.4,-9.35],[7.4,-7.0]],7,{y:S,seed:21,seg:7,mat:SACK});K.sandbags(b,[[3.0,-7.15],[4.4,-7.15]],4,{y:S,seed:25,seg:7,mat:SACK});
   for(const[x,z,h,r]of[[6.75,-8.75,1.60,PI*.86],[6.85,-8.0,1.45,PI],[6.0,-8.95,1.55,PI*.62]]){b.at(x,S,z,0,r,0);K.target(b,shade(OLV,1.25),{h});b.pop()}
   b.at(3.6,S,-8.65,0,.1,0);K.crate(b,.9,.36,.42,OLV);b.pop();b.at(4.45,S,-8.8,0,-.2,0);K.crate(b,.6,.28,.34,CAN2);b.pop();b.at(2.85,S,-8.4,0,.5,0);K.jerryCan(b,OLV);b.pop();
   // pull-up frame at the end of the square, on a bed of sand
@@ -165,7 +164,7 @@ function leaf(s){const b=new Builder(),w=DW/2-.012,z=s*(w/2+.006),y=S+DH/2+.01,h
   b.box(x-.055,S+1.08,z,.04,.05,w-.2,.008,STEEL);for(const k of[.3,1.2,2.1])b.post(HX,S+k-.08,s*(DW/2-.002),.020,.16,STEEL,9,.003);for(const k of[.3,1.2,2.1])b.box(HX-.045,S+k,s*(DW/2-.05),.07,.12,.09,.004,STEEL);if(s<0)b.box(x+.034,y,-.01,.012,h-.05,.07,.003,TAN2);return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['block',block],['roof',roof],['gallery',gallery],['bunk_room',bunkRoom],['services',services],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -175,7 +174,7 @@ export function build(){
     onWall(b,'front',XF,S,0,b=>{K.frame(b,-DW/2,DW/2,0,DH,TAN2,{sill:false,w:.13,d:.17});for(const s of[-1,1]){b.at(s*1.36,2.12,0);K.bulkhead(b);b.pop()}b.box(-1.32,1.25,.05,.16,.24,.07,.010,DARK);b.box(-1.32,1.29,.088,.10,.07,.008,.002,WHT)})}),'entrance'));
   copies('bunk',shape(b=>K.bunk(b,{seed:4})),[[-2.75,S,2.52,PI/2],[-4.65,S,2.52,PI/2],[-2.75,S,-2.52,-PI/2],[-4.65,S,-2.52,-PI/2]]);
   copies('cleaning_bench',shape(b=>K.cleaningBench(b,TAN2,DARK)),[[3.7,S,4.6,PI/2],[3.7,S,7.2,PI/2],[6.1,S,4.6,PI/2],[6.1,S,7.2,PI/2]]);
-  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-9.05,S,-6.2,PI/2],[-9.05,S,-.6,PI/2],[-9.05,S,5.0,PI/2]]);
+  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2,lip:true})),[[-9.05,S,-6.2,PI/2],[-9.05,S,-.6,PI/2],[-9.05,S,5.0,PI/2]]);
   copies('air_conditioner',shape(b=>K.acUnit(b,TAN,TAN2)),[[-7.75,S,-5.2,-PI/2],[-7.75,S,4.4,-PI/2]]);
   copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-7.85,S,0-.4,PI/2]]);
   copies('floodlight',shape(b=>K.floodlight(b,4.8,TAN2)),[[7.5,S,9.2,.6],[1.5,S,-9.2,-.3],[-9.2,S,9.2,PI-.4]]);
@@ -190,4 +189,4 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('BARRACKS',1.8,.32,XG+.0565,F1-.17,0,PI/2,3);put('BLDG 12',2.2,.62,-3.6,F1+1.62,Z+.0615,0,7);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(8.9,0,0);root.add(spawn);centre();
-  return{root,spawn,moving,radars:[]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[]}}
