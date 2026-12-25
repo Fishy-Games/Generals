@@ -42,6 +42,9 @@ import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
+import { openBugForm } from './report.js';
+import { story } from './endchart.js';
+import { clock } from './history.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -342,6 +345,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   waiting = false;
   side = set.side;
   match = riverMatch({ seed });
+  match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   laying = null;
   place.hidden = true;
@@ -392,9 +396,13 @@ function finish() {
   ]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
     .join('');
+  $('story').innerHTML = story(match, side);
   e.hidden = false;
   setMode('over');
-  $('again').focus();
+  // a phone screen is shorter than all of it, and must not jump past the top
+  $('again').focus({ preventScroll: true });
+  // both panels, or the last battle's scrolling hides the sentence
+  e.firstChild.scrollTop = $('story').scrollTop = 0;
 }
 const leave = () => {
   $('end').hidden = $('paused').hidden = true;
@@ -413,6 +421,8 @@ const pause = on => {
 };
 $('pause').onclick = () => pause(true);
 $('resume').onclick = () => pause(false);
+$('bug').onclick = () =>
+  openBugForm({ ...set, side, level: LEVELS[set.level].name, seed: match.seed, time: match.t, low: LOW });
 for (const b of all('[data-pause]'))
   b.onclick = () => {
     $('paused').hidden = true;
@@ -476,7 +486,6 @@ addEventListener('visibilitychange', () => {
 });
 
 // ---------- what the player is told
-const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 let hush = 0;
 function tell(s, bad) {
   const e = $('say');
@@ -1004,7 +1013,7 @@ function hear() {
       if (!visible(match, u, side) && u.side !== side) continue;
       const l = army.look(u);
       fx.explode(army.middle(u, A).clone(), T.house ? 3 : T.move === 'air' ? 1 : 1.15);
-      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 400 : 60, T.house ? 2.4 : 1);
+      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 34 : 60, T.house ? 2.4 : 1);
       if (u.side === side) {
         hud.ping(u.x, u.z);
         tell(`${T.house ? T.name[side] : T.role} lost`, true);
