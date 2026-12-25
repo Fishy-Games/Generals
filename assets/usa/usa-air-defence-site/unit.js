@@ -2,9 +2,8 @@
 // Our own layout of real equipment: a Patriot launching station and its flat-faced radar, each on a two-axle semi-trailer with its
 // jacks down, a small Sentinel search radar that turns, a field generator, and a ring of earth-filled wire baskets with a gate.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:21,look:2.7,soft:2},
   sources:['https://www.globalsecurity.org/space/library/policy/army/fm/3-01-85/appb.htm','https://armyrecognition.com/patriot_mim-104_vehicles_systems_us_army_uk/m901_launching_station_launcher_unit_patriot_m983_data_sheet_specifications_information_description.html','https://www.radartutorial.eu/19.kartei/06.missile/karte003.en.html','https://man.fas.org/dod-101/sys/land/sentinel.htm'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'Published: launcher on its trailer 10.26 m long and 3.99 m high with missiles, trailer 10.24 m long and 1.57 m high, each box 6.10 x 1.09 x 0.99 m, main radar face 2.44 m across. Everything else is judged by eye, including the 38 degree launch angle',
     'The menu says "Doors open". A Patriot site has no doors: that choice turns and raises the launcher',
     'The covers on the four boxes do not open. On the real one the missile bursts through its cover',
@@ -26,6 +25,9 @@ export const meta={
     'The missiles inside the boxes are not modelled','The flag does not move in the wind','No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main,.6),TAN2=K.still(PAINT.usa.dark,.65),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const BAGCLOTH=on(K.SANDBAG,CANVAS);
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
 const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,EARTH}=K,{PI,cos,sin}=Math,NAVY=shade(GLASS,2.0,{r:.95,m:0}),STRIPE=shade(RED,1.25,{r:.95}),CLOTHWHITE=shade(WHT,.85,{r:.95}),FACEPLATE=mix(TAN,WHT,.16,{r:.78,p:.25});
 
 // ---------- the main sizes
@@ -180,7 +182,7 @@ function yard(b){
   for(const[z,w]of[[-3.9,3.2],[3.9,3.2]])for(let i=0;i<w/.13;i++)K.torus(b,7.42,S+1.37+.24,z-w/2+i*.13,.23,.006,STEEL,(i%2?.16:-.16),0,0,10);
   for(const z of[-2.55,2.55]){b.at(6.55,S-.02,z);K.bollard(b,TAN2);b.pop()}
   // guard position of sandbags beside the gate, with crates behind it
-  K.sandbags(b,[[6.55,-3.0],[4.75,-3.0]],6,{y:S,seed:3});K.sandbags(b,[[6.7,-3.15],[6.7,-5.2]],8,{y:S,seed:4});
+  K.sandbags(b,[[6.55,-3.0],[4.75,-3.0]],6,{y:S,seed:3,mat:BAGCLOTH});K.sandbags(b,[[6.7,-3.15],[6.7,-5.2]],8,{y:S,seed:4,mat:BAGCLOTH});
   for(const[x,z,w,h,d,m,y,r]of[[4.95,-5.15,1.1,.45,.6,OLV,0,.05],[4.95,-5.15,1.0,.36,.5,CAN2,.45,-.06],[3.75,-5.1,.9,.6,.7,TAN2,0,-.08],[-6.2,-.1,.9,.55,.8,OLV,0,.05],[-6.2,-.1,.8,.4,.6,CAN2,.55,-.1],[2.95,5.0,1.2,.62,.7,OLV,0,.06],[2.95,5.0,1.0,.42,.55,TAN2,.62,-.05]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const[x,z]of[[-6.3,-4.95],[-5.65,-5.1],[1.75,5.05]])K.barrel(b,x,S,z,OLV);for(let i=0;i<4;i++){b.at(-.85+i*.02,S,4.75+i*.20);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
   // steps up to the radar shelter
@@ -193,11 +195,11 @@ function yard(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   const copies=(name,g,list,to=root,o=[0,0,0])=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x-o[0],y-o[1],z-o[2]);m.rotation.y=r;to.add(m)});
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
-  root.add(mk(shape(slab),'slab'));copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-5.18,S,-6.3],[.40,S,-6.3,PI],[-5.18,S,6.3],[.40,S,6.3,PI],[-7.42,S,-2.88,PI/2],[-7.42,S,2.88,PI/2],[-7.42,S+1.40,-3.4,PI/2]]);
-  copies('basket_end',shape(b=>K.basketWall(b,3,{seed:7})),[[4.90,S,-6.3],[4.90,S,6.3],[7.42,S,-3.95,PI/2],[7.42,S,3.95,PI/2]]);
+  root.add(mk(shape(slab),'slab'));copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2,lip:true})),[[-5.18,S,-6.3],[.40,S,-6.3,PI],[-5.18,S,6.3],[.40,S,6.3,PI],[-7.42,S,-2.88,PI/2],[-7.42,S,2.88,PI/2],[-7.42,S+1.40,-3.4,PI/2]]);
+  copies('basket_end',shape(b=>K.basketWall(b,3,{seed:7,lip:true})),[[4.90,S,-6.3],[4.90,S,6.3],[7.42,S,-3.95,PI/2],[7.42,S,3.95,PI/2]]);
   copies('trailer',shape(trailer),[[LX,S,LZ],[RX,S,RZ,PI]]);copies('wheel',shape(wheel),[[LX,LZ,1],[RX,RZ,-1]].flatMap(([x,z,k])=>[-3.6,-2.3].flatMap(a=>[1,-1].map(s=>[x+a*k,S+.53,z+s*.90,s>0?PI:0]))));
   root.add(mk(shape(radarSet),'radar_set'),mk(shape(launcherBase),'launcher_base'));
   // launcher: turntable, then the frame with the boxes, then the rams
@@ -214,4 +216,4 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed,to=root,o=[0,0,0])=>{const d=decal(text(t),w,h,256,seed);d.position.set(x-o[0],y-o[1],z-o[2]);d.rotation.y=r;to.add(d)};
   put('LS-1',.50,.21,LX+3.55,NECK+.42,LZ+.8255,0,3);put('RS-1',.72,.30,(RX-2.35+RX+2.55)/2+1.8,DECK+.58,RZ+1.3305,0,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(8.3,0,0);root.add(spawn);
-  return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:3.1}]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:3.1}]}}

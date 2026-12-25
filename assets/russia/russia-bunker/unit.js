@@ -3,9 +3,8 @@
 // chamfered roof, a deep doorway with a steel door, and earth heaped against the three sides that face the enemy.
 // The door is on +x, where the squad walks in and out. The slits look the other three ways.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal,flagRussia} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as F from '../../../core/base-bunker.js';
 
@@ -16,15 +15,17 @@ export const meta={
   shelter:[0,-5],              // no running gear to keep dark
   view:{close:11,look:1.35,soft:1.6},
   sources:['https://military-review.com/12545607-prefabricated-reinforced-concrete-pillboxes','https://en.wikipedia.org/wiki/Bunker','https://www.wikipedia.org/wiki/Pillbox_(military)'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'An original design, not a real building. The walls are 0.6 to 0.85 m thick, inside the 0.6 to 0.9 m published for pillboxes. Everything else is our own estimate',
     'Only the steel door moves. The slits have no shutters',
     'Lamps are pale surfaces. They do not give off light, and the stove does not smoke',
     'No soldiers are shown inside, and no damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,olive:OLV,canvas:CANV,canvasDark:CAN2,tailLight:RED,headLight:WHT}=MAT;
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
 const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,EARTH}=K,{PI,sin,cos,min,max}=Math;
-const CAST=mix(GRN,CONCRETE,.13,{r:.92,p:.26}),CAP=mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),SOIL=shade(EARTH,1.15),WOOD=shade(CANV,.8);
+const CAST=on(mix(GRN,CONCRETE,.13,{r:.92,p:.26}),CAST_SHEET),CAP=on(mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),CAST_SHEET),SOIL=shade(EARTH,1.15),WOOD=shade(CANV,.8);
 
 // ---------- the main sizes
 const S=.10,FL=S+.06,C=2.30;                 // top of the slab, top of the floor boards the men stand on, ceiling
@@ -61,7 +62,7 @@ function roof(b){
   // earth and grass thrown over the back half, held by a row of bags
   const y=C+.50,top=(u,v)=>{const x=-2.32+u*2.75,z=(.5-v)*3.75*(1-.16*max(0,.35-u)/.35);return[x,y+.02+.20*max(0,sin(PI*u)*sin(PI*v))**.6+.02*sin(x*4+z*2.3)-.05*(1-max(0,sin(PI*u)*sin(PI*v))**.5),z]};
   K.surface(b,top,18,20,SOIL);low(b,.45,(u,v)=>top(.05+u*.9,.05+v*.9),1000,[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2),shade(OLV,1.3)],9);
-  K.sandbags(b,[[.52,-1.85],[.52,1.85]],2,{y:y-.02,seed:83,mat:shade(CAN2,1.15)});
+  K.sandbags(b,[[.52,-1.85],[.52,1.85]],2,{y:y-.02,seed:83,mat:on(shade(CAN2,1.15),CANVAS)});
   // periscope, vents, stove pipe, aerial, lifting loops
   b.at(1.45,y,-.95);b.post(0,0,0,.20,.06,GRN2,18,.012);b.post(0,.05,0,.12,.30,GRN,16,.01);b.box(.0,.42,0,.24,.17,.22,.022,GRN);b.box(-.122,.43,0,.01,.09,.15,.002,MAT.glass);b.pop();
   b.at(1.3,y-.02,1.05);F.ventPipe(b,.55,.07,GRN2);b.pop();b.at(2.0,y-.02,-1.35);F.ventPipe(b,.32,.10,GRN2);b.pop();
@@ -76,7 +77,7 @@ function berm(b){
   K.surface(b,(u,v)=>bank(1-u,v),56,12,SOIL);low(b,.62,(u,v)=>bank(u,.22+v*.74),4000,[shade(CANV,2.0),shade(CANV,1.6),shade(CANV,1.2),shade(OLV,1.3)],5);
   // retaining walls at both ends of the bank
   for(const s of[-1,1])b.at(2.28,0,s*2.36,0,-s*PI/2,0).prism([[0,-.5],[1.32,-.5],[1.32,.22],[.95,.55],[.30,1.24],[0,1.24]],-.12,.12,.025,CAST).pop();
-  K.sandbags(b,[[-2.94,-1.5],[-2.94,1.5]],1,{y:.98,seed:44,mat:shade(CAN2,1.1)});
+  K.sandbags(b,[[-2.94,-1.5],[-2.94,1.5]],1,{y:.98,seed:44,mat:on(shade(CAN2,1.1),CANVAS)});
 }
 // the deep doorway and what stands beside it
 function front(b){
@@ -88,7 +89,7 @@ function front(b){
   onWall(b,'front',3.0,1.95,.95,b=>K.bulkhead(b));onWall(b,'front',3.0,1.35,-1.42,b=>{b.box(0,0,.06,.26,.36,.12,.014,GRN2);b.box(0,0,.125,.19,.28,.012,.005,GRN);b.box(.07,0,.137,.02,.07,.012,.003,STEEL);K.line(b,[[0,.18,.05],[0,.92,.05]],.016,STEEL);K.line(b,[[0,-.18,.05],[0,-1.22,.05]],.016,RUB)});
   const G=shade(OLV,.95);b.at(3.36,S,1.25,0,PI/2-.05,0);K.crate(b,.86,.34,.42,G);b.pop();b.at(3.36,S+.345,1.18,0,PI/2+.06,0);K.crate(b,.62,.28,.36,GRN2);b.pop();b.at(3.36,S+.345,1.62,0,PI/2,0);F.ammoTin(b,G);b.pop();
   K.barrel(b,3.38,S,2.12,GRN2);
-  K.sandbags(b,[[3.10,-1.95],[3.62,-1.95],[3.62,-2.68]],5,{y:S,seed:91,mat:shade(CAN2,1.15)});
+  K.sandbags(b,[[3.10,-1.95],[3.62,-1.95],[3.62,-2.68]],5,{y:S,seed:91,mat:on(shade(CAN2,1.15),CANVAS)});
 }
 // the fighting room, 4.45 x 3.5 m: green below, whitewash above, darker than outside because little daylight comes in
 function room(b){
@@ -116,7 +117,7 @@ function room(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['walls',walls],['roof',roof],['bank',berm],['front',front],['room',room]])root.add(mk(shape(f),n));
   const g=shape(frameUnit);[...SIDE.flatMap(x=>[[x,ZI,0],[x,-ZI,PI]]),...BACK.map(z=>[XB,z,-PI/2])].forEach(([x,z,r],i)=>{const m=mk(g,`slit_frame_${i+1}`);m.position.set(x,0,z);m.rotation.y=r;root.add(m)});
@@ -127,4 +128,4 @@ export function build(){
   put(flagRussia(.30,.20),HX+.0315,1.38,DZ-.08);put(decal((g,w,h)=>{g.fillStyle='#b9b5a4';g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('07',w/2,h/2)},.34,.26,256,6),HX+.0315,.72,DZ);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(4.65,0,DZ);root.add(spawn);
   root.children.forEach(c=>c.position.x-=.15);
-  return{root,spawn,moving,radars:[]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[]}}

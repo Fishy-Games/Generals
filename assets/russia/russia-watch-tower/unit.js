@@ -2,9 +2,8 @@
 // Our own design, put together from real things: four leaning cast concrete legs tied by beams, a timber platform on steel girders,
 // a cab of ribbed sheet steel under a four-sided metal roof, sandbags and hung armour plates, a searchlight and warning horns.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import {searchlight,hornPole,cabWall} from '../../../core/base-watch-tower.js';
 
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],              // no running gear to keep dark
   view:{close:15.8,look:5.5,soft:1.4},
   sources:['https://www.army-technology.com/products/mantis-guard-tower/','https://en.wikipedia.org/wiki/Watchtower'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'An original design, not a real tower. No source gives sizes for a Russian post like this one, so its sizes are our own estimate, drawn round steps, railings and doors of human size. Real guard towers reach 10 m',
     'The slots of the cab have no glass. Their steel flaps are fixed open',
     'The searchlight and the lamps are pale surfaces. They do not give off light',
@@ -23,8 +22,10 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos}=Math,BAGS=shade(CAN2,1.15),WOOD=shade(CANV,.62),WOOD2=shade(CANV,.50);
-const CAST=mix(GRN,CONCRETE,.42,{r:.93,p:.35});
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,mix,onWall,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos}=Math,BAGS=on(shade(CAN2,1.15),CANVAS),WOOD=shade(CANV,.62),WOOD2=shade(CANV,.50);
+const CAST=on(mix(GRN,CONCRETE,.42,{r:.93,p:.35}),CAST_SHEET);
 
 // ---------- the main sizes
 const S=.14,F=6.62,MID=S+18*.18;                       // slab, platform floor, landing half way
@@ -113,7 +114,7 @@ function doorLeaf(){const b=new Builder(),w=DOOR[1]-DOOR[0]-.02,m=(DOOR[0]+DOOR[
   for(const s of[-1,1]){b.bar([DOOR[0]+.10,F+.95,z+s*.07],[DOOR[0]+.10,F+1.17,z+s*.07],.011,STEEL,6);for(const y of[.95,1.17])b.bar([DOOR[0]+.10,F+y,z],[DOOR[0]+.10,F+y,z+s*.07],.011,STEEL,6)}return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['legs',legs],['platform',platform],['cab',cab],['cab_inside',inside],['stairs',stairway],['kit',kit]])root.add(mk(shape(f),n));
   const hx=DOOR[1]-.01,hz=C[3]+.05,door=K.hinged(root,mk(doorLeaf(),''),'cab_door',[hx,0,hz]);
@@ -122,4 +123,4 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};put('В-1',.70,.42,P[1]+.0215,F+.50,P[2]+.52+1.99,PI/2,3);
   // the stairs take one side: move everything so the slab's middle sits on the origin
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.7,0,1.4);root.add(spawn);root.children.forEach(c=>c.position.z-=.55);
-  return{root,spawn,moving:[{node:door,name:'cab_door',axis:[0,1,0],limits:[0,95],moves:{doors:[[0,0],[1,95]]}}],radars:[{node:spin,name:'searchlight',axis:'y',speed:.35}]}}
+  return{root,sheets:surfacesReady(),spawn,moving:[{node:door,name:'cab_door',axis:[0,1,0],limits:[0,95],moves:{doors:[[0,0],[1,95]]}}],radars:[{node:spin,name:'searchlight',axis:'y',speed:.35}]}}

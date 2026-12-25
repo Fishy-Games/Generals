@@ -2,9 +2,8 @@
 // Our own layout of real equipment: a launcher of the 5P85 type whose four round tubes stand upright to fire, an engagement radar with a
 // flat leaning face on a turntable cabin, a search radar that turns on a steel tower, a control cabin, concrete fencing and an earth bank.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -14,7 +13,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:22,look:3.2,soft:2},
   sources:['https://ausairpower.net/APA-S-300PMU-TEL-TL.html','https://ausairpower.net/APA-S-400-Triumf.html','https://ausairpower.net/APA-Engagement-Fire-Control.html','https://www.radartutorial.eu/19.kartei/06.missile/karte005.en.html','https://armyrecognition.com/military-products/army/radars/air-defense-radars/96n6-92n6e-grave-stone-radar','https://www.globalsecurity.org/military/world/russia//s-300pmu2.htm','https://en.missilery.info/node/13476'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'Published: the missile is 7.5 m long and 0.52 m thick, four tubes on a boom that pivots at one end, U-shaped cable plugs at the top, upright launch. The engagement radar on its truck is 12.7 m long, 3.0 m wide and 3.29 m high; here its cabin stands on a concrete base without the truck. We found no published size for the tubes, the trailer or the radar faces. The tubes are 7.9 m long and 0.96 m thick, drawn round the missile, and the rest is judged by eye',
     'The launcher trailer is shortened: the real one is longer in front, where the truck couples up',
     'The menu says "Doors open". A missile site has no doors: that choice stands the tubes upright',
@@ -26,7 +25,9 @@ export const meta={
     'The missiles inside the tubes are not modelled','The flag and the netting do not move in the wind','No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.45),GRN2=K.still(PAINT.russia.dark,.5),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,EARTH}=K,{PI,cos,sin,min,max}=Math,TUBE=shade(GRN,1.12),FACEPLATE=mix(GRN,WHT,.10,{r:.8,p:.2}),SOIL=shade(EARTH,1.15),CAST=mix(GRN,CONCRETE,.62,{r:.94,p:.4});
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,EARTH}=K,{PI,cos,sin,min,max}=Math,TUBE=shade(GRN,1.12),FACEPLATE=mix(GRN,WHT,.10,{r:.8,p:.2}),SOIL=shade(EARTH,1.15),CAST=on(mix(GRN,CONCRETE,.62,{r:.94,p:.4}),CAST_SHEET);
 
 // ---------- the main sizes
 const S=.16;                            // top of the slab
@@ -57,7 +58,7 @@ function berm(b){
   const h=1.66;for(let i=0;i<6;i++){const x=-7.9+(i+.5)*2.21;b.box(x,S+h/2,4.54,2.19,h,.16,.018,shade(CAST,.94+(i%3)*.05));for(const y of[.45,1.15])b.box(x,S+y,4.45,1.9,.05,.04,.008,shade(CAST,.85))}for(let i=0;i<7;i++)b.box(-7.86+i*2.205,S+h/2+.02,4.42,.20,h+.04,.16,.018,CAST);
   b.box(5.87,S+h/2,2.70,.16,h,2.72,.018,CAST);b.at(5.62,S+h/2,4.30,0,PI/4,0).box(0,0,0,.92,h,.16,.018,CAST).pop();for(const z of[1.45,2.75,4.0])b.box(5.76,S+h/2+.02,z,.16,h+.04,.20,.018,CAST);
   const pr=[[0,S-.3],[2.02,S-.3],[2.02,.45],[1.5,.85],[.7,1.62],[.2,1.86],[0,1.86]];b.at(5.86,0,1.35).prism(pr,-.12,.06,.02,CAST).pop();b.at(-7.9,0,4.55,0,-PI/2,0).prism(pr.map(([x,y])=>[x*1.17,y]),-.06,.12,.02,CAST).pop();
-  K.sandbags(b,[[-3.2,4.95],[4.9,4.95]],2,{y:S+1.42,seed:40,mat:shade(CAN2,1.1)});K.sandbags(b,[[6.25,3.9],[6.25,1.6]],2,{y:S+1.42,seed:41,mat:shade(CAN2,1.1)});
+  K.sandbags(b,[[-3.2,4.95],[4.9,4.95]],2,{y:S+1.42,seed:40,mat:on(shade(CAN2,1.1),CANVAS)});K.sandbags(b,[[6.25,3.9],[6.25,1.6]],2,{y:S+1.42,seed:41,mat:on(shade(CAN2,1.1),CANVAS)});
 }
 
 // ---------- launcher trailer, everything that stays still
@@ -166,16 +167,16 @@ function yard(b){
   // stores along the left fence and by the gate
   for(const[X,Z,ww,hh,d,m,y,r]of[[.9,-5.95,1.2,.55,.7,GRN2,0,.04],[.9,-5.95,1.0,.4,.55,OLV,.56,-.05],[2.4,-5.95,1.3,.5,.6,OLV,0,-.04],[4.0,-5.85,.9,.6,.7,GRN2,0,.1],[4.6,.75,.0001,.0001,.0001,OLV,-9,0],[-7.0,-.35,.9,.45,.6,OLV,0,.1],[-7.0,-.35,.8,.38,.5,GRN2,.46,-.08]].filter(a=>a[2]>.01)){b.at(X,S+y,Z,0,r,0);K.crate(b,ww,hh,d,m);b.pop()}
   for(const[X,Z]of[[5.1,-6.0],[5.7,-5.85],[5.35,-5.35]])K.barrel(b,X,S,Z,GRN);
-  K.sandbags(b,[[6.4,-3.15],[5.0,-3.15]],6,{y:S,seed:18,mat:shade(CAN2,1.15)});K.sandbags(b,[[6.75,-3.2],[6.75,-4.9]],7,{y:S,seed:17,mat:shade(CAN2,1.15)});
+  K.sandbags(b,[[6.4,-3.15],[5.0,-3.15]],6,{y:S,seed:18,mat:on(shade(CAN2,1.15),CANVAS)});K.sandbags(b,[[6.75,-3.2],[6.75,-4.9]],7,{y:S,seed:17,mat:on(shade(CAN2,1.15),CANVAS)});
   // cables
   K.cables(b,[[-3.2,-3.0],[-2.4,-2.7],[-.2,-2.75],[1.0,-3.1]],S,4,.03);K.cables(b,[[-3.3,-2.7],[-2.9,-1.6],[-2.6,-.2],[-2.2,.9]],S+.03,3,.03);K.cables(b,[[-3.4,-5.4],[-3.4,-4.4],[-3.5,-3.8]],S,3,.03);
   // flag pole
   b.post(6.3,S-.05,-4.8,.22,.30,CONCRETE,18,.03);b.post(6.3,S+.2,-4.8,.055,7.8,shade(WHT,.65,{r:.5}),14,.01);b.post(6.3,S+8.0,-4.8,.09,.12,MAT.brass,12,.05);b.bar([6.36,1.2,-4.8],[6.36,8.0,-4.8],.006,STRAP,4);
-  b.at(6.25,S+6.25,-4.8,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.4,1.5,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
+  b.at(6.25,S+6.25,-4.8,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),K.FLAGBLUE,shade(WHT,.85,{r:.95})];K.flag(b,2.4,1.5,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   const copies=(name,g,list,to=root,o=[0,0,0])=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x-o[0],y-o[1],z-o[2]);m.rotation.y=r;to.add(m)});
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['earth_bank',berm],['launcher_base',launcherBase],['radar_base',radarBase],['tower',tower]])root.add(mk(shape(f),n));
@@ -196,4 +197,4 @@ export function build(){
   const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put(star,.62,.62,6.05,S+1.62,GZ-1.7+.0265,0,9);put(text('21'),.55,.34,-6.05,2.62-.42,-3.35+1.1765,0,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(8.3,0,GZ);root.add(spawn);
-  return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.9}]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.9}]}}
