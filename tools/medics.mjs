@@ -1,0 +1,42 @@
+// Tests medics and field hospitals with the battle's own rules, without drawing. npm run check runs it. Alone: node tools/medics.mjs
+import {riverMatch} from '../core/game/river.js';import {makeEnemy} from '../core/game/enemy.js';import {step,order,spawn,wreck,men} from '../core/game/match.js';import {spec,SPECS} from '../core/game/rules.js';import {full} from '../core/game/ammo.js';import {at} from '../core/game/base.js';import {pathToFileURL} from 'node:url';
+export function test(){const er=[],ok=(c,m)=>c||er.push(m),run=(m,until,most)=>{const t=m.t;while(m.t-t<most&&!until())step(m);return m.t-t},about=(a,b,by)=>Math.abs(a-b)<=by;
+  const fresh=(money=1e5)=>{const m=riverMatch({seed:'medics'});m.sides[0].money=money;return[m,m.units[0]]},add=(m,side,type,x,z,turn=0)=>spawn(m,{side,type,x,z,turn}),
+    house=(m,type,a,b,side=0)=>{const c=m.units[side],[x,z]=at(c,a,b),h=add(m,side,type,x,z,c.turn);m.nav.block(x,z,...spec(h).house.map(v=>v+3),h.turn,h.id);return h},far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  // ---------- medics in the field, on both sides
+  for(const side of[0,1]){const[m]=fresh(),med=add(m,side,'medic',300,300),a=add(m,side,'squad',308,300),b=add(m,side,'squad',292,300),gone=add(m,side,'squad',340,300),per=spec(a).health/spec(a).men;
+    for(const u of[a,b,gone])u.health=per*4.1;const spot=[med.x,med.z];run(m,()=>0,2);
+    ok(a.health>per*4.1!==b.health>per*4.1,'a medic team does not heal one squad at a time');run(m,()=>a.health===per*5&&b.health===per*5,20);
+    ok(a.health===per*5&&b.health===per*5,`medics did not heal two hurt squads: ${a.health} ${b.health}`);ok(gone.health===per*4.1,'a squad out of reach was healed');ok(far(med,{x:spot[0],z:spot[1]})<1,'medics walked off by themselves');}
+  // a badly hurt soldier takes about 5 seconds, and men who fell long ago stay fallen
+  {const[m]=fresh(),a=add(m,0,'squad',308,300),per=spec(a).health/spec(a).men;a.health=per*2.01;run(m,()=>0,11);add(m,0,'medic',300,300);const took=run(m,()=>a.health>=per*3,30);ok(about(took,5,1),`healing a badly hurt soldier took ${took.toFixed(1)} s`);run(m,()=>0,15);ok(a.health===per*3&&men(a)===3,`medics replaced men who are lost: ${men(a)} men`)}
+  // a man who has just fallen is saved, within 10 seconds
+  {const[m]=fresh(),med=add(m,0,'medic',300,300),a=add(m,0,'squad',308,300),per=spec(a).health/spec(a).men;run(m,()=>0,1);wreck(m,a,per);ok(men(a)===4,'no man fell');run(m,()=>a.health===per*5,20);ok(men(a)===5&&a.health===per*5,`a fallen man was not saved: ${men(a)} men`);
+    wreck(m,a,per);med.x=400;run(m,()=>0,11);med.x=300;run(m,()=>0,8);ok(men(a)===4,'a man was saved long after he fell')}
+  // no healing on the move, and no shooting while healing
+  {const[m]=fresh(),med=add(m,0,'medic',300,300),a=add(m,0,'squad',308,300),per=spec(a).health/spec(a).men;a.health=per*4.1;order(m,0,{kind:'move',ids:[med.id],x:300,z:380});run(m,()=>0,2);ok(a.health===per*4.1,'medics heal while they walk');
+    const[n]=fresh(),d=add(n,0,'medic',300,300),s=add(n,0,'squad',308,300),foe=add(n,1,'engineer',220,300);foe.order={kind:'hold'};foe.health=1e9;s.order={kind:'hold'};s.health=1;n.events.length=0;let shots=0;const count=()=>{for(const e of n.events.splice(0))if(e.kind==='shot'&&e.from===d.id)shots++;return 0};s.health=per*.1;run(n,count,3);ok(s.health>per*.1,'medics stop healing under fire');ok(!shots,'a medic shoots while he heals');s.x=900;run(n,count,6);ok(shots>0,'a medic with nobody to heal does not shoot')}
+  // guarding: they keep up with the squad, and do not run at the enemy
+  {const[m]=fresh(),med=add(m,0,'medic',300,300),a=add(m,0,'squad',308,300),foe=add(m,1,'engineer',308,465);foe.health=1e9;foe.order={kind:'hold'};order(m,0,{kind:'guard',ids:[med.id],target:a.id});run(m,()=>{foe.seen[0]=m.t;return 0},12);ok(far(med,a)<spec(med).heals.reach,'a guarding medic team leaves the squad to run at the enemy')}
+  // ---------- the hospital
+  for(const side of[0,1]){const[m]=fresh();m.sides[side].money=1e5;house(m,'barracks',0,70,side);const h=house(m,'hospital',0,140,side),S=m.sides[side],[x,z]=at(h,45,0),a=add(m,side,'squad',x,z),per=spec(a).health/spec(a).men,price=spec(a).cost/5*.5;
+    a.health=per*2-50;a.left.fill(1);a.clip.fill(1);const at0=S.money;order(m,side,{kind:'treat',ids:[a.id]});run(m,()=>a.in===h.id,60);ok(a.in===h.id,'a squad does not walk into the hospital');
+    const inside=m.t;run(m,()=>men(a)>2,30);ok(about(m.t-inside,1+5,.5),`the first new man took ${(m.t-inside).toFixed(1)} s`);const took=run(m,()=>!a.in,60)+m.t-inside;ok(!a.in&&a.health===spec(a).health,'a squad does not come out at full strength');ok(about(m.t-inside,1+15,1),`three lost men took ${(m.t-inside).toFixed(1)} s`);ok(about(at0-S.money,3*price,.1),`three new men cost $${at0-S.money}`);ok(full(a),'a squad comes out without full ammunition');
+    run(m,()=>far(a,h)>18,30);ok(a.in===0&&far(a,h)>14,'a treated squad stays in the doorway')}
+  // two at a time, the others wait outside. Healing is free. Meeting point
+  {const[m]=fresh(),h=house(m,'hospital',0,140),[x,z]=at(h,45,0),us=[0,1,2].map(i=>add(m,0,'squad',x+i*9,z)),per=100,S=m.sides[0],money=S.money;for(const u of us)u.health=per*3.1;h.rally=at(h,60,30);order(m,0,{kind:'treat',ids:us.map(u=>u.id)});let most=0;run(m,()=>{most=Math.max(most,us.filter(u=>u.in).length);return us.every(u=>u.health===500&&!u.in)},200);
+    ok(us.every(u=>u.health===500&&!u.in),'three squads were not all treated');ok(most===2,`${most} squads inside at once`);run(m,()=>us.every(u=>u.order.kind==='idle'),90);ok(us.every(u=>Math.hypot(u.x-h.rally[0],u.z-h.rally[1])<25),'treated squads do not go to the meeting point')}
+  // without money the men are healed and wait for the rest. Without power it takes twice as long. Sent out early. The hospital lost
+  {const[m]=fresh(0),h=house(m,'hospital',0,140),[x,z]=at(h,30,0),a=add(m,0,'squad',x,z),S=m.sides[0];a.health=150;order(m,0,{kind:'treat',ids:[a.id]});run(m,()=>a.in,40);run(m,()=>0,30);ok(a.in&&a.health===200,`without money: ${a.health}`);ok(m.events.some(e=>e.kind==='no'),'nobody is told that the money ran out');
+    order(m,0,{kind:'discharge',from:h.id});run(m,()=>0,1);ok(!a.in&&a.health===200,'a squad sent out early does not come out with what it had');
+    S.money=1e5;run(m,()=>0,10);order(m,0,{kind:'treat',ids:[a.id]});run(m,()=>a.in,40);run(m,()=>0,7);const had=S.money,hp=a.health;h.health=0;h.died=m.t;run(m,()=>0,2);ok(!a.in&&a.health===hp&&S.money===had,'squads inside a lost hospital do not come out as they were')}
+  {const[m]=fresh(),h=house(m,'hospital',0,140);house(m,'factory',0,-110);const[x,z]=at(h,30,0),a=add(m,0,'squad',x,z);a.health=110;order(m,0,{kind:'treat',ids:[a.id]});run(m,()=>a.in,40);const t=m.t;run(m,()=>a.health>=200,60);ok(about(m.t-t,0.9*2*2,.6),`healing without power took ${(m.t-t).toFixed(1)} s`)}
+  {const[m]=fresh(),a=add(m,0,'squad',300,300);a.health=200;order(m,0,{kind:'treat',ids:[a.id]});step(m);ok(m.events.some(e=>e.kind==='no'),'nobody is told that there is no hospital')}
+  for(const S of SPECS){ok(S.medic.heals.time===5&&S.medic.heals.back===10,'medics: not the rules\' numbers');ok(S.hospital.one,'more than one hospital')}
+  // ---------- the computer player: it trains medics, puts up a hospital, sends hurt squads in, and medics go with a squad
+  {const[m,c]=fresh(),think=makeEnemy(m,0,'normal'),play=(until,most)=>run(m,()=>{think();return until()},most),b=house(m,'barracks',0,70);house(m,'power',0,-70);house(m,'supply',70,0);add(m,0,'engineer',c.x+40,c.z+30);m.sides[0].oil=0;const[x,z]=at(c,50,40),us=[0,1,2,3,4,5].map(i=>add(m,0,'squad',x+i*9,z));
+    play(()=>m.units.some(u=>u.side===0&&u.type==='medic'),200);const med=m.units.find(u=>u.side===0&&u.type==='medic');ok(med,'the computer trains no medics');play(()=>med?.order.kind==='guard',60);ok(med?.order.kind==='guard','the computer leaves its medics standing about');
+    m.tick+=6000;m.t=m.tick*.1;m.sides[0].money=1e5;play(()=>m.units.some(u=>u.side===0&&u.type==='hospital'&&u.built>=1),200);ok(m.units.some(u=>u.side===0&&u.type==='hospital'),'the computer builds no hospital');
+    const s=us.find(u=>u.health>0&&!u.in);if(s){s.health=150;s.target=0;s.x=x;s.z=z+20;s.order={kind:'idle'};s.path=null;play(()=>s.in||s.order.kind==='treat',30);ok(s.in||s.order.kind==='treat','the computer does not send a hurt squad to the hospital')}}
+  return er}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const er=test();er.forEach(e=>console.log('- '+e));console.log(er.length?'FAIL':'ok');process.exit(er.length?1:0)}
