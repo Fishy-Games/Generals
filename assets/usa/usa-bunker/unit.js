@@ -3,9 +3,8 @@
 // with firing slits on top of them, sandbags between the blocks, a roof of heavy timbers with boards, earth and sandbags on it.
 // The door is on +x, where the squad walks in and out. The slits look the other three ways.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal,flagPatch} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as F from '../../../core/base-bunker.js';
 
@@ -17,7 +16,7 @@ export const meta={
   shelter:[0,-5],              // no running gear to keep dark
   view:{close:11,look:1.35,soft:1.6},
   sources:['https://en.wikipedia.org/wiki/Hesco_bastion','https://www.mod-sales.com/stock/hesco-concertainer-mil-1','https://www.globalsecurity.org/military/library/policy/army/fm/5-103/CH3.HTM'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'An original design, not a real building. The 1 m baskets follow a size that is sold, and the 0.5 m of earth and sandbags on the roof follows the US Army field manual. Everything else is our own estimate',
     'Only the steel door moves. The flaps over the slits are fixed open',
     'Lamps are pale surfaces. They do not give off light',
@@ -25,8 +24,11 @@ export const meta={
     'No soldiers are shown inside, and no damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),{fitting:DARK,steel:STEEL,rubber:RUB,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const BAGCLOTH=on(K.SANDBAG,CANVAS);
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
 const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,EARTH}=K,{PI,sin,cos}=Math;
-const CAST=mix(TAN,CONCRETE,.45,{r:.94,p:.35}),WOOD=shade(CANV,.95),WOOD2=shade(CANV,.70),PLY=shade(CANV,.62),SOIL=shade(EARTH,1.1);
+const CAST=on(mix(TAN,CONCRETE,.45,{r:.94,p:.35}),CAST_SHEET),WOOD=shade(CANV,.95),WOOD2=shade(CANV,.70),PLY=shade(CANV,.62),SOIL=shade(EARTH,1.1);
 
 // ---------- the main sizes
 const S=.10,FL=S+.06;                        // top of the slab, top of the floor boards the men stand on
@@ -53,7 +55,7 @@ function baskets(b){
 function upper(b){
   const seg=(x0,x1,z0,z1)=>b.box((x0+x1)/2,(B+U)/2,(z0+z1)/2,x1-x0,U-B,z1-z0,.01,shade(SOIL,.7)),i=.17;
   for(const s of[-1,1]){const a=s>0?Z-T:-Z+i,c=s>0?Z-i:-Z+T;seg(-X+i,-2.4,a,c);seg(-.5,.2,a,c);seg(2.1,X-i,a,c);
-    const z=s*(Z-.14);K.sandbags(b,[[-.52,z],[.22,z]],7,{y:B,seed:21+s});K.sandbags(b,[[-2.38,z],[-X+.14,z],[-X+.14,s*1.93]],7,{y:B,seed:25+s});K.sandbags(b,[[2.08,z],[X-.14,z],[X-.14,s>0?.14:-1.12]],7,{y:B,seed:31+s})}
+    const z=s*(Z-.14);K.sandbags(b,[[-.52,z],[.22,z]],7,{y:B,seed:21+s,mat:BAGCLOTH});K.sandbags(b,[[-2.38,z],[-X+.14,z],[-X+.14,s*1.93]],7,{y:B,seed:25+s,mat:BAGCLOTH});K.sandbags(b,[[2.08,z],[X-.14,z],[X-.14,s>0?.14:-1.12]],7,{y:B,seed:31+s,mat:BAGCLOTH})}
   seg(X-T,X-i,.10,2);seg(X-T,X-i,-2,-1.10);
   // timbers along the top of the wall
   for(const s of[-1,1])for(const z of[Z-.12,Z-T+.10])b.box(0,(U+C)/2,s*z,2*X-.04,C-U,.18,.014,WOOD2);
@@ -63,11 +65,11 @@ function roof(b){
   for(let i=0;i<16;i++){const x=-X+.10+i*(2*X-.2)/15;b.box(x,C+.08,0,.15,.16,2*Z+.24+(i%3)*.05,.012,shade(WOOD2,.85+(i*7%5)*.07))}
   for(let i=0;i<24;i++){const z=-Z+(i+.5)*2*Z/24;b.box(0,DECK-.025,z,2*X+.10,.05,2*Z/24-.008,.004,shade(WOOD,.62+(i*5%4)*.07))}
   // sandbags round the edge, three high, and the earth inside them heaped to the middle
-  const a=X-.13,c=Z-.13;K.sandbags(b,[[a,c],[-a,c],[-a,-c],[a,-c],[a,c]],3,{y:DECK,seed:51});
+  const a=X-.13,c=Z-.13;K.sandbags(b,[[a,c],[-a,c],[-a,-c],[a,-c],[a,c]],3,{y:DECK,seed:51,mat:BAGCLOTH});
   const top=(u,v)=>{const x=(u-.5)*2*(X-.22),z=(.5-v)*2*(Z-.22);return[x,DECK+.27+.24*Math.max(0,sin(PI*u)*sin(PI*v))**.7+.030*sin(x*3.1+z*1.7)+.022*cos(z*4.3-x*2),z]};
   K.surface(b,top,26,22,SOIL);b.at(0,0,0,0,0,0,[1,.5,1]);K.turf(b,(u,v)=>{const p=top(.05+u*.9,.05+v*.9);p[1]*=2;return p},1500,[shade(CANV,1.8),shade(CANV,1.4),shade(OLV,1.2)],7);b.pop();
   // loose bags holding down the waterproof sheet, whose edge shows
-  K.sandbags(b,[[-.02,-2.6],[.08,-1.2],[.0,.4],[.12,.95]],1,{y:DECK+.36,seed:63});
+  K.sandbags(b,[[-.02,-2.6],[.08,-1.2],[.0,.4],[.12,.95]],1,{y:DECK+.36,seed:63,mat:BAGCLOTH});
   K.camoNet(b,(u,v)=>{const p=top(.04+u*.46,1.02-v*.62);const e=Math.max(0,.10-v)*10;return[p[0]-.05,p[1]+.13+.07*sin(u*9)*sin(v*8)-e*.08,p[2]]},[CAN2,CANV,TAN2,OLV],{n:1500,nu:8,nv:8,seed:4});
   for(const[x,z,h]of[[2.35,1.55,.85],[-.3,-1.9,.75]]){b.at(x,DECK+.2,z);F.ventPipe(b,h-.05,.065,TAN2);b.pop()}
   b.at(2.7,DECK+.2,-2.35);b.box(0,.05,0,.26,.14,.26,.01,TAN2);b.at(0,.1,0);K.whip(b,2.6,.05);b.pop();b.pop();b.tube([[2.7,DECK+.24,-2.25],[2.9,DECK+.42,-1.6],[3.35,DECK+.42,-1.35],[3.56,DECK+.2,-1.32],[3.57,2.2,-1.32],[3.45,1.95,-1.32]],.014,RUB,5,20);
@@ -80,7 +82,7 @@ function front(b){
   // concrete lintel with a rain strip, lamp beside the door
   b.box(X-.02,C-.045,DZ,.24,.11,DW+.42,.012,CAST);b.at(X+.09,C+.03,DZ,0,0,-.12).box(.17,0,0,.36,.03,DW+.5,.006,TAN2).pop();onWall(b,'front',X+.02,1.92,.34,b=>{b.box(0,0,-.05,.22,.32,.16,.01,TAN2);b.at(0,0,.03);K.bulkhead(b);b.pop()});
   // low sandbag wall that covers the way in from one side
-  K.sandbags(b,[[X+.22,1.02],[X+.52,1.02],[X+.52,2.7]],6,{y:S,seed:71});K.sandbags(b,[[X+.52,1.1],[X+.52,2.6]],1,{y:S+.77,seed:74});
+  K.sandbags(b,[[X+.22,1.02],[X+.52,1.02],[X+.52,2.7]],6,{y:S,seed:71,mat:BAGCLOTH});K.sandbags(b,[[X+.52,1.1],[X+.52,2.6]],1,{y:S+.77,seed:74,mat:BAGCLOTH});
   b.at(X+.35,S,-2.55,0,PI/2+.06,0);K.crate(b,.72,.36,.42,OLV);b.pop();b.at(X+.33,S+.365,-2.6,0,PI/2-.1,0);F.ammoTin(b,OLV);b.pop();b.at(X+.36,S+.365,-2.34,0,PI/2+.15,0);F.ammoTin(b,shade(OLV,.8));b.pop();for(let i=0;i<2;i++){b.at(X+.28,S,-1.98+i*.0-i*.2+.12,0,.1*i,0);K.jerryCan(b,i?OLV:TAN2);b.pop()}
 }
 // the fighting room, 5 x 4 m. Colours are darker than outside because little daylight comes in
@@ -109,7 +111,7 @@ function room(b){
 const slitUnit=b=>{F.slitBlock(b,{...SLIT,mat:CAST});F.slitFrame(b,SLIT.wi,SLIT.inn,T,STEEL);F.slitFlap(b,1.62,1.945,TAN,TAN2);for(const s of[-1,1])K.torus(b,s*.84,1.97,.012,.035,.008,STEEL,0,0,0,10)};
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['baskets',baskets],['upper_wall',upper],['roof',roof],['front',front],['room',room]])root.add(mk(shape(f),n));
   const g=shape(slitUnit);slits.forEach(([x,z,r],i)=>{const m=mk(g,`slit_${i+1}`);m.position.set(x,0,z);m.rotation.y=r;root.add(m)});
@@ -121,4 +123,4 @@ export function build(){
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(4.75,0,DZ);root.add(spawn);
   // the apron reaches further forward than the walls do back: move everything so its middle sits on the origin
   root.children.forEach(c=>c.position.x-=.22);
-  return{root,spawn,moving,radars:[]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[]}}

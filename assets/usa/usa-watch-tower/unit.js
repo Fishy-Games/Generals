@@ -2,9 +2,8 @@
 // Our own design, put together from real things: a 10-foot container used as a guard room, a bolted steel frame over it,
 // a prefabricated armoured cab with open slots and flaps, a searchlight, warning horns, earth-filled baskets and sandbags.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import {searchlight,hornPole,cabWall} from '../../../core/base-watch-tower.js';
 
@@ -16,7 +15,7 @@ export const meta={
   shelter:[0,-5],              // no running gear to keep dark
   view:{close:15.8,look:5.5,soft:1.4},
   sources:['https://losbergerdeboer.com/uk/products-services/rapid-deployment-space/watchtower-container','https://www.army-technology.com/products/mantis-guard-tower/','https://www.mod-sales.com/stock/hesco-concertainer-mil-1'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'An original design, not a real tower. The container (2.99 x 2.44 m on the ground) and the earth baskets follow published sizes. Real towers of this kind reach 10 m. Everything else is our own estimate',
     'The guard room in the container is closed: its door does not open',
     'The slots of the cab have no glass. Their armoured flaps are fixed open',
@@ -25,6 +24,9 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const BAGCLOTH=on(K.SANDBAG,CANVAS);
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
 const {shade,onWall,CONCRETE,CONCRETE_DARK}=K,{PI,cos,sin}=Math;
 
 // ---------- the main sizes
@@ -115,7 +117,7 @@ function kit(b){
   for(let i=0;i<3;i++)K.line(b,[[-LX-.095,F-.25,-LZ-.04+i*.04],[-LX-.095,1.5,-LZ-.04+i*.04]],.014,i%2?STRAP:RUB,5);for(const y of[2.0,3.6,5.0,6.1])b.box(-LX-.09,y,-LZ,.05,.05,.17,.006,DARK);
   b.box(-LX-.16,1.22,-LZ,.18,.60,.42,.016,TAN2);b.box(-LX-.255,1.22,-LZ,.012,.48,.32,.005,TAN);b.tube([[-LX-.16,.92,-LZ],[-LX-.18,.40,-LZ+.05],[-LX-.45,S+.03,-LZ+.35],[-3.2,S+.02,-1.0]],.02,RUB,6,12);
   // sandbagged position beside the stairs, bags along the deck edge
-  K.sandbags(b,[[2.35,.42],[2.66,.50],[2.66,1.72]],7,{y:S-.01,seed:4});K.sandbags(b,[[1.42,-1.2],[1.42,1.2]],3,{y:DK+.01,seed:9});
+  K.sandbags(b,[[2.35,.42],[2.66,.50],[2.66,1.72]],7,{y:S-.01,seed:4,mat:BAGCLOTH});K.sandbags(b,[[1.42,-1.2],[1.42,1.2]],3,{y:DK+.01,seed:9,mat:BAGCLOTH});
   // stores under the stairs and by the wall
   for(const[x,z,w,h,d,m,y,r]of[[-1.0,2.35,.9,.55,.6,OLV,0,.05],[-.95,2.35,.7,.38,.5,CAN2,.55,-.08],[-2.4,.2,.8,.6,.7,OLV,0,.1],[-2.4,.95,.8,.5,.5,TAN2,0,-.06]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(let i=0;i<3;i++){b.at(-.05+i*.02,S,2.15+i*.2);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}K.barrel(b,-2.45,S,1.75,OLV);
@@ -125,13 +127,13 @@ function doorLeaf(){const b=new Builder(),w=DOOR[1]-DOOR[0]-.02,m=(DOOR[0]+DOOR[
   for(const s of[-1,1]){b.box(DOOR[0]+.10,F+1.02,z+s*.032,.05,.18,.02,.005,DARK);b.bar([DOOR[0]+.10,F+1.04,z+s*.07],[DOOR[0]+.23,F+1.04,z+s*.07],.011,STEEL,6);b.bar([DOOR[0]+.10,F+1.04,z],[DOOR[0]+.10,F+1.04,z+s*.075],.011,STEEL,6)}return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['frame',frameSteel],['guard_room',b=>{b.at(0,S+.12,0);K.shelter(b,TAN,TAN2,{L:2.99});b.pop();for(const x of[-1.2,1.2])b.box(x,S+.06,0,.22,.12,2.4,.012,shade(CANV,.6))}],['platform',platform],['cab',cab],['cab_inside',inside],['stairs_ladder',climb],['kit',kit]])root.add(mk(shape(f),n));
-  const g=shape(b=>K.basketWall(b,3,{seed:6}));[[-1.70,S-.01,-2.50,0],[1.66,S-.01,-2.50,PI]].forEach(([x,y,z,r],i)=>{const m=mk(g,'basket_wall_'+(i+1));m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
+  const g=shape(b=>K.basketWall(b,3,{seed:6,lip:true}));[[-1.70,S-.01,-2.50,0],[1.66,S-.01,-2.50,PI]].forEach(([x,y,z,r],i)=>{const m=mk(g,'basket_wall_'+(i+1));m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   const hz=C.z+.045,door=K.hinged(root,mk(doorLeaf(),''),'cab_door',[DOOR[1]-.01,0,hz]);
   const spin=new THREE.Group();spin.name='searchlight';spin.position.set(LAMP_AT[0],0,LAMP_AT[2]);spin.rotation.y=-.25;spin.add(mk(shape(b=>{b.at(0,LAMP_AT[1],0);searchlight(b,TAN,TAN2);b.pop()}),'searchlight_mesh'));root.add(spin);
   const text=t=>(g,w,h)=>{g.fillStyle='#1c1b18';g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};put('T1',.62,.44,C.x1+.0455,F+.56,-.42,PI/2,3);put('T1',.62,.44,C.x0-.0455,F+.62,-.80,-PI/2,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.7,0,-.35);root.add(spawn);
-  return{root,spawn,moving:[{node:door,name:'cab_door',axis:[0,1,0],limits:[0,95],moves:{doors:[[0,0],[1,95]]}}],radars:[{node:spin,name:'searchlight',axis:'y',speed:.35}]}}
+  return{root,sheets:surfacesReady(),spawn,moving:[{node:door,name:'cab_door',axis:[0,1,0],limits:[0,95],moves:{doors:[[0,0],[1,95]]}}],radars:[{node:spin,name:'searchlight',axis:'y',speed:.35}]}}

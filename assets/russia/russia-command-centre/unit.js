@@ -167,7 +167,7 @@ function yard(b){
   for(const[X,Z]of[[-.6,5.45],[.05,5.4],[-.25,6.0]])K.barrel(b,X,S,Z,GRN);
   // flag pole beside the portal
   b.post(7.3,S-.05,-6.9,.24,.32,CONCRETE,18,.03);b.post(7.3,S+.2,-6.9,.055,8.6,shade(WHT,.65,{r:.5}),14,.01);b.post(7.3,S+8.8,-6.9,.09,.12,MAT.brass,12,.05);
-  b.at(7.25,S+7.0,-6.9,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
+  b.at(7.25,S+7.0,-6.9,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),K.FLAGBLUE,shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
 }
 
 // one leaf of the blast door, drawn shut. s: 1 for the right leaf, -1 for the left

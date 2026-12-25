@@ -183,7 +183,7 @@ function arms(b){
 function yard(b){
   b.at(9.8,S,19.0);K.windsock(b,6.0,GRN2,[SIGNRED,ROADPAINT]);b.pop();
   const fx=-13.4,fz=-10.4;b.post(fx,S-.05,fz,.24,.32,CONCRETE,18,.03);b.post(fx,S+.2,fz,.055,8.6,shade(WHT,.65,{r:.5}),14,.01);b.post(fx,S+8.8,fz,.09,.12,BR,12,.05);
-  b.at(fx-.05,S+7.0,fz,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
+  b.at(fx-.05,S+7.0,fz,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),K.FLAGBLUE,shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
   // stores between the hut and the workshop, drums by the fence
   for(const[x,z,w,h,d,m,y,r]of[[-13.4,-18.5,1.1,.55,.7,GRN2,0,.1],[-13.4,-18.5,.9,.4,.55,OLV,.56,.02],[-12.1,-18.5,.9,.5,.6,OLV,0,-.1]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const[x,z]of[[-15.8,-19.0],[-15.15,-18.95],[-15.5,-18.3]])K.barrel(b,x,S,z,GRN);for(let i=0;i<4;i++){b.at(1.0-i*.21,S,18.9,0,PI/2,0);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
