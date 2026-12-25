@@ -20,6 +20,7 @@ import { launch, flight, reach, away, harm } from './ballistics.js';
 import { settle, cover, listening, hearRetreat } from './pin.js';
 import { earn } from './veterans.js';
 import { sites, hearSite } from './airsite.js';
+import { note } from './history.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -792,4 +793,5 @@ export function step(m) {
   flight(m);
   settle(m);
   judge(m);
+  note(m);
 }
