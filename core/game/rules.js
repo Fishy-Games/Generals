@@ -6,6 +6,7 @@ import { DATA } from './data.js';
 import { apply, draft } from './numbers.js';
 import { ranked } from './veterans.js';
 import { FIGHTER, HALL, BAY } from '../base-airfield.js';
+import { quicken } from './quick.js';
 const house = (name, id, sign, size) => ({
   name: [name, name],
   ids: ['usa-' + id, 'russia-' + id],
@@ -435,14 +436,19 @@ export let ROAD = 1,
   // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at
   // you. REACH: how far from the command centre a side can build. UNPACK: seconds a mobile command post takes to become
   // a command centre
-  UNPACK = 1;
+  UNPACK = 1,
+  // seconds after which a Quick battle ends. 0: a battle has no time limit
+  LIMIT = 0;
 // a unit whose crew has a rank is a little better: veterans.js
 export const spec = u => (u.vet?.rank ? ranked(SPECS[u.side][u.type], u.vet.rank) : SPECS[u.side][u.type]);
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
-export function retune(changes) {
+let CHANGES, QUICK;
+// quick: the next battle is a Quick battle (quick.js). Both stay as they were when left out
+export function retune(changes = CHANGES, quick = QUICK) {
   const D = original(),
-    bad = apply(D, changes),
+    bad = apply(D, (CHANGES = changes)),
     G = D.game;
+  if ((QUICK = quick)) quicken(D);
   Object.assign(DATA, D);
   for (const [a, b] of [
     [MONEY, G.money],
@@ -462,6 +468,7 @@ export function retune(changes) {
   REVEAL = G.reveal;
   REACH = G.reach;
   UNPACK = G.unpack;
+  LIMIT = QUICK ? G.quick.limit : 0;
   for (const side of [0, 1])
     for (const [k, T] of Object.entries(TYPES)) {
       const n = D.units[T.ids[side]],

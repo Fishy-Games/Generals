@@ -12,7 +12,8 @@
     <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button id="watch">Watch a battle</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units and buildings</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html">Soundboard</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><a href="tune.html">Tuning</a></nav><input type="file" id="file" accept=".json,application/json" hidden><p id="refused" role="alert"></p></section>
     <section id="setup" hidden><h2>Choose your side</h2>
       <div class="sides" role="radiogroup" aria-label="Side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
-      <h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p>
+      <div class="choices"><div><h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p></div>
+      <div><h3 id="bl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="bl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div></div><p id="qnote" hidden></p>
       <p>Map: Dry River. Build a base, bring in supplies and oil, and destroy every enemy building to win.</p>
       <div class="row"><button class="main" id="start">Start battle</button><button data-go="home">Back</button></div></section>
     <section id="maps" hidden><h2>Maps</h2><p>Look round a map.</p>

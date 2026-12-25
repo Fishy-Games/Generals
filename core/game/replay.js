@@ -3,7 +3,7 @@
 // A battle runs in fixed steps from orders alone, so only a person's orders are kept: the computer player gives the same
 // orders again by itself. A file also says which game and which numbers made it, and holds a short mark of the battle
 // every 10 seconds, so it is never played back wrong in silence
-import { LEVELS, DT } from './rules.js';
+import { LEVELS, DT, LIMIT, retune } from './rules.js';
 import { DATA } from './data.js';
 
 const EVERY = 100, // steps between two marks
@@ -61,6 +61,7 @@ if (globalThis.document) version().catch(() => {});
 export function record(m, { seed, side, level }) {
   const orders = [],
     marks = [],
+    quick = LIMIT > 0, // a Quick battle has numbers of its own, so it is played back as one
     made = numbers();
   let spoilt = '',
     last = null;
@@ -88,7 +89,7 @@ export function record(m, { seed, side, level }) {
     // the file, as words
     async save() {
       if (spoilt) throw new Error(spoilt);
-      const file = { battle: 'generals', format: 1, numbers: made, seed, side, level, ...(last || now()) };
+      const file = { battle: 'generals', format: 1, numbers: made, seed, side, level, quick, ...(last || now()) };
       Object.assign(file, { marks: marks.slice(), orders: orders.slice() });
       const text = JSON.stringify({ ...file, game: await version() });
       // never hand out a file that load() would refuse
@@ -156,6 +157,7 @@ const isBattle = f =>
   f.seed.length <= MOST.seed &&
   (f.side === 0 || f.side === 1) &&
   Object.hasOwn(LEVELS, f.level) &&
+  typeof f.quick === 'boolean' &&
   whole(f.ticks, MOST.ticks) &&
   Array.isArray(f.marks) &&
   f.marks.length <= MOST.ticks / EVERY &&
@@ -183,7 +185,12 @@ export async function load(blob) {
   if (!isBattle(f)) throw new Error("That file isn't a saved battle.");
   if (f.game !== (await version()))
     throw new Error('That battle was saved by another version of the game, so it would not play back the same.');
-  if (f.numbers !== numbers()) throw new Error(OTHER);
+  // compared as the kind of battle it was. The one that is being played keeps its own numbers
+  const quick = LIMIT > 0;
+  retune(undefined, f.quick);
+  const same = f.numbers === numbers();
+  retune(undefined, quick);
+  if (!same) throw new Error(OTHER);
   return f;
 }
 

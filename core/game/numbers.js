@@ -95,6 +95,11 @@ export const DAMAGE = ['Damage', '', 0, 20000, 1, 'What one hit takes off this k
   CHANCE = ['Chance to be hit there', '×', 0, 1, 0.01, 'Of the hits that come from that side'],
   PRICE = ['Price', '$', 0, 50000, 50, ''];
 export const GAME = {
+  'quick/money': ['Quick battle, supplies at the start', '$', 0, 1e6, 500],
+  'quick/time': ['Quick battle, building and training time', '×', 0.05, 1, 0.05],
+  'quick/house': ['Quick battle, hitpoints of buildings', '×', 0.05, 1, 0.05],
+  'quick/attack': ['Quick battle, computer player waits between attacks', '×', 0.05, 1, 0.05],
+  'quick/limit': ['Quick battle, ends at the latest after', 's', 60, 3600, 30],
   'money/start': ['Supplies at the start', '$', 0, 1e6, 500],
   'money/oil': ['Oil at the start', 'oil', 0, 1e6, 100],
   'money/home': ['Supplies in the cache at home', '$', 0, 1e6, 500],
