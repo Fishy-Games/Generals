@@ -33,6 +33,7 @@ import { SMALL, LARGE } from './duty.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
 import { step, order, alive, visible, men, spawn } from './match.js';
+import { stance } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
@@ -795,7 +796,7 @@ function cards() {
                           ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
                           : t === 'lab'
                             ? '<p>Everything here is researched</p>'
-                            : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+                            : `${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
     const down = can.retreat
       ? "<p>Pinned down. It can't shoot or move</p>"
       : can.running
@@ -835,11 +836,13 @@ const meets = h => spec(h).makes.some(t => TYPES[t]) || h.type === 'repair' || h
 const doing = u =>
   u.type === 'truck'
     ? `${says(match, u)}. ${u.load ? `Carrying $${Math.ceil(u.load)}` : 'Empty'}`
-    : u.phase === 'rearm'
-      ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
-      : u.phase === 'air'
-        ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
-        : HOME[u.phase] || '';
+    : spec(u).spot
+      ? stance(match, u)
+      : u.phase === 'rearm'
+        ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
+        : u.phase === 'air'
+          ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
+          : HOME[u.phase] || '';
 const brief = u =>
   u.phase === 'rearm'
     ? clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))
@@ -1708,6 +1711,7 @@ function travel(dt) {
 let lag = 0,
   count = 0,
   lift = 0,
+  stale = false, // something moved since the shadows were last drawn
   corners = [];
 function frame(dt) {
   const { v, t } = stage;
@@ -1753,7 +1757,12 @@ function frame(dt) {
       think ? lag / DT : 1,
       think ? side : set.side,
     );
-    if (moved && (!LOW || count % 3 === 0)) stage.redraw();
+    // a phone redraws shadows on every third frame only, so a move is remembered until then
+    stale ||= moved;
+    if (stale && (!LOW || count % 3 === 0)) {
+      stage.redraw();
+      stale = false;
+    }
     if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height, match, army);
     count++;
     if (live) {

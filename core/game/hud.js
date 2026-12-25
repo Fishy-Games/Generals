@@ -3,6 +3,7 @@ import { sign, cross, place as spotSign } from '../map/signs.js';
 import { SIZE, ROADS, PLOTS, RIVER, along, ahead, riverAt, pool } from '../map/river/land.js';
 import { TYPES, SPECS, REACH, spec } from './rules.js';
 import { alive, visible, men } from './match.js';
+import { hidden, unnoticed } from './sniper.js';
 import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
 import { least, has } from './ammo.js';
@@ -101,7 +102,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       const T = spec(u),
         l = army.look(u);
       if (l.X === undefined) continue;
-      const top = T.house ? 13 : T.men ? 2.6 : T.height ? 4.5 : 3.6,
+      // one who lies hidden is low on the ground
+      const top = T.house ? 13 : T.men ? (hidden(match, u) ? 1.2 : 2.6) : T.height ? 4.5 : 3.6,
         q = screen(C, l.X, l.y + top, l.Z);
       if (!q || q[0] < -40 || q[0] > w + 40 || q[1] < -40 || q[1] > h + 40) continue;
       const m = screen(C, l.X, l.y + 1, l.Z),
@@ -125,6 +127,11 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       list.push(s);
     }
     for (const s of list) if (s.sel) ring(C, s.u, s.l, s.T.radius * 0.82, '#ffe3b0', 1.6);
+    // your own, while they are hidden: a broken ring
+    g.setLineDash([4, 4]);
+    for (const s of list)
+      if (s.u.side === side && unnoticed(match, s.u)) ring(C, s.u, s.l, s.T.radius * 1.5, '#e8f0d8', 1.6);
+    g.setLineDash([]);
     const t = match.byId.get(box?.over);
     if (t && alive(t) && t.side !== side) {
       const l = army.look(t);
@@ -192,7 +199,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       }
       if (!s.sel && !fed && !aid && !u.pinned && hp > 0.995 && (!foe || T.house)) continue;
       const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
-      bar(s.x - b / 2, y, b, hp, T.men, men(u), foe);
+      bar(s.x - b / 2, y, b, hp, T.men > 1 ? T.men : 0, men(u), foe);
     }
     for (const s of made) {
       const foe = s.u.side !== side,
@@ -210,6 +217,15 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       sign(g, s.T.sign, s.x, s.y - 10, k, foe ? 1 : 0, 1.6);
       if (match.t - s.u.healed < 0.6) cross(g, s.x + 15 * k, s.y - 20 * k, 6 * k);
       if (s.u.pinned) say('Pinned', s.x, s.y - 10 - 17 * k, 14, '#ffe3b0');
+      if (!foe && unnoticed(match, s.u)) {
+        g.setLineDash([3, 4]);
+        g.beginPath();
+        g.arc(s.x, s.y - 10, 19 * k, 0, 7);
+        g.lineWidth = 2;
+        g.strokeStyle = '#e8f0d8';
+        g.stroke();
+        g.setLineDash([]);
+      }
       const up = s.T.house && !done(s.u),
         hp = up ? s.u.built : s.u.health / s.T.health;
       if (hp < 0.995 || s.sel) bar(s.x - 13 * k, s.y + (foe ? 7 : 3) * k, 26 * k, hp, 0, 0, foe);

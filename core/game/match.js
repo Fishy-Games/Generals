@@ -20,6 +20,7 @@ import { launch, flight, reach, away, harm } from './ballistics.js';
 import { settle, cover, listening, hearRetreat } from './pin.js';
 import { earn } from './veterans.js';
 import { sites, hearSite } from './airsite.js';
+import { unseen, holds, hidden } from './sniper.js';
 import { note } from './history.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
@@ -290,7 +291,7 @@ function look(m) {
         s.flag[u.side] = s.side;
     if (s.side >= 0)
       for (const t of m.units)
-        if (t.side !== s.side && out(t) && t.seen[s.side] < m.t && hypot(t.x - s.x, t.z - s.z) < 60)
+        if (t.side !== s.side && out(t) && t.seen[s.side] < m.t && hypot(t.x - s.x, t.z - s.z) < 60 && !hidden(m, t))
           t.seen[s.side] = m.t;
   }
   // a building stays on the map once it is found. A side without a command centre can't hide its buildings
@@ -309,7 +310,8 @@ function look(m) {
       const d = gapTo(u, t);
       // the radar of a building stops without power
       const radar = T.radar && spec(t).move === 'air' && !(T.house && m.sides[u.side].low);
-      if (d < (radar ? T.radar : T.sight) && (d < 25 || T.spy || sightline(m, u, t))) t.seen[u.side] = m.t;
+      if (d < (radar ? T.radar : T.sight) && (d < 25 || T.spy || sightline(m, u, t)) && !unseen(m, u, t, d))
+        t.seen[u.side] = m.t;
     }
   }
 }
@@ -333,7 +335,7 @@ function choose(m, u) {
   // on a move order soldiers don't stop, so they can't fire rockets
   const ready = !u.path || o.kind === 'advance' || WATCH.includes(o.kind);
   for (const t of m.units) {
-    if (t.side === u.side || !out(t) || !visible(m, t, u.side)) continue;
+    if (t.side === u.side || !out(t) || !visible(m, t, u.side) || holds(u, t)) continue;
     const d = gapTo(u, t);
     let s = 0;
     // a loaded rocket comes first, then the rifles go on until the launchers are loaded again
@@ -362,7 +364,7 @@ export function fire(m, u, t, i, wait = 0) {
     some = use(m, u, i);
   if (another(u, i)) u.cool[i] = w.pause || 0;
   const f = launch(m, u, t, i, some, wait);
-  u.seen[t.side] = u.shot = m.t;
+  u.seen[t.side] = u.shot = u.fired = m.t;
   m.events.push({
     kind: 'shot',
     id: f.id,

@@ -16,6 +16,7 @@ import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
 import { TYPES, SPECS, spec } from './rules.js';
+import { hidden } from './sniper.js';
 import { alive, men, visible, wrap, facing } from './match.js';
 import { rested } from './pin.js';
 import { swing } from './airsite.js';
@@ -43,6 +44,7 @@ export const KINDS = [
   'factory',
   'tank',
   'rocket',
+  'sniper',
   'medic',
   'mg',
   'carrier',
@@ -71,6 +73,7 @@ export const MOST = {
   rocket: [4200, 700],
   medic: [4200, 700],
   mg: [4200, 700],
+  sniper: [4200, 700],
   engineer: [4200, 700],
   truck: [12000, 3200],
   post: [12000, 3200],
@@ -115,7 +118,8 @@ const CLIMB = RUN + 2,
   SIT = CLIMB + BOARD,
   TOIL = SIT + 1, // where these pictures start in the list of poses
   AIMED = SIT + 1, // a rifleman with his launcher on the shoulder. Riflemen don't build, so this is the same place
-  PINNED = AIMED + 1; // the same man flat on the ground, two pictures
+  PINNED = AIMED + 1, // the same man flat on the ground, two pictures
+  PRONE = TOIL; // one more for a unit that hides. It never works, so the two don't meet
 // the way in, on the vehicle's own plan: behind it, up the ramp or steps, along the inside. Then the seats: place, and
 // the way the soldier looks
 const CABIN = [
@@ -531,6 +535,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             ...((T.works || T.heals) && names.includes('work')
               ? Array.from({ length: WORK }, (_, i) => ['work', i / WORK])
               : []),
+            ...(T.spot ? [['prone', 0]] : []),
           ];
         // pinned down, two pictures of it so he flinches. A machine gun team also lies down to fire: the gunner behind
         // his gun, the others beside him
@@ -816,7 +821,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     Y = new V(),
     Z = new V(),
     pos = new V();
-  // stands a vehicle on the slope under it
+  // stands a vehicle, or a soldier lying down, on the slope under it
   function stand(l, x, z, turn, half, wide) {
     const c = Math.cos(turn),
       s = Math.sin(turn),
@@ -1312,8 +1317,16 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
                   ? TOIL + (((((time * 1.1 + i * 1.3) * WORK) / 2) | 0) % WORK)
                   : man.low && lies(u)
                     ? man.low
-                    : 0;
-          A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
+                    : T.spot && hidden(match, u)
+                      ? PRONE
+                      : 0;
+          // a new pose casts a new shadow
+          if (pose !== k.pose) moving = true;
+          k.pose = pose;
+          // whoever lies follows the slope under him. Upright, he stands straight on any slope
+          if (u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))))
+            stand(A, k.x, k.z, k.turn, 1.2, 0.35);
+          else A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
           put(set[from + pose][lod], A, MARK);
         });
         continue;
