@@ -9,6 +9,7 @@ import { stock, has, spent, use, loaded, supply, fetch, full, pad, grounded } fr
 import { skin } from './zones.js';
 import { watch, duty, WATCH } from './duty.js';
 import { cabin, board, doors, wrecked, carries } from './cabin.js';
+import { garrison, crew } from './works.js';
 import { fly, hangars, fieldLost } from './planes.js';
 import { hearMend, mend } from './repair.js';
 import { hearDrone, drones, drone } from './drone.js';
@@ -143,7 +144,7 @@ function obey(m, o) {
   if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids) return;
   let us = o.ids
     .map(id => m.byId.get(id))
-    .filter(u => u && u.side === o.side && alive(u) && spec(u).move && !spec(u).spy);
+    .filter(u => u && u.side === o.side && alive(u) && (spec(u).move || o.kind === 'unload') && !spec(u).spy);
   if (!us.length) return;
   if (cabin(m, us, o)) return;
   us = us.filter(u => !u.in || spec(u).plane);
@@ -239,7 +240,7 @@ export const best = (u, t) => {
 const eye = (m, u) =>
   spec(u).move === 'air'
     ? m.height(u.x, u.z) + max(u.alt, 2.4)
-    : m.height(u.x, u.z) + (spec(u).house ? 8 : spec(u).move === 'soldier' ? 1.7 : 2.4);
+    : m.height(u.x, u.z) + (u.up ?? (spec(u).house ? 8 : spec(u).move === 'soldier' ? 1.7 : 2.4));
 export function sightline(m, a, b) {
   const d = hypot(a.x - b.x, a.z - b.z),
     n = floor(d / 9),
@@ -273,20 +274,22 @@ function look(m) {
       (h.seen[1 - h.side] > 0 || !m.units.some(c => c.side === h.side && c.type === 'centre' && alive(c)))
     )
       h.seen[1 - h.side] = Infinity;
-  for (const u of m.units) {
-    if (!out(u) || u.built < 1) continue;
-    const T = spec(u);
+  for (const h of m.units) {
+    if (!out(h) || h.built < 1) continue;
+    const u = (spec(h).garrison && crew(m, h)) || h, // a manned building sees with the eyes of the soldiers inside
+      T = spec(u);
     for (const t of m.units) {
       if (t.side === u.side || !out(t) || t.seen[u.side] >= m.t) continue;
       const d = gapTo(u, t);
-      if (d < (T.radar && spec(t).move === 'air' ? T.radar : T.sight) && (d < 25 || T.spy || sightline(m, u, t)))
-        t.seen[u.side] = m.t;
+      const far = T.radar && spec(t).move === 'air' ? T.radar : T.sight * (u.reach || 1);
+      if (d < far && (d < 25 || T.spy || sightline(m, u, t))) t.seen[u.side] = m.t;
     }
   }
 }
 export const visible = (m, t, side) => t.side === side || (!t.in && m.t - t.seen[side] < REVEAL);
 
-function choose(m, u) {
+// may: which targets each weapon is allowed, such as through the slits of a bunker
+export function choose(m, u, may = () => true) {
   const T = spec(u),
     o = u.order,
     now = m.byId.get(u.target);
@@ -306,7 +309,7 @@ function choose(m, u) {
     const d = gapTo(u, t);
     let s = 0;
     for (const [i, w] of T.weapons.entries())
-      if (harm(u, w, t) && d <= w.range && has(u, i))
+      if (may(t, w) && harm(u, w, t) && d <= w.range * (u.reach || 1) && has(u, i))
         s = max(s, (min(harm(u, w, t), t.health) / w.reload / spec(t).health) * 100);
     if (!s) continue;
     s *= (1.6 - d / 700) * (t.id === u.target ? 1.35 : 1) * (t.target === u.id ? 1.2 : 1) * (spec(t).house ? 0.35 : 1);
@@ -361,8 +364,8 @@ function shoot(m, u) {
   });
 }
 // takes hitpoints off a unit, and kills it when none are left. by: the id of who did it
-export function wreck(m, t, hurt, by = 0) {
-  if (!out(t)) return;
+export function wreck(m, t, hurt, by = 0, inside = false) {
+  if (!inside && !out(t)) return;
   t.health = max(0, t.health - hurt);
   t.hurt = m.t;
   t.by = by;
@@ -684,7 +687,8 @@ const move = (m, u, dx, dz) => {
 // a side that has lost every building has lost
 function judge(m) {
   if (m.over) return;
-  const out = [0, 1].map(s => !m.units.some(u => u.side === s && alive(u) && spec(u).house));
+  // bunkers, nests and towers alone don't keep a side in the battle
+  const out = [0, 1].map(s => !m.units.some(u => u.side === s && alive(u) && spec(u).house && !spec(u).garrison));
   if (out[0] || out[1]) m.over = { winner: out[0] && out[1] ? null : out[0] ? 1 : 0, t: m.t };
 }
 export function step(m) {
@@ -710,6 +714,7 @@ export function step(m) {
       continue;
     }
     if (u.type === 'airfield' && alive(u)) hangars(m, u);
+    if (T.garrison && alive(u) && !(u.built < 1)) garrison(m, u);
     if (!out(u) || !T.move || u.boarding) continue;
     const stay = !u.bay && carries(u) && doors(m, u);
     if (u.order.kind === 'board') board(m, u);

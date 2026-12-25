@@ -19,6 +19,7 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   if(kind==='radar'){g.lineWidth=2*k;g.arc(x-1*k,y-1.5*k,5*k,.15*Math.PI,1.15*Math.PI);g.closePath();g.fill();g.beginPath();g.moveTo(x-1*k,y+2*k);g.lineTo(x-1*k,y+5.4*k);g.moveTo(x-4.4*k,y+5.2*k);g.lineTo(x+2.4*k,y+5.2*k);g.moveTo(x-.5*k,y-2*k);g.lineTo(x+4*k,y-5.6*k);g.stroke()}
   if(kind==='drone'){for(const[u,v]of[[0,-5.6],[1.1,-1.8],[8,-.4],[8,.9],[1,1],[.8,3.6],[3,5.2],[-3,5.2],[-.8,3.6],[-1,1],[-8,.9],[-8,-.4],[-1.1,-1.8]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
   if(kind==='post'){box(-7,-1.2,9,3.6);box(3,-.4,3.8,2.8);g.fill();g.beginPath();for(const w of[-4.5,4])g.arc(x+w*k,y+3.8*k,1.6*k,0,7);g.fill();g.beginPath();g.lineWidth=1.5*k;g.moveTo(x-4*k,y-1*k);g.lineTo(x-4*k,y-6.4*k);g.stroke();g.beginPath();g.moveTo(x-4*k,y-6.4*k);g.lineTo(x+1.4*k,y-4.8*k);g.lineTo(x-4*k,y-3.2*k);g.closePath();g.fill()}
+  if(kind==='bunker'){g.moveTo(x-6.5*k,y+4.5*k);g.lineTo(x-6.5*k,y-1*k);g.quadraticCurveTo(x,y-7*k,x+6.5*k,y-1*k);g.lineTo(x+6.5*k,y+4.5*k);g.closePath();g.fill()}
   if(kind==='repair'){g.lineWidth=2.6*k;g.moveTo(x-3.2*k,y+3.2*k);g.lineTo(x+2.4*k,y-2.4*k);g.stroke();for(const[u,v,t]of[[3.6,-3.6,-Math.PI/4],[-4,4,Math.PI*.75]]){g.beginPath();g.arc(x+u*k,y+v*k,2.6*k,t+.75,t-.75+Math.PI*2);g.lineWidth=2*k;g.stroke()}}
   g.restore()}
 // a supply cache or an oil well: a round sign, sand coloured until a side holds it. share: how much is left, drawn as an arc round the edge

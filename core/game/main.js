@@ -146,7 +146,7 @@ const HOW = () => [
     `Right click it with soldiers selected, or press ${cap('load')}`,
     'Select soldiers, then Load',
   ],
-  ['Get out', cap('unload'), 'Select the carrier, then Unload'],
+  ['Get out', cap('unload'), 'Select the carrier or building, then Unload'],
   [
     'Planes',
     `Click the airfield, then a plane. It takes off when you give it an order. ${cap('home')} calls it back`,
@@ -1188,7 +1188,8 @@ const command = {
     give({ kind: 'load' });
   },
   unload() {
-    give({ kind: 'unload' });
+    // buildings have riders too, so this goes to everything that is selected
+    if (chosen.size) order(match, side, { kind: 'unload', ids: [...chosen] });
   },
   home() {
     give({ kind: 'home' });
@@ -1366,7 +1367,8 @@ function hands(cv) {
             spec(near).house &&
             (!done(near) || near.health < spec(near).health) &&
             mine().some(i => match.byId.get(i).type === 'engineer')) ||
-          (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle'));
+          (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
+          (near && spec(near).garrison && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'soldier'));
       if (b || (!near && hud.site(x, y, match))) {
         send(x, y, 'move');
         return;

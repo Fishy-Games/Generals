@@ -11,6 +11,7 @@ import { setMoving, angleOf } from '../jet.js';
 import { crane } from '../crane.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
+import { at } from './base.js';
 import { on as onField } from './planes.js';
 import { TYPES, SPECS, spec } from './rules.js';
 import { alive, men, visible, wrap, facing } from './match.js';
@@ -519,6 +520,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       'airfield',
       'jet',
       'giant',
+      'bunker',
     ].flatMap(t => [
       [t, 0],
       [t, 1],
@@ -892,6 +894,37 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         if (u.in || u.boarding) {
           const v = match.byId.get(u.in || u.boarding.v),
             L = v && looks.get(v.id);
+          if (v && spec(v).house) {
+            // a building: in at the door on foot. Inside, only those with a post in the open are drawn
+            const posts = u.in && L?.shown ? spec(v).posts : null,
+              b = u.boarding,
+              [a, z2] = spec(v).stand[v.side],
+              door = at(v, a * 0.6, z2);
+            moving = true;
+            for (let i = 0; i < n; i++) {
+              const k = l.men[i];
+              let pose = 0;
+              if (posts) {
+                const p = posts[i];
+                if (!p) continue;
+                [k.x, k.z] = at(v, p[0], p[1]);
+                k.turn = i ? v.turn : (L.aim ?? v.turn);
+                A.makeRotationY(k.turn).setPosition(k.x, L.gy + p[2], k.z);
+              } else {
+                if (!b) continue;
+                const q = Math.max(0, Math.min(1, ((b.t + part * 0.1) / spec(v).enter) * n - i)),
+                  f = b.out ? 1 - q : q;
+                if (f >= 1) continue;
+                k.x = u.x + (door[0] - u.x) * f;
+                k.z = u.z + (door[1] - u.z) * f + (f ? 0 : (i - 2) * 0.8);
+                if (q > 0 && q < 1) pose = 1 + ((((time * 1.6 + i * 0.4) % 1) * RUN) | 0);
+                k.turn = facing(door[0] - u.x, door[1] - u.z) + (b.out ? Math.PI : 0);
+                A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
+              }
+              put(K.men[Math.min(i, K.men.length - 1)].poses[pose][lod], A, MARK);
+            }
+            continue;
+          }
           if (!L?.shown || (u.in && !(v.door > 0))) {
             l.men.forEach(k => {
               k.x = x;
@@ -1022,7 +1055,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           ? u.built < 1
             ? (1 - u.built) * K.tall
             : 0
-          : Math.max(0, (match.t - u.died - (u.sold ? 0 : 30)) / (u.sold ? 3 : 5)) * K.tall;
+          : Math.max(0, (match.t - u.died - (u.sold ? 0 : (T.rubble ?? 30))) / (u.sold ? 3 : 5)) * K.tall;
         if (down || l.down) moving = true;
         l.down = down;
         l.m.makeRotationY(turn).setPosition(x, l.gy - down, z);

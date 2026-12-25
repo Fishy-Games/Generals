@@ -118,7 +118,7 @@ export function fits(m, side, type, x, z, turn) {
     back = T.back || 0,
     mine = plot(x, z, turn, T.house, front, back);
   for (const h of m.units) {
-    if (!spec(h).house || (!alive(h) && m.t - h.died > 30)) continue;
+    if (!spec(h).house || (!alive(h) && m.t - h.died > (spec(h).rubble ?? 30))) continue;
     const d = hypot(h.x - x, h.z - z);
     if (
       d < 60 + T.radius + spec(h).radius &&
@@ -194,6 +194,8 @@ export function lacks(m, side, type, h) {
   }
   if ((type === 'centre' || TYPES[type]?.one) && houses(m, side).some(h => h.type === type))
     return 'You already have one';
+  if (TYPES[type]?.max && houses(m, side).filter(h => h.type === type).length >= TYPES[type].max)
+    return 'You already have four';
   for (const n of T.needs || []) if (!owns(m, side, n)) return `Build a ${TYPES[n].name[side].toLowerCase()} first`;
   const no = S.money < T.cost,
     dry = S.oil < (T.oil || 0);
@@ -335,7 +337,7 @@ export function run(m) {
   for (const u of m.units)
     if (spec(u).house) {
       if (alive(u)) all[u.side].push(u);
-      else if (!u.sold && !u.gone && m.t - u.died > 30) {
+      else if (!u.sold && !u.gone && m.t - u.died > (spec(u).rubble ?? 30)) {
         u.gone = true;
         m.nav.open(u.id);
       }
@@ -644,5 +646,5 @@ function toil(m, u) {
   h.shift = m.tick;
   const k = first ? 1 : 0.5;
   if (!done(h)) rise(m, h, (DT * k) / T.time);
-  else h.health = min(T.health, h.health + (DT * k * T.health) / (T.health > 4500 ? 120 : 80));
+  else h.health = min(T.health, h.health + (DT * k * T.health) / (T.mend ?? (T.health > 4500 ? 120 : 80)));
 }

@@ -1,0 +1,106 @@
+// Field works: buildings that soldiers go into and fight from. The bunker's squad shoots out of its slits, the machine
+// gun nest's gun needs a gunner, and the watch tower sees further. Getting in and out is cabin.js. Only numbers, no
+// drawing. match.js runs it
+import { spec, DT } from './rules.js';
+import { alive, wrap, facing, fire, choose, sightline, wreck, men } from './match.js';
+import { at } from './base.js';
+import { doors, riders } from './cabin.js';
+import { harm, away } from './ballistics.js';
+const { PI, abs, min, max, sign, cos, sin } = Math;
+const SLIT = { long: 4.3, wide: 3.8 }; // metres from the middle of a bunker to the outside of its slits
+
+// where a unit inside stands. a: the bearing of what it shoots at, from the way the building faces
+function place(v, a) {
+  if (abs(a) > (3 * PI) / 4) return at(v, -SLIT.long, a > 0 ? -0.8 : 0.8); // the two slits at the back
+  return at(v, cos(a) > 0 ? 0.8 : -1.2, -sign(a) * SLIT.wide); // and two on each side
+}
+// the soldiers inside, ready to look and shoot, or nothing
+export function crew(m, v) {
+  const r = riders(m, v)[0],
+    T = spec(v);
+  if (!r) return null;
+  r.up = T.up;
+  r.reach = T.further;
+  r.hands = T.hands;
+  return r;
+}
+// every step, for a building that soldiers go into
+export function garrison(m, v) {
+  doors(m, v);
+  const T = spec(v),
+    r = crew(m, v),
+    u = T.gun ? v : r; // who fires: the gun of the building, or the soldiers
+  if (u) for (let i = 0; i < u.cool.length; i++) u.cool[i] = max(0, u.cool[i] - DT);
+  if (!r) return;
+  if (T.gun) {
+    // a gunner who is hit is replaced by the next man, 2 seconds later
+    if (men(r) < v.hand) v.cool[0] = max(v.cool[0], 2);
+    v.hand = men(r);
+  }
+  const bearing = t => wrap(facing(t.x - v.x, t.z - v.z) - v.turn),
+    may = (t, w) =>
+      abs(bearing(t)) >= T.arc[0] &&
+      abs(bearing(t)) <= T.arc[1] &&
+      !(T.noMissile && w.kind === 'missile') &&
+      // a gun on a mount only tips so far
+      !(T.tip && spec(t).move === 'air' && t.alt > away(r, t) * T.tip);
+  if ((m.tick + v.id) % 4 === 0) choose(m, u, may);
+  const t = m.byId.get(u.target);
+  if (!t || !alive(t)) {
+    if (T.gun) v.aim = v.turn;
+    return;
+  }
+  const way = facing(t.x - v.x, t.z - v.z);
+  if (T.gun) {
+    const off = wrap(way - v.aim);
+    v.aim = abs(off) <= T.turret * DT ? way : wrap(v.aim + sign(off) * T.turret * DT);
+    if (abs(wrap(way - v.aim)) > 0.09) return;
+  } else {
+    r.turn = way;
+    if (T.slits) [r.x, r.z] = place(v, bearing(t));
+  }
+  let line = null;
+  spec(u).weapons.forEach((w, i) => {
+    if (u.cool[i] > 0 || !harm(u, w, t) || !may(t, w) || away(r, t) > w.range * (u.reach || 1)) return;
+    line ??= sightline(m, r, t);
+    if (!line) return;
+    fire(m, u, t, i);
+    v.seen[t.side] = m.t; // whoever is shot at finds the building
+  });
+}
+// a hit on a building with soldiers inside reaches them too, as far as its walls let it through
+export function spill(m, v, f) {
+  const r = riders(m, v)[0],
+    T = spec(v);
+  if (!r) return;
+  const small = f.w.kind === 'bullet' || f.w.kind === 'burst',
+    behind = T.open && abs(wrap(facing(f.by.x - v.x, f.by.z - v.z) - v.turn)) > (3 * PI) / 4,
+    through = small ? (behind ? 1 : T.cover) : T.blast;
+  wreck(m, r, (f.w.damage.foot || 0) * f.load * through, f.from, true);
+}
+// the building is lost. A bunker gives each man an even chance of getting out, with half his health. The gunner of a
+// nest and the men up a tower are lost. The rest of their squad stood clear
+export function fallen(m, v) {
+  for (const r of riders(m, v)) {
+    const n = men(r),
+      T = spec(v);
+    let kept = T.hands ? max(0, n - T.hands) : 0;
+    if (!T.hands) for (let i = 0; i < n; i++) kept += m.random() < 0.5;
+    r.health *= (min(kept, n) / n) * (T.hands ? 1 : 0.5);
+    r.in = 0;
+    r.up = r.reach = r.hands = undefined;
+    r.hurt = m.t;
+    r.order = { kind: 'idle' };
+    r.path = null;
+    [r.x, r.z] = m.nav.near('soldier', ...at(v, ...T.stand[v.side]), v.x, v.z);
+    if (!kept) wreck(m, r, Infinity, v.by);
+  }
+  const p = v.passing && m.byId.get(v.passing);
+  if (p) {
+    p.boarding = null;
+    p.order = { kind: 'idle' };
+  }
+  v.riders = [];
+  v.passing = 0;
+  if (!spec(v).rubble) m.nav.open(v.id); // nothing is left that blocks the way
+}

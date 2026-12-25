@@ -221,6 +221,28 @@ export const TYPES = {
     sends: 'drone',
     one: true,
   },
+  // buildings that soldiers go into (works.js). stand: where a squad lines up to get in, along and across, for each
+  // side. arc: the least and the most angle from its front that they can shoot at. up: how high they shoot from.
+  // max: how many a side can have. hands: how many of the squad fire. blast: what reaches them of a shell or a missile.
+  // rubble: seconds its wreck blocks the way
+  bunker: {
+    ...house('Bunker', 'bunker', 'bunker', [8.5, 7.5]),
+    role: 'A squad shoots out of it',
+    good: 'Holding ground against soldiers',
+    makes: [],
+    garrison: true,
+    slits: true,
+    noMissile: true,
+    arc: [Math.PI / 4, Math.PI],
+    up: 1.6,
+    stand: [
+      [6.6, -0.5],
+      [6.6, -0.25],
+    ],
+    max: 4,
+    blast: 0,
+    rubble: 30,
+  },
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the
   // start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield: {

@@ -40,14 +40,16 @@ export function makeEnemy(m, side, level = 'normal') {
       for (let i = 0; i < 20; i++) {
         const a = (i / 20) * Math.PI * 2,
           x = to.x + Math.cos(a) * r,
-          z = to.z + Math.sin(a) * r,
-          turn =
-            type === 'airfield'
-              ? spot.turn + ((i % 4) * Math.PI) / 2
-              : spot.turn +
-                (type === 'supply'
-                  ? (Math.round((Math.atan2(-(to.z - z), to.x - x) - spot.turn) / (Math.PI / 4)) * Math.PI) / 4
-                  : 0);
+          z = to.z + Math.sin(a) * r;
+        let turn =
+          type === 'airfield'
+            ? spot.turn + ((i % 4) * Math.PI) / 2
+            : spot.turn +
+              (type === 'supply'
+                ? (Math.round((Math.atan2(-(to.z - z), to.x - x) - spot.turn) / (Math.PI / 4)) * Math.PI) / 4
+                : 0);
+        // a bunker or a nest faces the enemy. The bunker's blind side, the door, is turned away from him
+        if (TYPES[type].garrison) turn = Math.atan2(-(there.z - z), there.x - x) + (TYPES[type].slits ? Math.PI : 0);
         const [fx, fz] = at({ x, z, turn }, 22, 0),
           score =
             r +
@@ -67,11 +69,19 @@ export function makeEnemy(m, side, level = 'normal') {
   return function think() {
     if (m.over || m.tick % 5) return;
     const mine = m.units.filter(u => u.side === side && alive(u)),
-      army = mine.filter(u => spec(u).weapons.length && !spec(u).plane && !u.in),
+      army = mine.filter(
+        u =>
+          spec(u).move &&
+          spec(u).weapons.length &&
+          !spec(u).plane &&
+          !u.in &&
+          !(u.order.kind === 'board' && spec(m.byId.get(u.order.target) || u).garrison),
+      ),
       seen = m.units.filter(u => u.side !== side && alive(u) && visible(m, u, side)),
       foes = seen.filter(u => spec(u).weapons.length);
     if (m.tick % 20 === 0) {
       ride(mine, foes, seen);
+      man(mine, army);
       sky(mine, seen);
     }
     if (m.tick % 20 === 0) fight(mine, army, seen, foes);
@@ -87,6 +97,18 @@ export function makeEnemy(m, side, level = 'normal') {
       }
       if (v.riders?.length && !v.letOut && (m.t - v.hurt < 3 || seen.some(f => far(f, v) < 230)))
         give({ kind: 'unload', ids: [v.id] });
+    }
+  }
+  // a bunker or a nest without soldiers gets the nearest squad that has nothing else to do
+  function man(mine, army) {
+    for (const b of mine) {
+      if (!spec(b).garrison || !done(b) || room(m, b) < 1) continue;
+      const s = army
+        .filter(
+          u => u.type === 'squad' && ['idle', 'hold'].includes(u.order.kind) && !sent.has(u.id) && far(u, b) < 200,
+        )
+        .sort((u, v) => far(u, b) - far(v, b) || u.id - v.id)[0];
+      if (s) give({ kind: 'load', ids: [s.id], target: b.id });
     }
   }
   function board(us, to) {
@@ -262,7 +284,9 @@ export function makeEnemy(m, side, level = 'normal') {
         L.docks > n('supply') &&
         trucks.length + coming('truck') >= 4 * n('supply') &&
         working.length * L.trucks >= trucks.length,
-      cars = army.filter(u => spec(u).move === 'vehicle').length;
+      cars = army.filter(u => spec(u).move === 'vehicle').length,
+      ahead = 80 / (far(spot, there) || 1),
+      front = { x: spot.x + (there.x - spot.x) * ahead, z: spot.z + (there.z - spot.z) * ahead };
     let want =
       [
         ['centre', spot, 0, !n('centre')],
@@ -285,6 +309,8 @@ export function makeEnemy(m, side, level = 'normal') {
           !soft && !n('airfield') && m.t > 660 && n('heliport') && S.oil > SPECS[side].jet.oil * 1.4 && S.money > 3000,
         ],
         ['barracks', spot, 30, S.money > 4000 && n('barracks') < 2],
+        // one of each at the front of the base, once there is money to spare
+        ['bunker', front, 20, !soft && !n('bunker') && m.t > 420 && S.money > 1800],
       ].find(w => w[3]) || null;
     const building = mine.some(h => spec(h).house && !done(h)),
       team = of('engineer');
