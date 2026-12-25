@@ -358,4 +358,6 @@ export function build(){
   // markings on the doors are placed from the ground like everything else, so take the hinge back out
   for(const d of[dr,dl])for(const m of d.children)if(m.material!==mat)m.position.sub(d.position);
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(.12,1.72,-.62);muzzle.position.set(2.80,1.45,0);root.add(eye,muzzle);
-  return{root,eye,muzzle,running,glazing:pane,moving}}
+  // where the medics step down, behind the rear step; the viewer turns to this end when the doors open
+  const exit=new THREE.Object3D();exit.name='exit';exit.position.set(-3.6,0,0);exit.rotation.y=PI;root.add(exit);
+  return{root,eye,muzzle,running,glazing:pane,moving,exit}}
