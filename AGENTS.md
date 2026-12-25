@@ -275,7 +275,7 @@ Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-G
     git worktree remove ../generals-123  # after the merge
 
 **Before you open a pull request**
-1. Bring in the latest main. Never merge `assets/index.js`, the tables in `README.md`, `ASSETS.md`, `CATALOGUE.md`, `wiki/units.json` or `core/map/river/grid.js` by hand: take main's copy, then run `npm run sources` and `npm run paths`.
+1. Bring in the latest main. Never merge `assets/index.js`, the tables in `UNITS.md`, `ASSETS.md`, `CATALOGUE.md`, `wiki/units.json` or `core/map/river/grid.js` by hand: take main's copy, then run `npm run sources` and `npm run paths`.
 2. `npm run tidy` lays out the code in `core/game/` and `wiki/`, so two people rarely change the same line. Don't lay it out by hand. If a merge clashes only over layout, run it on both sides first.
 3. `npm run check` and `npm run play` must pass. The second one opens the game in a real browser and starts a battle.
 4. If players can see the change, play it for five minutes at computer and phone size, and put a picture in the pull request.
@@ -291,7 +291,7 @@ Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-G
 1. Branch: `unit/<unit-id>`.
 2. Collect published dimensions and reference for every side. Note where sources disagree.
 3. Build large to small: silhouette, main plates, running gear, weapons, optics, then fittings. Look at renders after each stage.
-4. Write `RULES.md` and add the unit's numbers to `core/game/data.js`. Give its `meta` a `what` and a `place`, or a `twin`, as explained in `tools/lists.mjs`. Then `npm run sources` adds it to the list of units and the README.
+4. Write `RULES.md` and add the unit's numbers to `core/game/data.js`. Give its `meta` a `what` and a `place`, or a `twin`, as explained in `tools/lists.mjs`. Then `npm run sources` adds it to the list of units and to `UNITS.md`.
 5. Run these. `npm install` and `npx playwright install chromium` are needed once.
    - `npm run shot -- <unit-id>` takes the standard renders
    - `npm run check` and `npm run play` must pass

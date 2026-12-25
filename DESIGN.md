@@ -24,7 +24,7 @@ changes, with the date and the evidence that changed it.
   AGENTS.md); no other downloaded models, textures or photos. Free
   sounds are allowed, true to the real equipment. Real vehicles from
   public reference, original work only.
-- Current stage (2026-12-25): 34 units, 32 buildings and defences, two places
+- Current stage (2026-12-25): 40 units, 34 buildings and defences, two places
   on the map that belong to nobody, and three maps are built, and the owner has started gameplay: see
   [The first playable battle](#the-first-playable-battle). Money and base
   building came next, at the owner's request. No first-person control in a
@@ -329,9 +329,11 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 | 7 | Heliport | $2,000 | Power plant | Attack helicopter, $600 + 900 oil |
 | 8 | Repair bay | $1,000 | War factory | Nothing. It repairs and rearms vehicles |
 | 9 | Base radar | $1,500 | Barracks, power plant | A spy drone, $300 a flight |
-| 10 | Mobile command post | $2,500 + 500 oil | War factory | Unpacks once into a second command centre, with its own range to build in |
+| 10 | Airfield | $2,000 | War factory | Fighter jet, $1,000 + 1,500 oil. Heavy plane, $1,600 + 2,400 oil, once it has the big hall |
+| 11 | Research centre | $2,000 | War factory | Better armour for the whole side, $800 to $3,500 a level |
+| 12 | Mobile command post | $2,500 + 500 oil | War factory | Unpacks once into a second command centre, with its own range to build in |
 
-**What needs oil:** tanks, vehicles and helicopters. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
+**What needs oil:** tanks, vehicles, helicopters and planes. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
 
 **Amounts:** $5,000 of supplies and no oil at the start. A truck brings $450 a trip. The home cache holds $22,500 and the others $13,500. A well gives 500 oil when it is taken, then 200 every 20 seconds. The caches and truck loads were made half as big again because oil no longer pays in dollars.
 
@@ -341,7 +343,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **The Normal computer player** may now keep 36 fighting units instead of 26. With 26 it sat on supplies and oil it couldn't use and took over 40 minutes to finish off Easy.
 
-**Still to decide:** where the later buildings fit: airfield, hospital. The units that aren't in the battle yet have no oil price.
+**Still to decide:** where the hospital and the defences fit. The units that aren't in the battle yet have no oil price.
 
 ## Build range, mobile command post and radar
 
@@ -415,7 +417,7 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, a base radar and its drone, mobile command posts, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, a base radar and its drone, an airfield and its planes, a research centre, mobile command posts, supply trucks that follow the army, soldiers in carriers, patrol, circle, guard, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
 - **What is not:** healing, pinning, upgrades for single units except the rockets of the rifle squads, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.

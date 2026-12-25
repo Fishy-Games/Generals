@@ -13,7 +13,7 @@ const V=THREE.Vector3,canvases=fakeCanvas();
 // Math.random is refused while a unit builds, wherever the call comes from. three.js may still use it for its own internal ids
 const noRandom=f=>{const r=Math.random,lines=Error.stackTraceLimit;Error.stackTraceLimit=3;Math.random=()=>{const w=new Error().stack.split('\n').slice(2,4);if(w[0].includes('generateUUID'))return r();throw new Error('Math.random was used while building the unit, in: '+w.map(s=>s.trim()).join(' < '))};try{return f()}finally{Math.random=r;Error.stackTraceLimit=lines}};
 const TESTS={};
-TESTS.lists=async()=>{bad+=await(await import('./lists.mjs')).check()}; // assets/index.js and the README tables fit the units
+TESTS.lists=async()=>{bad+=await(await import('./lists.mjs')).check()}; // assets/index.js and the tables in UNITS.md fit the units
 async function checkUnit(id){
   const er=[],ok=(c,m)=>c||er.push(m),unit=await UNITS[id](),{meta,build}=unit,dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry',air=meta.kind==='aircraft',house=meta.kind==='building';
   // files and record

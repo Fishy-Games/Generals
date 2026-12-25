@@ -38,7 +38,7 @@ const table = (head, rows) =>
 const makes = b =>
   b === 'lab'
     ? '[[upgrades|Armour and fence upgrades]]'
-    : T[b].makes
+    : (T[b].sends ? [T[b].sends] : T[b].makes)
         .map(k => (k === 'grow' ? 'Its next hangar' : T[k] ? T[k].name[0] + ' / ' + T[k].name[1] : UPGRADES[k].name))
         .join('<br>') || 'Nothing';
 export const PAGES = [
@@ -67,7 +67,7 @@ ${table(
     .filter(t => t.weapons.length)
     .flatMap(t => t.weapons.map(w => [w.name, who(t), ...Object.keys(armour).map(a => w.damage[a] || '–')])),
 )}
-<p>A dash means it can't fire at that target. A rifle squad's damage falls as it loses men.</p>
+<p>A dash means it can't fire at that target. A rifle squad's damage falls as it loses men. Armour from the [[upgrades|research centre]] takes up to ${Math.round(UPGRADES.vehicles3.less * 100)}% off every hit.</p>
 <h2>Does it hit?</h2><p>A shot hits ${Math.round(HIT.still * 100)}% of the time when the target stands still, and ${Math.round(HIT.moving * 100)}% when it moves. Over the second half of the range that drops, down to ${Math.round(HIT.far * 100)}% of it at the very end. Buildings in range are always hit. More in [[range|Range and how shots fly]].</p>
 <h2>Weak zones</h2><p>${now}The side a hit comes from matters. A tank takes about two thirds of the damage at the front and nearly double at the back, so go round it. Each unit's page shows its zones.</p><ul><li>A small part, such as the turret ring, the tracks or a head, has its own chance to be hit. The rest go to the big part on that side.</li><li>The Javelin and the Kornet come down on the roof, and so does everything a helicopter fires at the ground.</li><li>Guns on the ground hit a flying helicopter from below.</li><li>A tank's turret keeps its thick front turned to what it shoots at. Standing still, the hull turns that way too.</li><li>In a battle, a hit on a weak zone by the units you selected shows how much more it did.</li></ul>
 <h2>What beats what</h2>${table(
@@ -171,7 +171,8 @@ ${table(
     body: `
 <p>${now}Attack helicopters are made at a heliport, planes at an airfield.</p>
 <h2>Flying a plane</h2><ol><li>Click the airfield. Its planes are shown beside what it can make. Pick one.</li><li>Give it an order: move, attack, or one of the [[watch|orders that keep going]]. The hangar opens, it rolls out and takes off.</li><li>It comes home by itself when its fuel or its ammunition is used up. <b>Return</b> calls it back sooner.</li></ol><ul><li>A plane can't stop in the air. After a move it circles the place.</li><li>Jets shoot down aircraft. They have only a gun against the ground. The [[unit:ac-130]] circles its target and fires from its left side. The [[unit:tu-95]] flies over its target and drops bombs.</li><li>Fuel lasts ${mins(T.jet.fuel)} for a jet and ${mins(T.giant.fuel)} for a giant. If you landed it early, rearming still takes the full time.</li><li>After rearming it goes back to a patrol, circle or guard order by itself.</li></ul><h2>Planes and their airfield</h2><p>${now}Decided by the owner:</p><ul><li>A plane belongs to one hangar. An airfield starts with one, and each paid upgrade adds one more, up to ${HANGARS}. So an airfield never has more than ${HANGARS} planes.</li><li>A last upgrade makes room for the giants, the AC-130 and the Tu-95.</li><li>Each upgrade costs more than the one before: ${DATA.units['usa-airfield'].upgrades.map(u => $(u.price)).join(', ')}.</li><li>You can build more than one airfield.</li><li>A plane has limited ammunition and fuel. When they are used up it flies home and takes <b>${mins(REARM.plane)}</b> to rearm before it can fly again.</li><li>That makes planes vulnerable: if the airfield is destroyed while they rearm, they are destroyed with it.</li><li>Proposed: one plane uses the runway at a time. The others wait in their hangars or circle.</li><li>Proposed: a plane whose airfield is gone looks for a free hangar at another one. Without one it stays in the air.</li></ul>
-<h2>Helicopters</h2><p>${now}Also decided:</p><ul><li>A new helicopter appears on the heliport, takes off, and hovers above it.</li><li>When all its ammunition is gone it has to land on the heliport to rearm and refuel, which takes <b>${mins(REARM.helicopter)}</b>.</li><li>While it has anything left to fire, even only its gun, it keeps fighting.</li><li>Proposed: a heliport has one pad, so others wait in the air until it is free. More heliports mean less waiting.</li><li>Proposed: a helicopter on the pad can be hit by tanks and other ground weapons, like a light vehicle.</li><li>If no heliport is left, helicopters rearm at an airfield, on the marked place beside the hangars. No plane can take off or land there while one does.</li></ul>`,
+<h2>Helicopters</h2><p>${now}Also decided:</p><ul><li>A new helicopter appears on the heliport, takes off, and hovers above it.</li><li>When all its ammunition is gone it has to land on the heliport to rearm and refuel, which takes <b>${mins(REARM.helicopter)}</b>.</li><li>While it has anything left to fire, even only its gun, it keeps fighting.</li><li>Proposed: a heliport has one pad, so others wait in the air until it is free. More heliports mean less waiting.</li><li>Proposed: a helicopter on the pad can be hit by tanks and other ground weapons, like a light vehicle.</li><li>If no heliport is left, helicopters rearm at an airfield, on the marked place beside the hangars. No plane can take off or land there while one does.</li></ul>
+<h2>Flame, white lines and flares</h2><p>${now}Only for show. None of it changes a fight (Proposed).</p><ul><li>A jet burns with a long flame when it takes off, climbs or fights another aircraft.</li><li>Its wing tips draw white lines in tight turns.</li><li>Aircraft drop flares when a missile is close. The flares don't fool the missile yet.</li></ul>`,
   },
   {
     id: 'watch',
@@ -229,18 +230,18 @@ ${table(
           t.time + ' s',
           t.power > 0 ? '+' + t.power : t.power,
           t.needs ? t.needs.map(n => T[n].name[0]).join(', ') : '–',
-          makes(Object.keys(T).find(k => T[k] === t)),
+          `<span style="white-space:nowrap">${makes(Object.keys(T).find(k => T[k] === t))}</span>`,
         ]),
     )}
 <h2>Power</h2><p>Buildings with a minus use power, and the power plant makes it. When you use more than you make, everything except the command centre works at half speed. A power plant below half its hitpoints makes only half.</p>
-<h2>Making units</h2><ul><li>Each building can have ${QUEUE} waiting at a time. You pay supplies and oil when you order, and get both back if you cancel.</li><li>You can have ${MOST} units at most. A squad counts as one.</li></ul>
+<h2>Making units</h2><ul><li>Each building can have ${QUEUE} waiting at a time. You pay supplies and oil when you order, and get both back if you cancel.</li><li>You can have ${MOST} units at most. A squad counts as one.</li><li>You can have only one base radar and one research centre.</li></ul>
 <h2>Where you can build</h2><p>Only within <b>${REACH} m</b> of a command centre. A ring on the ground shows it while you place a building.</p><p>To build further out, make a [[unit:usa-command-post|mobile command post]] at the war factory, ${$(T.post.cost)} and ${T.post.oil} oil. Drive it there and press <b>Unpack</b>. It becomes a command centre in ${UNPACK} seconds, with a range of its own. It unpacks only once.</p><h2>Placing</h2><p>Engineers need fairly level ground, off the roads, with room in front of the door. Other buildings, supplies and enemy units nearby can stop you.</p>`,
   },
   {
     id: 'upgrades',
     title: 'Upgrades',
     about: 'Everything that can be bought once a unit or building exists',
-    body: `<p>${now}Upgrades are bought once and count for your whole side, also for units you make later. Rockets are different: every squad pays for its own.</p><h2>At the barracks</h2><p><b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, for every rifle squad.</p><p><b>${UPGRADES.rockets.name}</b>, ${$(UPGRADES.rockets.cost)} and ${UPGRADES.rockets.time} seconds, only unlocks them. Then pick a rifle squad and buy its rockets for ${$(UPGRADES.rockets.each)}. After ${UPGRADES.rockets.fit} seconds two of its men carry a launcher. The squad can be anywhere. A small rocket beside it then shows that it has them. With rockets it costs ${$(T.squad.cost + UPGRADES.rockets.each)} in all, against ${$(T.rocket.cost)} for a [[unit:javelin-team]], which hits harder and from further away. <a href="#/ammunition">How rockets work</a></p><h2>At the research centre</h2><p>Each line has three levels, bought one after another. A higher level takes the place of the one before.</p>${table(
+    body: `<p>${now}Most upgrades are bought once and count for your whole side, also for units you make later. Two are different: every squad pays for its own rockets, and every airfield for its own hangars.</p><h2>At the barracks</h2><p><b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, for every rifle squad.</p><p><b>${UPGRADES.rockets.name}</b>, ${$(UPGRADES.rockets.cost)} and ${UPGRADES.rockets.time} seconds, only unlocks them. Then pick a rifle squad and buy its rockets for ${$(UPGRADES.rockets.each)}. After ${UPGRADES.rockets.fit} seconds two of its men carry a launcher. The squad can be anywhere. A small rocket beside it then shows that it has them. With rockets it costs ${$(T.squad.cost + UPGRADES.rockets.each)} in all, against ${$(T.rocket.cost)} for a [[unit:javelin-team]], which hits harder and from further away. <a href="#/ammunition">How rockets work</a></p><h2>At the airfield</h2><p>${DATA.units['usa-airfield'].upgrades.map(u => `<b>${u.name}</b>, ${$(u.price)}`).join('. ')}. They come in this order. The big hall takes the place of the fourth hangar and holds an [[unit:ac-130]] or a [[unit:tu-95]]. <a href="#/aircraft">How planes work</a></p><h2>At the research centre</h2><p>Engineers can build it once you have a war factory. Each line has three levels, bought one after another. A higher level takes the place of the one before.</p>${table(
       ['Upgrade', 'What it does', 'Cost', 'Time'],
       RESEARCH.map(k => [
         UPGRADES[k].name,
@@ -254,7 +255,7 @@ ${table(
     id: 'sight',
     title: 'Sight and the fog of war',
     about: 'Who can see whom',
-    body: `<p>${now}A unit sees as far as its <b>sight</b>, unless a hill or a house is in the way. What one of your units sees, all of them can shoot at.</p><ul><li>An enemy stays visible for ${REVEAL} seconds after you lose sight of it.</li><li>Firing gives a unit away to the one it fires at.</li><li>A building you have found stays on your map.</li><li>Air defence has radar that finds helicopters and planes at ${T.air.radar} m, much further than it sees anything else.</li></ul><h2>Spy drones</h2><p>${now}A [[unit:usa-base-radar|base radar]] sends up one drone at a time, a [[unit:mq-9-reaper]] or an [[unit:orion]], for ${$(T.drone.cost)}. It circles a place you pick for ${SPY.over} seconds, shows everything within ${T.drone.sight} m, and flies home. The next one is ready ${T.drone.time} seconds later.</p><ul><li>You can send it on to another place while it is up.</li><li>Only missiles and air defence can hit it.</li><li>No power or no radar: no drone.</li></ul>`,
+    body: `<p>${now}A unit sees as far as its <b>sight</b>, unless a hill or a house is in the way. What one of your units sees, all of them can shoot at.</p><ul><li>An enemy stays visible for ${REVEAL} seconds after you lose sight of it.</li><li>Firing gives a unit away to the one it fires at.</li><li>A building you have found stays on your map.</li><li>Air defence has radar that finds helicopters and planes at ${T.air.radar} m, much further than it sees anything else.</li></ul><h2>Spy drones</h2><p>${now}A [[unit:usa-base-radar|base radar]] sends up one drone at a time, a [[unit:mq-9-reaper]] or an [[unit:orion]], for ${$(T.drone.cost)}. It circles a place you pick for ${SPY.over} seconds, shows everything within ${T.drone.sight} m, and flies home. The next one is ready ${T.drone.time} seconds later.</p><ul><li>You can send it on to another place while it is up.</li><li>Only missiles and air defence can hit it.</li><li>No power or no radar: no drone.</li></ul><h2>Snipers</h2><p>${plan}Decided by the owner: a [[unit:sniper]] or [[unit:svdm-sniper]] who stands still can't be seen. A shot or a walk shows him to the enemy. After a shot he is hidden again until the next one.</p>`,
   },
   {
     id: 'suppression',
@@ -298,7 +299,7 @@ ${table(
     id: 'winning',
     title: 'Winning, and playing a match',
     about: 'The aim, and how a match usually goes',
-    body: `<p>${now}Destroy every enemy building. A side with no buildings left has lost.</p><h2>A good start</h2><ol><li>Make engineers at the command centre.</li><li>Build a supply centre close to the supplies at your base.</li><li>Add a barracks, buy “${UPGRADES.flags.name}” and send a rifle squad to the oil well at your base.</li><li>Add a power plant, then a war factory. Its vehicles need oil.</li><li>Take more oil wells, and build a second supply centre before the supplies at home run out.</li><li>Scout before you attack, and bring air defence with your tanks.</li></ol><p>More: [[base]], [[money]], [[combat]].</p>`,
+    body: `<p>${now}Destroy every enemy building. A side with no buildings left has lost.</p><h2>A good start</h2><ol><li>Make engineers at the command centre.</li><li>Build a supply centre close to the supplies at your base.</li><li>Add a barracks, buy “${UPGRADES.flags.name}” and send a rifle squad to the oil well at your base.</li><li>Add a power plant, then a war factory. Its vehicles need oil.</li><li>Take more oil wells, and build a second supply centre before the supplies at home run out.</li><li>Scout before you attack, and bring air defence with your tanks.</li><li>With money to spare, give rifle squads rockets, build a research centre for better armour, and send a loaded supply truck with your army.</li></ol><p>More: [[base]], [[money]], [[combat]].</p>`,
   },
   {
     id: 'first-person',
@@ -343,6 +344,7 @@ export const GLOSSARY = [
   ['ERA', 'See reactive armour'],
   ['Fire and forget', 'A missile that finds the target by itself once fired, such as the Javelin', 'unit:javelin-team'],
   ['Flares', 'Hot decoys that an aircraft drops when a missile is close. For now they are only for show'],
+  ['Follow', 'An order for a supply truck to go with your army', 'trucks'],
   ['Fog of war', 'The part of the map none of your units can see', 'sight'],
   ['Guided by hand', 'A missile the gunner has to steer until it hits, such as the Kornet', 'unit:kornet-team'],
   ['Guard', 'An order to stay near a place or a unit and fight what comes close', 'watch'],
@@ -370,6 +372,7 @@ export const GLOSSARY = [
   ['Reload', 'The wait between two shots of one weapon', 'ammunition'],
   ['Repair', 'Engineers bring a building back to full hitpoints', 'unit:combat-engineer'],
   ['Repair by truck', 'A supply truck with a load slowly mends vehicles that stand beside it', 'trucks'],
+  ['Research centre', 'A building that sells better armour for your whole side', 'upgrades'],
   ['Rocket', 'Flies straight and drops, like a shell. A missile steers, a rocket does not', 'ammunition'],
   ['RPG', "A soldier's rocket launcher", 'unit:motor-rifleman'],
   ['Sight', 'How far a unit can see', 'sight'],

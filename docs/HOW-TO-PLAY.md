@@ -1,0 +1,56 @@
+# How to play
+
+[Back to the front page](../README.md)
+
+[![The main menu, over the live map](play-menu.jpg)](https://fishy-games.github.io/Generals/play.html)
+
+Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. You begin with a command centre, $5,000 of supplies, no oil and no units: make engineers first, and they put up the rest. Destroy every enemy building to win. Test battles between two computer players of the same strength mostly last between 40 minutes, on Hard, and over an hour, on Easy.
+
+[![A battle on Dry River](play-battle.jpg)](https://fishy-games.github.io/Generals/play.html)
+
+1. **Supply centre** first, close to the supplies at your base. Its trucks fetch supplies by themselves. Supplies pay for everything.
+2. **Barracks** next. Buy "Capture oil wells" there, then send a rifle squad to the **oil well** at your base and keep it there for a minute. Tanks, vehicles, helicopters and planes need oil as well as supplies. "Anti-tank rockets", also sold there, unlocks rockets for rifle squads. Each squad then pays for its own.
+3. **Power plant**, then a **war factory** for tanks and a **heliport** for helicopters. The war factory needs a barracks first. After it, a **repair bay** mends and rearms vehicles.
+4. A **base radar** sends up a spy drone. Pick a place and see what is there for a minute.
+5. You can only build near a command centre: the ring on the ground shows how far. The supplies at home run out, so make a **mobile command post** at the war factory, drive it to the next supplies and unpack it. It unpacks once.
+6. After the war factory: an **airfield** for planes, which grows from one hangar to four, and a **research centre**, which gives all your vehicles, soldiers or aircraft better armour in three levels each.
+
+| | Computer | Phone |
+|---|---|---|
+| Put up a building | B, pick one, click the ground. R turns it | **Build**, pick one, tap the ground, **Build here** |
+| Make a unit | Click a building, then a picture | Tap a building, then a picture |
+| Select | Click, or drag a box | Tap, or **Box** then drag |
+| Move | Right click the ground | Tap |
+| Fire at an enemy | Right click it. Units fire from where they stand, and a shot from too far away falls short | Tap it |
+| Move, but stop to fight | F, then click the ground or an enemy | **Attack**, then tap |
+| Get more ammunition | G, or **Rearm** | **Rearm** |
+| Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
+| Send a supply truck with the army | Right click one of your units with the truck, or V | **Follow**, then tap a unit |
+| Give a rifle squad rockets, once unlocked | Click the squad, then the rocket card | Tap the squad, then the rocket card |
+| Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
+| Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
+| Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
+| Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
+
+![Three tanks fire at an enemy 470 m away, and the shells land at the red line that shows their range](shots.jpg)
+
+Ammunition runs out. Soldiers get more at a barracks, vehicles at a supply point, your supply centre or a repair bay, and both beside a supply truck with a load. A truck can follow your army: it hands out ammunition and slowly repairs vehicles until its load is used up. That load then earns you nothing. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
+
+You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
+
+**In the battle now:** 12 kinds of unit for each side, with planes and carriers that take soldiers, 10 buildings, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** transport helicopters, scouts, ambulances, snipers, machine gun teams, medics and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+
+## Soldiers ride, planes fly
+
+[![Rangers walking up a ramp, jets taking off and landing, and the AC-130 and Tu-95](flying.jpg)](https://fishy-games.github.io/Generals/play.html)
+
+![A jet takes off on full power, turns so hard that its wing tips draw white lines, and a helicopter drops flares](engine-heat.jpg)
+
+Squads walk into a Bradley or BMP-3, sit down, and get out where you send them. Planes roll out of their hangars, take off, and land on the same runway. Jets take off with a flame and draw white lines in tight turns, and aircraft drop flares when a missile is close. That is only for show: the flares don't fool a missile yet.
+
+## The airfield grows
+
+[![Both airfields, from two hangars to the big hall](airfields.jpg)](https://fishy-games.github.io/Generals/index.html#usa-airfield)
+
+It starts with one hangar and a 150 m runway. Each upgrade adds a hangar, up to four, and the last one builds a hall for the giants. Each hangar keeps one plane. In the battle planes roll out, take off, patrol, fight and come home to rearm. Choose a size from the menu in the viewer.
+

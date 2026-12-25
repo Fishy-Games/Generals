@@ -113,6 +113,11 @@ const HOW = () => [
     'Unlock them at the barracks. Then click a squad and the rocket card. Each squad pays for its own',
     'Unlock them at the barracks. Then tap a squad and the rocket card. Each squad pays for its own',
   ],
+  [
+    'Better armour',
+    'Build a research centre after the war factory. Click it, then a picture. It counts for your whole side',
+    'Build a research centre after the war factory. Tap it, then a picture. It counts for your whole side',
+  ],
   ['Repair a building', 'Right click it with engineers', 'Tap it with engineers'],
   [
     'Repair a vehicle',
