@@ -202,6 +202,12 @@ TESTS.website=async()=>{const er=[],out=fs.readFileSync('_config.yml','utf8').sp
   console.log(`${er.length?'FAIL':'ok  '} website: ${mb} MB of at most 800`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the nightly balance report: its sums, its words and its posting. No whole battle is played here
 TESTS.balance=async()=>{const er=await(await import('./balance.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} balance report: the limit, the battles, the warnings and the posting`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// the test fights of the tuning panel: everything that fights and moves, against a tank of each side
+TESTS.fights=async()=>{const er=[],{duel}=await import('../core/game/duel.js'),{original}=await import('../core/game/rules.js'),U=original().units,all=Object.keys(U).filter(i=>U[i].keys&&U[i].weapons?.some(w=>w.on!==false));
+  for(const id of all)for(const foe of['m1a2-abrams','t-90m'])try{const r=duel({id,unit:U[id],count:2},{id:foe,unit:U[foe],count:2});if(!r.left.every(Number.isFinite))er.push(`${id} against ${foe}: the result is not a number`)}catch(e){er.push(`${id} against ${foe}: ${e.message}`)}
+  // the heavy planes use their bombs and guns, from either side
+  for(const[id,foe,n]of[['tu-95','m1a2-abrams',1],['ac-130','t-90m',10]])for(const swap of[0,1]){const f=[{id,unit:U[id],count:1},{id:foe,unit:U[foe],count:n}];if(duel(...swap?f.reverse():f).winner!==swap)er.push(`${id} does not win against ${n} ${foe}`)}
+  console.log(`${er.length?'FAIL':'ok  '} test fights: ${all.length} units, each against two tanks`);er.slice(0,8).forEach(e=>console.log('     - '+e));bad+=er.length};
 // the BMM-80 ambulance: eight wheels, the front four steer, doors that open into a real inside, and a white cross on green, never red
 TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS['bmm-80'];
   if(!load)er.push('there is no bmm-80');else{canvases.length=0;const u=(await load()).build(),paints=canvases.flatMap(c=>c.drawn).filter(d=>d[0]==='fillStyle').map(d=>d[1]),crosses=[],W=u.running.wheels;u.root.updateMatrixWorld(true);

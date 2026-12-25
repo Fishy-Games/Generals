@@ -16,6 +16,7 @@ const open = {
   room: { vehicle: 2, soldier: 0.6 },
   near: (w, x, z) => [x, z],
   free: () => true,
+  pocket: () => false,
   solid: () => false,
   wall: () => false,
   onRoad: () => false,
@@ -33,7 +34,7 @@ export function made(id, n) {
     radius: n.keys === 'infantry' ? 2.6 : n.keys === 'vehicle' ? 3.4 : 9,
     house: n.keys ? null : [20, 18],
   };
-  return { ...T, ...n, weapons: (n.weapons || []).filter(w => w.on !== false && w.kind !== 'flare') };
+  return { ...T, ...n, ids: [id, id], weapons: (n.weapons || []).filter(w => w.on !== false && w.kind !== 'flare') };
 }
 const chance = seed => {
   let a = seed;
