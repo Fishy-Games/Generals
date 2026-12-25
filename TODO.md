@@ -27,6 +27,7 @@ You need Node 20 or newer. The project uses 22 (`.nvmrc`).
     npm start                      # then open http://localhost:8080/#<id>
     npm run shot -- <id>           # standard pictures, saved in the unit's folder
     npm run shot -- <id> hero      # just one picture
+    npm run tidy                   # lays out the battle and wiki code
     npm run check                  # every rule a program can check
     npm run play                   # opens the game, the wiki and the tuning panel, and fails on any error
     npm run export -- <id>         # game engine file
