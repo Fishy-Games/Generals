@@ -83,7 +83,7 @@ export const TYPES = {
     move: 'soldier',
     radius: 2.6,
     good: 'Pinning soldiers down',
-    weak: 'Vehicles, and soldiers that come from the side',
+    weak: 'Vehicles, and more than one squad',
   },
   // planes. They live in the hangars of an airfield and never stop in the air: planes.js
   jet: {

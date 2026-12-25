@@ -31,6 +31,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | The whole squad | Everyone is pinned together, not man by man | Proposed |
 | Pinned squads | Lie flat where they are. They take less damage, but can't move except to retreat | Proposed |
 | Retreat | One order. The squad runs to its nearest barracks or command centre, can't be controlled on the way, and is free again once it arrives | Proposed |
+| While retreating | The squad can't shoot, and it can't be pinned again | Proposed |
 | Two teams on one squad | It stays pinned while either one is firing on it | Proposed |
 
 ## What makes it different
@@ -38,7 +39,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Item | Value | State |
 |---|---|---|
 | Belt | 200 rounds, carried in a steel box under the gun | Decided |
-| Longest burst of fire | About 18 seconds from one belt at the proposed rate of fire | Proposed |
+| Longest burst of fire | About 16 seconds from one belt at the proposed rate of fire | Proposed |
 | Set up | Goes prone and rests the gun on its bipod. Only then can it pin a squad | Proposed |
 | Set-up time | 1.5 seconds, and 1 second to get up again | Proposed |
 | Firing arc once set up | 45 degrees to each side | Proposed |
@@ -70,7 +71,7 @@ All proposed. Walking, crouching, prone and jump are the same as the Motor Rifle
 | Item | Value |
 |---|---|
 | Machine gun | PKP Pecheneg, 7.62 mm |
-| Rate of fire | 650 rounds a minute |
+| Rate of fire | 750 rounds a minute |
 | Pinning range | The same as the M249 team, so the match stays fair |
 | Reload | 5 seconds. The movement shown is 2.2 seconds and will need slowing down |
 | Rifles | AK-12, 30 rounds |

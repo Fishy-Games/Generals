@@ -31,6 +31,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | The whole squad | Everyone is pinned together, not man by man | Proposed |
 | Pinned squads | Lie flat where they are. They take less damage, but can't move except to retreat | Proposed |
 | Retreat | One order. The squad runs to its nearest barracks or command centre, can't be controlled on the way, and is free again once it arrives | Proposed |
+| While retreating | The squad can't shoot, and it can't be pinned again | Proposed |
 | Two teams on one squad | It stays pinned while either one is firing on it | Proposed |
 
 ## What makes it different
