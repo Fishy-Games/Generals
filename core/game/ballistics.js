@@ -8,6 +8,7 @@
 import { spec, HIT, DT } from './rules.js';
 import { alive, out, men, wreck } from './match.js';
 import { part, skin } from './zones.js';
+import { pinning, suppress } from './pin.js';
 const { hypot, cos, sin, min, max, floor, PI } = Math;
 const RAISE = { shell: 5, burst: 4.5, bullet: 4, charge: 20 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
@@ -75,6 +76,7 @@ export function launch(m, u, t, i, some, wait) {
     // the shooter as it was: it may have moved, or died, by the time the shot lands
     by: { side: u.side, type: u.type, x: u.x, z: u.z, alt: u.alt },
     w,
+    pins: pinning(u, w),
     load: full * some,
     hurt: well && !short ? harm(u, w, t) * full * some : 0,
     born: m.t,
@@ -210,6 +212,7 @@ function land(m, f, a, b, k, t) {
     m.events.push(e);
     if (hurt) wreck(m, t, hurt, f.from);
   } else m.events.push(e);
+  if (f.pins) suppress(m, f.side, e.x, e.z, t);
 }
 // what a player should know before firing: is it in range of a weapon that can hurt it?
 export function reach(u, t) {

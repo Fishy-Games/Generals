@@ -149,7 +149,10 @@ export function makeEnemy(m, side, level = 'normal') {
               .slice(0, 4 - line)
           : [];
     if (weak.length) give({ kind: 'mend', ids: weak.map(u => u.id) });
-    const away = u => ['rearm', 'mend'].includes(u.order.kind) || dry.includes(u) || weak.includes(u);
+    // a pinned squad that has lost half its men runs home. Easy leaves it lying
+    const run = level === 'easy' ? [] : army.filter(u => u.pinned && u.health < spec(u).health * 0.5);
+    if (run.length) give({ kind: 'retreat', ids: run.map(u => u.id) });
+    const away = u => ['rearm', 'mend', 'retreat'].includes(u.order.kind) || dry.includes(u) || weak.includes(u);
     // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
     for (const u of army) {
       const by = m.t - u.hurt < 3 && !u.target && ['idle', 'hold'].includes(u.order.kind) && m.byId.get(u.by);
@@ -423,11 +426,20 @@ export function makeEnemy(m, side, level = 'normal') {
     for (const h of up('heliport')) if (fly && share('heli') < 4) buy(h, 'heli');
     if (up('factory').some(h => !h.queue.length) && S.oil >= SPECS[side].tank.oil && army.length > 5)
       money -= SPECS[side].tank.cost;
+    // on foot: mostly rifle squads, an anti-tank team for every two of them and, above Easy, a machine gun team for
+    // every three
     for (const h of up('barracks'))
       if (
-        share('squad') + share('rocket') <
+        share('squad') + share('rocket') + share('mg') <
         (up('factory').length ? Math.max(6, (army.length + 4) * (S.oil < 600 ? 0.6 : 0.4)) : 5)
       )
-        buy(h, share('rocket') * 2 < share('squad') ? 'rocket' : 'squad');
+        buy(
+          h,
+          share('rocket') * 2 < share('squad')
+            ? 'rocket'
+            : level !== 'easy' && share('mg') * 3 < share('squad')
+              ? 'mg'
+              : 'squad',
+        );
   }
 }

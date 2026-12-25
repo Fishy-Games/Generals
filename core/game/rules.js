@@ -75,6 +75,16 @@ export const TYPES = {
     good: 'Tanks and vehicles',
     weak: 'Rifle squads and carriers',
   },
+  mg: {
+    name: ['M249 Team', 'PKP Team'],
+    ids: ['m249-team', 'pkp-team'],
+    role: 'Machine gun team',
+    sign: 'mg',
+    move: 'soldier',
+    radius: 2.6,
+    good: 'Pinning soldiers down',
+    weak: 'Vehicles, and soldiers that come from the side',
+  },
   // planes. They live in the hangars of an airfield and never stop in the air: planes.js
   jet: {
     name: ['F-22 Raptor', 'Su-57'],
@@ -173,7 +183,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'flags'],
+    makes: ['squad', 'rocket', 'mg', 'flags'],
     door: [
       [7, 0],
       [7, 0],
@@ -252,6 +262,7 @@ export const MONEY = {},
   REARM = {},
   MEND = {},
   SPY = {},
+  PIN = {},
   LEVELS = {},
   SPECS = [{}, {}];
 export let ROAD = 1,
@@ -275,6 +286,7 @@ export function retune(changes) {
     [REARM, G.rearm],
     [MEND, G.repair],
     [SPY, G.drone],
+    [PIN, G.pin],
     [LEVELS, G.levels],
   ])
     Object.assign(a, b);

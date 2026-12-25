@@ -14,6 +14,7 @@ import { hearMend, mend } from './repair.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
+import { settle, cover, listening, hearRetreat } from './pin.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -140,7 +141,9 @@ export const give = (m, u, ord) => {
 };
 export const order = (m, side, o) => m.inbox.push({ ...o, side });
 function obey(m, o) {
-  if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids) return;
+  if (o.ids) o = { ...o, ids: listening(m, o.ids) };
+  if (hearRetreat(m, o, give) || hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids)
+    return;
   let us = o.ids
     .map(id => m.byId.get(id))
     .filter(u => u && u.side === o.side && alive(u) && spec(u).move && !spec(u).spy);
@@ -344,7 +347,7 @@ function shoot(m, u) {
   const want = t && alive(t) ? facing(t.x - u.x, t.z - u.z) : u.turn;
   if (T.turret) u.aim = ease(u.aim, want, T.turret * DT);
   else u.aim = u.turn;
-  if (!t || !alive(t)) return;
+  if (!t || !alive(t) || u.pinned || u.order.kind === 'retreat') return;
   const off = abs(wrap(want - (T.turret ? u.aim : u.turn)));
   if (off > 0.09) return;
   // told to fire at something too far away, it uses only the weapon that reaches furthest
@@ -363,7 +366,7 @@ function shoot(m, u) {
 // takes hitpoints off a unit, and kills it when none are left. by: the id of who did it
 export function wreck(m, t, hurt, by = 0) {
   if (!out(t)) return;
-  t.health = max(0, t.health - hurt);
+  t.health = max(0, t.health - hurt * cover(t));
   t.hurt = m.t;
   t.by = by;
   if (!t.health) kill(m, t, m.byId.get(by));
@@ -433,7 +436,7 @@ function route(m) {
     u.at = 0;
     u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, u.x, u.z, x, z);
     work += m.nav.stats();
-    if (!u.path && (o.kind === 'move' || o.kind === 'advance')) u.order = { kind: 'idle' };
+    if (!u.path && ['move', 'advance', 'retreat'].includes(o.kind)) u.order = { kind: 'idle' };
   }
 }
 
@@ -441,7 +444,7 @@ function arrive(u) {
   const o = u.order;
   u.path = null;
   u.stuck = 0;
-  if (o.kind === 'move' || o.kind === 'advance') {
+  if (o.kind === 'move' || o.kind === 'advance' || o.kind === 'retreat') {
     u.order = { kind: 'idle' };
     if (o.face !== undefined) u.settle = o.face;
   }
@@ -675,6 +678,7 @@ function apart(m) {
   }
 }
 const move = (m, u, dx, dz) => {
+  if (u.pinned) return;
   if (spec(u).move === 'air') {
     u.x += dx;
     u.z += dz;
@@ -712,7 +716,7 @@ export function step(m) {
     if (u.type === 'airfield' && alive(u)) hangars(m, u);
     if (!out(u) || !T.move || u.boarding) continue;
     const stay = !u.bay && carries(u) && doors(m, u);
-    if (u.order.kind === 'board') board(m, u);
+    if (u.order.kind === 'board' && !u.pinned) board(m, u);
     else if (WATCH.includes(u.order.kind)) duty(m, u);
     if (spec(u).spy) {
       drone(m, u);
@@ -734,7 +738,7 @@ export function step(m) {
       u.path = null;
     }
     if ((m.tick + u.id) % 4 === 0 && spec(u).weapons.length) choose(m, u);
-    if (!stay) {
+    if (!stay && !u.pinned) {
       plan(m, u);
       drive(m, u);
     }
@@ -742,5 +746,6 @@ export function step(m) {
   }
   apart(m);
   flight(m);
+  settle(m);
   judge(m);
 }

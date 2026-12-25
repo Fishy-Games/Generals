@@ -89,6 +89,10 @@ export const GAME = {
   'repair/full': ['Repair bay, from wrecked to full health', 's', 1, 600, 1],
   'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
   hangars: ['Most planes at one airfield', '', 1, 12, 1],
+  'pin/after': ['Steady machine gun fire that pins a squad', 's', 0.5, 30, 0.5],
+  'pin/free': ['A pinned squad gets up this long after the fire stops', 's', 0.5, 30, 0.5],
+  'pin/near': ['How close a machine gun shot has to land to count', 'm', 1, 50, 1],
+  'pin/setup': ['A machine gun team stands still this long before it can pin', 's', 0, 30, 0.5],
 };
 export const LEVEL = {
   first: ['First attack', 's', 30, 3600, 10],
