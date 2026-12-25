@@ -178,7 +178,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
     trips++;const late=us.filter(u=>!(Math.hypot(u.x-X,u.z-Z)<130));ok(!late.length,`${late.length} units sent to ${v.name} (${half>0?'west':'east'}) did not get there, such as a ${late[0]?.type} ${late[0]&&Math.round(Math.hypot(late[0].x-X,late[0].z-Z))} m away`);ok(!inside,`units on the way to ${v.name} stood inside a building ${inside} times`)}
   er.push(...(await import('./orders.mjs')).test()); // standing orders, passengers and planes
   er.push(...(await import('./ammo.mjs')).test()); // ammunition, rearming and weak zones
-  er.push(...(await import('./shots.mjs')).test()); // shots in the air
+  er.push(...(await import('./shots.mjs')).test());er.push(...(await import('./snipers.mjs')).test()); // shots in the air
   er.push(...(await import('./bases.mjs')).test()); // the build range, the mobile command post, the radar's drone
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // whole battles between two computer players, one for each seed. The harder one has to be better, and the same seed twice has to give the same battle

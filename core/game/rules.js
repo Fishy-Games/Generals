@@ -75,6 +75,18 @@ export const TYPES = {
     good: 'Tanks and vehicles',
     weak: 'Rifle squads and carriers',
   },
+  // one man, hard to spot: sniper.js
+  sniper: {
+    name: ['Sniper', 'SVDM Sniper'],
+    ids: ['sniper', 'svdm-sniper'],
+    role: 'Marksman',
+    tip: 'One man, hard to spot while he lies still',
+    sign: 'sniper',
+    move: 'soldier',
+    radius: 1.2,
+    good: 'Soldiers, from far away',
+    weak: 'Vehicles, aircraft and anything close',
+  },
   // planes. They live in the hangars of an airfield and never stop in the air: planes.js
   jet: {
     name: ['F-22 Raptor', 'Su-57'],
@@ -173,7 +185,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'flags'],
+    makes: ['squad', 'rocket', 'sniper', 'flags'],
     door: [
       [7, 0],
       [7, 0],

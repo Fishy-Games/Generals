@@ -7,6 +7,7 @@ import { room } from './cabin.js';
 import { based, slots } from './planes.js';
 import { worn } from './repair.js';
 import { unready, flying } from './drone.js';
+import { holds } from './sniper.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
   const L = LEVELS[level],
@@ -153,7 +154,7 @@ export function makeEnemy(m, side, level = 'normal') {
     // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
     for (const u of army) {
       const by = m.t - u.hurt < 3 && !u.target && ['idle', 'hold'].includes(u.order.kind) && m.byId.get(u.by);
-      if (by && alive(by) && visible(m, by, side) && best(u, by) && far(u, by) < 500) send([u], by);
+      if (by && alive(by) && visible(m, by, side) && best(u, by) && !holds(u, by) && far(u, by) < 500) send([u], by);
     }
     // someone is at the gates: everyone at home turns out
     if (near.length && m.t > guard) {
@@ -423,6 +424,8 @@ export function makeEnemy(m, side, level = 'normal') {
     for (const h of up('heliport')) if (fly && share('heli') < 4) buy(h, 'heli');
     if (up('factory').some(h => !h.queue.length) && S.oil >= SPECS[side].tank.oil && army.length > 5)
       money -= SPECS[side].tank.cost;
+    // a few snipers, once it has riflemen
+    if (share('squad') > 1 && share('sniper') < L.snipers) buy(up('barracks')[0], 'sniper');
     for (const h of up('barracks'))
       if (
         share('squad') + share('rocket') <

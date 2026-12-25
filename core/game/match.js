@@ -14,6 +14,7 @@ import { hearMend, mend } from './repair.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
+import { unseen, holds } from './sniper.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -280,7 +281,7 @@ function look(m) {
       if (t.side === u.side || !out(t) || t.seen[u.side] >= m.t) continue;
       const d = gapTo(u, t);
       if (d < (T.radar && spec(t).move === 'air' ? T.radar : T.sight) && (d < 25 || T.spy || sightline(m, u, t)))
-        t.seen[u.side] = m.t;
+        if (!unseen(m, u, t, d)) t.seen[u.side] = m.t;
     }
   }
 }
@@ -302,7 +303,7 @@ function choose(m, u) {
   let top = null,
     score = 0;
   for (const t of m.units) {
-    if (t.side === u.side || !out(t) || !visible(m, t, u.side)) continue;
+    if (t.side === u.side || !out(t) || !visible(m, t, u.side) || holds(u, t)) continue;
     const d = gapTo(u, t);
     let s = 0;
     for (const [i, w] of T.weapons.entries())
@@ -325,6 +326,7 @@ export function fire(m, u, t, i, wait = 0) {
   u.cool[i] = w.reload * (0.92 + m.random() * 0.16);
   const f = launch(m, u, t, i, use(m, u, i), wait);
   u.seen[t.side] = m.t;
+  u.fired = m.t;
   m.events.push({
     kind: 'shot',
     id: f.id,
