@@ -259,12 +259,18 @@ export function test(say = () => {}) {
       u = add(m, 0, 'air', 0),
       t = add(m, 1, 'jet', 250, 0, Math.PI / 2),
       i = spec(u).weapons.findIndex(w => w.kind !== 'missile' && w.damage.air);
+    m.random = () => 0.5; // none of these shots misses
     Object.assign(t, { alt: 40, speed: 70, way: [] });
     const f = launch(m, u, t, i, 1),
       off = Math.hypot(f.end[0] - t.x, f.end[2] - (t.z - t.speed * f.time));
     ok(off < 8, `guns lead ${off.toFixed(0)} m beside a jet that has taxied`);
-    t.way = [[250, 0, 0], [240, 0, 0]]; // still rolling
-    ok(launch(m, u, t, i, 1).end.every(Number.isFinite), 'a shot at a rolling jet flies to no place at all');
+    // still rolling, on taxi pieces as planes.js makes them: nose first, then tail first
+    for (const back of [false, true]) {
+      Object.assign(t, { alt: 0, speed: 8, way: [{ pts: [], back }] });
+      const f = launch(m, u, t, i, 1),
+        off = Math.hypot(f.end[0] - t.x, f.end[2] - (t.z - (back ? -1 : 1) * t.speed * f.time));
+      ok(off < 1, `guns lead ${off.toFixed(1)} m beside a jet that rolls ${back ? 'tail' : 'nose'} first`);
+    }
   }
 
   for (const S of SPECS)
