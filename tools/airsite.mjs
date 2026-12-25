@@ -277,6 +277,8 @@ export function test() {
     run(m, 0.6, hear);
     ok(h.target === first.id, 'it leaves its target for a nearer one');
     run(m, 20, hear);
+    idle(add(m, 1, 'heli', 600, 0)); // one that comes when it has nothing to shoot at
+    run(m, 5, hear);
     ok(!early, `${early} missiles without a new lock and warning`);
   }
 
