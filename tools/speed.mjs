@@ -1,6 +1,8 @@
 // The speed limit for big battles, on a computer screen. Frames a second differ from computer to computer, triangles and draw calls don't,
 // so those are counted. Nothing is really drawn: three.js counts each draw and the graphics call does nothing, so no graphics card is needed.
 // It looks at 100 units against 100 on Dry River from two places, and at a fight in a base with one of every kind of unit and building.
+// A kind of which nothing is drawn there fails. A kind that is built as a line (it has a piece length, as walls do) is not put there as a
+// unit: put real pieces in the scene, and give their meshes userData.kind.
 // tools/play.mjs runs it (npm run play -- speed), and GitHub in a job of its own.
 //
 // THE RULE. The numbers in TODAY go up only in a pull request that says why and by how much, and only when the reviewer agrees.
@@ -40,13 +42,13 @@ async function count([army,views,base]){
   const g=window.game,s=g.stage,[{spawn},{spot,EAST},{SPECS}]=await Promise.all(['match.js','../map/river/land.js','rules.js'].map(f=>import(new URL('core/game/'+f,location.href))));
   // a new battle with these on the map: [side, type, along, ahead]. All are seen by both sides, so the enemy's are drawn too
   let mine;
-  const field=async list=>{g.begin('speed');g.test.sleep();const m=g.match;mine=[];
-    for(const[side,type,along,ahead]of list){const move=SPECS[side][type].move;let[x,z]=spot(along,ahead);if(move&&move!=='air')[x,z]=m.nav.near(move,x,z);const u=spawn(m,{side,type,x,z,turn:EAST+side*Math.PI});u.seen=[Infinity,Infinity];mine.push(u)}
+  const field=async(list,high=Infinity)=>{g.begin('speed');g.test.sleep();const m=g.match;mine=[];
+    for(const[side,type,along,ahead]of list){const move=SPECS[side][type].move;let[x,z]=spot(along,ahead);if(move&&move!=='air')[x,z]=m.nav.near(move,x,z);const u=spawn(m,{side,type,x,z,turn:EAST+side*Math.PI});u.seen=[Infinity,Infinity];u.alt=Math.min(u.alt,high);mine.push(u)}
     const late=()=>m.units.filter(u=>!g.army.kinds.get(u.type+u.side)?.ready);
-    for(const end=performance.now()+90000;late().length;){if(performance.now()>end)throw new Error('these units did not load: '+[...new Set(late().map(u=>`${SPECS[u.side][u.type].ids[u.side]} (${u.type})`))].join(', '));await new Promise(r=>setTimeout(r,100))}};
-  const r=s.r,info=r.info.render,shadows=r.shadowMap.render.bind(r.shadowMap),one=r.renderBufferDirect;let sun=false,n;
+    for(const end=performance.now()+300000;late().length;){if(performance.now()>end)throw new Error('these units did not load: '+[...new Set(late().map(u=>`${SPECS[u.side][u.type].ids[u.side]} (${u.type})`))].join(', '));await new Promise(r=>setTimeout(r,100))}};
+  const r=s.r,info=r.info.render,shadows=r.shadowMap.render.bind(r.shadowMap),one=r.renderBufferDirect,kindOf=new Map();let sun=false,n,drawn;
   r.shadowMap.render=(...a)=>{sun=true;shadows(...a);sun=false};
-  r.renderBufferDirect=(...a)=>{const t=info.triangles,c=info.calls;one(...a);if(n){n[sun?'shadow':s.scene.overrideMaterial?'shade':'main']+=info.triangles-t;n.calls+=info.calls-c}};
+  r.renderBufferDirect=(...a)=>{const t=info.triangles,c=info.calls;one(...a);if(n){n[sun?'shadow':s.scene.overrideMaterial?'shade':'main']+=info.triangles-t;n.calls+=info.calls-c}const kind=kindOf.get(a[4])||a[4].userData.kind;if(kind)drawn?.add(kind)};
   const look=v=>{const[x,z]=spot(v.along,v.ahead),view={x,z,yaw:v.yaw,pit:v.pit,zoom:v.zoom};Object.assign(s.v,view);Object.assign(s.t,view);s.map.parts.plants.userData.mow();s.redraw();n={main:0,shadow:0,shade:0,calls:0};g.frame(0);
     const got={...n,units:mine.filter(u=>g.army.look(u).shown).length};n=null;return got};
   // two blocks of 20 units across, facing each other over the river
@@ -54,49 +56,56 @@ async function count([army,views,base]){
   // a part of the map that failed, or came back in its lighter version, would make the count too low
   const lost=Object.keys(s.map.why);if(lost.length)throw new Error('part of the map did not load: '+lost.join(', '));
   const got=Object.fromEntries(Object.entries(views).map(([k,v])=>[k,look(v)]));
-  // one of every kind for each side, seven across
-  await field([0,1].flatMap(side=>Object.keys(SPECS[side]).map((type,i)=>[side,type,base.along+(i%7-3)*28,base.ahead+(side?1:-1)*(16+Math.floor(i/7)*28)])));
-  got.base={...look(base),of:mine.length};
+  // one of every kind for each side, nine across and close together, so that all stay in view however many kinds come. Flyers come down low: a
+  // spy drone at its own height of 90 m is over the top of the picture
+  await field([0,1].flatMap(side=>Object.keys(SPECS[side]).filter(type=>!SPECS[side][type].piece).map((type,i)=>[side,type,base.along+(i%9-4)*22,base.ahead+(side?1:-1)*(12+Math.floor(i/9)*22)])),30);
+  // whose each drawn shape is, to see that every kind really is in the picture
+  for(const side of[0,1])for(const type of Object.keys(SPECS[side])){const K=g.army.kinds.get(type+side),shapes=[...(K?.pieces||[]).flatMap(p=>p.levels.flat()),...(K?.men||[]).flatMap(r=>r.poses.flat(2))];
+    K?.full?.root.traverse(o=>shapes.push(o));for(const m of shapes)kindOf.set(m,type)}
+  drawn=new Set();got.base={...look(base),of:mine.length};got.unseen=Object.keys(SPECS[0]).filter(type=>!drawn.has(type));drawn=null;
   // what one unit of a kind costs: the triangles of its two lighter copies, and how often the computer is asked to draw it
   const tris=list=>list.reduce((n,m)=>n+(m.geometry.index||m.geometry.attributes.position).count/3,0),kinds={};
-  for(const side of[0,1])for(const[type,T]of Object.entries(SPECS[side])){const K=g.army.kinds.get(type+side),k=kinds[type]||={near:0,far:0,calls:0,sort:T.house?T.mid?'airfield':'building':T.move};
+  for(const side of[0,1])for(const[type,T]of Object.entries(SPECS[side])){if(T.piece)continue;const K=g.army.kinds.get(type+side),k=kinds[type]||={near:0,far:0,calls:0,sort:T.house?T.mid?'airfield':'building':T.move};
     for(const p of K.pieces||[]){k.near+=tris(p.levels[0]);k.far+=tris(p.levels[1]);k.calls+=p.levels[0].length}
     // a squad: each man is a copy of the pose of his role
     for(const r of K.men)k.calls+=r.poses[0][0].length;
     for(let i=0;i<(T.men||0);i++){const[near,far]=K.men[Math.min(i,K.men.length-1)].poses[0];k.near+=tris(near);k.far+=tris(far)}}
   return{...got,kinds}}
 
-// runs before the page does: a tiny picture, and the graphics calls that do the work do nothing. It halves the loading without a graphics card
-export const noDrawing=()=>{Object.defineProperty(window,'devicePixelRatio',{value:.1});for(const f of['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements','clear','clearBufferfv','blitFramebuffer','generateMipmap'])WebGL2RenderingContext.prototype[f]=()=>{}};
+// runs before the page does: a tiny picture, and the graphics calls that do the work do nothing. It halves the loading without a graphics card.
+// The game pauses a moment after each unit it loads, so that a player's battle stays smooth. Here nobody plays, so short pauses are left out
+export const noDrawing=()=>{const wait=window.setTimeout;window.setTimeout=(f,ms,...a)=>wait(f,ms>250?ms:0,...a);Object.defineProperty(window,'devicePixelRatio',{value:.1});for(const f of['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements','clear','clearBufferfv','blitFramebuffer','generateMipmap'])WebGL2RenderingContext.prototype[f]=()=>{}};
 
 const say=x=>Math.round(x).toLocaleString('en'),COPY=['copy for the middle distance','copy for far off','draw calls'];
 // what tools/play.mjs says last, after every page
 export const last=[];
 // p: play.html?high&still, opened with noDrawing. Prints every number, and leaves the same words on the page for its picture
 export async function speed(p){await p.waitForFunction(()=>window.ready);const got=await p.evaluate(count,[ARMY,VIEWS,BASE]);
-  const faults=[],words=[],lighter=[];
+  const faults=[],words=[],lighter=[],heavy=[],parts=[];let over=false;
   const total=(name,now,of)=>words.push(`${name}, ${now.units} of ${of} units in view: ${say(now.main)} triangles in view, target ${say(TARGET)} (${(now.main/TARGET).toFixed(2)} times). All pictures together ${say(now.main+now.shadow+now.shade)}`);
   const row=(name,now,today,most)=>words.push(`  ${name.padEnd(30)}${say(now).padStart(10)}   today ${(today===undefined?'new':say(today)).padStart(10)}   limit ${say(most).padStart(10)}`);
   for(const[k,v]of Object.entries(VIEWS)){const now=got[k];total(v.name,now,200);
     if(now.units<v.units)faults.push(`${v.name}: only ${now.units} units in view, so the count means nothing`);
     for(const[key,name]of Object.entries({...PICTURES,calls:'draw calls'})){const today=TODAY[k][key],room=key==='calls'?0:MORE,most=today*(1+room);row(name,now[key],today,most);
-      if(now[key]>most)faults.push(`${v.name}, ${name}: ${say(now[key])} is over the limit of ${say(most)}`);else if(now[key]<today*(1-room))lighter.push(`${v.name} ${name} ${say(now[key])}`)}}
+      if(now[key]>most){over=true;faults.push(`${v.name}, ${name}: ${say(now[key])} is over the limit of ${say(most)}`)}else if(now[key]<today*(1-room))lighter.push(`${v.name} ${name} ${say(now[key])}`)}}
   total('base view',got.base,got.base.of);
-  const grown=[];
+  for(const type of got.unseen)faults.push(`${type}: nothing of it is drawn in the base view. Put a real one in the scene there (tools/speed.mjs)`);
   words.push('one of each side together, now of the limit: triangles of the copy for the middle distance, of the copy for far off, and draw calls');
   for(const[type,k]of Object.entries(got.kinds)){const now=[k.near,k.far,k.calls],today=TODAY.kinds[type];
     // a new kind: the most triangles of any kind of its sort today. Its draw calls are not limited: npm run check limits its meshes
     const heaviest=i=>Math.max(0,...Object.entries(TODAY.kinds).filter(([o])=>got.kinds[o]?.sort===k.sort).map(([,t])=>t[i]));
     const most=now.map((_,i)=>i<2?(today?today[i]:heaviest(i))*(1+MORE):today?today[i]:Infinity);
     words.push(`  ${type.padEnd(10)}${now.map((x,i)=>`${say(x).padStart(9)} of ${(most[i]<Infinity?say(most[i]):'any').padEnd(9)}`).join('')}${today?'':`new: the limit is the heaviest ${k.sort} today`}`);now.forEach((x,i)=>{
-      if(x>most[i])faults.push(`${type}, ${COPY[i]}: ${say(x)} is over the limit of ${say(most[i])}${today?'':`, the most of any ${k.sort} today. Give it a line in MOST in core/game/army.js`}`);
+      if(x>most[i])faults.push(`${type}, ${COPY[i]}: ${say(x)} is over the limit of ${say(most[i])}${today?'':`, the most of any ${k.sort} today`}`);
       else if(today&&x<today[i]*(1-(i<2?MORE:0)))lighter.push(`${type} ${COPY[i]} ${say(x)}`)});
-    if(today&&now[0]+now[1]>today[0]+today[1])grown.push({type,was:today[0]+today[1],is:now[0]+now[1]})}
+    if(now[0]>most[0]||now[1]>most[1])heavy.push(type);
+    if(now[2]>most[2])parts.push(type)}
   console.log(words.map(w=>'     '+w).join('\n'));await p.setContent(`<pre style="font:16px/1.6 monospace;white-space:pre-wrap">${words.join('\n')}</pre>`);
   if(lighter.length)last.push(`${process.env.GITHUB_ACTIONS?'::warning::':''}LIGHTER THAN TODAY: lower these numbers in TODAY in tools/speed.mjs, so that the gain is kept: ${lighter.join('; ')}`);
   if(!faults.length)return'';
-  // the kinds that add the most to a big battle come first
-  const added=g=>(g.is-g.was)*(ARMY[g.type]||1),most=grown.sort((a,b)=>added(b)-added(a)).slice(0,3).map(g=>`${g.type} +${((g.is/g.was-1)*100).toFixed(1)}% (its two lighter copies, ${say(g.was)} to ${say(g.is)} triangles)`);
-  return[...faults,...most.length?[`Grew most against today: ${most.join(', ')}`,'First make their distant copies lighter: MOST in core/game/army.js']
-    :['No kind of unit in TODAY has a heavier distant copy. Look at the map, the close models and whatever else is drawn'],
-    'The numbers in tools/speed.mjs go up only in a pull request that says why and by how much, and only when the reviewer agrees'].join('\n       ')}
+  // only a kind over its own limit is named
+  const advice=[];
+  if(heavy.length)advice.push(`Make the distant copy lighter: ${heavy.join(', ')}. That is MOST in core/game/army.js`);
+  if(parts.length)advice.push(`A new moving part: ${parts.join(', ')}. Join the part to the body (MOST does not lower draw calls)`);
+  if(over&&!heavy.length&&!parts.length)advice.push('No kind of unit is over its limit: look at the map (or at the close-up models, which have no limit of their own)');
+  return[...faults,...advice,'The numbers in tools/speed.mjs go up only in a pull request that says why and by how much, and only when the reviewer agrees'].join('\n       ')}
