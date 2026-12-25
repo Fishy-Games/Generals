@@ -14,7 +14,9 @@
   "trueOrRelative": "true",
   "relativeNote": "True M1A1 Abrams 120mm M256 main-gun shot (same gun as M1A2; variant differs).",
   "durationSec": 1.6,
-  "bytes": 20321
+  "bytes": 20321,
+  "commercial": "clear",
+  "saleNote": "US government work, public domain: fine to sell, no credit legally required (polite to name the agency). Do not imply US government endorsement."
  },
  {
   "name": "Jet Turbine Noise.flac (Freesound)",
@@ -31,7 +33,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real jet turbine test, NOT an Abrams AGT1500; no licence-clean true AGT1500 start found. Pitch-shifted down to approximate larger turbine spool-up.",
   "durationSec": 8.458,
-  "bytes": 77566
+  "bytes": 77566,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "Australian M1 Abrams tank conducting target practice in May 2017.webm (Wikimedia Commons / DVIDS)",
@@ -48,7 +52,9 @@
   "trueOrRelative": "true",
   "relativeNote": "True M1A1 Abrams stationary after firing (same AGT1500 turbine family as M1A2). Short 2s bed repeated.",
   "durationSec": 5.5,
-  "bytes": 62335
+  "bytes": 62335,
+  "commercial": "clear",
+  "saleNote": "US government work, public domain: fine to sell, no credit legally required (polite to name the agency). Do not imply US government endorsement."
  },
  {
   "name": "Australian M1 Abrams tank conducting target practice in May 2017.webm (Wikimedia Commons / DVIDS)",
@@ -65,7 +71,9 @@
   "trueOrRelative": "true",
   "relativeNote": "True M1A1 Abrams driving (same AGT1500 turbine family as M1A2).",
   "durationSec": 8.0,
-  "bytes": 87979
+  "bytes": 87979,
+  "commercial": "clear",
+  "saleNote": "US government work, public domain: fine to sell, no credit legally required (polite to name the agency). Do not imply US government endorsement."
  },
  {
   "name": "Tank Shots (Freesound)",
@@ -82,7 +90,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Unknown US tank/cannon per author; NOT a T-90M and not proven 125mm 2A46. No CC0/US-PD true T-72/T-90 firing found (Mil.ru Commons videos are CC BY 4.0, not repo-approved). Pitch-shifted down slightly.",
   "durationSec": 2.468,
-  "bytes": 24338
+  "bytes": 24338,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "tank_engine.wav (Freesound)",
@@ -99,7 +109,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real tank engine start/idle, model not stated; NOT proven T-72/T-90/V-92S2.",
   "durationSec": 8.5,
-  "bytes": 81284
+  "bytes": 81284,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "tank_engine.wav (Freesound)",
@@ -116,7 +128,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real tank engine idle, model not stated; NOT proven T-72/T-90/V-92S2.",
   "durationSec": 8.0,
-  "bytes": 77529
+  "bytes": 77529,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "tank_ride_stereo.wav (Freesound)",
@@ -133,7 +147,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real tank ride/drive, model not stated; NOT proven T-72/T-90/V-92S2.",
   "durationSec": 8.0,
-  "bytes": 85367
+  "bytes": 85367,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "Colt M4A1 SOCOM",
@@ -150,7 +166,9 @@
   "trueOrRelative": "true",
   "relativeNote": "Real Colt M4A1 SOCOM shot recorded exterior close, 5.56x45mm NATO (source description).",
   "durationSec": 1.05,
-  "bytes": 14152
+  "bytes": 14152,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "M4A1 Shot (M4A1 Rifle Shot 5)",
@@ -167,7 +185,9 @@
   "trueOrRelative": "true (constructed burst)",
   "relativeNote": "No CC0 recording of a true M4 full-auto burst found (mnslugger20 CC0 burst rejected: edited .223 range shot + rattling silverware for brass). Burst constructed by repeating one true M4A1 single shot extracted from US Army JB MDL M4A1 Zero range video (Daniel Amburg, USASA Fort Dix, via qubodup) at 80ms intervals = 750rpm, 6 rounds. Timbre true, timing constructed.",
   "durationSec": 0.7,
-  "bytes": 12551
+  "bytes": 12551,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Burst constructed from a true single shot - authenticity note only, no licence issue; replace with a true auto recording if quality matters. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "AR15 Various Sounds",
@@ -184,7 +204,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real AR-15 (civilian M4 platform relative; same magazine/magwell), not a military M4. First sound in source sequence = removing magazine, per source description. CC0 verified on source page licence listing via SFX Free licence note fs-263513 and Freesound search listing.",
   "durationSec": 0.42,
-  "bytes": 9313
+  "bytes": 9313,
+  "commercial": "reverify-before-sale",
+  "saleNote": "Licence uncertainty: CC0 corroborated via secondary licence listings; the Freesound page itself was truncated when checked. Before selling, re-verify CC0 on the source page (wadaltmon 263513); if not CC0, replace with a verified recording."
  },
  {
   "name": "AR15 Various Sounds",
@@ -201,7 +223,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real AR-15 relative as above. Fifth sound in source sequence = magazine inserted all the way, per source description.",
   "durationSec": 0.41,
-  "bytes": 7957
+  "bytes": 7957,
+  "commercial": "reverify-before-sale",
+  "saleNote": "Same source as m4-reload-mag-out: re-verify CC0 on Freesound 263513 before selling, replace if not CC0."
  },
  {
   "name": "AR15 Various Sounds",
@@ -218,7 +242,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real AR-15 relative as above. Sixth sound in source sequence = cycling the charging handle, per source description.",
   "durationSec": 0.59,
-  "bytes": 10897
+  "bytes": 10897,
+  "commercial": "reverify-before-sale",
+  "saleNote": "Same source as m4-reload-mag-out: re-verify CC0 on Freesound 263513 before selling, replace if not CC0."
  },
  {
   "name": "Izhmash Saiga MK Ver. 030",
@@ -235,7 +261,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Nearest available relative: Izhmash Saiga MK-030, civilian version of AK-74M chambered 7.62x39mm (AK-103 calibre/platform family), exterior recording. No CC0 AK-12/AK-74 live shot found; AK-74M-platform Saiga preferred over AK-47 per AK-74/AK-103/AKM order.",
   "durationSec": 0.8,
-  "bytes": 12189
+  "bytes": 12189,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "ak 47 - burst.mp3",
@@ -252,7 +280,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real AK-47 automatic burst, author recording on Zoom H2n. AK-47 is predecessor of AKM/AK-74/AK-12; no CC0 AK-74/AK-103/AKM full-auto burst found (Franki-01234 AKM CC0 rejected: blanks fired for indie film).",
   "durationSec": 1.35,
-  "bytes": 17907
+  "bytes": 17907,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "Gun Click 3",
@@ -269,7 +299,9 @@
   "trueOrRelative": "true",
   "relativeNote": "True AK-12 magazine-handling sample: qubodup sampled MeeMd1c \"AK-12 sounds 2\" (removing and inserting the magazine, recorded GHS-X10 headset) with specific permission to distribute sample under CC0; original MeeMd1c recording is CC-BY 4.0 and was NOT used directly. Source does not label whether this click is removal or insertion; assigned mag-out by us, paired with Gun Click 4 as mag-in. Short click only, no full mag-drop sound.",
   "durationSec": 0.369,
-  "bytes": 8152
+  "bytes": 8152,
+  "commercial": "reverify-before-sale",
+  "saleNote": "Provenance chain: CC0 sample by qubodup taken from MeeMd1c AK-12 recording (original CC BY 4.0, not used directly) with stated permission to distribute the sample under CC0. Before selling, confirm that permission is documented on the source page; if not, credit MeeMd1c under CC BY or replace."
  },
  {
   "name": "Gun Click 4",
@@ -286,7 +318,9 @@
   "trueOrRelative": "true",
   "relativeNote": "True AK-12 magazine-handling sample as mag-out entry; assigned mag-in by us, source does not label removal vs insertion. Short click only.",
   "durationSec": 0.327,
-  "bytes": 7562
+  "bytes": 7562,
+  "commercial": "reverify-before-sale",
+  "saleNote": "Same provenance chain as ak12-reload-mag-out: confirm documented CC0 permission before selling, else credit under CC BY or replace."
  },
  {
   "name": "AK47 chambering.aif",
@@ -303,7 +337,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "Real Romanian AK (AKM-pattern relative) chambering, author personal collection raw recording. Full bolt cycle preferred over true AK-12 Gun Click 1/2 samples which are 0.3s clicks from stock/bolt handling and not labelled as bolt cycle.",
   "durationSec": 0.38,
-  "bytes": 8033
+  "bytes": 8033,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "F-22 Raptor Taxi and Takeoff (DVIDS B-Roll, Langley AFB)",
@@ -320,7 +356,9 @@
   "trueOrRelative": "true",
   "relativeNote": "Real F-22 (F119) taxi/idle, 28-37s of source; no commentary/music in segment (natural-sound B-Roll, spectrogram checked)",
   "durationSec": 8.0,
-  "bytes": 83553
+  "bytes": 83553,
+  "commercial": "clear",
+  "saleNote": "US government work, public domain: fine to sell, no credit legally required (polite to name the agency). Do not imply US government endorsement."
  },
  {
   "name": "F-22 Raptor Taxi and Takeoff (DVIDS B-Roll, Langley AFB)",
@@ -337,7 +375,9 @@
   "trueOrRelative": "true",
   "relativeNote": "Real F-22 takeoff pass, 239.5-252.5s of source; afterburner use not visually confirmed from audio alone, segment is the loudest takeoff pass in the B-Roll",
   "durationSec": 13.0,
-  "bytes": 128316
+  "bytes": 128316,
+  "commercial": "clear",
+  "saleNote": "US government work, public domain: fine to sell, no credit legally required (polite to name the agency). Do not imply US government endorsement."
  },
  {
   "name": "flare fire into sky with tail.wav (Freesound)",
@@ -354,7 +394,9 @@
   "trueOrRelative": "relative",
   "relativeNote": "GENERIC signal flare fired into sky, NOT an aircraft countermeasure dispenser; no licence-clean audible aircraft flare pop found (DVIDS Su-35/MQ-9 flare video is silent, F-16 sortie flare not identifiable in audio)",
   "durationSec": 1.95,
-  "bytes": 23918
+  "bytes": 23918,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  },
  {
   "name": "Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)",
@@ -373,7 +415,9 @@
   "durationSec": 8.0,
   "bytes": 70784,
   "licenceNote": "Credit-required licence approved by the owner on 2026-12-25: audio that requires crediting the source may be used, with the credit kept in this record (assets/sound/sources.json) and shown in game. Attribution required; no endorsement implied.",
-  "credit": "\"Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)\" by Russian Ministry of Defence (Mil.ru), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://commons.wikimedia.org/wiki/File:Su-35S_multipurpose_fighter.webm Changes: Extracted audio from CC BY video (derivatives permitted with attribution), mono 44.1kHz, 8s loop 1s crossfade, loudnorm -16 LUFS, OGG Vorbis q5"
+  "credit": "\"Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)\" by Russian Ministry of Defence (Mil.ru), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://commons.wikimedia.org/wiki/File:Su-35S_multipurpose_fighter.webm Changes: Extracted audio from CC BY video (derivatives permitted with attribution), mono 44.1kHz, 8s loop 1s crossfade, loudnorm -16 LUFS, OGG Vorbis q5",
+  "commercial": "credit-required",
+  "saleNote": "Fine to sell with credit: CC BY 4.0 allows commercial use. Before selling, make sure the in-game credits screen shows the credit field from this record (author, licence link, changes) and does not imply endorsement. Listed so the credits screen gets built."
  },
  {
   "name": "Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)",
@@ -392,7 +436,9 @@
   "durationSec": 12.0,
   "bytes": 128645,
   "licenceNote": "Credit-required licence approved by the owner on 2026-12-25: audio that requires crediting the source may be used, with the credit kept in this record (assets/sound/sources.json) and shown in game. Attribution required; no endorsement implied.",
-  "credit": "\"Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)\" by Russian Ministry of Defence (Mil.ru), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://commons.wikimedia.org/wiki/File:Su-35S_multipurpose_fighter.webm Changes: Extracted audio from CC BY video (derivatives permitted with attribution), mono 44.1kHz, fades, loudnorm -16 LUFS, OGG Vorbis q5"
+  "credit": "\"Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)\" by Russian Ministry of Defence (Mil.ru), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://commons.wikimedia.org/wiki/File:Su-35S_multipurpose_fighter.webm Changes: Extracted audio from CC BY video (derivatives permitted with attribution), mono 44.1kHz, fades, loudnorm -16 LUFS, OGG Vorbis q5",
+  "commercial": "credit-required",
+  "saleNote": "Fine to sell with credit: CC BY 4.0 allows commercial use. Before selling, make sure the in-game credits screen shows the credit field from this record (author, licence link, changes) and does not imply endorsement. Listed so the credits screen gets built."
  },
  {
   "name": "flare fire into sky with tail.wav (Freesound)",
@@ -409,6 +455,8 @@
   "trueOrRelative": "relative",
   "relativeNote": "GENERIC signal flare, same source as f22-flare pitch-shifted down; NOT Su-35/Su-57 dispenser - DVIDS Su-35 flare-over-MQ-9 video (889328, US PD) has silent audio track (-91dB)",
   "durationSec": 2.216,
-  "bytes": 24699
+  "bytes": 24699,
+  "commercial": "clear",
+  "saleNote": "CC0: fine to sell, no credit legally required. Nearest-relative recording - authenticity note only, no licence issue. Made from Freesound HQ preview MP3 (original login-gated); licence covers use, re-download original for quality if selling."
  }
 ]

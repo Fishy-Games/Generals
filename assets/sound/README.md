@@ -24,3 +24,24 @@ Gaps: tank shell/breech loading steps, jet cannon (M61/GSh-30-1), vehicle
 getting-in/switching-on sounds, true AGT1500 start, true V-92S2 diesel.
 Integration waits on #48 (first-person control) and #66 (command-view sound,
 including the check that every sound has a sources.json record).
+
+## Before selling
+
+Owner instruction 2026-12-25: if the game is ever sold, note any audio with
+issues so it can be replaced or fixed then. Every entry in `sources.json`
+therefore carries `commercial` (`clear`, `credit-required`, or
+`reverify-before-sale`) and a `saleNote`. The checker requires the field.
+
+- **Credit-required (fine to sell with credit):** `su57-engine-idle.ogg`,
+  `su57-afterburner.ogg` (CC BY 4.0). Build the in-game credits screen from
+  the `credit` fields in `sources.json`; no endorsement implied.
+- **Re-verify before sale:** `m4-reload-mag-out.ogg`, `m4-reload-mag-in.ogg`,
+  `m4-bolt.ogg` (CC0 corroborated via secondary listings, source page was
+  truncated - confirm CC0 on Freesound 263513 or replace);
+  `ak12-reload-mag-out.ogg`, `ak12-reload-mag-in.ogg` (CC0 sample of a
+  CC BY original with stated permission - confirm the permission is
+  documented, else credit under CC BY or replace).
+- **Clear:** the other 17 (CC0 / US public domain). Nearest-relative and
+  constructed-burst notes are authenticity, not licence issues. Freesound
+  files came from HQ preview MP3s; re-download originals for quality if
+  selling. US public-domain files: do not imply government endorsement.
