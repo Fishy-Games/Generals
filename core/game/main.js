@@ -581,9 +581,9 @@ function tell(s, bad) {
   hush = bad ? 3 : 4.5;
 }
 function cards() {
-  const all = [...match.units, ...match.walls];
-  for (const u of all) if (chosen.has(u.id) && (!alive(u) || (u.in && !spec(u).plane))) chosen.delete(u.id);
-  const us = all.filter(u => chosen.has(u.id)),
+  const both = [...match.units, ...match.walls];
+  for (const u of both) if (chosen.has(u.id) && (!alive(u) || (u.in && !spec(u).plane))) chosen.delete(u.id);
+  const us = both.filter(u => chosen.has(u.id)),
     by = {};
   for (const u of us) (by[u.type] ||= []).push(u);
   const types = Object.keys(TYPES).filter(t => by[t]),
