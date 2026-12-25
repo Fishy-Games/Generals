@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this unit.
 
-**Status:** the model is approved. It uses the shared skeleton and movements. Player control and suppression aren't built yet.
+**Status:** the model is approved. It uses the shared skeleton and movements. In the battle, the barracks trains the team, it pins enemy squads and a pinned squad can retreat. Player control, the firing arc, the 1 second to get up and the worse aim from the shoulder aren't built yet.
 
 ## Unit
 
@@ -27,9 +27,10 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Who can be pinned | Any squad on foot, snipers and other machine gun teams included | Proposed |
 | Who can't | Tanks, helicopters and anything else with armour | Proposed |
 | How long it takes | About 2 seconds of steady fire landing on or near the squad | Proposed |
+| How near counts | A shot that lands within 12 metres of a squad counts, even when it misses | Proposed |
 | The whole squad | Everyone is pinned together, not man by man | Proposed |
 | Pinned squads | Lie flat where they are. They take less damage, but can't move except to retreat | Proposed |
-| Retreat | One order. The squad runs to base, can't be controlled on the way, and is free again once it arrives | Proposed |
+| Retreat | One order. The squad runs to its nearest barracks or command centre, can't be controlled on the way, and is free again once it arrives | Proposed |
 | Two teams on one squad | It stays pinned while either one is firing on it | Proposed |
 
 ## What makes it different
@@ -100,7 +101,7 @@ Squad members start each clip at a different point and run up to 7% faster or sl
 ## Still to do
 
 - Bullets, tracers, smoke and spent cases
-- Suppression itself, and the order to retreat
+- The firing arc, the time to get up again, and the worse aim from the shoulder
 - The belt feeding through the gun
 - Opening the cover to reload
 - The other two passing ammunition to the gunner

@@ -11,8 +11,10 @@ const { hypot } = Math,
 // soldiers on foot. Not inside a vehicle or getting into one, and not on the way home
 const open = u => spec(u).move === 'soldier' && out(u) && !u.boarding && u.order.kind !== 'retreat';
 
-// can this shot pin? Its gun must be a machine gun, rested on its legs: the team has stood still for a while
-export const pinning = (u, w) => !!w.pins && u.still > PIN.setup - slack && !(u.speed > 0.2);
+// has it stood still long enough for a machine gun team to lie down and rest its gun on its legs?
+export const rested = u => u.still > PIN.setup - slack && !(u.speed > 0.2);
+// can this shot pin? Only a machine gun on its legs does
+export const pinning = (u, w) => !!w.pins && rested(u);
 
 // such a shot comes down. The enemy soldiers it hits, or that are close to it, are under fire
 export function suppress(m, side, x, z, hit) {
@@ -21,6 +23,7 @@ export function suppress(m, side, x, z, hit) {
     if (!(m.t - u.firedOn < PIN.free + slack)) u.firedFrom = m.t; // the fire starts
     u.firedOn = m.t;
     if (m.t - u.firedFrom > PIN.after - slack) {
+      if (!u.pinned) m.events.push({ kind: 'pinned', id: u.id });
       u.pinned = true;
       u.speed = 0;
     }

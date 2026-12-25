@@ -123,6 +123,12 @@ const HOW = () => [
     'Click a mobile command post, then Unpack, then the ground. It unpacks once',
     'Tap a mobile command post, then Unpack, then the ground. It unpacks once',
   ],
+  [
+    'Pin soldiers down',
+    'A machine gun team that stands still pins the soldiers it fires at. They cannot shoot or move',
+    'A machine gun team that stands still pins the soldiers it fires at. They cannot shoot or move',
+  ],
+  ['Get a pinned squad out', `${cap('retreat')}, or press Retreat. It runs home`, 'Retreat. It runs home'],
   ['Stay and hold', cap('hold'), 'Hold'],
   ['Stop', cap('stop'), 'Stop'],
   [
@@ -316,7 +322,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   tip = '';
   think = makeEnemy(match, 1 - side, set.level);
   army.bind(match);
-  dry = warned = -99;
+  dry = warned = held = -99;
   fx.clear();
   hud.clear();
   chosen = new Set();
@@ -493,6 +499,8 @@ function cards() {
       load: live.some(u => spec(u).move === 'soldier'),
       unload: live.some(u => u.riders?.length),
       home: live.some(u => spec(u).plane && !onGround(u)),
+      retreat: live.some(u => u.pinned),
+      running: live.some(u => u.order.kind === 'retreat'),
     },
     homes = one?.type === 'airfield' ? based(match, one) : [];
   for (const e of all('#cards [data-state]')) {
@@ -617,6 +625,7 @@ function cards() {
     };
     $('acts').append(b);
   };
+  if (can.retreat) act('Retreat', 'Run home to the barracks or command centre', 'retreat');
   if (hungry) act('Rearm', 'Send these to the nearest place with ammunition', 'rearm');
   if (can.fight) {
     act('Patrol', 'Go to and fro between two points', 'patrol', 1);
@@ -690,7 +699,12 @@ function cards() {
                     : sent
                       ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
                       : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
-    i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${text}`;
+    const down = can.retreat
+      ? "<p>Pinned down. It can't shoot or move</p>"
+      : can.running
+        ? '<p>Running home. It takes no orders on the way</p>'
+        : '';
+    i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${down}${text}`;
     box.append(i);
   }
   box.scrollLeft = kept;
@@ -856,7 +870,8 @@ $('pyes').onclick = raise;
 $('pno').onclick = stopLaying;
 // the enemy's losses and hits on your own units, as they happen
 let warned = -99,
-  dry = -99;
+  dry = -99,
+  held = -99;
 const A = new THREE.Vector3(),
   B = new THREE.Vector3();
 function hear() {
@@ -962,6 +977,12 @@ function news(e) {
         );
       }
       hud.ping(u.x, u.z);
+    }
+  } else if (e.kind === 'pinned' && own) {
+    hud.ping(u.x, u.z);
+    if (match.t - held > 10) {
+      held = match.t;
+      tell(`${spec(u).role} pinned down. Press Retreat to get it out`, true);
     }
   } else if (e.kind === 'full' && own && spec(u).move === 'air')
     tell(`${spec(u).plane ? spec(u).name[side] : spec(u).role} rearmed`);
@@ -1192,6 +1213,9 @@ const command = {
   },
   home() {
     give({ kind: 'home' });
+  },
+  retreat() {
+    give({ kind: 'retreat' });
   },
 };
 for (const k of DUTY)
@@ -1466,6 +1490,7 @@ function hands(cv) {
     else if (is('load')) command.load();
     else if (is('unload')) command.unload();
     else if (is('home')) command.home();
+    else if (is('retreat')) command.retreat();
     else if (is('wiki')) sheet('wiki', about());
     else if (is('tuning')) sheet('tune', about());
     else if (is('zoomIn') || (KEY('zoomIn') === '+' && k === '=')) T().zoom = Math.min(0.8, T().zoom + 0.05);
