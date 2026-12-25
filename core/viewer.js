@@ -6,7 +6,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as W from './world.js';
-import {UNITS} from '../assets/index.js';
+import {UNITS,LABELS} from '../assets/index.js';
 import {CLIPS,clipNames} from './soldier.js';
 import {roll} from './running.js';
 import {spin} from './airframe.js';
@@ -37,10 +37,14 @@ async function boot(){
   document.title=`Generals: ${meta.name}`;$('unit').textContent=meta.name;W.U.uFoot.value.set(meta.contact[0],meta.contact[1]);
   // framing: how near the close view gets, and the height it looks at. meta.view overrides the vehicle values
   let {close=6.6,look:lookY=1.42,soft=1.5}=meta.view||{};const mid=new THREE.Vector3();W.U.uSoft.value=soft; // mid: the ground the camera looks at
-  // the unit list, one group for each army. Names come from the ids, so no other unit has to load
-  const title=u=>u.replace(/^(usa|russia)-/,'').replace(/^([a-z]{1,2})-(\d+)/,'$1$2').split('-').map((w,i)=>/^ka\d/.test(w)?'Ka-'+w.slice(2):/\d/.test(w)||/^(pkp|svdm|bmp|shorad)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ').replace(/^(AH|UH|MQ|F|T)(\d)|^(BMP)\s/,(m,a,b,c)=>c?c+'-':a+'-'+b).replace(/^AC(\d)/,'AC-$1').replace(/^TU(\d)/,'Tu-$1');
-  const pick=$('pick');for(const side of['usa','russia','neutral']){const g=document.createElement('optgroup');g.label={usa:'USA',russia:'Russia',neutral:'On the map'}[side];for(const u in UNITS)if(String(UNITS[u]).includes(`/${side}/`))g.append(new Option(title(u),u,false,u===meta.id));if(g.children.length)pick.add(g)}pick.hidden=pick.options.length<2;pick.onchange=()=>{location.hash=pick.value};
-  addEventListener('hashchange',()=>location.reload());const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
+  // two lists, units and buildings, with a button for each. Names and kinds come from assets/index.js, so no other unit has to load
+  const pick=$('pick'),SIDES={usa:'USA',russia:'Russia',neutral:'On the map'},sideOf=u=>Object.keys(SIDES).find(s=>String(UNITS[u]).includes(`/${s}/`)),built=u=>LABELS[u][1]==='building',here=meta.kind==='building',
+    SORTS=here?[['',()=>true]]:[[': soldiers',k=>k==='infantry'],[': vehicles',k=>k==='tank'||k==='vehicle'],[': aircraft',k=>k==='aircraft'],[': ships',k=>k==='ship']];
+  for(const side in SIDES)for(const[name,fits]of SORTS){const g=document.createElement('optgroup');g.label=SIDES[side]+name;for(const u in UNITS)if(built(u)===here&&sideOf(u)===side&&fits(LABELS[u][1]))g.append(new Option(LABELS[u][0],u,false,u===meta.id));if(g.children.length)pick.add(g)}
+  pick.hidden=pick.options.length<2;pick.onchange=()=>{location.hash=pick.value};pick.setAttribute('aria-label',here?'Choose a building':'Choose a unit');
+  // the other list opens with the first one of the same army
+  for(const[b,house]of[['tab-units',false],['tab-buildings',true]]){$(b).setAttribute('aria-pressed',String(here===house));$(b).onclick=()=>{if(here===house)return;const of=side=>Object.keys(UNITS).find(u=>built(u)===house&&sideOf(u)===side);location.hash=of(meta.faction)||of('usa')}}
+  addEventListener('hashchange',()=>{if(!location.search)return location.reload();location.href=location.pathname+location.hash});const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
   r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
   await step('Mixing the paint');W.initNoise(512);
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);
@@ -105,6 +109,8 @@ async function boot(){
   const call=async()=>crew||(calling||=(async()=>{const m=await UNITS[SQUAD[meta.faction]]();return crew=new Boarding(tk.root,way,Array.from({length:m.meta.squad},(_,i)=>m.build(i+1)))})());
   const board=async name=>{if(!(name in CLIMBS)){crew?.show(false);if(crew)goal=far;r.shadowMap.needsUpdate=true;shown=T;return}if(zt<=.9){const right=way.side!==-1;yt=right?-.75:2.25;pt=.06;zt=Math.max(zt,.80)}await call();if(clipBox.value===name)goal=door();if(clipBox.value===name||still)crew.start(CLIMBS[name]);shown=T};
   if(way){for(const n in CLIMBS)clipBox.add(new Option(n));clipBox.addEventListener('change',()=>board(clipBox.value))}
+  // the same at a repair bay, where the mechanics are small beside the building
+  if(tk.crew&&house)clipBox.addEventListener('change',()=>{if(clipBox.value!=='Repairing'){if(goal||close<far.close)goal=far;return}const[x,,z]=tk.crew.lane;goal={close:9,look:1.3,mid:tk.root.localToWorld(new THREE.Vector3(x+2.2,0,z-.4)).setY(far.mid.y)};yt=1.14;pt=.19;zt=Math.max(zt,.80)});
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
