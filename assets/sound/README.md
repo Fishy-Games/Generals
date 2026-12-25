@@ -3,7 +3,11 @@
 24 files, 1.09 MB total, mono 44.1 kHz OGG Vorbis, normalised about -16 LUFS.
 `sources.json` is the record required by AGENTS.md "Sound": name, page address,
 author, licence, what was changed, plus unit/event and whether the recording is
-the true equipment or its nearest real relative.
+the true equipment or its nearest real relative. Owner instruction 2026-12-25:
+every entry also records where the audio was found so its source can be
+re-checked later - `source` (full page URL), `sourceSite`, `sourceId`
+(Freesound/DVIDS ID or Commons filename), `author`, `licence` + `licenceUrl`,
+and `accessed` date. The checker requires these fields.
 
 Licences: 17 CC0, 5 US public domain, 2 CC BY 4.0 (Su-57 engine sounds, from a
 Su-35S recording). Owner decision 2026-12-25: audio that requires crediting
