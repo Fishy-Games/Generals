@@ -249,7 +249,8 @@ export function test(say = () => {}) {
       say(`2 ${type}s past a sniper: ${(left * 100) | 0}% health left, sniper ${alive(u) ? 'alive' : 'killed'}`);
     }
 
-  // and he can be found and killed: by vehicles and helicopters that come close, and by three squads that reach him
+  // and he can be found and killed: by vehicles and helicopters that come within the 10 metres at which the owner lets an
+  // enemy find him, and by three squads that reach him
   for (const side of [0, 1])
     for (const [type, n, from] of [
       ['squad', 3, 180],
@@ -260,7 +261,7 @@ export function test(say = () => {}) {
       const m = field(),
         u = add(m, side, 'sniper', 0),
         foes = [0, 1, 2].slice(0, n).map(i => add(m, 1 - side, type, from, i * 20));
-      order(m, 1 - side, { kind: 'advance', ids: foes.map(f => f.id), x: 0, z: 20 });
+      order(m, 1 - side, { kind: 'advance', ids: foes.map(f => f.id), x: 0, z: 5 });
       run(m, 200);
       ok(!alive(u), `${n} ${type} cannot find and kill a sniper`);
     }
@@ -305,9 +306,9 @@ export function test(say = () => {}) {
     ok(w.side !== 1, 'a squad takes a well with an enemy sniper standing on it');
   }
 
-  // the computer: buys some at Normal and Hard, and knows no more than its own units see
+  // the computer: buys some at Hard only, and knows no more than its own units see
   for (const level of ['easy', 'normal', 'hard']) {
-    ok(level === 'easy' ? !LEVELS.easy.snipers : LEVELS[level].snipers > 0, `${level}: number of snipers`);
+    ok(LEVELS[level].snipers > 0 === (level === 'hard'), `${level}: number of snipers`);
     const m = riverMatch({ seed: 'computer' }),
       ai = makeEnemy(m, 1, level),
       c = m.units.find(u => u.side === 1 && u.type === 'centre'),
@@ -334,7 +335,7 @@ export function test(say = () => {}) {
     }
     ok(unseen > 100, `${level}: the sniper is not hidden from the computer (${unseen / 10} s)`);
     ok(!orders, `${level}: the computer goes for a sniper it cannot see`);
-    ok(wanted === level !== 'easy', `${level}: the computer ${wanted ? 'buys' : 'does not buy'} a sniper`);
+    ok(wanted === LEVELS[level].snipers > 0, `${level}: the computer ${wanted ? 'buys' : 'does not buy'} a sniper`);
   }
   // and none of its orders comes from where he is: they are the same as when he is at the far end of the map
   for (const level of ['easy', 'normal', 'hard']) {

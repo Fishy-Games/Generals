@@ -430,7 +430,7 @@ function kill(m, t, by) {
   t.queue = [];
   m.lost[t.side]++;
   if (by) m.kills[by.side]++;
-  earn(m, by, t);
+  earn(m, by && spec(by).garrison ? crew(m, by) : by, t); // the gun of a nest wins its rank for the soldier who fires it
   m.events.push({ kind: 'death', id: t.id });
   if (t.type === 'airfield') fieldLost(m, t, q => kill(m, q, by));
 }

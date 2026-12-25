@@ -243,7 +243,7 @@ export function hear(m, o) {
       return true;
     },
     pick = t =>
-      // whoever is inside a vehicle or a hospital takes no orders
+      // whoever is inside a vehicle or a building, or on the way in, takes no orders
       (o.ids || [])
         .map(i => m.byId.get(i))
         .filter(u => u && u.side === o.side && alive(u) && !u.in && !u.boarding && (!t || u.type === t));
