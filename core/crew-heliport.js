@@ -38,7 +38,7 @@ const trolley=(mat,dark)=>b=>{const Y=.42;for(const s of[-1,1]){b.box(-.12,Y,s*.
   b.at(-.10,Y+.05,.12);K.longCrate(b,1.20,.20,.34,OLV);b.pop();b.box(-.66,Y+.16,-.20,.30,.22,.20,.012,shade(OLV,.8));b.box(-.66,Y+.28,-.20,.03,.02,.14,.004,DARK);for(const x of[-.20,.10])b.box(x,Y+.11,-.24,.22,.12,.16,.02,K.AMBER)};
 // nose at x 0, tail towards -x. The paint reads the height above the ground, so those on the trolley are drawn at the height where they lie
 const rocket=(b,y=0)=>{b.at(-LONG/2,y,0);K.missile(b,LONG,.0355,.062,shade(OLV,1.15),{nose:DARK});b.pop()};
-const made=new Map(),NEED=['push','stoop','stoop_tool','carry','lift','lower','feed','shove'],shape=f=>{const b=new Builder();f(b);return b.geometry()};
+const made=new Map(),NEED=['cart_push','duck','duck_tool','carry','lift','lower','feed','shove'],shape=f=>{const b=new Builder();f(b);return b.geometry()};
 // everything a side needs, made once
 export function kit(side){let o=made.get(side);if(o)return o;const base=outfit(side),u=base.man(),craft=CRAFT[OF[side]],P=Object.create(u.poser),paint=PAINT[side],flat=m=>({...m,p:0});
   // the tube is at another height on each helicopter, so each side has its own movements for loading
@@ -87,17 +87,17 @@ export class PadCrew{
   // ---------- what each of them does, step by step. Every yield is one picture
   *walk(m,P,{tool=null,pace=1.6,stop=0,end=null}={}){const{craft}=this.k,w=way(P),all=w.S.at(-1);let s=0;m.v=0;while(all-s>.012){const dt=yield,h=pointOn(w.P,w.S,s+.22),q=pointOn(w.P,w.S,s),want=facing(h[0]-q[0],h[1]-q[1]),off=abs(wrap(want-m.turn)),under=hypot(m.x-this.hub[0],m.z-this.hub[1])<craft.rotor+.9;
       const run=this.rush&&!under&&!tool&&this.runs,V=(run?3:pace*(this.rush?RUSH*.85:1)),to=min(V,sqrt(3.4*(all-s))+.12)*(off>.9?.06:off>.45?.5:1);m.v+=max(-4.5*dt,min((run?4:2.8)*dt,to-m.v));s=min(all,s+m.v*dt);[m.x,m.z]=pointOn(w.P,w.S,s);this.look(m,want,dt,m.v>.3?7:5.5);
-      const clip=tool==='rocket'?'carry':tool==='feed'?'feed':run?this.runs:tool?under?'stoop_tool':'stroll':under?'stoop':'walk_free';this.play(m,m.v>.08||off>.45||tool==='feed'?clip:tool==='rocket'?'carry':tool?'idle':'rest',max(.4,max(m.v,off>.45?.5:0)/CLIPS[clip].speed));if(stop&&stop())break}
+      const clip=tool==='rocket'?'carry':tool==='feed'?'feed':run?this.runs:tool?under?'duck_tool':'stroll':under?'duck':'walk_free';this.play(m,m.v>.08||off>.45||tool==='feed'?clip:tool==='rocket'?'carry':tool?'idle':'rest',max(.4,max(m.v,off>.45?.5:0)/CLIPS[clip].speed));if(stop&&stop())break}
     m.v=0;if(end!==null)yield*this.face(m,end,tool)}
   look(m,to,dt,k=6){const d=wrap(to-m.turn);m.turn=abs(d)<.004?m.turn+d:m.turn+d*(1-exp(-dt*k))}
   // turns on the spot with small steps
-  *face(m,to,tool){while(abs(wrap(to-m.turn))>.03){const dt=yield,d=wrap(to-m.turn);m.turn+=sign(d)*min(abs(d),dt*min(2.6,.4+abs(d)*4));this.play(m,abs(d)>.25?tool==='rocket'?'carry':tool?'stoop_tool':'stoop':m.name,.55)}m.turn=to}
+  *face(m,to,tool){while(abs(wrap(to-m.turn))>.03){const dt=yield,d=wrap(to-m.turn);m.turn+=sign(d)*min(abs(d),dt*min(2.6,.4+abs(d)*4));this.play(m,abs(d)>.25?tool==='rocket'?'carry':tool?'duck_tool':'duck':m.name,.55)}m.turn=to}
   *stand(m,name,until){do{yield;this.play(m,name)}while(!until())}
   // one movement from beginning to end. at: [[part of it, what happens then], ...]
   *act(m,name,at=[],each){const D=this.k.clips.find(c=>c.name===name).duration;let t=0;const todo=[...at];this.play(m,name,1,true);while(t<D-1e-4){const dt=yield,r=this.rush?1.35:1;t=min(D,t+dt*r);this.play(m,name,r);each?.(t/D);while(todo.length&&t/D>=todo[0][0])todo.shift()[1]()}}
   // both push, and the first one steers
-  *drive(m,to){const T=this.T;while(abs(to-T.s)>.01){const dt=yield,g=to-T.s,want=min(CLIPS.push.speed*(this.rush?RUSH:1),sqrt(1.6*abs(g))+.06);T.v=max(.02,T.v+max(-2*dt,min(.9*dt,want-T.v)));T.s+=sign(g)*min(abs(g),T.v*dt);this.cart();this.behind(m);this.play(m,'push',max(.25,T.v/CLIPS.push.speed))}T.v=0;T.s=to;this.cart()}
-  *pusher(m){const T=this.T,here=()=>this.here&&this.on,time=()=>this.left,out=(T.all-T.free)/CLIPS.push.speed/(this.rush?RUSH:1)+3,f=PI;
+  *drive(m,to){const T=this.T;while(abs(to-T.s)>.01){const dt=yield,g=to-T.s,want=min(CLIPS.cart_push.speed*(this.rush?RUSH:1),sqrt(1.6*abs(g))+.06);T.v=max(.02,T.v+max(-2*dt,min(.9*dt,want-T.v)));T.s+=sign(g)*min(abs(g),T.v*dt);this.cart();this.behind(m);this.play(m,'cart_push',max(.25,T.v/CLIPS.cart_push.speed))}T.v=0;T.s=to;this.cart()}
+  *pusher(m){const T=this.T,here=()=>this.here&&this.on,time=()=>this.left,out=(T.all-T.free)/CLIPS.cart_push.speed/(this.rush?RUSH:1)+3,f=PI;
     yield*this.stand(m,'rest',()=>this.doors>.95&&this.t>1.2);T.push=1;
     // out to the edge, and on as soon as it stands. If there is no time for even one rocket they stay outside
     const roll=to=>m.i?this.follow(m):this.drive(m,to);if(!m.i){yield*this.drive(m,T.edge);while(this.on&&!here()){yield;this.behind(m);this.play(m,'rest')}this.in=here()&&time()>out*2+(T.all-T.edge)/1.3+9;if(this.in)yield*this.drive(m,T.all);T.push=0}else yield*this.follow(m);
@@ -118,7 +118,7 @@ export class PadCrew{
     // home together, once the hose is out of the way
     m.set=true;yield*this.stand(m,'rest',()=>this.men[1-m.i].set&&this.hoseGone());if(!T.push)T.push=2;if(m.i)yield*this.follow(m);else{yield*this.drive(m,0);T.push=0}m.set=false;yield*this.stand(m,'rest',()=>true)}
   // the second one keeps up with the trolley until the first one lets it stand
-  *follow(m){const T=this.T;while(!T.push)yield;for(;;){yield;if(!T.push)return;this.behind(m);this.play(m,T.v>.05?'push':'rest',max(.25,T.v/CLIPS.push.speed))}}
+  *follow(m){const T=this.T;while(!T.push)yield;for(;;){yield;if(!T.push)return;this.behind(m);this.play(m,T.v>.05?'cart_push':'rest',max(.25,T.v/CLIPS.cart_push.speed))}}
   hoseGone(){const m=this.men[2];return!m.holds||m.way!=='in'&&m.s<this.cross-.8}
   *fueller(m){const{plan,T}=this,p=plan.pump,back=[...p.out].reverse();yield*this.stand(m,'rest',()=>this.doors>.8);
     yield*this.walk(m,[plan.wait,...p.out,p.stand],{end:p.face});let t=0;while(t<.7){t+=yield;this.play(m,'rest')}m.holds=true;t=0;while(t<.6){t+=yield;this.play(m,'idle')}
@@ -131,7 +131,7 @@ export class PadCrew{
     yield*this.face(m,p.face,'hose');t=0;while(t<.6){t+=yield;this.play(m,'idle')}m.holds=false;yield*this.walk(m,[p.stand,...back,plan.wait],{end:0})}
   // with the hose, out and back along the same line
   *along(m,w,to){const{craft}=this.k;m.v=0;m.s??=0;if(m.way==='in')m.s=0;while(abs(to-m.s)>.012){const dt=yield,d=sign(to-m.s),g=abs(to-m.s),h=pointOn(w.P,w.S,m.s+d*.22),q=pointOn(w.P,w.S,m.s),want=facing(h[0]-q[0],h[1]-q[1]),off=abs(wrap(want-m.turn)),under=hypot(m.x-this.hub[0],m.z-this.hub[1])<craft.rotor+.9,pace=1.6*(this.rush?1.3:1);
-      m.v+=max(-4.5*dt,min(2.4*dt,min(pace,sqrt(3.2*g)+.1)*(off>.9?.06:off>.45?.5:1)-m.v));m.s+=d*min(g,m.v*dt);[m.x,m.z]=pointOn(w.P,w.S,m.s);this.look(m,want,dt);const c=under?'stoop_tool':'stroll';this.play(m,m.v>.08||off>.45?c:'idle',max(.4,max(m.v,off>.45?.5:0)/1.6))}m.v=0}
+      m.v+=max(-4.5*dt,min(2.4*dt,min(pace,sqrt(3.2*g)+.1)*(off>.9?.06:off>.45?.5:1)-m.v));m.s+=d*min(g,m.v*dt);[m.x,m.z]=pointOn(w.P,w.S,m.s);this.look(m,want,dt);const c=under?'duck_tool':'stroll';this.play(m,m.v>.08||off>.45?c:'idle',max(.4,max(m.v,off>.45?.5:0)/1.6))}m.v=0}
   // where he stands so that the nozzle touches the skin
   goal(){const{craft}=this.k,[tx,ty,tz]=this.o.tips.refuel,x=PAD[0]+craft.fill,z=this.skin?.(x,this.floor(x,PAD[1]+1)+ty)??PAD[1]+.62,at=[x-tz,z+tx];this.touch=[x,this.floor(...at)+ty,z];return{at,by:[[x+.7,PAD[1]+7],[x-.1,PAD[1]+4.2]]}}
 
@@ -146,7 +146,7 @@ export class PadCrew{
   get out(){return this.busy}
   play(m,name,rate=1,again=false){if(m.name!==name||again){m.last=m.name;m.name=name;m.t=again?0:m.off;m.fresh=true}m.rate=rate;if(CLIPS[name].loop||again)m.t+=0}
   draw(dt){const T=this.T;for(const m of this.men){const{u}=m;u.root.visible=true;u.root.position.set(m.x,this.floor(m.x,m.z),m.z);u.root.rotation.y=m.turn;m.tool.visible=m.holds;
-      if(m.fresh){m.fresh=false;const c=this.k.clips.find(c=>c.name===m.name),once=!CLIPS[c.name].loop,n=m.mx.clipAction(c).reset(),walk=q=>/^(walk_free|stoop|stoop_tool|stroll|run_free)$/.test(q);n.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat);n.clampWhenFinished=true;n.time=once?0:walk(m.name)&&m.cur&&walk(m.cur.getClip().name)?m.cur.time/m.cur.getClip().duration*c.duration:m.off*c.duration;n.play();if(m.cur&&m.cur!==n)m.cur.crossFadeTo(n,once&&/lower|shove/.test(c.name)?.12:.28);m.cur=n}
+      if(m.fresh){m.fresh=false;const c=this.k.clips.find(c=>c.name===m.name),once=!CLIPS[c.name].loop,n=m.mx.clipAction(c).reset(),walk=q=>/^(walk_free|duck|duck_tool|stroll|run_free)$/.test(q);n.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat);n.clampWhenFinished=true;n.time=once?0:walk(m.name)&&m.cur&&walk(m.cur.getClip().name)?m.cur.time/m.cur.getClip().duration*c.duration:m.off*c.duration;n.play();if(m.cur&&m.cur!==n)m.cur.crossFadeTo(n,once&&/lower|shove/.test(c.name)?.12:.28);m.cur=n}
       m.cur.timeScale=m.rate;m.mx.update(dt)}
     const y=this.floor(T.x,T.z),M=Mx;T.root.position.set(T.x,y,T.z);T.root.rotation.y=T.turn;[[-.62,-.44],[-.62,.44],[.40,-.44],[.40,.44]].forEach(([x,z],i)=>T.wheels.setMatrixAt(i,M.makeRotationX(0).multiply(My.makeRotationY(z<0?PI/2:-PI/2)).premultiply(Mz.makeRotationZ(-T.s/.19)).setPosition(x,.19,z)));T.wheels.instanceMatrix.needsUpdate=true;
     let n=0;for(let i=LOAD-T.left;i<LOAD;i++)T.rockets.setMatrixAt(n++,M.makeTranslation(NOSES,0,lane(i)));T.rockets.count=n;T.rockets.instanceMatrix.needsUpdate=true;this.lay()}

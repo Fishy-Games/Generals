@@ -157,8 +157,8 @@ export const CLIPS={aim:{loop:1},idle:{loop:1},
   stroll:{loop:1,speed:1.6},walk_free:{loop:1,speed:1.6},run_free:{loop:1,speed:3.6},rest:{loop:1},wrench:{loop:1},weld:{loop:1},refuel:{loop:1},
   // people who load an aircraft (core/crew-heliport.js): pushing a heavy trolley, ducked under a rotor with empty hands or a tool, a rocket held upright.
   // Then the rocket off the trolley, down in front of its tube, walked in, and pushed home with the palm
-  push:{loop:1,speed:1.3},stoop:{loop:1,speed:1.6},stoop_tool:{loop:1,speed:1.6},carry:{loop:1,speed:1.4},lift:{loop:0},lower:{loop:0},feed:{loop:1,speed:.8},shove:{loop:0}};
-export const TRADES=['stroll','walk_free','run_free','rest','wrench','weld','refuel','push','stoop','stoop_tool','carry','lift','lower','feed','shove'];
+  cart_push:{loop:1,speed:1.3},duck:{loop:1,speed:1.6},duck_tool:{loop:1,speed:1.6},carry:{loop:1,speed:1.4},lift:{loop:0},lower:{loop:0},feed:{loop:1,speed:.8},shove:{loop:0}};
+export const TRADES=['stroll','walk_free','run_free','rest','wrench','weld','refuel','cart_push','duck','duck_tool','carry','lift','lower','feed','shove'];
 // a rocket in the hands: it lies along the line of a rifle, its tail in front. Metres from the right hand to the tip of its nose
 export const NOSE=.17,PUSH=.38,RACK=1.02,LEVEL=[.30,1.2,.06]; // and how far it is pushed at the end, how high it lies before it is lifted, and where the right hand is when it lies in front of its tube
 // the movements a soldier has: the rocket ones need a launcher, work needs a tool, suppress needs a bipod
@@ -320,10 +320,10 @@ export function soldierClips(P){
       return{at:j[S+'Hand'].clone().sub(R0).applyQuaternion(Ri).sub(c).applyQuaternion(T).add(v(p)),q:T.multiply(Ri),curl:S==='Right'?{trigger:1}:{}}};
     const held=(p,o,D,r,l)=>{const m=[P.miss,P.legMiss],e={...P.elbow},aimQ=D.clone().multiply(Ri);P.solve({...p,aimQ,butt:[0,0,0]});const z=P.on(R0);[P.miss,P.legMiss]=m;P.elbow=e;return{...p,aimQ,butt:v(o).sub(z).toArray(),right:()=>r,left:()=>l}};
     // short steps on bent knees, the back straight, the arms nearly out: the weight goes into the bar
-    {const q={L:.94,duty:.64,max:.58,hip:.80,lean:.10},g=gait([1,0],1.3,q),B=[.60,.96];add('push',q.L/1.3,t=>{const p=g(t),sw=sin(t*TAU);return held({...p,hips:[-.10,p.hips[1],p.hips[2]],hipsQ:turn(-.30,.05*sw,.02*sw),spineQ:turn(-.44,.02*sw),chestQ:turn(-.50,-.03*sw),neckQ:turn(-.36),headQ:turn(-.16),elbows:[[-.3,-1,-.55],[-.3,-1,.55]]},[.5,1,0],Q(),grab('Right',[...B,.19],[0,0,-1],[-.8,.35,.25]),grab('Left',[...B,-.19],[0,0,1],[-.8,.35,-.25]))})}
+    {const q={L:.94,duty:.64,max:.58,hip:.80,lean:.10},g=gait([1,0],1.3,q),B=[.60,.96];add('cart_push',q.L/1.3,t=>{const p=g(t),sw=sin(t*TAU);return held({...p,hips:[-.10,p.hips[1],p.hips[2]],hipsQ:turn(-.30,.05*sw,.02*sw),spineQ:turn(-.44,.02*sw),chestQ:turn(-.50,-.03*sw),neckQ:turn(-.36),headQ:turn(-.16),elbows:[[-.3,-1,-.55],[-.3,-1,.55]]},[.5,1,0],Q(),grab('Right',[...B,.19],[0,0,-1],[-.8,.35,.25]),grab('Left',[...B,-.19],[0,0,1],[-.8,.35,-.25]))})}
     // ducked: bent knees and a bent back, eyes in front
     const low={L:1.02,duty:.60,max:.62,hip:.775,lean:.05,crouch:.35,low:1},duck=(p,sw)=>({...p,hips:[-.05,p.hips[1],p.hips[2]],hipsQ:turn(-.26,.07*sw,.025*sw),spineQ:turn(-.44,.02*sw),chestQ:turn(-.54,-.05*sw),neckQ:turn(-.36),headQ:turn(-.14)}),lg=gait([1,0],1.6,low);
-    add('stoop',low.L/1.6,t=>free(duck(lg(t),sin(t*TAU)),-.34*cos(t*TAU)+.10,.30));add('stoop_tool',low.L/1.6,t=>duck(lg(t),sin(t*TAU)));
+    add('duck',low.L/1.6,t=>free(duck(lg(t),sin(t*TAU)),-.34*cos(t*TAU)+.10,.30));add('duck_tool',low.L/1.6,t=>duck(lg(t),sin(t*TAU)));
     // the rocket. k: 0 upright in front of the chest, 1 level. o: where the right hand is. far: how far up the rocket the left hand is
     const UP=1.24,arms=[[-.35,-1,-.6],[-.5,-1,.75]],rocket=(p,o,k,{far=mix(.36,.27,k),r=0,l=1}={})=>{p={...p,elbows:arms};const D=turn(mix(UP,0,k),mix(.10,0,k)),ax=V(1,0,0).applyQuaternion(D),at=f=>v(o).addScaledVector(ax,f);
       const R=grab('Right',at(r),ax,V(-.85,mix(-.15,-.45,k),.40)),L=grab('Left',at(far),ax,V(-.55,-.72,-.42));if(l<1){const w=hang1('Left',.25,.35);return{...held(p,o,D,R,L),left:(on,w2)=>{const h=w(w2);return{...P.reach('Left',w2.LeftUpperArm.p,L.at,L.q,h.at,arms[0],1-l,h.q),curl:{fingers:.5*(1-l),tips:.5*(1-l)}}}}}return held(p,o,D,R,L)};

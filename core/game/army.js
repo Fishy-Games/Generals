@@ -504,7 +504,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       if (u.crew) {
         await new Promise(r => setTimeout(r));
         const wear = outfit(side ? 'russia' : 'usa');
-        if (!wear.light.length) lighten(wear, low ? [1900, 600] : [4200, 700]);
+        lighten(wear, low ? [1900, 600] : [4200, 700]);
         if (type === 'heliport') {
           await new Promise(r => setTimeout(r));
           padKit(side ? 'russia' : 'usa');
