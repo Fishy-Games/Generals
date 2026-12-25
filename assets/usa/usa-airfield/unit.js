@@ -4,9 +4,8 @@
 // armoured doors, a wide-span steel hangar with an arched roof, an asphalt runway with an arresting wire,
 // a control tower on a slim shaft, a skid-mounted fuel tank, towed missile carts, earth-filled wire baskets and a windsock.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET} from '../../../core/surface.js';
 import {showState} from '../../../core/states.js';
 import * as K from '../../../core/base.js';
 import {runway,heliSpot,lamp,wayOut,lamps,NUMBERS,LABEL} from '../../../core/base-runway.js';
@@ -23,7 +22,7 @@ export const meta={
   dust:.55,                     // jets need swept ground, so it lies cleaner than other bases
   view:{close:50,look:2.8,soft:2.6,doors:[['2 hangars',{doors:1},[.72,.75,.08,0,0,0],0,0,'2 hangars'],['4 hangars',{doors:1},[.70,.62,.22,0,0,0],0,0,'4 hangars'],['Big hangar, doors open',{doors:1},[.77,.50,.06,0,0,0],0,0,'Big hangar'],['Biggest size, from above',{},[.52,.55,.45,0,0,0],0,0,'Big hangar']]},
   sources:['https://www.jble.af.mil/Portals/46/F-22%20Fact%20Sheet.pdf','https://stg.wbdg.org/FFC/AF/AFMAN/141182_Hardened_Aircraft_Shelters.pdf','https://militarnyi.com/en/articles/air-base-protection-of-an-aircraft-what-is-needed-to-ensure-safe-aviation/','https://en.wikipedia.org/wiki/Hardened_aircraft_shelter'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables, grass and lamps have none',
     'An original design, not a real airfield. A real runway is kilometres long; this one is 150 m, so take-off and landing have to be shortened for the game',
     'The hangars are drawn round the published size of the F-22 (18.92 m long, 13.56 m wide, 5.08 m high) with room for wings 14.1 m wide. Real shelter walls are 46 cm of concrete; at the sides these are about 20 cm, to leave that room',
     'The big hall is drawn round a plane 51.1 m wide, 49.5 m long and 12.1 m high. Its trusses, doors and platforms are our own design, not a real hangar',
@@ -35,8 +34,8 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
-const {shade,mix,onWall,plain,CONCRETE,CONCRETE_DARK,LAMP}=K,{YELLOW,STRIPE,ribbon,arc}=A,{PI,cos,sin,abs,max,min}=Math;
-const CAST=mix(TAN,CONCRETE,.34,{r:.93,p:.42}),CAST2=mix(TAN2,CONCRETE_DARK,.35,{r:.94,p:.5}),ASPHALT=mix(DARK,CONCRETE,.06,{r:.925,m:0,p:.35}),PAINTW=shade(WHT,.62,{r:.925,p:.8}),
+const {shade,mix,onWall,plain,LAMP}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{YELLOW,STRIPE,ribbon,arc}=A,{PI,cos,sin,abs,max,min}=Math;
+const CAST=on(mix(TAN,CONCRETE,.34,{r:.93,p:.42}),CAST_SHEET),CAST2=on(mix(TAN2,CONCRETE_DARK,.35,{r:.94,p:.5}),CAST_SHEET),ASPHALT=on(mix(DARK,CONCRETE,.06,{r:.925,m:0,p:.35}),CAST_SHEET),PAINTW=on(shade(WHT,.62,{r:.925,p:.8}),CAST_SHEET),
   ORANGE=mix(shade(RED,2.6),BRASS,.35,{r:.95,m:0}),CLOTH=shade(WHT,.8,{r:.95}),NAVY=shade(GLASS,2.0,{r:.95,m:0}),MISSILE=shade(PAINT.usaJet.light,1.25,{r:.55,p:.1}),NOSE=shade(WHT,.55,{r:.5});
 
 // ---------- the main sizes. Everything of a hangar is drawn round its own middle line, z = 0
@@ -161,7 +160,7 @@ function stores(b){
   b.box(x+.9,S+.60,z+1.02,.75,.85,.42,.03,TAN2);onWall(b,'right',x+.9,S+.80,z+1.23,b=>{b.at(-.14,.05,0,0,-PI/2,0).cyl(0,.05,.10,WHT,12,.01).pop();b.at(.16,.05,0,0,-PI/2,0).cyl(0,.05,.07,WHT,12,.01).pop();b.box(0,-.25,.01,.5,.2,.02,.004,DARK)});
   b.at(x-.55,S+.72,z+1.0,0,0,0);b.at(0,0,0,0,PI/2,0);b.cyl(-.24,-.21,.44,TAN2,20,.008);b.cyl(.21,.24,.44,TAN2,20,.008);for(let i=0;i<5;i++)K.torus(b,-.16+i*.08,0,0,.30,.040,RUB,0,PI/2,0,14);b.pop();b.pop();b.tube([[x-.55,S+.42,z+1.1],[x-.7,S+.05,z+1.7],[x-.2,S+.04,z+2.1],[x+.5,S+.04,z+1.9],[x+.9,S+.05,z+2.3]],.034,RUB,6,18);
   for(const s of[-1,1])b.post(x+1.45,S+.3,z+.95+(s>0?.16:0),.075,.55,shade(RED,1.4),10,.03);for(const X of[-2.3,2.35]){b.at(X,S-.03,1.4);K.bollard(b,YELLOW);b.pop()}b.pop();
-  b.at(-11.0,S,17.6);K.generator(b,TAN,TAN2);b.pop();b.at(-5.2,S,19.35);K.basketWall(b,3,{seed:6});b.pop();
+  b.at(-11.0,S,17.6);K.generator(b,TAN,TAN2);b.pop();b.at(-5.2,S,19.35);K.basketWall(b,3,{seed:6,lip:true});b.pop();
   for(const[X,Z,w,h,d,m,y,r]of[[-1.6,18.9,1.1,.6,.7,OLV,0,.1],[-1.6,18.9,.9,.4,.55,CAN2,.6,-.05],[-.2,19.1,1.1,.6,.7,OLV,0,-.08],[-13.4,18.9,1.0,.5,.7,TAN2,0,.05],[16.2,18.8,1.4,.7,.8,OLV,0,.04],[17.8,18.9,1.0,.9,.8,CAN2,0,-.06]]){b.at(X,S+y,Z,0,r,0);A.box3(b,w,h,d,m);b.pop()}
   for(const X of[10.4,11.1,11.8])A.drum(b,X,S,18.9,X>11.5?OLV:TAN2);
   for(const[X,Z]of[[-2.6,15.3],[1.2,15.4],[9.6,15.4],[21.4,14.6]]){b.box(X,S+.03,Z,.36,.03,.36,.006,ORANGE);b.at(X,S+.04,Z,0,0,PI/2).lathe([[0,.13],[.20,.095],[.34,.07],[.52,.035],[.52,0]],12,ORANGE,[ORANGE,CLOTH,ORANGE,ORANGE]).pop()}
@@ -170,7 +169,7 @@ function stores(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()},group=(name,z=0,parent=root)=>{const g=new THREE.Group();g.name=name;g.position.z=z;parent.add(g);return g},mark=(name,x,y,z,parent)=>{const o=new THREE.Object3D();o.name=name;o.position.set(x,y,z);parent.add(o);return o};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()},group=(name,z=0,parent=root)=>{const g=new THREE.Group();g.name=name;g.position.z=z;parent.add(g);return g},mark=(name,x,y,z,parent)=>{const o=new THREE.Object3D();o.name=name;o.position.set(x,y,z);parent.add(o);return o};
   const copies=(parent,name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;parent.add(m)});
   // the part that is always there. Large shapes first, then fittings, so a lighter version can leave the later meshes out
   const base=group('base'),moving=[],stands=[];for(const[n,f]of[['field',field],['tower',tower],['stores',stores]])base.add(mk(shape(f),n));
@@ -198,4 +197,4 @@ export function build(){
   // small search radar on the tower
   const spin=new THREE.Group();spin.name='radar';spin.position.set(TX+.35,0,TZ-.35);spin.rotation.y=.4;spin.add(mk(shape(b=>{const y=10.42;b.post(0,y-.03,0,.12,.14,TAN2,18,.01);b.box(-.05,y+.24,0,.34,.28,.42,.03,TAN);K.surface(b,(u,v)=>[.30-.25*(v-.5)**2-.28*(u-.5)**2,y+.16+v*.52,(.5-u)*2.3],10,5,TAN);K.surface(b,(u,v)=>[.26-.25*(v-.5)**2-.28*(u-.5)**2,y+.16+v*.52,(u-.5)*2.3],10,5,TAN2);for(const v of[0,1])b.tube([...Array(9).keys()].map(i=>[.28-.0625-.28*(i/8-.5)**2,y+.16+v*.52,(.5-i/8)*2.3]),.018,TAN2,5,14);b.bar([0,y+.2,0],[.75,y+.34,0],.02,TAN2,6);b.box(.76,y+.38,0,.09,.09,.30,.012,DARK)}),'radar_mesh'));base.add(spin);
   const states=Object.fromEntries(STATES.map((name,i)=>[name,[...[2,3,4].filter(k=>i===4?k===4:k>i+1).map(k=>'hangar_'+k),...(i<4?['big_hall']:[]),...[1,2,3,4].filter(k=>k!==i+1).map(k=>'end_'+k)]]));
-  const spawn=mark('spawn',RUNWAY.mid,0,RUNWAY.z[1]-9,root);spawn.rotation.y=PI/2;stands.push({node:mark('stand_helicopter',HELI[0],S,HELI[1],base),from:STATES[0],until:null,size:'helicopter'});const unit={root,spawn,moving,stands,states,radars:[{node:spin,name:'radar',axis:'y',speed:1.1}]};showState(unit,STATES[0]);return unit}
+  const spawn=mark('spawn',RUNWAY.mid,0,RUNWAY.z[1]-9,root);spawn.rotation.y=PI/2;stands.push({node:mark('stand_helicopter',HELI[0],S,HELI[1],base),from:STATES[0],until:null,size:'helicopter'});const unit={root,sheets:surfacesReady(),spawn,moving,stands,states,radars:[{node:spin,name:'radar',axis:'y',speed:1.1}]};showState(unit,STATES[0]);return unit}
