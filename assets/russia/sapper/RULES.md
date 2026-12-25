@@ -38,6 +38,7 @@ In the battle. All proposed, except that engineers repair vehicles at all, which
 | Price | The same as in the repair bay: a full repair costs a fifth of the supplies the vehicle cost, bit by bit. It never costs oil. Out of money, they stop. Power makes no difference | Proposed |
 | The vehicle moves | Nothing is repaired while it moves. Engineers still on their way follow it. Once they have reached it, they let it go when it is more than 30 m from them | Proposed |
 | Under fire | They go on, and the hits count. A pinned team stops until the fire ends | Proposed |
+| Thrown track | A tank stopped by a hit on its tracks can move again after 15 seconds of one team's work, free | Proposed |
 | Soldiers inside | Engineers riding in a vehicle can't repair it: let them out first. Right click on a damaged carrier with engineers repairs it. To put them inside, use Load | Proposed |
 | In a repair bay | A vehicle inside a bay is left to the bay | Proposed |
 

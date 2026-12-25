@@ -158,7 +158,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
               !o.sel &&
               o.u.type === u.type &&
               o.u.side === u.side &&
-              !o.u.pinned === !u.pinned &&
+              held(o.u) === held(u) &&
               (foe || armed(o.u) === armed(u)) &&
               Math.hypot(o.x - s.x, o.y - s.y) < 24 * k,
           );
@@ -194,13 +194,13 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       if (u.vet?.rank) stripes(left - (healed ? 26 : 9), y + 4, u.vet.rank, 1.25);
       const hp = u.health / T.health,
         aid = !foe && helping(match, u);
-      if (u.pinned) say('Pinned', s.x, y - 5, 15, '#ffe3b0');
+      if (held(u)) say(held(u), s.x, y - 5, 15, '#ffe3b0');
       if (aid) spanner(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + (empty || fed ? 27 : 13), y, 1);
       if (!foe && u.type === 'truck' && (s.sel || aid)) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
-      if (!s.sel && !fed && !aid && !u.pinned && hp > 0.995 && (!foe || T.house)) continue;
+      if (!s.sel && !fed && !aid && !held(u) && hp > 0.995 && (!foe || T.house)) continue;
       const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
       bar(s.x - b / 2, y, b, hp, T.men > 1 ? T.men : 0, men(u), foe);
     }
@@ -219,7 +219,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       }
       sign(g, s.T.sign, s.x, s.y - 10, k, foe ? 1 : 0, 1.6);
       if (match.t - s.u.healed < 0.6) cross(g, s.x + 15 * k, s.y - 20 * k, 6 * k);
-      if (s.u.pinned) say('Pinned', s.x, s.y - 10 - 17 * k, 14, '#ffe3b0');
+      if (held(s.u)) say(held(s.u), s.x, s.y - 10 - 17 * k, 14, '#ffe3b0');
       if (!foe && unnoticed(match, s.u)) {
         g.setLineDash([3, 4]);
         g.beginPath();
@@ -323,6 +323,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     g.strokeStyle = high ? '#ffc43d' : '#f4efe4';
     g.stroke();
   }
+  // why it can't move, in a word
+  const held = u => (u.pinned ? 'Pinned' : u.lamed ? 'Stuck' : '');
   // ammunition: a line under the health, and a round beside a unit that has an empty weapon
   const low = u => spec(u).weapons.some((w, i) => !has(u, i) && !locked(u, w)),
     filling = u => u.fed || (u.order.kind === 'rearm' && u.order.phase === 'fill');

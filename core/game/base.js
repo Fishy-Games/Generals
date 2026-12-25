@@ -276,7 +276,7 @@ export function hear(m, o) {
   }
   if (o.kind === 'work') {
     const h = m.byId.get(o.target);
-    if (h && alive(h) && h.side === o.side && (spec(h).house || worn(h)))
+    if (h && alive(h) && h.side === o.side && (spec(h).house || worn(h) || h.lamed))
       for (const u of pick('engineer')) give(m, u, { kind: 'work', target: h.id });
     return true;
   }

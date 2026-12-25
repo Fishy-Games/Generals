@@ -12,6 +12,7 @@ import { part, skin } from './zones.js';
 import { through } from './research.js';
 import { pinning, suppress } from './pin.js';
 import { spill } from './works.js';
+import { lame } from './tracks.js';
 const { hypot, cos, sin, min, max, floor, PI } = Math;
 const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
@@ -235,6 +236,7 @@ function land(m, f, a, b, k, t) {
     m.events.push(e);
     if (t.riders?.length && spec(t).garrison) spill(m, t, f);
     if (hurt) wreck(m, t, hurt, f.from);
+    if (z?.stops && hurt) lame(m, t, f.w);
   } else m.events.push(e);
   // a shot that ends high up, on a helicopter or a roof, is not fire on the soldiers below: the distance counts upwards too
   if (f.pins && e.y - m.height(e.x, e.z) < PIN.near) suppress(m, f.side, e.x, e.z, t);

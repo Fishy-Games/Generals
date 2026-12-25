@@ -69,6 +69,13 @@ export function spawn(m, f) {
       // pin.js. Here from the start: a field that is added later slows every step of the game
       still: 0,
       pinned: false,
+      // tracks.js and field.js
+      lamed: false,
+      link: 0,
+      patched: -99,
+      patcher: 0,
+      crewed: -1,
+      teams: 0,
       firedFrom: -99,
       firedOn: -99,
       bought: new Set(), // the upgrades this unit has paid for itself
@@ -220,6 +227,9 @@ function obey(m, o) {
     return;
   }
   if (!Number.isFinite(o.x) || !Number.isFinite(o.z) || (o.kind !== 'move' && o.kind !== 'advance')) return;
+  // a tank with a thrown track keeps the order for later. When none of them can go, say why
+  if (us.every(u => u.lamed))
+    m.events.push({ kind: 'no', side: o.side, why: 'The track is broken. Send engineers to repair it' });
   // a group keeps its shape: rows facing the way it is going, each unit taking the nearest place, big ones further apart
   const cx = us.reduce((s, u) => s + u.x, 0) / us.length,
     cz = us.reduce((s, u) => s + u.z, 0) / us.length,
@@ -511,6 +521,11 @@ function drive(m, u) {
     u.speed = 0;
     return;
   } // standing in a repair bay
+  // a thrown track (tracks.js): it neither drives nor turns. A move through a door that has begun is finished
+  if (u.lamed && !u.legs?.length) {
+    u.speed = 0;
+    return;
+  }
   // legs: short straight moves through a door, a lane or up to a dock, where the route-finding has no say. The third value means backwards
   if (u.legs?.length) {
     const [x, z, back] = u.legs[0],
@@ -730,7 +745,7 @@ function apart(m) {
   }
 }
 const move = (m, u, dx, dz) => {
-  if (u.pinned) return;
+  if (u.pinned || u.lamed) return;
   if (spec(u).move === 'air') {
     u.x += dx;
     u.z += dz;

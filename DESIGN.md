@@ -467,7 +467,7 @@ In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/gam
 - **Proposed:** a standing vehicle turns its front to what it fights. Otherwise every fight would need the player to turn tanks by hand.
 - **Proposed:** the Javelin and the Kornet both come down on the roof. The real Kornet flies straight. With only the Javelin doing it, Russia's anti-tank team would do less than half the damage from the front. `top` in `data.js` turns it off.
 - **Proposed:** engineers can repair a vehicle where it stands, at the bay's price but in 90 seconds against 40. The code is in `core/game/field.js`, and `tools/field.mjs` tests it.
-- **Not yet:** a hit on the tracks stopping a tank.
+- **Decided:** a hit on the tracks stops a tank until it is repaired. It can still shoot. **Proposed:** only a shell or a missile throws a track, 1 time in 3 (every time made Hard unable to finish battles). Engineers put it back in 15 seconds, free. The code is in `core/game/tracks.js`, and `tools/tracks.mjs` tests it.
 
 ## Rockets for rifle squads
 

@@ -202,6 +202,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await (await import('./heat.mjs')).test())); // flame, hot air, vapour and flares
   er.push(...(await import('./snipers.mjs')).test()); // snipers, who hide
   er.push(...(await import('./field.mjs')).test()); // engineers repairing vehicles
+  er.push(...(await import('./tracks.mjs')).test()); // a hit on the tracks stops a tank
   er.push(...(await import('./bases.mjs')).test()); // the build range, the mobile command post, the radar's drone
   er.push(...(await import('./research.mjs')).test()); // the research centre and its upgrades
   er.push(...(await import('./pin.mjs')).test()); // machine gun teams pinning squads, and retreating
