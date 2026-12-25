@@ -634,8 +634,8 @@ export function fuelTank(b,L,r,y,mat,dark){b.at(0,y,0).lathe([[-L/2-.22,0],[-L/2
   b.post(L*.12,y+r-.02,0,.30,.14,dark,22,.02);b.post(L*.12,y+r+.12,0,.34,.04,mat,22,.01);for(let i=0;i<8;i++){const a=i*PI/4;b.post(L*.12+cos(a)*.30,y+r+.15,sin(a)*.30,.016,.02,STEEL,6,.003)}b.tube([[-L*.2,y+r-.05,0],[-L*.2,y+r+.45,0],[-L*.2+.10,y+r+.55,0],[-L*.2+.2,y+r+.45,0]],.03,dark,8,10);
   b.at(L/2+.12,0,-.02,0,PI/2,0);ladder(b,.05,y+r+.1,dark,{w:.36});b.pop();b.tube([[-L/2-.15,y-r*.55,0],[-L/2-.42,y-r*.55,0],[-L/2-.46,y-r*.75,0],[-L/2-.46,.12,0]],.045,STEEL,8,10);torus(b,-L/2-.46,y-r*.25,0,.10,.012,SIGNRED,PI/2,0,0,14);b.bar([-L/2-.46,y-r*.55,0],[-L/2-.46,y-r*.25,0],.014,STEEL,6);return b}
 // corrugated metal roof slope from the eave line a-c up to the ridge line e-f, ribs running up it
-export function heliSheet(b,a,c,e,f,ribs,mat,{d=.028}={}){const P=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),A=V(...a),n=V(...c).sub(A).cross(V(...e).sub(A)).normalize();if(n.y<0)n.negate();for(let i=0;i<ribs;i++)for(let k=0;k<2;k++){const u0=(i+k*.5)/ribs,u1=(i+k*.5+.5)/ribs,h0=k?d:-d,h1=-h0;const m=shade(mat,.94+.08*((i*7)%5)/4);
-    surface(b,(u,v)=>{const p=P(P(a,c,u0+(u1-u0)*u),P(e,f,u0+(u1-u0)*u),v),h=h0+(h1-h0)*u;return p.map((q,j)=>q+n.getComponent(j)*h)},1,1,m,true)}return b}
+export function heliSheet(b,a,c,e,f,ribs,mat,{d=.028,both=true}={}){const P=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),A=V(...a),n=V(...c).sub(A).cross(V(...e).sub(A)).normalize(),back=n.y<0;if(back)n.negate();for(let i=0;i<ribs;i++)for(let k=0;k<2;k++){const u0=(i+k*.5)/ribs,u1=(i+k*.5+.5)/ribs,h0=k?d:-d,h1=-h0;const m=shade(mat,.94+.08*((i*7)%5)/4);
+    surface(b,(w,v)=>{const u=back?1-w:w,p=P(P(a,c,u0+(u1-u0)*u),P(e,f,u0+(u1-u0)*u),v),h=h0+(h1-h0)*u;return p.map((q,j)=>q+n.getComponent(j)*h)},1,1,m,both)}return b}
 // small wind gauge: three cups that spin about their own post
 export function windGauge(b){b.post(0,-.02,0,.03,.10,DARK,10,.004);for(let i=0;i<3;i++){const a=i/3*2*PI;b.bar([0,.05,0],[cos(a)*.24,.05,sin(a)*.24],.007,STEEL,5);b.at(cos(a)*.26,.05,sin(a)*.26,0,-a+PI/2,0).lathe([[-.05,0],[-.04,.035],[0,.055],[.004,.052],[.004,0]],10,DARK).pop()}return b}
 

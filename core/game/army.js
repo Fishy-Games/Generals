@@ -59,6 +59,7 @@ function poses(u,clips,most){const mx=new THREE.AnimationMixer(u.root),set=(name
       by.forEach((b,i)=>{if(!b.s){P.set(b.p,i*3);N.set(b.n,i*3);return}const id=b.s[0].id*1e6+b.s[1];let m=seen.get(id);if(!m)seen.set(id,m=carry(b.s[0],b.s[1]));v.fromArray(b.p).applyMatrix4(m).toArray(P,i*3);n.fromArray(b.n).transformDirection(m).toArray(N,i*3)});
       g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',p.geometry.attributes.color);g.setAttribute('aP',p.geometry.attributes.aP);g.setIndex(p.geometry.index);return{material:p.material,geometry:g}}))})}
 
+// A building with stripes that must not smear returns stripes: how much colour counts when corners are taken away.
 // Lighter copies leave out single bricks, which bares the mortar behind them. That bed takes the colour of the bricks. bed: the paint of the mortar, then of the bricks
 function bricked(ps,bed){if(!bed)return;const[from,to]=bed,sheet=sheetOf(from),paint=Math.min(1,to.p)+2*sheetOf(to);for(const p of ps)for(const{list}of p.parts){const C=list.color,A=list.aP;
   for(let i=0;i<C.length/3;i++)if(Math.round((A[i*4+3]-Math.min(1,from.p))/2)===sheet&&from.c.every((v,k)=>Math.abs(C[i*3+k]-v)<1e-4)){for(let k=0;k<3;k++)C[i*3+k]=to.c[k];A[i*4+1]=to.r;A[i*4+3]=paint}}}
@@ -73,7 +74,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
         const made=poses(u,list,most);K.men.push({poses:made.map(levels=>levels.map((l,i)=>copies(l,ROOM.men,i)))});await new Promise(r=>setTimeout(r))}
       K.muzzle=new V(.75,1.4,.1)}
     else{const u=unit.build();calm(u);const ps=pieces(u,type);bricked(ps,u.bed);const all=ps.reduce((n,p)=>n+tris(p.parts),0);u.root.updateMatrixWorld(true);K.feet=T.move==='vehicle'?feet(u):null;K.muzzle=u.muzzle?new V().setFromMatrixPosition(u.muzzle.matrixWorld):new V(0,6,0);
-      K.job=u.job;K.pieces=ps.map((p,k)=>{let parts=p.parts;const share=p.share===0?tris(p.parts)/all:p.share||(p.speed?.08:k?.36:ps.some(q=>q.turret)?.64:.8);return{...p,parts:null,levels:most.map((n,i)=>{const gear=p.gear?gearParts(u,i,low):[],made=lighter(parts,Math.max(p.wide?260:120,n*share));parts=again(made);return copies(join(made,gear),T.house?ROOM.house:ROOM.vehicle,i)})}});
+      K.job=u.job;K.pieces=ps.map((p,k)=>{let parts=p.parts;const share=p.share===0?tris(p.parts)/all:p.share||(p.speed?.08:k?.36:ps.some(q=>q.turret)?.64:.8);return{...p,parts:null,levels:most.map((n,i)=>{const gear=p.gear?gearParts(u,i,low):[],made=lighter(parts,Math.max(p.wide?260:120,n*share),u.stripes||0);parts=again(made);return copies(join(made,gear),T.house?ROOM.house:ROOM.vehicle,i)})}});
       if(T.house){K.tall=0;for(const m of K.pieces[0].levels[1]){m.geometry.computeBoundingBox();K.tall=Math.max(K.tall,m.geometry.boundingBox.max.y)}}
       else{const box=new THREE.Box3();for(const m of K.pieces[0].levels[1]){m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox)}K.half=[Math.min(-box.min.x,box.max.x),Math.min(-box.min.z,box.max.z)]}
       // a turning rotor is mostly a blur
