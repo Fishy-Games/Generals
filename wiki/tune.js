@@ -377,6 +377,8 @@ function unitPage(id) {
       'men',
       'sight',
       'radar',
+      'spot',
+      'shown',
       'seats',
       'closest',
       'lock',

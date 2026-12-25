@@ -29,6 +29,8 @@ export const FIELDS = {
   turret: ['Turret turning', 'rad/s', 0.05, 12, 0.05, 'The same for the turret'],
   sight: ['Sight', 'm', 10, 2000, 10, 'How far it sees'],
   radar: ['Radar', 'm', 10, 3000, 10, 'How far it finds aircraft'],
+  spot: ['Hidden, seen from', 'm', 10, 2000, 5, 'Lying still, he is only seen from this close'],
+  shown: ['Given away after a shot', 's', 0, 60, 0.5, 'Then he is hidden again'],
   height: ['Flying height', 'm', 5, 400, 1, 'Above the ground'],
   fuel: ['Time in the air', 's', 10, 3600, 10, 'Then it flies home by itself'],
   seats: ['Seats for soldiers', '', 1, 40, 1, 'How many can ride in it'],
@@ -149,6 +151,7 @@ export const LEVEL = {
   think: ['Between decisions', 's', 0.5, 60, 0.5],
   trucks: ['Trucks for each supply centre', '', 1, 10, 1],
   wells: ['Oil wells it goes for', '', 0, 6, 1],
+  snipers: ['Snipers it keeps', '', 0, 20, 1],
   spare: ['Supplies it holds back', '$', 0, 1e5, 100],
 };
 export const KEYS = {

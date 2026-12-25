@@ -8,6 +8,7 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   if(kind==='air'){g.moveTo(x-a,y+b+1*k);g.quadraticCurveTo(x,y-b*2,x+a,y+b+1*k)}if(kind==='hq'){g.moveTo(x-a*.6,y+b);g.lineTo(x-a*.6,y-b);g.lineTo(x+a*.8,y-b*.35);g.lineTo(x-a*.6,y+b*.2)}g.stroke();
   if(kind==='mg'){g.beginPath();g.moveTo(x,y+b+1*k);g.lineTo(x,y-b-1*k);g.moveTo(x-3*k,y-b+2*k);g.lineTo(x,y-b-1*k);g.lineTo(x+3*k,y-b+2*k);g.moveTo(x-3.5*k,y+1*k);g.lineTo(x+3.5*k,y+1*k);g.moveTo(x-5*k,y+b);g.lineTo(x+5*k,y+b);g.stroke()}
   if(kind==='rocket'){g.beginPath();g.moveTo(x-a,y+b+1*k);g.lineTo(x,y-b-1*k);g.lineTo(x+a,y+b+1*k);g.stroke()}
+  if(kind==='sniper'){g.beginPath();g.arc(x,y,4.2*k,0,7);g.moveTo(x-a,y);g.lineTo(x+a,y);g.moveTo(x,y-6*k);g.lineTo(x,y+6*k);g.stroke()}
   if(kind==='heli'){g.beginPath();g.moveTo(x-a,y-b);g.lineTo(x,y);g.lineTo(x-a,y+b);g.closePath();g.moveTo(x+a,y-b);g.lineTo(x,y);g.lineTo(x+a,y+b);g.closePath();g.fill()}
   const box=(l,t,w,h)=>g.rect(x+l*k,y+t*k,w*k,h*k);g.beginPath();
   if(kind==='engineer'){g.lineWidth=2*k;g.moveTo(x-a,y+b);g.lineTo(x-a,y-b*.7);g.lineTo(x+a,y-b*.7);g.lineTo(x+a,y+b);g.moveTo(x,y-b*.7);g.lineTo(x,y+b*.7);g.stroke()}

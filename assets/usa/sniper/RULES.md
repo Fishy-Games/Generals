@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this unit.
 
-**Status:** the model is approved. It uses the shared skeleton and movements. Player control isn't built yet.
+**Status:** the model is approved. It uses the shared skeleton and movements. He is in the battle. Player control isn't built yet.
 
 ## Unit
 
@@ -27,6 +27,19 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Sees | Further than any other soldier | Proposed |
 | Weak point | Nearly useless against vehicles, and helpless up close | Proposed |
 
+## In the battle
+
+The battle uses the numbers in `core/game/data.js`. The code is `core/game/sniper.js`.
+
+| Item | Value | State |
+|---|---|---|
+| Training | At a barracks, $500, 15 seconds | Proposed |
+| Hidden | Lying still, enemies see him only from 60 m | Proposed |
+| Seen from far off | While he moves, and for 4 seconds after a shot. Then he is seen as far as any soldier | Proposed |
+| Spy drone | Sees him like anyone else | Proposed |
+| Targets | By himself he fires only at soldiers. An order to attack makes him fire at anything | Proposed |
+| Oil wells | He can't take them. Rifle squads take them | Decided |
+
 ## Controls
 
 Mouse, W A S D, left click, right click, Space, C and Z work as they do for every soldier. R reloads (Proposed).
@@ -39,9 +52,9 @@ Shared rules apply: the camera returns to the command view, and the unit is lost
 
 | Rule | Value | State |
 |---|---|---|
-| What happens | A machine gun team's fire forces the squad to take cover. It can't shoot back | Decided |
-| How it ends | 1 second after the machine gun fire stops landing on it, or by retreating to base | Decided |
-| What the player sees | If he is controlling the leader, the camera drops to the ground with him. He can look round but not shoot | Proposed |
+| What happens | A machine gun team's fire forces him to take cover, as it does a squad. He can't shoot back | Decided |
+| How it ends | 1 second after the machine gun fire stops landing on him, or by retreating to base | Decided |
+| What the player sees | If the player is controlling him, the camera drops to the ground with him. The player can look round but not shoot | Proposed |
 
 The full rules are in the machine gun team's own file: [PKP Machine Gun Team](../../russia/pkp-team/RULES.md).
 
@@ -53,7 +66,7 @@ All proposed. Walking, crouching, prone and jump are the same as the Army Ranger
 |---|---|
 | Weapon | M110, 7.62 mm, 20 rounds, silenced |
 | Fire rate | One aimed shot every 1.5 seconds |
-| After firing | Visible for 4 seconds, less because of the silencer |
+| After firing | Visible for 4 seconds |
 
 ## Movements
 
