@@ -56,6 +56,7 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 13 | Repair bay | Repairs vehicles | Open bay or gantry a tank can drive into, crane, tool racks, welding gear, spare tracks and wheels | Decided | **Done** |
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
+| 16 | Research centre | Better armour for vehicles, soldiers and aircraft, in three levels each. Fence levels wait until engineers can build fences | USA: a gas gun and a target tank. Russia: a steel sphere for test blasts (Proposed) | Decided | **Done** |
 
 All buildings are built. The next job for them is the battle: see [the issues](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Abattle).
 
@@ -158,7 +159,7 @@ They belong to nobody at the start, so one design does for both sides. Both are 
 | First supply point | One at each player's base, so supplies come in straight away | Decided |
 | First oil derrick | One at each player's base too (owner, 2026-12-24). It has to be captured like the rest (owner, 2026-12-25) | Decided |
 | Two kinds of money | Supplies from the caches, oil from the derricks (owner, 2026-12-25) | Decided |
-| What needs oil | Tanks, vehicles and helicopters, on top of supplies. Buildings, soldiers and trucks need supplies only | Proposed |
+| What needs oil | Tanks, vehicles, helicopters and planes, on top of supplies. Buildings, soldiers and trucks need supplies only | Proposed |
 | Fair start | The places are matched for both sides, so neither has a shorter drive | Proposed |
 | Oil derricks | Fixed places that matter, such as the hilltops (owner, 2026-12-24) | Decided |
 | Finding them | Shown on the small map from the start, because the places never change. Before, players had to explore to find them. Who holds one shows as last seen | Proposed |
@@ -202,4 +203,4 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 
 ## Later, for everything together
 
-Half-built and wrecked looks for buildings, lighter versions for big battles, and the Godot import. Don't start these for a single unit.
+Damaged, destroyed and half-built looks (the Abrams and the American war factory are the first two examples, see [the issue](https://github.com/Fishy-Games/Generals/issues/65)), lighter versions for big battles, and the Godot import. Don't start these for a single unit.

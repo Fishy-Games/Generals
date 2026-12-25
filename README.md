@@ -10,7 +10,7 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 It runs in the browser on a computer or phone. In the unit viewer, choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 36 units, 32 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, bring in supplies and oil, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 40 units, 34 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, bring in supplies and oil, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
 ## Wiki
 
@@ -26,15 +26,16 @@ All numbers live in [`core/game/data.js`](core/game/data.js), one set for each u
 
 [![The main menu, over the live map](docs/play-menu.jpg)](https://fishy-games.github.io/Generals/play.html)
 
-Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. You begin with a command centre, $5,000 of supplies, no oil and no units: make engineers first, and they put up the rest. Destroy every enemy building to win. Test battles, computer against computer, lasted about 30 to 40 minutes.
+Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. You begin with a command centre, $5,000 of supplies, no oil and no units: make engineers first, and they put up the rest. Destroy every enemy building to win. Test battles between two computer players of the same strength mostly last between 40 minutes, on Hard, and over an hour, on Easy.
 
 [![A battle on Dry River](docs/play-battle.jpg)](https://fishy-games.github.io/Generals/play.html)
 
 1. **Supply centre** first, close to the supplies at your base. Its trucks fetch supplies by themselves. Supplies pay for everything.
-2. **Barracks** next. Buy "Capture oil wells" there, then send a rifle squad to the **oil well** at your base and keep it there for a minute. Tanks, vehicles and helicopters need oil as well as supplies. "Anti-tank rockets", also sold there, unlocks rockets for rifle squads. Each squad then pays for its own.
+2. **Barracks** next. Buy "Capture oil wells" there, then send a rifle squad to the **oil well** at your base and keep it there for a minute. Tanks, vehicles, helicopters and planes need oil as well as supplies. "Anti-tank rockets", also sold there, unlocks rockets for rifle squads. Each squad then pays for its own.
 3. **Power plant**, then a **war factory** for tanks and a **heliport** for helicopters. The war factory needs a barracks first. After it, a **repair bay** mends and rearms vehicles.
 4. A **base radar** sends up a spy drone. Pick a place and see what is there for a minute.
 5. You can only build near a command centre: the ring on the ground shows how far. The supplies at home run out, so make a **mobile command post** at the war factory, drive it to the next supplies and unpack it. It unpacks once.
+6. After the war factory: an **airfield** for planes, which grows from one hangar to four, and a **research centre**, which gives all your vehicles, soldiers or aircraft better armour in three levels each.
 
 | | Computer | Phone |
 |---|---|---|
@@ -47,6 +48,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Get more ammunition | G, or **Rearm** | **Rearm** |
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
 | Send a supply truck with the army | Right click one of your units with the truck, or V | **Follow**, then tap a unit |
+| Give a rifle squad rockets, once unlocked | Click the squad, then the rocket card | Tap the squad, then the rocket card |
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
@@ -58,7 +60,7 @@ Ammunition runs out. Soldiers get more at a barracks, vehicles at a supply point
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 12 kinds of unit for each side, with planes and carriers that take soldiers, 9 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** transport helicopters, scouts, snipers, machine gun teams, medics and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 12 kinds of unit for each side, with planes and carriers that take soldiers, 10 buildings, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** transport helicopters, scouts, ambulances, snipers, machine gun teams, medics and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## Soldiers ride, planes fly
 
@@ -66,7 +68,13 @@ You see the enemy only where one of your units can. Each kind of unit is good ag
 
 ![A jet takes off on full power, turns so hard that its wing tips draw white lines, and a helicopter drops flares](docs/engine-heat.jpg)
 
-Squads walk into a Bradley or BMP-3, sit down, and get out where you send them. Planes roll out of their hangars, take off, and land on the same runway.
+Squads walk into a Bradley or BMP-3, sit down, and get out where you send them. Planes roll out of their hangars, take off, and land on the same runway. Jets take off with a flame and draw white lines in tight turns, and aircraft drop flares when a missile is close. That is only for show: the flares don't fool a missile yet.
+
+## Damaged and destroyed
+
+[![The Abrams as new, damaged and destroyed](assets/usa/m1a2-abrams/versions.jpg)](https://fishy-games.github.io/Generals/index.html#m1a2-abrams)
+
+The first two examples, in the unit viewer only: the [Abrams](https://fishy-games.github.io/Generals/index.html#m1a2-abrams) damaged and destroyed, and the [American war factory](https://fishy-games.github.io/Generals/index.html#usa-war-factory) damaged, destroyed and half-built. Choose one from the menu that says "As new". They aren't in the battle yet.
 
 ## The airfield grows
 
@@ -140,7 +148,7 @@ These nine, and the truck wreck and ruined wall, were made with an AI generator.
 
 ## The buildings
 
-Tap a picture to open it in 3D. All of them are built. Command centre, supply centre, power plant, barracks, war factory, heliport, repair bay and base radar work in the battle. The others wait for their turn.
+Tap a picture to open it in 3D. All of them are built. Command centre, supply centre, power plant, barracks, war factory, heliport, airfield, repair bay, base radar and research centre work in the battle. The others wait for their turn.
 
 <!-- buildings: npm run sources writes this table from the unit files. Don't edit it here -->
 
