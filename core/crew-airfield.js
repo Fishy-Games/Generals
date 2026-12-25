@@ -30,7 +30,7 @@ const SITES={
 const PLANES={
   'f-22-raptor':{site:'jet',cart:'missiles',guide:1,at:[.9,2.72],fuel:[2.9,1.08,-1.325],
     // short-range missiles: up beside the open side bay, then on to its rail
-    lifts:[[0,.17],[0,-.17],[1,.17],[1,-.17]].map(([layer,z])=>({x:.6,z,layer,up:1.42,to:1.52,stop:2.25,crew:[.6,3.5,PI/2]}))},
+    lifts:[[0,.17],[0,-.17],[1,.17],[1,-.17]].map(([layer,z])=>({x:.6,z,layer,up:1.42,to:1.52,stop:2.25,lane:.17,crew:[.6,3.5,PI/2]}))},
   'su-57':{site:'jet',cart:'missiles',at:[-.1,2.7],fuel:[1.65,1.08,-1.12],
     // the bay opens downward, between the engine and its own door, so the man who guides stands at the tip
     lifts:[[0,.17],[0,-.17],[1,.17],[1,-.17]].map(([layer,z])=>({x:-.62,z,layer,up:1.72,to:2.55,crew:[1.42,2.55,PI]}))},
@@ -38,7 +38,7 @@ const PLANES={
     way:[[5.9,24.2],[5.9,21],[8.6,12],[9.4,2],[8.9,-3.6],[7,-4.9]]},
   'tu-95':{site:'hall',cart:'bombs',at:[1.19,0],fuel:[2.75,1.08,6.49],
     way:[[5.6,24.2],[5.2,20.5],[6.2,13],[6.4,6],[5.6,1.4],[2.5,0]],
-    lifts:[[2.44,-.42],[2.44,.42],[-.06,.42],[-.06,-.42]].map(([x,z])=>({x,z,layer:0,up:3.42,to:z,winch:3.95,crew:[x,z*3.35,z>0?PI/2:-PI/2]}))}};
+    lifts:[[2.44,-.42],[2.44,.42],[-.06,.42],[-.06,-.42]].map(([x,z])=>({x,z,layer:0,up:3.42,to:z,winch:3.95,crew:[x,z*2.84,z>0?PI/2:-PI/2]}))}};
 export const planes=Object.keys(PLANES);
 
 // ---------- trolleys. Each is drawn round its own middle, long side on x. bar: where the hands push, at both ends
@@ -178,12 +178,12 @@ export class Gang{
   *lift(){const n=()=>this.now,{p,cart:c,C}=this,b=this.by(p.guide||-1),a=b===this.a?this.b:this.a,X=this.site.mid,heavy=p.cart==='bombs',end=c.x+C.L/2,list=this.loads.filter(l=>l.at==='cart').sort((q,r)=>r.r[1]-q.r[1]);
     // he faces the trolley, so his right hand is on the side of the smaller z
     yield[(function*(g){yield*g.timed(a,p.guide?2.2:.2,'rest');yield go(a,[[end+.02+CRANK[0],c.z+.42+CRANK[2]]]);yield turnTo(a,PI)})(this),(function*(){const L=list[0]?.l;if(L)yield go(b,p.guide?[[end+.7,c.z+1.15],[X+L.crew[0],L.crew[1]]]:[[end+1.0,b.z]])})()];
-    for(let i=0;i<list.length;i++){const l=list[i],L=l.l,to=[X+L.crew[0],L.crew[1]],T=(L.up-l.r[1])/(heavy?.12:.065),slide=L.stop!==undefined;if(n().left<LEAVE+this.far()+T+6||!n().parked)break;
-      const way=heavy&&abs(b.z-to[1])>.5&&abs(b.x-to[0])>1||heavy&&abs(b.z-to[1])>1.6?[[end+1.75,b.z],[end+1.75,to[1]]]:[];yield[go(b,[...way,to]),turnTo(a,PI)];yield turnTo(b,L.crew[2]);const y0=l.r[1],z0=c.z+l.r[2];Object.assign(l,{at:'lift',x:X+L.x,y:y0,z:z0});
+    for(let i=0;i<list.length;i++){const l=list[i],L=l.l,to=[X+L.crew[0],L.crew[1]],T=(L.up-l.r[1])/(heavy?.14:.065),slide=L.stop!==undefined;if(n().left<LEAVE+this.far()+T+6||!n().parked)break;
+      const way=heavy&&abs(b.z-to[1])>.5&&abs(b.x-to[0])>1||heavy&&abs(b.z-to[1])>1.6?[[end+2.1,b.z*1.25],[end+2.1,to[1]*1.25]]:[];yield[go(b,[...way,to]),turnTo(a,PI)];yield turnTo(b,L.crew[2]);const y0=l.r[1],z0=c.z+l.r[2];Object.assign(l,{at:'lift',x:X+L.x,y:y0,z:z0});
       if(L.winch){this.lines={x:l.x,z:z0,top:L.winch,k:0};yield[until(b,dt=>(this.lines.k=min(1,this.lines.k+dt/2.2))>=1,'rest'),this.timed(a,2.2,'rest')]}
-      let t=-.8;yield until(a,dt=>{t+=dt;const k=max(0,min(1,t/T));l.y=y0+(L.up-y0)*k;l.z=z0+(L.to-z0)*sq(max(0,min(1,slide?(t-T)/2.6:k*1.4)));const turns=k<1&&t>0?'crank':'rest',held=l.y<GUIDE[1]+.05&&(!slide||l.z>L.stop-.05)&&t<T+(slide?1.6:0)?'guide':'rest';
+      let t=-.8;yield until(a,dt=>{t+=dt;const k=max(0,min(1,t/T));l.y=y0+(L.up-y0)*k;const z1=slide?c.z+L.lane:L.to;l.z=z0+(z1-z0)*sq(min(1,k*1.4));if(slide)l.z+=(L.to-z1)*sq(max(0,min(1,(t-T)/2.6)));const turns=k<1&&t>0?'crank':'rest',held=l.y<GUIDE[1]+.05&&(!slide||l.z>L.stop-.05)&&t<T+(slide?1.6:0)?'guide':'rest';
         if(a.clip!==turns)a.stand(turns);if(b.clip!==held)b.stand(held);if(held==='guide')b.time=max(0,min(1,(l.y-GUIDE[0])/(GUIDE[1]-GUIDE[0])));return t>=T+(slide?2.7:.2)});
-      l.at='gone';this.lines=null;a.stand('rest');b.stand('rest');const more=list.length-1-i,gap=more?max(6,min(70,(n().left-LEAVE-this.far())/more-T-9)):3;yield[this.rest(a,gap,()=>!n().parked),this.rest(b,gap,()=>!n().parked)]}}
+      l.at='gone';this.lines=null;a.stand('rest');b.stand('rest');const more=list.length-1-i,gap=more?max(6,min(70,(n().left-LEAVE-this.far())/more-T-15)):3;yield[this.rest(a,gap,()=>!n().parked),this.rest(b,gap,()=>!n().parked)]}}
   // shells one at a time in both arms, cans two at a time, from the trolley to the door
   *carry(m,kind){const n=()=>this.now,X=this.site.mid,c=this.cart,right=kind==='shells',[dx,,dz]=this.p.door,s=right?1:-1,pick=[c.x+(right?-.20:0),c.z+(right?.05:-.27)+s*(right?.60:.40)],face=right?PI/2:-PI/2,spot=right?[X+dx+.98,-2.72]:[X+dx-.98,-2.72],look=atan2(-(dz-spot[1]),X+dx-spot[0]);
     const to=right?[[c.x-1.25,c.z+1.05],spot]:[[c.x-1.3,c.z-1.0],[X+dx-.6,c.z+.2],spot],home=[...to.slice(0,-1).reverse(),pick];let trips=0;
@@ -271,9 +271,10 @@ export function hatch(u){const n=u.root.getObjectByName('crew_door'),m=n.childre
   return{door,dark,mat:m.material,at:n.position.clone()}}
 
 // ---------- the unit viewer: a plane of the same side rolls in tail first, is loaded and fuelled, and is waved out again
-export const VISITS={usa:{'Rearming a jet':['f-22-raptor',1],'Rearming the AC-130':['ac-130',BIG]},russia:{'Rearming a jet':['su-57',1],'Rearming the Tu-95':['tu-95',BIG]}};
-// where the camera looks: [x, z from the middle of the hangar], how near, which way round and how steep
-export const SIGHT={1:{at:[5,3.2],close:27,yaw:.62,pitch:.12,look:1.6},[BIG]:{at:[1,2],close:40,yaw:.55,pitch:.12,look:3}};
+// sight: where the camera goes to see them at work. at: [x, z from the middle of the hangar], how near, which way round and how steep
+const JET={at:[5,3.2],close:27,yaw:.62,pitch:.12,look:1.6};
+export const VISITS={usa:{'Rearming a jet':['f-22-raptor',1,JET],'Rearming the AC-130':['ac-130',BIG,{at:[3,-3.4],close:15,yaw:1.15,pitch:.07,look:1.9}]},
+  russia:{'Rearming a jet':['su-57',1,JET],'Rearming the Tu-95':['tu-95',BIG,{at:[-5,.4],close:11,yaw:.85,pitch:.03,look:2}]}};
 export async function visit(tk,meta,name){const[id,slot]=VISITS[meta.faction][name],{UNITS}=await import('../assets/index.js'),{setMoving}=await import('./jet.js'),{RUNWAY}=await import('./base-airfield.js'),v=(await UNITS[id]()).build(),big=slot===BIG,z=big?HALL.z:hangarZ(slot),mid=big?HALL.mid:FIGHTER.mid,r=big?14:9,crew=new FieldCrew(meta.faction);
   tk.root.add(v.root,crew.group);for(const q of v.rotors||[])q.node.visible=true;
   // straight out of the hangar, round on to the runway and away along it

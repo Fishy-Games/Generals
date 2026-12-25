@@ -240,6 +240,7 @@ TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS[
   console.log(`${er.length?'FAIL':'ok  '} BMM-80 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.joints=async()=>{const er=await(await import('./joints.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} bodies: every joint of every person stays within what people can do`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+TESTS.airfieldCrew=async()=>{const er=await(await import('./crew-airfield.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} ground crews of the airfields: clear of every plane that rolls, work done, home in time, and the match does not notice`);er.slice(0,20).forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.mechanics=async()=>{const er=await(await import('./mechanics.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} mechanics of the repair bays: out in time, home in time, and the match does not notice`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);

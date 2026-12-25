@@ -70,6 +70,23 @@ The owner asked for a runway long enough to take off and land on (Decided). It i
 | One at a time | One plane uses the runway at a time. Others circle, or wait behind the yellow or red line in front of the hangars | Proposed |
 | Something in the way | Nothing can be built on the runway or the concrete, and units standing there step aside | Proposed |
 
+## Ground crew
+
+Only for show: they cost nothing, change no time, and can't be ordered, selected, hit or counted. In the viewer, choose "Rearming a jet" or "Rearming the Tu-95".
+
+| Rule | Value | State |
+|---|---|---|
+| Who | Four for each hangar that has a plane: one with two wands, one with the fuel hose, two with a trolley | Proposed |
+| The Tu-95 | Has loading work of its own, true to its weapons | Decided |
+| Rolling in | The one with the wands stands beside the way, clear of the wings, and waves the plane in. The other three hurry out of an empty hangar with the trolley before the plane comes. In the big hall they wait along the wall | Proposed |
+| Loading a Su-57 | Four short-range missiles on a light trolley. One man turns a crank, the other guides the missile with both hands at its tip until it is up in the side bay | Proposed |
+| Loading the Tu-95 | Four 500 kg bombs on a long, heavy trolley, pushed in under the open bomb bay. Each is winched up on two cables while one man steadies it | Proposed |
+| Fuel | The nozzle locks on to the plane. The man lets go of it, steps back for a while and comes back to look | Proposed |
+| Pace | They work in rounds with pauses, because rearming takes 5 minutes, and are out of the way about 10 seconds before the plane is ready | Proposed |
+| Rolling out | The one with the wands calls the plane forward and shows it the runway | Proposed |
+| When the airfield or the plane is hit | Whoever has empty hands and is not at the crank runs to the side, and comes back when it has been quiet for 8 seconds | Proposed |
+| Running | Where time is short | Decided |
+
 ## Helicopters
 
 | Rule | Value | State |
