@@ -215,6 +215,13 @@ export function test(say = () => {}) {
     ok(near(u.vet.xp, (field_ + plane) / own), `an airfield with one jet gave ${u.vet.xp}`);
   }
 
+  // an air defence site has a number of its own for what it does to planes
+  for (const side of [0, 1]) {
+    const T = spec({ side, type: 'sam', vet: { rank: 6 } }),
+      S = SPECS[side].sam;
+    ok(near(T.planeDamage, S.planeDamage * 1.06), `a veteran site does ${T.planeDamage} to a plane`);
+  }
+
   // the tuning panel changes them
   try {
     ok(!retune({ 'game/veterans/bonus': 0.05, 'game/veterans/ranks/0': 3 }).length, 'the numbers cannot be tuned');
