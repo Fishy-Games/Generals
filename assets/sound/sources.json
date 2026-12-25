@@ -1,0 +1,412 @@
+[
+ {
+  "name": "Australian M1 Abrams tank conducting target practice in May 2017.webm (Wikimedia Commons / DVIDS)",
+  "files": [
+   "abrams-gun-fire.ogg"
+  ],
+  "source": "https://commons.wikimedia.org/wiki/File:Australian_M1_Abrams_tank_conducting_target_practice_in_May_2017.webm",
+  "author": "U.S. Marine Corps video by Lance Cpl. Damion Hatch Jr.",
+  "licence": "US public domain",
+  "licenceUrl": "https://www.dvidshub.net/about/copyright",
+  "changed": "Trimmed 14.60-16.20s isolating one main-gun shot from coaxial MG fire, fade-out, mono 44.1kHz, loudness normalised approx -17 LUFS, peak below -1dB, OGG Vorbis q5.",
+  "unit": "M1A2 Abrams",
+  "event": "main gun fire",
+  "trueOrRelative": "true",
+  "relativeNote": "True M1A1 Abrams 120mm M256 main-gun shot (same gun as M1A2; variant differs).",
+  "durationSec": 1.6,
+  "bytes": 20321
+ },
+ {
+  "name": "Jet Turbine Noise.flac (Freesound)",
+  "files": [
+   "abrams-engine-start.ogg"
+  ],
+  "source": "https://freesound.org/people/qubodup/sounds/205581/",
+  "author": "qubodup (extracted from US Government agency video)",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "Trimmed 54.0-61.0s, pitch x0.72, tempo x1.15, lowpass 6kHz, fade in/out, mono 44.1kHz, normalised approx -17 LUFS, OGG Vorbis q5.",
+  "unit": "M1A2 Abrams",
+  "event": "turbine start",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real jet turbine test, NOT an Abrams AGT1500; no licence-clean true AGT1500 start found. Pitch-shifted down to approximate larger turbine spool-up.",
+  "durationSec": 8.458,
+  "bytes": 77566
+ },
+ {
+  "name": "Australian M1 Abrams tank conducting target practice in May 2017.webm (Wikimedia Commons / DVIDS)",
+  "files": [
+   "abrams-engine-idle.ogg"
+  ],
+  "source": "https://commons.wikimedia.org/wiki/File:Australian_M1_Abrams_tank_conducting_target_practice_in_May_2017.webm",
+  "author": "U.S. Marine Corps video by Lance Cpl. Damion Hatch Jr.",
+  "licence": "US public domain",
+  "licenceUrl": "https://www.dvidshub.net/about/copyright",
+  "changed": "Trimmed 22.9-24.9s, repeated x3, 0.5s circular crossfade loop (5.5s loop), mono 44.1kHz, normalised approx -17 LUFS, OGG Vorbis q5.",
+  "unit": "M1A2 Abrams",
+  "event": "engine idle loop",
+  "trueOrRelative": "true",
+  "relativeNote": "True M1A1 Abrams stationary after firing (same AGT1500 turbine family as M1A2). Short 2s bed repeated.",
+  "durationSec": 5.5,
+  "bytes": 62335
+ },
+ {
+  "name": "Australian M1 Abrams tank conducting target practice in May 2017.webm (Wikimedia Commons / DVIDS)",
+  "files": [
+   "abrams-drive.ogg"
+  ],
+  "source": "https://commons.wikimedia.org/wiki/File:Australian_M1_Abrams_tank_conducting_target_practice_in_May_2017.webm",
+  "author": "U.S. Marine Corps video by Lance Cpl. Damion Hatch Jr.",
+  "licence": "US public domain",
+  "licenceUrl": "https://www.dvidshub.net/about/copyright",
+  "changed": "Trimmed 2.5-11.5s driving segment, 1s circular crossfade loop (8s loop), mono 44.1kHz, normalised approx -17 LUFS, OGG Vorbis q5.",
+  "unit": "M1A2 Abrams",
+  "event": "drive/move loop",
+  "trueOrRelative": "true",
+  "relativeNote": "True M1A1 Abrams driving (same AGT1500 turbine family as M1A2).",
+  "durationSec": 8.0,
+  "bytes": 87979
+ },
+ {
+  "name": "Tank Shots (Freesound)",
+  "files": [
+   "t90m-gun-fire.ogg"
+  ],
+  "source": "https://freesound.org/people/qubodup/sounds/239135/",
+  "author": "qubodup (extracted from US Government agency / ArmyVideoTube video)",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "Trimmed 8.50-10.95s single shot, pitch x0.9, tempo x1.11, fade-out, mono 44.1kHz, normalised approx -17 LUFS, OGG Vorbis q5.",
+  "unit": "T-90M",
+  "event": "main gun fire",
+  "trueOrRelative": "relative",
+  "relativeNote": "Unknown US tank/cannon per author; NOT a T-90M and not proven 125mm 2A46. No CC0/US-PD true T-72/T-90 firing found (Mil.ru Commons videos are CC BY 4.0, not repo-approved). Pitch-shifted down slightly.",
+  "durationSec": 2.468,
+  "bytes": 24338
+ },
+ {
+  "name": "tank_engine.wav (Freesound)",
+  "files": [
+   "t90m-engine-start.ogg"
+  ],
+  "source": "https://freesound.org/people/monosfera/sounds/572294/",
+  "author": "monosfera",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "Trimmed 7.8-16.3s crank/start to idle, fade-out, mono 44.1kHz, normalised approx -18.5 LUFS (peak-limited), OGG Vorbis q5.",
+  "unit": "T-90M",
+  "event": "diesel start",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real tank engine start/idle, model not stated; NOT proven T-72/T-90/V-92S2.",
+  "durationSec": 8.5,
+  "bytes": 81284
+ },
+ {
+  "name": "tank_engine.wav (Freesound)",
+  "files": [
+   "t90m-engine-idle.ogg"
+  ],
+  "source": "https://freesound.org/people/monosfera/sounds/572294/",
+  "author": "monosfera",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "Trimmed 28.0-37.0s steady idle, 1s circular crossfade loop (8s loop), mono 44.1kHz, normalised approx -17 LUFS, OGG Vorbis q5.",
+  "unit": "T-90M",
+  "event": "engine idle loop",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real tank engine idle, model not stated; NOT proven T-72/T-90/V-92S2.",
+  "durationSec": 8.0,
+  "bytes": 77529
+ },
+ {
+  "name": "tank_ride_stereo.wav (Freesound)",
+  "files": [
+   "t90m-drive.ogg"
+  ],
+  "source": "https://freesound.org/people/monosfera/sounds/572292/",
+  "author": "monosfera",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "Trimmed 24.0-33.0s steady drive, 1s circular crossfade loop (8s loop), mono 44.1kHz, normalised approx -17 LUFS, OGG Vorbis q5.",
+  "unit": "T-90M",
+  "event": "drive/move loop",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real tank ride/drive, model not stated; NOT proven T-72/T-90/V-92S2.",
+  "durationSec": 8.0,
+  "bytes": 85367
+ },
+ {
+  "name": "Colt M4A1 SOCOM",
+  "files": [
+   "m4-shot.ogg"
+  ],
+  "source": "https://freesound.org/people/areniporgen/sounds/737569/",
+  "author": "areniporgen",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "Freesound HQ preview MP3; trimmed 0.00-1.05s, fade-out, mono 44.1kHz, loudnorm -16 LUFS (measured -16.2, TP -7.1dB), Vorbis q5.",
+  "unit": "M4 carbine (USA rifle squad)",
+  "event": "single shot",
+  "trueOrRelative": "true",
+  "relativeNote": "Real Colt M4A1 SOCOM shot recorded exterior close, 5.56x45mm NATO (source description).",
+  "durationSec": 1.05,
+  "bytes": 14152
+ },
+ {
+  "name": "M4A1 Shot (M4A1 Rifle Shot 5)",
+  "files": [
+   "m4-auto.ogg"
+  ],
+  "source": "https://freesound.org/people/qubodup/sounds/854207/",
+  "author": "qubodup",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; 6 copies of 0.00-0.30s shot at 80ms spacing mixed, mono 44.1kHz, loudnorm -16 LUFS (measured -15.7, TP -6.7dB), Vorbis q5.",
+  "unit": "M4 carbine (USA rifle squad)",
+  "event": "auto burst",
+  "trueOrRelative": "true (constructed burst)",
+  "relativeNote": "No CC0 recording of a true M4 full-auto burst found (mnslugger20 CC0 burst rejected: edited .223 range shot + rattling silverware for brass). Burst constructed by repeating one true M4A1 single shot extracted from US Army JB MDL M4A1 Zero range video (Daniel Amburg, USASA Fort Dix, via qubodup) at 80ms intervals = 750rpm, 6 rounds. Timbre true, timing constructed.",
+  "durationSec": 0.7,
+  "bytes": 12551
+ },
+ {
+  "name": "AR15 Various Sounds",
+  "files": [
+   "m4-reload-mag-out.ogg"
+  ],
+  "source": "https://freesound.org/people/wadaltmon/sounds/263513/",
+  "author": "wadaltmon",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; trimmed 0.18-0.60s, fade-out, mono 44.1kHz, compression + loudnorm (measured -20.7 LUFS, TP -2.1dB; short quiet transient cannot reach -16 without clipping), Vorbis q5.",
+  "unit": "M4 carbine (USA rifle squad)",
+  "event": "reload magazine out",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real AR-15 (civilian M4 platform relative; same magazine/magwell), not a military M4. First sound in source sequence = removing magazine, per source description. CC0 verified on source page licence listing via SFX Free licence note fs-263513 and Freesound search listing.",
+  "durationSec": 0.42,
+  "bytes": 9313
+ },
+ {
+  "name": "AR15 Various Sounds",
+  "files": [
+   "m4-reload-mag-in.ogg"
+  ],
+  "source": "https://freesound.org/people/wadaltmon/sounds/263513/",
+  "author": "wadaltmon",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; trimmed 2.81-3.22s, fade-out, mono 44.1kHz, loudnorm -16 LUFS target (measured -17.6, TP -1.4dB), Vorbis q5.",
+  "unit": "M4 carbine (USA rifle squad)",
+  "event": "reload magazine in",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real AR-15 relative as above. Fifth sound in source sequence = magazine inserted all the way, per source description.",
+  "durationSec": 0.41,
+  "bytes": 7957
+ },
+ {
+  "name": "AR15 Various Sounds",
+  "files": [
+   "m4-bolt.ogg"
+  ],
+  "source": "https://freesound.org/people/wadaltmon/sounds/263513/",
+  "author": "wadaltmon",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; trimmed 3.39-3.98s, fade-out, mono 44.1kHz, loudnorm -16 LUFS (measured -16.3, TP -3.1dB), Vorbis q5.",
+  "unit": "M4 carbine (USA rifle squad)",
+  "event": "charging handle / bolt cycle",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real AR-15 relative as above. Sixth sound in source sequence = cycling the charging handle, per source description.",
+  "durationSec": 0.59,
+  "bytes": 10897
+ },
+ {
+  "name": "Izhmash Saiga MK Ver. 030",
+  "files": [
+   "ak12-shot.ogg"
+  ],
+  "source": "https://freesound.org/people/areniporgen/sounds/698984/",
+  "author": "areniporgen",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; one shot trimmed 4.30-5.10s from spaced shots, fade-out, mono 44.1kHz, loudnorm -16 LUFS target (measured -18.2, TP -1.4dB), Vorbis q5.",
+  "unit": "AK-12 (Russia rifle squad)",
+  "event": "single shot",
+  "trueOrRelative": "relative",
+  "relativeNote": "Nearest available relative: Izhmash Saiga MK-030, civilian version of AK-74M chambered 7.62x39mm (AK-103 calibre/platform family), exterior recording. No CC0 AK-12/AK-74 live shot found; AK-74M-platform Saiga preferred over AK-47 per AK-74/AK-103/AKM order.",
+  "durationSec": 0.8,
+  "bytes": 12189
+ },
+ {
+  "name": "ak 47 - burst.mp3",
+  "files": [
+   "ak12-auto.ogg"
+  ],
+  "source": "https://freesound.org/people/ninebilly/sounds/520935/",
+  "author": "ninebilly",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; trimmed 0.10-1.45s, fade-out, mono 44.1kHz, loudnorm -16 LUFS (measured -16.1, TP -3.2dB), Vorbis q5.",
+  "unit": "AK-12 (Russia rifle squad)",
+  "event": "auto burst",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real AK-47 automatic burst, author recording on Zoom H2n. AK-47 is predecessor of AKM/AK-74/AK-12; no CC0 AK-74/AK-103/AKM full-auto burst found (Franki-01234 AKM CC0 rejected: blanks fired for indie film).",
+  "durationSec": 1.35,
+  "bytes": 17907
+ },
+ {
+  "name": "Gun Click 3",
+  "files": [
+   "ak12-reload-mag-out.ogg"
+  ],
+  "source": "https://freesound.org/people/qubodup/sounds/844168/",
+  "author": "qubodup (sampled from MeeMd1c AK-12 sounds 2)",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; full 0.37s, fade-out, mono 44.1kHz, peak-normalised TP -2.5dB (integrated LUFS not measurable on 0.37s click, loudnorm gating -inf; mean -16dB), Vorbis q5.",
+  "unit": "AK-12 (Russia rifle squad)",
+  "event": "reload magazine out",
+  "trueOrRelative": "true",
+  "relativeNote": "True AK-12 magazine-handling sample: qubodup sampled MeeMd1c \"AK-12 sounds 2\" (removing and inserting the magazine, recorded GHS-X10 headset) with specific permission to distribute sample under CC0; original MeeMd1c recording is CC-BY 4.0 and was NOT used directly. Source does not label whether this click is removal or insertion; assigned mag-out by us, paired with Gun Click 4 as mag-in. Short click only, no full mag-drop sound.",
+  "durationSec": 0.369,
+  "bytes": 8152
+ },
+ {
+  "name": "Gun Click 4",
+  "files": [
+   "ak12-reload-mag-in.ogg"
+  ],
+  "source": "https://freesound.org/people/qubodup/sounds/844169/",
+  "author": "qubodup (sampled from MeeMd1c AK-12 sounds 2)",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; full 0.33s, fade-out, mono 44.1kHz, peak-normalised TP -1.9dB (LUFS gating -inf on short click), Vorbis q5.",
+  "unit": "AK-12 (Russia rifle squad)",
+  "event": "reload magazine in",
+  "trueOrRelative": "true",
+  "relativeNote": "True AK-12 magazine-handling sample as mag-out entry; assigned mag-in by us, source does not label removal vs insertion. Short click only.",
+  "durationSec": 0.327,
+  "bytes": 7562
+ },
+ {
+  "name": "AK47 chambering.aif",
+  "files": [
+   "ak12-bolt.ogg"
+  ],
+  "source": "https://freesound.org/people/ceremonialchapstick/sounds/142892/",
+  "author": "ceremonialchapstick",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "HQ preview MP3; one chambering cycle trimmed 8.74-9.12s, fade-out, mono 44.1kHz, peak-normalised TP -2.5dB (LUFS gating -inf on short clip), Vorbis q5.",
+  "unit": "AK-12 (Russia rifle squad)",
+  "event": "bolt / charging handle cycle",
+  "trueOrRelative": "relative",
+  "relativeNote": "Real Romanian AK (AKM-pattern relative) chambering, author personal collection raw recording. Full bolt cycle preferred over true AK-12 Gun Click 1/2 samples which are 0.3s clicks from stock/bolt handling and not labelled as bolt cycle.",
+  "durationSec": 0.38,
+  "bytes": 8033
+ },
+ {
+  "name": "F-22 Raptor Taxi and Takeoff (DVIDS B-Roll, Langley AFB)",
+  "files": [
+   "f22-engine-idle.ogg"
+  ],
+  "source": "https://www.dvidshub.net/video/481165/f-22-raptor-taxi-and-takeoff",
+  "author": "Airman 1st Class Nicolas Myers, Joint Base Langley-Eustis (U.S. Air Force)",
+  "licence": "US public domain",
+  "licenceUrl": "https://www.dvidshub.net/about/copyright",
+  "changed": "Extracted audio, mono 44.1kHz, 8s loop with 1s tail-into-head crossfade, loudnorm -16 LUFS, OGG Vorbis q5",
+  "unit": "F-22 Raptor",
+  "event": "engine idle/taxi loop",
+  "trueOrRelative": "true",
+  "relativeNote": "Real F-22 (F119) taxi/idle, 28-37s of source; no commentary/music in segment (natural-sound B-Roll, spectrogram checked)",
+  "durationSec": 8.0,
+  "bytes": 83553
+ },
+ {
+  "name": "F-22 Raptor Taxi and Takeoff (DVIDS B-Roll, Langley AFB)",
+  "files": [
+   "f22-afterburner.ogg"
+  ],
+  "source": "https://www.dvidshub.net/video/481165/f-22-raptor-taxi-and-takeoff",
+  "author": "Airman 1st Class Nicolas Myers, Joint Base Langley-Eustis (U.S. Air Force)",
+  "licence": "US public domain",
+  "licenceUrl": "https://www.dvidshub.net/about/copyright",
+  "changed": "Extracted audio, mono 44.1kHz, fades, loudnorm -16 LUFS, OGG Vorbis q5",
+  "unit": "F-22 Raptor",
+  "event": "takeoff/afterburner pass",
+  "trueOrRelative": "true",
+  "relativeNote": "Real F-22 takeoff pass, 239.5-252.5s of source; afterburner use not visually confirmed from audio alone, segment is the loudest takeoff pass in the B-Roll",
+  "durationSec": 13.0,
+  "bytes": 128316
+ },
+ {
+  "name": "flare fire into sky with tail.wav (Freesound)",
+  "files": [
+   "f22-flare.ogg"
+  ],
+  "source": "https://freesound.org/people/kyles/sounds/450833/",
+  "author": "kyles",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "Trimmed 0.05-2.0s, mono 44.1kHz, compression/limiting to -16 LUFS peak <-1dB, OGG Vorbis q5; Freesound preview MP3 used (original download is login-gated)",
+  "unit": "F-22 Raptor",
+  "event": "flare launch",
+  "trueOrRelative": "relative",
+  "relativeNote": "GENERIC signal flare fired into sky, NOT an aircraft countermeasure dispenser; no licence-clean audible aircraft flare pop found (DVIDS Su-35/MQ-9 flare video is silent, F-16 sortie flare not identifiable in audio)",
+  "durationSec": 1.95,
+  "bytes": 23918
+ },
+ {
+  "name": "Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)",
+  "files": [
+   "su57-engine-idle.ogg"
+  ],
+  "source": "https://commons.wikimedia.org/wiki/File:Su-35S_multipurpose_fighter.webm",
+  "author": "Russian Ministry of Defence (Mil.ru)",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "Extracted audio from CC BY video (derivatives permitted with attribution), mono 44.1kHz, 8s loop 1s crossfade, loudnorm -16 LUFS, OGG Vorbis q5",
+  "unit": "Su-57",
+  "event": "engine idle/taxi loop",
+  "trueOrRelative": "relative",
+  "relativeNote": "Su-35S (AL-41F1S) taxi/idle 11-20s, nearest relative to Su-57 AL-41F1; no true Su-57 licence-clean recording found (no free Su-57 footage on Commons; Freesound 'Su-57 Howl' CC0 rejected - no recording provenance, likely rip)",
+  "durationSec": 8.0,
+  "bytes": 70784,
+  "licenceNote": "NOT in repo approved list in tools/sources.mjs; needs owner approval + licence addition before integration. Attribution required."
+ },
+ {
+  "name": "Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)",
+  "files": [
+   "su57-afterburner.ogg"
+  ],
+  "source": "https://commons.wikimedia.org/wiki/File:Su-35S_multipurpose_fighter.webm",
+  "author": "Russian Ministry of Defence (Mil.ru)",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "Extracted audio from CC BY video (derivatives permitted with attribution), mono 44.1kHz, fades, loudnorm -16 LUFS, OGG Vorbis q5",
+  "unit": "Su-57",
+  "event": "takeoff/afterburner",
+  "trueOrRelative": "relative",
+  "relativeNote": "Su-35S (AL-41F1S) takeoff 21-33s cockpit/wing views, nearest relative to Su-57 AL-41F1; afterburner not visually confirmed, full-power takeoff roar; no commentary/music detected in segment",
+  "durationSec": 12.0,
+  "bytes": 128645,
+  "licenceNote": "NOT in repo approved list in tools/sources.mjs; needs owner approval + licence addition before integration. Attribution required."
+ },
+ {
+  "name": "flare fire into sky with tail.wav (Freesound)",
+  "files": [
+   "su57-flare.ogg"
+  ],
+  "source": "https://freesound.org/people/kyles/sounds/450833/",
+  "author": "kyles",
+  "licence": "CC0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "changed": "Trimmed, pitch x0.88, mono 44.1kHz, compression/limiting to -16 LUFS peak <-1dB, OGG Vorbis q5; Freesound preview MP3 used",
+  "unit": "Su-57",
+  "event": "flare launch",
+  "trueOrRelative": "relative",
+  "relativeNote": "GENERIC signal flare, same source as f22-flare pitch-shifted down; NOT Su-35/Su-57 dispenser - DVIDS Su-35 flare-over-MQ-9 video (889328, US PD) has silent audio track (-91dB)",
+  "durationSec": 2.216,
+  "bytes": 24699
+ }
+]
