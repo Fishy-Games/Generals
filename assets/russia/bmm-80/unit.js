@@ -70,6 +70,7 @@ const DX0=-.25,DX1=.34;                                                         
 const FX=3.10,FY=1.60,FA=atan(.24/.36),FL=hypot(.24,.36),fw=u=>wz(FY)*nar(FX)+(RZ-wz(FY)*nar(FX))*u/FL,WIN=[.075,.365,.19,.93];
 const onFront=(b,f)=>{b.at(FX,FY,0,0,0,FA);f(b);b.pop()};
 const onWall=(b,x,y,f)=>{b.at(x,y,wz(y),-TILT);f(b);b.pop()};                                // right side; z points out of the wall
+const port=(b,x,y)=>onWall(b,x,y,b=>{b.at(0,0,.004,0,-PI/2,0).lathe([[0,.095],[.022,.090],[.030,.066],[.030,.030],[.045,.026],[.052,0]],18,GRN2).pop();b.box(0,.108,.020,.10,.022,.03,.005,GRN2);b.bar([0,.10,.03],[0,.02,.052],.008,STEEL,6)});
 
 function hull(){
   const b=new Builder();
@@ -154,7 +155,8 @@ function middle(b){ // the medical compartment in the hull: floor, shelves over 
   run(b,TAIL,TAIL+.035,wall([[ROOF-.03,RZ-.02]]),.004,LIN);
   // sides: firing ports with their flaps, vision blocks, weld beads, grab rails, a step under the door
   mirror(b,()=>{
-    for(const x of[.66,-.62,-1.14]){onWall(b,x,1.56,b=>{b.at(0,0,.004,0,-PI/2,0).lathe([[0,.095],[.022,.090],[.030,.066],[.030,.030],[.045,.026],[.052,0]],18,GRN2).pop();b.box(0,.108,.020,.10,.022,.03,.005,GRN2);b.bar([0,.10,.03],[.0,.02,.052],.008,STEEL,6)});
+    port(b,2.62,1.52);onWall(b,1.90,1.46,b=>b.tube([[-.16,0,0],[-.16,0,.040],[.16,0,.040],[.16,0,0]],.010,GRN2,6));
+    for(const x of[.66,-.62,-1.14]){port(b,x,1.56);
       onWall(b,x+.14,1.80,b=>{b.box(0,0,.016,.19,.115,.040,.012,GRN2);b.box(0,0,.038,.13,.055,.008,.002,GLASS);b.box(0,.074,.030,.21,.016,.07,.005,GRN)})}
     for(const x of[TAIL,CAB])b.tube([[x,YB+.02,1.385],[x,YW,ZW+.002],[x,ROOF-.01,wz(ROOF-.01)+.002]],.012,GRN,6,12);
     b.box(0,YW+.006,ZW-.004,.10,.02,.02,.005,GRN2);for(const[x0,x1]of[[TAIL,DX0-.04],[DX1+.04,CAB+1.25]])b.box((x0+x1)/2,YW,ZW+.004,x1-x0,.030,.022,.006,GRN2);
@@ -172,6 +174,11 @@ function raised(b){ // the raised body: its sides, roof, sloped front and the ba
     // weld beads, drip rail, vision blocks under their covers, grab rail
     b.bar([TAIL,ROOF+.004,RZ-.004],[F[0],ROOF+.004,RZ-.004],.014,GRN,6);b.box((TAIL+G[0])/2,TOP-.035,TZ+.012,G[0]-TAIL,.028,.026,.006,GRN2);
     for(const x of[.82,-.82]){b.box(x,2.30,rz(2.30)+.008,.26,.13,.030,.012,GRN2);b.box(x,2.30,rz(2.30)+.026,.18,.068,.006,.002,GLASS);b.box(x,2.385,rz(2.38)+.024,.29,.018,.060,.005,GRN)}
+    const zr=rz(2.10);
+    b.at(-1.24,2.10,zr+.082).lathe([[0,0],[0,.055],[.04,.084],[.30,.072],[.52,.086],[.76,.074],[.85,.080],[.89,.052],[.89,0]],14,s>0?CAN2:OLV).pop();
+    for(const x of[-1.06,-.55]){b.at(x,2.10,zr+.082).lathe([[0,.070],[0,.092],[.045,.092],[.045,.070]],14,STRAP).pop();b.box(x+.022,2.008,zr+.055,.055,.022,.13,.004,GRN2)}
+    b.box(.80,2.085,zr+.040,.90,.13,.075,.028,OLV);for(const y of[2.025,2.150])b.bar([.31,y,zr+.062],[1.29,y,zr+.062],.017,STEEL,8);
+    for(const x of[.52,1.08]){b.box(x,2.088,zr+.047,.045,.165,.092,.004,STRAP);b.box(x,2.006,zr+.045,.055,.022,.10,.004,GRN2)}
     for(const x of[1.40,-1.36])b.tube([[x,2.06,rz(2.06)],[x,2.06,rz(2.06)+.045],[x,2.33,rz(2.33)+.045],[x,2.33,rz(2.33)]],.011,GRN2,6);
     bolts(b,[-1.45,-1.1,-.55,-.3,.3,.55,1.1,1.4].map(x=>[x,2.02,rz(2.02),PI/2]),GRN2,.014,.010);
     // back wall beside the hatches, with the lamp over them
