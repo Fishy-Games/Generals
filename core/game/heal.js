@@ -49,7 +49,7 @@ function tend(m, u) {
   u.healing = best.id;
   best.tended = m.tick;
   best.healed = m.t;
-  if (best !== u && !u.target) u.settle = facing(best.x - u.x, best.z - u.z);
+  if (best !== u && !u.target && spec(u).move === 'soldier') u.settle = facing(best.x - u.x, best.z - u.z);
 }
 
 // ---------- the hospital
