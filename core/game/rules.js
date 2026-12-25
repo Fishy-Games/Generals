@@ -75,6 +75,17 @@ export const TYPES = {
     good: 'Tanks and vehicles',
     weak: 'Rifle squads and carriers',
   },
+  // heals soldiers near it: the heals entry in its numbers, and heal.js
+  medic: {
+    name: ['Combat Medics', 'Field Medics'],
+    ids: ['combat-medic', 'field-medic'],
+    role: 'Medics',
+    sign: 'medic',
+    move: 'soldier',
+    radius: 2.6,
+    good: '',
+    weak: 'Everything that shoots',
+  },
   // planes. They live in the hangars of an airfield and never stop in the air: planes.js
   jet: {
     name: ['F-22 Raptor', 'Su-57'],
@@ -173,7 +184,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'flags', 'rockets'],
+    makes: ['squad', 'rocket', 'medic', 'flags', 'rockets'],
     door: [
       [7, 0],
       [7, 0],
@@ -211,6 +222,18 @@ export const TYPES = {
     ],
     front: 20,
     back: 14,
+  },
+  // door: the doorway squads walk through, on the plan in unit.js
+  hospital: {
+    ...house('Field Hospital', 'hospital', 'hospital', [21, 19]),
+    role: 'Heals soldiers',
+    needs: ['barracks'],
+    makes: [],
+    one: true,
+    door: [
+      [6.7, -1.6],
+      [3.3, -1.6],
+    ],
   },
   // sends: what it sends up. one: a side can have only one
   radar: {
@@ -259,6 +282,7 @@ export const MONEY = {},
   HIT = {},
   REARM = {},
   MEND = {},
+  HOSPITAL = {},
   AID = {},
   SPY = {},
   LEVELS = {},
@@ -283,6 +307,7 @@ export function retune(changes) {
     [HIT, G.hit],
     [REARM, G.rearm],
     [MEND, G.repair],
+    [HOSPITAL, G.hospital],
     [AID, G.aid],
     [SPY, G.drone],
     [LEVELS, G.levels],

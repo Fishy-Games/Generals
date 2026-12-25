@@ -35,6 +35,7 @@ export const MOST = {
   heli: [14000, 3600],
   squad: [4200, 700],
   rocket: [4200, 700],
+  medic: [4200, 700],
   engineer: [4200, 700],
   truck: [12000, 3200],
   post: [12000, 3200],
@@ -469,7 +470,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             ['death', 1],
             ...Array.from({ length: BOARD }, (_, i) => ['board', i / BOARD]),
             ['sit', 0],
-            ...(T.works && names.includes('work') ? Array.from({ length: WORK }, (_, i) => ['work', i / WORK]) : []),
+            ...((T.works || T.heals) && names.includes('work')
+              ? Array.from({ length: WORK }, (_, i) => ['work', i / WORK])
+              : []),
           ];
         const made = poses(u, list, most);
         K.men.push({ poses: made.map(levels => levels.map((l, i) => copies(l, ROOM.men, i))) });
@@ -644,11 +647,13 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       'factory',
       'tank',
       'rocket',
+      'medic',
       'carrier',
       'air',
       'heliport',
       'heli',
       'repair',
+      'hospital',
       'radar',
       'lab',
       'drone',
@@ -1185,6 +1190,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
               if (set)
                 dead.push({
                   shape: set[from + RUN + 1],
+                  i,
+                  who: u.id,
                   x: k.x,
                   z: k.z,
                   turn: k.turn + ((i % 3) - 1) * 0.7,
@@ -1192,6 +1199,11 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
                 });
             }
             return;
+          }
+          // a medic got him up again, or a hospital sent a new man: no body is left where he has only just fallen
+          if (k.dead) {
+            k.dead = false;
+            dead = dead.filter(d => d.who !== u.id || d.i !== i || match.t - d.t > 15);
           }
           const [a, b] = MEN[i],
             gx = x + a * c + b * s,
@@ -1216,7 +1228,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             k.turn += wrap((u.target ? turn : turn + [0, 0.5, -0.5, 0.9, -0.8][i]) - k.turn) * Math.min(1, dt * 5);
           if (!l.shown) return;
           if (k.go > 0.1 || u.speed) moving = true;
-          const busy = T.works && u.order.kind === 'work' && !u.path && k.go < 0.3 && K.men[0].poses.length > TOIL;
+          // at work: engineers on a building, medics kneeling beside whoever they heal
+          const busy =
+            ((T.works && u.order.kind === 'work') || u.healing) &&
+            !u.path &&
+            k.go < 0.3 &&
+            K.men[0].poses.length > TOIL;
           if (busy) moving = true;
           const [set, from, full] = manOf(K, u, i),
             up = raised(K, u, i, k, full);

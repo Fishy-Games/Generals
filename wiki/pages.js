@@ -15,6 +15,7 @@ import {
   REACH,
   SPY,
   UNPACK,
+  HOSPITAL,
 } from '../core/game/rules.js';
 import { ALL as RESEARCH, LINES, lineOf, role } from '../core/game/research.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
@@ -137,6 +138,17 @@ ${table(
       ],
     )}
 <p>Select units and press <b>Rearm</b>, or its key, to send them to the nearest place. Any soldier or vehicle that stands still near one gets ammunition without being told. Vehicles are also rearmed inside a [[unit:usa-repair-bay|repair bay]].</p>`,
+  },
+  {
+    id: 'healing',
+    title: 'Healing soldiers',
+    about: 'Medics in the field and the field hospital at home',
+    body: `
+<p>${now}Only soldiers are healed. Vehicles are repaired at a [[unit:usa-repair-bay|repair bay]]. All numbers here are Proposed.</p>
+<h2>Medics</h2><p>Make [[unit:combat-medic|medics]] at the barracks. A team heals a soldier squad by itself when both stand still, at most ${T.medic.heals.reach} m apart.</p>
+<ul><li>One team heals one squad at a time, one man at a time. A badly hurt soldier takes about ${T.medic.heals.time} seconds.</li><li>A man who has just fallen can be saved for ${T.medic.heals.back} seconds. After that only a hospital can replace him.</li><li>They go on healing under fire, but they can't shoot while they heal.</li><li>They never walk off by themselves. Use <b>Guard</b> on a squad and they go where it goes.</li></ul>
+<h2>Field hospital</h2><p>Select hurt soldiers and click the [[unit:usa-hospital|field hospital]], or press <b>Heal</b>. They walk in through the doors and can't be hit while they are inside.</p>
+<ul><li>A badly hurt squad is healed in ${HOSPITAL.full} seconds, free.</li><li>Each lost man takes ${HOSPITAL.man} seconds and costs ${Math.round(HOSPITAL.share * 100)}% of his share of the squad's price. A squad that can't pay leaves with the men it has.</li><li>${HOSPITAL.beds} squads fit inside. Others wait outside.</li><li>They come out with full ammunition and go to the meeting point, if you set one.</li><li>Inside they take no orders. <b>Send out</b> lets them out early with the healing they have had.</li><li>Without power it takes twice as long. If the hospital is destroyed, the squads inside get out as they are.</li><li>One hospital for each player. It needs a barracks. A wiped-out squad can't be brought back.</li></ul>`,
   },
   {
     id: 'trucks',
@@ -350,12 +362,14 @@ export const GLOSSARY = [
   ['Guard', 'An order to stay near a place or a unit and fight what comes close', 'watch'],
   ['Hangar', 'Room for one plane at an airfield. Four at most', 'aircraft'],
   ['Heliport', 'Makes helicopters. They land here to rearm', 'aircraft'],
+  ['Field hospital', 'A building that heals soldier squads and replaces their lost men', 'healing'],
   ['Hitpoints', 'How much damage a unit can take. Also called health. A tank has 1,000', 'combat'],
   ['Hold', 'An order to stay put and only fire at what is in range'],
   ['Hull', 'The body of a tank, below the turret'],
   ['Line of sight', 'A clear straight line between two units. Without it neither can shoot', 'sight'],
   ['Loader', 'The soldier who loads a tank gun by hand', 'unit:m1a2-abrams'],
   ['Magazine', 'The rounds ready in a gun before it has to be changed', 'ammunition'],
+  ['Medic', 'A soldier who heals other soldiers who stand near him', 'healing'],
   ['Mobile command post', 'A truck from the war factory that unpacks once into a command centre', 'base'],
   ['Patrol', 'An order to go to and fro between two points', 'watch'],
   ['Pinned', "Soldiers under machine gun fire who can't shoot back", 'suppression'],

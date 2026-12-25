@@ -15,6 +15,7 @@ import {
   BUILDINGS,
   MONEY,
   MEND,
+  HOSPITAL,
   MOST,
   UNPACK,
   SPY,
@@ -33,6 +34,7 @@ import { step, order, alive, visible, men, spawn } from './match.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
+import { wounded, patients } from './heal.js';
 import { unready, busy, share } from './drone.js';
 import { lineOf, next, role, armourLevel } from './research.js';
 import { locked, fittable, unfit } from './kit.js';
@@ -126,6 +128,11 @@ const HOW = () => [
     'Repair a vehicle',
     'Select it, then right click a repair bay, or press Repair',
     'Select it, then tap a repair bay, or Repair',
+  ],
+  [
+    'Heal soldiers',
+    'Medics heal whoever stands near. Right click a field hospital with soldiers, or press Heal',
+    'Medics heal whoever stands near. Tap a field hospital with soldiers, or Heal',
   ],
   ['Move', 'Right click the ground', 'Tap the ground'],
   [
@@ -524,7 +531,11 @@ function cards() {
   const hurt =
       match.units.some(h => h.side === side && h.type === 'repair' && alive(h) && done(h)) &&
       us.some(u => alive(u) && worn(u) && !u.bay),
-    inside = one?.type === 'repair' ? guest(match, one) : null;
+    inside = one?.type === 'repair' ? guest(match, one) : null,
+    sick =
+      match.units.some(h => h.side === side && h.type === 'hospital' && alive(h) && done(h)) &&
+      us.some(u => alive(u) && wounded(u) && u.order.kind !== 'treat'),
+    beds = one?.type === 'hospital' ? patients(match, one) : [];
   const live = us.filter(u => alive(u) && !(u.in && !spec(u).plane)),
     can = {
       fight: live.some(u => spec(u).weapons.length && spec(u).move),
@@ -551,6 +562,8 @@ function cards() {
     key +
     hungry +
     hurt +
+    sick +
+    beds.map(u => u.id) +
     (inside ? inside.id : '') +
     JSON.stringify(can) +
     homes.map(u => u.id) +
@@ -689,6 +702,7 @@ function cards() {
   }
   if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
   if (hurt) act('Repair', 'Send the damaged vehicles to a repair bay', 'mend');
+  if (sick) act('Heal', 'Send the hurt soldiers to the field hospital', 'treat');
   if (can.load) act('Load', 'Get into the nearest carrier', 'load');
   if (can.unload) act('Unload', 'Let the soldiers out', 'unload');
   if (can.home) act('Return', 'Fly home and land', 'home');
@@ -708,7 +722,11 @@ function cards() {
       put('Cancel one', 'Cancel the last one and get the money back', () =>
         order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
       );
-    if ((spec(one).makes.some(t => TYPES[t]) || one.type === 'repair') && done(one) && touch)
+    if (beds.length)
+      put('Send out', 'Let the squads out now, with the healing they have had', () =>
+        order(match, side, { kind: 'discharge', from: one.id }),
+      );
+    if (meets(one) && done(one) && touch)
       put('Meet here', 'Choose where units go when they come out', () => arm('meet'));
     if (one.type !== 'centre') {
       const back = done(one) ? spec(one).cost * MONEY.sell : spec(one).cost;
@@ -746,17 +764,21 @@ function cards() {
             ? `<p data-state="${by[t][0].id}">${doing(by[t][0])}</p><p data-left>${left(by[t])}</p>`
             : t === 'repair' && one && done(one)
               ? `<p>${inside ? `Repairing: ${spec(inside).name[side]}` : 'Empty'}</p><p>A full repair costs ${Math.round(MEND.share * 100)}% of the price in supplies</p>`
-              : t === 'truck'
-                ? `<p data-state="${by[t][0].id}">${doing(by[t][0])}</p>`
-                : T.spy
-                  ? `<p data-left>${hover()}</p><p>Right click or tap a place to send it on. ${T.weak} can shoot it down</p>`
-                  : t === 'post'
-                    ? `<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`
-                    : sent
-                      ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
-                      : t === 'lab'
-                        ? '<p>Everything here is researched</p>'
-                        : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+              : t === 'hospital' && one && done(one)
+                ? `<p>${beds.length ? `Treating: ${beds.map(u => `${spec(u).name[side]}, ${men(u)} of ${spec(u).men}`).join('. ')}` : 'Empty'}</p><p>Healing is free. A new man costs ${Math.round(HOSPITAL.share * 100)}% of his share of the squad's price</p>`
+                : T.heals
+                  ? `<p>Heals soldiers within ${T.heals.reach} m while both stand still</p><p>No shooting while healing</p>`
+                  : t === 'truck'
+                    ? `<p data-state="${by[t][0].id}">${doing(by[t][0])}</p>`
+                    : T.spy
+                      ? `<p data-left>${hover()}</p><p>Right click or tap a place to send it on. ${T.weak} can shoot it down</p>`
+                      : t === 'post'
+                        ? `<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`
+                        : sent
+                          ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
+                          : t === 'lab'
+                            ? '<p>Everything here is researched</p>'
+                            : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
     i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${text}`;
     box.append(i);
   }
@@ -786,6 +808,8 @@ const g1 = g => g.length === 1,
     brake: 'Landed',
     back: 'Rolling to its hangar',
   };
+// a building whose units can be sent to a meeting point
+const meets = h => spec(h).makes.some(t => TYPES[t]) || h.type === 'repair' || h.type === 'hospital';
 const doing = u =>
   u.type === 'truck'
     ? `${says(match, u)}. ${u.load ? `Carrying $${Math.ceil(u.load)}` : 'Empty'}`
@@ -1052,6 +1076,7 @@ function news(e) {
     tell(`${spec(u).plane ? spec(u).name[side] : spec(u).role} rearmed`);
   else if (e.kind === 'made' && own && spec(u).plane) tell(`${spec(u).name[side]} ready in its hangar`);
   else if (e.kind === 'mended' && own) tell(`${spec(u).role} repaired`);
+  else if (e.kind === 'treated' && own) tell(`${spec(u).name[side]} treated`);
   else if (e.kind === 'spent' && own) {
     hud.ping(u.x, u.z);
     tell('A supply truck is empty and has nothing left to give. Order it to follow again and it fetches more', true);
@@ -1115,7 +1140,7 @@ function send(x, y, kind) {
   // a building was picked: this is where its new units meet
   if (one && !mine().length) {
     const p = site && one.type === 'supply' ? [site.x, site.z] : under(x, y);
-    if (p && (spec(one).makes.some(t => TYPES[t]) || one.type === 'repair')) {
+    if (p && meets(one)) {
       order(match, side, { kind: 'rally', from: one.id, x: p[0], z: p[1], ...(site ? { site: site.i } : {}) });
       hud.call(...p);
     }
@@ -1164,6 +1189,12 @@ function send(x, y, kind) {
   if (bay && bay.type === 'repair' && done(bay) && kind === 'move') {
     order(match, side, { kind: 'mend', ids: us.map(u => u.id), target: bay.id });
     hud.call(bay.x, bay.z);
+    return;
+  }
+  const ward = us.some(u => spec(u).men) && hud.at(x, y, side);
+  if (ward && ward.type === 'hospital' && done(ward) && kind === 'move') {
+    order(match, side, { kind: 'treat', ids: us.filter(u => spec(u).men).map(u => u.id), target: ward.id });
+    hud.call(ward.x, ward.z);
     return;
   }
   const foe = hud.at(x, y, 1 - side);
@@ -1257,7 +1288,7 @@ function pick(x, y, add) {
 }
 const command = {
   build() {
-    const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer'),
+    const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer' && !u.in),
       u = all.find(u => u.order.kind === 'idle') || all[0];
     if (laying) stopLaying();
     if (u) chosen = new Set([u.id]);
@@ -1287,6 +1318,9 @@ const command = {
   },
   mend() {
     give({ kind: 'mend' });
+  },
+  treat() {
+    give({ kind: 'treat' });
   },
   load() {
     give({ kind: 'load' });
@@ -1478,7 +1512,8 @@ function hands(cv) {
             spec(near).house &&
             (!done(near) || near.health < spec(near).health) &&
             mine().some(i => match.byId.get(i).type === 'engineer')) ||
-          (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle'));
+          (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
+          (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men));
       if (b || (!near && hud.site(x, y, match))) {
         send(x, y, 'move');
         return;
