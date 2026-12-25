@@ -196,7 +196,7 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 - [ ] Clear in the command view: what it is, and whose
 - [ ] The live viewer opens it at phone size with no errors, and every menu choice works
 - [ ] `RULES.md` written, `meta.known` lists every shortcut
-- [ ] Its `meta` has a `what` and a `place`, or a `twin`, for the list of units and the tables in `README.md`: see `tools/lists.mjs`. Added to the table here
+- [ ] Its `meta` has a `what` and a `place`, or a `twin`, for the list of units and the tables in `UNITS.md`: see `tools/lists.mjs`. Added to the table here
 - [ ] Its numbers are in `core/game/data.js`, so the wiki and the tuning panel have them. Then `npm run sources`
 - [ ] Anything left for later has its own issue
 - [ ] One pull request, short, in plain words, with pictures: what you tested, what you didn't, what is still weak

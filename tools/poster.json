@@ -1,0 +1,41 @@
+{
+  "front": {
+    "title": ["GENERALS", "USA against Russia.", "Build the base. Win the war."],
+    "size": [2000, 860], "fov": 34, "cam": [0, 1.7, 16], "look": [-2.4, 3.9, 0], "shade": 34,
+    "units": [
+      ["m1a2-abrams", 2.2, 0, 60, {"turret": 4, "gun": 3}],
+      ["m1a2-abrams", 13, -12, 62, {"turret": -8, "gun": 2}],
+      ["m2-bradley", -7.5, -15, 56],
+      ["army-ranger", -3.3, 5.6, 40, {"clip": ["walk_forward", 0.3], "man": 1}],
+      ["army-ranger", -5.4, 2.6, 44, {"clip": ["aim", 0], "man": 2}],
+      ["army-ranger", -6.9, 5.4, 38, {"clip": ["walk_forward", 0.55], "man": 3}],
+      ["ah-64-apache", 12.5, -26, 66, {"up": 12.5, "tilt": 8, "roll": 5}],
+      ["mh-6-little-bird", 1.6, -18, 56, {"up": 9.8, "tilt": 9, "spin": 0.4}],
+      ["mh-6-little-bird", 2.6, -46, 56, {"up": 11.5, "tilt": 9, "spin": 0.9}]
+    ]
+  },
+  "army-usa": {
+    "size": [1280, 720], "fov": 36, "cam": [0, 1.8, 17], "look": [0, 3.4, 0], "shade": 34,
+    "units": [
+      ["m1a2-abrams", 3.4, 0, 60, {"turret": 8, "gun": 3}],
+      ["m2-bradley", -6.6, -5, 58],
+      ["stryker-shorad", 13, -14, 60],
+      ["army-ranger", -4.2, 6.6, 62, {"clip": ["walk_forward", 0.3], "man": 1}],
+      ["army-ranger", -5.9, 5.2, 58, {"clip": ["walk_forward", 0.8], "man": 2}],
+      ["f-22-raptor", -9, -52, 52, {"up": 23, "roll": 22, "levers": {"gear": 1}}],
+      ["ah-64-apache", 9.5, -24, 66, {"up": 11.5, "tilt": 8, "roll": 5}]
+    ]
+  },
+  "army-russia": {
+    "size": [1280, 720], "fov": 36, "cam": [0, 1.8, 17], "look": [0, 3.4, 0], "shade": 34,
+    "units": [
+      ["t-90m", 3.4, 0, 60, {"turret": 8, "gun": 3}],
+      ["bmp-3", -6.8, -5, 58],
+      ["pantsir-s1", 13, -16, 60],
+      ["motor-rifleman", -4.2, 6.6, 62, {"clip": ["walk_forward", 0.3], "man": 1}],
+      ["motor-rifleman", -5.9, 5.2, 58, {"clip": ["walk_forward", 0.8], "man": 2}],
+      ["su-57", -10, -54, 52, {"up": 24, "roll": 22, "levers": {"gear": 1}}],
+      ["ka-52", 9.5, -26, 66, {"up": 11, "tilt": 8, "roll": 5}]
+    ]
+  }
+}
