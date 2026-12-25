@@ -385,7 +385,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Before, a truck gave soldiers ammunition for free,** even an empty one, or one that was fetching supplies. Now it needs a load, and one that fetches supplies keeps all of it.
 - **Following uses the guard order.** It drives 28 m behind the unit, 48 m in a fight, looks after everyone within 60 m of it, and drives up to whoever needs something once it is quiet. If that unit is lost it goes on with the next.
 - **An empty truck stops helping and says so.** Told to follow again, it fetches a load first. It doesn't do that by itself, because the way back is often dangerous.
-- **The computer doesn't send trucks with its army.** Tried: one loaded truck behind each attack, and a new one bought to fetch supplies. In 12 battles of Normal against Normal the side that did it won none, lost 3 and drew 9. Its attacks rarely stand still, so the truck gave almost nothing and was usually lost. Its units do use a truck that happens to stand near them.
+- **The computer doesn't send trucks with its army.** Tried: one loaded truck behind each attack, and a new one bought to fetch supplies. In 12 battles of Normal against Normal the side that did it won none, lost 3 and drew 9. In 6 of Hard against Hard it won 1, lost 4 and drew 1. Its attacks rarely stand still, so the truck gave almost nothing and was usually lost. Its units do use a truck that happens to stand near them.
 
 In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehicles are [a job of their own](https://github.com/Fishy-Games/Generals/issues/91).
 

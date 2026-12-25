@@ -491,6 +491,8 @@ function cards() {
     const n = Math.min(...g.map(least));
     b.style.width = n * 100 + '%';
   }
+  const cargo = $('cards').querySelector('[data-load]');
+  if (cargo && by.truck) cargo.textContent = load(by.truck);
   const words = $('cards').querySelector('[data-left]');
   if (words && us[0]) words.textContent = TYPES[types[0]].spy ? hover() : left(by[types[0]] || [us[0]]);
   const sent = one && done(one) && spec(one).sends,
@@ -556,7 +558,7 @@ function cards() {
       hp = g.reduce((n, u) => n + u.health, 0) / g.length / T.health;
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}<span>${T.name[side]}</span>`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}${t === 'truck' ? `<strong data-load>${load(g)}</strong>` : ''}<span>${T.name[side]}</span>`,
       `${T.name[side]}, ${g.length} selected, health ${Math.round(hp * 100)} percent. Select only these`,
       () => {
         chosen = new Set(g.map(u => u.id));
@@ -715,6 +717,11 @@ function cards() {
   }
   box.scrollLeft = kept;
 }
+// what the chosen trucks carry together. On a phone there is no room for more words than this
+const load = g => {
+  const n = Math.ceil(g.reduce((n, u) => n + (u.load || 0), 0));
+  return n ? '$' + n.toLocaleString('en') : 'Empty';
+};
 const hover = () => {
   const u = busy(match, side);
   return u ? (u.order.there ? `Goes home in ${Math.ceil(u.order.left)} seconds` : 'On its way') : 'Flying home';
@@ -1087,6 +1094,7 @@ function send(x, y, kind) {
   if (mate && us.length && us.every(u => u.type === 'truck') && follows(mate)) {
     order(match, side, { kind: 'guard', ids: us.map(u => u.id), target: mate.id });
     hud.call(mate.x, mate.z);
+    goes(us, mate);
     return;
   }
   if (mate?.type === 'airfield' && us.some(u => spec(u).plane)) {
@@ -1117,6 +1125,12 @@ function send(x, y, kind) {
   if (p && Math.max(Math.abs(p[0]), Math.abs(p[1])) < SIZE / 2 + 20 && give({ kind, x: p[0], z: p[1] }))
     hud.call(p[0], p[1], kind === 'advance');
 }
+const goes = (us, to) =>
+  tell(
+    us.every(u => u.load)
+      ? `The truck follows: ${spec(to).name[side]}`
+      : `Empty, so it fetches a load first. Then it follows: ${spec(to).name[side]}`,
+  );
 const follows = u => ['vehicle', 'soldier'].includes(spec(u).move) && u.type !== 'truck';
 // patrol wants two points, circle a middle and how far out, guard one place or unit
 let first = null;
@@ -1128,6 +1142,8 @@ function watchAt(x, y) {
     const u = hud.at(x, y, side),
       s = !u && hud.site(x, y, match);
     if (u || s || p) {
+      const us = mine().map(i => match.byId.get(i));
+      if (u && us.length && us.every(u => u.type === 'truck') && follows(u)) goes(us, u);
       if (give(u ? { kind, target: u.id } : s ? { kind, x: s.x, z: s.z } : { kind, x: p[0], z: p[1] }))
         hud.call(...(u ? [u.x, u.z] : s ? [s.x, s.z] : p));
     }
