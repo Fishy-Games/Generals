@@ -126,7 +126,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
   };
   const A = new V(),
     B = new V(),
-    C2 = new V();
+    C2 = new V(),
+    seat = new V(); // where the camera is
   // e: a shot from the match. from: the muzzle. live: the missile itself, which is followed as it steers
   function shot(e, from, live) {
     const n = e.shot === 'burst' ? 4 : e.shot === 'bullet' ? 3 : 1,
@@ -226,19 +227,20 @@ export function makeEffects({ scene, low, ground, overlay }) {
           life: R(0.8, 1.7),
           wind: 2.2,
         });
-      // earth thrown up, tall enough to see from the command view
+      // earth thrown up. Drawn bigger from far away, so a miss can be seen from the command view
       if (!s.hit) {
+        const far = Math.max(1, Math.min(3.5, p.distanceTo(seat) / 160));
         dust(p.x, p.z, 5, 1.4);
         for (let i = 0; i < (low ? 6 : 12); i++)
           puff(p.x + R(-0.8, 0.8), p.y + 0.5, p.z + R(-0.8, 0.8), {
             vx: R(-2, 2),
-            vy: R(6, 19),
+            vy: R(6, 19) * Math.sqrt(far),
             vz: R(-2, 2),
-            r: 0.36,
-            g: 0.29,
-            b: 0.21,
-            a: 0.75,
-            size: R(1.8, 3.2),
+            r: 0.3,
+            g: 0.23,
+            b: 0.15,
+            a: 0.9,
+            size: R(1.8, 3.2) * far,
             grow: 3.2,
             life: R(1.8, 3.6),
             wind: 1.4,
@@ -283,7 +285,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
   }
   const burn = (at, time = 45, big = 1) => burning.push({ at, left: time, next: 0, big });
   function update(dt, camera, h) {
-    const eye = B.setFromMatrixPosition(camera.matrixWorld);
+    const eye = seat.setFromMatrixPosition(camera.matrixWorld);
     mat.uniforms.uH.value = soft ? h / 2 : h;
     let n = 0;
     for (const s of shots) {

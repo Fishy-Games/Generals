@@ -51,6 +51,8 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
 | Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
 
+![Three tanks fire at an enemy 470 m away, and the shells land at the red line that shows their range](docs/shots.jpg)
+
 Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, vehicles at a supply point, your supply centre or a repair bay. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
