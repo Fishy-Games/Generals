@@ -1,9 +1,9 @@
 // Repair bays: damaged vehicles line up in front, drive in one at a time, get mended for money and leave at the back.
 // Only numbers, no drawing. match.js runs it.
-import { spec, MEND, DT } from './rules.js';
+import { spec, MEND, REARM, DT } from './rules.js';
 import { alive, give, facing } from './match.js';
 import { at, done, seek, clear } from './base.js';
-import { full } from './ammo.js';
+import { full, least } from './ammo.js';
 const { hypot, min } = Math;
 const FRONT = 12.5,
   GAP = 11,
@@ -21,6 +21,13 @@ export const guest = (m, h) => {
   const u = m.byId.get(h.guest);
   return u && alive(u) && u.bay === h.id ? u : null;
 };
+// about how many seconds until the vehicle in the bay is ready. Only for drawing: the mechanics walk away in time
+export function ready(m, h) {
+  const u = guest(m, h);
+  if (!u || u.leaving || u.legs?.length || !(h.open > 0)) return 0;
+  const slow = m.sides[h.side].low ? 2 : 1;
+  return Math.max((1 - u.health / spec(u).health) * MEND.full * slow, (1 - least(u)) * REARM.vehicle);
+}
 // the order: {kind:'mend', ids, target}. Without a target each vehicle picks the bay it reaches soonest. Returns true when it was this one
 export function hearMend(m, o) {
   if (o.kind !== 'mend') return false;

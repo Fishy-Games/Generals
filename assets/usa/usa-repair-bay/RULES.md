@@ -38,6 +38,24 @@ Both repair bays have the same health, prices and times, so neither side has an 
 | Rally point | The player picks a spot and repaired vehicles drive there by themselves | Proposed |
 | Crew and squad inside | Soldiers riding in the vehicle are not healed | Proposed |
 
+## Mechanics
+
+The owner's idea (2026-12-25): "if a tank goes to the repair building some mechanics come and do little fixing/refueling animations to aid in immersion."
+
+| Rule | Value | State |
+|---|---|---|
+| What they do | Mechanics come out, repair and refuel the vehicle | Decided |
+| How many | Three for each bay | Proposed |
+| Where they wait | Inside the front container. The doors open as a vehicle drives in, and they walk out when it stops | Proposed |
+| Work | One loosens wheel nuts or track bolts on his knees, one welds at the side where the engine is, one fetches the fuel hose from the pump and holds it on the vehicle | Proposed |
+| Pace | 1.7 metres a second. They take about 8 seconds to get there | Proposed |
+| Going home | They stop in time and are back at the workshop before the vehicle drives off | Proposed |
+| Short repairs | Under about 22 seconds only one comes out. Under about 13 seconds nobody does | Proposed |
+| In the match | Nothing. Repairs take as long and cost as much as without them. They can't be selected, ordered or shot, and are not units | Proposed |
+| From far away | Within 60 metres in detail, to 140 metres very simply, beyond that not at all | Proposed |
+
+If the vehicle leaves early, or the money runs out, they walk home. If the bay is destroyed, they are gone.
+
 ## Damage
 
 | Rule | Value | State |
@@ -56,18 +74,18 @@ The shape and colours are our own code. The fine detail, such as chips, rust, pi
 
 ## Moving parts
 
-Built, and playable from the movement menu in the viewer.
+Built, and playable from the movement menu in the viewer. Repairing also brings a tank and the mechanics.
 
 - **Workshop doors:** the two doors of the front container swing out 105 degrees, each on its outer edge.
 - **Bridge crane:** while a vehicle is repaired, the bridge slides up to 2.2 m along the bay, the trolley up to 3.2 m across it, and the hook comes down 1.1 m over the engine deck. It never comes down on high vehicles: anti-air and the mobile command post.
 - The pillar crane in the corner does not move.
-- **In the battle:** the doors swing open when a repair starts, and somebody welds on the vehicle until its health is full. When it is done the crane parks and the doors close. All of this is only for show and changes nothing in the match (Proposed).
+- **In the battle:** the doors swing open when a vehicle drives in. The crane works until its health is full, then parks, and the doors close behind the last mechanic. The sparks come from the mechanic with the torch. From more than 140 metres away they show without him. All of this is only for show and changes nothing in the match (Proposed).
 
 The exported `.json` lists every hinge, every part that slides, everything that turns, and the spawn point.
 
 ## Still to do
 
 - Damaged, destroyed and half-built versions
-- Mechanics who walk round the vehicle
+- A mechanic who climbs onto the engine deck
 - Lamps that light up at night
 - Sounds
