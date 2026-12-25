@@ -1,5 +1,5 @@
 // What is drawn flat over the battle: unit markers, health, selection rings, the drag box and the small map
-import { sign, place as spotSign } from '../map/signs.js';
+import { sign, cross, place as spotSign } from '../map/signs.js';
 import { SIZE, ROADS, PLOTS, RIVER, along, ahead, riverAt, pool } from '../map/river/land.js';
 import { TYPES, SPECS, REACH, spec } from './rules.js';
 import { alive, visible, men } from './match.js';
@@ -7,6 +7,7 @@ import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
 import { least, has } from './ammo.js';
 import { riders } from './cabin.js';
+import { patients } from './heal.js';
 import { reach as range, away } from './ballistics.js';
 import { CLEAR, MONEY } from './rules.js';
 const ss = (a, b, x) => {
@@ -156,6 +157,9 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       const own = !foe && T.weapons.length > 0,
         empty = own && low(u),
         fed = own && filling(u);
+      // somebody is being healed here: a squad by a medic, or the squads in our hospital
+      if (match.t - u.healed < 0.6 || (!foe && u.type === 'hospital' && patients(match, u).length))
+        cross(g, s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 12, y + 1, 7);
       if (empty || fed) round(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + 11, y, 1, fed);
       if (own && (s.sel || fed)) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
@@ -180,6 +184,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         g.stroke();
       }
       sign(g, s.T.sign, s.x, s.y - 10, k, foe ? 1 : 0, 1.6);
+      if (match.t - s.u.healed < 0.6) cross(g, s.x + 15 * k, s.y - 20 * k, 6 * k);
       const up = s.T.house && !done(s.u),
         hp = up ? s.u.built : s.u.health / s.T.health;
       if (hp < 0.995 || s.sel) bar(s.x - 13 * k, s.y + (foe ? 7 : 3) * k, 26 * k, hp, 0, 0, foe);
