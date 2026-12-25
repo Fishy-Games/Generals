@@ -7,8 +7,6 @@ Raise a base in the desert, fight for supplies and oil, and send tanks, jets and
 
 [![Play the game](docs/play-button.svg)](https://fishy-games.github.io/Generals/play.html)
 
-Free · Nothing to install · Computer or phone
-
 [**Wiki**](https://fishy-games.github.io/Generals/wiki.html) · [**News**](https://fishy-games.github.io/Generals/news.html) · [**All units**](UNITS.md) · [**How to play**](docs/HOW-TO-PLAY.md) · [**Maps**](docs/MAPS.md)
 
 </div>
