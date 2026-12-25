@@ -8,7 +8,7 @@ import {shade,stretcher,crossPanel} from '../../../core/base.js';
 
 export const meta={
   id:'bmm-80',name:'BMM-80 Simfoniya',faction:'russia',kind:'vehicle',
-  what:'Armoured ambulance, 8x8',place:57,
+  twin:'m997-humvee',
   // published size in metres. It has no weapon, so overall equals the hull
   size:{hull:7.70,width:2.90,overall:7.70},
   contact:[3.6,1.35],           // half length and half width of the shaded ground patch underneath

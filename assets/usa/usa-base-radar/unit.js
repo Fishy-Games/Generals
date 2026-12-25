@@ -2,9 +2,8 @@
 // Our own design. It is put together from real things found at radar sites: a flat slotted panel aerial of published size on a levelled
 // pallet, a braced steel tower, a prefabricated control cabin with drone pilot stations, a tracking dish on a trailer, generators and blast walls.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,FELT,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as D from '../../../core/base-radar.js';
 
@@ -16,7 +15,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:24,look:4.0,soft:2.2},
   sources:['https://man.fas.org/dod-101/sys/ac/equip/an-tps-75.htm','https://www.rheinmetall.com/en/products/mobile-functional-spaces-and-shelters/zeppelin-shelter?utm_id=17388364','https://www.mod-sales.com/stock/hesco-concertainer-mil-1'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real site. The aerial has the published size of the AN/TPS-75 (11 ft by 18 ft 4 in, or 3.35 x 5.59 m; the source does not say outright that this is the aerial) and its published turning speed of 6.5 times a minute. Its surface and back are judged by eye',
     'The real radar stands on the ground on its trailer. Here it stands on a tower, so it is easy to tell apart',
     'The container (6.06 x 2.44 x 2.59 m) and the earth baskets follow published sizes. The tower, cabin, dish and everything else are our own estimate',
@@ -26,7 +25,9 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,onWall,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos,abs}=Math,ROOF=shade(WHT,.46,{r:.96,p:.6});
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,onWall}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,sin,cos,abs}=Math,ROOF=on(shade(WHT,.46,{r:.96,p:.6}),FELT);
 
 // ---------- the main sizes
 const S=.16,TX=-3.3,TZ=-2.6,DECK=4.66,DR=2.3;               // slab top, tower, deck height, half width of the deck
@@ -107,7 +108,7 @@ function yard(b){
   b.at(1.7,S,-1.2,0,.5,0);D.cableDrum(b);b.pop();b.at(2.75,S,-.75,0,1.2,0);D.cableDrum(b,.42,.5);b.pop();
   for(const[x,y,z,w,h,d,m,r]of[[-2.9,0,-2.2,1.1,.6,.7,OLV,.1],[-2.9,.6,-2.2,.8,.4,.5,CAN2,-.1],[-3.9,0,-3.4,1.0,.5,.6,TAN2,-.1],[7.6,0,5.6,1.1,.6,.7,OLV,.15],[7.55,.6,5.6,.8,.42,.55,TAN2,0],[6.4,0,5.95,.9,.5,.6,CAN2,-.1]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const[x,z]of[[-7.4,.35],[-6.75,.25],[-7.2,-6.2]])K.barrel(b,x,S,z,OLV);for(let i=0;i<4;i++){b.at(-6.35+i*.21,S,-6.4,0,PI/2,0);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
-  K.sandbags(b,[[4.2,-5.0],[7.9,-5.0],[7.9,-.6]],4,{y:S,seed:6});D.cables(b,[[-6.5,-2.6],[-5.7,-1.2],[-4.6,-.3],[-3.0,.4],[-2.2,1.05]],3,S+.03);
+  K.sandbags(b,[[4.2,-5.0],[7.9,-5.0],[7.9,-.6]],4,{y:S,seed:6,mat:on(K.SANDBAG,CANVAS)});D.cables(b,[[-6.5,-2.6],[-5.7,-1.2],[-4.6,-.3],[-3.0,.4],[-2.2,1.05]],3,S+.03);
   for(const z of[1.3,6.0]){b.at(7.9,S-.03,z===1.3?1.3:6.9);K.bollard(b,TAN2);b.pop()}
 }
 
@@ -131,12 +132,12 @@ const HX=C[1]+.13,HZ=DW/2-.01;
 function leaf(b,s){const w=HZ-.02,z=DZ+s*(w/2+.012),y=(S+DH)/2+.01,h=DH-S-.06,x=C[1]+.075;b.box(x,y,z,.06,h,w,.010,TAN);b.box(x+.036,y-.62,z,.014,h*.36,w-.22,.008,TAN2);b.box(x+.036,y+.50,z,.02,.62,.50,.008,TAN2);b.box(x+.046,y+.50,z,.012,.52,.40,.003,GLASS);for(const q of[-.9,0,.9])b.post(HX,y+q-.08,DZ+s*HZ,.030,.16,STEEL,10,.004);b.bar([x+.10,y-.22,DZ+s*.13],[x+.10,y+.10,DZ+s*.13],.014,STEEL,7);for(const q of[-.22,.10])b.bar([x+.03,y+q,DZ+s*.13],[x+.10,y+q,DZ+s*.13],.012,STEEL,6);b.box(x-.036,y,z,.012,h-.12,w-.12,.004,shade(TAN2,.9));if(s>0)b.box(x+.035,y,DZ,.02,h-.04,.07,.004,TAN2);return b}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['tower',tower],['cabin',cabin],['pallet',pallet],['drone_dish',droneDish],['control_room',room],['fittings',fittings],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('container',shape(b=>K.shelter(b,TAN,TAN2)),[[-5.55,S,3.3,PI/2]]);
-  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:7})),[[-8.2,S,4.0,PI/2],[-8.2,S,-1.7,PI/2],[-4.6,S,6.93],[-8.2,S+1.4,-1.2,PI/2]]);
+  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:7,lip:true})),[[-8.2,S,4.0,PI/2],[-8.2,S,-1.7,PI/2],[-4.6,S,6.93],[-8.2,S+1.4,-1.2,PI/2]]);
   copies('blast_wall',shape(b=>K.blastWall(b)),[...Array(7).keys()].map(i=>[-6.6+i*1.52,S-.02,-6.95]));
   copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-6.75,S,-1.4,PI/2],[-6.75,S,-4.5,PI/2]]);
   copies('air_conditioner',shape(b=>{b.at(0,CT+.2,0);K.acUnit(b,TAN,TAN2);b.pop()}),[[-2.7,0,4.0],[-1.0,0,3.7,PI/2],[-5.6,S+2.6-CT-.2,2.0,PI/2]]);
@@ -146,4 +147,4 @@ export function build(){
   const ink='#1c1b18',put=(t,w,h,x,y,z,r,seed)=>{const d=decal((g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)},w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('RADAR',1.15,.34,TX+DR+.0775,DECK-.12+.0,TZ,PI/2,3);put('15',.55,.42,C[1]+.0465,2.72,C[3]-.65,PI/2,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.4,0,DZ);root.add(spawn);
-  return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.68}]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.68}]}}
