@@ -99,15 +99,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         l = army.look(u);
       if (l.X === undefined) continue;
       // one who lies hidden is low on the ground
-      const top = T.house
-          ? 13
-          : T.men
-            ? T.spot && u.side === side && hidden(match, u)
-              ? 1.2
-              : 2.6
-            : T.height
-              ? 4.5
-              : 3.6,
+      const top = T.house ? 13 : T.men ? (hidden(match, u) ? 1.2 : 2.6) : T.height ? 4.5 : 3.6,
         q = screen(C, l.X, l.y + top, l.Z);
       if (!q || q[0] < -40 || q[0] > w + 40 || q[1] < -40 || q[1] > h + 40) continue;
       const m = screen(C, l.X, l.y + 1, l.Z),
