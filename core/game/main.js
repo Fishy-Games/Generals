@@ -1,240 +1,1699 @@
-// The game: the main menu over the live map, then a battle on it. It joins the match (numbers), the army and effects (drawing) and the player's hands.
+// The game: the main menu over the live map, then a battle on it. It joins the match (numbers), the army and effects
+// (drawing) and the player's hands.
 import * as THREE from 'three';
-import {makeStage,reach,mix} from '../map/river/stage.js';
-import {COUNT} from '../map/river/index.js';
-import {stand,spot,height,SIZE} from '../map/river/land.js';
-import {skin} from '../map/skin.js';
-import {TYPES,SPECS,spec,retune,LEVELS,UPGRADES,BUILDINGS,MONEY,MEND,MOST,UNPACK,SPY,REARM,DT} from './rules.js';
-import {DATA} from './data.js';
-import {PLACE,draft,price} from './numbers.js';
-import {fits,lacks,done,item,GROWN} from './base.js';
-import {riders,carries} from './cabin.js';
-import {based,onGround} from './planes.js';
-import {SMALL,LARGE} from './duty.js';
-import {riverMatch,forces} from './river.js';
-import {step,order,alive,visible,men,spawn} from './match.js';
-import {makeEnemy} from './enemy.js';
-import {least,full,restock} from './ammo.js';
-import {worn,guest} from './repair.js';
-import {unready,busy,share} from './drone.js';
-import {makeArmy} from './army.js';
-import {makeEffects} from './effects.js';
-import {makeHud} from './hud.js';
-const $=i=>document.getElementById(i),all=(q,o=document)=>[...o.querySelectorAll(q)],Q=new URLSearchParams(location.search),still=Q.has('still'),touch=matchMedia('(pointer:coarse)').matches;
-const kept=(()=>{try{return JSON.parse(localStorage.getItem('generals')||'{}')}catch{return{}}})(),set={graphics:'auto',speed:'1',edge:'on',side:0,level:'normal',...kept},keep=()=>{try{localStorage.setItem('generals',JSON.stringify(set))}catch{}};
-if(!LEVELS[set.level])set.level='normal';set.side=set.side?1:0;
-const LOW=Q.has('low')||!Q.has('high')&&(set.graphics==='low'||set.graphics==='auto'&&touch);
-let floor=stand,cardKey='',mode='menu',stage=null,army,fx,hud,match=null,think=null,side=0,chosen=new Set(),waiting=false,ended=0;
-const setMode=m=>document.body.dataset.mode=mode=m;
+import { makeStage, reach, mix } from '../map/river/stage.js';
+import { COUNT } from '../map/river/index.js';
+import { stand, spot, height, SIZE } from '../map/river/land.js';
+import { skin } from '../map/skin.js';
+import {
+  TYPES,
+  SPECS,
+  spec,
+  retune,
+  LEVELS,
+  UPGRADES,
+  BUILDINGS,
+  MONEY,
+  MEND,
+  MOST,
+  UNPACK,
+  SPY,
+  REARM,
+  DT,
+} from './rules.js';
+import { DATA } from './data.js';
+import { PLACE, draft, price } from './numbers.js';
+import { fits, lacks, done, item, GROWN } from './base.js';
+import { riders, carries } from './cabin.js';
+import { based, onGround } from './planes.js';
+import { SMALL, LARGE } from './duty.js';
+import { riverMatch, forces } from './river.js';
+import { step, order, alive, visible, men, spawn } from './match.js';
+import { makeEnemy } from './enemy.js';
+import { least, full, restock } from './ammo.js';
+import { worn, guest } from './repair.js';
+import { unready, busy, share } from './drone.js';
+import { makeArmy } from './army.js';
+import { makeEffects } from './effects.js';
+import { makeHud } from './hud.js';
+const $ = i => document.getElementById(i),
+  all = (q, o = document) => [...o.querySelectorAll(q)],
+  Q = new URLSearchParams(location.search),
+  still = Q.has('still'),
+  touch = matchMedia('(pointer:coarse)').matches;
+const kept = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('generals') || '{}');
+    } catch {
+      return {};
+    }
+  })(),
+  set = { graphics: 'auto', speed: '1', edge: 'on', side: 0, level: 'normal', ...kept },
+  keep = () => {
+    try {
+      localStorage.setItem('generals', JSON.stringify(set));
+    } catch {}
+  };
+if (!LEVELS[set.level]) set.level = 'normal';
+set.side = set.side ? 1 : 0;
+const LOW = Q.has('low') || (!Q.has('high') && (set.graphics === 'low' || (set.graphics === 'auto' && touch)));
+let floor = stand,
+  cardKey = '',
+  mode = 'menu',
+  stage = null,
+  army,
+  fx,
+  hud,
+  match = null,
+  think = null,
+  side = 0,
+  chosen = new Set(),
+  waiting = false,
+  ended = 0;
+const setMode = m => (document.body.dataset.mode = mode = m);
 
 // ---------- the menu. Keys come from data.js, where the tuning panel changes them
-const KEY=a=>DATA.keys.battle[a],cap=a=>({' ':'Space','':'no key'})[KEY(a)]??KEY(a).toUpperCase();
-const HOW=()=>[['Look round',`Drag with the right button, or ${cap('turnLeft')} and ${cap('turnRight')}`,'Turn two fingers'],['Move the camera',`${cap('up')} ${cap('left')} ${cap('down')} ${cap('right')}, the arrow keys, or the screen edge`,'Drag one finger'],['Zoom','Mouse wheel','Pinch'],['Select a unit','Click it. Hold Shift to add more','Tap it'],['Select a group','Drag a box round it','Tap Box, then drag'],['All of one kind','Double click one','Double tap one'],['Your whole army',cap('army'),'Army'],['Build',`${cap('build')}, then pick a building and click the ground. ${cap('turn')} turns it`,'Build, pick a building, tap the ground, then Build here'],['Make units','Click a building, then a picture','Tap a building, then a picture'],['Meeting point for new units','Click a building, then right click the ground','Tap a building, then Meet here'],['Fetch supplies','Trucks do it by themselves. Right click a cache to change it','Pick a truck, then tap a cache'],['Take an oil well','Buy it at the barracks, then right click the well with a rifle squad','Buy it at the barracks, then tap the well with a rifle squad'],['Repair a building','Right click it with engineers','Tap it with engineers'],['Repair a vehicle','Select it, then right click a repair bay, or press Repair','Select it, then tap a repair bay, or Repair'],['Move','Right click the ground','Tap the ground'],['Attack an enemy','Right click it','Tap it'],['Move, but stop to fight',`${cap('attack')}, then click`,'Attack, then tap'],['Look at a place from above','Click the base radar, then the drone, then a place on the map, big or small','Tap the base radar, then the drone, then a place on the map, big or small'],['Start a second base','Click a mobile command post, then Unpack, then the ground. It unpacks once','Tap a mobile command post, then Unpack, then the ground. It unpacks once'],['Stay and hold',cap('hold'),'Hold'],['Stop',cap('stop'),'Stop'],['Get more ammunition',`${cap('rearm')} sends the selected units to the nearest place. Helicopters land by themselves when they are empty`,'Rearm. Helicopters land by themselves when they are empty'],['Patrol',`${cap('patrol')}, then click two points`,'Patrol, then tap two points'],['Circle an area',`${cap('circle')}, click the middle, then click how far out`,'Circle, tap the middle, then tap how far out'],['Guard',`${cap('guard')}, then click a place, a building or one of your units`,'Guard, then tap a place, a building or one of your units'],['Get into a carrier',`Right click it with soldiers selected, or press ${cap('load')}`,'Select soldiers, then Load'],['Get out',cap('unload'),'Select the carrier, then Unload'],['Planes',`Click the airfield, then a plane. It takes off when you give it an order. ${cap('home')} calls it back`,'Tap the airfield, then a plane. It takes off when you give it an order. Return calls it back'],['Save a group','Ctrl and 1 to 9. Press the number to get it back',''],['Pause','Escape','The two bars, top left'],['Look something up',`${cap('wiki')} opens the wiki over the battle`,'Pause, then Wiki']];
-const teach=()=>{$('pturn').querySelector('kbd').textContent=cap('turn');$('howto').innerHTML='<ul>'+HOW().map(([a,m,t])=>`<li class="mouse"><b>${a}</b><span>${m}</span></li>`+(t?`<li class="touch"><b>${a}</b><span>${t}</span></li>`:'')).join('')+'</ul>'};teach();
-let panel='home',from='menu';
-function show(p){if(p==='back'){if(from==='pause'){from='menu';panel='home';setMode('play');$('menu').style.cssText='';$('paused').hidden=false;$('resume').focus();return}p='home'}panel=p;document.body.dataset.panel=p;for(const s of all('#menu section'))s.hidden=s.id!==p;const first=$(p).querySelector('button,a');if(p!=='home'||document.activeElement!==document.body)first?.focus({preventScroll:true})}
-for(const b of all('[data-go]'))b.onclick=()=>show(b.dataset.go);
-const radio=(box,on)=>{for(const b of all('[role=radio]',box)){const v=on(b);b.setAttribute('aria-checked',v);b.tabIndex=v?0:-1}};
+const KEY = a => DATA.keys.battle[a],
+  cap = a => ({ ' ': 'Space', '': 'no key' })[KEY(a)] ?? KEY(a).toUpperCase();
+const HOW = () => [
+  ['Look round', `Drag with the right button, or ${cap('turnLeft')} and ${cap('turnRight')}`, 'Turn two fingers'],
+  [
+    'Move the camera',
+    `${cap('up')} ${cap('left')} ${cap('down')} ${cap('right')}, the arrow keys, or the screen edge`,
+    'Drag one finger',
+  ],
+  ['Zoom', 'Mouse wheel', 'Pinch'],
+  ['Select a unit', 'Click it. Hold Shift to add more', 'Tap it'],
+  ['Select a group', 'Drag a box round it', 'Tap Box, then drag'],
+  ['All of one kind', 'Double click one', 'Double tap one'],
+  ['Your whole army', cap('army'), 'Army'],
+  [
+    'Build',
+    `${cap('build')}, then pick a building and click the ground. ${cap('turn')} turns it`,
+    'Build, pick a building, tap the ground, then Build here',
+  ],
+  ['Make units', 'Click a building, then a picture', 'Tap a building, then a picture'],
+  ['Meeting point for new units', 'Click a building, then right click the ground', 'Tap a building, then Meet here'],
+  ['Fetch supplies', 'Trucks do it by themselves. Right click a cache to change it', 'Pick a truck, then tap a cache'],
+  [
+    'Take an oil well',
+    'Buy it at the barracks, then right click the well with a rifle squad',
+    'Buy it at the barracks, then tap the well with a rifle squad',
+  ],
+  ['Repair a building', 'Right click it with engineers', 'Tap it with engineers'],
+  [
+    'Repair a vehicle',
+    'Select it, then right click a repair bay, or press Repair',
+    'Select it, then tap a repair bay, or Repair',
+  ],
+  ['Move', 'Right click the ground', 'Tap the ground'],
+  ['Attack an enemy', 'Right click it', 'Tap it'],
+  ['Move, but stop to fight', `${cap('attack')}, then click`, 'Attack, then tap'],
+  [
+    'Look at a place from above',
+    'Click the base radar, then the drone, then a place on the map, big or small',
+    'Tap the base radar, then the drone, then a place on the map, big or small',
+  ],
+  [
+    'Start a second base',
+    'Click a mobile command post, then Unpack, then the ground. It unpacks once',
+    'Tap a mobile command post, then Unpack, then the ground. It unpacks once',
+  ],
+  ['Stay and hold', cap('hold'), 'Hold'],
+  ['Stop', cap('stop'), 'Stop'],
+  [
+    'Get more ammunition',
+    `${cap('rearm')} sends the selected units to the nearest place. Helicopters land by themselves when they are empty`,
+    'Rearm. Helicopters land by themselves when they are empty',
+  ],
+  ['Patrol', `${cap('patrol')}, then click two points`, 'Patrol, then tap two points'],
+  [
+    'Circle an area',
+    `${cap('circle')}, click the middle, then click how far out`,
+    'Circle, tap the middle, then tap how far out',
+  ],
+  [
+    'Guard',
+    `${cap('guard')}, then click a place, a building or one of your units`,
+    'Guard, then tap a place, a building or one of your units',
+  ],
+  [
+    'Get into a carrier',
+    `Right click it with soldiers selected, or press ${cap('load')}`,
+    'Select soldiers, then Load',
+  ],
+  ['Get out', cap('unload'), 'Select the carrier, then Unload'],
+  [
+    'Planes',
+    `Click the airfield, then a plane. It takes off when you give it an order. ${cap('home')} calls it back`,
+    'Tap the airfield, then a plane. It takes off when you give it an order. Return calls it back',
+  ],
+  ['Save a group', 'Ctrl and 1 to 9. Press the number to get it back', ''],
+  ['Pause', 'Escape', 'The two bars, top left'],
+  ['Look something up', `${cap('wiki')} opens the wiki over the battle`, 'Pause, then Wiki'],
+];
+const teach = () => {
+  $('pturn').querySelector('kbd').textContent = cap('turn');
+  $('howto').innerHTML =
+    '<ul>' +
+    HOW()
+      .map(
+        ([a, m, t]) =>
+          `<li class="mouse"><b>${a}</b><span>${m}</span></li>` +
+          (t ? `<li class="touch"><b>${a}</b><span>${t}</span></li>` : ''),
+      )
+      .join('') +
+    '</ul>';
+};
+teach();
+let panel = 'home',
+  from = 'menu';
+function show(p) {
+  if (p === 'back') {
+    if (from === 'pause') {
+      from = 'menu';
+      panel = 'home';
+      setMode('play');
+      $('menu').style.cssText = '';
+      $('paused').hidden = false;
+      $('resume').focus();
+      return;
+    }
+    p = 'home';
+  }
+  panel = p;
+  document.body.dataset.panel = p;
+  for (const s of all('#menu section')) s.hidden = s.id !== p;
+  const first = $(p).querySelector('button,a');
+  if (p !== 'home' || document.activeElement !== document.body) first?.focus({ preventScroll: true });
+}
+for (const b of all('[data-go]')) b.onclick = () => show(b.dataset.go);
+const radio = (box, on) => {
+  for (const b of all('[role=radio]', box)) {
+    const v = on(b);
+    b.setAttribute('aria-checked', v);
+    b.tabIndex = v ? 0 : -1;
+  }
+};
 // arrow keys move inside a set of choices, as screen readers expect
-for(const b of all('[role=radiogroup]'))b.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;const r=all('[role=radio]',b),n=r[(r.indexOf(document.activeElement)+k+r.length)%r.length];n.click();n.focus();e.preventDefault()});
-$('levels').innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button role="radio" data-level="${k}">${l.name}</button>`).join('');
-const paint=()=>{radio(all('.sides')[0],b=>+b.dataset.side===set.side);radio($('levels'),b=>b.dataset.level===set.level);$('lnote').textContent=LEVELS[set.level].note+'.';for(const p of all('[data-set]'))radio(p,b=>b.dataset.v===set[p.dataset.set])};paint();
-for(const b of all('[data-side]'))b.onclick=()=>{set.side=+b.dataset.side;keep();paint();fly()};
-for(const b of all('[data-level]'))b.onclick=()=>{set.level=b.dataset.level;keep();paint()};
-for(const p of all('[data-set]'))for(const b of all('button',p))b.onclick=()=>{const k=p.dataset.set,was=set[k];set[k]=b.dataset.v;keep();paint();if(k==='graphics'&&was!==set[k]){if(from==='pause')$('gnote').textContent='The new setting starts next time you open the game.';else location.reload()}};
+for (const b of all('[role=radiogroup]'))
+  b.addEventListener('keydown', e => {
+    const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!k) return;
+    const r = all('[role=radio]', b),
+      n = r[(r.indexOf(document.activeElement) + k + r.length) % r.length];
+    n.click();
+    n.focus();
+    e.preventDefault();
+  });
+$('levels').innerHTML = Object.entries(LEVELS)
+  .map(([k, l]) => `<button role="radio" data-level="${k}">${l.name}</button>`)
+  .join('');
+const paint = () => {
+  radio(all('.sides')[0], b => +b.dataset.side === set.side);
+  radio($('levels'), b => b.dataset.level === set.level);
+  $('lnote').textContent = LEVELS[set.level].note + '.';
+  for (const p of all('[data-set]')) radio(p, b => b.dataset.v === set[p.dataset.set]);
+};
+paint();
+for (const b of all('[data-side]'))
+  b.onclick = () => {
+    set.side = +b.dataset.side;
+    keep();
+    paint();
+    fly();
+  };
+for (const b of all('[data-level]'))
+  b.onclick = () => {
+    set.level = b.dataset.level;
+    keep();
+    paint();
+  };
+for (const p of all('[data-set]'))
+  for (const b of all('button', p))
+    b.onclick = () => {
+      const k = p.dataset.set,
+        was = set[k];
+      set[k] = b.dataset.v;
+      keep();
+      paint();
+      if (k === 'graphics' && was !== set[k]) {
+        if (from === 'pause') $('gnote').textContent = 'The new setting starts next time you open the game.';
+        else location.reload();
+      }
+    };
 show('home');
 // the camera circles the parked tanks of the side you picked
-const tall=()=>innerWidth<innerHeight;let drift=0;
-function pose(){const g=set.side?-1:1,yaw=(set.side?-Math.PI/4:Math.PI*.75)+.98+Math.sin(drift*.06)*.24,zoom=tall()?.655:.69,off=tall()?0:reach(zoom)*.33,[x,z]=spot(9*g,-690*g);return{x:x-Math.cos(yaw)*off,z:z+Math.sin(yaw)*off,yaw,zoom,pit:tall()?.05:-.12}}
-const near=(a,b)=>{while(a-b>Math.PI)a-=2*Math.PI;while(b-a>Math.PI)a+=2*Math.PI;return a};
-function fly(){if(stage&&mode==='menu')fast=2.6}let fast=0;
+const tall = () => innerWidth < innerHeight;
+let drift = 0;
+function pose() {
+  const g = set.side ? -1 : 1,
+    yaw = (set.side ? -Math.PI / 4 : Math.PI * 0.75) + 0.98 + Math.sin(drift * 0.06) * 0.24,
+    zoom = tall() ? 0.655 : 0.69,
+    off = tall() ? 0 : reach(zoom) * 0.33,
+    [x, z] = spot(9 * g, -690 * g);
+  return { x: x - Math.cos(yaw) * off, z: z + Math.sin(yaw) * off, yaw, zoom, pit: tall() ? 0.05 : -0.12 };
+}
+const near = (a, b) => {
+  while (a - b > Math.PI) a -= 2 * Math.PI;
+  while (b - a > Math.PI) a += 2 * Math.PI;
+  return a;
+};
+function fly() {
+  if (stage && mode === 'menu') fast = 2.6;
+}
+let fast = 0;
 
 // ---------- starting and ending a battle
 // tanks to look at behind the menu. A battle starts without them
-const PARADE={tank:[[9,-690],[-9,-690],[9,-672],[-9,-672],[27,-681],[-27,-681]],carrier:[[14,-712],[-14,-712],[33,-712]]};
-function parade(){match=riverMatch({army:forces(PARADE)});stage?.map.parts.plants?.userData.mow?.();think=null;side=set.side;army.bind(match);fx.clear();hud.clear();chosen.clear()}
-$('start').onclick=()=>{if(!stage){waiting=true;setMode('load');return}begin()};
-let seeds=0,haste=1,asleep=false;function begin(seed=Q.get('seed')||`${Date.now()}-${seeds++}`){waiting=false;side=set.side;match=riverMatch({seed});stage.map.parts.plants?.userData.mow?.();laying=null;place.hidden=true;tip='';think=makeEnemy(match,1-side,set.level);army.bind(match);dry=warned=-99;fx.clear();hud.clear();chosen=new Set();cardKey='';groups.length=0;ended=0;lag=0;haste=1;asleep=false;tuned();mouse.mode='';
-  const g=side?-1:1,[x,z]=spot(0,-858*g),t=stage.t,v=stage.v;Object.assign(t,{x,z,yaw:side?Math.PI:0,pit:0,zoom:.44});v.yaw=near(v.yaw,t.yaw);$('end').hidden=$('paused').hidden=true;setMode('play');document.activeElement?.blur();chosen=new Set(match.units.filter(u=>u.side===side&&u.type==='centre').map(u=>u.id));tell('Build your base, then destroy theirs')}
-function finish(){const won=match.over.winner===side,lost=match.over.winner===1-side,e=$('end');e.style.backgroundImage=`linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won?'victory':'defeat'}.webp)`;$('eh').textContent=won?'Victory':lost?'Defeat':'Draw';
-  $('why').textContent=won?'Every enemy building is destroyed.':lost?'You have no buildings left.':'Both sides fell at the same moment.';
-  $('stats').innerHTML=[['Time',clock(match.over.t)],['Enemies destroyed',match.lost[1-side]],['Lost',match.lost[side]],['Supplies brought in','$'+Math.round(match.sides[side].earned-MONEY.start).toLocaleString('en')],['Oil pumped',Math.round(match.sides[side].pumped-MONEY.oil).toLocaleString('en')]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');e.hidden=false;setMode('over');$('again').focus()}
-const leave=()=>{$('end').hidden=$('paused').hidden=true;from='menu';parade();setMode('menu');show('home');fast=2.6};
-$('again').onclick=()=>begin();$('tomenu').onclick=$('quit').onclick=leave;
-const pause=on=>{if(mode!=='play'||match.over)return;$('paused').hidden=!on;if(on)$('resume').focus()};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
-for(const b of all('[data-pause]'))b.onclick=()=>{$('paused').hidden=true;from='pause';show(b.dataset.pause);$('menu').style.cssText='opacity:1;visibility:visible;background:#17130ed0';setMode('panel')};
-const running=()=>mode==='play'&&$('paused').hidden&&$('sheet').hidden;
+const PARADE = {
+  tank: [
+    [9, -690],
+    [-9, -690],
+    [9, -672],
+    [-9, -672],
+    [27, -681],
+    [-27, -681],
+  ],
+  carrier: [
+    [14, -712],
+    [-14, -712],
+    [33, -712],
+  ],
+};
+function parade() {
+  match = riverMatch({ army: forces(PARADE) });
+  stage?.map.parts.plants?.userData.mow?.();
+  think = null;
+  side = set.side;
+  army.bind(match);
+  fx.clear();
+  hud.clear();
+  chosen.clear();
+}
+$('start').onclick = () => {
+  if (!stage) {
+    waiting = true;
+    setMode('load');
+    return;
+  }
+  begin();
+};
+let seeds = 0,
+  haste = 1,
+  asleep = false;
+function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
+  waiting = false;
+  side = set.side;
+  match = riverMatch({ seed });
+  stage.map.parts.plants?.userData.mow?.();
+  laying = null;
+  place.hidden = true;
+  tip = '';
+  think = makeEnemy(match, 1 - side, set.level);
+  army.bind(match);
+  dry = warned = -99;
+  fx.clear();
+  hud.clear();
+  chosen = new Set();
+  cardKey = '';
+  groups.length = 0;
+  ended = 0;
+  lag = 0;
+  haste = 1;
+  asleep = false;
+  tuned();
+  mouse.mode = '';
+  const g = side ? -1 : 1,
+    [x, z] = spot(0, -858 * g),
+    t = stage.t,
+    v = stage.v;
+  Object.assign(t, { x, z, yaw: side ? Math.PI : 0, pit: 0, zoom: 0.44 });
+  v.yaw = near(v.yaw, t.yaw);
+  $('end').hidden = $('paused').hidden = true;
+  setMode('play');
+  document.activeElement?.blur();
+  chosen = new Set(match.units.filter(u => u.side === side && u.type === 'centre').map(u => u.id));
+  tell('Build your base, then destroy theirs');
+}
+function finish() {
+  const won = match.over.winner === side,
+    lost = match.over.winner === 1 - side,
+    e = $('end');
+  e.style.backgroundImage = `linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won ? 'victory' : 'defeat'}.webp)`;
+  $('eh').textContent = won ? 'Victory' : lost ? 'Defeat' : 'Draw';
+  $('why').textContent = won
+    ? 'Every enemy building is destroyed.'
+    : lost
+      ? 'You have no buildings left.'
+      : 'Both sides fell at the same moment.';
+  $('stats').innerHTML = [
+    ['Time', clock(match.over.t)],
+    ['Enemies destroyed', match.lost[1 - side]],
+    ['Lost', match.lost[side]],
+    ['Supplies brought in', '$' + Math.round(match.sides[side].earned - MONEY.start).toLocaleString('en')],
+    ['Oil pumped', Math.round(match.sides[side].pumped - MONEY.oil).toLocaleString('en')],
+  ]
+    .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
+    .join('');
+  e.hidden = false;
+  setMode('over');
+  $('again').focus();
+}
+const leave = () => {
+  $('end').hidden = $('paused').hidden = true;
+  from = 'menu';
+  parade();
+  setMode('menu');
+  show('home');
+  fast = 2.6;
+};
+$('again').onclick = () => begin();
+$('tomenu').onclick = $('quit').onclick = leave;
+const pause = on => {
+  if (mode !== 'play' || match.over) return;
+  $('paused').hidden = !on;
+  if (on) $('resume').focus();
+};
+$('pause').onclick = () => pause(true);
+$('resume').onclick = () => pause(false);
+for (const b of all('[data-pause]'))
+  b.onclick = () => {
+    $('paused').hidden = true;
+    from = 'pause';
+    show(b.dataset.pause);
+    $('menu').style.cssText = 'opacity:1;visibility:visible;background:#17130ed0';
+    setMode('panel');
+  };
+const running = () => mode === 'play' && $('paused').hidden && $('sheet').hidden;
 // the wiki and the tuning panel open over the battle, which waits. They are the same pages as outside the game
-const sheet=(page,hash='')=>{const s=$('sheet');s.querySelector('iframe')?.remove();s.hidden=!page;if(!page){window.focus();if($('paused').hidden)document.activeElement?.blur();else $('resume').focus();return}keys.clear();const f=document.createElement('iframe');f.title=page==='wiki'?'Wiki':'Tuning';f.src=`${page}.html?in${hash}`;s.prepend(f);
-  f.onload=()=>{f.contentWindow.focus();f.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented)sheet()})}};
-$('sheet').querySelector('button').onclick=()=>sheet();for(const b of all('[data-sheet]'))b.onclick=()=>sheet(b.dataset.sheet,about());
+const sheet = (page, hash = '') => {
+  const s = $('sheet');
+  s.querySelector('iframe')?.remove();
+  s.hidden = !page;
+  if (!page) {
+    window.focus();
+    if ($('paused').hidden) document.activeElement?.blur();
+    else $('resume').focus();
+    return;
+  }
+  keys.clear();
+  const f = document.createElement('iframe');
+  f.title = page === 'wiki' ? 'Wiki' : 'Tuning';
+  f.src = `${page}.html?in${hash}`;
+  s.prepend(f);
+  f.onload = () => {
+    f.contentWindow.focus();
+    f.contentWindow.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !e.defaultPrevented) sheet();
+    });
+  };
+};
+$('sheet').querySelector('button').onclick = () => sheet();
+for (const b of all('[data-sheet]')) b.onclick = () => sheet(b.dataset.sheet, about());
 // the page about what is selected
-const about=()=>{const u=match&&[...chosen].map(i=>match.byId.get(i)).find(u=>u&&alive(u));return u?'#/unit/'+spec(u).ids[side]:''};
+const about = () => {
+  const u = match && [...chosen].map(i => match.byId.get(i)).find(u => u && alive(u));
+  return u ? '#/unit/' + spec(u).ids[side] : '';
+};
 // numbers changed in the panel reach the battle at once. Units keep the same share of their health
-const tuned=()=>{const d=draft(),n=d.on?Object.keys(d.changes).length:0,was=match&&new Map(match.units.map(u=>[u,{health:spec(u).health,weapons:spec(u).weapons}]));retune(d.on?d.changes:{});if(match)for(const u of match.units){if(alive(u))u.health*=spec(u).health/was.get(u).health;restock(u,was.get(u).weapons)}cardKey='';teach();$('testing').hidden=!n;$('testing').textContent=n===1?'1 test number':`${n} test numbers`};
-addEventListener('storage',e=>{if(e.key===PLACE)tuned()});
-addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause(true)});
+const tuned = () => {
+  const d = draft(),
+    n = d.on ? Object.keys(d.changes).length : 0,
+    was = match && new Map(match.units.map(u => [u, { health: spec(u).health, weapons: spec(u).weapons }]));
+  retune(d.on ? d.changes : {});
+  if (match)
+    for (const u of match.units) {
+      if (alive(u)) u.health *= spec(u).health / was.get(u).health;
+      restock(u, was.get(u).weapons);
+    }
+  cardKey = '';
+  teach();
+  $('testing').hidden = !n;
+  $('testing').textContent = n === 1 ? '1 test number' : `${n} test numbers`;
+};
+addEventListener('storage', e => {
+  if (e.key === PLACE) tuned();
+});
+addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'play') pause(true);
+});
 
 // ---------- what the player is told
-const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;let hush=0;
-function tell(s,bad){const e=$('say');e.textContent=s;e.className=bad?'on bad':'on';hush=bad?3:4.5}
-function cards(){const us=match.units.filter(u=>chosen.has(u.id));for(const u of us)if(!alive(u)||u.in&&!spec(u).plane)chosen.delete(u.id);const by={};for(const u of us)if(alive(u))(by[u.type]||=[]).push(u);const types=Object.keys(TYPES).filter(t=>by[t]),key=types.map(t=>t+by[t].length+':'+Math.round(by[t].reduce((n,u)=>n+u.health,0)/by[t].length)).join();
-  const S=match.sides[side],one=us.filter(alive).length===1&&spec(us[0]).house?us[0]:null,choices=one?done(one)?spec(one).makes:[]:types[0]==='engineer'&&types.length===1?BUILDINGS:[],why=choices.map(t=>lacks(match,side,t,one));
-  for(const b of all('#orders [data-o]'))if(['advance','hold','stop'].includes(b.dataset.o))b.disabled=!types.some(t=>TYPES[t].move&&!TYPES[t].spy);
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+let hush = 0;
+function tell(s, bad) {
+  const e = $('say');
+  e.textContent = s;
+  e.className = bad ? 'on bad' : 'on';
+  hush = bad ? 3 : 4.5;
+}
+function cards() {
+  const us = match.units.filter(u => chosen.has(u.id));
+  for (const u of us) if (!alive(u) || (u.in && !spec(u).plane)) chosen.delete(u.id);
+  const by = {};
+  for (const u of us) if (alive(u)) (by[u.type] ||= []).push(u);
+  const types = Object.keys(TYPES).filter(t => by[t]),
+    key = types
+      .map(t => t + by[t].length + ':' + Math.round(by[t].reduce((n, u) => n + u.health, 0) / by[t].length))
+      .join();
+  const S = match.sides[side],
+    one = us.filter(alive).length === 1 && spec(us[0]).house ? us[0] : null,
+    choices = one ? (done(one) ? spec(one).makes : []) : types[0] === 'engineer' && types.length === 1 ? BUILDINGS : [],
+    why = choices.map(t => lacks(match, side, t, one));
+  for (const b of all('#orders [data-o]'))
+    if (['advance', 'hold', 'stop'].includes(b.dataset.o))
+      b.disabled = !types.some(t => TYPES[t].move && !TYPES[t].spy);
   // what is left to fire, kept up to date without making the buttons again
-  for(const b of all('#cards [data-ammo]')){const g=by[b.dataset.ammo];if(!g)continue;const n=Math.min(...g.map(least));b.style.width=n*100+'%'}const words=$('cards').querySelector('[data-left]');if(words&&us[0])words.textContent=TYPES[types[0]].spy?hover():left(by[types[0]]||[us[0]]);const sent=one&&done(one)&&spec(one).sends,cant=sent?unready(match,side):"",out=sent?busy(match,side):null,ready=$('cards').querySelector('.ready');if(ready)ready.style.width=share(match,side)*100+'%';
-  const hungry=us.some(u=>alive(u)&&armed(u)&&spec(u).move!=='air'&&!full(u));
-  const hurt=match.units.some(h=>h.side===side&&h.type==='repair'&&alive(h)&&done(h))&&us.some(u=>alive(u)&&worn(u)&&!u.bay),inside=one?.type==='repair'?guest(match,one):null;
-  const live=us.filter(u=>alive(u)&&!(u.in&&!spec(u).plane)),can={fight:live.some(u=>spec(u).weapons.length&&spec(u).move),load:live.some(u=>spec(u).move==='soldier'),unload:live.some(u=>u.riders?.length),home:live.some(u=>spec(u).plane&&!onGround(u))},homes=one?.type==='airfield'?based(match,one):[];
-  for(const e of all('#cards [data-state]')){const u=match.byId.get(+e.dataset.state);if(u)e.textContent=e.tagName==='SMALL'?brief(u):doing(u)}
-  const list=key+hungry+hurt+(inside?inside.id:'')+JSON.stringify(can)+homes.map(u=>u.id)+(one?.size??'')+(live.length===1&&live[0].riders?live[0].riders.length:'')+(one?[one.id,one.queue.join(),done(one)].join():'')+why.join()+[...S.has].join()+[sent,cant,out?.id,out?.order.there].join();if(one)for(const b of all('#cards .run'))b.style.width=one.queue.length?one.work/item(side,one.queue[0],one).time*100+'%':'0';if(list===cardKey)return;cardKey=list;const box=$('cards'),kept=box.scrollLeft;box.textContent=$('acts').textContent='';
-  const add=(cls,html,label,click)=>{const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.setAttribute('aria-label',label);b.title=label;b.onclick=()=>{click();b.blur()};box.append(b);return b};
-  for(const t of types){const T=SPECS[side][t],g=by[t],hp=g.reduce((n,u)=>n+u.health,0)/g.length/T.health;add('card',`<img src="assets/ui/${T.ids[side]}.webp" alt="">${g.length>1?`<em>${g.length}</em>`:''}<u><b class="${hp>.5?'':'low'}" style="width:${hp*100}%"></b></u>${armed(g[0])?`<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least))*100}%"></b></u>`:''}<span>${T.name[side]}</span>`,`${T.name[side]}, ${g.length} selected, health ${Math.round(hp*100)} percent. Select only these`,()=>{chosen=new Set(g.map(u=>u.id));cardKey=''})}
+  for (const b of all('#cards [data-ammo]')) {
+    const g = by[b.dataset.ammo];
+    if (!g) continue;
+    const n = Math.min(...g.map(least));
+    b.style.width = n * 100 + '%';
+  }
+  const words = $('cards').querySelector('[data-left]');
+  if (words && us[0]) words.textContent = TYPES[types[0]].spy ? hover() : left(by[types[0]] || [us[0]]);
+  const sent = one && done(one) && spec(one).sends,
+    cant = sent ? unready(match, side) : '',
+    out = sent ? busy(match, side) : null,
+    ready = $('cards').querySelector('.ready');
+  if (ready) ready.style.width = share(match, side) * 100 + '%';
+  const hungry = us.some(u => alive(u) && armed(u) && spec(u).move !== 'air' && !full(u));
+  const hurt =
+      match.units.some(h => h.side === side && h.type === 'repair' && alive(h) && done(h)) &&
+      us.some(u => alive(u) && worn(u) && !u.bay),
+    inside = one?.type === 'repair' ? guest(match, one) : null;
+  const live = us.filter(u => alive(u) && !(u.in && !spec(u).plane)),
+    can = {
+      fight: live.some(u => spec(u).weapons.length && spec(u).move),
+      load: live.some(u => spec(u).move === 'soldier'),
+      unload: live.some(u => u.riders?.length),
+      home: live.some(u => spec(u).plane && !onGround(u)),
+    },
+    homes = one?.type === 'airfield' ? based(match, one) : [];
+  for (const e of all('#cards [data-state]')) {
+    const u = match.byId.get(+e.dataset.state);
+    if (u) e.textContent = e.tagName === 'SMALL' ? brief(u) : doing(u);
+  }
+  const list =
+    key +
+    hungry +
+    hurt +
+    (inside ? inside.id : '') +
+    JSON.stringify(can) +
+    homes.map(u => u.id) +
+    (one?.size ?? '') +
+    (live.length === 1 && live[0].riders ? live[0].riders.length : '') +
+    (one ? [one.id, one.queue.join(), done(one)].join() : '') +
+    why.join() +
+    [...S.has].join() +
+    [sent, cant, out?.id, out?.order.there].join();
+  if (one)
+    for (const b of all('#cards .run'))
+      b.style.width = one.queue.length ? (one.work / item(side, one.queue[0], one).time) * 100 + '%' : '0';
+  if (list === cardKey) return;
+  cardKey = list;
+  const box = $('cards'),
+    kept = box.scrollLeft;
+  box.textContent = $('acts').textContent = '';
+  const add = (cls, html, label, click) => {
+    const b = document.createElement('button');
+    b.className = cls;
+    b.innerHTML = html;
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    b.onclick = () => {
+      click();
+      b.blur();
+    };
+    box.append(b);
+    return b;
+  };
+  for (const t of types) {
+    const T = SPECS[side][t],
+      g = by[t],
+      hp = g.reduce((n, u) => n + u.health, 0) / g.length / T.health;
+    add(
+      'card',
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}<span>${T.name[side]}</span>`,
+      `${T.name[side]}, ${g.length} selected, health ${Math.round(hp * 100)} percent. Select only these`,
+      () => {
+        chosen = new Set(g.map(u => u.id));
+        cardKey = '';
+      },
+    );
+  }
   // what can be made here, or put up by these engineers
-  choices.forEach((t,i)=>{const T=item(side,t,one),up=UPGRADES[t],name=up||t==='grow'?T.name:T.name[side],n=one?one.queue.filter(q=>q===t).length:0,had=up&&S.has.has(t);if(had||t==='grow'&&T.done)return;add('card make'+(why[i]?' off':''),`<img src="assets/ui/${up?'capture':t==='grow'?spec(one).ids[side]:T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil?`<b>${T.oil.toLocaleString('en')} oil</b>`:''}</strong>${n?`<em>${n}</em>`:''}<u>${one&&one.queue[0]===t?'<b class="run"></b>':''}</u><span>${name}</span>`,`${name}. ${T.role||T.what}. Costs ${price(T)}, takes ${T.time} seconds.${T.power?T.power>0?` Makes ${T.power} power.`:` Uses ${-T.power} power.`:''}${why[i]?' '+why[i]+'.':''}`,()=>{const no=lacks(match,side,t,one);if(no)return tell(no,true);if(one)order(match,side,{kind:'train',from:one.id,type:t});else lay(t)})});
+  choices.forEach((t, i) => {
+    const T = item(side, t, one),
+      up = UPGRADES[t],
+      name = up || t === 'grow' ? T.name : T.name[side],
+      n = one ? one.queue.filter(q => q === t).length : 0,
+      had = up && S.has.has(t);
+    if (had || (t === 'grow' && T.done)) return;
+    add(
+      'card make' + (why[i] ? ' off' : ''),
+      `<img src="assets/ui/${up ? 'capture' : t === 'grow' ? spec(one).ids[side] : T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
+      `${name}. ${T.role || T.what}. Costs ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
+      () => {
+        const no = lacks(match, side, t, one);
+        if (no) return tell(no, true);
+        if (one) order(match, side, { kind: 'train', from: one.id, type: t });
+        else lay(t);
+      },
+    );
+  });
   // the radar's drone: how nearly the next one is ready, or how long this one stays
-  if(sent){const T=SPECS[side][sent];add('card make'+(cant?' off':''),`<img src="assets/ui/${T.ids[side]}.webp" alt=""><strong>${out?'Move':price(T)}</strong><u><b class="ready" style="width:${share(match,side)*100}%"></b></u><span>${T.name[side]}</span>`,`${T.name[side]}. ${T.role}. ${out?'It is in the air. Pick another place for it':`Costs ${price(T)} each time. It shows a place for ${SPY.over} seconds`}.${cant?' '+cant+'.':''}`,()=>{const no=unready(match,side);if(no)return tell(no,true);if(mouse.mode!=='spy')arm('spy');tell('Pick a place for the drone, on the ground or on the small map')})}
-  if(types.length===1&&types[0]==='post'){const T=SPECS[side].centre,p=by.post[0];add('card make',`<img src="assets/ui/${T.ids[side]}.webp" alt=""><strong>Unpack</strong><u></u><span>${T.name[side]}</span>`,`Unpack into a command centre. Takes ${UNPACK} seconds, and it can't be packed up again`,()=>lay('centre',p.id))}
+  if (sent) {
+    const T = SPECS[side][sent];
+    add(
+      'card make' + (cant ? ' off' : ''),
+      `<img src="assets/ui/${T.ids[side]}.webp" alt=""><strong>${out ? 'Move' : price(T)}</strong><u><b class="ready" style="width:${share(match, side) * 100}%"></b></u><span>${T.name[side]}</span>`,
+      `${T.name[side]}. ${T.role}. ${out ? 'It is in the air. Pick another place for it' : `Costs ${price(T)} each time. It shows a place for ${SPY.over} seconds`}.${cant ? ' ' + cant + '.' : ''}`,
+      () => {
+        const no = unready(match, side);
+        if (no) return tell(no, true);
+        if (mouse.mode !== 'spy') arm('spy');
+        tell('Pick a place for the drone, on the ground or on the small map');
+      },
+    );
+  }
+  if (types.length === 1 && types[0] === 'post') {
+    const T = SPECS[side].centre,
+      p = by.post[0];
+    add(
+      'card make',
+      `<img src="assets/ui/${T.ids[side]}.webp" alt=""><strong>Unpack</strong><u></u><span>${T.name[side]}</span>`,
+      `Unpack into a command centre. Takes ${UNPACK} seconds, and it can't be packed up again`,
+      () => lay('centre', p.id),
+    );
+  }
   // the planes that live here
-  for(const u of homes){const T=spec(u);add('card',`<img src="assets/ui/${T.ids[side]}.webp" alt=""><u><b style="width:${u.health/T.health*100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,`${T.name[side]}, ${doing(u)}. Select it`,()=>{chosen=new Set([u.id]);cardKey=''})}
-  const act=(name,label,what,press)=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-label',label);if(press)b.setAttribute('aria-pressed',String(mouse.mode===what));b.dataset.a=what;b.onclick=()=>{command[what]();b.blur()};$('acts').append(b)};
-  if(hungry)act('Rearm','Send these to the nearest place with ammunition','rearm');if(can.fight){act('Patrol','Go to and fro between two points','patrol',1);act('Circle','Go round an area','circle',1);act('Guard','Guard a place, a building or a unit','guard',1)}
-  if(hurt)act('Repair','Send the damaged vehicles to a repair bay','mend');if(can.load)act('Load','Get into the nearest carrier','load');if(can.unload)act('Unload','Let the soldiers out','unload');if(can.home)act('Return','Fly home and land','home')
-  if(one){const col=$('acts'),put=(txt,label,f)=>{const b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',label);b.onclick=()=>{f();b.blur()};col.append(b)};
-    if(one.queue.length)put('Cancel one','Cancel the last one and get the money back',()=>order(match,side,{kind:'drop',from:one.id,index:one.queue.length-1}));if((spec(one).makes.length||one.type==='repair')&&done(one)&&touch)put('Meet here','Choose where units go when they come out',()=>arm('meet'));
-    if(one.type!=='centre'){const back=done(one)?spec(one).cost*MONEY.sell:spec(one).cost;put(sure===one.id?'Tap again to sell':(done(one)?'Sell':'Cancel')+' for $'+back.toLocaleString('en'),'Sell this building',()=>{if(sure===one.id||!done(one)){order(match,side,{kind:'sell',from:one.id});chosen.clear();sure=0}else{sure=one.id;cardKey='';setTimeout(()=>{sure=0;cardKey=''},3000)}})}}
-  if(types.length===1&&!choices.length){const t=types[0],T=SPECS[side][t],i=document.createElement('div');i.className='info';const text=t==='power'?`<p>Makes ${T.power} power. Your base has ${S.made} and uses ${S.used}</p>`:one?.type==='airfield'?`<p>${GROWN[one.size]}. ${homes.length} plane${homes.length===1?'':'s'}</p>`:T.plane&&g1(by[t])?`<p data-state="${by[t][0].id}">${doing(by[t][0])}</p><p data-left>${left(by[t])}</p>`:t==='repair'&&one&&done(one)?`<p>${inside?`Repairing: ${spec(inside).name[side]}`:'Empty'}</p><p>A full repair costs ${Math.round(MEND.share*100)}% of the price in supplies</p>`:t==='truck'?`<p>${us[0].load?`Carrying $${us[0].load}`:'Empty'}</p>`:T.spy?`<p data-left>${hover()}</p><p>Right click or tap a place to send it on. ${T.weak} can shoot it down</p>`:t==='post'?`<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`:sent?`<p>${cant||(out?'The drone is in the air':'The drone is ready')}</p><p>It shows ${T.sends&&SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`:`${T.good?`<p>Good against: ${T.good.toLowerCase()}</p>`:''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0])?`<p data-left>${left(by[t])}</p>`:''}${g1(by[t])&&carries(us[0])?`<p>${riders(match,us[0]).reduce((n,u)=>n+men(u),0)} soldiers inside, ${T.seats} seats</p>`:''}`;i.innerHTML=`<strong>${one&&!done(one)?'Being built':T.role}</strong>${text}`;box.append(i)}box.scrollLeft=kept}
-const hover=()=>{const u=busy(match,side);return u?u.order.there?`Goes home in ${Math.ceil(u.order.left)} seconds`:'On its way':'Flying home'};
-let sure=0,tip='';
-const g1=g=>g.length===1,HOME={ready:'In its hangar',open:'Hangar doors opening',shut:'Hangar doors closing',out:'Rolling to the runway',roll:'Taking off',climb:'Taking off',base:'Coming home',final:'Landing',brake:'Landed',back:'Rolling to its hangar'};
-const doing=u=>u.phase==='rearm'?`Rearming, ${clock((1-u.t)*REARM.plane*(match.sides[u.side].low?2:1))} left`:u.phase==='air'?`In the air, fuel for ${clock(Math.max(0,u.fuel))}`:HOME[u.phase]||'';
-const brief=u=>u.phase==='rearm'?clock((1-u.t)*REARM.plane*(match.sides[u.side].low?2:1)):u.phase==='ready'?'Ready':u.phase==='air'?'Flying':['base','final','brake','back'].includes(u.phase)?'Landing':'Leaving';
-const armed=u=>spec(u).weapons.length>0;
-const left=g=>g.length>1?`Lowest ammunition: ${Math.round(Math.min(...g.map(least))*100)}%`:'Left: '+spec(g[0]).weapons.map((w,i)=>`${w.name} ${Math.floor(g[0].left[i]).toLocaleString('en')}`).join(', ');
+  for (const u of homes) {
+    const T = spec(u);
+    add(
+      'card',
+      `<img src="assets/ui/${T.ids[side]}.webp" alt=""><u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
+      `${T.name[side]}, ${doing(u)}. Select it`,
+      () => {
+        chosen = new Set([u.id]);
+        cardKey = '';
+      },
+    );
+  }
+  const act = (name, label, what, press) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.setAttribute('aria-label', label);
+    if (press) b.setAttribute('aria-pressed', String(mouse.mode === what));
+    b.dataset.a = what;
+    b.onclick = () => {
+      command[what]();
+      b.blur();
+    };
+    $('acts').append(b);
+  };
+  if (hungry) act('Rearm', 'Send these to the nearest place with ammunition', 'rearm');
+  if (can.fight) {
+    act('Patrol', 'Go to and fro between two points', 'patrol', 1);
+    act('Circle', 'Go round an area', 'circle', 1);
+    act('Guard', 'Guard a place, a building or a unit', 'guard', 1);
+  }
+  if (hurt) act('Repair', 'Send the damaged vehicles to a repair bay', 'mend');
+  if (can.load) act('Load', 'Get into the nearest carrier', 'load');
+  if (can.unload) act('Unload', 'Let the soldiers out', 'unload');
+  if (can.home) act('Return', 'Fly home and land', 'home');
+  if (one) {
+    const col = $('acts'),
+      put = (txt, label, f) => {
+        const b = document.createElement('button');
+        b.textContent = txt;
+        b.setAttribute('aria-label', label);
+        b.onclick = () => {
+          f();
+          b.blur();
+        };
+        col.append(b);
+      };
+    if (one.queue.length)
+      put('Cancel one', 'Cancel the last one and get the money back', () =>
+        order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
+      );
+    if ((spec(one).makes.length || one.type === 'repair') && done(one) && touch)
+      put('Meet here', 'Choose where units go when they come out', () => arm('meet'));
+    if (one.type !== 'centre') {
+      const back = done(one) ? spec(one).cost * MONEY.sell : spec(one).cost;
+      put(
+        sure === one.id ? 'Tap again to sell' : (done(one) ? 'Sell' : 'Cancel') + ' for $' + back.toLocaleString('en'),
+        'Sell this building',
+        () => {
+          if (sure === one.id || !done(one)) {
+            order(match, side, { kind: 'sell', from: one.id });
+            chosen.clear();
+            sure = 0;
+          } else {
+            sure = one.id;
+            cardKey = '';
+            setTimeout(() => {
+              sure = 0;
+              cardKey = '';
+            }, 3000);
+          }
+        },
+      );
+    }
+  }
+  if (types.length === 1 && !choices.length) {
+    const t = types[0],
+      T = SPECS[side][t],
+      i = document.createElement('div');
+    i.className = 'info';
+    const text =
+      t === 'power'
+        ? `<p>Makes ${T.power} power. Your base has ${S.made} and uses ${S.used}</p>`
+        : one?.type === 'airfield'
+          ? `<p>${GROWN[one.size]}. ${homes.length} plane${homes.length === 1 ? '' : 's'}</p>`
+          : T.plane && g1(by[t])
+            ? `<p data-state="${by[t][0].id}">${doing(by[t][0])}</p><p data-left>${left(by[t])}</p>`
+            : t === 'repair' && one && done(one)
+              ? `<p>${inside ? `Repairing: ${spec(inside).name[side]}` : 'Empty'}</p><p>A full repair costs ${Math.round(MEND.share * 100)}% of the price in supplies</p>`
+              : t === 'truck'
+                ? `<p>${us[0].load ? `Carrying $${us[0].load}` : 'Empty'}</p>`
+                : T.spy
+                  ? `<p data-left>${hover()}</p><p>Right click or tap a place to send it on. ${T.weak} can shoot it down</p>`
+                  : t === 'post'
+                    ? `<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`
+                    : sent
+                      ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
+                      : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+    i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${text}`;
+    box.append(i);
+  }
+  box.scrollLeft = kept;
+}
+const hover = () => {
+  const u = busy(match, side);
+  return u ? (u.order.there ? `Goes home in ${Math.ceil(u.order.left)} seconds` : 'On its way') : 'Flying home';
+};
+let sure = 0,
+  tip = '';
+const g1 = g => g.length === 1,
+  HOME = {
+    ready: 'In its hangar',
+    open: 'Hangar doors opening',
+    shut: 'Hangar doors closing',
+    out: 'Rolling to the runway',
+    roll: 'Taking off',
+    climb: 'Taking off',
+    base: 'Coming home',
+    final: 'Landing',
+    brake: 'Landed',
+    back: 'Rolling to its hangar',
+  };
+const doing = u =>
+  u.phase === 'rearm'
+    ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
+    : u.phase === 'air'
+      ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
+      : HOME[u.phase] || '';
+const brief = u =>
+  u.phase === 'rearm'
+    ? clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))
+    : u.phase === 'ready'
+      ? 'Ready'
+      : u.phase === 'air'
+        ? 'Flying'
+        : ['base', 'final', 'brake', 'back'].includes(u.phase)
+          ? 'Landing'
+          : 'Leaving';
+const armed = u => spec(u).weapons.length > 0;
+const left = g =>
+  g.length > 1
+    ? `Lowest ammunition: ${Math.round(Math.min(...g.map(least)) * 100)}%`
+    : 'Left: ' +
+      spec(g[0])
+        .weapons.map((w, i) => `${w.name} ${Math.floor(g[0].left[i]).toLocaleString('en')}`)
+        .join(', ');
 // what to do next, until the base is running
-function advise(){const making=t=>match.units.some(u=>u.side===side&&alive(u)&&u.queue?.includes(t)),own=t=>match.units.some(u=>u.side===side&&u.type===t&&alive(u)),S=match.sides[side],s=match.over?'':!own('engineer')?own('centre')&&match.units.some(u=>u.side===side&&u.queue?.includes('engineer'))?'Engineers are on their way. They put up your buildings':'Next: engineers, made at the command centre':!own('supply')?'Next: a supply centre beside your supplies. Its trucks bring them in':!own('barracks')?'Next: a barracks. It makes soldiers, and they take the oil':!S.has.has('flags')&&!making('flags')?'Next: buy “Capture oil wells” at the barracks. Tanks and helicopters need oil':!own('squad')&&!making('squad')?'Next: a rifle squad, to take the oil well at your base':S.has.has('flags')&&own('squad')&&!match.sites.some(s=>s.side===side||s.taking?.side===side)&&!match.units.some(u=>u.side===side&&alive(u)&&u.order.kind==='capture')?'Next: send your rifle squad to the oil well at your base':!own('power')?'Next: a power plant':!own('factory')?'Next: a war factory, to make tanks':S.low?'Not enough power. Everything works at half speed':'';
-  if(s!==tip){tip=s;$('tip').textContent=s;$('tip').hidden=!s}}
+function advise() {
+  const making = t => match.units.some(u => u.side === side && alive(u) && u.queue?.includes(t)),
+    own = t => match.units.some(u => u.side === side && u.type === t && alive(u)),
+    S = match.sides[side],
+    s = match.over
+      ? ''
+      : !own('engineer')
+        ? own('centre') && match.units.some(u => u.side === side && u.queue?.includes('engineer'))
+          ? 'Engineers are on their way. They put up your buildings'
+          : 'Next: engineers, made at the command centre'
+        : !own('supply')
+          ? 'Next: a supply centre beside your supplies. Its trucks bring them in'
+          : !own('barracks')
+            ? 'Next: a barracks. It makes soldiers, and they take the oil'
+            : !S.has.has('flags') && !making('flags')
+              ? 'Next: buy “Capture oil wells” at the barracks. Tanks and helicopters need oil'
+              : !own('squad') && !making('squad')
+                ? 'Next: a rifle squad, to take the oil well at your base'
+                : S.has.has('flags') &&
+                    own('squad') &&
+                    !match.sites.some(s => s.side === side || s.taking?.side === side) &&
+                    !match.units.some(u => u.side === side && alive(u) && u.order.kind === 'capture')
+                  ? 'Next: send your rifle squad to the oil well at your base'
+                  : !own('power')
+                    ? 'Next: a power plant'
+                    : !own('factory')
+                      ? 'Next: a war factory, to make tanks'
+                      : S.low
+                        ? 'Not enough power. Everything works at half speed'
+                        : '';
+  if (s !== tip) {
+    tip = s;
+    $('tip').textContent = s;
+    $('tip').hidden = !s;
+  }
+}
 
 // ---------- putting up a building: a picture of it follows the mouse, or stands where you tapped
-let laying=null;const place=$('place');
+let laying = null;
+const place = $('place');
 // by: the mobile command post that unpacks there
-function lay(type,by=0){const p=mouse.on?[mouse.x,mouse.y]:[innerWidth/2,innerHeight*.45];$('pyes').textContent=by?'Unpack here':'Build here';laying={type,by,x:0,z:0,turn:(side?Math.PI:0)+Math.PI/4,why:''};if(mouse.mode)arm(mouse.mode);put(...p);
+function lay(type, by = 0) {
+  const p = mouse.on ? [mouse.x, mouse.y] : [innerWidth / 2, innerHeight * 0.45];
+  $('pyes').textContent = by ? 'Unpack here' : 'Build here';
+  laying = { type, by, x: 0, z: 0, turn: (side ? Math.PI : 0) + Math.PI / 4, why: '' };
+  if (mouse.mode) arm(mouse.mode);
+  put(...p);
   // without a mouse it starts at the nearest place that fits
-  if(!mouse.on&&laying.why){const{x,z}=laying;find:for(let r=8;r<110;r+=6)for(let a=0;a<16;a++){const X=Math.round(x+Math.cos(a*Math.PI/8)*r),Z=Math.round(z+Math.sin(a*Math.PI/8)*r);if(!fits(match,side,type,X,Z,laying.turn)){laying.x=X;laying.z=Z;break find}}}check();
-  place.hidden=false;$('hud').classList.add('laying')}
-function put(x,y){const p=under(x,y);if(!p||!laying)return;[laying.x,laying.z]=p.map(v=>Math.round(v));check()}
-function check(){if(!laying)return;laying.why=fits(match,side,laying.type,laying.x,laying.z,laying.turn)||(laying.by?alive(match.byId.get(laying.by))?'':'The mobile command post is lost':lacks(match,side,laying.type));const T=SPECS[side][laying.type];$('pwhy').textContent=laying.why||(laying.by?`Unpack here. It can't be packed up again`:`${T.name[side]}, ${price(T)}`);$('pwhy').className=laying.why?'bad':'';$('pyes').disabled=!!laying.why}
-const stopLaying=()=>{laying=null;place.hidden=true;$('hud').classList.remove('laying')},turnIt=()=>{if(laying){laying.turn+=Math.PI/4;check()}};
-function raise(){if(!laying)return;check();if(laying.why)return tell(laying.why,true);if(laying.by){order(match,side,{kind:'unpack',ids:[laying.by],x:laying.x,z:laying.z,turn:laying.turn});hud.call(laying.x,laying.z);return stopLaying()}order(match,side,{kind:'build',type:laying.type,x:laying.x,z:laying.z,turn:laying.turn,ids:mine()});stopLaying()}
-$('pturn').onclick=e=>{turnIt();e.currentTarget.blur()};$('pyes').onclick=raise;$('pno').onclick=stopLaying;
+  if (!mouse.on && laying.why) {
+    const { x, z } = laying;
+    find: for (let r = 8; r < 110; r += 6)
+      for (let a = 0; a < 16; a++) {
+        const X = Math.round(x + Math.cos((a * Math.PI) / 8) * r),
+          Z = Math.round(z + Math.sin((a * Math.PI) / 8) * r);
+        if (!fits(match, side, type, X, Z, laying.turn)) {
+          laying.x = X;
+          laying.z = Z;
+          break find;
+        }
+      }
+  }
+  check();
+  place.hidden = false;
+  $('hud').classList.add('laying');
+}
+function put(x, y) {
+  const p = under(x, y);
+  if (!p || !laying) return;
+  [laying.x, laying.z] = p.map(v => Math.round(v));
+  check();
+}
+function check() {
+  if (!laying) return;
+  laying.why =
+    fits(match, side, laying.type, laying.x, laying.z, laying.turn) ||
+    (laying.by
+      ? alive(match.byId.get(laying.by))
+        ? ''
+        : 'The mobile command post is lost'
+      : lacks(match, side, laying.type));
+  const T = SPECS[side][laying.type];
+  $('pwhy').textContent =
+    laying.why || (laying.by ? `Unpack here. It can't be packed up again` : `${T.name[side]}, ${price(T)}`);
+  $('pwhy').className = laying.why ? 'bad' : '';
+  $('pyes').disabled = !!laying.why;
+}
+const stopLaying = () => {
+    laying = null;
+    place.hidden = true;
+    $('hud').classList.remove('laying');
+  },
+  turnIt = () => {
+    if (laying) {
+      laying.turn += Math.PI / 4;
+      check();
+    }
+  };
+function raise() {
+  if (!laying) return;
+  check();
+  if (laying.why) return tell(laying.why, true);
+  if (laying.by) {
+    order(match, side, { kind: 'unpack', ids: [laying.by], x: laying.x, z: laying.z, turn: laying.turn });
+    hud.call(laying.x, laying.z);
+    return stopLaying();
+  }
+  order(match, side, { kind: 'build', type: laying.type, x: laying.x, z: laying.z, turn: laying.turn, ids: mine() });
+  stopLaying();
+}
+$('pturn').onclick = e => {
+  turnIt();
+  e.currentTarget.blur();
+};
+$('pyes').onclick = raise;
+$('pno').onclick = stopLaying;
 // the enemy's losses and hits on your own units, as they happen
-let warned=-99,dry=-99;const A=new THREE.Vector3(),B=new THREE.Vector3();
-function hear(){for(const e of match.events.splice(0)){if(e.kind==='shot'){const u=match.byId.get(e.from),t=match.byId.get(e.to);if(!u||!t)continue;if(visible(match,u,side)||visible(match,t,side))fx.shot(e,army.muzzle(u,A),army.middle(t,B));if(e.times>=1.3&&u.side===side&&chosen.has(u.id)&&t.side!==side)hud.pay(t.x,t.z,`${e.zone} × ${e.times}`,e.time);
-      if(t.side===side&&match.t-warned>14){const v=stage.v,far=Math.hypot(t.x-v.x,t.z-v.z)>reach(v.zoom)*.9;if(far||spec(t).house){warned=match.t;hud.ping(t.x,t.z);tell(spec(t).house?`Your ${spec(t).name[side].toLowerCase()} is under attack`:`${spec(t).role} under attack`,true)}}}
-    else if(e.kind==='death'){const u=match.byId.get(e.id),T=spec(u);if(T.men)continue;if(!visible(match,u,side)&&u.side!==side)continue;const l=army.look(u);fx.explode(army.middle(u,A).clone(),T.house?3:T.move==='air'?1:1.15);fx.burn(to=>Number.isFinite(l.X)?to.set(l.X,l.y+1.2,l.Z):null,T.house?400:60,T.house?2.4:1);if(u.side===side){hud.ping(u.x,u.z);tell(`${T.house?T.name[side]:T.role} lost`,true)}}
-    else news(e)}}
-const name=s=>s.name[0].toLowerCase()+s.name.slice(1);
-function news(e){const u=match.byId.get(e.id),s=match.sites[e.site],own=u?.side===side;
-  if(e.kind==='no'){if(e.side===side)tell(e.why,true)}
-  else if(e.kind==='placed'){const T=spec(u),c=Math.cos(u.turn),q=Math.sin(u.turn),[l,w]=T.house;stage.map.parts.plants?.userData.mow?.((x,z)=>Math.abs((x-u.x)*c-(z-u.z)*q)<l/2+3&&Math.abs((x-u.x)*q+(z-u.z)*c)<w/2+3);if(own||visible(match,u,side))fx.dust(u.x,u.z,22,l*.16)}
-  else if(e.kind==='built'&&own){tell(`${spec(u).name[side]} ready`);cardKey=''}
-  else if(e.kind==='learnt'&&e.side===side)tell(e.what==='flags'?'Rifle squads can now take oil wells':`${UPGRADES[e.what].name}: ready`)
-  else if(e.kind==='paid'&&e.side===side)hud.pay(e.x,e.z,e.oil?`+${e.sum} oil`:'+$'+e.sum)
-  else if(e.kind==='taking'&&e.side===side){hud.ping(s.x,s.z);tell(`The enemy is taking your ${name(s)}`,true)}
-  else if(e.kind==='taken'){if(e.side===side)tell(`You hold the ${name(s)}`);else if(s.lastSide===side){hud.ping(s.x,s.z);tell(`You lost the ${name(s)}`,true)}s.lastSide=e.side}
-  else if(e.kind==='aboard'&&own){cardKey=''}
-  else if(e.kind==='grown'&&own){tell(`Airfield: ${GROWN[u.size].toLowerCase()}`);cardKey=''}
-  else if(e.kind==='took-off'||e.kind==='landed'){if(own||visible(match,u,side)){fx.dust(u.x,u.z,LOW?6:14,1.5)}}
-  else if(e.kind==='crash'){if(own||visible(match,u,side)||true)fx.explode(army.middle(u,A).clone(),1.5)}
-  else if(e.kind==='out'&&own&&!spec(u).plane){const T=spec(u);if(T.move==='air'?e.all:e.weapon===0){if(match.t-dry>8){dry=match.t;tell(T.move==='air'?match.units.some(h=>h.side===side&&h.type==='heliport'&&alive(h))?`${T.role} out of ammunition. It lands at the heliport`:`${T.role} out of ammunition, and there is no heliport`:`${T.role} out of ${T.weapons[0].kind==='missile'?'missiles':T.weapons[0].kind==='shell'?'shells':'ammunition'}. Press Rearm`,true)}hud.ping(u.x,u.z)}}
-  else if(e.kind==='full'&&own&&spec(u).move==='air')tell(`${spec(u).plane?spec(u).name[side]:spec(u).role} rearmed`)
-  else if(e.kind==='made'&&own&&spec(u).plane)tell(`${spec(u).name[side]} ready in its hangar`)
-  else if(e.kind==='mended'&&own)tell(`${spec(u).role} repaired`)
-  else if(e.kind==='sent'&&own)tell('The drone is on its way')
-  else if(e.kind==='over'&&own)tell(`The drone is there. It stays ${SPY.over} seconds`)
-  else if(e.kind==='home'&&own)tell('The drone is flying home')
-  else if(e.kind==='unpacked'&&own){tell('Unpacking the command centre');if(laying?.by===e.from)stopLaying();if(chosen.has(e.from))chosen=new Set([e.id])}
-  else if(e.kind==='empty'&&own){hud.ping(u.x,u.z);tell('A supply truck has nothing left to fetch',true)}}
+let warned = -99,
+  dry = -99;
+const A = new THREE.Vector3(),
+  B = new THREE.Vector3();
+function hear() {
+  for (const e of match.events.splice(0)) {
+    if (e.kind === 'shot') {
+      const u = match.byId.get(e.from),
+        t = match.byId.get(e.to);
+      if (!u || !t) continue;
+      if (visible(match, u, side) || visible(match, t, side)) fx.shot(e, army.muzzle(u, A), army.middle(t, B));
+      if (e.times >= 1.3 && u.side === side && chosen.has(u.id) && t.side !== side)
+        hud.pay(t.x, t.z, `${e.zone} × ${e.times}`, e.time);
+      if (t.side === side && match.t - warned > 14) {
+        const v = stage.v,
+          far = Math.hypot(t.x - v.x, t.z - v.z) > reach(v.zoom) * 0.9;
+        if (far || spec(t).house) {
+          warned = match.t;
+          hud.ping(t.x, t.z);
+          tell(
+            spec(t).house ? `Your ${spec(t).name[side].toLowerCase()} is under attack` : `${spec(t).role} under attack`,
+            true,
+          );
+        }
+      }
+    } else if (e.kind === 'death') {
+      const u = match.byId.get(e.id),
+        T = spec(u);
+      if (T.men) continue;
+      if (!visible(match, u, side) && u.side !== side) continue;
+      const l = army.look(u);
+      fx.explode(army.middle(u, A).clone(), T.house ? 3 : T.move === 'air' ? 1 : 1.15);
+      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 400 : 60, T.house ? 2.4 : 1);
+      if (u.side === side) {
+        hud.ping(u.x, u.z);
+        tell(`${T.house ? T.name[side] : T.role} lost`, true);
+      }
+    } else news(e);
+  }
+}
+const name = s => s.name[0].toLowerCase() + s.name.slice(1);
+function news(e) {
+  const u = match.byId.get(e.id),
+    s = match.sites[e.site],
+    own = u?.side === side;
+  if (e.kind === 'no') {
+    if (e.side === side) tell(e.why, true);
+  } else if (e.kind === 'placed') {
+    const T = spec(u),
+      c = Math.cos(u.turn),
+      q = Math.sin(u.turn),
+      [l, w] = T.house;
+    stage.map.parts.plants?.userData.mow?.(
+      (x, z) =>
+        Math.abs((x - u.x) * c - (z - u.z) * q) < l / 2 + 3 && Math.abs((x - u.x) * q + (z - u.z) * c) < w / 2 + 3,
+    );
+    if (own || visible(match, u, side)) fx.dust(u.x, u.z, 22, l * 0.16);
+  } else if (e.kind === 'built' && own) {
+    tell(`${spec(u).name[side]} ready`);
+    cardKey = '';
+  } else if (e.kind === 'learnt' && e.side === side)
+    tell(e.what === 'flags' ? 'Rifle squads can now take oil wells' : `${UPGRADES[e.what].name}: ready`);
+  else if (e.kind === 'paid' && e.side === side) hud.pay(e.x, e.z, e.oil ? `+${e.sum} oil` : '+$' + e.sum);
+  else if (e.kind === 'taking' && e.side === side) {
+    hud.ping(s.x, s.z);
+    tell(`The enemy is taking your ${name(s)}`, true);
+  } else if (e.kind === 'taken') {
+    if (e.side === side) tell(`You hold the ${name(s)}`);
+    else if (s.lastSide === side) {
+      hud.ping(s.x, s.z);
+      tell(`You lost the ${name(s)}`, true);
+    }
+    s.lastSide = e.side;
+  } else if (e.kind === 'aboard' && own) {
+    cardKey = '';
+  } else if (e.kind === 'grown' && own) {
+    tell(`Airfield: ${GROWN[u.size].toLowerCase()}`);
+    cardKey = '';
+  } else if (e.kind === 'took-off' || e.kind === 'landed') {
+    if (own || visible(match, u, side)) {
+      fx.dust(u.x, u.z, LOW ? 6 : 14, 1.5);
+    }
+  } else if (e.kind === 'crash') {
+    if (own || visible(match, u, side) || true) fx.explode(army.middle(u, A).clone(), 1.5);
+  } else if (e.kind === 'out' && own && !spec(u).plane) {
+    const T = spec(u);
+    if (T.move === 'air' ? e.all : e.weapon === 0) {
+      if (match.t - dry > 8) {
+        dry = match.t;
+        tell(
+          T.move === 'air'
+            ? match.units.some(h => h.side === side && h.type === 'heliport' && alive(h))
+              ? `${T.role} out of ammunition. It lands at the heliport`
+              : `${T.role} out of ammunition, and there is no heliport`
+            : `${T.role} out of ${T.weapons[0].kind === 'missile' ? 'missiles' : T.weapons[0].kind === 'shell' ? 'shells' : 'ammunition'}. Press Rearm`,
+          true,
+        );
+      }
+      hud.ping(u.x, u.z);
+    }
+  } else if (e.kind === 'full' && own && spec(u).move === 'air')
+    tell(`${spec(u).plane ? spec(u).name[side] : spec(u).role} rearmed`);
+  else if (e.kind === 'made' && own && spec(u).plane) tell(`${spec(u).name[side]} ready in its hangar`);
+  else if (e.kind === 'mended' && own) tell(`${spec(u).role} repaired`);
+  else if (e.kind === 'sent' && own) tell('The drone is on its way');
+  else if (e.kind === 'over' && own) tell(`The drone is there. It stays ${SPY.over} seconds`);
+  else if (e.kind === 'home' && own) tell('The drone is flying home');
+  else if (e.kind === 'unpacked' && own) {
+    tell('Unpacking the command centre');
+    if (laying?.by === e.from) stopLaying();
+    if (chosen.has(e.from)) chosen = new Set([e.id]);
+  } else if (e.kind === 'empty' && own) {
+    hud.ping(u.x, u.z);
+    tell('A supply truck has nothing left to fetch', true);
+  }
+}
 
 // ---------- the player's hands
-const mouse={x:0,y:0,on:false,mode:'',box:null,over:0},keys=new Set(),groups=[],ray=new THREE.Vector3(),eye=new THREE.Vector3();
+const mouse = { x: 0, y: 0, on: false, mode: '', box: null, over: 0 },
+  keys = new Set(),
+  groups = [],
+  ray = new THREE.Vector3(),
+  eye = new THREE.Vector3();
 // the place on the ground under a point of the screen
-function under(x,y){const C=stage.camera;C.updateMatrixWorld();eye.setFromMatrixPosition(C.matrixWorld);ray.set(x/innerWidth*2-1,1-y/innerHeight*2,.5).unproject(C).sub(eye).normalize();let a=0,b=0;const over=t=>eye.y+ray.y*t-floor(eye.x+ray.x*t,eye.z+ray.z*t);for(let t=1;t<6000;t+=Math.max(1.2,over(t)*.45)){if(over(t)<=0){b=t;break}a=t}if(!b)return null;for(let i=0;i<14;i++){const m=(a+b)/2;if(over(m)>0)a=m;else b=m}return[eye.x+ray.x*b,eye.z+ray.z*b]}
-const mine=()=>match.units.filter(u=>chosen.has(u.id)&&alive(u)&&spec(u).move).map(u=>u.id);
-function give(o){const ids=mine();if(!ids.length)return false;order(match,side,{...o,ids});return true}
-function send(x,y,kind){const one=[...chosen].map(i=>match.byId.get(i)).find(u=>spec(u).house),site=hud.site(x,y,match);
+function under(x, y) {
+  const C = stage.camera;
+  C.updateMatrixWorld();
+  eye.setFromMatrixPosition(C.matrixWorld);
+  ray
+    .set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5)
+    .unproject(C)
+    .sub(eye)
+    .normalize();
+  let a = 0,
+    b = 0;
+  const over = t => eye.y + ray.y * t - floor(eye.x + ray.x * t, eye.z + ray.z * t);
+  for (let t = 1; t < 6000; t += Math.max(1.2, over(t) * 0.45)) {
+    if (over(t) <= 0) {
+      b = t;
+      break;
+    }
+    a = t;
+  }
+  if (!b) return null;
+  for (let i = 0; i < 14; i++) {
+    const m = (a + b) / 2;
+    if (over(m) > 0) a = m;
+    else b = m;
+  }
+  return [eye.x + ray.x * b, eye.z + ray.z * b];
+}
+const mine = () => match.units.filter(u => chosen.has(u.id) && alive(u) && spec(u).move).map(u => u.id);
+function give(o) {
+  const ids = mine();
+  if (!ids.length) return false;
+  order(match, side, { ...o, ids });
+  return true;
+}
+function send(x, y, kind) {
+  const one = [...chosen].map(i => match.byId.get(i)).find(u => spec(u).house),
+    site = hud.site(x, y, match);
   // a building was picked: this is where its new units meet
-  if(one&&!mine().length){const p=site&&one.type==='supply'?[site.x,site.z]:under(x,y);if(p&&(spec(one).makes.length||one.type==='repair')){order(match,side,{kind:'rally',from:one.id,x:p[0],z:p[1],...(site?{site:site.i}:{})});hud.call(...p)}return}
-  const us=mine().map(i=>match.byId.get(i)),ids=t=>us.filter(u=>u.type===t).map(u=>u.id);
-  if(site&&kind==='move'){const go=site.kind==='cache'?ids('truck'):site.side===side?[]:ids('squad');if(go.length){order(match,side,{kind:site.kind==='cache'?'gather':'capture',ids:go,site:site.i});hud.call(site.x,site.z);return}}
+  if (one && !mine().length) {
+    const p = site && one.type === 'supply' ? [site.x, site.z] : under(x, y);
+    if (p && (spec(one).makes.length || one.type === 'repair')) {
+      order(match, side, { kind: 'rally', from: one.id, x: p[0], z: p[1], ...(site ? { site: site.i } : {}) });
+      hud.call(...p);
+    }
+    return;
+  }
+  const us = mine().map(i => match.byId.get(i)),
+    ids = t => us.filter(u => u.type === t).map(u => u.id);
+  if (site && kind === 'move') {
+    const go = site.kind === 'cache' ? ids('truck') : site.side === side ? [] : ids('squad');
+    if (go.length) {
+      order(match, side, { kind: site.kind === 'cache' ? 'gather' : 'capture', ids: go, site: site.i });
+      hud.call(site.x, site.z);
+      return;
+    }
+  }
   // soldiers into a carrier, planes back to their airfield
-  const mate=kind==='move'&&hud.at(x,y,side);if(mate&&carries(mate)&&us.some(u=>spec(u).move==='soldier'&&u!==mate)){order(match,side,{kind:'load',ids:us.filter(u=>spec(u).move==='soldier').map(u=>u.id),target:mate.id});hud.call(mate.x,mate.z);return}if(mate?.type==='airfield'&&us.some(u=>spec(u).plane)){order(match,side,{kind:'home',ids:us.filter(u=>spec(u).plane).map(u=>u.id)});hud.call(mate.x,mate.z);return}
-  const own=ids('engineer').length&&hud.at(x,y,side);if(own&&spec(own).house&&(!done(own)||own.health<spec(own).health)){order(match,side,{kind:'work',ids:ids('engineer'),target:own.id});hud.call(own.x,own.z);return}
-  const bay=us.some(u=>spec(u).move==='vehicle')&&hud.at(x,y,side);if(bay&&bay.type==='repair'&&done(bay)&&kind==='move'){order(match,side,{kind:'mend',ids:us.map(u=>u.id),target:bay.id});hud.call(bay.x,bay.z);return}
-  const foe=hud.at(x,y,1-side);if(foe){if(give({kind:'attack',target:foe.id}))hud.call(foe.x,foe.z,true);return}const p=under(x,y);if(p&&Math.max(Math.abs(p[0]),Math.abs(p[1]))<SIZE/2+20&&give({kind,x:p[0],z:p[1]}))hud.call(p[0],p[1],kind==='advance')}
+  const mate = kind === 'move' && hud.at(x, y, side);
+  if (mate && carries(mate) && us.some(u => spec(u).move === 'soldier' && u !== mate)) {
+    order(match, side, {
+      kind: 'load',
+      ids: us.filter(u => spec(u).move === 'soldier').map(u => u.id),
+      target: mate.id,
+    });
+    hud.call(mate.x, mate.z);
+    return;
+  }
+  if (mate?.type === 'airfield' && us.some(u => spec(u).plane)) {
+    order(match, side, { kind: 'home', ids: us.filter(u => spec(u).plane).map(u => u.id) });
+    hud.call(mate.x, mate.z);
+    return;
+  }
+  const own = ids('engineer').length && hud.at(x, y, side);
+  if (own && spec(own).house && (!done(own) || own.health < spec(own).health)) {
+    order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
+    hud.call(own.x, own.z);
+    return;
+  }
+  const bay = us.some(u => spec(u).move === 'vehicle') && hud.at(x, y, side);
+  if (bay && bay.type === 'repair' && done(bay) && kind === 'move') {
+    order(match, side, { kind: 'mend', ids: us.map(u => u.id), target: bay.id });
+    hud.call(bay.x, bay.z);
+    return;
+  }
+  const foe = hud.at(x, y, 1 - side);
+  if (foe) {
+    if (give({ kind: 'attack', target: foe.id })) hud.call(foe.x, foe.z, true);
+    return;
+  }
+  const p = under(x, y);
+  if (p && Math.max(Math.abs(p[0]), Math.abs(p[1])) < SIZE / 2 + 20 && give({ kind, x: p[0], z: p[1] }))
+    hud.call(p[0], p[1], kind === 'advance');
+}
 // patrol wants two points, circle a middle and how far out, guard one place or unit
-let first=null;const DUTY=['patrol','circle','guard'];
-function watchAt(x,y){const p=under(x,y),kind=mouse.mode;if(kind==='guard'){const u=hud.at(x,y,side),s=!u&&hud.site(x,y,match);if(u||s||p){if(give(u?{kind,target:u.id}:s?{kind,x:s.x,z:s.z}:{kind,x:p[0],z:p[1]}))hud.call(...(u?[u.x,u.z]:s?[s.x,s.z]:p))}arm(kind);return}
-  if(!p)return;if(!first){first=p;tell(kind==='patrol'?'Now the second point':'Now how far out');return}if(kind==='patrol')give({kind,a:first,b:p});else give({kind,x:first[0],z:first[1],r:reachOf(p)});hud.call(...p);arm(kind)}
-const reachOf=p=>Math.max(SMALL,Math.min(LARGE,Math.hypot(p[0]-first[0],p[1]-first[1])));
-const planned=()=>{if(!DUTY.includes(mouse.mode))return null;const to=mouse.on?under(mouse.x,mouse.y):null;return{kind:mouse.mode,a:first,to,r:first&&to?reachOf(to):0}};
-const scout=(x,z)=>{order(match,side,{kind:'spy',x,z});hud.call(x,z)};
-const arm=m=>{mouse.mode=mouse.mode===m?'':m;first=null;for(const b of all('#acts [aria-pressed]'))b.setAttribute('aria-pressed',String(b.dataset.a===mouse.mode));for(const b of all('#orders [aria-pressed]'))b.setAttribute('aria-pressed',String(b.dataset.o===mouse.mode))};
-let lastTap=0,lastType='';function pick(x,y,add){const u=hud.at(x,y,side),now=performance.now();if(!u){return false}if(now-lastTap<380&&lastType===u.type&&spec(u).move){chosen=new Set(hud.inside({x0:0,y0:0,x1:innerWidth,y1:innerHeight},side).filter(o=>o.type===u.type).map(o=>o.id));lastTap=0;return true}lastTap=now;lastType=u.type;
-  if(add){if(chosen.has(u.id))chosen.delete(u.id);else chosen.add(u.id)}else chosen=new Set([u.id]);return true}
-const command={build(){const all=match.units.filter(u=>u.side===side&&alive(u)&&u.type==='engineer'),u=all.find(u=>u.order.kind==='idle')||all[0];if(laying)stopLaying();if(u)chosen=new Set([u.id]);else tell('Make engineers at the command centre first',true)},all(){chosen=new Set(match.units.filter(u=>u.side===side&&alive(u)&&!u.in&&!spec(u).plane&&spec(u).weapons.length).map(u=>u.id))},box(){arm('box')},advance(){if(mine().length)arm('advance')},hold(){give({kind:'hold'})},stop(){give({kind:'stop'})},rearm(){give({kind:'rearm'})},mend(){give({kind:'mend'})},load(){give({kind:'load'})},unload(){give({kind:'unload'})},home(){give({kind:'home'})}};
-for(const k of DUTY)command[k]=()=>{if(mine().length){arm(k);if(mouse.mode)tell(k==='patrol'?'Pick the first point':k==='circle'?'Pick the middle':'Pick what to guard')}};
-for(const b of all('#orders button'))b.onclick=()=>{if(running())command[b.dataset.o]();b.blur()};
+let first = null;
+const DUTY = ['patrol', 'circle', 'guard'];
+function watchAt(x, y) {
+  const p = under(x, y),
+    kind = mouse.mode;
+  if (kind === 'guard') {
+    const u = hud.at(x, y, side),
+      s = !u && hud.site(x, y, match);
+    if (u || s || p) {
+      if (give(u ? { kind, target: u.id } : s ? { kind, x: s.x, z: s.z } : { kind, x: p[0], z: p[1] }))
+        hud.call(...(u ? [u.x, u.z] : s ? [s.x, s.z] : p));
+    }
+    arm(kind);
+    return;
+  }
+  if (!p) return;
+  if (!first) {
+    first = p;
+    tell(kind === 'patrol' ? 'Now the second point' : 'Now how far out');
+    return;
+  }
+  if (kind === 'patrol') give({ kind, a: first, b: p });
+  else give({ kind, x: first[0], z: first[1], r: reachOf(p) });
+  hud.call(...p);
+  arm(kind);
+}
+const reachOf = p => Math.max(SMALL, Math.min(LARGE, Math.hypot(p[0] - first[0], p[1] - first[1])));
+const planned = () => {
+  if (!DUTY.includes(mouse.mode)) return null;
+  const to = mouse.on ? under(mouse.x, mouse.y) : null;
+  return { kind: mouse.mode, a: first, to, r: first && to ? reachOf(to) : 0 };
+};
+const scout = (x, z) => {
+  order(match, side, { kind: 'spy', x, z });
+  hud.call(x, z);
+};
+const arm = m => {
+  mouse.mode = mouse.mode === m ? '' : m;
+  first = null;
+  for (const b of all('#acts [aria-pressed]')) b.setAttribute('aria-pressed', String(b.dataset.a === mouse.mode));
+  for (const b of all('#orders [aria-pressed]')) b.setAttribute('aria-pressed', String(b.dataset.o === mouse.mode));
+};
+let lastTap = 0,
+  lastType = '';
+function pick(x, y, add) {
+  const u = hud.at(x, y, side),
+    now = performance.now();
+  if (!u) {
+    return false;
+  }
+  if (now - lastTap < 380 && lastType === u.type && spec(u).move) {
+    chosen = new Set(
+      hud
+        .inside({ x0: 0, y0: 0, x1: innerWidth, y1: innerHeight }, side)
+        .filter(o => o.type === u.type)
+        .map(o => o.id),
+    );
+    lastTap = 0;
+    return true;
+  }
+  lastTap = now;
+  lastType = u.type;
+  if (add) {
+    if (chosen.has(u.id)) chosen.delete(u.id);
+    else chosen.add(u.id);
+  } else chosen = new Set([u.id]);
+  return true;
+}
+const command = {
+  build() {
+    const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer'),
+      u = all.find(u => u.order.kind === 'idle') || all[0];
+    if (laying) stopLaying();
+    if (u) chosen = new Set([u.id]);
+    else tell('Make engineers at the command centre first', true);
+  },
+  all() {
+    chosen = new Set(
+      match.units
+        .filter(u => u.side === side && alive(u) && !u.in && !spec(u).plane && spec(u).weapons.length)
+        .map(u => u.id),
+    );
+  },
+  box() {
+    arm('box');
+  },
+  advance() {
+    if (mine().length) arm('advance');
+  },
+  hold() {
+    give({ kind: 'hold' });
+  },
+  stop() {
+    give({ kind: 'stop' });
+  },
+  rearm() {
+    give({ kind: 'rearm' });
+  },
+  mend() {
+    give({ kind: 'mend' });
+  },
+  load() {
+    give({ kind: 'load' });
+  },
+  unload() {
+    give({ kind: 'unload' });
+  },
+  home() {
+    give({ kind: 'home' });
+  },
+};
+for (const k of DUTY)
+  command[k] = () => {
+    if (mine().length) {
+      arm(k);
+      if (mouse.mode)
+        tell(k === 'patrol' ? 'Pick the first point' : k === 'circle' ? 'Pick the middle' : 'Pick what to guard');
+    }
+  };
+for (const b of all('#orders button'))
+  b.onclick = () => {
+    if (running()) command[b.dataset.o]();
+    b.blur();
+  };
 
-function hands(cv){const P=new Map();let how='',start=null,pd=0,pa=0;const T=()=>stage.t,drag=(dx,dy)=>{const m=reach(T().zoom)*.0011*1.05;stage.pan(dx*m,dy*m*1.35)};cv.oncontextmenu=e=>e.preventDefault();
-  cv.addEventListener('wheel',e=>{e.preventDefault();if(!running())return;const d=-Math.sign(e.deltaY)*Math.min(.05,Math.abs(e.deltaY)*.0006),b=d>0&&under(e.clientX,e.clientY),t=T(),z=t.zoom;t.zoom=Math.max(.12,Math.min(.8,z+d));if(b){const k=Math.min(.35,(t.zoom-z)*7);t.x+=(b[0]-t.x)*k;t.z+=(b[1]-t.z)*k}},{passive:false});
-  cv.addEventListener('pointerdown',e=>{if(!running())return;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=pa=0;if(P.size>1){how='pinch';mouse.box=null;return}start=[e.clientX,e.clientY,e.button,false];const finger=e.pointerType==='touch';how=e.button===2?'turn':e.button===1?'pan':finger&&mouse.mode!=='box'?'pan':laying?'pan':'box'});
-  cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=e.pointerType==='mouse';if(laying&&mouse.on&&how!=='turn')put(e.clientX,e.clientY);const p=P.get(e.pointerId);if(!p||!running())return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
-    if(how==='pinch'){if(P.size<2)return;const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=Math.atan2(b[1]-a[1],b[0]-a[0]);if(pd){T().zoom=Math.max(.12,Math.min(.8,T().zoom+(d-pd)*.0022));let q=r-pa;if(q>Math.PI)q-=2*Math.PI;if(q<-Math.PI)q+=2*Math.PI;T().yaw+=q;drag(dx/2,dy/2)}pd=d;pa=r;return}
-    if(!start)return;if(!start[3]&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<(e.pointerType==='touch'?10:5))return;start[3]=true;if(how==='pan')drag(dx,dy);else if(how==='turn')stage.turn(dx,dy);else mouse.box={on:true,x0:start[0],y0:start[1],x1:e.clientX,y1:e.clientY}});
-  const up=(e,lost)=>{if(!P.delete(e.pointerId))return;const s=start,b=mouse.box;if(how==='pinch'){if(!P.size)how='';start=null;return}start=null;mouse.box=null;how='';if(lost||!s||!running())return;const x=e.clientX,y=e.clientY,finger=e.pointerType==='touch';
-    if(laying&&!s[3]){if(s[2]===2)stopLaying();else if(s[2]===0){put(x,y);if(!finger)raise()}return}
-    if(s[3]){if(b){const got=hud.inside(b,side).map(u=>u.id);if(got.length||!e.shiftKey)chosen=new Set([...(e.shiftKey?chosen:[]),...got]);if(mouse.mode==='box')arm('box')}return}
-    if(s[2]===2){if(mouse.mode)arm(mouse.mode);else send(x,y,'move');return}if(s[2]===1)return;
-    if(DUTY.includes(mouse.mode)){watchAt(x,y);return}
-    if(mouse.mode==='spy'){const p=under(x,y);if(p)scout(...p);arm('spy');return}if(mouse.mode==='meet'){send(x,y,'move');arm('meet');return}if(mouse.mode==='advance'){send(x,y,'advance');arm('advance');return}if(mouse.mode==='box'){arm('box')}
+function hands(cv) {
+  const P = new Map();
+  let how = '',
+    start = null,
+    pd = 0,
+    pa = 0;
+  const T = () => stage.t,
+    drag = (dx, dy) => {
+      const m = reach(T().zoom) * 0.0011 * 1.05;
+      stage.pan(dx * m, dy * m * 1.35);
+    };
+  cv.oncontextmenu = e => e.preventDefault();
+  cv.addEventListener(
+    'wheel',
+    e => {
+      e.preventDefault();
+      if (!running()) return;
+      const d = -Math.sign(e.deltaY) * Math.min(0.05, Math.abs(e.deltaY) * 0.0006),
+        b = d > 0 && under(e.clientX, e.clientY),
+        t = T(),
+        z = t.zoom;
+      t.zoom = Math.max(0.12, Math.min(0.8, z + d));
+      if (b) {
+        const k = Math.min(0.35, (t.zoom - z) * 7);
+        t.x += (b[0] - t.x) * k;
+        t.z += (b[1] - t.z) * k;
+      }
+    },
+    { passive: false },
+  );
+  cv.addEventListener('pointerdown', e => {
+    if (!running()) return;
+    cv.setPointerCapture(e.pointerId);
+    P.set(e.pointerId, [e.clientX, e.clientY]);
+    pd = pa = 0;
+    if (P.size > 1) {
+      how = 'pinch';
+      mouse.box = null;
+      return;
+    }
+    start = [e.clientX, e.clientY, e.button, false];
+    const finger = e.pointerType === 'touch';
+    how =
+      e.button === 2
+        ? 'turn'
+        : e.button === 1
+          ? 'pan'
+          : finger && mouse.mode !== 'box'
+            ? 'pan'
+            : laying
+              ? 'pan'
+              : 'box';
+  });
+  cv.addEventListener('pointermove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.on = e.pointerType === 'mouse';
+    if (laying && mouse.on && how !== 'turn') put(e.clientX, e.clientY);
+    const p = P.get(e.pointerId);
+    if (!p || !running()) return;
+    const dx = e.clientX - p[0],
+      dy = e.clientY - p[1];
+    p[0] = e.clientX;
+    p[1] = e.clientY;
+    if (how === 'pinch') {
+      if (P.size < 2) return;
+      const [a, b] = [...P.values()],
+        d = Math.hypot(a[0] - b[0], a[1] - b[1]),
+        r = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      if (pd) {
+        T().zoom = Math.max(0.12, Math.min(0.8, T().zoom + (d - pd) * 0.0022));
+        let q = r - pa;
+        if (q > Math.PI) q -= 2 * Math.PI;
+        if (q < -Math.PI) q += 2 * Math.PI;
+        T().yaw += q;
+        drag(dx / 2, dy / 2);
+      }
+      pd = d;
+      pa = r;
+      return;
+    }
+    if (!start) return;
+    if (!start[3] && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < (e.pointerType === 'touch' ? 10 : 5))
+      return;
+    start[3] = true;
+    if (how === 'pan') drag(dx, dy);
+    else if (how === 'turn') stage.turn(dx, dy);
+    else mouse.box = { on: true, x0: start[0], y0: start[1], x1: e.clientX, y1: e.clientY };
+  });
+  const up = (e, lost) => {
+    if (!P.delete(e.pointerId)) return;
+    const s = start,
+      b = mouse.box;
+    if (how === 'pinch') {
+      if (!P.size) how = '';
+      start = null;
+      return;
+    }
+    start = null;
+    mouse.box = null;
+    how = '';
+    if (lost || !s || !running()) return;
+    const x = e.clientX,
+      y = e.clientY,
+      finger = e.pointerType === 'touch';
+    if (laying && !s[3]) {
+      if (s[2] === 2) stopLaying();
+      else if (s[2] === 0) {
+        put(x, y);
+        if (!finger) raise();
+      }
+      return;
+    }
+    if (s[3]) {
+      if (b) {
+        const got = hud.inside(b, side).map(u => u.id);
+        if (got.length || !e.shiftKey) chosen = new Set([...(e.shiftKey ? chosen : []), ...got]);
+        if (mouse.mode === 'box') arm('box');
+      }
+      return;
+    }
+    if (s[2] === 2) {
+      if (mouse.mode) arm(mouse.mode);
+      else send(x, y, 'move');
+      return;
+    }
+    if (s[2] === 1) return;
+    if (DUTY.includes(mouse.mode)) {
+      watchAt(x, y);
+      return;
+    }
+    if (mouse.mode === 'spy') {
+      const p = under(x, y);
+      if (p) scout(...p);
+      arm('spy');
+      return;
+    }
+    if (mouse.mode === 'meet') {
+      send(x, y, 'move');
+      arm('meet');
+      return;
+    }
+    if (mouse.mode === 'advance') {
+      send(x, y, 'advance');
+      arm('advance');
+      return;
+    }
+    if (mouse.mode === 'box') {
+      arm('box');
+    }
     // a finger has no right button: a tap on a cache, a well or a building that needs work gives the order
-    if(finger&&mine().length){const near=hud.at(x,y,side),b=near&&spec(near).house&&(!done(near)||near.health<spec(near).health)&&mine().some(i=>match.byId.get(i).type==='engineer')||near?.type==='repair'&&done(near)&&mine().some(i=>spec(match.byId.get(i)).move==='vehicle');if(b||!near&&hud.site(x,y,match)){send(x,y,'move');return}}
-    if(pick(x,y,e.shiftKey))return;if(finger&&mine().length)send(x,y,'move');else{const o=hud.site(x,y,match);if(o)tell(o.kind==='cache'?`${o.name}: ${o.left?'$'+o.left.toLocaleString('en')+' left':'empty'}`:`${o.name}: ${o.flag[side]<0?'nobody holds it':o.flag[side]===side?'yours':'held by the enemy'}`);if(!e.shiftKey)chosen.clear()}};
-  cv.addEventListener('pointerup',e=>up(e));cv.addEventListener('pointercancel',e=>up(e,true));document.addEventListener('pointerleave',()=>mouse.on=false);
-  const mini=$('mini');let held=false;const go=e=>{const[x,z]=hud.place(e,side);T().x=x;T().z=z};mini.oncontextmenu=e=>e.preventDefault();mini.addEventListener('pointerdown',e=>{if(!running())return;mini.setPointerCapture(e.pointerId);if(mouse.mode==='spy'){if(e.button!==2)scout(...hud.place(e,side));arm('spy');return}if(e.button===2||mouse.mode==='advance'){const[x,z]=hud.place(e,side),k=mouse.mode==='advance'?'advance':'move';if(give({kind:k,x,z}))hud.call(x,z,k==='advance');if(mouse.mode)arm(mouse.mode);return}held=true;go(e)});mini.addEventListener('pointermove',e=>{mouse.on=false;if(held)go(e)});for(const n of['pointerup','pointercancel'])mini.addEventListener(n,()=>held=false);
-  addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sheet').hidden){sheet();return}if(mode==='panel'||mode==='menu'&&panel!=='home')show('back');else if(mode==='play'){if(laying)stopLaying();else if(mouse.mode)arm(mouse.mode);else pause($('paused').hidden)}return}if(!$('sheet').hidden)return;if(!running()||e.altKey||e.metaKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;
-    if(/^[1-9]$/.test(k)){e.preventDefault();if(e.ctrlKey){groups[k]=mine();tell(`Group ${k} saved`)}else if(groups[k]){const us=groups[k].filter(i=>alive(match.byId.get(i)));if(us.length&&us.length===chosen.size&&us.every(i=>chosen.has(i))){const u=match.byId.get(us[0]);T().x=u.x;T().z=u.z}chosen=new Set(us)}return}if(e.ctrlKey)return;
-    const is=a=>k===KEY(a)&&k;if([' ','Tab'].includes(k)||/^F\d/.test(k)&&(is('wiki')||is('tuning')))e.preventDefault();if(is('army'))command.all();else if(is('build'))command.build();else if(is('turn')&&laying)turnIt();else if(is('attack'))command.advance();else if(is('hold'))command.hold();else if(is('stop'))command.stop();else if(is('rearm'))command.rearm();else if(DUTY.some(is))command[DUTY.find(is)]();else if(is('load'))command.load();else if(is('unload'))command.unload();else if(is('home'))command.home();else if(is('wiki'))sheet('wiki',about());else if(is('tuning'))sheet('tune',about());else if(is('zoomIn')||KEY('zoomIn')==='+'&&k==='=')T().zoom=Math.min(.8,T().zoom+.05);else if(is('zoomOut'))T().zoom=Math.max(.12,T().zoom-.05);else keys.add(k)});
-  addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));addEventListener('blur',()=>{keys.clear();mouse.on=false})}
-function travel(dt){const on=(...k)=>k.some(k=>keys.has(k))?1:0,E=3,edge=set.edge==='on'&&mouse.on&&!mouse.box;let f=on(KEY('up'),'ArrowUp')-on(KEY('down'),'ArrowDown'),g=on(KEY('right'),'ArrowRight')-on(KEY('left'),'ArrowLeft');if(edge){if(mouse.y<=E)f=1;if(mouse.y>=innerHeight-1-E)f=-1;if(mouse.x<=E)g=-1;if(mouse.x>=innerWidth-1-E)g=1}
-  const s=Math.max(8,reach(stage.t.zoom)*.75)*dt*set.speed;if(f||g)stage.pan(-g*s,f*s);const r=on(KEY('turnRight'))-on(KEY('turnLeft'));if(r)stage.t.yaw+=r*dt*1.5}
+    if (finger && mine().length) {
+      const near = hud.at(x, y, side),
+        b =
+          (near &&
+            spec(near).house &&
+            (!done(near) || near.health < spec(near).health) &&
+            mine().some(i => match.byId.get(i).type === 'engineer')) ||
+          (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle'));
+      if (b || (!near && hud.site(x, y, match))) {
+        send(x, y, 'move');
+        return;
+      }
+    }
+    if (pick(x, y, e.shiftKey)) return;
+    if (finger && mine().length) send(x, y, 'move');
+    else {
+      const o = hud.site(x, y, match);
+      if (o)
+        tell(
+          o.kind === 'cache'
+            ? `${o.name}: ${o.left ? '$' + o.left.toLocaleString('en') + ' left' : 'empty'}`
+            : `${o.name}: ${o.flag[side] < 0 ? 'nobody holds it' : o.flag[side] === side ? 'yours' : 'held by the enemy'}`,
+        );
+      if (!e.shiftKey) chosen.clear();
+    }
+  };
+  cv.addEventListener('pointerup', e => up(e));
+  cv.addEventListener('pointercancel', e => up(e, true));
+  document.addEventListener('pointerleave', () => (mouse.on = false));
+  const mini = $('mini');
+  let held = false;
+  const go = e => {
+    const [x, z] = hud.place(e, side);
+    T().x = x;
+    T().z = z;
+  };
+  mini.oncontextmenu = e => e.preventDefault();
+  mini.addEventListener('pointerdown', e => {
+    if (!running()) return;
+    mini.setPointerCapture(e.pointerId);
+    if (mouse.mode === 'spy') {
+      if (e.button !== 2) scout(...hud.place(e, side));
+      arm('spy');
+      return;
+    }
+    if (e.button === 2 || mouse.mode === 'advance') {
+      const [x, z] = hud.place(e, side),
+        k = mouse.mode === 'advance' ? 'advance' : 'move';
+      if (give({ kind: k, x, z })) hud.call(x, z, k === 'advance');
+      if (mouse.mode) arm(mouse.mode);
+      return;
+    }
+    held = true;
+    go(e);
+  });
+  mini.addEventListener('pointermove', e => {
+    mouse.on = false;
+    if (held) go(e);
+  });
+  for (const n of ['pointerup', 'pointercancel']) mini.addEventListener(n, () => (held = false));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!$('sheet').hidden) {
+        sheet();
+        return;
+      }
+      if (mode === 'panel' || (mode === 'menu' && panel !== 'home')) show('back');
+      else if (mode === 'play') {
+        if (laying) stopLaying();
+        else if (mouse.mode) arm(mouse.mode);
+        else pause($('paused').hidden);
+      }
+      return;
+    }
+    if (!$('sheet').hidden) return;
+    if (!running() || e.altKey || e.metaKey) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (/^[1-9]$/.test(k)) {
+      e.preventDefault();
+      if (e.ctrlKey) {
+        groups[k] = mine();
+        tell(`Group ${k} saved`);
+      } else if (groups[k]) {
+        const us = groups[k].filter(i => alive(match.byId.get(i)));
+        if (us.length && us.length === chosen.size && us.every(i => chosen.has(i))) {
+          const u = match.byId.get(us[0]);
+          T().x = u.x;
+          T().z = u.z;
+        }
+        chosen = new Set(us);
+      }
+      return;
+    }
+    if (e.ctrlKey) return;
+    const is = a => k === KEY(a) && k;
+    if ([' ', 'Tab'].includes(k) || (/^F\d/.test(k) && (is('wiki') || is('tuning')))) e.preventDefault();
+    if (is('army')) command.all();
+    else if (is('build')) command.build();
+    else if (is('turn') && laying) turnIt();
+    else if (is('attack')) command.advance();
+    else if (is('hold')) command.hold();
+    else if (is('stop')) command.stop();
+    else if (is('rearm')) command.rearm();
+    else if (DUTY.some(is)) command[DUTY.find(is)]();
+    else if (is('load')) command.load();
+    else if (is('unload')) command.unload();
+    else if (is('home')) command.home();
+    else if (is('wiki')) sheet('wiki', about());
+    else if (is('tuning')) sheet('tune', about());
+    else if (is('zoomIn') || (KEY('zoomIn') === '+' && k === '=')) T().zoom = Math.min(0.8, T().zoom + 0.05);
+    else if (is('zoomOut')) T().zoom = Math.max(0.12, T().zoom - 0.05);
+    else keys.add(k);
+  });
+  addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
+  addEventListener('blur', () => {
+    keys.clear();
+    mouse.on = false;
+  });
+}
+function travel(dt) {
+  const on = (...k) => (k.some(k => keys.has(k)) ? 1 : 0),
+    E = 3,
+    edge = set.edge === 'on' && mouse.on && !mouse.box;
+  let f = on(KEY('up'), 'ArrowUp') - on(KEY('down'), 'ArrowDown'),
+    g = on(KEY('right'), 'ArrowRight') - on(KEY('left'), 'ArrowLeft');
+  if (edge) {
+    if (mouse.y <= E) f = 1;
+    if (mouse.y >= innerHeight - 1 - E) f = -1;
+    if (mouse.x <= E) g = -1;
+    if (mouse.x >= innerWidth - 1 - E) g = 1;
+  }
+  const s = Math.max(8, reach(stage.t.zoom) * 0.75) * dt * set.speed;
+  if (f || g) stage.pan(-g * s, f * s);
+  const r = on(KEY('turnRight')) - on(KEY('turnLeft'));
+  if (r) stage.t.yaw += r * dt * 1.5;
+}
 
 // ---------- every picture
-let lag=0,count=0,lift=0,corners=[];
-function frame(dt){const {v,t}=stage;
-  if(mode==='menu'||mode==='load'||mode==='panel'&&!think){drift+=dt;const p=pose();fast=Math.max(0,fast-dt);p.yaw=near(p.yaw,v.yaw);Object.assign(t,p)}
-  else if(running())travel(dt);
-  if(running()||mode==='over'||match.over&&mode==='play'){lag=Math.min(.35*haste,lag+dt*haste);while(lag>=DT){lag-=DT;army.remember();if(!asleep)think?.();step(match);hear()}if(match.over&&mode==='play'&&!ended)ended=2.6;if(ended&&mode==='play'&&(ended-=dt)<=0)finish()}
-  const live=mode==='play'||mode==='over';if(count%8===0)stage.map.parts.sites?.userData.show(match.sites.map(s=>({left:s.left/(s.full||1),flag:mode==='menu'?s.side:s.flag[side]})));army.ghost=laying&&live?{...laying,side}:null;if(laying&&count%6===0)check();
-  stage.frame(dt,()=>{{// on a phone held upright the menu covers the lower part, so the picture moves up
-    const want=!live&&tall()?panel==='setup'?.25:.1:0;lift+=(want-lift)*Math.min(1,dt*(live?20:5));const C=stage.camera;if(lift>.004)C.setViewOffset(innerWidth,innerHeight,0,innerHeight*lift,innerWidth,innerHeight);else if(C.view)C.clearViewOffset()}
-    stage.camera.updateMatrixWorld();const moved=army.update(stage.camera,running()||mode!=='play'?dt:0,think?lag/DT:1,think?side:set.side);if(moved&&(!LOW||count%3===0))stage.redraw();if($('paused').hidden)fx.update(dt,stage.camera,stage.r.domElement.height);count++;
-    if(live){if(mouse.on&&!mouse.box&&count%4===0){const u=hud.at(mouse.x,mouse.y);mouse.over=u&&u.side!==side&&chosen.size?u.id:0;stage.r.domElement.style.cursor=['advance','spy'].includes(mouse.mode)||mouse.over?'crosshair':u?'pointer':'default'}hud.draw(stage.camera,dt,{match,side,chosen,laying,spying:mouse.mode==='spy'&&mouse.on&&under(mouse.x,mouse.y),plan:planned(),box:{...(mouse.box||{}),over:mouse.over},far:reach(v.zoom)});
-      if(count%8===0){corners=[[0,0],[innerWidth,0],[innerWidth,innerHeight],[0,innerHeight]].map(p=>under(...p)||null);if(corners.some(c=>!c||Math.hypot(...c)>2600)){const y=innerHeight*.28;corners[0]=under(0,y);corners[1]=under(innerWidth,y)}corners=corners.filter(Boolean)}
-      hud.small(stage.camera,dt,{match,side,chosen,corners,laying});if(count%6===0){cards();$('clock').textContent=clock(match.t);const n=match.units.filter(u=>u.side===side&&alive(u)&&spec(u).move&&!spec(u).spy).length;const S=match.sides[side];$('money').textContent='$'+Math.floor(S.money).toLocaleString('en');$('oil').textContent=Math.floor(S.oil).toLocaleString('en')+' oil';$('power').textContent=innerWidth<700?`Power ${S.used}/${S.made}`:`Power ${S.used} of ${S.made}`;$('power').className=S.low?'bad':'';$('count').textContent=`${n} of ${MOST} units`;if(count%30===0)advise()}}else hud.draw(stage.camera,dt,{})});
-  if(hush&&(hush-=dt)<=0){hush=0;$('say').className=''}}
+let lag = 0,
+  count = 0,
+  lift = 0,
+  corners = [];
+function frame(dt) {
+  const { v, t } = stage;
+  if (mode === 'menu' || mode === 'load' || (mode === 'panel' && !think)) {
+    drift += dt;
+    const p = pose();
+    fast = Math.max(0, fast - dt);
+    p.yaw = near(p.yaw, v.yaw);
+    Object.assign(t, p);
+  } else if (running()) travel(dt);
+  if (running() || mode === 'over' || (match.over && mode === 'play')) {
+    lag = Math.min(0.35 * haste, lag + dt * haste);
+    while (lag >= DT) {
+      lag -= DT;
+      army.remember();
+      if (!asleep) think?.();
+      step(match);
+      hear();
+    }
+    if (match.over && mode === 'play' && !ended) ended = 2.6;
+    if (ended && mode === 'play' && (ended -= dt) <= 0) finish();
+  }
+  const live = mode === 'play' || mode === 'over';
+  if (count % 8 === 0)
+    stage.map.parts.sites?.userData.show(
+      match.sites.map(s => ({ left: s.left / (s.full || 1), flag: mode === 'menu' ? s.side : s.flag[side] })),
+    );
+  army.ghost = laying && live ? { ...laying, side } : null;
+  if (laying && count % 6 === 0) check();
+  stage.frame(dt, () => {
+    {
+      // on a phone held upright the menu covers the lower part, so the picture moves up
+      const want = !live && tall() ? (panel === 'setup' ? 0.25 : 0.1) : 0;
+      lift += (want - lift) * Math.min(1, dt * (live ? 20 : 5));
+      const C = stage.camera;
+      if (lift > 0.004) C.setViewOffset(innerWidth, innerHeight, 0, innerHeight * lift, innerWidth, innerHeight);
+      else if (C.view) C.clearViewOffset();
+    }
+    stage.camera.updateMatrixWorld();
+    const moved = army.update(
+      stage.camera,
+      running() || mode !== 'play' ? dt : 0,
+      think ? lag / DT : 1,
+      think ? side : set.side,
+    );
+    if (moved && (!LOW || count % 3 === 0)) stage.redraw();
+    if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height);
+    count++;
+    if (live) {
+      if (mouse.on && !mouse.box && count % 4 === 0) {
+        const u = hud.at(mouse.x, mouse.y);
+        mouse.over = u && u.side !== side && chosen.size ? u.id : 0;
+        stage.r.domElement.style.cursor =
+          ['advance', 'spy'].includes(mouse.mode) || mouse.over ? 'crosshair' : u ? 'pointer' : 'default';
+      }
+      hud.draw(stage.camera, dt, {
+        match,
+        side,
+        chosen,
+        laying,
+        spying: mouse.mode === 'spy' && mouse.on && under(mouse.x, mouse.y),
+        plan: planned(),
+        box: { ...(mouse.box || {}), over: mouse.over },
+        far: reach(v.zoom),
+      });
+      if (count % 8 === 0) {
+        corners = [
+          [0, 0],
+          [innerWidth, 0],
+          [innerWidth, innerHeight],
+          [0, innerHeight],
+        ].map(p => under(...p) || null);
+        if (corners.some(c => !c || Math.hypot(...c) > 2600)) {
+          const y = innerHeight * 0.28;
+          corners[0] = under(0, y);
+          corners[1] = under(innerWidth, y);
+        }
+        corners = corners.filter(Boolean);
+      }
+      hud.small(stage.camera, dt, { match, side, chosen, corners, laying });
+      if (count % 6 === 0) {
+        cards();
+        $('clock').textContent = clock(match.t);
+        const n = match.units.filter(u => u.side === side && alive(u) && spec(u).move && !spec(u).spy).length;
+        const S = match.sides[side];
+        $('money').textContent = '$' + Math.floor(S.money).toLocaleString('en');
+        $('oil').textContent = Math.floor(S.oil).toLocaleString('en') + ' oil';
+        $('power').textContent = innerWidth < 700 ? `Power ${S.used}/${S.made}` : `Power ${S.used} of ${S.made}`;
+        $('power').className = S.low ? 'bad' : '';
+        $('count').textContent = `${n} of ${MOST} units`;
+        if (count % 30 === 0) advise();
+      }
+    } else hud.draw(stage.camera, dt, {});
+  });
+  if (hush && (hush -= dt) <= 0) {
+    hush = 0;
+    $('say').className = '';
+  }
+}
 
-async function boot(){let n=0;const bar=$('load').querySelector('b'),up=x=>bar.style.width=x*100+'%';
-  stage=null;const s=await makeStage({cv:$('c'),LOW,only:(Q.get('only')||'ground,plants,buildings,props,bridge,dressing,smoke,sites').split(','),say:t=>$('note').textContent=t,step:()=>up(++n/COUNT*.6)});
-  const net=s.scene.getObjectByName('ground')?.geometry,drawn=net?skin(net,SIZE,height):height;floor=(x,z)=>stand(x,z,drawn);const ground=floor;army=makeArmy({scene:s.scene,low:LOW,ground,say:t=>$('note').textContent=t});fx=makeEffects({scene:s.scene,low:LOW,ground,overlay:s.overlay});hud=makeHud({sheet:$('over'),mini:$('mini'),army,ground,point:new THREE.Vector3()});stage=s;hands($('c'));parade();Object.assign(s.v,pose());Object.assign(s.t,s.v);
-  if(s.map.failed.length)$('note').textContent='Some of the map did not load: '+s.map.failed.join(', ');
-  if(!still)s.run(frame);const every=setInterval(()=>up(.6+.4*[...army.kinds.values()].filter(k=>k.ready).length/4),200);
+async function boot() {
+  let n = 0;
+  const bar = $('load').querySelector('b'),
+    up = x => (bar.style.width = x * 100 + '%');
+  stage = null;
+  const s = await makeStage({
+    cv: $('c'),
+    LOW,
+    only: (Q.get('only') || 'ground,plants,buildings,props,bridge,dressing,smoke,sites').split(','),
+    say: t => ($('note').textContent = t),
+    step: () => up((++n / COUNT) * 0.6),
+  });
+  const net = s.scene.getObjectByName('ground')?.geometry,
+    drawn = net ? skin(net, SIZE, height) : height;
+  floor = (x, z) => stand(x, z, drawn);
+  const ground = floor;
+  army = makeArmy({ scene: s.scene, low: LOW, ground, say: t => ($('note').textContent = t) });
+  fx = makeEffects({ scene: s.scene, low: LOW, ground, overlay: s.overlay });
+  hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
+  stage = s;
+  hands($('c'));
+  parade();
+  Object.assign(s.v, pose());
+  Object.assign(s.t, s.v);
+  if (s.map.failed.length) $('note').textContent = 'Some of the map did not load: ' + s.map.failed.join(', ');
+  if (!still) s.run(frame);
+  const every = setInterval(() => up(0.6 + (0.4 * [...army.kinds.values()].filter(k => k.ready).length) / 4), 200);
   // the picture gives way to the live map once the first tanks stand there
-  const first=setInterval(()=>{if(army.kinds.get('tank1')?.ready){clearInterval(first);document.body.classList.add('live')}},100);
-  army.ready.then(()=>{clearInterval(every);up(1);if(waiting)begin();window.ready=1});
+  const first = setInterval(() => {
+    if (army.kinds.get('tank1')?.ready) {
+      clearInterval(first);
+      document.body.classList.add('live');
+    }
+  }, 100);
+  army.ready.then(() => {
+    clearInterval(every);
+    up(1);
+    if (waiting) begin();
+    window.ready = 1;
+  });
   // for tests, and for the tuning panel while it lies over a battle. who: 0 is the player's side, 1 the enemy
-  const test={on:()=>mode==='play'&&!match.over,speed(n){haste=n;return`Speed × ${n}`},money(who,n,oil=0){const S=match.sides[who?1-side:side];S.money+=n;S.oil+=oil},sleep(){asleep=!asleep;return asleep?'The enemy player does nothing now':'The enemy player is awake'},
-    add(type,who,n){const s=who?1-side:side,t=stage.t,T=SPECS[s][type],a=s?-Math.PI/2:Math.PI/2;if(match.units.filter(u=>u.side===s&&alive(u)&&spec(u).move).length+n>MOST)return`${MOST} units is the most`;for(let i=0;i<n;i++){let x=t.x+(i-(n-1)/2)*(T.radius*2+4),z=t.z+(who?-1:1)*(side?-1:1)*70;if(T.move!=='air')[x,z]=match.nav.near(T.move,x,z);spawn(match,{side:s,type,x,z,turn:a})}return`${T.name[s]}: ${n} more, in the middle of your view`}};
-  window.game={test,sheet,reach,lay,put,raise,get laying(){return laying},stage:s,army,fx,hud,frame,begin,get match(){return match},get mode(){return mode},select:ids=>{chosen=new Set(ids)},order:o=>order(match,side,o),chosen:()=>[...chosen],project:(u)=>{const l=army.look(u);return hud.screen(s.camera,l.X,l.y+1,l.Z)}}}
-boot().catch(e=>{console.error(e);$('note').textContent='This browser could not start the 3D view. Try a current version of Chrome, Edge or Safari.';setMode('menu');$('start').disabled=true});
+  const test = {
+    on: () => mode === 'play' && !match.over,
+    speed(n) {
+      haste = n;
+      return `Speed × ${n}`;
+    },
+    money(who, n, oil = 0) {
+      const S = match.sides[who ? 1 - side : side];
+      S.money += n;
+      S.oil += oil;
+    },
+    sleep() {
+      asleep = !asleep;
+      return asleep ? 'The enemy player does nothing now' : 'The enemy player is awake';
+    },
+    add(type, who, n) {
+      const s = who ? 1 - side : side,
+        t = stage.t,
+        T = SPECS[s][type],
+        a = s ? -Math.PI / 2 : Math.PI / 2;
+      if (match.units.filter(u => u.side === s && alive(u) && spec(u).move).length + n > MOST)
+        return `${MOST} units is the most`;
+      for (let i = 0; i < n; i++) {
+        let x = t.x + (i - (n - 1) / 2) * (T.radius * 2 + 4),
+          z = t.z + (who ? -1 : 1) * (side ? -1 : 1) * 70;
+        if (T.move !== 'air') [x, z] = match.nav.near(T.move, x, z);
+        spawn(match, { side: s, type, x, z, turn: a });
+      }
+      return `${T.name[s]}: ${n} more, in the middle of your view`;
+    },
+  };
+  window.game = {
+    test,
+    sheet,
+    reach,
+    lay,
+    put,
+    raise,
+    get laying() {
+      return laying;
+    },
+    stage: s,
+    army,
+    fx,
+    hud,
+    frame,
+    begin,
+    get match() {
+      return match;
+    },
+    get mode() {
+      return mode;
+    },
+    select: ids => {
+      chosen = new Set(ids);
+    },
+    order: o => order(match, side, o),
+    chosen: () => [...chosen],
+    project: u => {
+      const l = army.look(u);
+      return hud.screen(s.camera, l.X, l.y + 1, l.Z);
+    },
+  };
+}
+boot().catch(e => {
+  console.error(e);
+  $('note').textContent = 'This browser could not start the 3D view. Try a current version of Chrome, Edge or Safari.';
+  setMode('menu');
+  $('start').disabled = true;
+});

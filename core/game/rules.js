@@ -1,59 +1,300 @@
 // The parts of a match that aren't numbers to tune: what each kind of unit and building is, what makes what, and where things stand.
-// The numbers are in data.js, one set for each unit. This file joins the two. spec(u) gives everything about a unit on the map, SPECS[side][type] the same by name.
+// The numbers are in data.js, one set for each unit. This file joins the two. spec(u) gives everything about a unit on
+// the map, SPECS[side][type] the same by name.
 // Only army.js, effects.js, hud.js and main.js draw. Nothing else in core/game/ uses three.js, so the match can run in any engine.
-import {DATA} from './data.js';
-import {apply,draft} from './numbers.js';
-const house=(name,id,sign,size)=>({name:[name,name],ids:['usa-'+id,'russia-'+id],sign,move:null,house:size,radius:Math.hypot(...size)*.42,good:'',weak:'Tanks and helicopters'});
-export const TYPES={
-  tank:{name:['M1A2 Abrams','T-90M'],ids:['m1a2-abrams','t-90m'],role:'Tank',sign:'armour',move:'vehicle',radius:3.6,good:'Tanks, vehicles and buildings',weak:'Helicopters and anti-tank teams'},
-  carrier:{name:['M2 Bradley','BMP-3'],ids:['m2-bradley','bmp-3'],role:'Infantry carrier',sign:'mech',move:'vehicle',radius:3.3,good:'Soldiers and light vehicles',weak:'Tanks'},
-  air:{name:['Stryker SHORAD','Pantsir-S1'],ids:['stryker-shorad','pantsir-s1'],role:'Air defence',sign:'air',move:'vehicle',radius:3.6,good:'Helicopters',weak:'Tanks and anti-tank teams'},
-  heli:{name:['AH-64 Apache','Ka-52'],ids:['ah-64-apache','ka-52'],role:'Attack helicopter',sign:'heli',move:'air',radius:9,good:'Tanks and vehicles',weak:'Air defence'},
-  squad:{name:['Army Rangers','Motor Riflemen'],ids:['army-ranger','motor-rifleman'],role:'Rifle squad',sign:'foot',move:'soldier',radius:3.4,good:'Other soldiers',weak:'Carriers and tanks'},
-  rocket:{name:['Javelin Team','Kornet Team'],ids:['javelin-team','kornet-team'],role:'Anti-tank team',sign:'rocket',move:'soldier',radius:2.6,good:'Tanks and vehicles',weak:'Rifle squads and carriers'},
+import { DATA } from './data.js';
+import { apply, draft } from './numbers.js';
+const house = (name, id, sign, size) => ({
+  name: [name, name],
+  ids: ['usa-' + id, 'russia-' + id],
+  sign,
+  move: null,
+  house: size,
+  radius: Math.hypot(...size) * 0.42,
+  good: '',
+  weak: 'Tanks and helicopters',
+});
+export const TYPES = {
+  tank: {
+    name: ['M1A2 Abrams', 'T-90M'],
+    ids: ['m1a2-abrams', 't-90m'],
+    role: 'Tank',
+    sign: 'armour',
+    move: 'vehicle',
+    radius: 3.6,
+    good: 'Tanks, vehicles and buildings',
+    weak: 'Helicopters and anti-tank teams',
+  },
+  carrier: {
+    name: ['M2 Bradley', 'BMP-3'],
+    ids: ['m2-bradley', 'bmp-3'],
+    role: 'Infantry carrier',
+    sign: 'mech',
+    move: 'vehicle',
+    radius: 3.3,
+    good: 'Soldiers and light vehicles',
+    weak: 'Tanks',
+  },
+  air: {
+    name: ['Stryker SHORAD', 'Pantsir-S1'],
+    ids: ['stryker-shorad', 'pantsir-s1'],
+    role: 'Air defence',
+    sign: 'air',
+    move: 'vehicle',
+    radius: 3.6,
+    good: 'Helicopters',
+    weak: 'Tanks and anti-tank teams',
+  },
+  heli: {
+    name: ['AH-64 Apache', 'Ka-52'],
+    ids: ['ah-64-apache', 'ka-52'],
+    role: 'Attack helicopter',
+    sign: 'heli',
+    move: 'air',
+    radius: 9,
+    good: 'Tanks and vehicles',
+    weak: 'Air defence',
+  },
+  squad: {
+    name: ['Army Rangers', 'Motor Riflemen'],
+    ids: ['army-ranger', 'motor-rifleman'],
+    role: 'Rifle squad',
+    sign: 'foot',
+    move: 'soldier',
+    radius: 3.4,
+    good: 'Other soldiers',
+    weak: 'Carriers and tanks',
+  },
+  rocket: {
+    name: ['Javelin Team', 'Kornet Team'],
+    ids: ['javelin-team', 'kornet-team'],
+    role: 'Anti-tank team',
+    sign: 'rocket',
+    move: 'soldier',
+    radius: 2.6,
+    good: 'Tanks and vehicles',
+    weak: 'Rifle squads and carriers',
+  },
   // planes. They live in the hangars of an airfield and never stop in the air: planes.js
-  jet:{name:['F-22 Raptor','Su-57'],ids:['f-22-raptor','su-57'],role:'Fighter jet',sign:'jet',move:'air',plane:true,radius:9,good:'Helicopters and planes',weak:'Air defence, and anything while it stands on the ground'},
-  giant:{name:['AC-130 Ghostrider','Tu-95'],ids:['ac-130','tu-95'],role:'Heavy plane',sign:'giant',move:'air',plane:true,radius:16,good:'Everything on the ground',weak:'Fighter jets and air defence'},
+  jet: {
+    name: ['F-22 Raptor', 'Su-57'],
+    ids: ['f-22-raptor', 'su-57'],
+    role: 'Fighter jet',
+    sign: 'jet',
+    move: 'air',
+    plane: true,
+    radius: 9,
+    good: 'Helicopters and planes',
+    weak: 'Air defence, and anything while it stands on the ground',
+  },
+  giant: {
+    name: ['AC-130 Ghostrider', 'Tu-95'],
+    ids: ['ac-130', 'tu-95'],
+    role: 'Heavy plane',
+    sign: 'giant',
+    move: 'air',
+    plane: true,
+    radius: 16,
+    good: 'Everything on the ground',
+    weak: 'Fighter jets and air defence',
+  },
   // these two work and don't fight. An order to the whole army leaves them alone
-  engineer:{name:['Combat Engineers','Sappers'],ids:['combat-engineer','sapper'],role:'Engineers',sign:'engineer',works:true,move:'soldier',radius:2.6,good:'Putting up and repairing buildings',weak:'Everything. They can\'t fight'},
-  truck:{name:['HEMTT Supply Truck','KamAZ Supply Truck'],ids:['hemtt','kamaz-6350'],role:'Supply truck',sign:'truck',works:true,move:'vehicle',radius:4,good:'Bringing supplies home',weak:'Everything. It can\'t fight'},
+  engineer: {
+    name: ['Combat Engineers', 'Sappers'],
+    ids: ['combat-engineer', 'sapper'],
+    role: 'Engineers',
+    sign: 'engineer',
+    works: true,
+    move: 'soldier',
+    radius: 2.6,
+    good: 'Putting up and repairing buildings',
+    weak: "Everything. They can't fight",
+  },
+  truck: {
+    name: ['HEMTT Supply Truck', 'KamAZ Supply Truck'],
+    ids: ['hemtt', 'kamaz-6350'],
+    role: 'Supply truck',
+    sign: 'truck',
+    works: true,
+    move: 'vehicle',
+    radius: 4,
+    good: 'Bringing supplies home',
+    weak: "Everything. It can't fight",
+  },
   // made at the war factory. becomes: the building it unpacks into, once
-  post:{name:['Mobile Command Post','Mobile Command Post'],ids:['usa-command-post','russia-command-post'],role:'Unpacks into a command centre',sign:'post',works:true,move:'vehicle',radius:4.3,becomes:'centre',good:'Starting a second base',weak:'Everything. It can\'t fight'},
-  // sent up by the base radar, and gone again after a while. spy: sees straight down past hills and houses, flies by itself, and doesn't count towards the 100
-  drone:{name:['MQ-9 Reaper','Orion'],ids:['mq-9-reaper','orion'],role:'Spy drone',sign:'drone',spy:true,works:true,move:'air',radius:9,good:'',weak:'Air defence'},
-  // buildings. house: length and width. power: made, or used when it is less than 0. makes: what comes out. door: how far along and across the way out is, for each side.
+  post: {
+    name: ['Mobile Command Post', 'Mobile Command Post'],
+    ids: ['usa-command-post', 'russia-command-post'],
+    role: 'Unpacks into a command centre',
+    sign: 'post',
+    works: true,
+    move: 'vehicle',
+    radius: 4.3,
+    becomes: 'centre',
+    good: 'Starting a second base',
+    weak: "Everything. It can't fight",
+  },
+  // sent up by the base radar, and gone again after a while. spy: sees straight down past hills and houses, flies by
+  // itself, and doesn't count towards the 100
+  drone: {
+    name: ['MQ-9 Reaper', 'Orion'],
+    ids: ['mq-9-reaper', 'orion'],
+    role: 'Spy drone',
+    sign: 'drone',
+    spy: true,
+    works: true,
+    move: 'air',
+    radius: 9,
+    good: '',
+    weak: 'Air defence',
+  },
+  // buildings. house: length and width. power: made, or used when it is less than 0. makes: what comes out. door: how
+  // far along and across the way out is, for each side.
   // needs: what has to stand first, in this order
-  centre:{...house('Command Centre','command-centre','hq',[20.1,17.2]),role:'Makes engineers',makes:['engineer'],door:[[8,-1.2],[8,-1.4]]},
-  supply:{...house('Supply Centre','supply-centre','supply',[23,19.2]),role:'Brings in supplies',makes:['truck'],door:[[5.9,-1.9],[5.9,.95]]},
-  power:{...house('Power Plant','power-plant','power',[20.1,17.2]),role:'Powers the base',makes:[]},
-  barracks:{...house('Barracks','barracks','barracks',[18,19.6]),role:'Makes soldiers',makes:['squad','rocket','flags'],door:[[7,0],[7,0]]},
-  factory:{...house('War Factory','war-factory','factory',[22.6,19]),role:'Makes vehicles',needs:['barracks','power'],makes:['tank','carrier','air','post'],door:[[-1.5,-.7],[-1.5,-.7]]},
-  heliport:{...house('Heliport','heliport','heliport',[44,40]),role:'Makes helicopters',needs:['power'],makes:['heli'],door:[[2,-2.5],[2,-2.5]]},
+  centre: {
+    ...house('Command Centre', 'command-centre', 'hq', [20.1, 17.2]),
+    role: 'Makes engineers',
+    makes: ['engineer'],
+    door: [
+      [8, -1.2],
+      [8, -1.4],
+    ],
+  },
+  supply: {
+    ...house('Supply Centre', 'supply-centre', 'supply', [23, 19.2]),
+    role: 'Brings in supplies',
+    makes: ['truck'],
+    door: [
+      [5.9, -1.9],
+      [5.9, 0.95],
+    ],
+  },
+  power: { ...house('Power Plant', 'power-plant', 'power', [20.1, 17.2]), role: 'Powers the base', makes: [] },
+  barracks: {
+    ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
+    role: 'Makes soldiers',
+    makes: ['squad', 'rocket', 'flags'],
+    door: [
+      [7, 0],
+      [7, 0],
+    ],
+  },
+  factory: {
+    ...house('War Factory', 'war-factory', 'factory', [22.6, 19]),
+    role: 'Makes vehicles',
+    needs: ['barracks', 'power'],
+    makes: ['tank', 'carrier', 'air', 'post'],
+    door: [
+      [-1.5, -0.7],
+      [-1.5, -0.7],
+    ],
+  },
+  heliport: {
+    ...house('Heliport', 'heliport', 'heliport', [44, 40]),
+    role: 'Makes helicopters',
+    needs: ['power'],
+    makes: ['heli'],
+    door: [
+      [2, -2.5],
+      [2, -2.5],
+    ],
+  },
   // lane: where a vehicle stands while it is mended. front and back: ground kept open before and behind it, for driving in and out
-  repair:{...house('Repair Bay','repair-bay','repair',[19,16.8]),role:'Repairs vehicles',needs:['factory'],makes:[],lane:[[-2,0],[-2.6,-1.7]],front:20,back:14},
+  repair: {
+    ...house('Repair Bay', 'repair-bay', 'repair', [19, 16.8]),
+    role: 'Repairs vehicles',
+    needs: ['factory'],
+    makes: [],
+    lane: [
+      [-2, 0],
+      [-2.6, -1.7],
+    ],
+    front: 20,
+    back: 14,
+  },
   // sends: what it sends up. one: a side can have only one
-  radar:{...house('Base Radar','base-radar','radar',[18,15]),role:'Sends up a spy drone',needs:['barracks','power'],makes:[],sends:'drone',one:true},
-  // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the start, so it can always grow. rough: how uneven the ground may be, in metres
-  airfield:{...house('Airfield','airfield','airfield',[98.6,150.6]),mid:[13,-40],rough:2.4,role:'Makes and keeps planes',needs:['factory'],makes:['jet','giant','grow']}};
-export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Object.keys(TYPES).filter(k=>TYPES[k].move&&!TYPES[k].works);
-// Money. Decided: there are two kinds. Supplies, shown in dollars, come from the caches by truck. Oil comes from the wells. Both stand at home and at important places on the map,
-// and every well has to be captured, the one at home too. That takes 1 minute and pays a sum of oil at once, then 200 again and again. Upgrades are bought once, for a whole side
-// LEVELS: how the computer plays. think: seconds between its decisions. trucks: how many it keeps for each supply centre. wells: how many oil wells it goes for.
-// first and gap: seconds before its first attack, and between attacks. send: how many units go the first time, and how many more each time after.
-// army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees, moves and shoots by the same rules
-const FIRST=JSON.stringify(DATA);      // the numbers as they are in data.js, before any test numbers
-export const original=()=>JSON.parse(FIRST);
-export const MONEY={},UPGRADES={},HIT={},REARM={},MEND={},SPY={},LEVELS={},SPECS=[{},{}];
-export let ROAD=1,REVEAL=1,REACH=1,UNPACK=1;   // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at you. REACH: how far from the command centre a side can build. UNPACK: seconds a mobile command post takes to become a command centre
-export const spec=u=>SPECS[u.side][u.type];
+  radar: {
+    ...house('Base Radar', 'base-radar', 'radar', [18, 15]),
+    role: 'Sends up a spy drone',
+    needs: ['barracks', 'power'],
+    makes: [],
+    sends: 'drone',
+    one: true,
+  },
+  // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the
+  // start, so it can always grow. rough: how uneven the ground may be, in metres
+  airfield: {
+    ...house('Airfield', 'airfield', 'airfield', [98.6, 150.6]),
+    mid: [13, -40],
+    rough: 2.4,
+    role: 'Makes and keeps planes',
+    needs: ['factory'],
+    makes: ['jet', 'giant', 'grow'],
+  },
+};
+export const BUILDINGS = Object.keys(TYPES).filter(k => TYPES[k].house),
+  FIGHTERS = Object.keys(TYPES).filter(k => TYPES[k].move && !TYPES[k].works);
+// Money. Decided: there are two kinds. Supplies, shown in dollars, come from the caches by truck. Oil comes from the
+// wells. Both stand at home and at important places on the map,
+// and every well has to be captured, the one at home too. That takes 1 minute and pays a sum of oil at once, then 200
+// again and again. Upgrades are bought once, for a whole side
+// LEVELS: how the computer plays. think: seconds between its decisions. trucks: how many it keeps for each supply
+// centre. wells: how many oil wells it goes for.
+// first and gap: seconds before its first attack, and between attacks. send: how many units go the first time, and how
+// many more each time after.
+// army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees,
+// moves and shoots by the same rules
+const FIRST = JSON.stringify(DATA); // the numbers as they are in data.js, before any test numbers
+export const original = () => JSON.parse(FIRST);
+export const MONEY = {},
+  UPGRADES = {},
+  HIT = {},
+  REARM = {},
+  MEND = {},
+  SPY = {},
+  LEVELS = {},
+  SPECS = [{}, {}];
+export let ROAD = 1,
+  REVEAL = 1,
+  REACH = 1,
+  // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at
+  // you. REACH: how far from the command centre a side can build. UNPACK: seconds a mobile command post takes to become
+  // a command centre
+  UNPACK = 1;
+export const spec = u => SPECS[u.side][u.type];
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
-export function retune(changes){const D=original(),bad=apply(D,changes),G=D.game;Object.assign(DATA,D);for(const[a,b]of[[MONEY,G.money],[UPGRADES,G.upgrades],[HIT,G.hit],[REARM,G.rearm],[MEND,G.repair],[SPY,G.drone],[LEVELS,G.levels]])Object.assign(a,b);ROAD=G.road;REVEAL=G.reveal;REACH=G.reach;UNPACK=G.unpack;
-  for(const side of[0,1])for(const[k,T]of Object.entries(TYPES)){const n=D.units[T.ids[side]],S=SPECS[side][k]||={};Object.assign(S,T,n,{weapons:(n.weapons||[]).filter(w=>w.on)})}return bad}
-retune(typeof localStorage==='undefined'?{}:draft().on?draft().changes:{});
-export const MOST=100;                 // units for each side. Decided. A squad counts as one
-export const QUEUE=5;                  // how many one building can have waiting
-export const CLEAR=8;                  // metres kept open in front of every door
-export const DT=.1;                    // the match moves on in steps this long, in seconds, however fast the screen draws
+export function retune(changes) {
+  const D = original(),
+    bad = apply(D, changes),
+    G = D.game;
+  Object.assign(DATA, D);
+  for (const [a, b] of [
+    [MONEY, G.money],
+    [UPGRADES, G.upgrades],
+    [HIT, G.hit],
+    [REARM, G.rearm],
+    [MEND, G.repair],
+    [SPY, G.drone],
+    [LEVELS, G.levels],
+  ])
+    Object.assign(a, b);
+  ROAD = G.road;
+  REVEAL = G.reveal;
+  REACH = G.reach;
+  UNPACK = G.unpack;
+  for (const side of [0, 1])
+    for (const [k, T] of Object.entries(TYPES)) {
+      const n = D.units[T.ids[side]],
+        S = (SPECS[side][k] ||= {});
+      Object.assign(S, T, n, { weapons: (n.weapons || []).filter(w => w.on) });
+    }
+  return bad;
+}
+retune(typeof localStorage === 'undefined' ? {} : draft().on ? draft().changes : {});
+export const MOST = 100; // units for each side. Decided. A squad counts as one
+export const QUEUE = 5; // how many one building can have waiting
+export const CLEAR = 8; // metres kept open in front of every door
+export const DT = 0.1; // the match moves on in steps this long, in seconds, however fast the screen draws
 // metres along the river and ahead, seen from the American side. The other side is the same turned half way round
 // Decided: nobody starts with any units. Everything is made in a building
-export const START={centre:[[0,-870]]};
+export const START = { centre: [[0, -870]] };
