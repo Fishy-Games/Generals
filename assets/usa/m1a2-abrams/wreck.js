@@ -76,4 +76,4 @@ const WYOF=.40;
 // one burnt copy of each shape, so equal parts still share it
 const done=new WeakMap();const burnt=g=>{let o=done.get(g);if(!o){o=burn(g,(x,y,z)=>.86+.3*(rough(x,y,z,.6)-.5));done.set(g,o)}return o};
 // torn sheet is thin, so its back is drawn too. A burnt-out hull is too dark for its old coat of road dust
-const scorched=()=>{const m=vehicleMat({...meta,dust:.35});m.side=THREE.DoubleSide;return m};
+const scorched=()=>{const dust=.35,m=vehicleMat({...meta,dust});m.userData.dust=dust;m.side=THREE.DoubleSide;return m};

@@ -965,7 +965,7 @@ function hear() {
       if (!visible(match, u, side) && u.side !== side) continue;
       const l = army.look(u);
       fx.explode(army.middle(u, A).clone(), T.house ? 3 : T.move === 'air' ? 1 : 1.15);
-      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 400 : 60, T.house ? 2.4 : 1);
+      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 34 : 60, T.house ? 2.4 : 1);
       if (u.side === side) {
         hud.ping(u.x, u.z);
         tell(`${T.house ? T.name[side] : T.role} lost`, true);
