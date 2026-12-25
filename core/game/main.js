@@ -542,7 +542,7 @@ function cards() {
       rank = rankMark(g);
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<i>${rank.name}</i>` : ''}${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}<span>${T.name[side]}</span>`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}<span>${T.name[side]}</span>`,
       `${T.name[side]}, ${g.length} selected, health ${Math.round(hp * 100)} percent.${rank ? ` ${rank.words}.` : ''} Select only these`,
       () => {
         chosen = new Set(g.map(u => u.id));
@@ -601,7 +601,7 @@ function cards() {
       rank = rankMark([u]);
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<i>${rank.name}</i>` : ''}<u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}<u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
       `${T.name[side]}, ${doing(u)}. Select it`,
       () => {
         chosen = new Set([u.id]);

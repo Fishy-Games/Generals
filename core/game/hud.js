@@ -165,7 +165,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
-      if (u.vet?.rank) stripes(s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 8, y + 4, u.vet.rank);
+      if (u.vet?.rank)
+        stripes(s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 9, y + 4, u.vet.rank, 1.25);
       const hp = u.health / T.health;
       if (!s.sel && !fed && hp > 0.995 && (!foe || T.house)) continue;
       const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
