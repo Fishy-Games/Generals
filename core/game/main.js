@@ -41,6 +41,7 @@ import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
 import { openBugForm } from './report.js';
 import { story } from './endchart.js';
+import { clock } from './history.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -470,7 +471,6 @@ addEventListener('visibilitychange', () => {
 });
 
 // ---------- what the player is told
-const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 let hush = 0;
 function tell(s, bad) {
   const e = $('say');

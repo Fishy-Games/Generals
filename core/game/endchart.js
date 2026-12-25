@@ -75,7 +75,7 @@ export function story(match, side) {
     { t, words } = turning(history, match.over?.winner, side);
   return (
     `<p>${words}</p>` +
-    chart(history, side, 'money', 'Money brought in', t) +
-    chart(history, side, 'army', 'Army size, by price', t)
+    chart(history, side, 'money', 'Supplies brought in', t) +
+    chart(history, side, 'army', 'Army size (price, oil included)', t)
   );
 }

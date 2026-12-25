@@ -141,7 +141,7 @@ export function test() {
       ok(/>\$[\d,]+</.test(svg), 'no unit on the money axis');
       ok(/>minutes:seconds</.test(svg) && />10:00</.test(svg), 'no unit on the time axis');
     }
-    ok(/Money brought in/.test(page) && /Army size/.test(page), 'a chart has no heading');
+    ok(/Supplies brought in/.test(page) && /Army size/.test(page), 'a chart has no heading');
     ok(/From 10:00 to the end/.test(page), 'the deciding moment is not on the screen');
     ok(charts.every(svg => />10:00<\/text><polyline/.test(svg)), 'the deciding moment is not marked on a chart');
     // a replay can stop before anyone has won, and a battle can have nothing noted
