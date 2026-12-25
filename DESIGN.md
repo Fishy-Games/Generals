@@ -21,9 +21,9 @@ changes, with the date and the evidence that changed it.
 - Realistic, not stylised. Units are built in code. Buildings are built
   in code or made from approved model files. The map may also use approved
   generated props and free CC0 textures and models (see
-  AGENTS.md); no other downloaded models, textures, photos or
-  sounds. Real vehicles from public reference, original
-  work only.
+  AGENTS.md); no other downloaded models, textures or photos. Free
+  sounds are allowed, true to the real equipment. Real vehicles from
+  public reference, original work only.
 - Current stage (2026-12-25): 34 units, 32 buildings and defences, two places
   on the map that belong to nobody, and three maps are built, and the owner has started gameplay: see
   [The first playable battle](#the-first-playable-battle). Money and base
