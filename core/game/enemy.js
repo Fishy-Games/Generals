@@ -7,6 +7,7 @@ import {room} from './cabin.js';
 import {based,slots} from './planes.js';
 import {worn} from './repair.js';
 import {unready,flying} from './drone.js';
+import {worthMost} from './research.js';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides[side],home=m.units.find(u=>u.side===side&&u.type==='centre'),goal=m.units.find(u=>u.side!==side&&u.type==='centre'),sent=new Set(),groups=[],spot={x:home.x,z:home.z,turn:home.turn},there={x:goal.x,z:goal.z};let next=L.first,guard=0,wave=0,made=0,tried={};
   const give=o=>order(m,side,o),send=(us,to)=>us.length&&give({kind:'advance',ids:us.map(u=>u.id),x:to.x,z:to.z});
@@ -49,6 +50,7 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
     let working=caches.filter(served);const away=caches.filter(s=>!near(s)&&calm(s));if(!working.length)working=away.slice(0,1);// nothing safe is left: idle trucks earn nothing, so they try the caches nearer the enemy
     if(!working.length)working=caches.filter(s=>!foes.some(f=>far(f,s)<250)&&!gone.some(u=>far(u,s)<250)).slice(0,Math.max(1,L.roam));else if(m.t>200)working.push(...away.slice(0,L.roam));const bare=caches.find(s=>near(s)&&!served(s)&&calm(s)&&!of('supply').some(h=>far(h,s)<130));
     // buildings have to stand near a command centre, so a mobile command post goes to the next cache first
+    const[best,gain]=worthMost(m,side,army),WORTH=500;
     const next=caches.find(s=>!near(s)&&calm(s)&&!mine.some(h=>h.type==='centre'&&far(h,s)<REACH)),grown=n('centre')+posts.length+coming('post'),wide=next&&up('factory').length&&grown<L.centres&&m.t>L.first&&army.length>=L.send[0]*1.5*grown;
     for(const u of posts)if(idle(u)&&next&&!(tried['post'+u.id]>m.t)){tried['post'+u.id]=m.t+20;const p=place('centre',next,55);if(p)give({kind:'unpack',ids:[u.id],...p})}
     if(wide&&!coming('post'))train(up('factory').sort((a,b)=>a.queue.length-b.queue.length)[0],'post');
@@ -56,10 +58,11 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
     const soft=level==='easy',dock=L.docks>n('supply')&&trucks.length+coming('truck')>=4*n('supply')&&working.length*L.trucks>=trucks.length,cars=army.filter(u=>spec(u).move==='vehicle').length;
     let want=[['centre',spot,0,!n('centre')],['supply',bare||spot,26,!n('supply')],['barracks',spot,30,!n('barracks')],['power',spot,30,!n('power')],['supply',spot,40,dock&&L.docks>3&&n('supply')<2],['factory',spot,34,!n('factory')],
       ['power',spot,30,S.made-S.used<3&&up('power').length===n('power')],['supply',bare,26,bare&&m.t>200],['supply',spot,40,dock],['repair',spot,34,!n('repair')&&m.t>600&&!soft&&cars>2],['heliport',spot,46,!n('heliport')&&m.t>300&&!soft],
-      ['factory',spot,34,n('factory')<L.factories&&trucks.length>3&&S.money>2600],['radar',spot,34,!n('radar')&&m.t>700&&!soft&&S.money>2200],['airfield',spot,90,!soft&&!n('airfield')&&m.t>660&&n('heliport')&&S.oil>SPECS[side].jet.oil*1.4&&S.money>3000],['barracks',spot,30,S.money>4000&&n('barracks')<2]].find(w=>w[3])||null;
+      ['factory',spot,34,n('factory')<L.factories&&trucks.length>3&&S.money>2600],['radar',spot,34,!n('radar')&&m.t>700&&!soft&&S.money>2200],['lab',spot,34,!n('lab')&&gain>WORTH*2&&S.money>2200],['airfield',spot,90,!soft&&!n('airfield')&&m.t>660&&n('heliport')&&S.oil>SPECS[side].jet.oil*1.4&&S.money>3000],['barracks',spot,30,S.money>4000&&n('barracks')<2]].find(w=>w[3])||null;
     const building=mine.some(h=>spec(h).house&&!done(h)),team=of('engineer');if(building&&S.money<2500)want=null;
     if(want&&want[1]&&team.length&&!(tried[want[0]]>m.t)){const[type,to,least]=want;if(!lacks(m,side,type)){const p=place(type,to,least);tried[type]=m.t+(p?2:30);if(p)give({kind:'build',type,...p})}}
-    const short=working.length&&trucks.length+coming('truck')<Math.min(L.trucks*working.length,4*up('supply').length),keep=(want&&!building?SPECS[side][want[0]].cost:0)+(wide?SPECS[side].post.cost:0)+(short?SPECS[side].truck.cost:0)+(up('barracks').length&&!S.has.has('flags')&&!coming('flags')?UPGRADES.flags.cost:0),spare=S.money-keep-L.spare,centre=up('centre')[0];
+    const lab=up('lab')[0],better=lab&&!lab.queue.length&&gain>WORTH?best:null;
+    const short=working.length&&trucks.length+coming('truck')<Math.min(L.trucks*working.length,4*up('supply').length),keep=(want&&!building?SPECS[side][want[0]].cost:0)+(wide?SPECS[side].post.cost:0)+(short?SPECS[side].truck.cost:0)+(up('barracks').length&&!S.has.has('flags')&&!coming('flags')?UPGRADES.flags.cost:0)+(better?UPGRADES[better].cost:0),spare=S.money-keep-L.spare,centre=up('centre')[0];
     if(team.length+coming('engineer')<(level==='easy'||m.t<60?1:2)&&(S.money>=500))train(centre,'engineer');
     // mend what is damaged once it is quiet
     const hurt=mine.find(h=>spec(h).house&&h.health<spec(h).health*(done(h)?.7:0));for(const u of team)if(idle(u)){if(hurt&&!foes.some(f=>far(f,hurt)<200))give({kind:'work',target:hurt.id,ids:[u.id]});else if(!bases.some(h=>far(u,h)<160)&&!building)give({kind:'move',ids:[u.id],x:spot.x+30,z:spot.z+10})}
@@ -75,6 +78,7 @@ export function makeEnemy(m,side,level='normal'){const L=LEVELS[level],S=m.sides
     if(camp&&!m.sites.some(s=>s.side===side)&&!n('squad')&&!coming('squad')&&!lacks(m,side,'squad')){train(camp,'squad');return}
     if(S.has.has('flags')){const wells=m.sites.filter(s=>s.kind==='well').sort((a,b)=>far(a,spot)-far(b,spot)).slice(0,L.wells+1);for(const s of wells){if(s.flag[side]===side||army.some(u=>u.order.kind==='capture'&&u.order.site===s.i)||tried['well'+s.i]>m.t)continue;const u=army.filter(u=>u.type==='squad'&&idle(u)&&!sent.has(u.id)).sort((a,b)=>far(a,s)-far(b,s))[0];if(u){tried['well'+s.i]=m.t+150;give({kind:'capture',ids:[u.id],site:s.i})}break}}
     if(poor&&S.money<fare*3)return;
+    if(better&&spare>=0)train(lab,better);
     // the army: mostly tanks, with a share of everything else
     if(count(m,side)>=MOST-4||army.length>=L.army||spare<300&&!foes.some(f=>far(f,spot)<220))return;let oil=S.oil,money=Math.max(spare,foes.some(f=>far(f,spot)<220)?S.money:0);const buy=(h,type)=>{const T=SPECS[side][type],drops=T.oil||0;if(h&&h.queue.length<2&&money>=T.cost&&oil>=drops){money-=T.cost;oil-=drops;give({kind:'train',from:h.id,type});made++}};
     const air=foes.some(f=>f.type==='heli'),share=t=>n(t)+coming(t),fly=up('heliport').length>0&&share('heli')<Math.min(4,army.length/7);

@@ -1,6 +1,7 @@
 // One battle: units, orders, movement, sight, shooting and winning. It only knows numbers, so it runs the same in a browser, a test or another engine.
 // makeMatch() sets it up. step(m) moves it on by DT. order(m, side, {...}) is the only way in, for a player and the computer alike.
 // The same start and the same orders always give the same battle: chance comes from one seeded list of numbers.
+import {through} from './research.js';
 import {round} from './steer.js';
 import {spec,DT,ROAD,HIT,REVEAL,MONEY} from './rules.js';
 import {lay,hear,run} from './base.js';
@@ -74,7 +75,7 @@ function choose(m,u){const T=spec(u),o=u.order,now=m.byId.get(u.target);
 
 // one shot of weapon i. wait: seconds a bomb falls, instead of the time a shot flies
 export function fire(m,u,t,i,wait=0){const T=spec(u),w=T.weapons[i],kind=skin(t);if(!loaded(u,i))return;const full=men(u)/(T.men||1),d=hypot(t.x-u.x,t.z-u.z),time=wait||d/w.velocity,hit=spec(t).house||m.random()<(t.speed>1?HIT.moving:HIT.still);u.cool[i]=w.reload*(.92+m.random()*.16);const some=use(m,u,i);u.seen[t.side]=m.t;
-  const z=hit?part(t,u,w,m.random()):null;m.flying.push({at:m.t+time,from:u.id,to:t.id,hurt:hit?w.damage[kind]*(w.kind==='bullet'?full:1)*some*(z?z.times:1):0});m.events.push({kind:'shot',from:u.id,to:t.id,weapon:i,shot:w.kind,hit,zone:z?.where,times:z?.times,time})}
+  const z=hit?part(t,u,w,m.random()):null;m.flying.push({at:m.t+time,from:u.id,to:t.id,hurt:hit?w.damage[kind]*(w.kind==='bullet'?full:1)*some*(z?z.times:1)*through(m,t):0});m.events.push({kind:'shot',from:u.id,to:t.id,weapon:i,shot:w.kind,hit,zone:z?.where,times:z?.times,time})}
 function shoot(m,u){const T=spec(u),t=m.byId.get(u.target);for(let i=0;i<u.cool.length;i++)u.cool[i]=max(0,u.cool[i]-DT);
   const want=t&&alive(t)?facing(t.x-u.x,t.z-u.z):u.turn;if(T.turret)u.aim=ease(u.aim,want,T.turret*DT);else u.aim=u.turn;if(!t||!alive(t))return;
   const off=abs(wrap(want-(T.turret?u.aim:u.turn)));if(off>.09)return;const kind=skin(t);let line=null;

@@ -18,6 +18,8 @@ export const GAME={
   'upgrades/flags/cost':['Capture oil wells','$',0,1e5,50],'upgrades/flags/time':['Capture oil wells, time','s',1,600,1],
   'hit/still':['Chance to hit, target standing still','×',.05,1,.01],'hit/moving':['Chance to hit, target moving','×',.05,1,.01],road:['Vehicles on a road','×',.2,5,.05],reveal:['A seen enemy stays visible','s',0,60,.5],
   'rearm/plane':['Rearming a plane','s',1,3600,10],'rearm/helicopter':['Rearming a helicopter','s',1,3600,5],'rearm/vehicle':['Rearming a vehicle','s',1,600,1],'rearm/infantry':['Rearming soldiers','s',1,600,1],reach:['How far from the command centre you can build','m',50,3000,10],unpack:['Mobile command post, unpacking','s',1,600,1],'drone/over':['Spy drone, time over the place','s',5,600,5],'drone/circle':['Spy drone, from the middle of its circle to the edge','m',55,500,5],'repair/full':['Repair bay, from wrecked to full health','s',1,600,1],'repair/share':['Repair bay, price of a full repair','×',0,2,.05],hangars:['Most planes at one airfield','',1,12,1]};
+// the research centre: three levels in each line. less: how much less damage those units take
+for(const[k,name]of Object.entries({vehicles:'Vehicle armour',infantry:'Infantry armour',aircraft:'Aircraft armour',fences:'Fences'}))for(const n of[1,2,3]){const p=`upgrades/${k}${n}/`;GAME[p+'cost']=[`${name} ${n}`,'$',0,1e5,50];GAME[p+'time']=[`${name} ${n}, time`,'s',1,600,1];if(k!=='fences')GAME[p+'less']=[`${name} ${n}, less damage`,'×',0,.9,.05]}
 export const LEVEL={first:['First attack','s',30,3600,10],gap:['Time between attacks','s',10,3600,10],army:['Most fighting units','',1,100,1],think:['Between decisions','s',.5,60,.5],trucks:['Trucks for each supply centre','',1,10,1],wells:['Oil wells it goes for','',0,6,1],spare:['Supplies it holds back','$',0,1e5,100]};
 export const KEYS={battle:'Command view',infantry:'Soldiers',vehicle:'Vehicles',helicopter:'Helicopters',plane:'Planes',drone:'Drones'};
 // what something costs, in words: supplies in dollars, and oil
@@ -54,7 +56,7 @@ export function write(DATA){const lists=['weapons','zones','upgrades'],unit=u=>{
 export const DATA={units:{
 ${Object.entries(DATA.units).map(([id,u])=>`  ${js(id)}:${unit(u)}`).join(',\n')}},
 game:{
-${Object.entries(DATA.game).map(([k,v])=>`  ${k}:${k==='levels'?`{\n${Object.entries(v).map(([a,b])=>`    ${a}:${js(b)}`).join(',\n')}}`:js(v)}`).join(',\n')}},
+${Object.entries(DATA.game).map(([k,v])=>`  ${k}:${['levels','upgrades'].includes(k)?`{\n${Object.entries(v).map(([a,b])=>`    ${a}:${js(b)}`).join(',\n')}}`:js(v)}`).join(',\n')}},
 // Mouse buttons are MouseLeft and so on. battle works today. The others are for first person, and are used once that is in the battle. units: where one unit differs from its kind
 keys:{
 ${Object.entries(DATA.keys).map(([k,v])=>`  ${k}:${js(v)}`).join(',\n')}}};
