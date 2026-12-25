@@ -21,7 +21,7 @@ import {
   REARM,
   DT,
 } from './rules.js';
-import { rankName, rankMark } from './veterans.js';
+import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
 import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
@@ -29,7 +29,7 @@ import { riders, carries } from './cabin.js';
 import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { riverMatch, forces } from './river.js';
-import { step, order, alive, visible, men, scaled, spawn } from './match.js';
+import { step, order, alive, visible, men, spawn } from './match.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';

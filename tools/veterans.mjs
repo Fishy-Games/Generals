@@ -1,9 +1,9 @@
 // Tests veterans: who is credited with a kill, when a rank is reached, what it makes better, and what it is called.
 // npm run check runs it. Alone: node tools/veterans.mjs
 import { riverMatch } from '../core/game/river.js';
-import { step, order, spawn, wreck, alive, men, scaled } from '../core/game/match.js';
+import { step, order, spawn, wreck, alive, men } from '../core/game/match.js';
 import { spec, SPECS, VETERANS, retune } from '../core/game/rules.js';
-import { rankName, rankMark } from '../core/game/veterans.js';
+import { rankName, rankMark, scaled } from '../core/game/veterans.js';
 import { pathToFileURL } from 'node:url';
 
 export function test(say = () => {}) {

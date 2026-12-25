@@ -29,8 +29,6 @@ const ease = (from, to, most) => {
 export const alive = u => u.health > 0;
 export const out = u => u.health > 0 && !u.in; // on the map, not inside a vehicle or a hangar
 export const men = u => (spec(u).men ? ceil(u.health / (spec(u).health / spec(u).men)) : 1);
-// its health when its numbers change: as whole as before. Kept a hair under, so that rounding never brings a soldier back
-export const scaled = (u, share) => (share < 1 ? share * spec(u).health * (1 - 1e-12) : spec(u).health);
 
 // a new unit or building. Everything on the map goes through here
 export function spawn(m, f) {
