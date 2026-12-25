@@ -24,7 +24,7 @@ changes, with the date and the evidence that changed it.
   AGENTS.md); no other downloaded models, textures or photos. Free
   sounds are allowed, true to the real equipment. Real vehicles from
   public reference, original work only.
-- Current stage (2026-12-25): 38 units, 34 buildings and defences, two places
+- Current stage (2026-12-25): 40 units, 34 buildings and defences, two places
   on the map that belong to nobody, and three maps are built, and the owner has started gameplay: see
   [The first playable battle](#the-first-playable-battle). Money and base
   building came next, at the owner's request. No first-person control in a

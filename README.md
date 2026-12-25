@@ -10,7 +10,7 @@ Browser RTS by Fishy-Games. USA vs Russia, 1v1 multiplayer, with a continuous mo
 
 It runs in the browser on a computer or phone. In the unit viewer, choose a unit and a movement from the menus, drag to look round, and scroll or pinch to zoom from the command view into first person. The first load takes a few seconds.
 
-**Status:** 38 units, 34 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, bring in supplies and oil, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
+**Status:** 40 units, 34 buildings and defences, two neutral places, and three maps are built. You can play against the computer on Dry River: build a base, bring in supplies and oil, make an army and fight. There is no first-person control or multiplayer yet. In the viewer units move on the spot, and on the map pages they stand still, to show the scale. The units are made so they can move to an installable game later: see [DESIGN.md](DESIGN.md).
 
 ## Wiki
 
