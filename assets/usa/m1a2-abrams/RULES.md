@@ -25,7 +25,7 @@ Shared rules apply: the camera returns to the command view, and the player selec
 
 ## Damaged and destroyed
 
-Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". They are not in the battle yet.
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
 
 | Rule | Value | State |
 |---|---|---|
