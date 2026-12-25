@@ -74,8 +74,8 @@ function wheel(){
 function chassis(){const b=new Builder();
   mirror(b,()=>{span(b,-2.34,2.42,.56,.72,.30,.40,.012,DARK);
     WX.forEach((x,i)=>{ // half shaft, two wishbones, coil spring and damper at each corner
-      across(b,x,WR,.12,.80,.030,STEEL,10);b.at(x,WR,.76,0,-PI/2,0).lathe([[-.03,.05],[0,.10],[.05,.11],[.09,.07],[.09,0]],16,DARK).pop();
-      for(const[y0,y1]of[[.58,.37],[.70,.62]])for(const d of[-.20,.20])b.bar([x+d,y0,.36],[x,y1,.73],.022,DARK,7);
+      across(b,x,WR,.12,.80,.030,STEEL,10);b.at(x,WR,.73,0,-PI/2,0).lathe([[-.05,.05],[0,.10],[.05,.11],[.09,.07],[.09,0]],16,DARK).pop();
+      for(const[y0,y1]of[[.58,.37],[.70,.62]])for(const d of[-.13,.13])b.bar([x+d,y0,.36],[x,y1,.70],.022,DARK,7);
       const sx=x+(i?.16:-.16),pts=[];for(let k=0;k<=56;k++){const a=k/8*2*PI;pts.push([sx+cos(a)*.070,.46+k/56*.40,.54+sin(a)*.070])}b.tube(pts,.015,BLACK,5,112);
       b.bar([sx,.40,.54],[sx,.92,.54],.026,STEEL,8);b.box(sx,.92,.52,.18,.04,.26,.008,DARK);b.box(sx,.42,.54,.18,.05,.20,.008,DARK)});
   });
@@ -289,10 +289,11 @@ function interior(){const b=new Builder(),x0=BX0+.04,x1=BX1-.035;
   span(b,x1-.20,x1,1.42,1.70,.60,.94,.016,shade(CAN2,1.1));span(b,x1-.208,x1-.20,1.45,1.67,.63,.91,.004,OLV);for(const z of[.66,.88])b.box(x1-.21,1.70,z,.014,.05,.03,.003,STEEL);
   for(let i=0;i<3;i++)span(b,x1-.07,x1,1.44+i*.12,1.53+i*.12,.29,.50,.008,CREAM);
   b.tube([[x1-.02,1.80,-.34],[x1-.06,1.62,-.40],[x1-.05,1.48,-.34],[x1-.03,1.60,-.30],[x1-.02,1.78,-.32]],.006,shade(RUB,1.4),5,18);
+  b.box(x1-.012,1.80,-.33,.03,.035,.05,.004,DARK);
   // lamps, and a drip hanging from its hook above the litter
   for(const x of[-2.05,-1.35,-.70]){const y=roofY(Math.min(x,-.36))-.070;b.box(x,y-.014,0,.20,.030,.13,.008,GREY);b.box(x,y-.032,0,.16,.010,.09,.003,WHT)}
   for(const x of[-2.1,-1.5,-.9]){const y=roofY(x)-.070;b.post(x,y-.05,.30,.005,.05,STEEL,6,.001);torus(b,x,y-.065,.30,.018,.005,STEEL)}
-  {const y=roofY(-1.5)-.13;b.box(-1.5,y-.11,.30,.03,.19,.11,.014,shade(GLASS,7));b.box(-1.5,y-.01,.30,.008,.05,.02,.002,STEEL);b.tube([[-1.5,y-.20,.30],[-1.52,1.95,.34],[-1.62,1.86,.48],[-1.78,1.84,.56]],.0045,CREAM,4,14)}
+  {const y=roofY(-1.5)-.13;b.box(-1.5,y-.11,.30,.03,.19,.11,.014,shade(GLASS,7));b.box(-1.5,y-.01,.30,.008,.05,.02,.002,STEEL);b.tube([[-1.5,y-.20,.30],[-1.52,1.95,.34],[-1.60,1.84,.50],[-1.72,1.79,.58]],.0045,CREAM,4,14);b.box(-1.74,1.787,.59,.07,.012,.05,.004,CREAM)}
   return b.geometry()}
 
 // ---------- three litters: two below, one on the upper rack
@@ -317,7 +318,7 @@ function rearDoor(s){const b=new Builder(),z=v=>s*v,x0=HX-.0025,x1=x0+DT;
   // strap hinges from the post, and the knuckles they turn on
   for(const y of[1.16,1.66,2.14]){sp(x0-.014,x0+.002,y-.028,y+.028,.76,.978,.004,TAN2);b.post(HX-.006,y-.05,z(HZ),.017,.10,STEEL,10,.003);for(const v of[.80,.90])nut(b,x0-.020,y,z(v),.010,.008,STEEL)}
   // turning handle by the middle edge, and the grab rail
-  sp(x0-.012,x0,1.50,1.66,.045,.115,.004,DARK);b.box(x0-.020,1.58,z(.08),.014,.035,.16,.005,STEEL);
+  sp(x0-.012,x0,1.50,1.66,.045,.115,.004,DARK);b.box(x0-.020,1.58,z(.10),.014,.035,.11,.005,STEEL);
   b.tube([[x0,1.10,z(.20)],[x0-.028,1.10,z(.20)],[x0-.028,1.10,z(.40)],[x0,1.10,z(.40)]],.009,TAN2,6);
   for(const v of[.10,.50,.90])for(const y of[DY0+.012,DY1-.012])b.box(x0-.003,y,z(v),.008,.014,.014,.002,TAN2);
   return b.geometry()}
