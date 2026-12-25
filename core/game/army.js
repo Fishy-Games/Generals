@@ -13,9 +13,9 @@ import { crane } from '../crane.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
-import { sheetOf } from '../surface.js';
 import { TYPES, SPECS, spec } from './rules.js';
 import { alive, men, visible, wrap, facing } from './match.js';
+import { rested } from './pin.js';
 import { feet, trail, ride } from './ride.js';
 const NEAR = 46,
   MID = 140,
@@ -23,6 +23,37 @@ const NEAR = 46,
   V = THREE.Vector3,
   M4 = THREE.Matrix4,
   UP = new V(0, 1, 0);
+// every kind whose model is loaded here. What every battle starts with comes first, then whatever is on the map, then
+// the rest while the game is running. A kind that is left out is never drawn: check.mjs compares this list with TYPES
+export const KINDS = [
+  'centre',
+  'engineer',
+  'supply',
+  'truck',
+  'power',
+  'barracks',
+  'squad',
+  'factory',
+  'tank',
+  'rocket',
+  'medic',
+  'mg',
+  'carrier',
+  'air',
+  'heliport',
+  'heli',
+  'repair',
+  'hospital',
+  'radar',
+  'lab',
+  'drone',
+  'post',
+  'airfield',
+  'jet',
+  'giant',
+];
+// kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js
+export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'traps']);
 const MOST = {
   tank: [14000, 3600],
   carrier: [12000, 3200],
@@ -31,6 +62,7 @@ const MOST = {
   squad: [4200, 700],
   rocket: [4200, 700],
   medic: [4200, 700],
+  mg: [4200, 700],
   engineer: [4200, 700],
   truck: [12000, 3200],
   post: [12000, 3200],
@@ -226,6 +258,9 @@ function pieces(u, type) {
   return out;
 }
 const tris = parts => parts.reduce((n, p) => n + p.list.position.length / 9, 0);
+
+// a machine gun team that has set up and has something to fire at lies down
+const lies = u => u.target && rested(u);
 
 // The poses of one soldier. The shape is made lighter once, in the first pose. Every point then remembers which bones
 // carry it, so the other poses cost almost nothing
@@ -439,8 +474,13 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
               ? Array.from({ length: WORK }, (_, i) => ['work', i / WORK])
               : []),
           ];
+        // pinned down, two pictures of it so he flinches. A machine gun team also lies down to fire: the gunner behind
+        // his gun, the others beside him
+        const flat = list.length;
+        list.push(['pinned', 0.35], ['pinned', 0.55]);
+        const low = type === 'mg' ? list.push(names.includes('suppress') ? ['suppress', 0.1] : ['prone', 0]) - 1 : 0;
         const made = poses(u, list, most);
-        K.men.push({ poses: made.map(levels => levels.map((l, i) => copies(l, ROOM.men, i))) });
+        K.men.push({ poses: made.map(levels => levels.map((l, i) => copies(l, ROOM.men, i))), flat, low });
         await new Promise(r => setTimeout(r));
       }
       K.muzzle = new V(0.75, 1.4, 0.1);
@@ -526,33 +566,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     }
     K.ready = true;
   }
-  // what every battle starts with comes first, then whatever is on the map, then the rest while the game is running
-  const LIST = [
-      'centre',
-      'engineer',
-      'supply',
-      'truck',
-      'power',
-      'barracks',
-      'squad',
-      'factory',
-      'tank',
-      'rocket',
-      'medic',
-      'carrier',
-      'air',
-      'heliport',
-      'heli',
-      'repair',
-      'hospital',
-      'radar',
-      'lab',
-      'drone',
-      'post',
-      'airfield',
-      'jet',
-      'giant',
-    ].flatMap(t => [
+  // FIRST models are waited for before the battle is shown
+  const LIST = KINDS.flatMap(t => [
       [t, 0],
       [t, 1],
     ]),
@@ -994,7 +1009,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           if (far > 40) {
             k.x = gx;
             k.z = gz;
-          } else if (far > 0.02) {
+          } else if (far > 0.02 && !u.pinned) {
             const q = Math.min(1, most / far, dt * 4);
             k.x += dx * q;
             k.z += dz * q;
@@ -1014,14 +1029,19 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             k.go < 0.3 &&
             K.men[0].poses.length > TOIL;
           if (busy) moving = true;
-          const pose =
-            k.go > 0.5
-              ? 1 + (((((k.run % 1) + 1) % 1) * RUN) | 0)
-              : busy
-                ? TOIL + (((((time * 1.1 + i * 1.3) * WORK) / 2) | 0) % WORK)
-                : 0;
+          const man = K.men[Math.min(i, K.men.length - 1)],
+            pose = u.pinned
+              ? man.flat + (((time * 1.7 + i * 0.6) | 0) & 1)
+              : k.go > 0.5
+                ? 1 + (((((k.run % 1) + 1) % 1) * RUN) | 0)
+                : busy
+                  ? TOIL + (((((time * 1.1 + i * 1.3) * WORK) / 2) | 0) % WORK)
+                  : man.low && lies(u)
+                    ? man.low
+                    : 0;
+          if (u.pinned) moving = true;
           A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
-          put(K.men[Math.min(i, K.men.length - 1)].poses[pose][lod], A, MARK);
+          put(man.poses[pose][lod], A, MARK);
         });
         continue;
       }
@@ -1185,7 +1205,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
   const muzzle = (u, to) => {
     const l = lookOf(u),
       K = kinds.get(u.type + u.side),
-      q = K?.muzzle || X.set(2, 2, 0),
+      q = K?.men[0]?.low && lies(u) ? X.set(0.9, 0.35, 0.1) : K?.muzzle || X.set(2, 2, 0),
       T = spec(u),
       a = (T.turret ? l.aim : l.turn) ?? u.turn;
     return to.set(

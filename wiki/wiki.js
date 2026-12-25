@@ -167,7 +167,9 @@ function unitPage(u) {
         `× ${m}<span class="bar" style="--c:${colour(m)};--w:${Math.max(4, (m / max) * 100)}%"></span>`,
         f.length
           ? (c ? `${Math.round(c * 100)}% of hits, ` : '') + f.map(x => FROM[x]).join(', ')
-          : '<b class="plan">Planned</b>',
+          : /pinned/.test(n)
+            ? 'any side'
+            : '<b class="plan">Planned</b>',
         y || '–',
       ]),
     )}${plan(s.zones)}</div>`;
