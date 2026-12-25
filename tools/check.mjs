@@ -4,7 +4,7 @@
 //   npm run check -- 2/3            the second of three shares. GitHub runs all the shares at the same time
 // A new test is one more TESTS.name=async()=>{...} below, above TESTS.shares and with a name of its own. It needs no other change: the full check and the shares find it there.
 // A new test of the battle's rules can also be one more line beside orders.mjs and ammo.mjs
-import fs from 'fs';import {execFile} from 'node:child_process';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,same,fakeCanvas,members} from './fingerprint.mjs';import {crane} from '../core/crane.js';import {movesOf,setMoving} from '../core/jet.js';import {pumpPose,runPump} from '../core/pump.js';import {showState} from '../core/states.js';import {PROPS} from '../assets/props/index.js';import {MAX,inspect,texFor,bytesFor} from './propfile.mjs';import {LANDMARKS as SPOTS,READY} from '../core/map/land.js';const LANDMARKS=SPOTS.filter(l=>READY.includes(l.id));import {collect,page} from './sources.mjs';import {share,sideBySide} from './side.mjs';
+import fs from 'fs';import {execFile} from 'node:child_process';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,same,fakeCanvas,members} from './fingerprint.mjs';import {crane} from '../core/crane.js';import {climbs} from './climb.mjs';import {movesOf,setMoving} from '../core/jet.js';import {pumpPose,runPump} from '../core/pump.js';import {showState} from '../core/states.js';import {PROPS} from '../assets/props/index.js';import {MAX,inspect,texFor,bytesFor} from './propfile.mjs';import {LANDMARKS as SPOTS,READY} from '../core/map/land.js';const LANDMARKS=SPOTS.filter(l=>READY.includes(l.id));import {collect,page} from './sources.mjs';import {share,sideBySide} from './side.mjs';
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'],HOUSE=VIEWS.slice(0,4);
 // size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
 const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
@@ -13,7 +13,7 @@ const V=THREE.Vector3,canvases=fakeCanvas();
 // Math.random is refused while a unit builds, wherever the call comes from. three.js may still use it for its own internal ids
 const noRandom=f=>{const r=Math.random,lines=Error.stackTraceLimit;Error.stackTraceLimit=3;Math.random=()=>{const w=new Error().stack.split('\n').slice(2,4);if(w[0].includes('generateUUID'))return r();throw new Error('Math.random was used while building the unit, in: '+w.map(s=>s.trim()).join(' < '))};try{return f()}finally{Math.random=r;Error.stackTraceLimit=lines}};
 const TESTS={};
-TESTS.lists=async()=>{bad+=await(await import('./lists.mjs')).check()}; // assets/index.js and the README tables fit the units
+TESTS.lists=async()=>{bad+=await(await import('./lists.mjs')).check()}; // assets/index.js and the tables in UNITS.md fit the units
 async function checkUnit(id){
   const er=[],ok=(c,m)=>c||er.push(m),unit=await UNITS[id](),{meta,build}=unit,dir=`assets/${meta.faction}/${id}`,tank=meta.kind==='tank',man=meta.kind==='infantry',air=meta.kind==='aircraft',house=meta.kind==='building';
   // files and record
@@ -86,11 +86,18 @@ async function checkUnit(id){
       if(u.launcher){ok(u.rocketMuzzle&&u.rocketSight,'a soldier with a launcher must return rocketMuzzle and rocketSight');ok(['always','upgrade'].includes(meta.launcher),"set meta.launcher to 'always' or 'upgrade'");ok(u.launcher.visible===(meta.launcher==='always'),'an upgrade launcher must start hidden, and a missile team must show theirs')}if(u.tool)ok(!u.tool.visible,'the tool must start hidden; the work movement shows it');
       if(u.launcher&&names.includes('rocket_aim')){const mx=new THREE.AnimationMixer(u.root);mx.clipAction(u.clips.find(c=>c.name==='rocket_aim')).play();mx.update(0);u.root.updateMatrixWorld(true);ok(ahead(u.rocketMuzzle)>.99,'the launcher must point along +x in rocket_aim');mx.stopAllAction();u.root.updateMatrixWorld(true)}
       for(const c of u.clips||[]){ok(c.userData.miss<.035,`${c.name}: a hand is ${(c.userData.miss*100).toFixed(1)} cm short of where it should be`);ok(c.userData.legMiss<.03,`${c.name}: a foot is ${(c.userData.legMiss*100).toFixed(1)} cm short`)}}
+    // a rifle with moving parts: the magazine and bolt are back in place when the reload ends, and the steps come in order
+    for(const m of man?(meta.roles?noRandom(()=>members(unit)):[u]):[]){if(!m.works)continue;const c=m.clips.find(c=>c.name==='reload'),last=n=>{const t=c.tracks.find(t=>t.name===n);return t&&[...t.values.slice(-t.getValueSize())]},k=c.userData.marks||{};
+      ok(m.bolt&&k.magOut<k.magIn&&k.magIn<k.bolt&&k.bolt<1,'reload must have marks for magazine out, magazine in and bolt, in that order');
+      ok(last('magazine.position')?.every(v=>Math.abs(v)<.001)&&Math.abs(last('magazine.quaternion')?.[3])>.9999&&last('magazine.scale')?.[0]===1,'the magazine must be back in the rifle when the reload ends');
+      const rest=m.clips.find(c=>c.name==='fire').tracks.find(t=>t.name==='bolt.position').values;ok(last('bolt.position')?.every((v,i)=>Math.abs(v-rest[i])<.001)&&last('bolt.scale')?.[0]>.999,'the bolt must be closed when the reload ends')}
     // a mixed team: every kind of soldier has to meet the same limits, and together they share one set of meshes
     const team=man&&meta.roles?noRandom(()=>members(unit)):[u];if(meta.roles){ok(meta.roles.length===meta.squad,'meta.roles must name every member of the squad');ok(fingerprint(noRandom(()=>members(unit)))===fingerprint(team),'two builds of the team came out different');const all=new Set();
       team.forEach((m,i)=>{let n=0;m.root.updateMatrixWorld(true);m.root.traverse(o=>{if(o.isMesh){all.add(o.geometry.uuid);n+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3}});ok(n<=BUDGET.infantry,`team member kind ${i+1} has ${n} triangles, budget ${BUDGET.infantry}`);
         ok(m.head&&m.sight&&m.magazine&&m.eye&&m.muzzle,`team member kind ${i+1} must return head, sight, magazine, eye and muzzle`);const gone=clipNames(m).filter(n=>!m.clips.some(c=>c.name===n));ok(!gone.length,`team member kind ${i+1} is missing: ${gone.join(', ')}`);for(const c of m.clips)ok(c.userData.miss<.035&&c.userData.legMiss<.03,`team member kind ${i+1}, ${c.name}: a hand or foot falls short`)});
       ok(all.size<=24,`${all.size} different meshes across the team, limit 24`)}
+    // soldiers can climb into it: every seat, in and out
+    for(const e of await climbs(id,meta.faction))er.push(e);
     // renders: all there, and taken of the unit as it is now
     const views=[...(house?HOUSE:VIEWS),...(meta.squad>1?['squad']:[]),...(man||u.moving||u.states?['movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
     const still=fingerprint(team,true),moving=fingerprint(team),missing=views.filter(v=>!fs.existsSync(`${dir}/${v}.jpg`)),old=views.filter(v=>!missing.includes(v)&&!same(rec[v],v==='movements'?moving:still));ok(!missing.length,`missing renders: ${missing.join(', ')} (npm run shot -- ${id})`);ok(!old.length,`out of date renders: ${old.join(', ')} (npm run shot -- ${id})`);
@@ -151,7 +158,7 @@ TESTS.la=async()=>{const er=[],ok=(c,m)=>c||er.push(m),L=await import('../core/m
 TESTS.together=async()=>{console.log('     together: every unit once more, in one process');await Promise.all(Object.values(UNITS).map(load=>load()));for(const id in UNITS)await checkUnit(id)};
 // the battle: money can be earned, a base can be built, and every village and every supply place can be reached
 TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=await import('../core/game/river.js'),M=await import('../core/game/match.js'),B=await import('../core/game/base.js'),{TYPES,SPECS,UPGRADES,BUILDINGS,MONEY,original}=await import('../core/game/rules.js'),{LINES,lineOf}=await import('../core/game/research.js'),L=await import('../core/map/river/land.js'),grid=(await import('./paths.mjs')).text();
-  ok(fs.readFileSync('core/map/river/grid.js','utf8').replace(/\r/g,'')===grid,'core/map/river/grid.js is out of date (npm run paths)');for(const f of['data','numbers','rules','nav','match','base','ammo','zones','duty','cabin','planes','enemy','river','repair','heal','drone','post','steer','pin','ballistics','research'])ok(!/from\s*['"]three/.test(fs.readFileSync(`core/game/${f}.js`,'utf8')),`core/game/${f}.js may not use three.js`);
+  ok(fs.readFileSync('core/map/river/grid.js','utf8').replace(/\r/g,'')===grid,'core/map/river/grid.js is out of date (npm run paths)');for(const f of['data','numbers','rules','nav','match','base','ammo','zones','duty','cabin','planes','enemy','river','repair','heal','drone','post','steer','pin','ballistics','research','aid','kit'])ok(!/from\s*['"]three/.test(fs.readFileSync(`core/game/${f}.js`,'utf8')),`core/game/${f}.js may not use three.js`);
   for(const[k,T]of Object.entries(TYPES))for(const id of T.ids){ok(UNITS[id],`${k}: there is no unit called ${id}`);ok(fs.existsSync(`assets/ui/${id}.webp`),`${id} has no picture in assets/ui`)}
   // every number in data.js is there and within its limits
   {const D=original(),N=await import('../core/game/numbers.js'),walk=(o,p)=>{for(const[k,v]of Object.entries(o)){const q=p?p+'/'+k:k;if(v&&typeof v==='object')walk(v,q);else if(N.limits(D,q)){const w=N.wrong(D,q,v);if(w)er.push('data.js: '+w)}else if(typeof v==='number')er.push(`data.js: ${q} has no limits in numbers.js`)}};walk(D.units,'');
@@ -187,10 +194,13 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./orders.mjs')).test()); // standing orders, passengers and planes
   er.push(...(await import('./ammo.mjs')).test()); // ammunition, rearming and weak zones
   er.push(...(await import('./medics.mjs')).test()); // medics and the field hospital
+  er.push(...(await import('./trucks.mjs')).test()); // supply trucks that help the army
   er.push(...(await import('./shots.mjs')).test()); // shots in the air
+  er.push(...(await (await import('./heat.mjs')).test())); // flame, hot air, vapour and flares
   er.push(...(await import('./bases.mjs')).test()); // the build range, the mobile command post, the radar's drone
   er.push(...(await import('./research.mjs')).test()); // the research centre and its upgrades
   er.push(...(await import('./pin.mjs')).test()); // machine gun teams pinning squads, and retreating
+  er.push(...(await import('./rockets.mjs')).test()); // the rockets of the rifle squads
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // whole battles between two computer players, one for each seed. The harder one has to be better, and the same seed twice has to give the same battle
 async function fights(a,b,seeds){const er=[],ok=(c,m)=>c||er.push(m),one=seed=>new Promise((yes,no)=>execFile(process.execPath,['tools/battle.mjs',a.toLowerCase(),b.toLowerCase(),seed],{maxBuffer:1e8},(e,t)=>e?no(e):yes(JSON.parse(t)))),out=await Promise.all(seeds.map(one)),last=out.slice(-3);
@@ -232,6 +242,7 @@ TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS[
     Object.entries(WAYS).forEach(([n,[a,d,deep]],i)=>{const open=into(a,d);ok(shut[i]<deep&&open>deep,`${n} must be a real opening: ${shut[i].toFixed(2)} m shut, ${open.toFixed(2)} m open`)})}
   console.log(`${er.length?'FAIL':'ok  '} BMM-80 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
+TESTS.mechanics=async()=>{const er=await(await import('./mechanics.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} mechanics of the repair bays: out in time, home in time, and the match does not notice`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);
   ok(fs.readFileSync('tools/check.mjs','utf8').match(/^TESTS[.[]/gm).length===Object.keys(TESTS).length,'tools/check.mjs: a test has the name of another one, or stands below the list');

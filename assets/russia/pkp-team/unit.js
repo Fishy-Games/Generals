@@ -11,7 +11,7 @@ export const meta={
   squad:3,roles:['gunner','rifleman','rifleman'],contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://en.wikipedia.org/wiki/PKP_Pecheneg', 'https://modernfirearms.net/en/machineguns/russia-machineguns/pecheneg-eng/'],
-  known:['Fingers do not move on their own; each hand moves as one piece', 'Kit is generic rather than exact brands', 'Published lengths disagree: 1,155 mm in most sources, 1,200 mm in others. 1,155 is used', 'The belt does not feed through the gun as it fires', 'Reload swaps the box and belt in one piece, without opening the cover']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip', 'Kit is generic rather than exact brands', 'Published lengths disagree: 1,155 mm in most sources, 1,200 mm in others. 1,155 is used', 'The belt does not feed through the gun as it fires', 'Reload swaps the box and belt in one piece, without opening the cover']
 };
 const {glove,boot,sole,hard}=CLOTH_RUSSIA,patch=()=>flagRussia(.074,.048),head=[[K.face,'head'],[K.helmet,'headKit']],body=[[uniform,'uniform'],[boots(boot,sole),'boots'],[K.legKit,'legKit'],[K.belt,'belt'],[K.vest,'kit'],[K.elbows,'uniform'],[K.sling,'sling'],[gloves(glove,hard),'hands']];
 const gunner=dress({meta,rifle:K.pkp,magazine:K.pkpBelt,bipod:K.pkpBipod,legs:K.pkpLegs,muzzle:K.pkpMuzzle,sight:K.pkpSight,patch,head,parts:[...body,[C.ammoPouches(CLOTH_RUSSIA),'belt'],[K.pack,'kit']]});

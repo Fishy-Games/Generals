@@ -1,5 +1,36 @@
 [
   {
+    "version": 2,
+    "date": "2026-12-25",
+    "title": "Shots that fall short, and trucks that follow",
+    "items": [
+      {
+        "head": "Get close enough first",
+        "text": "Shells, bullets and missiles now really fly. Click an enemy and your units fire from where they stand. Too far away, the shots land short and the ammunition is gone. A red line shows how far they reach."
+      },
+      {
+        "head": "Take a supply truck with you",
+        "text": "Tell a loaded truck to follow a unit. It hands out ammunition and slowly repairs vehicles until its load is used up. What it gives away doesn't come home as supplies."
+      },
+      {
+        "head": "Rockets for rifle squads",
+        "text": "Unlock anti-tank rockets at the barracks, then buy them for the squads you choose. Two men in each squad carry a launcher."
+      },
+      {
+        "head": "Better armour",
+        "text": "Build a research centre after your war factory. It makes your vehicles, soldiers or aircraft tougher, in three levels each."
+      },
+      {
+        "head": "More to look at",
+        "text": "Jets take off with a flame, aircraft drop flares, and the repair bay's cranes move while it works. In the unit viewer you can look at two new ambulances, and at an Abrams that is damaged or destroyed. Those aren't in the battle yet."
+      }
+    ],
+    "missing": "Russia is too strong. When the computer plays both sides on Hard, Russia wins nearly every time.",
+    "next": "Medics and a hospital that heal your soldiers.",
+    "picture": "news/version-2.jpg",
+    "alt": "A supply truck beside three tanks and a Bradley on a dry plain. A green spanner over the truck shows that it is helping."
+  },
+  {
     "version": 1,
     "date": "2026-12-25",
     "title": "Build a base and fight the computer",

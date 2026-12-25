@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Ranger squad.
 
-**Status:** the model is approved. The skeleton and movements are built and approved. Player control isn't built yet.
+**Status:** the model is approved. The skeleton and movements are built and approved. In the unit viewer you can shoot, aim and reload in first person. Control in a battle isn't built yet.
 
 ## Squad
 
@@ -74,25 +74,41 @@ All proposed:
 | Look up and down | 60 degrees each way |
 | Magazine | 30 rounds |
 | Rate of fire | 800 rounds a minute, held to keep firing |
-| Reload | 2.2 seconds |
+| Reload | 2.6 seconds |
+
+## First person: hands and weapon
+
+Works in the unit viewer since 2026-12-25. In a battle it waits for first-person control. The owner asked for the animations; how they look and the numbers are Proposed.
+
+| What | How |
+|---|---|
+| Shooting | Held to keep firing. The rifle kicks back and climbs, the bolt moves with every shot, and brass cases fly out to the right. The suppressor keeps the flash small |
+| Aiming | The eye moves behind the sight in about 0.2 seconds and the view narrows. A red ring with a dot shows where the shot goes |
+| Reloading | R, or by itself when the magazine is empty. The aim is lost until it is done |
+| M4A1 reload | The left hand pulls the magazine out, takes a new one from the vest, pushes it in, and slaps the catch on the left side to close the bolt, which stayed open after the last round. With rounds left, the bolt is already closed |
 
 ## Anti-tank upgrade
+
+In the battle since 2026-12-25, except what needs first person.
 
 | Rule | Value | State |
 |---|---|---|
 | How to get it | The player pays to upgrade the squad | Decided |
 | Who carries a launcher | 2 of the 5: the leader and one other | Decided |
 | Leader's launcher | Fired by the player in first person | Decided |
-| Second launcher | That soldier fires by himself at the leader's target | Proposed |
-| Bought for | One squad at a time | Proposed |
+| Second launcher | That soldier fires by himself at the leader's target, 1 second after him | Proposed |
+| Bought for | Unlocked once at the barracks. Then each squad needs its own upgrade, so that anti-tank teams stay worth picking | Decided |
 | Switch weapon | 1 rifle, 2 launcher | Proposed |
 | Firing | Left click fires, right click looks through the launcher's sight | Proposed |
 | Launcher | Light shoulder-fired rocket carried across the pack | Proposed |
-| Shots | One for each launcher, then a slow reload | Proposed |
-| Range | Shorter than a dedicated anti-tank squad | Proposed |
-| If a carrier dies | Another member picks the launcher up. A new leader always has one if any is left | Proposed |
+| Shots | One loaded and one spare for each launcher. After both have fired, 20 seconds to load. New ones come with other ammunition, at a barracks or beside a supply truck. Both sides get the same | Proposed |
+| Flight | It doesn't steer. It flies straight, drops, and falls short beyond its range | Proposed |
+| Fired at | Vehicles and buildings. A loaded rocket goes first, then the rifles go on at soldiers. Never at soldiers or aircraft | Proposed |
+| While moving | The squad has to stand still to fire one | Proposed |
+| Range | 150 m, much shorter than a dedicated anti-tank squad | Proposed |
+| If a carrier dies | Another member picks the launcher up. A new leader always has one. A last man alone has one launcher and all the rockets that are left | Proposed |
 | How it looks | The launcher is hidden until the upgrade is bought | Proposed |
-| Price | Set when the economy is built, the same for both sides | Proposed |
+| Price | $400 and 20 seconds to unlock at the barracks. Then $250 and 10 seconds for each squad, wherever it is. The same for both sides | Proposed |
 
 ## Movements
 
@@ -109,7 +125,7 @@ All proposed until the owner approves them. Pick them from the menu in the viewe
 | Jump | `jump` | The game adds the 0.45 m of height between 0.20 s and 0.81 s |
 | Pinned down | `pinned` | Can't shoot. Retreating uses `run_forward` |
 | Shot | `fire` | One shot, 0.12 s |
-| Reload | `reload` | 2.2 s |
+| Reload | `reload` | 2.6 s. The clip's marks say when the magazine leaves, when it is in, and when the bolt closes, for the sounds |
 | Launcher up | `rocket_ready` | 1.6 s. The rifle drops onto its sling |
 | Launcher on the shoulder | `rocket_aim` | |
 | Rocket fired | `rocket_fire` | 0.7 s |
@@ -127,4 +143,4 @@ Squad members start each clip at a different point and run up to 7% faster or sl
 - Looking up and down: bend `Spine`, `Chest` and the arms together
 - Dying from crouched or prone
 - Using the launcher while crouched or prone
-- The rocket, smoke and back blast
+- The rocket, smoke and back blast in first person. The battle has them

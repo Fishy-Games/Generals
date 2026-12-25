@@ -10,7 +10,7 @@ export const meta={
   squad:5,launcher:'upgrade',contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://rostec.ru/en/directions/weapons/products-projects/ak-12-ak-15-ak-19-assault-rifles/','https://en.wikipedia.org/wiki/Ratnik_(program)','https://en.wikipedia.org/wiki/6B47_helmet','https://en.wikipedia.org/wiki/RPG-7'],
-  known:['Fingers do not move on their own; each hand moves as one piece','Face is covered by goggles and a balaclava','Kit follows the Ratnik set in general shape, not piece by piece','The RPG-7 is carried loaded; no spare rockets are shown yet']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip','Face is covered by goggles and a balaclava','Kit follows the Ratnik set in general shape, not piece by piece','The RPG-7 is carried loaded; no spare rockets are shown yet']
 };
 const {glove,boot,sole,hard}=CLOTH_RUSSIA;
 export const build=dress({meta,rifle:K.rifle,magazine:K.magazine,launcher:K.rpg,rocket:K.rpgRocket,back:K.rpgBack,tube:K.rpgFit,patch:()=>flagRussia(.074,.048),muzzle:[.650,0,0],

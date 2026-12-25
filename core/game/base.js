@@ -507,6 +507,11 @@ function haul(m, u) {
   if (o.phase === 'leave') {
     o.in = '';
     o.phase = u.load ? 'home' : 'go';
+    // it only came for a load, and goes after the army now
+    if (o.then && u.load) {
+      give(m, u, o.then);
+      return;
+    }
   }
   if (o.phase === 'home') {
     const c = dockFor(m, u);

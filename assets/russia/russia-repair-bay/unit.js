@@ -22,6 +22,7 @@ export const meta={
     'Only the front room of the workshop has an inside. The windows are dark glass',
     'Lamps are pale surfaces. They do not give off light',
     'The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, cables, tyres and lamps have none',
+    'The mechanics are made in core/mechanics.js and shared by both sides. They stay beside the vehicle: nobody climbs onto it. They are not in the exported file, only their plan is',
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
@@ -85,7 +86,7 @@ function fittings(b){
   b.post(-6.9,y,6.6,.13,2.2,shade(STEEL,.8),16,.01);b.post(-6.9,y,6.6,.24,.10,GRN2,18,.01);b.post(-6.9,y+2.28,6.6,.24,.05,shade(STEEL,.8),18,.01);for(let i=0;i<3;i++){const a=i*2.1;b.bar([-6.9+cos(a)*.12,y+2.15,6.6+sin(a)*.12],[-6.9+cos(a)*.18,y+2.3,6.6+sin(a)*.18],.010,STEEL,4)}for(const a of[.3,2.4,4.5])b.bar([-6.9,y+1.8,6.6],[-6.9+cos(a)*1.1,y,6.6+sin(a)*.8],.006,STEEL,4);
   for(const x of[-5.0,-3.4])for(const z of[4.4,5.6])b.box(x,y+.22,z,.10,.44,.10,.008,GRN2);b.box(-4.2,y+.46,5,2.2,.08,1.5,.01,GRN2);b.at(-4.2,y+1.10,5).cyl(-1.15,1.15,.60,GRN,30,.10).pop();for(const x of[-.8,.8]){K.torus(b,-4.2+x,y+1.10,5,.605,.025,GRN2,0,PI/2,0,28)}b.post(-4.2,y+1.68,5,.16,.10,GRN2,16,.01);K.line(b,[[-3.0,y+.75,5],[-2.75,y+.75,5],[-2.75,y,5]],.035,STEEL,8);
   // red fire board on the front wall, meter box, pipes
-  onWall(b,'front',x1+.03,1.75,z0+.52,b=>{b.box(0,0,.02,.80,1.10,.035,.006,RED);b.bar([-.25,-.45,.06],[-.25,.35,.06],.015,CANV,6);b.box(-.25,-.38,.06,.20,.26,.012,.004,STEEL);b.bar([.02,-.45,.06],[.02,.45,.06],.014,CANV,6);b.box(.07,.36,.06,.20,.09,.02,.004,STEEL);b.at(.26,.0,.12,0,0,-PI/2).lathe([[-.02,.12],[0,.125],[.24,.04],[.26,0]],16,RED).pop()});b.box(x1+.30,S+.27,z0+.52,.46,.54,.72,.02,RED);b.box(x1+.30,S+.56,z0+.52,.50,.04,.76,.01,shade(RED,.7));
+  onWall(b,'front',x1+.03,1.75,z0+.52,b=>{b.box(0,0,.02,.80,1.10,.035,.006,RED);b.bar([-.25,-.45,.06],[-.25,.35,.06],.015,CANV,6);b.box(-.25,-.38,.06,.20,.26,.012,.004,STEEL);b.bar([.02,-.45,.06],[.02,.45,.06],.014,CANV,6);b.box(.07,.36,.06,.20,.09,.02,.004,STEEL);b.at(.26,.0,.12,0,0,-PI/2).lathe([[-.02,.12],[0,.125],[.24,.04],[.26,0]],16,RED).pop()});b.box(x1+.22,S+.27,z0+.56,.30,.54,.72,.02,RED);b.box(x1+.22,S+.56,z0+.56,.34,.04,.76,.01,shade(RED,.7));
   onWall(b,'front',x1+.02,1.7,z1-.45,b=>{b.box(0,0,.08,.42,.62,.16,.014,GRN2);b.box(0,0,.165,.32,.50,.012,.006,GRN);K.line(b,[[0,.3,.07],[0,2.2,.07]],.022,STEEL)});
   for(const x of[-7.9,1.3])K.line(b,[[x,WT-.05,z1+.18],[x,S+.3,z1+.10],[x+.1,S+.1,z1+.25]],.05,GRN2,8);
 }
@@ -132,6 +133,7 @@ function yard(b){
   for(const[x,z]of[[3.4,-7.3],[4.05,-7.4],[3.75,-6.75]])K.barrel(b,x,S,z,GRN);for(let i=0;i<3;i++){b.at(-3.0+i*.21,S,-5.95,0,PI/2,0);K.jerryCan(b,OLV);b.pop()}
   for(const[x,y,z,w,h,d,m,r]of[[7.9,0,-7.5,1.2,.6,.7,OLV,.1],[7.9,.6,-7.5,.9,.4,.55,GRN2,-.1],[8.0,0,6.9,1.0,.5,.6,OLV,-.15],[-5.2,0,-5.9,1.0,.45,.5,GRN2,.08]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   b.at(4.2,S,7.0,0,.5,0);R.welder(b,shade(GRN,1.3));b.pop();b.at(2.9,S,7.35,0,-.2,0);R.toolChest(b,GRN2);b.pop();for(const[x,z]of[[7.4,3.4],[8.1,3.9]]){b.at(x,S,z);R.axleStand(b,.62,shade(GRN,1.3));b.pop()}
+  onWall(b,'left',-2.2,S,W[2]-.02,b=>R.fuelPoint(b,GRN,GRN2));
   // wheel chocks by the way in
   for(const s of[-1,1])for(const u of[0,.55])b.at(3.6+u,S+.02,BZ+s*3.0,0,u,0).prism([[-.18,0],[.18,0],[.18,.05],[-.12,.24],[-.18,.24]],-.13,.13,.012,R.YELLOW).pop();
 }
@@ -165,10 +167,12 @@ export function build(){
   const whole=slide(root,gantry,'crane_gantry',[1,0,0],[-.6,0],'along',-.6);slide(slide(whole,trolley,'crane_trolley',[0,0,1],[BZ-EZ,0],'across',BZ-EZ),hook,'crane_hook',[0,1,0],[0,LIFT],'hook',LIFT);
   // the engine goes to the vehicle, waits there, and comes back to its stand
   const job={carry:1,over:false,speed:{along:.5,across:.25,hook:.6},stops:[{along:1,across:1,hook:.55,hold:7},{along:0,across:0,hook:0,hold:4}]};
+  // the mechanics (core/mechanics.js): where they wait, the way round the open door, the line beside the vehicle, their fuel point and welding set
+  const crew={floor:S,wait:[[.9,DZ],[-.1,DZ],[-1.1,DZ]],out:[[2.4,5.2],[3.35,4.35],[3.1,3.3],[1.97,2.42],[1.85,1.45]],clear:3,lane:[-2.6,BZ,.98],pump:{stand:[-2.2,1.68],face:-PI/2,hose:[-2.2,S+.72,W[2]-.02-R.FUEL_OUT]},weld:{from:[4.0,S+.27,6.75],by:[[3.8,6.2],[3.2,5.6],[2.9,4.9]]}};
   // sign on the crane girder: a spanner, so the job is clear from a distance
   const sx=GX+.70,sy=GY+.02;whole.add(mk(shape(b=>{b.box(sx+.02,sy,BZ,.06,.95,3.7,.015,GRN2);for(const z of[-1.4,1.4])for(const q of[-.38,.38])b.box(sx-.10,sy+q,BZ+z,.22,.07,.10,.008,DARK)}),'sign'));
   const ink='#c9c4b2',put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;whole.add(d)};
   put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.32,l=h*.40,r=w*.32;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
     g.font=`700 ${h*.60}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('РЕМОНТ',w*.70,y+h*.03)},3.3,.76,sx+.0515,sy,BZ,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.9,0,BZ);root.add(spawn);
-  return{root,spawn,moving,job,radars:[],sheets:surfacesReady(),bed:[R.MORTAR,R.BRICK]}}
+  return{root,spawn,moving,job,crew,radars:[],sheets:surfacesReady(),bed:[R.MORTAR,R.BRICK]}}

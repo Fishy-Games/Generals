@@ -56,6 +56,7 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 13 | Repair bay | Repairs vehicles | Open bay or gantry a tank can drive into, crane, tool racks, welding gear, spare tracks and wheels | Decided | **Done** |
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
+| 16 | Research centre | Better armour for vehicles, soldiers and aircraft, in three levels each. Fence levels wait until engineers can build fences | USA: a gas gun and a target tank. Russia: a steel sphere for test blasts (Proposed) | Decided | **Done** |
 
 All buildings are built. The next job for them is the battle: see [the issues](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Abattle).
 
@@ -122,17 +123,20 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 |---|---|
 | `match.js` | Orders, moving, seeing, shooting |
 | `ammo.js`, `zones.js` | Ammunition and rearming, weak zones |
+| `kit.js`, `research.js` | Weapons that have to be bought, the research centre |
 | `ballistics.js` | Shots in the air: how far they get, what they hit |
+| `heat.js` | Engine flame, hot air, vapour and flares |
 | `duty.js` | Patrol, circle and guard |
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `planes.js` | Planes and their airfields |
 | `repair.js` | The repair bay |
+| `aid.js` | Supply trucks that follow the army, rearm it and repair vehicles |
 | `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
 | `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
 | `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
 
-Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs`, `tools/orders.mjs` and `tools/shots.mjs`.
+Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs`, `tools/orders.mjs`, `tools/trucks.mjs` and `tools/shots.mjs`.
 
 **Changing a number** needs no code: use the [tuning panel](https://fishy-games.github.io/Generals/tune.html). Every unit and building must have its line in `core/game/data.js`, and `npm run check` fails without it.
 
@@ -155,7 +159,7 @@ They belong to nobody at the start, so one design does for both sides. Both are 
 | First supply point | One at each player's base, so supplies come in straight away | Decided |
 | First oil derrick | One at each player's base too (owner, 2026-12-24). It has to be captured like the rest (owner, 2026-12-25) | Decided |
 | Two kinds of money | Supplies from the caches, oil from the derricks (owner, 2026-12-25) | Decided |
-| What needs oil | Tanks, vehicles and helicopters, on top of supplies. Buildings, soldiers and trucks need supplies only | Proposed |
+| What needs oil | Tanks, vehicles, helicopters and planes, on top of supplies. Buildings, soldiers and trucks need supplies only | Proposed |
 | Fair start | The places are matched for both sides, so neither has a shorter drive | Proposed |
 | Oil derricks | Fixed places that matter, such as the hilltops (owner, 2026-12-24) | Decided |
 | Finding them | Shown on the small map from the start, because the places never change. Before, players had to explore to find them. Who holds one shows as last seen | Proposed |
@@ -177,7 +181,7 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 - Change `core/parts.js` or `core/world.js` unless there is no other way. Any change there makes every unit's pictures out of date.
 - Change light, sky, camera or colours of the scene to flatter a unit.
 - Edit AGENTS.md, or another person's unit.
-- Use downloaded models, textures, photos or sounds, `Math.random`, or any new library. The exceptions are in AGENTS.md: "Buildings from model files", and for the map "Generated props" and "Free map assets".
+- Use downloaded models, textures or photos, `Math.random`, or any new library. Free sounds are allowed, see "Sound" in AGENTS.md. The exceptions for the rest are there too: "Buildings from model files", and for the map "Generated props" and "Free map assets".
 - Use names, logos, designs or sounds from any other game.
 - Put keys, tokens or passwords in the repo. It is public.
 
@@ -192,11 +196,11 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 - [ ] Clear in the command view: what it is, and whose
 - [ ] The live viewer opens it at phone size with no errors, and every menu choice works
 - [ ] `RULES.md` written, `meta.known` lists every shortcut
-- [ ] Its `meta` has a `what` and a `place`, or a `twin`, for the list of units and the tables in `README.md`: see `tools/lists.mjs`. Added to the table here
+- [ ] Its `meta` has a `what` and a `place`, or a `twin`, for the list of units and the tables in `UNITS.md`: see `tools/lists.mjs`. Added to the table here
 - [ ] Its numbers are in `core/game/data.js`, so the wiki and the tuning panel have them. Then `npm run sources`
 - [ ] Anything left for later has its own issue
 - [ ] One pull request, short, in plain words, with pictures: what you tested, what you didn't, what is still weak
 
 ## Later, for everything together
 
-Half-built and wrecked looks for buildings, lighter versions for big battles, and the Godot import. Don't start these for a single unit.
+Damaged, destroyed and half-built looks (the Abrams and the American war factory are the first two examples, see [the issue](https://github.com/Fishy-Games/Generals/issues/65)), lighter versions for big battles, and the Godot import. Don't start these for a single unit.
