@@ -16,7 +16,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Seats | Outside, on the benches: 3 on each side, facing out | Proposed |
 | Getting on and off | On the ground, both sides at once. Faster than any other helicopter | Proposed |
 | Radar | Doesn't show at once: it appears on the enemy's small map, and to his radar vehicles, 5 seconds after they first pick it up. Time to get in and out before he knows | Decided |
-| Seen by eye | Enemy units close enough to see it without radar can shoot at it straight away | Proposed |
+| Seen by eye | Enemy units with a clear line of sight to it, and with it in range, can shoot at it straight away | Decided |
 | Out of sight again | Once the enemy has lost it, the next time takes 5 seconds again | Proposed |
 | Weapons | None. The soldiers on the benches don't shoot from it | Proposed |
 | Speed | 40, the fastest helicopter. The Apache has 36 | Proposed |
