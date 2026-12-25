@@ -3,6 +3,7 @@
 import { riverMatch } from '../core/game/river.js';
 import { step, spawn, alive } from '../core/game/match.js';
 import { LEVELS } from '../core/game/rules.js';
+import { at } from '../core/game/base.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { pathToFileURL } from 'node:url';
 
@@ -38,6 +39,21 @@ function off({ m, ai }, us, most) {
   return { t: Infinity, go: 0 };
 }
 
+// how many of each kind a computer player with a barracks and enough money trains in five minutes
+function trained(side, level) {
+  const { m, ai } = setup(side, level),
+    c = m.units.find(u => u.side === side && u.type === 'centre'),
+    n = t => m.units.filter(u => u.side === side && u.type === t).length;
+  spawn(m, { side, type: 'barracks', x: at(c, 0, 60)[0], z: at(c, 0, 60)[1], turn: c.turn });
+  while (m.t < 300) {
+    m.sides[side].money = 5000;
+    ai();
+    step(m);
+    m.events.length = 0;
+  }
+  return { squads: n('squad'), rockets: n('rocket') };
+}
+
 export function test(say = () => {}) {
   const er = [],
     ok = (c, m) => c || er.push(m),
@@ -53,9 +69,15 @@ export function test(say = () => {}) {
     say(`side ${side}: ${whole} tanks go at ${full.t.toFixed(0)} s, ${whole / 2} at ${few.t.toFixed(0)} s`);
     ok(full.go === whole && full.t < H.first + 10, `Hard sends ${full.go} of ${whole} tanks at ${full.t.toFixed(0)} s`);
     // the fault: Hard sent 4 units at 8 minutes instead of 16. They were lost, and nobody guarded its trucks
-    ok(few.t > H.first + H.gap * 4, `Hard doesn't wait for its whole attack: it sends ${few.go} at ${few.t.toFixed(0)} s`);
+    ok(
+      few.t > H.first + H.gap * 4,
+      `Hard doesn't wait for its whole attack: it sends ${few.go} at ${few.t.toFixed(0)} s`,
+    );
     // and it never sits still for ever
-    ok(few.t < H.first + H.gap * H.wait + 10, `a poor Hard does not attack with what it has within ${few.t.toFixed(0)} s`);
+    ok(
+      few.t < H.first + H.gap * H.wait + 10,
+      `a poor Hard does not attack with what it has within ${few.t.toFixed(0)} s`,
+    );
     // late in a battle fewer are enough, so that a side that is ahead finishes it: 12 of them half an hour in
     const s = setup(side, 'hard');
     s.m.t = (s.m.tick = 14000) / 10;
@@ -63,6 +85,12 @@ export function test(say = () => {}) {
     const late = off(s, s.tanks(12), 900);
     say(`side ${side}: late in a battle 12 tanks go at ${(late.t / 60).toFixed(1)} minutes`);
     ok(late.go === 12 && Math.abs(late.t - 1800) < 30, `12 tanks go at ${(late.t / 60).toFixed(1)} minutes, not 30`);
+    // rifle squads do little against vehicles. Hard trains mostly anti-tank teams instead, the others mostly rifle squads
+    const hard = trained(side, 'hard'),
+      normal = trained(side, 'normal');
+    say(`side ${side}: Hard trains ${JSON.stringify(hard)}, Normal ${JSON.stringify(normal)}`);
+    ok(hard.squads && hard.rockets > hard.squads, `Hard trains ${JSON.stringify(hard)}`);
+    ok(normal.rockets && normal.squads > normal.rockets, `Normal trains ${JSON.stringify(normal)}`);
   }
   return er;
 }

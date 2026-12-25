@@ -464,7 +464,7 @@ export function makeEnemy(m, side, level = 'normal') {
     if (up('factory').some(h => !h.queue.length) && S.oil >= SPECS[side].tank.oil && army.length > 5)
       money -= SPECS[side].tank.cost;
     // on foot: mostly rifle squads, an anti-tank team for every two of them and, above Easy, a machine gun team for
-    // every three
+    // every three. Proposed: Hard has two anti-tank teams for every rifle squad, because it fights mostly vehicles
     for (const h of up('barracks'))
       if (!soft && share('medic') < Math.min(2, Math.floor((share('squad') + share('rocket')) / 3))) buy(h, 'medic');
       else if (
