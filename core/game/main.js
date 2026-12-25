@@ -39,6 +39,7 @@ import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
+import { openBugForm } from './report.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -328,6 +329,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   waiting = false;
   side = set.side;
   match = riverMatch({ seed });
+  match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   laying = null;
   place.hidden = true;
@@ -399,6 +401,8 @@ const pause = on => {
 };
 $('pause').onclick = () => pause(true);
 $('resume').onclick = () => pause(false);
+$('bug').onclick = () =>
+  openBugForm({ ...set, side, level: LEVELS[set.level].name, seed: match.seed, time: match.t, low: LOW });
 for (const b of all('[data-pause]'))
   b.onclick = () => {
     $('paused').hidden = true;
