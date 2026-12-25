@@ -25,9 +25,9 @@ const TODAY={
   kinds:{
     tank:[42289,9434,4],carrier:[44656,10121,10],air:[28208,7113,4],heli:[26847,6885,6],squad:[41945,6990,2],
     rocket:[25182,4198,4],jet:[31488,9335,32],giant:[50230,13489,42],engineer:[25176,4011,2],truck:[29555,7396,4],
-    post:[23426,5826,2],drone:[15831,4514,4],centre:[93953,16418,8],supply:[91716,13958,10],power:[93166,17226,10],
-    barracks:[95070,17066,10],factory:[99726,16197,10],heliport:[94887,17187,10],repair:[92927,16421,12],radar:[107349,19653,12],
-    airfield:[198020,42335,72]}};
+    post:[23426,5826,2],drone:[15831,4514,4],centre:[93953,16418,8],supply:[91716,13958,10],power:[93187,17223,10],
+    barracks:[95070,17066,10],factory:[99726,16197,10],heliport:[94874,17129,10],repair:[92927,16421,12],radar:[107116,19829,12],
+    airfield:[198016,42335,72]}};
 // Proposed, for triangles. The same code gives the same numbers, but for about 10 triangles where the pumps happen to stand, so none of this
 // is for chance. It is room for a small honest addition. A tenth more detail on the tanks' lighter versions costs 1.2 to 2.2% and fails.
 // Draw calls are exact, so they get no room
