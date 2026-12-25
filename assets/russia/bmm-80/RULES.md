@@ -50,7 +50,7 @@ Built, and playable from the movement menu in the viewer.
 
 - **Wheels:** turn each wheel by the metres driven divided by its radius, 0.565 m. The first axle steers up to 19 degrees and the second up to 12. The back two don't steer.
 - **Side doors:** one each side, between the second and third wheels. The upper leaf swings 105 degrees out and forward. The lower leaf drops 105 degrees to make a step.
-- **Rear hatches:** two, in the back of the raised body. Each swings 105 degrees out.
+- **Rear hatches:** two, in the back of the raised body. Each swings 105 degrees out. These hatches are our own choice (Proposed): no source used here shows them.
 
 The exported `.json` lists every wheel, which ones steer, and the hinge of every door.
 

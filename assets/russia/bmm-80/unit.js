@@ -22,7 +22,8 @@ export const meta={
   known:[
     'Published for the ambulance: 7.70 m long, 2.90 m wide, 2.63 m high. Clearance is given as 475 and 495 mm; 475 is used',
     'Wheelbase 4.40 m, track 2.41 m and 13.00-18 tyres are BTR-80 figures. Axle spacing (1.30, 1.80, 1.30 m), the shape of the hull and the raised body, and every fitting are judged by eye',
-    'The sources give side doors only. The engine of the BTR-80 is in the back, so the pair of hatches in the back of the raised body, over the engine deck, is our own choice for loading stretchers',
+    'No source used here describes the doors of the ambulance. The two-leaf side doors and the engine in the back are from the BTR-80, its base',
+    'The pair of hatches in the back of the raised body, over the engine deck, is our own choice for loading stretchers',
     'The sources give seven places inside and two on the roof, with racks for four stretchers. Here are three stretchers and a bench inside, and two folded stretchers on the roof',
     'No tent is set up, and no loading gear for the roof stretchers is modelled',
     'The roof hatches, the trim vane and the armour flaps over the windows do not move. No water jet behind its cover',
@@ -145,10 +146,11 @@ function middle(b){ // the medical compartment in the hull: floor, shelves over 
       plate(b,[[x0,YW],[x1,YW],[x1,ROOF],[x0,ROOF]],(x,y)=>wz(y),.045,.006,GRN);
       run(b,x0+.01,x1-.01,[[YW+.002,.79],[YW+.014,.79],[YW+.014,wz(YW)-.048],[YW+.002,wz(YW)-.048]],.002,FLOORM);
       plate(b,[[x0+.02,YW+.02],[x1-.02,YW+.02],[x1-.02,ROOF-.02],[x0+.02,ROOF-.02]],(x,y)=>wz(y)-.047,.006,.001,LIN)}
-    plate(b,[[DX0,1.86],[DX1,1.86],[DX1,ROOF],[DX0,ROOF]],(x,y)=>wz(y),.045,.006,GRN);
+    // the plate over the doorway, cut away underneath: the upper leaf rises a little as it swings on its sloped hinge
+    b.loft([[DX0,1.885,wz(1.885)-.045],[DX1,1.885,wz(1.885)-.045],[DX1,ROOF,wz(ROOF)-.045],[DX0,ROOF,wz(ROOF)-.045]],[[DX0,1.86,wz(1.86)],[DX1,1.86,wz(1.86)],[DX1,ROOF,wz(ROOF)],[DX0,ROOF,wz(ROOF)]],.006,GRN);
     // doorway: jambs, sill and the edges of the opening
     for(const x of[DX0-.015,DX1+.015]){b.box(x,1.08,1.075,.030,.56,.63,.006,GRN2);b.bar([x,YW,wz(YW)-.02],[x,1.86,wz(1.86)-.02],.018,GRN2,6)}
-    b.box((DX0+DX1)/2,.79,1.075,DX1-DX0,.040,.62,.008,GRN2);b.bar([DX0,1.87,wz(1.87)-.012],[DX1,1.87,wz(1.87)-.012],.016,GRN2,6)});
+    b.box((DX0+DX1)/2,.79,1.075,DX1-DX0,.040,.62,.008,GRN2);b.bar([DX0,1.87,wz(1.87)-.05],[DX1,1.87,wz(1.87)-.05],.016,GRN2,6)});
   // bulkheads to the cab and to the engine
   const wall=top=>ring([[.80,.76],[YW,.76],[YW,wz(YW)-.05],...top]);
   run(b,CAB-.035,CAB+.005,wall([[ROOF,RZ-.04],[TOP-.05,TZ-.04]]),.004,LIN);
@@ -159,7 +161,7 @@ function middle(b){ // the medical compartment in the hull: floor, shelves over 
     for(const x of[.66,-.62,-1.14]){port(b,x,1.56);
       onWall(b,x+.14,1.80,b=>{b.box(0,0,.016,.19,.115,.040,.012,GRN2);b.box(0,0,.038,.13,.055,.008,.002,GLASS);b.box(0,.074,.030,.21,.016,.07,.005,GRN)})}
     for(const x of[TAIL,CAB])b.tube([[x,YB+.02,1.385],[x,YW,ZW+.002],[x,ROOF-.01,wz(ROOF-.01)+.002]],.012,GRN,6,12);
-    b.box(0,YW+.006,ZW-.004,.10,.02,.02,.005,GRN2);for(const[x0,x1]of[[TAIL,DX0-.04],[DX1+.04,CAB+1.25]])b.box((x0+x1)/2,YW,ZW+.004,x1-x0,.030,.022,.006,GRN2);
+    for(const[x0,x1]of[[TAIL,DX0-.04],[DX1+.04,CAB+1.25]])b.box((x0+x1)/2,YW,ZW+.004,x1-x0,.030,.022,.006,GRN2);
     for(const x of[1.25,-.95])onWall(b,x,1.40+.06,b=>b.tube([[-.16,0,.0],[-.16,0,.040],[.16,0,.040],[.16,0,0]],.010,GRN2,6));
     // a small step bracket under the door
     b.box((DX0+DX1)/2,.70,1.30,.40,.035,.12,.008,GRN2);for(const x of[DX0+.14,DX1-.14])b.box(x,.75,1.28,.025,.10,.03,.004,GRN2);
@@ -208,7 +210,7 @@ function engine(b){ // the engine in the back: deck, sloped sides, lower tail, e
   // deck: two sloped cooling grilles, access hatches, round filler caps
   for(const s of[-1,1]){const x=-3.20,z=s*.50;b.box(x,1.945,z,.72,.040,.78,.010,GRN2);b.box(x,1.968,z,.64,.008,.70,.002,HOLE);for(let i=0;i<9;i++)b.at(x-.27+i*.068,1.975,z,0,0,-.5).box(0,0,0,.050,.009,.70,.003,GRN).pop();b.box(x,1.978,z,.66,.012,.024,.004,GRN2);
     bolts(b,[-.34,.34].flatMap(d=>[-.37,0,.37].map(q=>[x+d,1.962,z+q])));
-    b.box(-2.22,1.940,s*.60,.52,.024,.66,.008,PANEL);bolts(b,[-.21,.21].flatMap(d=>[-.28,.28].map(q=>[-2.22+d,1.952,s*.60+q])));b.tube([[-2.06,1.95,s*.60-.08],[-2.06,1.995,s*.60-.08],[-2.06,1.995,s*.60+.08],[-2.06,1.95,s*.60+.08]],.009,GRN2,6)}
+    b.box(-2.22,1.940,s*.60,.52,.024,.66,.008,PANEL);bolts(b,[-.21,.21].flatMap(d=>[-.28,.28].map(q=>[-2.22+d,1.952,s*.60+q])));b.tube([[-2.38,1.95,s*.60-.08],[-2.38,1.995,s*.60-.08],[-2.38,1.995,s*.60+.08],[-2.38,1.95,s*.60+.08]],.009,GRN2,6)}
   for(const[x,z]of[[-2.72,0],[-2.30,.04]]){b.post(x,1.925,z,.080,.035,GRN2,16,.008);b.post(x,1.955,z,.045,.025,STEEL,12,.006)}
   // the folded tent, strapped across the deck
   b.at(-2.72,2.048,-.90,0,-PI/2,0).lathe([[0,0],[0,.075],[.03,.112],[.45,.108],[.49,.096],[.53,.112],[.90,.116],[1.27,.108],[1.31,.096],[1.35,.112],[1.77,.108],[1.80,.075],[1.80,0]],18,CAN2).pop();
@@ -257,13 +259,14 @@ function inside(b){ // three stretchers on racks, a bench, the cupboard and wash
   for(const[x0,x1]of[[TAIL+.08,DX0-.06],[DX1+.06,CAB-.10]]){const x=(x0+x1)/2,w=x1-x0;b.box(x,YW+.045,.98,w,.065,.44,.026,OLV);b.at(x,1.60,1.28,-TILT).box(0,0,0,w,.30,.060,.026,OLV).pop();
     for(let q=x0+.20;q<x1;q+=.38)b.box(q,YW+.080,.98,.040,.008,.45,.002,STRAP),b.at(q,1.62,1.245,-TILT).box(0,0,0,.040,.34,.008,.002,STRAP).pop()}
   // front bulkhead: medical cupboard, washbasin with its tap, water tank, extinguisher
-  const F=CAB-.035;b.box(F-.11,1.78,-.22,.22,.48,.52,.014,LIN);for(const y of[1.66,1.90]){b.box(F-.224,y,-.22,.006,.21,.47,.002,GRN2);b.box(F-.232,y,-.02,.010,.05,.016,.003,STEEL)}
-  b.box(F-.13,1.22,.34,.26,.08,.36,.030,STEEL);b.box(F-.13,1.26,.34,.20,.012,.30,.006,HOLE);b.tube([[F-.02,1.34,.34],[F-.10,1.40,.34],[F-.14,1.34,.34]],.012,STEEL,8,10);b.post(F-.10,1.55,.34,.11,.34,STEEL,18,.030);
+  const F=CAB-.035;b.box(F-.11,1.78,-.53,.22,.48,.52,.014,LIN);for(const y of[1.66,1.90]){b.box(F-.224,y,-.53,.006,.21,.47,.002,GRN2);b.box(F-.232,y,-.33,.010,.05,.016,.003,STEEL)}
+  b.box(F-.13,1.22,.44,.26,.08,.36,.030,STEEL);b.box(F-.13,1.26,.44,.20,.012,.30,.006,HOLE);b.tube([[F-.02,1.34,.44],[F-.10,1.40,.44],[F-.14,1.34,.44]],.012,STEEL,8,10);b.post(F-.10,1.55,.44,.11,.34,STEEL,18,.030);
   b.post(F-.08,.82,-.52,.070,.44,shade(DARK,1.6),16,.028);b.post(F-.08,1.26,-.52,.022,.07,STEEL,10,.006);
   b.box(F-.006,1.45,0,.012,1.20,.50,.003,HOLE);
   // lamps, a ceiling rail with drip bags, medical bags on the floor
   for(const x of[.62,-.72]){b.box(x,TOP-.068,0,.46,.022,.15,.008,DARK);b.box(x,TOP-.084,0,.42,.014,.11,.006,shade(WHT,1.8))}
-  b.bar([-1.30,TOP-.10,-.30],[1.20,TOP-.10,-.30],.010,STEEL,6);for(const x of[-.9,.45]){b.box(x,TOP-.21,-.30,.09,.15,.035,.016,shade(WHT,.9));b.tube([[x,TOP-.28,-.30],[x+.02,TOP-.44,-.36],[x+.10,TOP-.52,-.55]],.004,LIN,4,10)}
+  b.bar([-1.30,TOP-.10,-.30],[1.20,TOP-.10,-.30],.010,STEEL,6);for(const x of[-1.25,.05,1.15]){b.bar([x,TOP-.10,-.30],[x,TOP-.058,-.30],.008,STEEL,6);b.box(x,TOP-.065,-.30,.05,.008,.05,.002,STEEL)}
+  for(const x of[-.9,.45]){b.box(x,TOP-.21,-.30,.09,.15,.035,.016,shade(WHT,.9));b.tube([[x,TOP-.28,-.30],[x+.02,TOP-.44,-.36],[x+.10,TOP-.52,-.55]],.004,LIN,4,10)}
   b.box(-1.20,.93,.35,.44,.23,.30,.040,OLV);b.box(-1.20,1.055,.35,.20,.025,.05,.010,STRAP);b.box(.95,.92,-.40,.36,.22,.28,.040,CAN2)}
 
 function driver(b){ // what the driver sees: dashboard, wheel, dials, levers, radio, lining
@@ -313,7 +316,7 @@ function lowerDoor(s){ // the lower leaf: it drops down to make a step
   return b.geometry()}
 function hatch(s){ // one of the two loading hatches in the back of the raised body
   const b=new Builder();b.push(new THREE.Matrix4().makeScale(1,1,s));
-  b.box(TAIL-.022,2.190,.313,.040,.422,.610,.012,GRN);
+  b.box(TAIL-.022,2.190,.312,.040,.422,.623,.006,GRN);
   b.box(TAIL-.046,2.190,.313,.012,.360,.540,.006,PANEL);b.box(TAIL-.058,2.06,.09,.020,.035,.10,.006,STEEL);
   for(const y of[2.04,2.32])b.box(TAIL-.050,y,.53,.014,.050,.17,.005,GRN2);
   b.box(TAIL+.002,2.190,.313,.012,.350,.530,.004,LIN);
