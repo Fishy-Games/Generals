@@ -53,7 +53,7 @@ The anti-tank missiles ride a beam: the player keeps the sight on the target unt
 | Sideways and backwards | 25 m/s, better than the Apache because it has no tail rotor | Proposed |
 | Turning on the spot | A third faster than the Apache | Proposed |
 | Height above ground | 15 to 60 m | Proposed |
-| Range: cannon, rockets, anti-tank missiles | 250 m, 300 m, 500 m | Proposed |
+| Range: cannon, rockets, anti-tank missiles | 300 m, 300 m, 420 m | Proposed |
 | Armour | Shrugs off rifle fire, dies to one anti-air missile or two rockets | Proposed |
 | Flares | Released from the wing tips. One use every 30 seconds, fools one missile | Proposed |
 
