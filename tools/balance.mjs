@@ -170,7 +170,7 @@ async function playAll(jobs, atOnce) {
 const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', maxBuffer: 1e8 });
 // only an issue the workflow made itself: anyone can open one with the same title
 const issue = run =>
-  JSON.parse(run('api', '-X', 'GET', 'repos/{owner}/{repo}/issues', '-f', 'creator=github-actions[bot]', '-f', 'state=all', '-f', 'per_page=100')).find(
+  JSON.parse(run('api', '-X', 'GET', 'repos/{owner}/{repo}/issues', '-f', 'creator=github-actions[bot]', '-f', 'state=all', '-f', 'sort=updated', '-f', 'per_page=100')).find(
     i => i.title === TITLE && !i.pull_request,
   );
 export function post(file, run = gh) {
