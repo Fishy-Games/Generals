@@ -11,11 +11,13 @@ import { roll } from '../running.js';
 import { setMoving, angleOf } from '../jet.js';
 import { crane } from '../crane.js';
 import { outfit, lighten, Crew, feel } from '../mechanics.js';
+import { PadCrew, LEAD, CRAFT, kit as padKit } from '../crew-heliport.js';
+import { landing } from './ammo.js';
 import { ready as readyIn, soon, guest } from './repair.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
-import { TYPES, SPECS, spec } from './rules.js';
+import { TYPES, SPECS, REARM, spec } from './rules.js';
 import { alive, men, visible, wrap, facing } from './match.js';
 import { feet, trail, ride } from './ride.js';
 import { locked, carriers, primed } from './kit.js';
@@ -106,6 +108,7 @@ const LEVERS = {
   giant: ['gear', 'bays'],
   airfield: ['doors'],
   repair: ['doors', 'along', 'across', 'hook'],
+  heliport: ['doors'],
 };
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
 export function pieces(u, type) {
@@ -500,7 +503,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       // its mechanics are made now, so that nothing stops when the first vehicle comes
       if (u.crew) {
         await new Promise(r => setTimeout(r));
-        lighten(outfit(side ? 'russia' : 'usa'), low ? [1900, 600] : [4200, 700]);
+        const wear = outfit(side ? 'russia' : 'usa');
+        if (!wear.light.length) lighten(wear, low ? [1900, 600] : [4200, 700]);
+        if (type === 'heliport') {
+          await new Promise(r => setTimeout(r));
+          padKit(side ? 'russia' : 'usa');
+        }
         K.crew = u.crew;
       }
       K.pieces = ps.map((p, k) => {
@@ -775,6 +783,13 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     if (l.pitch > 0 && alt < 4) l.y += l.pitch * (u.type === 'giant' ? 5 : 2.2) * Math.min(1, l.pitch * 8) * 0.4;
     l.m.setPosition(x, l.y, z);
   }
+  // how high above the ground a helicopter stands: on the pad of a heliport its wheels are on the concrete
+  const wheels = (u, l) => {
+    const h = u.order.kind === 'rearm' && match.byId.get(u.order.port),
+      p = h && h.type === 'heliport' && looks.get(h.id),
+      crew = p && kinds.get(h.type + h.side)?.crew;
+    return crew && p.gy !== undefined ? p.gy + (crew.pad?.y ?? crew.floor) - l.gy : 0.3;
+  };
   const lookOf = u => {
     let l = looks.get(u.id);
     if (!l) {
@@ -882,6 +897,65 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       here: left > 0,
       doors: l.job.doors,
     });
+  }
+  // the ground crew of a heliport: three people, drawn while a helicopter lands or stands there and the camera is near. Not in the match
+  function padCrew(h, l, K, dt) {
+    const s = (l.job ||= { doors: 0 }),
+      was = s.doors,
+      L = alive(h) ? landing(match, h) : null,
+      H = L && kinds.get(L.unit.type + L.unit.side),
+      due = !!L && L.left < REARM.helicopter + LEAD && !!CRAFT[spec(L.unit).ids[h.side]];
+    let c = l.crew;
+    ease(s, 'doors', h.open > 0 || c?.out || due ? 1 : 0, dt, 1.6);
+    if (!alive(h) || !(l.d < MID) || !l.shown || !(c || due)) {
+      if (c) {
+        G.remove(c.group);
+        c.free();
+        l.crew = null;
+      }
+      return s.doors !== was;
+    }
+    const fresh = !c || match.t - (l.crewAt ?? -9) > 3;
+    if (!c) {
+      c = l.crew = new PadCrew(K.crew, h.side ? 'russia' : 'usa', { light: true });
+      c.group.matrixAutoUpdate = false;
+      G.add(c.group);
+    }
+    l.crewAt = match.t;
+    c.group.matrix.copy(l.m);
+    c.group.updateMatrixWorld(true);
+    c.detail(l.d < 60 ? 0 : 1);
+    // where its side is, measured on the lighter copy as it will stand on the pad
+    if (due && c.guest !== L.unit.id && H?.ready && H.pieces) {
+      c.guest = L.unit.id;
+      const [x, z] = spec(h).door[h.side],
+        place = l.m.clone().multiply(new M4().makeTranslation(x, K.crew.pad?.y ?? K.crew.floor, z)),
+        all = H.pieces
+          .filter(p => !p.wide)
+          .flatMap(p => p.levels[0])
+          .map(m => {
+            const o = new THREE.Mesh(m.geometry, m.material);
+            o.matrixWorld.copy(place);
+            return o;
+          });
+      c.skin = feel(all, l.m, z + 4);
+    }
+    if (!due) c.guest = 0;
+    if (fresh) {
+      // the camera came in the middle of it: everybody is where they would be by now
+      c.reset();
+      const stay = REARM.helicopter,
+        since = due ? stay + LEAD - L.left : 0;
+      if (since > 1) c.catchUp(since, t => ({ on: true, here: t >= LEAD, left: stay + LEAD - t }));
+    }
+    const busy = c.update(dt, {
+      on: due,
+      here: !!L?.here,
+      left: L?.left ?? 0,
+      doors: s.doors,
+      alarm: match.t - (h.hurt ?? -9) < 5,
+    });
+    return busy || s.doors !== was;
   }
   function mending(h, l, K, dt) {
     const v = alive(h) && h.open > 0 ? match.byId.get(h.guest) : null,
@@ -1018,7 +1092,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       } else {
         const want = T.height
           ? on
-            ? u.alt + Math.sin(time * 0.9 + u.id) * 0.5 * Math.min(1, u.alt / 12) + Math.max(0, 0.3 - u.alt)
+            ? u.alt + Math.sin(time * 0.9 + u.id) * 0.5 * Math.min(1, u.alt / 12) + Math.max(0, wheels(u, l) - u.alt)
             : 0.6
           : 0;
         l.up =
@@ -1032,7 +1106,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.first = 1;
         l.y = l.gy + l.up;
       }
-      const works = K?.ready && K.job && u.built !== 0 && !(u.built < 1) && mending(u, l, K, dt);
+      const works =
+        K?.ready &&
+        (K.job || K.crew) &&
+        u.built !== 0 &&
+        !(u.built < 1) &&
+        (u.type === 'heliport' ? !!dt && padCrew(u, l, K, dt) : mending(u, l, K, dt));
       l.seen = (u.side === side || (on ? visible(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
       if (!K?.ready || !l.seen || gone) {
         l.shown = false;

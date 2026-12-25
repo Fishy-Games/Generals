@@ -90,8 +90,8 @@ export function lighten(o,most){const u=o.man();u.weapon.visible=false;u.root.up
 
 // ---------- a hose or cable: many short copies of one piece along a line
 const LINKS=44,Mx=new THREE.Matrix4(),Qx=new THREE.Quaternion(),Sx=V(),Ax=V(),Bx=V(),Xx=V(1,0,0);
-class Hose{constructor(o,r,floor){this.r=r;this.floor=floor;this.m=new THREE.InstancedMesh(o.hose,o.mat,LINKS);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.m.visible=false}
-  lay(pts){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal'),p=c.getSpacedPoints(LINKS);for(const q of p)q.y=max(q.y,this.floor(q.x,q.z)+this.r);for(let i=0;i<LINKS;i++){Ax.copy(p[i+1]).sub(p[i]);const l=Ax.length();Bx.copy(p[i]).addScaledVector(Ax,.5);Qx.setFromUnitVectors(Xx,Ax.divideScalar(l||1));this.m.setMatrixAt(i,Mx.compose(Bx,Qx,Sx.set(l*1.16,this.r,this.r)))}this.m.instanceMatrix.needsUpdate=true}}
+class Hose{constructor(o,r,floor,links=LINKS){this.r=r;this.floor=floor;this.n=links;this.m=new THREE.InstancedMesh(o.hose,o.mat,links);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.m.visible=false}
+  lay(pts){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal'),p=(this.n>LINKS&&(c.arcLengthDivisions=this.n*3),c.getSpacedPoints(this.n));for(const q of p)q.y=max(q.y,this.floor(q.x,q.z)+this.r);for(let i=0;i<this.n;i++){Ax.copy(p[i+1]).sub(p[i]);const l=Ax.length();Bx.copy(p[i]).addScaledVector(Ax,.5);Qx.setFromUnitVectors(Xx,Ax.divideScalar(l||1));this.m.setMatrixAt(i,Mx.compose(Bx,Qx,Sx.set(l*1.16,this.r,this.r)))}this.m.instanceMatrix.needsUpdate=true}}
 
 // ---------- the walk. Corners are cut twice, so nobody turns on the spot
 const round=P=>{for(let k=0;k<2;k++)P=[P[0],...P.slice(1).flatMap((p,i)=>{const a=P[i],q=t=>[a[0]+(p[0]-a[0])*t,a[1]+(p[1]-a[1])*t];return[i?q(.25):null,i<P.length-2?q(.75):null].filter(Boolean)}),P.at(-1)];return P};
@@ -183,6 +183,8 @@ export class Crew{
 // the side of a vehicle as a building's crew sees it. meshes stand in the world, base is the building's place in the world
 const ray=new THREE.Raycaster(),From=V(),To=V(),Dir=V();
 export const feel=(meshes,base,from)=>(x,y)=>{From.set(x,y,from).applyMatrix4(base);To.set(x,y,from-6).applyMatrix4(base);ray.set(From,Dir.copy(To).sub(From).normalize());ray.far=6;const h=ray.intersectObjects(meshes,true)[0];return h?from-h.distance:null};
+
+export {Hose,place,round,measure,wrap,mesh,shade}; // for the crews of other buildings
 
 // the unit viewer: when the bay is told to repair, the side's own tank drives in, the mechanics come out, and it leaves at the back when they are inside
 export async function visit(tk,meta){const{UNITS}=await import('../assets/index.js'),{roll}=await import('./running.js'),U=await UNITS[meta.faction==='usa'?'m1a2-abrams':'t-90m'](),v=U.build(),c=new Crew(tk.crew,meta.faction),[cx,lz]=tk.crew.lane,far=15;let x=far,sp=0,ran=0,stood=false;
