@@ -376,6 +376,13 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
   - All three work on the workshop side of the vehicle. The other side would lead them under the crane's load.
   - They touch the vehicle where its side really is: the drawing measures it when the vehicle stops.
   - **Decided by the owner (2026-12-26): somebody always comes out, however short the repair.** For anything under about 22 seconds one man walks out while the vehicle is still driving in, waits beside the lane, and steps up when it stops. `soon()` tells the drawing about it. Nobody beside the lane is ever in the way, so he may work until the vehicle leaves.
+- **A ground crew at the heliports (the owner's idea, 2026-12-25).** In `core/crew-heliport.js`, with the people of the repair bay. Proposed:
+  - Two load rockets from a trolley and one brings the fuel hose. Rockets and not missiles, because one person can carry a rocket (10 to 15 kg). A missile weighs about 50 kg.
+  - They load the right pod only. A minute isn't long enough to go round the nose as well.
+  - Each of them follows a written list of steps, so the same code can run ahead without drawing when the camera arrives in the middle of it.
+  - `landing()` in `core/game/ammo.js` tells the drawing how many seconds are left. The match doesn't know the crew.
+  - `tools/crew-heliport.mjs` measures them against the helicopter, the blades, the walls, the trolley and each other.
+  - A helicopter on a heliport now stands on the concrete. Before, it hung about 10 cm above it.
 - **The command centres, barracks and war factories use them too (the owner asked for it, 2026-12-25).** The models are still the ones in code: same size, doors and places to drive. Each material is named in its `unit.js`: brick, cast concrete, roofing felt, sandbag cloth, painted steel. The power plants and supply centres followed on the same day, also asked for by the owner. The heliports, base radars and airfields came last. The hospitals, bunkers, watch towers, machine gun nests, air defence sites, walls and tank traps came after that, so every building either side has now uses them, the research centres included. Only the neutral places are still without.
 - **Brick stays brick in battle.** The lighter copies drop single bricks, which left bare mortar. A building's `bed` names the paint of its mortar and its bricks, and the lighter copies use the second for both.
 - **Edges were checked on all of them:** large visible edges are rounded by 0.4 cm or more, as real steel and concrete are, and corners stay crisp.

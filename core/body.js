@@ -62,11 +62,15 @@ export const gloves=(GLV_=GLV,GUARD=EARTH)=>b=>{b.push(R); // both hands are sha
   b.box(-.004,-.108,.052,.030,.062,.010,.004,GUARD);b.pop();
   for(const[w,e]of[[wrR,elR],[wrL,elL]]){const m=limbFrame(lerp(w,e,.10),w,[0,0,1]);b.push(m);strap(b,ring(.040,.040,0,10),.034,.007,WEBD,radial,true,12);b.pop()}}
 
+// directions of the body in that pose, to tell how far each joint is bent (core/joints.js): how the chest is turned, along each hand from the wrist to the
+// knuckles, and out of each palm. Both hands are modelled closed round a rifle
+const LIMBS=(()=>{const q=new THREE.Quaternion().setFromRotationMatrix(R),d=(a,b)=>new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).normalize().toArray(),p=v=>new THREE.Vector3(...v).normalize().applyQuaternion(q).toArray();
+  return{chest:new THREE.Quaternion().setFromRotationMatrix(T).toArray(),hand:{Left:d(wrL,go(R,[.292,-.056,.002])),Right:d(wrR,go(R,[.012,-.108,.030]))},palm:{Left:p([-.35,1,.05]),Right:p([-.30,.05,-1])}}})();
 // joints of the pose the soldier is modelled in. core/soldier.js turns these into the skeleton and all movements
 const S2=(k,a,b)=>({['Left'+k]:a,['Right'+k]:b}),NECK=go(T,[.012,.235,.006]);
 export const JOINTS={Hips:[0,.90,0],Spine:go(T,[-.02,-.175,0]),Chest:go(T,[-.02,-.01,0]),Neck:NECK,Head:go(HD,[-.022,-.055,0]),
   ...S2('Shoulder',go(T,[0,.19,-.05]),go(T,[0,.19,.05])),...S2('UpperArm',shL,shR),...S2('LowerArm',elL,elR),...S2('Hand',wrL,wrR),...S2('UpperLeg',...hip),...S2('LowerLeg',...knee),...S2('Foot',...ank),
-  butt,rifleAt:go(R,[0,0,0]),unrifle:new THREE.Quaternion().setFromRotationMatrix(R).invert().toArray(),
+  butt,body:LIMBS,rifleAt:go(R,[0,0,0]),unrifle:new THREE.Quaternion().setFromRotationMatrix(R).invert().toArray(),
   LeftFingers:go(R,[.295,-.050,.004]),LeftFingertips:go(R,[.295,-.028,.034]),LeftThumb:go(R,[.258,-.030,-.042]),RightIndex:go(R,[.002,-.062,.036]),RightIndexTip:go(R,[.040,-.051,.034]),
   magazine:go(R,[.128,-.150,0]),pouch:go(T,[.185,.040,-.150]),sling0:go(R,[.225,-.014,-.026]),sling1:go(R,[-.150,-.020,.022]),footYaw:yaw};
 
