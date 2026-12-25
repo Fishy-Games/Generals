@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this unit.
 
-**Status:** the model is approved. It uses the shared skeleton and movements. Player control isn't built yet.
+**Status:** the model is approved. It uses the shared skeleton and movements. He is in the battle. Player control isn't built yet.
 
 ## Unit
 
@@ -22,6 +22,19 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Damage | One shot kills most soldiers | Proposed |
 | Sees | Further than any other soldier | Proposed |
 | Weak point | Nearly useless against vehicles, and helpless up close | Proposed |
+
+## In the battle
+
+The battle uses the numbers in `core/game/data.js`. The code is `core/game/sniper.js`.
+
+| Item | Value | State |
+|---|---|---|
+| Training | At a barracks, $500, 15 seconds | Proposed |
+| Hidden | Lying still, enemies see him only from 60 m | Proposed |
+| Given away | While he moves, and for 4 seconds after a shot. Then he is seen as far as any soldier | Proposed |
+| Spy drone | Sees him like anyone else | Proposed |
+| Targets | By himself he fires only at soldiers. An order to attack makes him fire at anything | Proposed |
+| Oil wells | He can't take them. Rifle squads take them | Decided |
 
 ## Controls
 

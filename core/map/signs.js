@@ -4,6 +4,7 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   if(kind==='armour'||kind==='mech')g.ellipse(x,y,a,b,0,0,7);if(kind==='foot'||kind==='mech'){const u=side?8*k:w,v=side?8*k:h;g.moveTo(x-u,y-v);g.lineTo(x+u,y+v);g.moveTo(x-u,y+v);g.lineTo(x+u,y-v)}
   if(kind==='air'){g.moveTo(x-a,y+b+1*k);g.quadraticCurveTo(x,y-b*2,x+a,y+b+1*k)}if(kind==='hq'){g.moveTo(x-a*.6,y+b);g.lineTo(x-a*.6,y-b);g.lineTo(x+a*.8,y-b*.35);g.lineTo(x-a*.6,y+b*.2)}g.stroke();
   if(kind==='rocket'){g.beginPath();g.moveTo(x-a,y+b+1*k);g.lineTo(x,y-b-1*k);g.lineTo(x+a,y+b+1*k);g.stroke()}
+  if(kind==='sniper'){g.beginPath();g.arc(x,y,4.2*k,0,7);g.moveTo(x-a,y);g.lineTo(x+a,y);g.moveTo(x,y-6*k);g.lineTo(x,y+6*k);g.stroke()}
   if(kind==='heli'){g.beginPath();g.moveTo(x-a,y-b);g.lineTo(x,y);g.lineTo(x-a,y+b);g.closePath();g.moveTo(x+a,y-b);g.lineTo(x,y);g.lineTo(x+a,y+b);g.closePath();g.fill()}
   const box=(l,t,w,h)=>g.rect(x+l*k,y+t*k,w*k,h*k);g.beginPath();
   if(kind==='engineer'){g.lineWidth=2*k;g.moveTo(x-a,y+b);g.lineTo(x-a,y-b*.7);g.lineTo(x+a,y-b*.7);g.lineTo(x+a,y+b);g.moveTo(x,y-b*.7);g.lineTo(x,y+b*.7);g.stroke()}

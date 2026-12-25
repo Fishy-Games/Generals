@@ -79,8 +79,7 @@ export const TYPES = {
   sniper: {
     name: ['Sniper', 'SVDM Sniper'],
     ids: ['sniper', 'svdm-sniper'],
-    role: 'Marksman',
-    tip: 'One man, hard to spot while he lies still',
+    role: 'Marksman, hard to spot',
     sign: 'sniper',
     move: 'soldier',
     radius: 1.2,

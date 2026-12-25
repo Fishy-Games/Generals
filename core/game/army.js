@@ -13,6 +13,7 @@ import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
 import { TYPES, SPECS, spec } from './rules.js';
+import { hidden } from './sniper.js';
 import { alive, men, visible, wrap, facing } from './match.js';
 import { feet, trail, ride } from './ride.js';
 const NEAR = 46,
@@ -28,6 +29,7 @@ const MOST = {
   heli: [14000, 3600],
   squad: [4200, 700],
   rocket: [4200, 700],
+  sniper: [4200, 700],
   engineer: [4200, 700],
   truck: [12000, 3200],
   post: [12000, 3200],
@@ -55,7 +57,8 @@ const MARK = new THREE.Color('#ffffff'),
 
 const CLIMB = RUN + 2,
   SIT = CLIMB + BOARD,
-  TOIL = SIT + 1; // where these pictures start in the list of poses
+  TOIL = SIT + 1, // where these pictures start in the list of poses
+  LIE = TOIL; // one more for a unit that hides. It never works, so the two don't meet
 // the way in, on the vehicle's own plan: behind it, up the ramp or steps, along the inside. Then the seats: place, and
 // the way the soldier looks
 const CABIN = [
@@ -409,6 +412,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             ...Array.from({ length: BOARD }, (_, i) => ['board', i / BOARD]),
             ['sit', 0],
             ...(T.works && names.includes('work') ? Array.from({ length: WORK }, (_, i) => ['work', i / WORK]) : []),
+            ...(T.spot ? [['prone', 0]] : []),
           ];
         const made = poses(u, list, most);
         K.men.push({ poses: made.map(levels => levels.map((l, i) => copies(l, ROOM.men, i))) });
@@ -508,6 +512,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       'factory',
       'tank',
       'rocket',
+      'sniper',
       'carrier',
       'air',
       'heliport',
@@ -976,7 +981,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
               ? 1 + (((((k.run % 1) + 1) % 1) * RUN) | 0)
               : busy
                 ? TOIL + (((((time * 1.1 + i * 1.3) * WORK) / 2) | 0) % WORK)
-                : 0;
+                : T.spot && hidden(match, u)
+                  ? LIE
+                  : 0;
           A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
           put(K.men[Math.min(i, K.men.length - 1)].poses[pose][lod], A, MARK);
         });

@@ -29,6 +29,7 @@ import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { riverMatch, forces } from './river.js';
 import { step, order, alive, visible, men, spawn } from './match.js';
+import { hidden } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
@@ -689,7 +690,7 @@ function cards() {
                     ? `<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`
                     : sent
                       ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
-                      : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+                      : `${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
     i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${text}`;
     box.append(i);
   }
@@ -715,11 +716,15 @@ const g1 = g => g.length === 1,
     back: 'Rolling to its hangar',
   };
 const doing = u =>
-  u.phase === 'rearm'
-    ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
-    : u.phase === 'air'
-      ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
-      : HOME[u.phase] || '';
+  spec(u).spot
+    ? hidden(match, u)
+      ? 'Hidden. Seen only from close up'
+      : 'Given away. Seen from far off'
+    : u.phase === 'rearm'
+      ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
+      : u.phase === 'air'
+        ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
+        : HOME[u.phase] || '';
 const brief = u =>
   u.phase === 'rearm'
     ? clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))
