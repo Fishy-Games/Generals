@@ -16,6 +16,7 @@ import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
 import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
+import { note } from './history.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -763,4 +764,5 @@ export function step(m) {
   apart(m);
   flight(m);
   judge(m);
+  note(m);
 }

@@ -40,6 +40,7 @@ import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
 import { openBugForm } from './report.js';
+import { story } from './endchart.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -380,9 +381,12 @@ function finish() {
   ]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
     .join('');
+  $('story').innerHTML = story(match, side);
   e.hidden = false;
   setMode('over');
-  $('again').focus();
+  // a phone screen is shorter than all of it, and must not jump past the top
+  $('again').focus({ preventScroll: true });
+  e.firstChild.scrollTop = 0;
 }
 const leave = () => {
   $('end').hidden = $('paused').hidden = true;
