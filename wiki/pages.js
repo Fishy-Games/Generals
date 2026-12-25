@@ -19,6 +19,7 @@ import {
   VETERANS,
 } from '../core/game/rules.js';
 import { ALL as RESEARCH, LINES, lineOf, role } from '../core/game/research.js';
+import { TEAMS } from '../core/game/field.js';
 import { rankName } from '../core/game/veterans.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
 import { DOOR } from '../core/game/cabin.js';
@@ -147,7 +148,8 @@ ${table(
     title: 'Healing soldiers',
     about: 'Medics in the field and the field hospital at home',
     body: `
-<p>${now}Only soldiers are healed. Vehicles are repaired at a [[unit:usa-repair-bay|repair bay]]. All numbers here are Proposed.</p>
+<p>${now}Only soldiers are healed. Vehicles are repaired at a [[unit:usa-repair-bay|repair bay]], or by engineers where they stand. All numbers here are Proposed.</p>
+<h2>Engineers and vehicles</h2><p>Select [[unit:combat-engineer|engineers]] and right click a damaged vehicle, or tap it.</p><ul><li>One team takes ${MEND.field} seconds from almost destroyed to full health, against ${MEND.full} in a repair bay. ${TEAMS} teams take ${Math.round(MEND.field / 1.5)} seconds.</li><li>A full repair costs ${Math.round(MEND.share * 100)}% of the vehicle's price in supplies, as in the bay.</li><li>Nothing is repaired while the vehicle moves. They carry on under fire.</li></ul>
 <h2>Medics</h2><p>Make [[unit:combat-medic|medics]] at the barracks. A team heals a soldier squad by itself when both stand still, at most ${T.medic.heals.reach} m apart.</p>
 <ul><li>One team heals one squad at a time, one man at a time. A badly hurt soldier takes about ${T.medic.heals.time} seconds.</li><li>A man who has just fallen can be saved for ${T.medic.heals.back} seconds. After that only a hospital can replace him.</li><li>They go on healing under fire, but they can't shoot while they heal.</li><li>They never walk off by themselves. Use <b>Guard</b> on a squad and they go where it goes.</li></ul>
 <h2>Field hospital</h2><p>Select hurt soldiers and click the [[unit:usa-hospital|field hospital]], or press <b>Heal</b>. They walk in through the doors and can't be hit while they are inside.</p>
@@ -402,7 +404,7 @@ export const GLOSSARY = [
   ['Ready rounds', 'The part of the ammunition that can be fired before something has to be fetched', 'ammunition'],
   ['Rearm', 'To get new ammunition at base', 'ammunition'],
   ['Reload', 'The wait between two shots of one weapon', 'ammunition'],
-  ['Repair', 'Engineers bring a building back to full hitpoints', 'unit:combat-engineer'],
+  ['Repair', 'Engineers bring a building or a vehicle back to full hitpoints', 'unit:combat-engineer'],
   ['Repair by truck', 'A supply truck with a load slowly mends vehicles that stand beside it', 'trucks'],
   ['Research centre', 'A building that sells better armour for your whole side', 'upgrades'],
   ['Rocket', 'Flies straight and drops, like a shell. A missile steers, a rocket does not', 'ammunition'],

@@ -6,6 +6,7 @@
 import { spec, DT } from './rules.js';
 import { alive, give, wrap, facing } from './match.js';
 import { at, done } from './base.js';
+import { worn } from './repair.js';
 import { fallen } from './works.js';
 const { hypot, min, max, abs } = Math;
 export const DOOR = 3; // seconds to open or shut
@@ -26,10 +27,10 @@ const taken = (m, v) =>
 export const room = (m, v) => (spec(v).house && taken(m, v) ? 0 : spec(v).seats - taken(m, v));
 const behind = v => at(v, ...(spec(v).stand?.[v.side] || [-OUT, 0])); // where soldiers line up
 // who goes in when the player clicks v with these selected
-// Engineers don't go into a building that needs work: they do the work
+// Engineers don't go into what needs work: they do the work. Load still puts them into a damaged carrier
 export const boarders = (us, v) => {
   if (!v || !carries(v)) return [];
-  const work = spec(v).house && (!done(v) || v.health < spec(v).health);
+  const work = spec(v).house ? !done(v) || v.health < spec(v).health : worn(v);
   return us.filter(u => spec(u).move === 'soldier' && u !== v && !(work && u.type === 'engineer'));
 };
 // orders. Returns true when it was one of these

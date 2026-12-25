@@ -141,7 +141,7 @@ export const TYPES = {
     works: true,
     move: 'soldier',
     radius: 2.6,
-    good: 'Putting up and repairing buildings',
+    good: 'Putting up buildings, and repairing buildings and vehicles',
     weak: "Everything. They can't fight",
   },
   truck: {

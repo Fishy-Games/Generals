@@ -7,6 +7,7 @@ import { locked, fittable } from './kit.js';
 import { room } from './cabin.js';
 import { based, slots } from './planes.js';
 import { worn } from './repair.js';
+import { casualty } from './field.js';
 import { escort, sick, recall } from './heal.js';
 import { unready, flying } from './drone.js';
 import { worthMost } from './research.js';
@@ -365,7 +366,9 @@ export function makeEnemy(m, side, level = 'normal') {
           give({ kind: 'rebuild', from: h.id, slot: s });
     for (const u of team)
       if (idle(u)) {
+        const car = casualty(m, mine, spot, foes);
         if (hurt && !foes.some(f => far(f, hurt) < 200)) give({ kind: 'work', target: hurt.id, ids: [u.id] });
+        else if (car && S.money > 100) give({ kind: 'work', target: car.id, ids: [u.id] });
         else if (!bases.some(h => far(u, h) < 160) && !building)
           give({ kind: 'move', ids: [u.id], x: spot.x + 30, z: spot.z + 10 });
       }

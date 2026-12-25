@@ -466,6 +466,7 @@ In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/gam
 - **Proposed:** one pad for each heliport, first come first served. A helicopter on the pad counts as a light vehicle, so tanks can hit it.
 - **Proposed:** a standing vehicle turns its front to what it fights. Otherwise every fight would need the player to turn tanks by hand.
 - **Proposed:** the Javelin and the Kornet both come down on the roof. The real Kornet flies straight. With only the Javelin doing it, Russia's anti-tank team would do less than half the damage from the front. `top` in `data.js` turns it off.
+- **Proposed:** engineers can repair a vehicle where it stands, at the bay's price but in 90 seconds against 40. The code is in `core/game/field.js`, and `tools/field.mjs` tests it.
 - **Not yet:** a hit on the tracks stopping a tank.
 
 ## Rockets for rifle squads
