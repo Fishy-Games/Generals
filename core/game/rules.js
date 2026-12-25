@@ -183,7 +183,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'mg', 'flags'],
+    makes: ['squad', 'rocket', 'flags', 'mg'],
     door: [
       [7, 0],
       [7, 0],
