@@ -9,6 +9,7 @@ import { stock, has, spent, use, loaded, supply, fetch, full, pad, grounded } fr
 import { skin } from './zones.js';
 import { watch, duty, WATCH } from './duty.js';
 import { cabin, board, doors, wrecked, carries } from './cabin.js';
+import { lift } from './lift.js';
 import { garrison, crew } from './works.js';
 import { fly, hangars, fieldLost } from './planes.js';
 import { sheds, hearRebuild } from './hangars.js';
@@ -108,6 +109,7 @@ export function makeMatch({
   height,
   tall = height,
   ground = () => '',
+  open = () => true, // is there room for a helicopter to set down? lift.js asks
   obstacles = [],
   random,
 }) {
@@ -120,6 +122,7 @@ export function makeMatch({
     height,
     tall,
     ground,
+    open,
     random,
     flying: [],
     events: [],
@@ -440,7 +443,7 @@ export function wreck(m, t, hurt, by = 0, inside = false) {
   if (!t.health) kill(m, t, m.byId.get(by));
 }
 function kill(m, t, by) {
-  if (carries(t)) wrecked(m, t);
+  if (carries(t)) wrecked(m, t, q => kill(m, q, by));
   t.health = 0;
   t.died = m.t;
   if (!spec(t).plane) t.speed = 0;
@@ -796,14 +799,14 @@ export function step(m) {
     if (u.type === 'airfield' && alive(u)) hangars(m, u);
     if (T.garrison && alive(u) && !(u.built < 1)) garrison(m, u);
     if (!out(u) || !T.move || u.boarding) continue;
-    const stay = !u.bay && carries(u) && doors(m, u);
+    const stay = !u.bay && carries(u) && (T.move === 'air' ? lift : doors)(m, u);
     if (u.order.kind === 'board' && !u.pinned) board(m, u);
     else if (WATCH.includes(u.order.kind)) duty(m, u);
     if (spec(u).spy) {
       drone(m, u);
       continue;
     }
-    if (spec(u).move === 'air' && pad(m, u)) {
+    if (spec(u).move === 'air' && !stay && pad(m, u)) {
       u.target = 0;
       for (let i = 0; i < u.cool.length; i++) u.cool[i] = max(0, u.cool[i] - DT);
       continue;

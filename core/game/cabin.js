@@ -8,6 +8,7 @@ import { alive, give, wrap, facing } from './match.js';
 import { at, done } from './base.js';
 import { worn } from './repair.js';
 import { fallen } from './works.js';
+import { LOW } from './zones.js';
 const { hypot, min, max, abs } = Math;
 export const DOOR = 3; // seconds to open or shut
 export const EACH = 1,
@@ -44,7 +45,7 @@ export function cabin(m, us, o) {
   if (o.kind === 'unload') {
     const vs = us.filter(v => carries(v) && v.riders?.length);
     for (const v of vs)
-      if (Number.isFinite(o.x + o.z) && spec(v).move) {
+      if (Number.isFinite(o.x + o.z) && spec(v).move && spec(v).move !== 'air') {
         const [x, z] = m.nav.near(
           'vehicle',
           o.x + ((vs.indexOf(v) % 3) - 1) * 12,
@@ -55,7 +56,8 @@ export function cabin(m, us, o) {
         give(m, v, { kind: 'unload', x, z });
         m.waiting.push(v.id);
       } else {
-        give(m, v, { kind: 'unload' });
+        // a helicopter picks its own ground near the place (lift.js)
+        give(m, v, { kind: 'unload', ...(spec(v).move === 'air' && Number.isFinite(o.x + o.z) && { x: o.x, z: o.z }) });
       }
     return true;
   }
@@ -213,8 +215,10 @@ export function doors(m, v) {
   return true;
 }
 // the vehicle is lost. Half of the soldiers inside are too, and the rest climb out badly hurt. Those on the ramp get away
-export function wrecked(m, v) {
+// Shot out of the air, a helicopter takes everyone inside with it (Proposed). die: match.js kills one of them
+export function wrecked(m, v, die) {
   if (spec(v).house) return fallen(m, v);
+  if (spec(v).move === 'air' && v.alt > LOW) riders(m, v).forEach(die);
   for (const u of riders(m, v)) {
     u.in = 0;
     u.health = max(1, u.health * 0.4);

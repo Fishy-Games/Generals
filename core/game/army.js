@@ -55,6 +55,7 @@ export const KINDS = [
   'scout',
   'heliport',
   'heli',
+  'lift',
   'repair',
   'hospital',
   'radar',
@@ -77,6 +78,7 @@ export const MOST = {
   air: [12000, 3200],
   scout: [9000, 2600],
   heli: [14000, 3600],
+  lift: [14000, 3600],
   squad: [4200, 700],
   rocket: [4200, 700],
   medic: [4200, 700],
@@ -165,6 +167,39 @@ const CABIN = [
     ],
   },
 ];
+// the same for the transport helicopters: up to the side door on its left, and in
+const DOORWAY = [
+  {
+    way: [
+      [0, 0, -5],
+      [2.8, 0, -1.7],
+      [2.8, 0.545, -0.95],
+    ],
+    seats: [
+      [1.5, 0.545, -0.48, 0],
+      [1.5, 0.545, 0.48, 0],
+      [2.95, 0.545, -0.48, Math.PI],
+      [2.95, 0.545, 0.48, Math.PI],
+      [1.5, 0.545, 0, 0],
+      [2.95, 0.545, 0, Math.PI],
+    ],
+  },
+  {
+    way: [
+      [0, 0, -5],
+      [3.9, 0, -1.9],
+      [3.9, 0.94, -1],
+    ],
+    seats: [
+      [3.18, 0.94, -0.85, -Math.PI / 2],
+      [3.18, 0.94, 0.85, Math.PI / 2],
+      [2.68, 0.94, -0.85, -Math.PI / 2],
+      [2.68, 0.94, 0.85, Math.PI / 2],
+      [2.18, 0.94, -0.85, -Math.PI / 2],
+      [2.18, 0.94, 0.85, Math.PI / 2],
+    ],
+  },
+];
 // hinges that are drawn turning, for each kind of unit, by the lever that moves them. Everything else stays as it is built
 const LEVERS = {
   carrier: ['doors'],
@@ -198,7 +233,7 @@ export function pieces(u, type) {
   if (['radar', 'sam', 'tower', 'lab'].includes(type))
     for (const r of u.radars)
       nodes.push({ node: r.node, axis: UP, speed: r.speed, pace: 1, share: type === 'lab' ? 0.02 : 0.2 });
-  if (u.turret && type !== 'heli') nodes.push({ node: u.turret, turret: true, axis: UP });
+  if (u.turret && !TYPES[type].helicopter) nodes.push({ node: u.turret, turret: true, axis: UP });
   if (u.gunTurn) nodes.push({ node: u.gunTurn, turret: true, axis: UP });
   for (const r of u.rotors || [])
     nodes.push({
@@ -207,6 +242,8 @@ export function pieces(u, type) {
       speed: r.speed,
       wide: r.diameter,
     });
+  // a transport's side doors are built open. shut: how far forward they slide to close
+  if (type === 'lift') for (const n of u.doors) nodes.push({ node: n, share: 0.03, shut: -n.position.x });
   u.root.updateMatrixWorld(true);
   const inv = u.root.matrixWorld.clone().invert(),
     out = []; // what comes and goes: a truck's load, and doors, which are drawn shut or open
@@ -1088,8 +1125,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
   }
   // one soldier on his way in or out, k from 0 on the ground to 1 on his seat, on the vehicle's own plan. Returns
   // [place, way he looks, what he does]
-  function walkIn(side, i, k) {
-    const { way, seats } = CABIN[side],
+  function walkIn(v, i, k) {
+    const { way, seats } = (v.type === 'lift' ? DOORWAY : CABIN)[v.side],
       s = seats[i % 6],
       P = [...way, [s[0], s[1], s[2] * 0.55]],
       L = P.slice(1).map((p, n) => Math.hypot(p[0] - P[n][0], p[1] - P[n][1], p[2] - P[n][2])),
@@ -1100,7 +1137,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     while (n < L.length - 1 && d > L[n]) d -= L[n++];
     const t = Math.min(1, d / L[n]),
       p = P[n].map((v, q) => v + (P[n + 1][q] - v) * t);
-    return [p, facing(P[n + 1][0] - P[n][0], P[n + 1][2] - P[n][2]), p[0] < -4.4 ? 'walk' : 'climb', d];
+    const outside = p[0] < -4.4 || p[2] < -1.6; // behind a ramp, or beside a helicopter
+    return [p, facing(P[n + 1][0] - P[n][0], P[n + 1][2] - P[n][2]), outside ? 'walk' : 'climb', d];
   }
 
   const buys = (s, what) =>
@@ -1206,7 +1244,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       } else {
         const want = T.height
           ? on
-            ? u.alt + Math.sin(time * 0.9 + u.id) * 0.5 * Math.min(1, u.alt / 12) + Math.max(0, 0.3 - u.alt)
+            ? u.alt +
+              Math.sin(time * 0.9 + u.id) * 0.5 * Math.min(1, u.alt / 12) +
+              Math.max(0, (u.spot ? 0 : 0.3) - u.alt)
             : 0.6
           : 0;
         l.up =
@@ -1311,14 +1351,21 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
               k = b?.out ? 1 - q : q;
             if (b?.out && q >= 1) {
             } // out already: he waits behind the ramp
-            const [p, way, does] = walkIn(v.side, seat + i, k);
+            const [p, way, does] = walkIn(v, seat + i, k);
             pos.set(...p);
             if (k <= 0) {
-              pos.x -= i * 1.1;
-              pos.z = i % 2 ? 0.7 : -0.7;
+              // they wait in a file behind the ramp, or out from the side door
+              const side = i % 2 ? 0.7 : -0.7;
+              if (v.type === 'lift') {
+                pos.x += side;
+                pos.z -= i * 1.1;
+              } else {
+                pos.x -= i * 1.1;
+                pos.z = side;
+              }
             }
             pos.applyMatrix4(L.m);
-            const y = p[0] < -4.4 ? ground(pos.x, pos.z) - 0.01 : pos.y,
+            const y = does === 'walk' ? ground(pos.x, pos.z) - 0.01 : pos.y,
               face = v.turn + way + (b?.out && does !== 'sit' ? Math.PI : 0),
               go = time * 2.0 + i * 0.4,
               pose =
@@ -1519,6 +1566,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         if (T.buggy) buggy.pose(f, u, l, match, ground, dt);
         else if (f.running?.wheels) roll(f.running, l.run, l.run);
         for (const r of f.rotors || []) r.node.rotation[r.axis] = (r.rest || 0) + l.spin * r.speed * 0.35;
+        if (u.type === 'lift')
+          for (const d of f.doors) d.position.x = (d.userData.open ??= d.position.x) * (u.door || 0);
         for (const r of T.spy ? f.radars : []) r.node.rotation[r.axis] = l.spin * r.speed * 2.4;
         for (const p of K.pieces) if (p.blur) put([p.blur], l.m, MARK);
         continue;
@@ -1536,7 +1585,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         const lost = ((u.ruin || 0) >> (p.bay || p.slot || 0)) & 1;
         if (lost && !p.wreck) continue;
         let m = l.m;
-        if (p.chain) m = hung(l.m, p.chain, levers(u, l, p.slot));
+        if (p.shut) m = C.copy(l.m).multiply(B.makeTranslation(p.shut * (1 - (u.door || 0)), 0, 0));
+        else if (p.chain) m = hung(l.m, p.chain, levers(u, l, p.slot));
         else if (p.axis) {
           const a = p.turret ? wrap(l.aim - l.turn) : l.spin * p.speed * (p.pace || 0.35);
           m = C.copy(l.m)

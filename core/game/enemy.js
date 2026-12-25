@@ -474,7 +474,7 @@ export function makeEnemy(m, side, level = 'normal') {
         made++;
       }
     };
-    const air = foes.some(f => f.type === 'heli'),
+    const air = foes.some(f => spec(f).helicopter), // air defence is for any of them
       share = t => n(t) + coming(t),
       fly = up('heliport').length > 0 && share('heli') < Math.min(4, army.length / 7);
     // planes come out of oil it can spare: tanks win the battle

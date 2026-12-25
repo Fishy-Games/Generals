@@ -68,8 +68,26 @@ export const TYPES = {
     sign: 'heli',
     move: 'air',
     radius: 9,
+    helicopter: true,
     good: 'Tanks and vehicles',
     weak: 'Air defence',
+  },
+  // carries a squad and has no weapons in the battle: lift.js lands it
+  lift: {
+    name: ['UH-60M Black Hawk', 'Mi-8'],
+    ids: ['uh-60-black-hawk', 'mi-8'],
+    role: 'Transport helicopter',
+    sign: 'heli',
+    move: 'air',
+    helicopter: true,
+    radius: 9,
+    // soldiers get in and out at its left door
+    stand: [
+      [0, -5],
+      [0, -5],
+    ],
+    good: 'Flying a squad over the river',
+    weak: 'Air defence, jets and anything that hits it while it is down',
   },
   squad: {
     name: ['Army Rangers', 'Motor Riflemen'],
@@ -241,7 +259,7 @@ export const TYPES = {
     ...house('Heliport', 'heliport', 'heliport', [44, 40]),
     role: 'Makes helicopters',
     needs: ['power'],
-    makes: ['heli'],
+    makes: ['heli', 'lift'],
     door: [
       [2, -2.5],
       [2, -2.5],
