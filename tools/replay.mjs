@@ -1,5 +1,6 @@
 // Plays a saved battle without drawing it, and tests that it comes out the same.
 //   node tools/replay.mjs <a saved battle>
+// A battle saved in a browser can go out of step here: a browser and Node can round sin, atan2 and others differently.
 import fs from 'fs';
 import { pathToFileURL } from 'node:url';
 import { riverMatch } from '../core/game/river.js';
