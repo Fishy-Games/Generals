@@ -40,6 +40,7 @@ export const UNITS={
   'pantsir-s1':()=>import('./russia/pantsir-s1/unit.js'),
   'chaborz-m3':()=>import('./russia/chaborz-m3/unit.js'),
   'kamaz-6350':()=>import('./russia/kamaz-6350/unit.js'),
+  'bmm-80':()=>import('./russia/bmm-80/unit.js'),
   'russia-command-post':()=>import('./russia/russia-command-post/unit.js'),
   'ka-52':()=>import('./russia/ka-52/unit.js'),
   'mi-8':()=>import('./russia/mi-8/unit.js'),
