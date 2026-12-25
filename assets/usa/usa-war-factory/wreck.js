@@ -104,5 +104,6 @@ export const VERSIONS={
       heap(b,8.0,11.0,-3.6,-1.0,S-.02,(x,z)=>.75*step(1.15,0,hypot(x-9.6,(z+2.3)*1.15)+(rough(x,1,z,.6)-.5)*.15),shade(mix(WHT,TAN,.55,{r:.97,p:.2,m:0}),.62),.16);
       for(let i=0;i<7;i++)b.at(8.7+(i%3)*.02,S+.05+(i/3|0)*.06,1.2+(i%3)*.26,0,(R()-.5)*.05,0).box(0,0,0,3.2,.05,.23,.006,shade(WOOD,.8+R()*.3)).pop();
       for(const x of[-9.6,-8.8])K.barrel(b,x,S,5.7,OLV)}),'site');
-    return done(u)}
+    // where its sheets start and end, and how high the eaves are
+    return{...done(u),rise:[X0,X1,EAVE]}}
 };

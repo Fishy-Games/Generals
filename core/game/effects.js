@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { seeded } from '../map/river/land.js';
 import { makeHeat } from './heat.js';
+import { makeDebris } from './debris.js';
+import { spec } from './rules.js';
 const V = THREE.Vector3,
   WIND = [0.9, 0.42];
 export function makeEffects({ scene, low, ground, overlay }) {
@@ -104,11 +106,13 @@ export function makeEffects({ scene, low, ground, overlay }) {
   bars.setColorAt(0, C);
   G.add(bars);
   let shots = [],
-    burning = [];
+    burning = [],
+    waiting = [];
   const puff = (x, y, z, o) =>
       smoke.add({ x, y, z, r: 0.42, g: 0.37, b: 0.31, a: 0.5, size: 2, grow: 3, life: 2, ...o }),
     flash = (x, y, z, size, o) => fire.add({ x, y, z, r: 4, g: 2.2, b: 0.8, a: 1, size, life: 0.09, ...o });
   const heat = makeHeat({ group: G, soft, bend: soft?.userData.bend, low, ground, puff, R });
+  const debris = makeDebris({ group: G, low, ground, R });
   const dust = (x, z, n, big) => {
     const y = ground(x, z);
     for (let i = 0; i < n; i++)
@@ -291,6 +295,86 @@ export function makeEffects({ scene, low, ground, overlay }) {
       });
     dust(p.x, p.z, low ? 5 : 12, 1.8 * big);
   }
+  // a unit takes on another look: smoke and flying pieces cover the change. l: where the army drew it
+  function turned(u, look, l) {
+    const T = spec(u),
+      some = low ? 0.45 : 1,
+      paint = u.side ? '#4c5238' : '#a08a62',
+      [long, wide] = T.house || [6, 3],
+      // a spot on the unit's own plan
+      spot = (a, b) => [
+        l.X + a * Math.cos(u.turn) + b * Math.sin(u.turn),
+        l.Z - a * Math.sin(u.turn) + b * Math.cos(u.turn),
+      ];
+    if (look === 'Damaged') {
+      // on a building half of it comes out of the roof and half along the walls, or the walls would hide it
+      const high = T.house ? 9.5 : 1.6;
+      for (let i = 0; i < (T.house ? 60 : 26) * some; i++) {
+        const wall = T.house && i % 2,
+          [x, z] = wall
+            ? spot(R(-0.4, 0.3) * long, (i % 4 > 1 ? 0.42 : -0.42) * wide)
+            : spot(R(-0.3, 0.2) * long, R(-0.25, 0.25) * wide);
+        puff(x, l.y + (wall ? R(3, 7) : R(0.9, 1.1) * high), z, {
+          vx: R(-1.5, 1.5),
+          vy: R(0.6, 2.6),
+          vz: R(-1.5, 1.5),
+          r: 0.08,
+          g: 0.075,
+          b: 0.07,
+          a: 0.85,
+          size: T.house ? R(2.6, 4.6) : R(1.3, 2.4),
+          grow: 2.6,
+          life: R(1.6, 3.4),
+          wind: 1.2,
+        });
+        if (i < 4) flash(x, l.y + high, z, T.house ? 4 : 2, { life: 0.12 });
+      }
+      debris.toss(
+        l.X,
+        l.y + high,
+        l.Z,
+        Math.ceil((T.house ? 12 : 7) * some),
+        T.house ? 8 : 6,
+        T.house ? 1.1 : 0.7,
+        paint,
+      );
+    } else if (look === 'Destroyed' && !T.house) debris.toss(l.X, l.y + 1.6, l.Z, Math.ceil(9 * some), 11, 0.9, paint);
+    else if (look === 'Destroyed') {
+      debris.toss(l.X, l.y + 7, l.Z, Math.ceil(24 * some), 11, 1.7, paint);
+      // the dust of the fall: from the walls first, then rolling out over the ground
+      for (const [wait, n, out] of [
+        [0, 16, 2],
+        [0.7, 24, 5],
+        [1.5, 30, 7],
+      ])
+        waiting.push({
+          t: wait,
+          go() {
+            for (let i = 0; i < n * some; i++) {
+              const side = i % 4,
+                a = side < 2 ? R(-0.5, 0.5) * long : (side - 2.5) * long,
+                b = side < 2 ? (side - 0.5) * wide : R(-0.5, 0.5) * wide,
+                [x, z] = spot(a * 0.9, b * 0.9),
+                far = Math.hypot(x - l.X, z - l.Z) || 1;
+              puff(x, ground(x, z) + R(0.5, 3), z, {
+                vx: ((x - l.X) / far) * R(0.4, 1) * out,
+                vy: R(0.5, 2.2),
+                vz: ((z - l.Z) / far) * R(0.4, 1) * out,
+                r: 0.47,
+                g: 0.41,
+                b: 0.33,
+                a: 0.62,
+                size: R(3, 5.5),
+                grow: 2.4,
+                life: R(2.2, 4.6),
+                drag: 0.9,
+                wind: 1,
+              });
+            }
+          },
+        });
+    }
+  }
   // welding: a blue-white light that flickers, sparks that fall and a little smoke. nx, nz: away from the metal. Called
   // for every frame it goes on
   let arc = 0;
@@ -430,6 +514,9 @@ export function makeEffects({ scene, low, ground, overlay }) {
         });
     }
     burning = burning.filter(b => b.left > 0);
+    for (const w of waiting) if ((w.t -= dt) <= 0) w.go();
+    waiting = waiting.filter(w => w.t > 0);
+    debris.update(dt);
     heat.update(match, army, dt, camera, h, eye);
     drift(dt, eye);
     return n > 0;
@@ -441,6 +528,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
     explode,
     burn,
     weld,
+    turned,
     dust,
     update,
     heat,
@@ -448,6 +536,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
       heat.clear();
       shots = [];
       burning = [];
+      waiting = [];
+      debris.clear();
       live = [];
     },
   };
