@@ -39,7 +39,7 @@ Ammunition runs out. Soldiers get more at a barracks, vehicles at a supply point
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 12 kinds of unit for each side, with planes and carriers that take soldiers, 10 buildings, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** transport helicopters, scouts, ambulances, snipers, machine gun teams, medics and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 15 kinds of unit for each side, with planes, carriers that take soldiers, medics and snipers, 12 buildings, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** transport helicopters, scouts, ambulances and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## Soldiers ride, planes fly
 

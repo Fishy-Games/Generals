@@ -26,11 +26,11 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 ## Hard rules
 
-1. **Units are built in code. Buildings are built in code or made from model files.** Sounds may be downloaded: see [Sound](#sound). No other downloaded models, textures or photos, with five exceptions: textures on buildings (rule 5), [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
+1. **Units are built in code. Buildings are built in code or made from model files.** Sounds may be downloaded: see [Sound](#sound). No other downloaded models, textures or photos, with five exceptions: textures on units and buildings (rule 5), [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine, built from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground units stand on y = 0, centred on the origin.
 4. **Real dimensions.** Put published sizes and at least two full source addresses in `meta`. Width, hull length and overall length must be within 3%, and a tank's turret roof within 0.1 m.
-5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green. Buildings may use textures, however the building was made. They must be AI-made or CC0, with a record of where they came from, no logos or lettering, and matched to our colours. Share them between buildings where possible.
+5. **Colours come from `core/parts.js`.** USA is desert tan, Russia is olive green. Units and buildings may use textures, however the building was made. They must be AI-made or CC0, with a record of where they came from, no logos or lettering, and matched to our colours. Share them between units and between buildings where possible.
 6. **Shared materials only:** `vehicleMat(meta)` for vehicles, `infantryMat(meta)` for soldiers. No unit has its own shader.
 7. **Fix the unit, not the scene.** Don't change light, sky, camera, exposure or colour grading to flatter a unit.
 8. **The same code builds the same unit, every time.** No `Math.random` in a unit or in anything a unit calls. Both players must see the same thing.
@@ -105,7 +105,7 @@ Any building, on the map or used by players, may be made from a model file inste
 
 ## Free map assets
 
-Ground, plants, walls and street clutter on the map may use free textures and models from outside. Units never do. Buildings may too: see [Buildings from model files](#buildings-from-model-files).
+Ground, plants, walls and street clutter on the map may use free textures and models from outside. Units may use textures (rule 5) but never models. Buildings may use both: see [Buildings from model files](#buildings-from-model-files).
 
 - **CC0 only,** checked on the asset's own page. Poly Haven and ambientCG are the sources used so far. Any other licence needs the owner's yes first. The owner has said yes to US government public-domain map data for the LA map.
 - **Keep the record.** Each folder in `assets/map/` has a `sources.json` with the name, page address, author, licence and what was changed. `npm run sources` writes `ASSETS.md` from these, and `npm run check` fails if a file has no record.

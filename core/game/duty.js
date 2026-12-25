@@ -124,7 +124,11 @@ export function duty(m, u) {
         : m.nav.near(T.move, ...post(o, of, T), u.x, u.z),
     d = hypot(x - u.x, z - u.z),
     moved = o.x === undefined ? 99 : hypot(x - o.x, z - o.z);
-  if (d > (foe ? 15 : T.move === 'air' ? 14 : 8) && ((!u.path && m.t - (u.asked ?? -9) > 1) || moved > 10))
+  // a medic stays close enough to heal
+  if (
+    d > (foe ? 15 : T.move === 'air' ? 14 : T.heals ? 4 : 8) &&
+    ((!u.path && m.t - (u.asked ?? -9) > 1) || moved > 10)
+  )
     seek(m, u, x, z);
   else if (d < 3) u.path = null;
 }

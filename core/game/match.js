@@ -20,7 +20,8 @@ import { launch, flight, reach, away, harm } from './ballistics.js';
 import { settle, cover, listening, hearRetreat } from './pin.js';
 import { earn } from './veterans.js';
 import { sites, hearSite } from './airsite.js';
-import { unseen, holds } from './sniper.js';
+import { unseen, holds, hidden } from './sniper.js';
+import { note } from './history.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -290,7 +291,7 @@ function look(m) {
         s.flag[u.side] = s.side;
     if (s.side >= 0)
       for (const t of m.units)
-        if (t.side !== s.side && out(t) && t.seen[s.side] < m.t && hypot(t.x - s.x, t.z - s.z) < 60)
+        if (t.side !== s.side && out(t) && t.seen[s.side] < m.t && hypot(t.x - s.x, t.z - s.z) < 60 && !hidden(m, t))
           t.seen[s.side] = m.t;
   }
   // a building stays on the map once it is found. A side without a command centre can't hide its buildings
@@ -794,4 +795,5 @@ export function step(m) {
   flight(m);
   settle(m);
   judge(m);
+  note(m);
 }
