@@ -98,10 +98,10 @@ function front(b){
       // frame of the window and the armoured flap, propped open above it
       const m=s*(a+c)/2,w=c-a;b.box(.008,u0-.012,m,.018,.026,w+.06,.005,GRN2);b.box(.008,u1+.012,m,.018,.026,w+.06,.005,GRN2);for(const z of[a-.015,c+.015])b.box(.008,(u0+u1)/2,s*z,.018,u1-u0,.028,.005,GRN2);
       for(const d of[-.26,.26])across(b,.022,u1+.02,m+d-.06,m+d+.06,.016,STEEL,8);
-      b.at(.02,u1+.02,m,0,0,-FA-.22).loft([[0,-.008,-w/2-.02],[0,.010,-w/2-.02],[0,.010,w/2+.02],[0,-.008,w/2+.02]],[[.27,-.008,-w/2+.02],[.27,.010,-w/2+.02],[.27,.010,w/2-.02],[.27,-.008,w/2-.02]],.005,GRN);
+      b.at(.02,u1+.02,m,0,0,-FA+.10).loft([[0,-.008,-w/2-.02],[0,.010,-w/2-.02],[0,.010,w/2+.02],[0,-.008,w/2+.02]],[[.27,-.008,-w/2+.02],[.27,.010,-w/2+.02],[.27,.010,w/2-.02],[.27,-.008,w/2-.02]],.005,GRN);
       for(const d of[-w/2+.07,w/2-.07])b.bar([.02,-.004,d],[.20,-.008,d],.008,GRN2);b.pop();
-      // wiper
-      b.tube([[.012,u0-.03,m-.16],[.028,u0+.05,m-.02],[.022,u0+.105,m+.14]],.006,DARK,5,8);b.bar([.018,u0+.06,m+.02],[.018,u0+.14,m+.22],.007,DARK,5)}
+      // wiper, parked along the lower edge so the driver's view stays clear
+      b.tube([[.012,u0-.03,m-.17],[.026,u0+.012,m-.06],[.020,u0+.020,m+.05]],.006,DARK,5,8);b.bar([.018,u0+.014,m-.08],[.018,u0+.030,m+.16],.007,DARK,5)}
     bolts(b,[-1.05,-.6,-.1,.1,.6,1.05].map(z=>[0,.030,z,0,-PI/2]),GRN2,.012,.008)});
   // nose: rail along the joint, headlights in guards, lifting eyes, winch port, trim vane folded on the lower plate
   b.box(NOSE-.012,YW+.012,0,.050,.040,ZW*nar(NOSE)*2+.02,.010,GRN2);
