@@ -387,7 +387,8 @@ function finish() {
   setMode('over');
   // a phone screen is shorter than all of it, and must not jump past the top
   $('again').focus({ preventScroll: true });
-  e.firstChild.scrollTop = 0;
+  // both panels, or the last battle's scrolling hides the sentence
+  e.firstChild.scrollTop = $('story').scrollTop = 0;
 }
 const leave = () => {
   $('end').hidden = $('paused').hidden = true;

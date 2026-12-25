@@ -33,18 +33,49 @@ export function test() {
       [60, 300, 600],
       [600, 2000, 5000],
       [700, 3000, 2900],
-      [760, 3000, 3000], // level counts as not ahead
-      [770, 3000, 2000],
+      [730, 3000, 3000], // level counts as not ahead
+      [780, 3000, 2000],
       [900, 4000, 500],
     ];
-    says(late, 0, ['From 12:50 to the end, your army was worth more than the enemy’s.', 770], 0, 'a late turn');
+    says(late, 0, ['From 13:00 to the end, your army was worth more than the enemy’s.', 780], 0, 'a late turn');
+    // a lead lost for 30 seconds or less is not lost, and then the sentence says there were dips
+    const dip = until => [
+        [0, 0, 0],
+        [60, 600, 300],
+        [100, 600, 900],
+        [110, 600, 900],
+        [120, 600, 900],
+        [until, 900, 300],
+        [600, 4000, 300],
+      ],
+      yours = 'From 1:00 to the end, apart from short dips, your army was worth more than the enemy’s.',
+      theirs = 'From 1:00 to the end, apart from short dips, the enemy’s army was worth more than yours.';
+    says(dip(130), 0, [yours, 60], 0, 'a dip of 30 seconds');
+    says(dip(130), 0, [theirs, 60], 1, 'a dip of 30 seconds, lost');
+    says(dip(140), 0, ['From 2:20 to the end, your army was worth more than the enemy’s.', 140], 0, 'a break of 40 s');
+    const early = [
+      [0, 0, 0],
+      [10, 300, 100],
+      [600, 900, 100],
+    ];
+    says(early, 0, ['From 0:10 to the end, your army was worth more than the enemy’s.', 10], 0, 'no lead to dip from');
     const raid = [
       [0, 0, 0],
       [60, 600, 300],
       [600, 900, 4000],
     ];
-    says(raid, 0, ['No clear moment: you won without the bigger army.', null], 0, 'a win by a raid');
-    says(raid, 0, ['No clear moment: the enemy won without the bigger army.', null], 1, 'a loss to a raid');
+    const short = 'No clear moment: at the end your army was not the bigger one.',
+      foe = 'No clear moment: at the end the enemy’s army was not the bigger one.';
+    says(raid, 0, [short, null], 0, 'a win by a raid');
+    says(raid, 0, [foe, null], 1, 'a loss to a raid');
+    // ahead all battle, behind at the last note, however shortly
+    const last = [
+      [0, 0, 0],
+      [60, 900, 300],
+      [600, 900, 300],
+      [605, 300, 900],
+    ];
+    says(last, 0, [short, null], 0, 'behind at the last note');
     says(late, null, ['No single moment decided it: nobody won.', null], 0, 'a draw');
     says(
       [
@@ -64,7 +95,7 @@ export function test() {
     ];
     says(alone, 0, ['No turning point: the enemy never had an army.', null], 0, 'the enemy had no army');
     says(alone, 0, ['No turning point: you never had an army.', null], 1, 'you had no army');
-    says(alone, 1, ['No clear moment: you won without the bigger army.', null], 1, 'won with no army');
+    says(alone, 1, [short, null], 1, 'won with no army');
   }
 
   // noting: at the first step, then every EVERY steps, the price of the units that can fight and nothing else
@@ -111,6 +142,36 @@ export function test() {
     ok(m.history.length <= 361, `${m.history.length} notes for an hour`);
     ok(JSON.stringify(m.history).length < 40000, `an hour of notes is ${JSON.stringify(m.history).length} letters`);
   }
+  // who counts: soldiers riding in a vehicle do, and what is destroyed does not
+  {
+    const m = river(),
+      add = (side, type) => spawn(m, { side, type, x: 0, z: side ? 600 : -600, turn: 0 }),
+      cost = t => SPECS[0][t].cost + (SPECS[0][t].oil || 0),
+      tanks = [add(0, 'tank'), add(0, 'tank')],
+      riders = add(0, 'squad');
+    riders.in = add(0, 'carrier').id;
+    wreck(m, tanks[0], tanks[0].health);
+    note(m);
+    const want = cost('tank') + cost('squad') + cost('carrier');
+    ok(m.history[0].army[0] === want, `with riders and a wreck the army is $${m.history[0].army[0]}, not $${want}`);
+  }
+  // a squad that lived and died between two notes was an army, and the screen counts it as lost
+  {
+    const m = river(),
+      add = (side, type) => spawn(m, { side, type, x: 0, z: side ? 600 : -600, turn: 0 });
+    add(0, 'tank');
+    run(m, 1);
+    const squad = add(1, 'squad');
+    run(m, 5);
+    wreck(m, squad, squad.health);
+    run(m, EVERY);
+    for (const u of m.units) if (u.side === 1 && alive(u)) wreck(m, u, u.health);
+    run(m, 1);
+    ok(m.lost[1] > 1 && m.history.every(n => !n.army[1]), 'the squad was noted, so this tests nothing');
+    for (const side of [0, 1])
+      ok(!/never had an army/.test(story(m, side)), 'a side whose squad was destroyed "never had an army"');
+  }
+
   // a very short battle: the end is noted once, and nothing after it
   {
     const m = river();
@@ -147,6 +208,39 @@ export function test() {
     // a replay can stop before anyone has won, and a battle can have nothing noted
     for (const m of [{ history }, { over: { winner: 0, t: 0 } }])
       ok(!/NaN|undefined|Infinity/.test(story(m, 1)), 'a broken number with no winner or no notes');
+  }
+  // each side sees its own line as yours, each chart draws its own numbers, and the mark is at the deciding moment
+  {
+    const history = made([
+        [0, 0, 0],
+        [150, 900, 1200],
+        [300, 2500, 800],
+        [600, 3000, 700],
+      ]),
+      lines = svg =>
+        [...svg.matchAll(/<polyline points="([^"]*)"([^>]*)>.*?<text[^>]*>(\w+)<\/text>/g)].map(l => ({
+          points: l[1].split(' ').map(p => p.split(',').map(Number)),
+          broken: l[2].includes('stroke-dasharray'),
+          name: l[3],
+        })),
+      // the last note: supplies $6,000 and $4,800, armies $3,000 and $700. A higher number ends higher up
+      wants = [
+        ['$6,000', '$4,800'],
+        ['$3,000', '$700'],
+      ];
+    for (const side of [0, 1]) {
+      const charts = story({ history, over: { winner: 0, t: 600 } }, side).match(/<svg.*?<\/svg>/g);
+      charts.forEach((svg, i) => {
+        const what = `${['supplies', 'army'][i]} chart for side ${side}`,
+          [you, enemy] = lines(svg),
+          [yours, theirs] = side ? [wants[i][1], wants[i][0]] : wants[i];
+        ok(svg.includes(`At the end you ${yours}, the enemy ${theirs}"`), `${what}: the wrong numbers`);
+        ok(you.name === 'You' && !you.broken && enemy.name === 'Enemy' && enemy.broken, `${what}: lines swapped`);
+        ok(you.points.at(-1)[1] < enemy.points.at(-1)[1] === !side, `${what}: your line draws the other side`);
+        const mark = svg.match(/<path d="M([\d.]+) [^"]*" stroke="#fff"/);
+        ok(+mark?.[1] === you.points[2][0] && svg.includes('>5:00</text><polyline'), `${what}: the mark is not at 5:00`);
+      });
+    }
   }
   return er;
 }

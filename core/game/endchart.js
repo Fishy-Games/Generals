@@ -72,7 +72,7 @@ function chart(history, side, key, title, at) {
 // what the end screen puts on the page: the sentence about the deciding moment, then the charts, with it marked
 export function story(match, side) {
   const history = match.history || [],
-    { t, words } = turning(history, match.over?.winner, side);
+    { t, words } = turning(history, match.over?.winner, side, match.units);
   return (
     `<p>${words}</p>` +
     chart(history, side, 'money', 'Supplies brought in', t) +
