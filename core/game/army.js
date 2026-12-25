@@ -22,6 +22,34 @@ const NEAR = 46,
   V = THREE.Vector3,
   M4 = THREE.Matrix4,
   UP = new V(0, 1, 0);
+// every kind whose model is loaded here. What every battle starts with comes first, then whatever is on the map, then
+// the rest while the game is running. A kind that is left out is never drawn: check.mjs compares this list with TYPES
+export const KINDS = [
+  'centre',
+  'engineer',
+  'supply',
+  'truck',
+  'power',
+  'barracks',
+  'squad',
+  'factory',
+  'tank',
+  'rocket',
+  'mg',
+  'carrier',
+  'air',
+  'heliport',
+  'heli',
+  'repair',
+  'radar',
+  'drone',
+  'post',
+  'airfield',
+  'jet',
+  'giant',
+];
+// kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js
+export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'traps']);
 const MOST = {
   tank: [14000, 3600],
   carrier: [12000, 3200],
@@ -506,30 +534,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     }
     K.ready = true;
   }
-  // what every battle starts with comes first, then whatever is on the map, then the rest while the game is running
-  const LIST = [
-      'centre',
-      'engineer',
-      'supply',
-      'truck',
-      'power',
-      'barracks',
-      'squad',
-      'factory',
-      'tank',
-      'rocket',
-      'carrier',
-      'air',
-      'heliport',
-      'heli',
-      'repair',
-      'radar',
-      'drone',
-      'post',
-      'airfield',
-      'jet',
-      'giant',
-    ].flatMap(t => [
+  // FIRST models are waited for before the battle is shown
+  const LIST = KINDS.flatMap(t => [
       [t, 0],
       [t, 1],
     ]),

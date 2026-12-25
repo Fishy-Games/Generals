@@ -154,6 +154,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
     ok(N.read(D,'keys/units/ka-52/fire')==='MouseLeft'&&N.apply(D,{'ka-52/weapons/0/reload':3,'keys/units/ka-52/fire':'g'}).length===0&&D.units['ka-52'].weapons[0].reload===3&&N.read(D,'keys/units/ka-52/fire')==='g'&&N.read(D,'keys/helicopter/fire')==='MouseLeft','changes from the tuning panel are not applied');
     ok(N.apply(D,{'ka-52/health':-5,'__proto__/x':1,'ka-52/constructor':1,'ka-52/name':'x','game/levels/easy/name':'x','ka-52/speed':'9'}).length===6,'a wrong change from the tuning panel gets through')}
   for(const t of Object.keys(TYPES))ok(t==='centre'||BUILDINGS.includes(t)||BUILDINGS.some(b=>TYPES[b].makes.includes(t)||TYPES[b].sends===t),`${t} cannot be made anywhere`);
+  {const{KINDS,ELSEWHERE}=await import('../core/game/army.js');for(const t in TYPES)ok(KINDS.includes(t)||ELSEWHERE.has(t),`${t} is never drawn: add it to KINDS in core/game/army.js`)}
   // nobody has any units to start with: just a command centre a side
   {const m=riverMatch({});ok(m.units.length===2&&[0,1].every(s=>m.units.some(u=>u.side===s&&u.type==='centre')),'a battle does not start with just a command centre each')}
   // supply caches and oil wells: the same for both sides, on level ground, and trucks and soldiers can get to each one

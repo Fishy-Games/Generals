@@ -5,7 +5,7 @@
 // The pull is worked out for each weapon from its range and velocity. It is far stronger than real gravity, because
 // the ranges are shorter than real ones. That way a real velocity still gives a curve you can see
 // A missile steers itself to its target and burns out at the end of its range. A bomb just falls
-import { spec, HIT, DT } from './rules.js';
+import { spec, HIT, DT, PIN } from './rules.js';
 import { alive, out, men, wreck } from './match.js';
 import { part, skin } from './zones.js';
 import { pinning, suppress } from './pin.js';
@@ -212,7 +212,8 @@ function land(m, f, a, b, k, t) {
     m.events.push(e);
     if (hurt) wreck(m, t, hurt, f.from);
   } else m.events.push(e);
-  if (f.pins) suppress(m, f.side, e.x, e.z, t);
+  // a shot that ends high up, on a helicopter or a roof, is not fire on the soldiers below: the distance counts upwards too
+  if (f.pins && e.y - m.height(e.x, e.z) < PIN.near) suppress(m, f.side, e.x, e.z, t);
 }
 // what a player should know before firing: is it in range of a weapon that can hurt it?
 export function reach(u, t) {

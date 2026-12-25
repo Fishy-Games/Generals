@@ -56,6 +56,8 @@ export function test(say = () => {}) {
     ok(TYPES.barracks.makes.includes('mg'), 'the barracks does not train machine gun teams');
     const [m, g, t, well] = pair(side),
       id = spec(g).ids[side];
+    // every field this module keeps is there from the start. One that is added later slows every step of the game
+    for (const k of ['still', 'pinned', 'firedFrom', 'firedOn']) ok(k in t, `a new unit has no ${k} yet`);
     let first = 0,
       down = 0,
       fired = 0;
@@ -91,12 +93,13 @@ export function test(say = () => {}) {
       landing(events);
       if (!t.pinned) free ||= m.t;
     });
-    ok(about(free - last, PIN.free, 0.15), `${id}: a squad is free ${(free - last).toFixed(1)} s after the fire stops`);
+    ok(about(free - last, 1, 0.15), `${id}: a squad is free ${(free - last).toFixed(1)} s after the fire stops`);
     ok(Math.hypot(t.x - at[0], t.z - at[1]) > 3, `${id}: a freed squad forgets its order`);
   }
 
   // the belt holds 200 rounds. Changing it is the moment the squad gets up
   {
+    ok(PIN.free === 1, `a squad is free ${PIN.free} s after the fire stops, and 1 s is Decided`);
     const [m, g, t, well] = pair();
     ok(spec(g).weapons[0].ready === 200, 'the belt does not hold 200 rounds');
     let was = false,
@@ -152,21 +155,73 @@ export function test(say = () => {}) {
       t = add(m, 1, 'squad', 180),
       s = add(m, 0, 'squad', 0, 300),
       v = add(m, 1, 'squad', 100, 300);
+    m.nav.find = (who, a, b, x, z) => [[x, z]]; // straight at it: a soldier only fires the way he faces
     order(m, 0, { kind: 'move', ids: [g.id], x: 60, z: 0 }); // towards it, so it can fire on the way
-    let moved = 0,
+    let walking = 0, // machine gun bursts fired on the way
       down = false,
       rifle = false;
-    const got = run(m, 35, () => {
+    const got = run(m, 35, events => {
       heal([g, t, s, v]);
       if (g.speed > 0.2) {
-        moved++;
+        walking += events.filter(e => e.kind === 'shot' && e.from === g.id && e.weapon === 0).length;
         down ||= t.pinned;
       }
       rifle ||= v.pinned || s.pinned;
     });
-    ok(moved > 100 && shots(got, g) > 3 && !down, 'a machine gun team pins while it walks');
+    ok(walking > (PIN.after / spec(g).weapons[0].reload) * 2, `a team fires only ${walking} bursts on the way`);
+    ok(!down, 'a machine gun team pins while it walks');
     ok(t.pinned, 'a machine gun team that has stopped does not pin');
     ok(shots(got, s) > 3 && !rifle, 'rifle fire pins a squad');
+  }
+
+  // a team's own side is never pinned, however close its fire comes
+  {
+    const [m, g, t] = pair(),
+      own = add(m, 0, 'squad', t.x, 6);
+    own.cool.fill(1e9);
+    let mine = 0;
+    run(m, 6, () => {
+      heal([g, t, own]);
+      mine += own.pinned ? 1 : 0;
+    });
+    ok(t.pinned && !mine, 'a squad is pinned by its own side');
+  }
+
+  // shots into the air don't pin who is under them: a team fires at a helicopter over a squad's head
+  {
+    const m = field(),
+      g = add(m, 0, 'mg', 0),
+      h = add(m, 1, 'heli', 150),
+      t = add(m, 1, 'squad', 150);
+    g.still = PIN.setup;
+    order(m, 0, { kind: 'attack', ids: [g.id], target: h.id });
+    for (const u of [h, t]) u.cool.fill(1e9);
+    let hits = 0,
+      pins = 0;
+    run(m, 6, events => {
+      heal([g, h, t]);
+      h.x = t.x;
+      h.z = t.z;
+      hits += events.filter(e => e.kind === 'land' && e.hit === h.id).length;
+      pins += t.pinned ? 1 : 0;
+    });
+    ok(hits > 5, `the team hits the helicopter only ${hits} times`);
+    ok(!pins, 'shots that hit a helicopter pin the squad under it');
+  }
+
+  // a pinned squad can't get into a vehicle. It gets in once it is free
+  {
+    const m = field(),
+      v = add(m, 0, 'carrier', 100),
+      u = add(m, 0, 'squad', 92);
+    order(m, 0, { kind: 'load', ids: [u.id], to: v.id });
+    run(m, 6, () => {
+      u.pinned = true;
+      u.firedOn = m.t;
+    });
+    ok(u.order.kind === 'board' && !u.in && !u.boarding, 'a pinned squad gets into a vehicle');
+    run(m, 30, () => u.in);
+    ok(u.in === v.id, 'a squad that is free again does not get into the vehicle');
   }
 
   // armour and squads inside a vehicle are not pinned

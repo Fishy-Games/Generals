@@ -56,6 +56,11 @@ export function spawn(m, f) {
       tries: 0,
       nudge: 0,
       born: m.t,
+      // pin.js. Here from the start: a field that is added later slows every step of the game
+      still: 0,
+      pinned: false,
+      firedFrom: -99,
+      firedOn: -99,
     };
   stock(u);
   if (T.house) {

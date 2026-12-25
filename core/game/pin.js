@@ -33,7 +33,7 @@ export function suppress(m, side, x, z, hit) {
 // after the shots have landed: how long each unit has stood still, and who gets up again
 export function settle(m) {
   for (const u of m.units) {
-    u.still = u.speed > 0.2 ? 0 : (u.still || 0) + DT;
+    u.still = u.speed > 0.2 ? 0 : u.still + DT;
     if (u.pinned && (!open(u) || m.t - u.firedOn > PIN.free - slack)) u.pinned = false;
   }
 }
