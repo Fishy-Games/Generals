@@ -386,6 +386,15 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **The two look different on purpose.** The American one has a long gas gun that fires into a target tank, the Russian one a steel sphere for test blasts. The halls beside them have the same plan.
 - **Fence levels are shown but not sold** until engineers can build fences. `waits` in `core/game/research.js` is the switch.
 
+## Damaged, destroyed and half-built
+
+**Decided by the owner (2026-12-25):** start with two examples, the Abrams and the American war factory. The others wait until the owner likes them.
+
+**Proposed**, everything else here:
+- **They are made from the finished unit.** `wreck.js` beside `unit.js` cuts holes, bends, burns and adds rubble with the tools in `core/wreck.js`. So a change to the unit also reaches its wreck.
+- **Within the limits of the unit itself:** the same number of triangles and meshes. `npm run check` measures them, `npm run export` writes each as its own file.
+- **Not in the battle yet.** Making one takes one to four seconds, so the battle has to prepare them before they are needed, with lighter copies. That comes after the looks are approved.
+
 ## The first playable battle
 
 **Decided by the owner (2026-12-24):** start on game mechanics, the main menu and the interface. Use Higgsfield for the menu and interface pictures. Make the menu 3D too.

@@ -14,13 +14,14 @@ export const meta={
   shelter:[1.76,1.5],           // running gear inside this half width and below this height is kept dark
   gunLimits:[-10,20],           // depression and elevation, degrees
   sources:['https://en.wikipedia.org/wiki/M1_Abrams','https://www.globalsecurity.org/military/systems/ground/m1-intro.htm'],
+  versions:['Damaged','Destroyed'], // made in wreck.js
   known:['Wheels and suspension do not rise and fall over bumps yet','Front hull is plainer than the real vehicle']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,track:TRK,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const bolts=(b,list,mat=TAN2)=>rawBolts(b,list,mat);
 
 
-function wheel(b,x,y,z,r,s){ // s = outward side
+export function wheel(b,x,y,z,r,s){ // s = outward side
   b.at(x,y,z,0,s>0?-Math.PI/2:Math.PI/2,0); // +x now points outward
   for(const o of[-.24,.05]){
     b.lathe([[o,r*.80],[o,r-.012],[o+.012,r],[o+.158,r],[o+.17,r-.012],[o+.17,r*.80]],40,RUB);
@@ -40,9 +41,9 @@ function sprocket(b,x,y,z,r,s){
   b.pop()}
 
 // the real tank leaves a wider gap behind the first road wheel
-const WX=[2.40,1.50,.76,.02,-.72,-1.46,-2.2],WR=.315,WY=.40,ZC=1.43;
-const IDLER=[3.16,.84,.29],SPROCKET=[-3.18,.82,.32];
-const link=b=>{ // one link, ground side down
+export const WX=[2.40,1.50,.76,.02,-.72,-1.46,-2.2],WR=.315,WY=.40,ZC=1.43;
+export const IDLER=[3.16,.84,.29],SPROCKET=[-3.18,.82,.32];
+export const link=b=>{ // one link, ground side down
   for(const o of[-.155,.155]){b.box(0,0,o,.135,.052,.262,.01,TRK);b.box(0,-.038,o,.118,.04,.235,.012,RUB);
     for(const e of[-.068,.068])b.at(e,0,o-.13).push(new THREE.Matrix4().makeRotationY(-Math.PI/2)).cyl(0,.26,.021,STEEL,8,.004).pop().pop()}
   b.loft([[-.045,.02,-.028],[.045,.02,-.028],[.045,.02,.028],[-.045,.02,.028]],[[-.018,.125,-.012],[.018,.125,-.012],[.018,.125,.012],[-.018,.125,.012]],.006,TRK);
@@ -224,3 +225,5 @@ export function build(){
   // anchors: where the first-person camera sits, and where shells leave the barrel (+x is forward)
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.95,3.14,.10);T.add(eye);muzzle.position.set(barrel(4.80),0,0);G.add(muzzle);
   return{root,turret:T,gun:G,eye,muzzle,running}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
