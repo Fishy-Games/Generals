@@ -89,7 +89,7 @@ export async function speed(p){await p.waitForFunction(()=>window.ready);const g
     for(const[key,name]of Object.entries({...PICTURES,calls:'draw calls'})){const today=TODAY[k][key],room=key==='calls'?0:MORE,most=today*(1+room);row(name,now[key],today,most);
       if(now[key]>most){over=true;faults.push(`${v.name}, ${name}: ${say(now[key])} is over the limit of ${say(most)}`)}else if(now[key]<today*(1-room))lighter.push(`${v.name} ${name} ${say(now[key])}`)}}
   total('base view',got.base,got.base.of);
-  for(const type of got.unseen)faults.push(`${type}: nothing of it is drawn in the base view. Put a real one in the scene there (tools/speed.mjs)`);
+  for(const type of got.unseen)faults.push(`${type}: nothing of it is drawn in the base view. The top of tools/speed.mjs says what to do`);
   words.push('one of each side together, now of the limit: triangles of the copy for the middle distance, of the copy for far off, and draw calls');
   for(const[type,k]of Object.entries(got.kinds)){const now=[k.near,k.far,k.calls],today=TODAY.kinds[type];
     // a new kind: the most triangles of any kind of its sort today. Its draw calls are not limited: npm run check limits its meshes
