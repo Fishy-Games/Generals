@@ -16,8 +16,10 @@ import {
   SPY,
   UNPACK,
   HOSPITAL,
+  VETERANS,
 } from '../core/game/rules.js';
 import { ALL as RESEARCH, LINES, lineOf, role } from '../core/game/research.js';
+import { rankName } from '../core/game/veterans.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
 import { DOOR } from '../core/game/cabin.js';
 import { DATA } from '../core/game/data.js';
@@ -265,6 +267,19 @@ ${table(
     )}<h2>Planned</h2><div data-fill="upgrades"></div>`,
   },
   {
+    id: 'veterans',
+    title: 'Veterans and ranks',
+    about: 'Units that destroy enemies get better',
+    body: `<p>${now}A unit that destroys enemies goes up in rank, and every rank makes it <b>${Math.round(VETERANS.bonus * 1000) / 10}%</b> better: hitpoints, damage, reload time, speed, turning and sight.</p><p>What counts is the price of what it destroyed, supplies and oil together, compared with its own price. So a cheap squad that destroys a tank jumps up, and a tank needs many trucks to get far. The kill counts for the unit that fired, even if it is gone by the time the shot lands.</p>${table(
+      ['Destroyed, in times its own price', 'USA, ground', 'Russia, ground', 'USA, pilots', 'Russia, pilots', 'Better'],
+      [0, ...VETERANS.ranks].map((n, rank) => [
+        n || 'At the start',
+        ...['tank', 'heli'].flatMap(type => [0, 1].map(side => rankName({ side, type, vet: { rank } }))),
+        Math.round(rank * VETERANS.bonus * 1000) / 10 + '%',
+      ]),
+    )}<p>In a battle, stripes beside the health bar show the rank: one to three, and from the fourth rank gold stripes over a bar. Select the unit to read its name. The ranks and their names are Proposed, earning them by destroying enemies is Decided. A crew that loses its vehicle loses its rank.</p>`,
+  },
+  {
     id: 'sight',
     title: 'Sight and the fog of war',
     about: 'Who can see whom',
@@ -401,6 +416,7 @@ export const GLOSSARY = [
   ['Turret', 'The part of a vehicle that turns with the gun'],
   ['Turret ring', 'The gap between turret and hull. A weak zone'],
   ['Upgrade', 'Something you pay for that makes units or a building better', 'upgrades'],
+  ['Veteran', 'A unit that has destroyed enemies and gained a rank', 'veterans'],
   ['Weak zone', 'A side or part that takes more damage than the rest', 'combat'],
   ['Well', 'See derrick', 'money'],
 ];

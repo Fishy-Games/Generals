@@ -18,6 +18,7 @@ import { hearPost, post } from './post.js';
 import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
 import { settle, cover, listening, hearRetreat } from './pin.js';
+import { earn } from './veterans.js';
 import { note } from './history.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
@@ -415,6 +416,7 @@ function kill(m, t, by) {
   t.queue = [];
   m.lost[t.side]++;
   if (by) m.kills[by.side]++;
+  earn(m, by, t);
   m.events.push({ kind: 'death', id: t.id });
   if (t.type === 'airfield') fieldLost(m, t, q => kill(m, q, by));
 }

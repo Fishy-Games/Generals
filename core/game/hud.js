@@ -145,7 +145,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
           made.find(
             o =>
               !o.sel &&
-              o.T === T &&
+              o.u.type === u.type &&
               o.u.side === u.side &&
               !o.u.pinned === !u.pinned &&
               (foe || armed(o.u) === armed(u)) &&
@@ -153,9 +153,11 @@ export function makeHud({ sheet, mini, army, ground, point }) {
           );
         if (near) {
           near.n++;
+          near.rank = Math.max(near.rank, u.vet?.rank || 0);
           continue;
         }
         s.n = 1;
+        s.rank = u.vet?.rank || 0;
         made.push(s);
         continue;
       }
@@ -168,14 +170,17 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         empty = own && low(u),
         fed = own && filling(u);
       // somebody is being healed here: a squad by a medic, or the squads in our hospital
-      if (match.t - u.healed < 0.6 || (!foe && u.type === 'hospital' && patients(match, u).length))
-        cross(g, s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 12, y + 1, 7);
+      const healed = match.t - u.healed < 0.6 || (!foe && u.type === 'hospital' && patients(match, u).length),
+        // left of the bar, from the bar outwards: the bought rocket, the healing cross, the stripes of a rank
+        left = s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - (own && armed(u) ? 16 : 0);
+      if (healed) cross(g, left - 12, y + 1, 7);
       if (empty || fed) round(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + 11, y, 1, fed);
       if (own && armed(u)) rocket(s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 12, y, 1);
       if (own && (s.sel || fed)) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
+      if (u.vet?.rank) stripes(left - (healed ? 26 : 9), y + 4, u.vet.rank, 1.25);
       const hp = u.health / T.health,
         aid = !foe && helping(match, u);
       if (u.pinned) say('Pinned', s.x, y - 5, 15, '#ffe3b0');
@@ -219,6 +224,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         if (s.u.type === 'truck' && (s.sel || aid)) stores(s.x - 13 * k, s.y + 3 * k, 26 * k, s.u);
         if (aid) spanner(s.x + 21 * k, s.y - 10 * k, k);
       }
+      if (s.rank) stripes(s.x, s.y - 10 - 15 * k, s.rank, k);
       if (s.n > 1) {
         g.font = '600 16px "Barlow Condensed","Arial Narrow",sans-serif';
         g.textAlign = 'left';
@@ -275,6 +281,27 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       g.strokeStyle = '#ffe3b0';
       g.strokeRect(x, y, a, b);
     }
+  }
+  // a veteran's stripes: one to three, and from rank 4 the same again in gold over a bar. y: their lower end
+  function stripes(x, y, rank, k = 1) {
+    const high = rank > 3;
+    g.beginPath();
+    if (high) {
+      g.moveTo(x - 4.5 * k, y);
+      g.lineTo(x + 4.5 * k, y);
+    }
+    for (let i = 0; i < ((rank - 1) % 3) + 1; i++) {
+      const b = y - ((high ? 3 : 0) + i * 3.4) * k;
+      g.moveTo(x - 4.5 * k, b);
+      g.lineTo(x, b - 3.2 * k);
+      g.lineTo(x + 4.5 * k, b);
+    }
+    g.lineWidth = 3.8 * k;
+    g.strokeStyle = '#14110de0';
+    g.stroke();
+    g.lineWidth = 1.7 * k;
+    g.strokeStyle = high ? '#ffc43d' : '#f4efe4';
+    g.stroke();
   }
   // ammunition: a line under the health, and a round beside a unit that has an empty weapon
   const low = u => spec(u).weapons.some((w, i) => !has(u, i) && !locked(u, w)),
