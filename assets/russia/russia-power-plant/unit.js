@@ -72,7 +72,9 @@ function hall(b){
   for(const[x,s]of[[X1-.10,1],[X0+.10,-1]]){b.at(x,0,0,0,PI/2,0).prism([[-Z0+.0,EV],[-Z1,EV],[-ZM,RG-.04]],-.08,.08,.01,GRN).pop();for(let i=1;i<22;i++){const z=Z0+i*W/22,h=(RG-EV)*(1-Math.abs(z-ZM)/(W/2))-.06;if(h>.1)block(b,x+s*.09,EV+h/2,z,.04,h,.09,GRN,.5)}
     b.at(x+s*.10,EV+.72,ZM,0,0,s>0?0:PI);b.lathe([[0,.42],[.07,.42],[.07,.34],[.02,.34]],24,GRN2).lathe([[.02,.34],[.021,0]],24,HOLE);for(let i=0;i<6;i++)block(b,.045,-.27+i*.108,0,.012,.055,.62,GRN2);b.pop()}
   // roof sheets, bargeboards, gutters and trusses showing at the eaves
-  const o=.42,k=(RG-EV)/(W/2),e=[X0-.35,X1+.45];for(const s of[-1,1]){const zz=ZM+s*(W/2+o),y=EV-o*k+.10;K.ribbedSheet(b,[e[0],RG+.10,ZM],[e[1],RG+.10,ZM],[e[1],y,zz],[e[0],y,zz],shade(GRN,.98),{n:34,h:.05});
+  const o=.42,k=(RG-EV)/(W/2),e=[X0-.35,X1+.45];for(const s of[-1,1]){const zz=ZM+s*(W/2+o),y=EV-o*k+.10;K.ribbedSheet(b,[e[0],RG+.10,ZM],[e[1],RG+.10,ZM],[e[1],y,zz],[e[0],y,zz],shade(GRN,.98),{n:34,h:.05,both:false});
+    // solid deck under the sheet: without it the lighter battle copy loses the roof
+    {const d=RG+.10-y,w=W/2+o;b.at((e[0]+e[1])/2,(RG+.10+y)/2-.028,ZM+s*w/2,s*Math.atan2(d,w),0,0).box(0,0,0,e[1]-e[0],.05,Math.hypot(d,w),.006,shade(GRN,.98)).pop()}
     for(const x of e)K.beam(b,[x,RG+.06,ZM],[x,y-.02,zz],.05,.20,GRN2,[0,1,0],.008);b.at(e[0],y-.05,zz+s*.07).cyl(0,e[1]-e[0],.07,RUST,10,.01).pop();for(let i=0;i<=8;i++)b.bar([X0+i*L/8,EV-.08,s>0?Z1:Z0],[X0+i*L/8,y-.02,zz],.028,GRN2,5)}
   // ridge vent: a raised louvred lantern
   const lx=[-3.9,3.0],lw=.72;for(const s of[-1,1])onWall(b,s>0?'right':'left',(lx[0]+lx[1])/2,RG+.22,ZM+s*lw,b=>{for(let i=0;i<5;i++){b.at(-2.76+i*1.38,0,0);K.grille(b,1.26,.52,DARK,GRN2,5);b.pop()}});
