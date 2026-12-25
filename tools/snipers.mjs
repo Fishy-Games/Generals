@@ -30,6 +30,7 @@ export function test(say = () => {}) {
         wall: () => false,
         near: (who, x, z) => [x, z],
         pocket: () => false,
+        fenced: () => {},
         find: (who, a, b, x, z) => [[x, z]],
       });
       return m;

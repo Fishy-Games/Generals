@@ -27,6 +27,19 @@ import { sites, hearSite } from './airsite.js';
 import { unseen, holds, hidden } from './sniper.js';
 import { note } from './history.js';
 import { frontGun } from './buggy.js';
+import {
+  fortify,
+  hearWall,
+  fences,
+  breach,
+  breaking,
+  walledOff,
+  hidden as screened,
+  jam,
+  waits,
+  going,
+  atPost,
+} from './walls.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -136,6 +149,7 @@ export function makeMatch({
     kills: [0, 0],
   };
   lay(m, sites, money, oil);
+  fortify(m);
   const own = forces.map(f => spawn(m, f));
   for (const u of own) {
     const h = spec(u).house;
@@ -165,6 +179,7 @@ export const give = (m, u, ord) => {
   }
   u.order = ord;
   u.path = null;
+  u.breach = 0;
   if (!u.legs?.out) u.legs = null;
   u.stuck = u.tries = 0;
   m.waiting = m.waiting.filter(w => w !== u.id);
@@ -174,6 +189,7 @@ export const order = (m, side, o) => (m.tape ? m.tape(side, o) : m.inbox.push({ 
 function obey(m, o) {
   if (o.ids) o = { ...o, ids: listening(m, o.ids) };
   if (
+    hearWall(m, o) ||
     hearRetreat(m, o, give) ||
     hear(m, o) ||
     hearMend(m, o) ||
@@ -263,7 +279,11 @@ function obey(m, o) {
         const T = spec(u);
         x = max(-985, min(985, x));
         z = max(-985, min(985, z));
-        if (!air) [x, z] = m.nav.near(T.move, x, z, u.x, u.z);
+        if (!air) {
+          // not to the near side of an enemy wall: then it would never know that the wall is in its way
+          const near = m.nav.near(T.move, x, z, u.x, u.z, u.side);
+          if (!walledOff(m, u.side, T.move, near, [x, z])) [x, z] = near;
+        }
         give(m, u, { kind: o.kind, x, z, face });
         m.waiting.push(u.id);
       });
@@ -293,6 +313,8 @@ const eye = (m, u) =>
     ? m.height(u.x, u.z) + max(u.alt, 2.4)
     : m.height(u.x, u.z) + (u.up ?? spec(u).up ?? (spec(u).house ? 8 : spec(u).move === 'soldier' ? 1.7 : 2.4));
 export function sightline(m, from, b) {
+  // the men up a tower shoot over a wall
+  if (m.walls.length && !(from.post && from.up > 3.5) && screened(m, from, b)) return false;
   const a = from.post || from; // soldiers in a building look from it, the same line as those who look at it
   const d = hypot(a.x - b.x, a.z - b.z),
     n = floor(d / 9),
@@ -384,6 +406,7 @@ export function choose(m, u, may = () => true) {
       top = t;
     }
   }
+  if (!top && u.breach) top = breaking(m, u, reach);
   u.target = top ? top.id : 0;
 }
 
@@ -453,9 +476,12 @@ function kill(m, t, by) {
   t.path = null;
   t.order = { kind: 'dead' };
   t.queue = [];
-  m.lost[t.side]++;
-  if (by) m.kills[by.side]++;
-  earn(m, by && spec(by).garrison ? crew(m, by) : by, t); // the gun of a nest wins its rank for the soldier who fires it
+  // a piece of wall doesn't count as a loss, and earns no rank
+  if (!t.piece) {
+    m.lost[t.side]++;
+    if (by) m.kills[by.side]++;
+    earn(m, by && spec(by).garrison ? crew(m, by) : by, t); // the gun of a nest wins its rank for the soldier who fires it
+  }
   m.events.push({ kind: 'death', id: t.id });
   if (t.type === 'airfield') fieldLost(m, t, q => kill(m, q, by));
 }
@@ -508,9 +534,10 @@ function route(m) {
     if (!Number.isFinite(x)) continue;
     u.asked = m.t;
     u.at = 0;
-    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, u.x, u.z, x, z);
+    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, u.x, u.z, x, z, u.side);
     work += m.nav.stats();
-    if (!u.path && ['move', 'advance', 'retreat'].includes(o.kind)) u.order = { kind: 'idle' };
+    breach(m, u);
+    if (!u.path && !u.breach && ['move', 'advance', 'retreat'].includes(o.kind)) u.order = { kind: 'idle' };
   }
 }
 
@@ -518,6 +545,7 @@ function arrive(u) {
   const o = u.order;
   u.path = null;
   u.stuck = 0;
+  if (u.breach) return; // a wall is in the way: it keeps its order until that is down
   if (o.kind === 'move' || o.kind === 'advance' || o.kind === 'retreat') {
     u.order = { kind: 'idle' };
     if (o.face !== undefined) u.settle = o.face;
@@ -570,14 +598,14 @@ function drive(m, u) {
         return (
           (u.x - w[0]) * (q[0] - w[0]) + (u.z - w[1]) * (q[1] - w[1]) > 0 &&
           d < 14 &&
-          m.nav.clear('vehicle', u.x, u.z, ...q)
+          m.nav.clear('vehicle', u.x, u.z, ...q, u.side)
         );
       };
     while (
       !last() &&
-      ((car && on()) ||
-        (d < (T.move === 'air' ? 20 : walk ? 2 : 5) &&
-          (T.move === 'air' || d < 0.8 || !m.nav.wall(u.x, u.z, ...u.path[u.at + 1], 0.3))))
+      ((car && !w.door && on()) ||
+        (d < (T.move === 'air' ? 20 : walk ? 2 : w.door ? 1.2 : 5) &&
+          (T.move === 'air' || d < 0.8 || !m.nav.wall(u.x, u.z, ...u.path[u.at + 1], 0.3, T.move, u.side))))
     ) {
       w = u.path[++u.at];
       d = hypot(w[0] - u.x, w[1] - u.z);
@@ -586,21 +614,24 @@ function drive(m, u) {
       arrive(u);
     } else {
       let to = w; // close to a corner it already steers towards the road after it, so it drives round in a bend
-      if (car && !last()) {
+      if (car && !last() && !w.door) {
         const q = u.path[u.at + 1],
           e = hypot(q[0] - w[0], q[1] - w[1]),
           k = min(1, (7 + u.speed * 0.7 - d) / e);
         if (k > 0) {
           const p = [w[0] + (q[0] - w[0]) * k, w[1] + (q[1] - w[1]) * k];
-          if (m.nav.clear('vehicle', u.x, u.z, ...p)) to = p;
+          if (m.nav.clear('vehicle', u.x, u.z, ...p, u.side)) to = p;
         }
       }
       want = facing(to[0] - u.x, to[1] - u.z);
-      if (car) want = round(m, u, want, hypot(to[0] - u.x, to[1] - u.z));
+      if (car && !w.door) want = round(m, u, want, hypot(to[0] - u.x, to[1] - u.z));
       const off = abs(wrap(want - u.turn)); // the edge of a road isn't a line: the speed goes over from field to road in about 2 seconds
       if (car) u.firm = max(0, min(1, (u.firm || 0) + (m.nav.onRoad(u.x, u.z) ? DT : -DT) * 0.6));
       go = T.speed * (car ? 1 + (ROAD - 1) * u.firm : 1) * (walk ? 1 : off > 1.1 && !T.buggy ? 0 : max(0.15, cos(off)));
       if (last()) go = min(go, max(0.8, sqrt(2 * T.accel * 0.6 * d)));
+      // to and through its own gate it slows down and turns on the spot, or its bend takes the hull into the post.
+      // And it waits while another is in the gate
+      if (w.door && !walk) go = off > 0.15 || waits(m, u, w) ? 0 : min(go, 2 + d * 1.2);
       u.settle = undefined;
     }
   }
@@ -653,13 +684,19 @@ function drive(m, u) {
   if (u.stuck > 2.5 && u.path) {
     u.stuck = 0;
     u.near = 1e9;
+    // held up by an enemy wall: it shoots that, and looks for the way again when a piece falls
+    if (m.walls.length && (u.breach = jam(m, u, u.path[u.at]))) {
+      u.path = null;
+      return;
+    }
     // held up somewhere new is a fresh start. Far from the end it keeps trying for longer before it gives up
     const e = u.path[u.path.length - 1];
     if (!u.held || hypot(u.held[0] - u.x, u.held[1] - u.z) > 25) {
       u.held = [u.x, u.z];
       u.tries = 0;
     }
-    if (++u.tries > (hypot(e[0] - u.x, e[1] - u.z) < 40 ? 5 : 30)) {
+    // one that waits for its turn in a gate has not failed to get there
+    if (!u.path.slice(u.at).some(w => w.door) && ++u.tries > (hypot(e[0] - u.x, e[1] - u.z) < 40 ? 5 : 30)) {
       arrive(u);
       return;
     }
@@ -679,12 +716,13 @@ function shift(m, u, x, z) {
   if (u.legs?.length || u.bay) return false;
   const who = spec(u).move,
     r = m.nav.room[who] * 0.55,
-    shut = !m.nav.free(who, u.x, u.z) || m.nav.pocket(who, u.x, u.z),
+    shut = !m.nav.free(who, u.x, u.z) || m.nav.pocket(who, u.x, u.z, u.side),
     tight = m.nav.solid(who, u.x, u.z),
     ok = (a, b) =>
       (shut || m.nav.free(who, a, b)) &&
       (tight || !m.nav.solid(who, a, b)) &&
-      !m.nav.wall(u.x, u.z, a, b, m.nav.wall(u.x, u.z, u.x, u.z, r) ? 0 : r);
+      !m.nav.wall(u.x, u.z, a, b, m.nav.wall(u.x, u.z, u.x, u.z, r, who, u.side) ? 0 : r, who, u.side) &&
+      !(who === 'vehicle' && m.walls.length && atPost(m, u, a, b));
   if (ok(x, z)) {
     u.x = x;
     u.z = z;
@@ -723,16 +761,20 @@ function apart(m) {
       const u = d > 0.01 ? dx / d : 1,
         v = d > 0.01 ? dz / d : 0,
         push = min(0.5, (r - d) * 0.35),
-        wa =
-          A.move === 'soldier' && B.move === 'vehicle'
-            ? 0.9
-            : B.move === 'soldier' && A.move === 'vehicle'
-              ? 0.1
-              : a.speed > 0.3 === b.speed > 0.3
-                ? 0.5
-                : a.speed > 0.3
-                  ? 0.3
-                  : 0.7;
+        // the one going through a gate is not pushed off its line
+        wa = going(m, a)
+          ? 0
+          : going(m, b)
+            ? 1
+            : A.move === 'soldier' && B.move === 'vehicle'
+              ? 0.9
+              : B.move === 'soldier' && A.move === 'vehicle'
+                ? 0.1
+                : a.speed > 0.3 === b.speed > 0.3
+                  ? 0.5
+                  : a.speed > 0.3
+                    ? 0.3
+                    : 0.7;
       // pushing a little sideways too lets two that meet head on slip past each other
       move(m, a, -u * push * wa + v * push * 0.25, -v * push * wa - u * push * 0.25);
       move(m, b, u * push * (1 - wa) - v * push * 0.25, v * push * (1 - wa) + u * push * 0.25);
@@ -781,6 +823,7 @@ export function step(m) {
   route(m);
   run(m);
   care(m);
+  fences(m);
   drones(m);
   fitOut(m);
   sites(m);

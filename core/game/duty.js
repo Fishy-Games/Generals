@@ -14,7 +14,7 @@ const POINTS = 12,
   fine = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 // the points a unit goes round, on ground it can stand on. off: metres to the side, so a group doesn't walk in one line
 const stops = (m, u, pts) =>
-  spec(u).move === 'air' ? pts : pts.map(p => m.nav.near(spec(u).move, p[0], p[1], u.x, u.z));
+  spec(u).move === 'air' ? pts : pts.map(p => m.nav.near(spec(u).move, p[0], p[1], u.x, u.z, u.side));
 // returns true when it was one of these orders
 export function watch(m, us, o) {
   if (!WATCH.includes(o.kind)) return false;
@@ -122,7 +122,7 @@ export function duty(m, u) {
       ? [foe.x, foe.z]
       : T.move === 'air'
         ? post(o, of, T)
-        : m.nav.near(T.move, ...post(o, of, T), u.x, u.z),
+        : m.nav.near(T.move, ...post(o, of, T), u.x, u.z, u.side),
     d = hypot(x - u.x, z - u.z),
     moved = o.x === undefined ? 99 : hypot(x - o.x, z - o.z);
   // a medic stays close enough to heal

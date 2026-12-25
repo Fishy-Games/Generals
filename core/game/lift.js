@@ -19,6 +19,7 @@ const far = (a, b) => hypot(a.x - b.x, a.z - b.z);
 const boarding = (q, u) => alive(q) && !q.in && q.order.kind === 'board' && q.order.target === u.id;
 // is there nothing of another unit's within r metres? The squad that is on its way in doesn't count
 function alone(m, u, x, z, r) {
+  if (m.walls.some(p => alive(p) && edge(p, x, z) < r)) return false;
   return m.units.every(q => {
     if (q === u || !alive(q) || q.in || boarding(q, u)) return true;
     const T = spec(q);

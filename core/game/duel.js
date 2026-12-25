@@ -28,6 +28,7 @@ const open = {
   near: (w, x, z) => [x, z],
   free: () => true,
   pocket: () => false,
+  fenced: () => {},
   solid: () => false,
   wall: () => false,
   onRoad: () => false,
