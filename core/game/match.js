@@ -11,6 +11,7 @@ import { watch, duty, WATCH } from './duty.js';
 import { cabin, board, doors, wrecked, carries } from './cabin.js';
 import { fly, hangars, fieldLost } from './planes.js';
 import { hearMend, mend } from './repair.js';
+import { hearHeal, care } from './heal.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
@@ -124,7 +125,7 @@ export function makeMatch({
 // kinds: move, advance (move, but stop to fight), stop, hold, attack (needs target: fires at it from where it stands,
 // however far that is, but planes fly there), and those in base.js: build, work, gather, capture, train, drop, rally, sell
 // patrol, circle and guard are in duty.js, load and unload in cabin.js, home (a plane flies back) in planes.js, mend
-// (go to a repair bay) in repair.js
+// (go to a repair bay) in repair.js, treat and discharge (into a field hospital and out again) in heal.js
 // rearm (get more ammunition) is for units on the ground. A helicopter does it by itself. On the pad it first finishes,
 // then does what it was told
 export const give = (m, u, ord) => {
@@ -140,7 +141,7 @@ export const give = (m, u, ord) => {
 };
 export const order = (m, side, o) => m.inbox.push({ ...o, side });
 function obey(m, o) {
-  if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids) return;
+  if (hear(m, o) || hearMend(m, o) || hearHeal(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids) return;
   let us = o.ids
     .map(id => m.byId.get(id))
     .filter(u => u && u.side === o.side && alive(u) && spec(u).move && !spec(u).spy);
@@ -344,7 +345,7 @@ function shoot(m, u) {
   const want = t && alive(t) ? facing(t.x - u.x, t.z - u.z) : u.turn;
   if (T.turret) u.aim = ease(u.aim, want, T.turret * DT);
   else u.aim = u.turn;
-  if (!t || !alive(t)) return;
+  if (!t || !alive(t) || u.healing) return; // whoever is healing somebody can't shoot
   const off = abs(wrap(want - (T.turret ? u.aim : u.turn)));
   if (off > 0.09) return;
   // told to fire at something too far away, it uses only the weapon that reaches furthest
@@ -694,6 +695,7 @@ export function step(m) {
   if (m.tick % 5 === 0) look(m);
   route(m);
   run(m);
+  care(m);
   drones(m);
   for (const u of m.units) {
     const T = spec(u);

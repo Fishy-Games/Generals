@@ -5,6 +5,7 @@ import { TYPES, SPECS, original, retune } from '../core/game/rules.js';
 import {
   ARMOUR,
   FIELDS,
+  HEALS,
   WEAPON,
   DAMAGE,
   TIMES,
@@ -384,7 +385,13 @@ function unitPage(id) {
         .join('')}</optgroup>`;
   P.innerHTML = `<div class="head"><img src="assets/${side(id)}/${id}/thumb.jpg" alt="" width="480" height="270"><div><h1>${esc(name(id))}</h1><span class="tag ${side(id)}">${SIDE[side(id)]}</span>${u.battle ? '<b class="now">In the battle now</b>' : '<b class="plan">Not in the battle yet</b>'}</div></div>
   <div class="act">${o ? `<label class="sw"><input type="checkbox" id="both"${both() ? ' checked' : ''}>Change the ${esc(INFO[o].name)}${house(o) ? ` of ${SIDE[side(o)]}` : ''} too</label>` : ''}<button id="clear">Put this unit back</button><a class="btn" href="wiki.html${IN ? '?in' : ''}#/unit/${id}">Wiki page</a></div>${IN && u.battle ? `<div class="act test"></div>` : ''}
-  <h2>Toughness and sight</h2>${some(basic)}${going.some(k => u[k] !== undefined) && u.speed ? `<h2>Movement</h2>${some(going)}` : ''}<h2>Price</h2>${some(pay)}
+  <h2>Toughness and sight</h2>${some(basic)}${going.some(k => u[k] !== undefined) && u.speed ? `<h2>Movement</h2>${some(going)}` : ''}<h2>Price</h2>${some(pay)}${
+    u.heals
+      ? `<h2>Healing</h2><div class="grid">${Object.keys(HEALS)
+          .map(k => field(`${id}/heals/${k}`, HEALS[k]))
+          .join('')}</div>`
+      : ''
+  }
   ${
     u.weapons?.length
       ? `<h2>Weapons</h2>${u.weapons
@@ -514,7 +521,10 @@ function gamePage() {
   )}${part(
     'Upgrades',
     K.filter(k => k.startsWith('upgrades')),
-  )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}
+  )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}${part(
+    'Field hospital',
+    K.filter(k => k.startsWith('hospital')),
+  )}
   ${Object.entries(WAS.game.levels)
     .map(
       ([k, l]) =>
