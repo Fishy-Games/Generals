@@ -17,6 +17,8 @@ import {addProps} from './props.js';
 import './fog.js';
 import {calm} from './calm.js';
 import {FirstPerson} from './first-person.js';
+import {WAYS,SQUAD} from './ways.js';
+import {Boarding} from './climb.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
@@ -96,6 +98,13 @@ async function boot(){
   let instead=null;const made={},version=async name=>{const V=await unit.versions();if(name&&!made[name]){const v=made[name]=V[name]();await v.sheets;S.add(v.root)}for(const n in made)made[n].root.visible=n===name;tk.root.visible=!name;instead=name?made[name]:null;r.shadowMap.needsUpdate=true;shown=T;sT=0};
   if(unit.versions){const box=$('version');box.add(new Option('As new',''));for(const n of meta.versions)box.add(new Option(n));box.hidden=false;box.onchange=()=>{version(box.value);box.blur()};const n=q.get('version');if(meta.versions.includes(n)){box.value=n;await version(n)}}
   if(tk.rotors?.length){for(const n of[...propPlane(tk)?['Engines off','Propellers turning']:['Rotors stopped','Rotors turning'],...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
+  // soldiers climb in and out: the squad comes when it is first asked for
+  const way=WAYS[meta.id],CLIMBS={'Soldiers get in':false,'Soldiers get out':true};let crew=null,calling=null;
+  // the camera goes to the door while they climb, and back again
+  const far={close,look:lookY,mid:mid.clone()};let goal=null;const door=()=>{const x=way.x??1.27,z=(way.side||1)*(way.edge||1);return{close:way.kind==='door'?6.2:5.4,look:1.15,mid:tk.root.localToWorld(new THREE.Vector3(x,0,z)).setY(0)}};
+  const call=async()=>crew||(calling||=(async()=>{const m=await UNITS[SQUAD[meta.faction]]();return crew=new Boarding(tk.root,way,Array.from({length:m.meta.squad},(_,i)=>m.build(i+1)))})());
+  const board=async name=>{if(!(name in CLIMBS)){crew?.show(false);if(crew)goal=far;r.shadowMap.needsUpdate=true;shown=T;return}if(zt<=.9){const right=way.side!==-1;yt=right?-.75:2.25;pt=.06;zt=Math.max(zt,.80)}await call();if(clipBox.value===name)goal=door();if(clipBox.value===name||still)crew.start(CLIMBS[name]);shown=T};
+  if(way){for(const n in CLIMBS)clipBox.add(new Option(n));clipBox.addEventListener('change',()=>board(clipBox.value))}
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
@@ -134,7 +143,7 @@ async function boot(){
     if(ao)ao.enabled=z>.28;
     document.body.classList.toggle('fp',f>.9);if(hands&&!still){if(f<=.9&&document.pointerLockElement===cv)document.exitPointerLock();$('sights').setAttribute('aria-pressed',String(hands.aiming));$('rounds').textContent=hands.busy==='reload'?'Reloading':hands.left+' / 30'}for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
   r.shadowMap.autoUpdate=false;let seen='';
-  function frame(dt){step_=dt;T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
+  function frame(dt){step_=dt;T+=dt;if(goal){const k=1-Math.exp(-dt*3);close+=(goal.close-close)*k;lookY+=(goal.look-lookY)*k;mid.lerp(goal.mid,k);shown=T;if(Math.abs(goal.close-close)<.002)goal=null}W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
     const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle')&&!hands?.active);if(live){move(dt,z>.9);shown=T}
     const drive=tk.running&&DRIVE[choice],aim=drive?.[2]||0,driving=drive&&(choice||Math.abs(lock)>.002);if(steers)lock+=(aim-lock)*(1-Math.exp(-dt*3));if(driving){went[0]+=drive[0]*dt;went[1]+=drive[1]*dt;roll(tk.running,...went,lock);shown=T}
     // search radars turn all the time, unless folded for the road
@@ -142,11 +151,12 @@ async function boot(){
     if(tk.pump&&!still){runPump(tk.pump,nod+=tk.pump.speed*dt);r.shadowMap.needsUpdate=true;shown=T}
     // rotors run up to a watchable speed and down again; real speed would flicker on a screen
     if(hinged&&!still&&runMoves(tk.moving,levers,clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
-    if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1||clipBox.value==='Gear up'?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
+    if(crew&&!still&&clipBox.value in CLIMBS){const busy=crew.update(dt);if(busy||!SOFT){r.shadowMap.needsUpdate=true;shown=T}}
+    if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1||clipBox.value==='Gear up'||clipBox.value in CLIMBS?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
-  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.hands=hands;window.inside=v=>{inside=v};window.fpose=(n,t,p=0)=>{hands.before();pose(actors[0],n,t);hands.after(.8*(p-.03))};window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.version=version;window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
+  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.hands=hands;window.board=async(out,t)=>{await call();crew.start(out);for(let i=0;i<t*30;i++)crew.update(1/30);return crew.end};window.inside=v=>{inside=v};window.fpose=(n,t,p=0)=>{hands.before();pose(actors[0],n,t);hands.after(.8*(p-.03))};window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.version=version;window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
 
   // props join once the map is up. The standard renders above stay without them: those show the unit alone
   addProps(S,unit.framing?[60,60]:house?meta.contact:room?.props||[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});

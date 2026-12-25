@@ -12,7 +12,7 @@ export const meta={
   contact:[2.3,1.15],shelter:[0,0],dust:.10,gunLimits:[0,0],
   view:{close:8.8,look:1.9,soft:1.6},
   sources:['https://rhc.ru/en/catalog/ka226t','https://www.airforce-technology.com/?p=4753','https://all-aero.com/2025/01/27/kamov-ka-226','https://dspace-erf.nlr.nl/server/api/core/bitstreams/0a598c0b-3885-435a-a116-62689bb519c9/content'],
-  known:['Published lengths go from 8.1 to 8.61 m; this is the maker\'s own figure for the T','Windows are dark from outside and clear from the pilot\'s seat','Nobody sits in the cabin yet','The cockpit doors do not open','Rotor blades hang as if parked; they do not flex or change pitch yet','Shapes between the published sizes are judged by eye']
+  known:['Published lengths go from 8.1 to 8.61 m; this is the maker\'s own figure for the T','Windows are dark from outside and clear from the pilot\'s seat','The pilots\' seats are empty','The cockpit doors do not open','Rotor blades hang as if parked; they do not flex or change pitch yet','Shapes between the published sizes are judged by eye']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT,{black:BLK}=CLOTH_RUSSIA;
 const {PI,sin,cos,abs,sign}=Math,TAU=PI*2,H=PI/2,V=(...a)=>new THREE.Vector3(...a);

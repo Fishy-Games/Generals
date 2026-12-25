@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Ka-226T.
 
-**Status:** waiting for the project owner's approval. In the viewer the rotors turn and you can look round from the pilot's seat. It doesn't fly or carry soldiers yet.
+**Status:** waiting for the project owner's approval. In the viewer the rotors turn and you can look round from the pilot's seat. A squad climbs in and out. It doesn't fly yet.
 
 ## Unit
 
@@ -33,6 +33,17 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 It carries no ammunition, so it never has to land to rearm.
 
+## Getting in and out
+
+The owner asked for the animations, for loading as fast as the Little Bird, and suggested both doors. The rest is Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle it waits for flying ([#58](https://github.com/Fishy-Games/Generals/issues/58)).
+
+| What | How |
+|---|---|
+| Way in | Both side doors at once, at a jog: a boot on the sill and the left hand on the door frame. The cabin is only 1.2 m high, so they go bent double |
+| Order | 3 men through the right door and 2 through the left. The back row fills first |
+| Time | A squad of 5 is in after 5 seconds and out after 3, the same as the Little Bird. Two engineer squads take half a second longer |
+| Not real yet | The front row blocks the way to the back row, so the first men pass through its seats |
+
 ## When it is destroyed
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit. Proposed: soldiers aboard are lost if it is destroyed in the air.
@@ -50,6 +61,6 @@ Show the rotors slower than their real speed, or they flicker on a screen. The v
 
 ## Still to do
 
-- Soldiers sitting in the cabin
+- Soldiers riding along in the battle
 - Front wheels that swing round when it turns on the ground
 - Blades that lift and flex as the rotor speeds up
