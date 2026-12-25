@@ -3,7 +3,7 @@ import { TYPES, SPECS, spec, LEVELS, UPGRADES, MOST, REACH } from './rules.js';
 import { order, alive, visible, best } from './match.js';
 import { fits, at, done, count, lacks, hubs } from './base.js';
 import { has, full } from './ammo.js';
-import { locked } from './kit.js';
+import { locked, fittable } from './kit.js';
 import { room } from './cabin.js';
 import { based, slots } from './planes.js';
 import { worn } from './repair.js';
@@ -388,6 +388,13 @@ export function makeEnemy(m, side, level = 'normal') {
     // rockets for the rifle squads, once there are a few of them
     if (camp && n('squad') >= 3 && !S.has.has('rockets') && !coming('rockets') && spare >= UPGRADES.rockets.cost)
       give({ kind: 'train', from: camp.id, type: 'rockets' });
+    // then half of them get some, one at a time. The rest stay cheap
+    if (S.has.has('rockets') && spare >= UPGRADES.rockets.each) {
+      const squads = army.filter(u => fittable(u) || u.bought.has('rockets')),
+        next = squads.find(u => fittable(u) && !u.fitting);
+      if (next && squads.filter(u => u.fitting || !fittable(u)).length < squads.length / 2)
+        give({ kind: 'equip', ids: [next.id] });
+    }
     if (better && spare >= 0) train(lab, better);
     // the army: mostly tanks, with a share of everything else
     if (count(m, side) >= MOST - 4 || army.length >= L.army || (spare < 300 && !foes.some(f => far(f, spot) < 220)))

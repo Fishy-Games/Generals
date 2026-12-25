@@ -34,7 +34,7 @@ import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
 import { unready, busy, share } from './drone.js';
 import { lineOf, next, role, armourLevel } from './research.js';
-import { locked } from './kit.js';
+import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
@@ -101,6 +101,11 @@ const HOW = () => [
     'Take an oil well',
     'Buy it at the barracks, then right click the well with a rifle squad',
     'Buy it at the barracks, then tap the well with a rifle squad',
+  ],
+  [
+    'Give a rifle squad rockets',
+    'Unlock them at the barracks. Then click a squad and the rocket card. Each squad pays for its own',
+    'Unlock them at the barracks. Then tap a squad and the rocket card. Each squad pays for its own',
   ],
   ['Repair a building', 'Right click it with engineers', 'Tap it with engineers'],
   [
@@ -505,7 +510,16 @@ function cards() {
       unload: live.some(u => u.riders?.length),
       home: live.some(u => spec(u).plane && !onGround(u)),
     },
-    homes = one?.type === 'airfield' ? based(match, one) : [];
+    homes = one?.type === 'airfield' ? based(match, one) : [],
+    // squads that can still get launchers of their own, those that wait for theirs, and why not
+    bare = live.filter(u => fittable(u) && !u.fitting),
+    fitted = live.filter(u => u.fitting),
+    unfitted = bare.length ? unfit(match, bare[0]) : '';
+  const wait = $('cards').querySelector('.fit');
+  if (wait && fitted.length) {
+    const { what, left } = fitted[0].fitting;
+    wait.style.width = (1 - left / UPGRADES[what].fit) * 100 + '%';
+  }
   for (const e of all('#cards [data-state]')) {
     const u = match.byId.get(+e.dataset.state);
     if (u) e.textContent = e.tagName === 'SMALL' ? brief(u) : doing(u);
@@ -522,7 +536,7 @@ function cards() {
     (one ? [one.id, one.queue.join(), done(one)].join() : '') +
     why.join() +
     [...S.has].join() +
-    [sent, cant, out?.id, out?.order.there].join();
+    [sent, cant, out?.id, out?.order.there, bare.length, fitted.length, unfitted].join();
   if (one)
     for (const b of all('#cards .run'))
       b.style.width = one.queue.length ? (one.work / item(side, one.queue[0], one).time) * 100 + '%' : '0';
@@ -578,6 +592,22 @@ function cards() {
       },
     );
   });
+  // rockets for the chosen rifle squads: each pays for its own
+  if (bare.length || fitted.length) {
+    const what = fittable(bare[0] || fitted[0]),
+      X = UPGRADES[what],
+      n = bare.length;
+    add(
+      'card make' + (n && !unfitted ? '' : ' off'),
+      `<img src="assets/ui/${what}-${side ? 'russia' : 'usa'}.webp" alt=""><strong>${n ? '$' + (X.each * n).toLocaleString('en') : 'Coming'}</strong>${n > 1 ? `<em>${n}</em>` : ''}<u>${fitted.length ? '<b class="fit"></b>' : ''}</u><span>${X.name}</span>`,
+      `${X.name} for ${n > 1 ? `these ${n} squads` : 'this squad'}. Two soldiers of each squad get a rocket launcher. $${X.each} for each squad, takes ${X.fit} seconds.${unfitted ? ' ' + unfitted + '.' : ''}`,
+      () => {
+        if (!n) return tell('The rockets are on their way');
+        if (unfitted) return tell(unfitted, true);
+        order(match, side, { kind: 'equip', ids: bare.map(u => u.id) });
+      },
+    );
+  }
   // the radar's drone: how nearly the next one is ready, or how long this one stays
   if (sent) {
     const T = SPECS[side][sent];
@@ -937,11 +967,16 @@ function news(e) {
   } else if (e.kind === 'built' && own) {
     tell(`${spec(u).name[side]} ready`);
     cardKey = '';
+  } else if (e.kind === 'equipped' && own) {
+    tell(`${spec(u).role}: rockets ready`);
+    cardKey = '';
   } else if (e.kind === 'learnt' && e.side === side)
     tell(
       e.what === 'flags'
         ? 'Rifle squads can now take oil wells'
-        : `${UPGRADES[e.what].name}: ${role(e.what)[0].toLowerCase() + role(e.what).slice(1)}`,
+        : e.what === 'rockets'
+          ? `Rockets unlocked. Pick a rifle squad and buy them for $${UPGRADES.rockets.each}`
+          : `${UPGRADES[e.what].name}: ${role(e.what)[0].toLowerCase() + role(e.what).slice(1)}`,
     );
   else if (e.kind === 'paid' && e.side === side) hud.pay(e.x, e.z, e.oil ? `+${e.sum} oil` : '+$' + e.sum);
   else if (e.kind === 'taking' && e.side === side) {

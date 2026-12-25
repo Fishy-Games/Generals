@@ -13,7 +13,7 @@ import { fly, hangars, fieldLost } from './planes.js';
 import { hearMend, mend } from './repair.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
-import { turnOf, another, primed } from './kit.js';
+import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
@@ -56,7 +56,7 @@ export function spawn(m, f) {
       tries: 0,
       nudge: 0,
       born: m.t,
-      bought: m.sides[f.side].has, // what the whole side has bought
+      bought: new Set(), // the upgrades this unit has paid for itself
     };
   stock(u);
   if (T.house) {
@@ -142,7 +142,7 @@ export const give = (m, u, ord) => {
 };
 export const order = (m, side, o) => m.inbox.push({ ...o, side });
 function obey(m, o) {
-  if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids) return;
+  if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || hearEquip(m, o) || !o.ids) return;
   let us = o.ids
     .map(id => m.byId.get(id))
     .filter(u => u && u.side === o.side && alive(u) && spec(u).move && !spec(u).spy);
@@ -707,6 +707,7 @@ export function step(m) {
   route(m);
   run(m);
   drones(m);
+  fitOut(m);
   for (const u of m.units) {
     const T = spec(u);
     if (T.plane) {

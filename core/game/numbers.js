@@ -78,6 +78,8 @@ export const GAME = {
   'upgrades/flags/time': ['Capture oil wells, time', 's', 1, 600, 1],
   'upgrades/rockets/cost': ['Anti-tank rockets', '$', 0, 1e5, 50],
   'upgrades/rockets/time': ['Anti-tank rockets, time', 's', 1, 600, 1],
+  'upgrades/rockets/each': ['Anti-tank rockets, each squad', '$', 0, 1e5, 25],
+  'upgrades/rockets/fit': ['Anti-tank rockets, time for a squad', 's', 0.5, 600, 1],
   'hit/still': ['Chance to hit, target standing still', '×', 0.05, 1, 0.01],
   'hit/moving': ['Chance to hit, target moving', '×', 0.05, 1, 0.01],
   'hit/far': ['The same at the end of the range', '×', 0.05, 1, 0.01],

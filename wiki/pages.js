@@ -97,7 +97,7 @@ ${table(
     about: 'How guns reload, how long it takes, and how units get more',
     body: `
 <h2>Reloading between shots</h2><p>${now}Each weapon has one number, its <b>reload time</b>. After a shot the weapon waits that long before it can fire again. The time varies by up to 8% either way, so a row of tanks doesn't fire in step.</p>
-<ul><li>Every weapon on a unit reloads by itself. A tank can use its machine gun while the main gun loads.</li><li>Reloading carries on while the unit moves, turns or changes target.</li><li>Soldiers have to stand still to fire a missile or a rocket.</li></ul><h2>Rockets of a rifle squad</h2><p>Buy “${UPGRADES.rockets.name}” at the barracks first.</p><ul><li>The leader and one more man carry a launcher, with ${T.squad.weapons.find(w => w.needs).carried} rockets each.</li><li>They fire one after the other at vehicles and buildings within ${T.squad.weapons.find(w => w.needs).range} m. Then both take ${T.squad.weapons.find(w => w.needs).reload} seconds to load. In between, the squad fires its rifles at soldiers.</li><li>A rocket doesn't steer. A vehicle that turns away can be missed, and beyond its range it falls short.</li><li>When a man with a launcher dies, another picks it up. A last man alone has only one.</li><li>New rockets come with the other ammunition.</li></ul>
+<ul><li>Every weapon on a unit reloads by itself. A tank can use its machine gun while the main gun loads.</li><li>Reloading carries on while the unit moves, turns or changes target.</li><li>Soldiers have to stand still to fire a missile or a rocket.</li></ul><h2>Rockets of a rifle squad</h2><p>Unlock “${UPGRADES.rockets.name}” at the barracks first. Then every squad buys its own.</p><ul><li>The leader and one more man carry a launcher, with ${T.squad.weapons.find(w => w.needs).carried} rockets each.</li><li>They fire one after the other at vehicles and buildings within ${T.squad.weapons.find(w => w.needs).range} m. Then both take ${T.squad.weapons.find(w => w.needs).reload} seconds to load. In between, the squad fires its rifles at soldiers.</li><li>A rocket doesn't steer. A vehicle that turns away can be missed, and beyond its range it falls short.</li><li>When a man with a launcher dies, another picks it up. A last man alone has only one.</li><li>New rockets come with the other ammunition.</li></ul>
 ${table(
   ['Weapon', 'Unit', 'Reload', 'Shots a minute'],
   both
@@ -207,7 +207,7 @@ ${table(
     id: 'upgrades',
     title: 'Upgrades',
     about: 'Everything that can be bought once a unit or building exists',
-    body: `<p>${now}Upgrades are bought once and count for your whole side, also for units you make later.</p><h2>At the barracks</h2><p><b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, for every rifle squad.</p><p><b>${UPGRADES.rockets.name}</b>, ${$(UPGRADES.rockets.cost)} and ${UPGRADES.rockets.time} seconds. Two men of every rifle squad then carry a rocket launcher, also in squads you already have. <a href="#/ammunition">How rockets work</a></p><h2>At the research centre</h2><p>Each line has three levels, bought one after another. A higher level takes the place of the one before.</p>${table(
+    body: `<p>${now}Upgrades are bought once and count for your whole side, also for units you make later. Rockets are different: every squad pays for its own.</p><h2>At the barracks</h2><p><b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, for every rifle squad.</p><p><b>${UPGRADES.rockets.name}</b>, ${$(UPGRADES.rockets.cost)} and ${UPGRADES.rockets.time} seconds, only unlocks them. Then pick a rifle squad and buy its rockets for ${$(UPGRADES.rockets.each)}. After ${UPGRADES.rockets.fit} seconds two of its men carry a launcher. The squad can be anywhere. A small rocket beside it then shows that it has them. With rockets it costs ${$(T.squad.cost + UPGRADES.rockets.each)} in all, against ${$(T.rocket.cost)} for a [[unit:javelin-team]], which hits harder and from further away. <a href="#/ammunition">How rockets work</a></p><h2>At the research centre</h2><p>Each line has three levels, bought one after another. A higher level takes the place of the one before.</p>${table(
       ['Upgrade', 'What it does', 'Cost', 'Time'],
       RESEARCH.map(k => [
         UPGRADES[k].name,
@@ -348,7 +348,7 @@ export const GLOSSARY = [
   ['Time to kill', "How long one unit needs to destroy another when it keeps firing. On every unit's page", 'combat'],
   ['Turret', 'The part of a vehicle that turns with the gun'],
   ['Turret ring', 'The gap between turret and hull. A weak zone'],
-  ['Upgrade', 'Something bought once that makes units or a building better', 'upgrades'],
+  ['Upgrade', 'Something you pay for that makes units or a building better', 'upgrades'],
   ['Weak zone', 'A side or part that takes more damage than the rest', 'combat'],
   ['Well', 'See derrick', 'money'],
 ];

@@ -4,7 +4,7 @@ import { step, order, spawn } from '../core/game/match.js';
 import { spec, SPECS, UPGRADES, REARM, LEVELS } from '../core/game/rules.js';
 import { at } from '../core/game/base.js';
 import { full, least } from '../core/game/ammo.js';
-import { locked } from '../core/game/kit.js';
+import { locked, equip } from '../core/game/kit.js';
 import { launch } from '../core/game/ballistics.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { pathToFileURL } from 'node:url';
@@ -28,10 +28,15 @@ export function test(say = () => {}) {
         near: (who, x, z) => [x, z],
         pocket: () => false,
       });
-      for (const s of bought) m.sides[s].has.add('rockets');
+      m.armed = bought;
       return m;
     },
-    add = (m, side, type, x, z = 0, turn = side ? Math.PI : 0) => spawn(m, { side, type, x, z, turn }),
+    // on the field, rifle squads come with their launchers
+    add = (m, side, type, x, z = 0, turn = side ? Math.PI : 0) => {
+      const u = spawn(m, { side, type, x, z, turn });
+      if (type === 'squad' && m.armed?.includes(side)) equip(u, 'rockets');
+      return u;
+    },
     // takes everything and does nothing
     dummy = u => {
       u.health = 1e9;
@@ -54,7 +59,7 @@ export function test(say = () => {}) {
       return l;
     };
 
-  // bought at the barracks for the price in data.js, once, for the whole side and nobody else
+  // unlocked at the barracks, once. That gives nobody a rocket: every squad pays for its own
   for (const side of [0, 1]) {
     const m = riverMatch({ seed: 'rockets' }),
       c = m.units[side],
@@ -85,11 +90,39 @@ export function test(say = () => {}) {
     ok(locked(us, gun(side)), 'the squads have rockets before the upgrade is ready');
     wait(2);
     const all = gun(side).carried * gun(side).by;
-    ok(us.left[R] === all && full(us), `a squad in the field got ${us.left[R]} rockets, not ${all}`);
-    ok(add(m, side, 'squad', b.x + 80, b.z).left[R] === all, 'a new squad comes without rockets');
+    ok(S.has.has('rockets') && locked(us, gun(side)) && !us.left[R], 'unlocking it at the barracks arms the squads by itself');
+    const other = add(m, side, 'squad', b.x + 80, b.z),
+      third = add(m, side, 'squad', b.x + 90, b.z),
+      no = [],
+      hear = () => m.events.splice(0).forEach(e => e.kind === 'no' && no.push(e.why));
+    ok(!other.left[R], 'a new squad comes with rockets');
+    // the enemy can't buy them for us, and hasn't unlocked his own
+    hear();
+    order(m, 1 - side, { kind: 'equip', ids: [us.id, foe.id] });
+    step(m);
+    hear();
+    ok(!us.fitting && !foe.fitting && no.some(w => /barracks/.test(w)), 'a squad can buy rockets that are not unlocked');
+    // money for two of three. Asking twice doesn't cost twice
+    S.money = U.each * 2 + 10;
+    for (let i = 0; i < 2; i++) order(m, side, { kind: 'equip', ids: [us.id, other.id, third.id] });
+    step(m);
+    hear();
+    ok(S.money === 10 && us.fitting && other.fitting && !third.fitting, `two squads leave $${S.money}, not $10`);
+    ok(no.some(w => /supplies/.test(w)), 'nobody is told that there is no money for the third squad');
+    S.money = 1e4;
+    wait(U.fit - 0.5);
+    ok(locked(us, gun(side)), 'a squad has its rockets too early');
+    wait(1);
+    ok(us.left[R] === all && full(us) && other.left[R] === all, `a squad that paid got ${us.left[R]} rockets, not ${all}`);
+    ok(!third.left[R] && locked(third, gun(side)), 'a squad that did not pay got rockets');
     ok(foe.left[R] === 0 && locked(foe, gun(1 - side)), 'the enemy got the upgrade too');
+    const before = S.money;
+    order(m, side, { kind: 'equip', ids: [us.id] });
+    step(m);
+    ok(S.money === before && !us.fitting, 'a squad pays a second time');
     const n = spec(us).upgrades.find(u => u.name === U.name);
-    ok(n?.price === U.cost, "the price on the unit's page is not the price in the battle");
+    ok(n?.price === U.each, "the price on the unit's page is not the price in the battle");
+    ok(spec(us).cost + U.each > SPECS[side].rocket.cost, 'a rifle squad with rockets costs no more than an anti-tank team');
     // used up, then filled again at the barracks like everything else
     us.left[R] = us.clip[R] = 0;
     ok(!full(us) && least(us) === 0, 'a squad without rockets looks full');
@@ -223,7 +256,14 @@ export function test(say = () => {}) {
       think();
       step(m);
     }
-    ok(S.has.has('rockets'), `the computer on ${how} never buys rockets`);
+    ok(S.has.has('rockets'), `the computer on ${how} never unlocks rockets`);
+    const armed = () => m.units.filter(u => u.type === 'squad' && u.side === 1 && u.bought.has('rockets')).length;
+    S.money = 2e4;
+    for (let i = 0; i < 1200 && !armed(); i++) {
+      think();
+      step(m);
+    }
+    ok(armed(), `the computer on ${how} never gives a squad rockets`);
   }
   return er;
 }

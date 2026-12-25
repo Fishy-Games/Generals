@@ -435,11 +435,13 @@ In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/gam
 In the battle since 2026-12-25. The code is in `core/game/kit.js`, and `tools/rockets.mjs` tests it.
 
 - **Decided by the owner:** the squad leader and one more man carry a launcher, once the player has paid for it. The Rangers use their light launcher, the Motor Riflemen the RPG-7.
-- **Proposed: bought once at the barracks, for the whole side,** $400 and 20 seconds. The rules of the two squads first proposed one squad at a time. That would cost more than the squad itself ($300), and together more than a Javelin team ($500), which hits harder and from further away. It would also be the only upgrade that works that way.
+- **Decided by the owner: unlocked once at the barracks, then every squad needs its own upgrade.** Otherwise nobody would pick a Javelin team. A new squad always comes without rockets.
+- **Proposed: $400 and 20 seconds to unlock, then $250 and 10 seconds for each squad.** A rifle squad with rockets costs $550, a Javelin team $500, and the team hits harder and from more than twice as far away. The test fails if the squad ever becomes the cheaper one. A squad can buy them anywhere on the map, and goes on fighting while it waits.
+- **The computer player** gives rockets to about half of its squads.
 - **Proposed: two rockets for each launcher.** The numbers had one rocket and a reload of 20 seconds, but with one rocket there is nothing to reload.
 - **Proposed: never at soldiers.** The rifles do that better, and a squad has only four rockets.
 - **A launcher is never lost while two men live.** Whoever is left picks it up.
-- **Drawn only once it is bought:** the soldiers with a launcher are made while the barracks works on the upgrade, so a battle without it gets no heavier.
+- **Drawn only once it is bought:** the soldiers with a launcher are made while the barracks works on the upgrade, so a battle without it gets no heavier. A squad shows launchers only when it has its own.
 - **Next:** the other upgrades in the wiki, one at a time. A weapon in `data.js` with `needs` waits for the upgrade of that name.
 
 ## Planes, passengers and standing orders

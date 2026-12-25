@@ -86,7 +86,7 @@ In the battle since 2026-12-25, except what needs first person.
 | Who carries a launcher | 2 of the 5: the leader and one other | Decided |
 | Leader's launcher | Fired by the player in first person | Decided |
 | Second launcher | That soldier fires by himself at the leader's target, 1 second after him | Proposed |
-| Bought for | The whole side: once at the barracks, for every squad, also ones made later. Like every other upgrade | Proposed |
+| Bought for | Unlocked once at the barracks. Then each squad needs its own upgrade, so that anti-tank teams stay worth picking | Decided |
 | Switch weapon | 1 rifle, 2 launcher | Proposed |
 | Firing | Left click fires, right click looks through the launcher's sight | Proposed |
 | Launcher | Light shoulder-fired rocket carried across the pack | Proposed |
@@ -97,7 +97,7 @@ In the battle since 2026-12-25, except what needs first person.
 | Range | 150 m, much shorter than a dedicated anti-tank squad | Proposed |
 | If a carrier dies | Another member picks the launcher up. A new leader always has one. A last man alone has one launcher and all the rockets that are left | Proposed |
 | How it looks | The launcher is hidden until the upgrade is bought | Proposed |
-| Price | $400 in supplies and 20 seconds at the barracks, the same for both sides | Proposed |
+| Price | $400 and 20 seconds to unlock at the barracks. Then $250 and 10 seconds for each squad, wherever it is. The same for both sides | Proposed |
 
 ## Movements
 
