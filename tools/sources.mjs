@@ -1,6 +1,6 @@
 // Builds ASSETS.md, the list of everything in the game that was not made here, from the records kept beside the files.
 // Run: npm run sources   (npm run check fails if a file has no record or the list is out of date)
-import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {cell,lists} from './lists.mjs';
+import {slotsOf,WHY} from '../wiki/sounds.js';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {cell,lists} from './lists.mjs';
 const LICENCES={ // what each licence means if the way the game is given out ever changes
   'CC0':{url:'https://creativecommons.org/publicdomain/zero/1.0/',sell:'Yes',open:'Yes',credit:'No, but polite',note:'Public domain in effect. Can be sold, changed and passed on, also as loose files'},
   'US public domain':{url:'https://www.usa.gov/government-copyright',sell:'Yes',open:'Yes',credit:'No, but polite',note:'Made by the US government, so nobody owns the copyright in the US. Name the agency, and do not suggest it backs the game'},
@@ -25,9 +25,11 @@ export function collect(){const list=[...CODE],bad=[],covered=new Set();
     for(const x of walk('assets/surfaces'))if(!named.has(x))bad.push(`${x} has no record in ${f}`);list.push({name:u.name,files:['assets/surfaces/'],source:u.licence.terms.join(' '),author:'Made by AI: '+u.generator,licence:'AI output',changed:u.changed})}
   // the sound record: every entry classified for commercial use (owner, 2026-12-25)
   {const f='assets/sound/sources.json';if(fs.existsSync(f)){const snd=JSON.parse(fs.readFileSync(f,'utf8')),perUnit={};let total=0;
-    for(const e of snd){total+=e.bytes||0;perUnit[e.unit]=(perUnit[e.unit]||0)+(e.bytes||0);
+    for(const e of snd){total+=e.bytes||0;if((e.rank||1)===1)perUnit[e.unit]=(perUnit[e.unit]||0)+(e.bytes||0);
       if(!e.bytes)bad.push(`${f}: ${e.name} has no bytes`);if(e.bytes>150000)bad.push(`${f}: ${e.name} is ${e.bytes} bytes, over the 150KB per-file sound cap - shorten, loop or lower the bitrate (see assets/sound/README.md)`);
       if(!e.files?.length)bad.push(`${f}: ${e.name} names no file`);for(const x of e.files||[]){const p='assets/sound/'+x;if(!fs.existsSync(p))bad.push(`${f}: ${x} does not exist`);else if(fs.statSync(p).size!==e.bytes)bad.push(`${f}: ${x} is ${fs.statSync(p).size} bytes but its record says ${e.bytes}`)}}
+    // several recordings of one sound: ranked 1, 2, 3 with none twice. Only the first is loaded by the game, so only that one counts for the unit's cap
+    for(const s of slotsOf(snd)){const R=s.options.map(o=>o.rank||1);if(R.some((r,i)=>r!==i+1))bad.push(`${f}: ${s.key} has ranks ${R.join(', ')}, they must run from 1 to ${R.length}`);for(const o of s.options)if(o.flag&&!(Array.isArray(o.flag.why)&&o.flag.why.every(w=>Object.hasOwn(WHY,w))&&/^\d{4}-\d\d-\d\d$/.test(o.flag.date)))bad.push(`${f}: ${o.name}: its flag needs why and a date`)}
     {const named=new Set(snd.flatMap(e=>e.files||[]));for(const x of fs.readdirSync('assets/sound'))if(!['sources.json','README.md'].includes(x)&&!named.has(x))bad.push(`assets/sound/${x} has no record in ${f}`)}
     for(const u in perUnit)if(perUnit[u]>400000)bad.push(`${f}: ${u} sounds total ${perUnit[u]} bytes, over the 400KB per-unit cap`);
     if(total>25000000)bad.push(`${f}: sounds total ${total} bytes, over the 25MB cap for assets/sound`);

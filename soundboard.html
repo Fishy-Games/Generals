@@ -13,7 +13,7 @@ a{color:var(--sand);text-underline-offset:3px}
 header{position:sticky;top:0;z-index:5;display:flex;gap:16px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) var(--r) 10px var(--l);background:var(--earth);border-bottom:1px solid var(--line)}
 .logo{font-size:30px;font-weight:700;color:#fff;text-decoration:none;line-height:1}
 header nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:19px}header nav a{color:#f3ece1;text-decoration:none}header nav a[aria-current]{color:var(--sand);font-weight:700}
-main{max-width:1100px;margin:0 auto;padding:28px var(--r) 90px var(--l)}
+main{max-width:1100px;margin:0 auto;padding:28px var(--r) 150px var(--l)}
 h1{font-size:46px;line-height:1;margin:0 0 8px}
 .lead{color:var(--soft);font-size:19px;max-width:62ch;margin:0 0 14px}
 .warn{border-left:3px solid var(--sand);padding:2px 0 2px 14px;margin:0 0 22px;max-width:62ch}
@@ -22,10 +22,15 @@ input[type=search],select{min-height:48px;width:100%;font:inherit;font-size:16px
 #playall{min-height:48px;padding:0 18px;font-size:20px;font-weight:600;color:var(--ink);background:var(--sand);border:0;border-radius:4px;cursor:pointer;white-space:nowrap}
 #count{color:var(--soft);margin:0 0 6px}
 h2{font-size:30px;margin:36px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.want{border-color:var(--bad)}
+.top{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .card h3{margin:0;font-size:21px;line-height:1.2}
-.meta{color:var(--soft);font-size:15px;line-height:1.45}
+.state{font-size:15px;color:var(--soft)}.want .state{color:var(--bad)}
+.opt{display:flex;flex-direction:column;gap:8px;min-width:0}.opt+.opt{border-top:1px solid var(--line);padding-top:12px}
+.place{display:flex;gap:8px;align-items:center;font-size:16px}.place b{margin-right:auto}
+.meta{color:var(--soft);font-size:15px;line-height:1.45;margin:0;overflow-wrap:anywhere}
 .meta b{color:#f3ece1;font-weight:600}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
 .badge{font-size:15px;font-weight:600;letter-spacing:.02em;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--soft)}
@@ -33,102 +38,139 @@ h2{font-size:30px;margin:36px 0 12px;border-bottom:1px solid var(--line);padding
 .badge.credit-required{color:var(--sand);border-color:var(--sand)}
 .badge.reverify-before-sale{color:var(--bad);border-color:var(--bad)}
 .badge.true{color:#f3ece1}.badge.relative{color:var(--soft)}
-audio{width:100%;margin-top:auto}
-.missing{margin-top:auto;border:1px dashed var(--line);border-radius:4px;padding:10px 12px;color:var(--soft);font-size:15px}
-.credit,.note{font-size:14px;color:var(--soft);line-height:1.45;overflow-wrap:anywhere}
-details summary{cursor:pointer;color:var(--sand);font-size:15px}
-@media(max-width:860px){.grid{min-width:0}.card{min-width:0}.meta{overflow-wrap:anywhere}#controls{grid-template-columns:1fr 1fr}#controls input{grid-column:1/-1}#playall{grid-column:1/-1}h1{font-size:40px}.grid{grid-template-columns:1fr}}
+audio{width:100%}
+.missing{border:1px dashed var(--line);border-radius:4px;padding:10px 12px;color:var(--soft);font-size:15px}
+.credit,.note{font-size:14px;color:var(--soft);line-height:1.45;overflow-wrap:anywhere;margin:6px 0}
+.b{min-height:44px;padding:0 14px;font-size:17px;font-weight:600;color:#f3ece1;background:#0004;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.b:disabled{opacity:.35;cursor:default}.b.main{color:var(--ink);background:var(--sand);border-color:var(--sand)}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.b[data-v="1"][aria-pressed=true]{background:var(--good);border-color:var(--good);color:var(--ink)}
+.b[data-v="0"][aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:var(--ink)}
+.why{display:flex;flex-wrap:wrap;gap:8px}.why .b{font-size:15px;padding:0 12px}.why .b[aria-pressed=true]{border-color:var(--bad);color:var(--bad)}
+.team{border-left:3px solid var(--bad);padding-left:10px;margin:0;font-size:15px;overflow-wrap:anywhere}
+details summary{cursor:pointer;color:var(--sand);font-size:16px;min-height:32px;display:flex;align-items:center}
+.find{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px}
+input[type=text],input[type=url]{min-height:46px;width:100%;font:inherit;font-size:16px;color:#fff;background:#0007;border:1px solid var(--line);border-radius:4px;padding:0 12px}
+#send{position:fixed;inset:auto 0 0;z-index:6;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px var(--r) calc(12px + env(safe-area-inset-bottom)) var(--l);background:#2b2318;border-top:1px solid var(--sand)}
+#send b{margin-right:auto;flex:1 1 auto}@media(max-width:480px){#send b{flex-basis:100%}#send .main{flex:1}}
+@media(max-width:860px){#controls{grid-template-columns:1fr 1fr}#controls input{grid-column:1/-1}#playall{grid-column:1/-1}h1{font-size:40px}.grid{grid-template-columns:1fr}}
 </style></head><body>
 <header><a class="logo" href="play.html">Generals</a><nav aria-label="Pages"><a href="play.html">Play</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html" aria-current="page">Soundboard</a></nav></header>
 <main>
 <h1>Soundboard</h1>
-<p class="lead">The sounds collected for the game so far, grouped by unit. The battle itself is still silent. Each one is true to the real equipment or its nearest real relative, and each card says where it was found, who made it, its licence and whether it is clear to sell.</p>
+<p class="lead">The sounds collected for the game so far. The battle itself is still silent. Say which ones suit and which don't, put them in order where there are several, then send your choices.</p>
 <p class="warn"><b>Volume warning:</b> tank guns and afterburners are loud. Start quiet, especially on headphones.</p>
 <div id="controls">
 <input id="q" type="search" placeholder="Search sounds, units, authors…" autocomplete="off" aria-label="Search sounds">
 <select id="unit" aria-label="Filter by unit"><option value="">All units</option></select>
-<select id="licence" aria-label="Filter by licence"><option value="">All licences</option></select>
+<select id="show" aria-label="Filter by your choices"><option value="">Everything</option><option value="new">Not judged yet</option><option value="want">Needs a better one</option><option value="many">Has several to choose from</option><option value="near">Nearest relatives only</option></select>
 <select id="commercial" aria-label="Filter by selling flag"><option value="">All selling flags</option><option value="clear">Clear to sell</option><option value="credit-required">Credit required</option><option value="reverify-before-sale">Reverify before sale</option></select>
 <button id="playall" type="button">▶ Play all shown</button>
 </div>
 <p id="count" role="status">Loading sounds…</p>
 <div id="board"></div>
 </main>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
+<div id="send" hidden><b id="todo"></b><button class="b" id="undo" type="button">Clear</button><button class="b main" id="go" type="button">Send my choices</button></div>
+<script type="module">
+import {slotsOf,keyOf,WHY,body,title} from './wiki/sounds.js';
+const $=id=>document.getElementById(id),REPO='https://github.com/Fishy-Games/Generals/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const kb=b=>b?Math.max(1,Math.round(b/1024))+' KB':'';
 const secs=s=>s?Number(s).toFixed(s<2?2:1).replace(/\.0$/,'')+' s':'';
-let sounds=[],playingAll=false,current=null;
+let sounds=[],run=0,current=null;
 
+// what this browser remembers until it is sent. files: {name: {suits, why: [], note}}, order: {slot: [names]}, links: {slot: address}
+const KEY='generals-sound-choices',none=()=>({files:{},order:{},links:{}});
+let mine=none();try{mine={...none(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine))}catch{}bar()};
+const bar=()=>{const n=Object.keys(mine.files).length+Object.keys(mine.order).length+Object.keys(mine.links).length;$('send').hidden=!n;$('todo').textContent=n===1?'1 choice not sent':`${n} choices not sent`};
+// the options for one sound, best first: in my order if I made one
+const sorted=s=>{const o=mine.order[s.key];return o?[...s.options].sort((a,b)=>(o.indexOf(a.files[0])+1||99)-(o.indexOf(b.files[0])+1||99)):s.options};
+const unfit=o=>{const m=mine.files[o.files[0]];return m?!m.suits:!!o.flag};
+const wanted=s=>s.options.every(unfit);
+
+function option(o,i,n){
+  const f=o.files[0],m=mine.files[f],real=/^true/.test(o.trueOrRelative),t=o.flag;
+  return `<div class="opt" data-file="${esc(f)}">
+    ${n>1?`<div class="place"><b>${i?`Choice ${i+1}`:'First choice, the one the game will use'}</b><button class="b" data-up aria-label="Move up" ${i?'':'disabled'}>▲</button><button class="b" data-down aria-label="Move down" ${i<n-1?'':'disabled'}>▼</button></div>`:''}
+    <div class="player"><audio controls preload="none" src="assets/sound/${esc(f)}" aria-label="Play ${esc(o.unit)} ${esc(o.event)}${n>1?`, choice ${i+1}`:''}"></audio></div>
+    <div class="badges"><span class="badge ${real?'true':'relative'}">${real?'true recording':'nearest relative'}</span><span class="badge ${esc(o.commercial)}">${{clear:'clear to sell','credit-required':'needs a credit','reverify-before-sale':'check before selling'}[o.commercial]||''}</span>${o.suits&&!m?'<span class="badge clear">the team says it suits</span>':''}</div>
+    ${t&&!(m&&m.suits)?`<p class="team"><b>The team wants a better one.</b> ${esc([...(t.why||[]).map(w=>WHY[w]||w),t.note].filter(Boolean).join('. '))}</p>`:''}
+    <div class="judge"><button class="b" data-v="1" aria-pressed="${!!m&&m.suits}">Suits</button><button class="b" data-v="0" aria-pressed="${!!m&&!m.suits}">Doesn't suit</button></div>
+    ${m&&!m.suits?`<div class="why" role="group" aria-label="What is wrong with it">${Object.entries(WHY).map(([k,w])=>`<button class="b" data-why="${k}" aria-pressed="${m.why.includes(k)}">${w}</button>`).join('')}</div><input type="text" data-note maxlength="200" placeholder="Anything else? (optional)" aria-label="Note" value="${esc(m.note)}">`:''}
+    <details><summary>Where it comes from</summary>
+      <p class="meta"><b>${esc(f)}</b> · ${secs(o.durationSec)}<br>Licence: <a href="${esc(o.licenceUrl)}">${esc(o.licence)}</a><br>Author: ${esc(o.author)}<br>Source: <a href="${esc(o.source)}">${esc(o.sourceSite||o.source)}</a></p>
+      ${[['',o.relativeNote],['Credit: ',o.credit],['Changed: ',o.changed],['Selling: ',o.saleNote],['Source checked ',o.accessed]].filter(x=>x[1]).map(([a,b])=>`<p class="note">${a?`<b>${a}</b>`:''}${esc(b)}</p>`).join('')}
+    </details></div>`;
+}
 function card(s){
-  const file=(s.files||[])[0]||'';
-  const badges=[
-    `<span class="badge ${esc(s.commercial)}">${esc((s.commercial||'').replaceAll('-',' '))}</span>`,
-    s.trueOrRelative?`<span class="badge ${/^true/.test(s.trueOrRelative)?'true':'relative'}">${/^true/.test(s.trueOrRelative)?'true recording':'nearest relative'}</span>`:''
-  ].join('');
-  const credit=s.credit?`<p class="credit"><b>Credit:</b> ${esc(s.credit)}</p>`:'';
-  const detail=[
-    s.relativeNote?`<p class="note">${esc(s.relativeNote)}</p>`:'',
-    s.changed?`<p class="note"><b>Changed:</b> ${esc(s.changed)}</p>`:'',
-    s.saleNote?`<p class="note"><b>Selling:</b> ${esc(s.saleNote)}</p>`:'',
-    s.accessed?`<p class="note">Source checked ${esc(s.accessed)}${s.sourceId?' · '+esc(s.sourceId):''}</p>`:''
-  ].join('');
-  return `<article class="card" data-file="${esc(file)}">
-    <h3>${esc(s.event||file)}</h3>
-    <div class="badges">${badges}</div>
-    <p class="meta"><b>${esc(file)}</b>${s.durationSec?' · '+secs(s.durationSec):''}${s.bytes?' · '+kb(s.bytes):''}<br>
-    Licence: ${s.licenceUrl?`<a href="${esc(s.licenceUrl)}">${esc(s.licence)}</a>`:esc(s.licence)}<br>
-    Author: ${esc(s.author||'unknown')}<br>
-    Source: <a href="${esc(s.source)}">${esc(s.sourceSite||s.source)}</a></p>
-    ${credit}
-    ${detail?`<details><summary>Record</summary>${detail}</details>`:''}
-    <div class="player"><audio controls preload="none" src="assets/sound/${esc(file)}" aria-label="Play ${esc(s.unit)} ${esc(s.event)}"></audio></div>
+  const L=sorted(s),w=wanted(s),find=encodeURIComponent(s.search);
+  return `<article class="card${w?' want':''}" data-slot="${esc(s.key)}">
+    <div class="top"><h3>${esc(s.event)}</h3><span class="state">${w?'Needs a better one':L.length>1?`${L.length} to choose from`:''}</span></div>
+    ${L.length>1?'<button class="b" data-compare>▶ Compare all '+L.length+'</button>':''}
+    ${L.map((o,i)=>option(o,i,L.length)).join('')}
+    <details ${w||mine.links[s.key]?'open':''}><summary>Find a better one</summary>
+      <div class="find"><a target="_blank" rel="noopener" href="https://freesound.org/search/?q=${find}&f=license%3A%22Creative+Commons+0%22">Freesound, free to use</a><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=audio&search=${find}">Wikimedia sounds</a><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=video&search=${find}">Wikimedia films</a></div>
+      <p class="note">Found one? Paste the address of its page. Muse or Claude checks the licence and adds it here as another choice.</p>
+      <input type="url" data-link maxlength="300" placeholder="https://…" aria-label="Address of a better sound" value="${esc(mine.links[s.key]||'')}"></details>
   </article>`;
 }
-
+let all=[];
 function render(){
-  const q=$('q').value.trim().toLowerCase(),unit=$('unit').value,lic=$('licence').value,com=$('commercial').value;
-  const shown=sounds.filter(s=>(!unit||s.unit===unit)&&(!lic||s.licence===lic)&&(!com||s.commercial===com)&&
-    (!q||[s.unit,s.event,(s.files||[]).join(' '),s.author,s.licence,s.sourceSite,s.name].join(' ').toLowerCase().includes(q)));
-  stopAll();
-  const units=[...new Set(shown.map(s=>s.unit))];
-  $('board').innerHTML=units.map(u=>`<h2>${esc(u)}</h2><div class="grid">${shown.filter(s=>s.unit===u).map(card).join('')}</div>`).join('')||
-    '<p>No sounds match. Clear the search or filters.</p>';
-  $('count').textContent=`${shown.length} of ${sounds.length} sounds shown`;
-  document.querySelectorAll('audio').forEach(a=>{
-    a.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});current=a});
-    a.addEventListener('error',()=>markMissing(a),{once:true});
-    // The .ogg files land separately from this page; say so plainly instead of a dead player.
-    fetch(a.getAttribute('src'),{method:'HEAD'}).then(r=>{if(!r.ok)markMissing(a)}).catch(()=>markMissing(a));
-  });
+  const q=$('q').value.trim().toLowerCase(),unit=$('unit').value,show=$('show').value,com=$('commercial').value;
+  const shown=all.filter(s=>(!unit||s.unit===unit)&&(!com||s.options.some(o=>o.commercial===com))&&
+    (!q||s.options.some(o=>[o.unit,o.event,o.files.join(' '),o.author,o.licence,o.sourceSite,o.name].join(' ').toLowerCase().includes(q)))&&
+    (!show||(show==='new'?s.options.some(o=>!mine.files[o.files[0]]&&!o.flag&&!o.suits):show==='want'?wanted(s):show==='many'?s.options.length>1:s.options.every(o=>!/^true/.test(o.trueOrRelative)))));
+  stop();
+  $('board').innerHTML=[...new Set(shown.map(s=>s.unit))].map(u=>`<h2>${esc(u)}</h2><div class="grid">${shown.filter(s=>s.unit===u).map(card).join('')}</div>`).join('')||'<p>No sounds match. Clear the search or filters.</p>';
+  $('count').textContent=`${shown.length} of ${all.length} sounds shown. ${all.filter(wanted).length} still to replace`;
 }
-function markMissing(a){
-  const p=a.closest('.player');if(!p||p.dataset.missing)return;p.dataset.missing='1';
-  p.innerHTML='<div class="missing">Sound file not in the repo yet — it is recorded above and lands with the audio files.</div>';
+// draw one card again, so the page doesn't jump
+function again(card_,focus){
+  const s=all.find(s=>s.key===card_.dataset.slot),d=document.createElement('div');stop();d.innerHTML=card(s);const n=d.firstElementChild;
+  card_.replaceWith(n);if(focus)n.querySelector(focus)?.focus();
+  $('count').textContent=$('count').textContent.replace(/\d+ still/,all.filter(wanted).length+' still');
 }
-function stopAll(){playingAll=false;$('playall').textContent='▶ Play all shown';if(current){current.pause();current=null}}
-async function playAll(){
-  if(playingAll){stopAll();return}
-  const list=[...document.querySelectorAll('audio')].filter(a=>a.closest('.player')&&!a.closest('.player').dataset.missing);
-  if(!list.length)return;
-  playingAll=true;$('playall').textContent='■ Stop';
-  for(const a of list){
-    if(!playingAll)break;
-    a.scrollIntoView({block:'nearest',behavior:'smooth'});
-    try{await a.play()}catch(e){continue}
-    await new Promise(r=>{a.addEventListener('ended',r,{once:true});a.addEventListener('pause',r,{once:true})});
-  }
-  stopAll();
+$('board').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const c=b.closest('.card'),k=c.dataset.slot,s=all.find(s=>s.key===k),o=b.closest('.opt'),f=o?.dataset.file,at=f?`[data-file="${CSS.escape(f)}"] `:'';
+  if('compare' in b.dataset)return play([...c.querySelectorAll('audio')],b);
+  if('v' in b.dataset){const v=b.dataset.v==='1';if(mine.files[f]?.suits===v)delete mine.files[f];else mine.files[f]={suits:v,why:[],note:''};keep();return again(c,`${at}[data-v="${b.dataset.v}"]`)}
+  if(b.dataset.why){const m=mine.files[f],w=b.dataset.why;m.why=m.why.includes(w)?m.why.filter(x=>x!==w):[...m.why,w];b.setAttribute('aria-pressed',m.why.includes(w));return keep()}
+  if('up' in b.dataset||'down' in b.dataset){const L=sorted(s).map(x=>x.files[0]),i=L.indexOf(f),j=i+('up' in b.dataset?-1:1);[L[i],L[j]]=[L[j],L[i]];
+    if(L.join()===s.options.map(x=>x.files[0]).join())delete mine.order[k];else mine.order[k]=L;keep();again(c,`${at}audio`)}
+});
+$('board').addEventListener('input',e=>{const c=e.target.closest('.card');
+  if('note' in e.target.dataset)mine.files[e.target.closest('.opt').dataset.file].note=e.target.value;
+  else if('link' in e.target.dataset){const v=e.target.value.trim();if(/^https:\/\/\S+\.\S+/.test(v))mine.links[c.dataset.slot]=v;else delete mine.links[c.dataset.slot]}else return;keep()});
+// these two don't bubble, so catch them on the way down
+$('board').addEventListener('play',e=>{document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()});current=e.target},true);
+$('board').addEventListener('error',e=>{const p=e.target.closest?.('.player');if(p)p.innerHTML='<div class="missing">This sound could not be played here.</div>'},true);
+
+const label=(b,on)=>{b.dataset.was??=b.textContent;b.textContent=on?'■ Stop':b.dataset.was};
+let button=null;
+function stop(){run++;if(button){label(button,false);button=null}current?.pause();current=null}
+async function play(list,b){
+  const mineNow=button===b;stop();if(mineNow||!list.length)return;const r=run;button=b;label(b,true);
+  for(const a of list){if(r!==run)return;a.scrollIntoView({block:'nearest',behavior:'smooth'});a.currentTime=0;
+    try{await a.play()}catch{continue}
+    await new Promise(done=>{const t=setInterval(()=>{if(r!==run||a.ended||a.paused||a.error){clearInterval(t);done()}},60)});if(r!==run)return;if(!a.ended&&!a.error)break}
+  if(r===run)stop();
 }
-$('playall').addEventListener('click',playAll);
-['q','unit','licence','commercial'].forEach(id=>$(id).addEventListener('input',render));
-fetch('assets/sound/sources.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
-  sounds=Array.isArray(data)?data:(data.sounds||[]);
-  for(const u of [...new Set(sounds.map(s=>s.unit))])$('unit').insertAdjacentHTML('beforeend',`<option>${esc(u)}</option>`);
-  for(const l of [...new Set(sounds.map(s=>s.licence))])$('licence').insertAdjacentHTML('beforeend',`<option>${esc(l)}</option>`);
-  render();
-}).catch(()=>{$('count').textContent='Could not load assets/sound/sources.json — the sound record is not in the repo yet.'});
+$('playall').onclick=()=>play([...document.querySelectorAll('.opt:nth-child(1 of .opt) audio')],$('playall'));
+for(const id of['q','unit','show','commercial'])$(id).addEventListener('input',render);
+$('undo').onclick=()=>{if($('undo').dataset.sure){mine=none();keep();render();delete $('undo').dataset.sure;$('undo').textContent='Clear'}else{$('undo').dataset.sure=1;$('undo').textContent='Sure? Clear all';setTimeout(()=>{delete $('undo').dataset.sure;$('undo').textContent='Clear'},4000)}};
+$('go').onclick=async()=>{
+  const t=body(mine,all),url=x=>`${REPO}issues/new?title=${encodeURIComponent(title(mine,all))}&labels=${encodeURIComponent('look and sound')}&body=${encodeURIComponent(x)}`;
+  if(url(t).length<7500){window.open(url(t),'_blank','noopener');$('todo').textContent='Sent it on GitHub? Then press Clear';return}
+  window.open(url('Paste here'),'_blank','noopener');try{await navigator.clipboard.writeText(t);$('todo').textContent='Copied. Paste it into the request'}catch{$('todo').textContent='Too much for one request. Send fewer at a time'}
+};
+fetch('assets/sound/sources.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(data=>{
+  sounds=data;all=slotsOf(sounds);
+  // forget choices the team has taken over, and files that are gone
+  const has=new Map(sounds.map(o=>[o.files[0],o]));for(const f in mine.files){const o=has.get(f),m=mine.files[f];if(!o||(m.suits?o.suits:o.flag&&o.flag.why.join()===m.why.join()&&o.flag.note===m.note.trim()))delete mine.files[f]}
+  for(const k in mine.order){const s=all.find(s=>s.key===k),L=s?.options.map(o=>o.files[0]).join();if(!s||L===mine.order[k].join())delete mine.order[k]}
+  for(const k in mine.links)if(!all.some(s=>s.key===k))delete mine.links[k];
+  for(const u of [...new Set(all.map(s=>s.unit))])$('unit').add(new Option(u));
+  keep();render();
+}).catch(()=>{$('count').textContent='The list of sounds could not be loaded. Try again in a minute.'});
 </script>
 </body></html>
