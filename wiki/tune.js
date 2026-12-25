@@ -373,6 +373,8 @@ function unitPage(id) {
     o = INFO[id].twin,
     basic = [
       'health',
+      'hangar',
+      'hall',
       'armour',
       'men',
       'sight',

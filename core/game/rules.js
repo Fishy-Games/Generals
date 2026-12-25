@@ -5,6 +5,7 @@
 import { DATA } from './data.js';
 import { apply, draft } from './numbers.js';
 import { ranked } from './veterans.js';
+import { FIGHTER, HALL, BAY } from '../base-airfield.js';
 const house = (name, id, sign, size) => ({
   name: [name, name],
   ids: ['usa-' + id, 'russia-' + id],
@@ -435,6 +436,32 @@ export function retune(changes) {
         S = (SPECS[side][k] ||= {});
       Object.assign(S, T, n, { weapons: (n.weapons || []).filter(w => w.on) });
     }
+  // The hangars of an airfield are units of their own (hangars.js). Nobody builds or draws one by itself. So they are
+  // found by name, but stay out of every list of kinds
+  const unlisted = (o, k, value) => Object.defineProperty(o, k, { configurable: true, value });
+  for (const [k, name, size, step, time] of [
+    ['hangar', 'Hangar', [FIGHTER.x[1] - FIGHTER.x[0], BAY - 1], 0, 30],
+    ['hall', 'Big hall', [HALL.front - HALL.back, HALL.half * 2], 3, 60],
+  ]) {
+    unlisted(TYPES, k, { ...house(name, 'airfield', 'airfield', size), part: true });
+    for (const side of [0, 1]) {
+      const F = SPECS[side].airfield;
+      unlisted(SPECS[side], k, {
+        ...TYPES[k],
+        ids: F.ids,
+        role: name,
+        weak: F.weak,
+        health: F[k],
+        armour: F.armour,
+        cost: F.upgrades[step].price / 2,
+        time,
+        power: 0,
+        sight: 0,
+        weapons: [],
+        makes: [],
+      });
+    }
+  }
   return bad;
 }
 retune(typeof localStorage === 'undefined' ? {} : draft().on ? draft().changes : {});

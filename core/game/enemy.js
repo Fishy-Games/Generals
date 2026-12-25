@@ -12,6 +12,7 @@ import { unready, flying } from './drone.js';
 import { worthMost } from './research.js';
 import { cover } from './airsite.js';
 import { holds } from './sniper.js';
+import { ruins, rebuildPrice } from './hangars.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
   const L = LEVELS[level],
@@ -352,6 +353,16 @@ export function makeEnemy(m, side, level = 'normal') {
       train(centre, 'engineer');
     // mend what is damaged once it is quiet
     const hurt = mine.find(h => spec(h).house && h.health < spec(h).health * (done(h) ? 0.7 : 0));
+    // put a lost hangar up again when the money can be spared and it is quiet there
+    for (const h of up('airfield'))
+      for (const s of ruins(h))
+        if (
+          !alive(m.byId.get(h.sheds[s])) &&
+          team.length &&
+          spare >= rebuildPrice(h, s) &&
+          !foes.some(f => far(f, h) < 200)
+        )
+          give({ kind: 'rebuild', from: h.id, slot: s });
     for (const u of team)
       if (idle(u)) {
         if (hurt && !foes.some(f => far(f, hurt) < 200)) give({ kind: 'work', target: hurt.id, ids: [u.id] });

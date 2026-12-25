@@ -23,6 +23,17 @@ await visit('battle','play.html?low&still&only=ground,sites',DESK,async p=>{awai
     const open=window.open;let to='';window.open=a=>{to=a};for(const b of['#pause','#bug','#resume'])document.querySelector(b).click();window.open=open;
     if(!to.startsWith('https://github.com/Fishy-Games/Generals/issues/new?')||!new URL(to).searchParams.get('details')?.includes('Battle number: check\n'))return'the bug report is not filled in';
     sharp(1);run(1);return''})});
+// An airfield's hangars are units of their own, but the airfield draws them: they must add no drawn part. Both airfields go up
+// at once, while the other models are still loading: the game then loads what is in the battle first
+await visit('hangars','play.html?low&still&only=ground,sites',DESK,async p=>{const left=[];p.on('console',c=>{if(c.text().startsWith('unit left out'))left.push(c.text().split(' ').slice(0,5).join(' '))});
+  await p.waitForFunction(()=>window.ready);await p.evaluate(async()=>{const g=window.game;g.begin('check');g.test.sleep();const m=g.match,me=m.units.find(u=>u.side===0&&u.type==='centre'),{spawn}=await import('/core/game/match.js');
+    for(const side of[0,1])spawn(m,{side,type:'airfield',x:me.x+150+side*180,z:me.z-150,turn:0}).size=side?4:3;for(const u of m.units)if(u.type==='airfield')u.seen=[Infinity,Infinity];for(let i=0;i<5;i++)g.frame(.1)});
+  // a hangar is next in line after its airfield, so a few seconds more show whether a model was looked for
+  await p.waitForFunction(()=>{const g=window.game;return g.match.units.filter(u=>!u.field).every(u=>g.army.kinds.get(u.type+u.side)?.ready)},null,{polling:1000});await p.waitForTimeout(3000);
+  const own=await p.evaluate(()=>{const g=window.game,m=g.match,G=g.stage.scene.getObjectByName('army'),drawn=()=>{g.frame(0);g.frame(0);return G.userData.count},all=drawn(),sheds=m.units.filter(u=>u.field);
+    if(sheds.length<7)return`only ${sheds.length} hangars stand`;m.units.splice(0,m.units.length,...m.units.filter(u=>!u.field));const bare=drawn();m.units.push(...sheds);
+    return all===bare?'':`the hangars draw ${all-bare} parts of their own`});
+  return left.length?`a model was looked for where there is none: ${left[0]}`:own});
 for(const[n,s]of[['phone',PHONE],['desk',DESK]]){
   await visit(`wiki, ${n}`,'wiki.html#/unit/m1a2-abrams',s,async p=>{await p.waitForSelector('h1');return p.evaluate(()=>/undefined|NaN|\[\[/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':'')});
   await visit(`tuning, ${n}`,'tune.html#/unit/t-90m',s,async p=>{await p.waitForSelector('h1');return p.evaluate(()=>/undefined|NaN/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':'')});

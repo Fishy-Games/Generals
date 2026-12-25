@@ -22,6 +22,8 @@ export const KINDS = {
 // field: [name, unit, least, most, step, what it does]
 export const FIELDS = {
   health: ['Hitpoints', '', 1, 20000, 10, 'How much damage it takes before it is destroyed'],
+  hangar: ['Hitpoints of a hangar', '', 1, 20000, 10, 'Each one on its own. Lose it and only its plane is lost'],
+  hall: ['Hitpoints of the big hall', '', 1, 20000, 10, 'The hangar for the giants'],
   armour: ['Armour type', '', ARMOUR, '', '', 'Decides which damage number of a weapon counts'],
   speed: ['Speed', 'm/s', 0, 400, 0.1, 'Across country. Vehicles are faster on roads'],
   accel: ['Acceleration', 'm/s²', 0.1, 60, 0.1, 'How quickly it gets up to speed'],

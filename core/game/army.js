@@ -243,6 +243,7 @@ export function pieces(u, type) {
       for (const g of new Set(Object.values(u.states).flat()))
         nodes.push({
           node: u.root.getObjectByName(g),
+          bay: g === 'big_hall' ? 5 : +(/^hangar_(\d)$/.exec(g)?.[1] || 0),
           share: /hall/.test(g) ? 0.2 : /hangar/.test(g) ? 0.11 : 0.015,
           when: h => !u.states[STATES[h.size || 0]].includes(g),
         });
@@ -485,6 +486,25 @@ function bricked(ps, bed) {
         }
     }
 }
+const AT = new V();
+// a lost hangar: the same shape brought down into a dark heap. Points in the same place move together, so it stays in one
+// piece. only: a box, when the hangar is part of a bigger shape
+function heap(g, only) {
+  const P = g.attributes.position,
+    C = g.attributes.color;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i),
+      y = P.getY(i),
+      z = P.getZ(i);
+    if (y < TOP + 0.3 || (only && !only.containsPoint(AT.set(x, y, z)))) continue;
+    const n = Math.sin(Math.round(x * 2) * 12.9898 + Math.round(z * 2) * 78.233) * 43758.5453,
+      r = n - Math.floor(n);
+    P.setXYZ(i, x + (r - 0.5) * 1.6, TOP + (y - TOP) * (0.08 + r * 0.4), z + (0.5 - r) * 1.6);
+    if (C) C.setXYZ(i, C.getX(i) * 0.3, C.getY(i) * 0.26, C.getZ(i) * 0.22);
+  }
+  g.computeVertexNormals();
+  return g;
+}
 export function makeArmy({ scene, low, ground, say = () => {} }) {
   const G = new THREE.Group(),
     kinds = new Map(),
@@ -618,8 +638,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           p.share === 0
             ? tris(p.parts) / all
             : p.share || (p.speed ? 0.08 : k ? 0.36 : ps.some(q => q.turret) ? 0.64 : 0.8);
-        return {
+        // the first hangar is part of the airfield's own shape
+        const first = type === 'airfield' && !k && new THREE.Box3().setFromObject(u.root.getObjectByName('hangar_1')),
+          bay = first ? 1 : p.bay;
+        const made = {
           ...p,
+          bay,
           parts: null,
           levels: most.map((n, i) => {
             const gear = p.gear ? gearParts(u, i, low) : [],
@@ -628,6 +652,15 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             return copies(join(made, gear), T.house ? ROOM.house : ROOM.vehicle, i);
           }),
         };
+        if (bay)
+          made.wreck = made.levels.map((l, i) =>
+            copies(
+              l.map(m => ({ geometry: heap(m.geometry.clone(), first), material: m.material })),
+              ROOM.house,
+              i,
+            ),
+          );
+        return made;
       });
       if (T.house) {
         K.tall = 0;
@@ -741,7 +774,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     (async () => {
       for (;;) {
         const has = ([t, s]) => kinds.has(t + s),
-          u = match?.units.find(u => !kinds.has(u.type + u.side)),
+          // a hangar has no model of its own: its airfield draws it
+          u = match?.units.find(u => !u.field && !kinds.has(u.type + u.side)),
           next = u ? [u.type, u.side] : LIST.find(l => !has(l));
         if (!next) return;
         await load(...next);
@@ -1085,6 +1119,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       if (!K.ready) continue;
       K.pieces?.forEach(p => {
         zero(p.levels);
+        if (p.wreck) zero(p.wreck);
         if (p.blur) p.blur.count = 0;
       });
       for (const n in K.looks) K.looks[n].forEach(p => zero(p.levels));
@@ -1478,6 +1513,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       }
       for (const p of look || K.pieces) {
         if (p.when && !p.when(u)) continue;
+        // a hangar that has been lost: a heap where it stood, and no doors
+        const lost = ((u.ruin || 0) >> (p.bay || p.slot || 0)) & 1;
+        if (lost && !p.wreck) continue;
         let m = l.m;
         if (p.chain) m = hung(l.m, p.chain, levers(u, l, p.slot));
         else if (p.axis) {
@@ -1487,7 +1525,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             .multiply(A.makeRotationAxis(p.axis, a))
             .multiply(B.makeTranslation(-p.pivot.x, -p.pivot.y, -p.pivot.z));
         }
-        put(p.levels[l.lod], m, tint, l.fade);
+        put((lost ? p.wreck : p.levels)[l.lod], m, tint, l.fade);
         if (p.blur && ((on && u.phase !== 'rearm') || l.up > 1)) put([p.blur], l.m, MARK);
       }
     }
@@ -1539,6 +1577,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       if (K.full) K.full.root.visible = !!K.close;
       K.pieces?.forEach(p => {
         p.levels.forEach(l => l.forEach(done));
+        p.wreck?.forEach(l => l.forEach(done));
         if (p.blur) done(p.blur);
       });
       for (const n in K.looks) K.looks[n].forEach(p => p.levels.forEach(l => l.forEach(done)));

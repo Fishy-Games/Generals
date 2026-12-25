@@ -26,9 +26,10 @@ import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
 import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
+import { ruins, rebuildPrice } from './hangars.js';
 import { siteWords } from './airsite.js';
 import { riders, carries, boarders } from './cabin.js';
-import { based, onGround } from './planes.js';
+import { based, onGround, BIG } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
@@ -640,6 +641,10 @@ function cards() {
     homes.map(u => u.id) +
     us.concat(homes).map(u => u.vet?.rank || 0) +
     (one?.size ?? '') +
+    // hangars that are lost or being put up, and a runway that is shut
+    (one?.type === 'airfield'
+      ? [one.ruin, one.shut, ruins(one).filter(s => alive(match.byId.get(one.sheds[s])))].join()
+      : '') +
     (live.length === 1 && live[0].riders ? live[0].riders.length : '') +
     (one ? [one.id, one.queue.join(), done(one)].join() : '') +
     why.join() +
@@ -670,11 +675,12 @@ function cards() {
     const T = SPECS[side][t],
       g = by[t],
       hp = g.reduce((n, u) => n + u.health / spec(u).health, 0) / g.length,
-      rank = rankMark(g);
+      rank = rankMark(g),
+      name = g[0].shut ? 'Runway shut' : T.name[side];
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}${t === 'truck' ? `<strong data-load>${load(g)}</strong>` : ''}<span>${T.name[side]}</span>`,
-      `${T.name[side]}, ${g.length} selected, health ${Math.round(hp * 100)} percent.${rank ? ` ${rank.words}.` : ''} Select only these`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}${t === 'truck' ? `<strong data-load>${load(g)}</strong>` : ''}<span>${name}</span>`,
+      `${name}, ${g.length} selected, health ${Math.round(hp * 100)} percent.${rank ? ` ${rank.words}.` : ''} Select only these`,
       () => {
         chosen = new Set(g.map(u => u.id));
         cardKey = '';
@@ -805,6 +811,15 @@ function cards() {
       put('Send out', 'Let the squads out now, with the healing they have had', () =>
         order(match, side, { kind: 'discharge', from: one.id }),
       );
+    // lost hangars that no one is putting up again yet
+    for (const s of one.type === 'airfield' ? ruins(one) : []) {
+      if (alive(match.byId.get(one.sheds[s]))) continue;
+      const what = s === BIG ? 'big hall' : 'hangar ' + s,
+        cost = '$' + rebuildPrice(one, s).toLocaleString('en');
+      put(`Rebuild ${what} ${cost}`, `Have engineers rebuild the ${what}. Costs ${cost}`, () =>
+        order(match, side, { kind: 'rebuild', from: one.id, slot: s }),
+      );
+    }
     if (meets(one) && done(one) && touch)
       put('Meet here', 'Choose where units go when they come out', () => arm('meet'));
     if (one.type !== 'centre') {
@@ -1087,7 +1102,12 @@ function hear() {
       if (!visible(match, u, side) && u.side !== side) continue;
       const l = army.look(u);
       fx.explode(army.middle(u, A).clone(), T.house ? 3 : T.move === 'air' ? 1 : 1.15);
-      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 34 : 60, T.house ? 2.4 : 1);
+      // a hangar that has been rebuilt stops burning
+      fx.burn(
+        to => (Number.isFinite(l.X) && !alive(u) ? to.set(l.X, l.y + 1.2, l.Z) : null),
+        T.house ? 34 : 60,
+        T.house ? 2.4 : 1,
+      );
       if (u.side === side) {
         hud.ping(u.x, u.z);
         tell(`${T.house ? T.name[side] : T.role} lost`, true);
@@ -1253,6 +1273,10 @@ function give(o) {
   order(match, side, { ...o, ids });
   return true;
 }
+// a hangar of your own stands for its airfield, except to engineers when the hangar itself needs work
+const whole = u => (u?.field ? match.byId.get(u.field) : u),
+  needy = h => !!h && !!spec(h).house && (!done(h) || h.health < spec(h).health),
+  mending = u => (needy(u) ? u : whole(u));
 function send(x, y, kind) {
   if (shown) return;
   const one = [...chosen].map(i => match.byId.get(i)).find(u => spec(u).house),
@@ -1285,9 +1309,9 @@ function send(x, y, kind) {
     }
   }
   // soldiers into a carrier, planes back to their airfield. Engineers repair or finish a building before anything
-  const mate = kind === 'move' && hud.at(x, y, side);
-  const own = ids('engineer').length && hud.at(x, y, side);
-  const work = own && spec(own).house && (!done(own) || own.health < spec(own).health);
+  const mate = kind === 'move' && whole(hud.at(x, y, side));
+  const own = ids('engineer').length && mending(hud.at(x, y, side));
+  const work = needy(own);
   if (work) order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
   const going = boarders(us, mate);
   if (going.length) {
@@ -1348,7 +1372,7 @@ function watchAt(x, y) {
   const p = under(x, y),
     kind = mouse.mode;
   if (kind === 'guard') {
-    const u = hud.at(x, y, side),
+    const u = whole(hud.at(x, y, side)),
       s = !u && hud.site(x, y, match);
     if (u || s || p) {
       const us = mine().map(i => match.byId.get(i));
@@ -1389,7 +1413,7 @@ const arm = m => {
 let lastTap = 0,
   lastType = '';
 function pick(x, y, add) {
-  const u = hud.at(x, y, side),
+  const u = whole(hud.at(x, y, side)),
     now = performance.now();
   if (!u) {
     return false;
@@ -1636,12 +1660,9 @@ function hands(cv) {
     }
     // a finger has no right button: a tap on a cache, a well or a building that needs work gives the order
     if (finger && mine().length) {
-      const near = hud.at(x, y, side),
+      const near = whole(hud.at(x, y, side)),
         b =
-          (near &&
-            spec(near).house &&
-            (!done(near) || near.health < spec(near).health) &&
-            mine().some(i => match.byId.get(i).type === 'engineer')) ||
+          (needy(mending(hud.at(x, y, side))) && mine().some(i => match.byId.get(i).type === 'engineer')) ||
           (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
           (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men)) ||
           (near && spec(near).garrison && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'soldier'));
