@@ -1,0 +1,52 @@
+# Ka-226T: unit rules
+
+Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Ka-226T.
+
+**Status:** waiting for the project owner's approval. In the viewer the rotors turn and you can look round from the pilot's seat. It doesn't fly or carry soldiers yet.
+
+## Unit
+
+| Rule | Value | State |
+|---|---|---|
+| Role | Russia's fast insertion helicopter: puts soldiers down quickly where they are needed | Decided |
+| Carries | 6 soldiers: 1 squad of Motor Riflemen, or 2 engineer squads | Decided |
+| American counterpart | MH-6M Little Bird | Decided |
+| Colour | Olive green, like the rest of the Russian army | Decided |
+| Members | 1 helicopter, no squad of its own | Proposed |
+| Seats | Inside: two rows of 3 behind the pilots, facing forward | Proposed |
+| Getting on and off | On the ground, through the sliding doors on both sides at once. As fast as the Little Bird | Proposed |
+| Weapons | None | Proposed |
+| Speed | 40, the same as the Little Bird. The real one is slower, but both sides have to be equal | Proposed |
+| Health | 250, the same as the Little Bird. The Mi-8 has 500 | Proposed |
+| Price | $700, the same as the Little Bird | Proposed |
+| First-person view | From the left-hand pilot's seat (works in the viewer) | Proposed |
+| Mouse | Looks round; the helicopter keeps its heading (works in the viewer) | Proposed |
+| W and S | Fly forward and back | Proposed |
+| A and D | Turn left and right | Proposed |
+| Space | Climb | Proposed |
+| C | Descend and land | Proposed |
+| Left click | Not used | Proposed |
+| Right click | Look straight down at the landing point | Proposed |
+
+It carries no ammunition, so it never has to land to rearm.
+
+## When it is destroyed
+
+Shared rules apply: the camera returns to the command view, and the player selects another unit. Proposed: soldiers aboard are lost if it is destroyed in the air.
+
+## Moving parts
+
+| Part | How it moves |
+|---|---|
+| `lower_rotor`, `upper_rotor` | Three blades each. Turn in opposite directions about the same mast, about 30 radians a second in flight. There is no tail rotor |
+| `door_right`, `door_left` | Built open. Slide 0.92 m forward to shut |
+| `main_wheel_right`, `main_wheel_left`, `nose_wheel_right`, `nose_wheel_left` | Turn on their axles |
+| `seat_1` to `seat_6` | Don't move. They mark where the six soldiers sit |
+
+Show the rotors slower than their real speed, or they flicker on a screen. The viewer does.
+
+## Still to do
+
+- Soldiers sitting in the cabin
+- Front wheels that swing round when it turns on the ground
+- Blades that lift and flex as the rotor speeds up
