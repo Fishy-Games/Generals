@@ -1056,21 +1056,21 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     if (torch && v && v.health < spec(v).health) {
       const a = l.m.elements;
       api.weld?.(torch.x, torch.y, torch.z, a[8], a[10], dt);
-    } else if (!crew && v && dt && l.shown && v.health < spec(v).health) {
-      const q = looks.get(v.id),
-        V = kinds.get(v.type + v.side);
-      if (q?.shown && V?.half) {
-        const n = (time / 3.4) | 0,
-          side = n % 2 ? 1 : -1,
-          a = [0.3, -0.4, 0.05][n % 3] * V.half[0],
-          b = side * V.half[1] * 0.97,
-          c = Math.cos(q.turn),
-          t = Math.sin(q.turn);
-        if (time % 3.4 < 2.4)
-          api.weld?.(q.X + a * c + b * t, q.y + 0.75 + (n % 4) * 0.16, q.Z - a * t + b * c, side * t, side * c, dt);
-      }
-    }
+    } else if (!crew && v && dt && l.shown && v.health < spec(v).health) weld(v, dt);
     return moved;
+  }
+  // somebody welds on a vehicle. In a repair bay on one side, then on the other. Engineers in the field, on their side
+  function weld(v, dt, by) {
+    const q = looks.get(v.id),
+      V = kinds.get(v.type + v.side);
+    if (!q?.shown || !V?.half || time % 3.4 >= 2.4) return;
+    const n = (time / 3.4) | 0,
+      c = Math.cos(q.turn),
+      t = Math.sin(q.turn),
+      side = by ? Math.sign((by.x - v.x) * t + (by.z - v.z) * c) || 1 : n % 2 ? 1 : -1,
+      a = [0.3, -0.4, 0.05][n % 3] * V.half[0],
+      b = side * V.half[1] * (by ? 1.08 : 0.97); // in the open it has to be clear of the skirts to be seen
+    api.weld?.(q.X + a * c + b * t, q.y + 0.75 + (n % 4) * 0.16, q.Z - a * t + b * c, side * t, side * c, dt);
   }
   // one soldier on his way in or out, k from 0 on the ground to 1 on his seat, on the vehicle's own plan. Returns
   // [place, way he looks, what he does]
@@ -1207,6 +1207,10 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.y = l.gy + l.up;
       }
       const works = K?.ready && K.job && u.built !== 0 && !(u.built < 1) && mending(u, l, K, dt);
+      if (dt && on && match.t - u.patched < 0.3) {
+        weld(u, dt, match.byId.get(u.patcher));
+        moving = true;
+      }
       // the launcher of an air defence site stands up while it has something to shoot at
       if (u.type === 'sam') {
         const s = (l.job ||= { doors: 0 }),

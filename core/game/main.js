@@ -132,6 +132,11 @@ const HOW = () => [
   ],
   ['Repair a building', 'Right click it with engineers', 'Tap it with engineers'],
   [
+    'Repair a vehicle where it is',
+    'Right click it with engineers. A repair bay is quicker',
+    'Tap it with engineers. A repair bay is quicker',
+  ],
+  [
     'Repair a vehicle',
     'Select it, then right click a repair bay, or press Repair',
     'Select it, then tap a repair bay, or Repair',
@@ -605,7 +610,8 @@ function cards() {
     sick =
       match.units.some(h => h.side === side && h.type === 'hospital' && alive(h) && done(h)) &&
       us.some(u => alive(u) && wounded(u) && u.order.kind !== 'treat'),
-    beds = one?.type === 'hospital' ? patients(match, one) : [];
+    beds = one?.type === 'hospital' ? patients(match, one) : [],
+    welded = us.some(u => alive(u) && match.t - u.patched < 1);
   const live = us.filter(u => alive(u) && !(u.in && !spec(u).plane)),
     can = {
       fight: live.some(u => spec(u).weapons.length && spec(u).move),
@@ -637,6 +643,7 @@ function cards() {
     sick +
     beds.map(u => u.id) +
     (inside ? inside.id : '') +
+    welded +
     JSON.stringify(can) +
     homes.map(u => u.id) +
     us.concat(homes).map(u => u.vet?.rank || 0) +
@@ -877,7 +884,9 @@ function cards() {
       ? "<p>Pinned down. It can't shoot or move</p>"
       : can.running
         ? '<p>Running home. It takes no orders on the way</p>'
-        : '';
+        : welded
+          ? '<p>Engineers are repairing it</p>'
+          : '';
     i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${down}${text}`;
     box.append(i);
   }
@@ -1308,10 +1317,10 @@ function send(x, y, kind) {
       return;
     }
   }
-  // soldiers into a carrier, planes back to their airfield. Engineers repair or finish a building before anything
+  // soldiers into a carrier, planes back to their airfield. Engineers repair or finish what needs it before anything
   const mate = kind === 'move' && whole(hud.at(x, y, side));
   const own = ids('engineer').length && mending(hud.at(x, y, side));
-  const work = needy(own);
+  const work = needy(own) || (kind === 'move' && !!own && worn(own));
   if (work) order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
   const going = boarders(us, mate);
   if (going.length) {
@@ -1662,7 +1671,8 @@ function hands(cv) {
     if (finger && mine().length) {
       const near = whole(hud.at(x, y, side)),
         b =
-          (needy(mending(hud.at(x, y, side))) && mine().some(i => match.byId.get(i).type === 'engineer')) ||
+          ((needy(mending(hud.at(x, y, side))) || (near && worn(near))) &&
+            mine().some(i => match.byId.get(i).type === 'engineer')) ||
           (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
           (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men)) ||
           (near && spec(near).garrison && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'soldier'));

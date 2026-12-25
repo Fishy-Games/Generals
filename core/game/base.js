@@ -5,6 +5,8 @@ import { TYPES, SPECS, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK,
 import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
 import { padBusy } from './ammo.js';
+import { patch } from './field.js';
+import { worn } from './repair.js';
 import { berth, freeSlot, slots, based, FOURTH } from './planes.js';
 import { lineOf, barred } from './research.js';
 const { PI, hypot, cos, sin, abs, min, max } = Math;
@@ -274,7 +276,7 @@ export function hear(m, o) {
   }
   if (o.kind === 'work') {
     const h = m.byId.get(o.target);
-    if (h && alive(h) && h.side === o.side && spec(h).house)
+    if (h && alive(h) && h.side === o.side && (spec(h).house || worn(h)))
       for (const u of pick('engineer')) give(m, u, { kind: 'work', target: h.id });
     return true;
   }
@@ -652,12 +654,14 @@ function toil(m, u) {
   }
   if (o.kind !== 'work' || u.pinned) return;
   const h = m.byId.get(o.target),
-    T = h && spec(h);
-  if (!h || !alive(h) || (done(h) && h.health >= T.health) || (done(h) && o.then?.length)) {
+    T = h && spec(h),
+    car = T?.move === 'vehicle'; // field.js
+  if (!h || !alive(h) || (car ? !patch(m, u, h) : done(h) && (h.health >= T.health || o.then?.length))) {
     const then = (o.then || []).filter(i => alive(m.byId.get(i)));
     give(m, u, then.length ? { kind: 'work', target: then[0], then: then.slice(1) } : { kind: 'idle' });
     return;
   }
+  if (car) return;
   // a hangar is worked on from the edge of its airfield, where the ground is open
   if (edge(h.field ? m.byId.get(h.field) : h, u.x, u.z) > 11) {
     seek(m, u, h.x, h.z);
