@@ -4,7 +4,7 @@
 //   npm run check -- 2/3            the second of three shares. GitHub runs all the shares at the same time
 // A new test is one more TESTS.name=async()=>{...} below, above TESTS.shares and with a name of its own. It needs no other change: the full check and the shares find it there.
 // A new test of the battle's rules can also be one more line beside orders.mjs and ammo.mjs
-import fs from 'fs';import {execFile} from 'node:child_process';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,same,fakeCanvas,members} from './fingerprint.mjs';import {crane} from '../core/crane.js';import {climbs} from './climb.mjs';import {movesOf,setMoving} from '../core/jet.js';import {pumpPose,runPump} from '../core/pump.js';import {showState} from '../core/states.js';import {PROPS} from '../assets/props/index.js';import {MAX,inspect,texFor,bytesFor} from './propfile.mjs';import {LANDMARKS as SPOTS,READY} from '../core/map/land.js';const LANDMARKS=SPOTS.filter(l=>READY.includes(l.id));import {collect,page} from './sources.mjs';import {share,sideBySide} from './side.mjs';
+import fs from 'fs';import {execFile} from 'node:child_process';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {DETAIL,fileOf,headOf} from '../core/game/looks.js';import {fingerprint,same,fakeCanvas,members} from './fingerprint.mjs';import {crane} from '../core/crane.js';import {climbs} from './climb.mjs';import {movesOf,setMoving} from '../core/jet.js';import {pumpPose,runPump} from '../core/pump.js';import {showState} from '../core/states.js';import {PROPS} from '../assets/props/index.js';import {MAX,inspect,texFor,bytesFor} from './propfile.mjs';import {LANDMARKS as SPOTS,READY} from '../core/map/land.js';const LANDMARKS=SPOTS.filter(l=>READY.includes(l.id));import {collect,page} from './sources.mjs';import {share,sideBySide} from './side.mjs';
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'],HOUSE=VIEWS.slice(0,4);
 // size as it stands. three.js guesses a larger box for meshes that can change shape, so those are measured point by point
 const measure=(o,box=new THREE.Box3())=>{const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld));return}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))});return box};
@@ -107,7 +107,10 @@ async function checkUnit(id){
         ok(!bad,`${n}: ${bad} broken vertex values`);ok(k<=BUDGET[meta.kind],`${n}: ${k} triangles, budget ${BUDGET[meta.kind]}`);ok(S.size<=24,`${n}: ${S.size} different meshes, limit 24`);ok(fingerprint(noRandom(V[n]))===fingerprint(v),`${n}: two builds came out different`);
         const b=measure(v.root),L=meta.contact.map(q=>q+(house?1:3));ok(b.min.y>(house?-1:-.3)&&b.max.y<box.max.y+.5,`${n}: goes from ${b.min.y.toFixed(2)} to ${b.max.y.toFixed(2)} m high`);ok(max4(b)<=0,`${n}: reaches too far from the middle`);function max4(b){return Math.max(-b.min.x-L[0],-b.min.z-L[1],b.max.z-L[1])}
         if(house)ok(v.spawn?.isObject3D,`${n} must return spawn`)}
-      const now=fingerprint(Object.values(V||{}).map(f=>noRandom(f)));ok(fs.existsSync(dir+'/versions.jpg')&&same(rec.versions,now),`versions.jpg is missing or out of date (npm run shot -- ${id} versions)`)}
+      const now=fingerprint(Object.values(V||{}).map(f=>noRandom(f)));ok(fs.existsSync(dir+'/versions.jpg')&&same(rec.versions,now),`versions.jpg is missing or out of date (npm run shot -- ${id} versions)`);
+      // the lighter copies of them for the battle
+      for(const n of Object.keys(V||{})){const f=dir+'/'+fileOf(n);if(!fs.existsSync(f)){er.push(`missing ${f} (npm run looks -- ${id})`);continue}const h=await headOf(fs.readFileSync(f));ok(same(h.look,now),`${f} is out of date (npm run looks -- ${id})`);ok(fs.statSync(f).size<1.5e6,`${f} is larger than 1.5 MB`);
+        for(const l of DETAIL.keys())ok(h.shapes.some(s=>s.level===l&&s.index),`${f}: copy ${l+1} of ${DETAIL.length} is empty`)}}
     console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${shapes.size} different meshes in ${parts} parts, ${s.x.toFixed(2)} m long, ${hs.z.toFixed(2)} m wide`)}
   else console.log(`FAIL ${id}`);
   er.forEach(e=>console.log('     - '+e));bad+=er.length}
@@ -204,6 +207,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./rockets.mjs')).test()); // the rockets of the rifle squads
   er.push(...(await import('./airsite.mjs')).test()); // the air defence site
   er.push(...(await import('./works.mjs')).test()); // bunkers, machine gun nests and watch towers
+  er.push(...(await import('./attacks.mjs')).test()); // when the computer player attacks
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // whole battles between two computer players, one for each seed. The harder one has to be better, and the same seed twice has to give the same battle
 async function fights(a,b,seeds){const er=[],ok=(c,m)=>c||er.push(m),one=seed=>new Promise((yes,no)=>execFile(process.execPath,['tools/battle.mjs',a.toLowerCase(),b.toLowerCase(),seed],{maxBuffer:1e8},(e,t)=>e?no(e):yes(JSON.parse(t)))),out=await Promise.all(seeds.map(one)),last=out.slice(-3);
@@ -248,8 +252,11 @@ TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS[
   console.log(`${er.length?'FAIL':'ok  '} BMM-80 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // veterans: who is credited with a kill, and what a rank does
 TESTS.veterans=async()=>{const er=(await import('./veterans.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} veterans`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// "Report a bug" in the pause menu: the address it opens, and the errors it keeps
+TESTS.report=async()=>{const er=(await import('./report.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} report a bug`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.mechanics=async()=>{const er=await(await import('./mechanics.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} mechanics of the repair bays: out in time, home in time, and the match does not notice`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+TESTS.history=async()=>{const er=(await import('./history.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} history`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);
   ok(fs.readFileSync('tools/check.mjs','utf8').match(/^TESTS[.[]/gm).length===Object.keys(TESTS).length,'tools/check.mjs: a test has the name of another one, or stands below the list');

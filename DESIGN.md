@@ -358,6 +358,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Vehicles see wrecks ahead and steer round them,** in `core/game/steer.js`. Before, they drove at them and were pushed aside, up to a metre at once.
 - **Road speed comes and goes over 2 seconds.** Driving along the edge of a road used to switch it on and off twice a second.
 - **Hard attacks less often with more units:** 16 at first instead of 8. With the old waves it ran out of supplies before it could finish.
+- **Hard waits for its whole attack,** up to 9 minutes longer than planned, and then goes with what it has. Before, it sent 4 units after 8 minutes. They were lost, and nobody guarded its trucks. After 22 minutes 20 units are enough, and one fewer each minute down to 8. Before, 8 were enough from minute 22.
 
 ## The repair bay and its surface
 
@@ -408,6 +409,10 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 - **The two look different on purpose.** The American one has a long gas gun that fires into a target tank, the Russian one a steel sphere for test blasts. The halls beside them have the same plan.
 - **Fence levels are shown but not sold** until engineers can build fences. `waits` in `core/game/research.js` is the switch.
 
+## Textures on units
+
+**Decided by the owner (2026-12-25):** units may have textures too, as buildings do, so that they catch the light nicely. Rule 5 in `AGENTS.md` says how. **Proposed:** the Abrams shows it first, and the others follow when the owner likes it. See [the job](https://github.com/Fishy-Games/Generals/issues/160).
+
 ## Damaged, destroyed and half-built
 
 **Decided by the owner (2026-12-25):** start with two examples, the Abrams and the American war factory. The others wait until the owner likes them.
@@ -415,7 +420,9 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 **Proposed**, everything else here:
 - **They are made from the finished unit.** `wreck.js` beside `unit.js` cuts holes, bends, burns and adds rubble with the tools in `core/wreck.js`. So a change to the unit also reaches its wreck.
 - **Within the limits of the unit itself:** the same number of triangles and meshes. `npm run check` measures them, `npm run export` writes each as its own file.
-- **Not in the battle yet.** Making one takes one to four seconds, so the battle has to prepare them before they are needed, with lighter copies. That comes after the looks are approved.
+- **In the battle** (asked for by the owner, 2026-12-25): below half its health a unit looks damaged, and goes back to new when it is repaired. A destroyed one leaves its wreck. A building going up is a half-built frame that rises out of the ground in the first third of the time, and a destroyed one falls into its ruin. Units without these versions look as they did before. Nothing about strength or fighting changes.
+- **Wrecks stay for a few minutes and then fade away** (**Decided** by the owner, 2026-12-25). It is 3 minutes for every destroyed unit and fallen soldier, and the fading takes 6 seconds. With more than 40 wrecks or 100 fallen soldiers, the oldest go early, so a long battle stays fast. A ruin fades after 30 seconds, because then its ground is free to build on again.
+- **Ready-made copies.** Making a version takes one to four seconds, which would stop the game. So `npm run looks -- <unit-id>` makes the lighter copies once and keeps them beside the unit, for example `damaged.bin`. The battle fetches them when the first of its kind is on the map. Run it again after changing the unit or its `wreck.js`: `npm run check` fails if they are out of date.
 
 ## The first playable battle
 

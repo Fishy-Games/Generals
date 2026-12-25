@@ -7,6 +7,7 @@ import { at } from './base.js';
 import { doors, riders } from './cabin.js';
 import { supply } from './ammo.js';
 import { harm, away } from './ballistics.js';
+import { through } from './research.js';
 const { PI, abs, min, max, sign, cos, sin } = Math;
 const SLIT = { long: 4.3, wide: 3.8 }; // metres from the middle of a bunker to the outside of its slits
 
@@ -95,8 +96,8 @@ export function spill(m, v, f) {
   if (!r) return;
   const small = f.w.kind === 'bullet' || f.w.kind === 'burst',
     behind = T.open && abs(wrap(facing(f.by.x - v.x, f.by.z - v.z) - v.turn)) > (3 * PI) / 4,
-    through = small ? (behind ? 1 : T.cover) : T.blast;
-  wreck(m, r, (f.w.damage.foot || 0) * f.load * through, f.from, true);
+    share = small ? (behind ? 1 : T.cover) : T.blast;
+  wreck(m, r, (f.w.damage.foot || 0) * f.load * share * through(m, r), f.from, true);
 }
 // puts a soldier from inside on the ground where squads line up
 function outside(m, v, r) {

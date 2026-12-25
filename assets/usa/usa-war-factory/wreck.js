@@ -10,7 +10,7 @@ import {build,leaf,meta,S,X0,X1,Z0,Z1,EAVE,RIDGE,ZC,PL,DZ,DW,DH,FR,slope,SHEET,F
 const {max,min,hypot,abs,sin,cos,PI,sign}=Math,{shade,mix}=K,shape=f=>{const b=new Builder();f(b);return b.geometry()},{fitting:DARK,steel:STEEL,canvas:CANV,olive:OLV,headLight:WHT}=MAT;
 const DUSTY=shade(CONCRETE,.9),GREY=mix(CONCRETE_DARK,DARK,.35);
 // takes the finished building apart: every mesh by name, copies included
-const start=(dust=1)=>{const u=build(),mat=surfaceMat({...meta,dust}),by={};mat.side=THREE.DoubleSide;u.root.traverse(o=>{if(o.isMesh&&o.name){by[o.name]=o;o.material=mat}});const drop=(...n)=>{for(const k of n)(typeof k==='string'?by[k]:k).removeFromParent()},add=(g,name,shadow=true)=>{const m=new THREE.Mesh(g,mat);m.name=name;m.castShadow=shadow;m.receiveShadow=true;u.root.add(m);return m},marks=()=>{const l=[];u.root.traverse(o=>{if(o.isMesh&&o.material.map)l.push(o)});return l};return{u,by,drop,add,marks}};
+const start=(dust=1)=>{const u=build(),mat=surfaceMat({...meta,dust}),by={};mat.userData.dust=dust;mat.side=THREE.DoubleSide;u.root.traverse(o=>{if(o.isMesh&&o.name){by[o.name]=o;o.material=mat}});const drop=(...n)=>{for(const k of n)(typeof k==='string'?by[k]:k).removeFromParent()},add=(g,name,shadow=true)=>{const m=new THREE.Mesh(g,mat);m.name=name;m.castShadow=shadow;m.receiveShadow=true;u.root.add(m);return m},marks=()=>{const l=[];u.root.traverse(o=>{if(o.isMesh&&o.material.map)l.push(o)});return l};return{u,by,drop,add,marks}};
 const done=u=>({root:u.root,spawn:u.spawn,sheets:surfacesReady(),still:true});
 // one steel frame of the hall: two columns and two rafters. k: how much of it there is, for each side
 const frame=(b,x,m)=>{for(const s of[-1,1]){const z=ZC+s*((Z1-Z0)/2-.40),e=(Z1-Z0)/2-.4;K.iBeam(b,[x,S,z],[x,EAVE-.12,z],.30,.20,m,[0,0,1]);K.iBeam(b,[x,RIDGE-.36-slope*e,z],[x,RIDGE-.36,ZC],.32,.18,m,[0,1,s*slope]);b.at(x,0,0,0,-PI/2,0).prism([[z,EAVE-1.1],[z-s*.95,EAVE-.10+slope*.4-.2],[z,EAVE-.1]],-.012,.012,.003,m).pop();b.box(x,S+.03,z,.46,.05,.50,.008,DARK)}};
@@ -35,7 +35,7 @@ export const VERSIONS={
     for(const m of u.moving)if(m.name==='door_left_outer'){m.node.rotation.y=.42;m.node.rotation.x=.045}else if(m.name==='door_left_inner')m.node.rotation.y=-.95;
     by.floodlight_1.rotation.set(.06,by.floodlight_1.rotation.y,.42,'ZYX');by.container_1.position.x-=.05;
     by.slab.geometry=burn(finer(by.slab.geometry,(x,y,z,m)=>m>1.1&&y>.1?1.1:99,.12),(x,y,z)=>y<.1?0:max(step(2.6,.8,hypot(x+4.6,z-6.0)+(rough(x,1,z,1)-.5)*1.6),step(2.4,.6,hypot(x-2.4,z+9.1)+(rough(x,1,z,1)-.5)*1.6))*.6);
-    return done(u)},
+    return{...done(u),doors:u.moving}},
 
   'Destroyed'(){const{u,by,drop,add,marks}=start(.45),R=dice(77);marks().forEach(m=>drop(m));
     // how far each spot is from the corner that still stands (back left), and how high the walls reach there
