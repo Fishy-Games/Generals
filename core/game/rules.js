@@ -33,6 +33,8 @@ export const TYPES={
   repair:{...house('Repair Bay','repair-bay','repair',[19,16.8]),role:'Repairs vehicles',needs:['factory'],makes:[],lane:[[-2,0],[-2.6,-1.7]],front:20,back:14},
   // sends: what it sends up. one: a side can have only one
   radar:{...house('Base Radar','base-radar','radar',[18,15]),role:'Sends up a spy drone',needs:['barracks','power'],makes:[],sends:'drone',one:true},
+  // what it can research is in research.js
+  lab:{...house('Research Centre','research-centre','lab',[22,18]),role:'Better armour and fences',needs:['factory'],makes:['vehicles','infantry','aircraft','fences'].flatMap(l=>[1,2,3].map(n=>l+n)),one:true},
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield:{...house('Airfield','airfield','airfield',[98.6,150.6]),mid:[13,-40],rough:2.4,role:'Makes and keeps planes',needs:['factory'],makes:['jet','giant','grow']}};
 export const BUILDINGS=Object.keys(TYPES).filter(k=>TYPES[k].house),FIGHTERS=Object.keys(TYPES).filter(k=>TYPES[k].move&&!TYPES[k].works);

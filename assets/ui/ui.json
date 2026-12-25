@@ -298,6 +298,48 @@
       "prompt": "Picture for a button in a realistic military strategy game: the exact oil pump jack from the reference picture, same shape and colours, filling the frame, three-quarter view, with a bare flagpole beside it. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
     },
     {
+      "file": "usa-research-centre.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "c69db412-e9d6-4a95-a78b-be70e1dc5f92",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact desert tan armour research building from the reference picture, with its ribbed steel hall and big double door, two round roof fans, and beside it the large horizontal steel target tank with a round door and the long gas gun leading into it. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Plain walls and doors without any sign. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "russia-research-centre.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "ca03fd78-c3c7-4ca4-8d83-45312d482d3a",
+      "from": "Our own renders of the units, buildings and map",
+      "prompt": "Building portrait for a realistic military strategy game: the exact research building from the reference picture, with its concrete hall and dark green double door, and beside it the huge olive green steel sphere on legs with a round hatch, a platform and stairs. Three-quarter view from slightly above, filling the frame, low warm evening sun from the left, soft dark brown dusty haze behind. Plain walls and doors without any sign. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "research-vehicles.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "4e61a837-03ed-4a2b-ad77-cc761a35f0da",
+      "from": "Words only",
+      "prompt": "Picture for a button in a realistic military strategy game: one thick sloped block of layered tank armour cut open to show its layers of steel, pale ceramic tiles and dark rubber, with a few shell marks on the bare steel front, lying on a steel stand and filling the frame. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, neutral bare metal colours, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "research-infantry.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "a8d2453a-ffaa-49cb-a2b8-b6e12e252c3f",
+      "from": "Words only",
+      "prompt": "Picture for a button in a realistic military strategy game: a soldier's armoured vest with thick plate pockets and a plain combat helmet above it, on a simple steel stand, plain worn khaki cloth, filling the frame. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no patches, no badges, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "research-aircraft.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "abfe1959-1fbe-43da-9dea-3663eff0fa28",
+      "from": "Words only",
+      "prompt": "Picture for a button in a realistic military strategy game: a curved armoured side panel of a military helicopter, bare grey metal with many rivets, stiffening ribs and extra bolted armour plates, two bullet dents, standing on a wheeled workshop frame and filling the frame. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
+      "file": "research-fences.webp",
+      "generator": "Nano Banana 3 through Higgsfield",
+      "job": "21c9a51e-9f3b-4a52-955e-72dfae43f501",
+      "from": "Words only",
+      "prompt": "Picture for a button in a realistic military strategy game: a short stretch of thick concrete military barrier wall with coils of razor wire along the top and a low row of sandbags in front, seen in three-quarter view, filling the frame. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
+    },
+    {
       "file": "icons.webp",
       "generator": "Nano Banana 3 through Higgsfield",
       "job": "92e4bc43-015c-44eb-bbfb-5d03071567e1 and, for the hammer, 17386601-218f-48bb-9bdc-c60af81ab3d8",
