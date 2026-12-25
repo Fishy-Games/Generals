@@ -2035,6 +2035,7 @@ async function boot() {
   army = makeArmy({ scene: s.scene, low: LOW, ground, say: t => ($('note').textContent = t) });
   fx = makeEffects({ scene: s.scene, low: LOW, ground, overlay: s.overlay });
   army.weld = fx.weld;
+  army.turned = fx.turned;
   hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
   wallView = makeWallView({ scene: s.scene, low: LOW, ground });
   stage = s;

@@ -26,7 +26,7 @@ import { feet, trail, ride } from './ride.js';
 import { locked, carriers, primed } from './kit.js';
 import { harm } from './ballistics.js';
 import { load as loadLook } from './looks.js';
-import { gone as faded, dress } from './fade.js';
+import { tinted, dress, GO, COME, CLAD, BARE } from './fade.js';
 import * as buggy from './buggy-view.js';
 const NEAR = 46,
   MID = 140,
@@ -117,6 +117,9 @@ const TINT = new THREE.Color(),
 const HURT = 0.5,
   FRAME = 0.3,
   FALL = 1.8;
+// the frame gets its sheets between these two parts of the building time. One look dissolves into the next in BLEND seconds
+const SHEETS = [0.35, 0.98],
+  BLEND = 0.7;
 // wrecks and fallen soldiers lie for so many seconds and then fade away. A ruin goes when its ground is free to build on
 // again. When there are more wrecks or fallen soldiers than this, the oldest go early, which keeps a long battle fast
 const LIE = 180,
@@ -771,7 +774,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     K.asked = true;
     for (const name of K.meta.versions)
       try {
-        const { pieces: list, shapes } = await loadLook(K.meta, name),
+        const { pieces: list, shapes, rise } = await loadLook(K.meta, name),
           room = SPECS[K.side][K.type].house ? ROOM.house : ROOM.vehicle;
         for (const s of shapes) steady(s.material);
         const made = list.map((p, i) => ({
@@ -787,16 +790,19 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             ),
           ),
         }));
+        if (rise) for (const p of [...made, ...K.pieces]) p.span = rise;
         K.looks[name] = made;
         await new Promise(r => setTimeout(r, 30));
       } catch (e) {
         console.warn('look left out:', K.type, name, e);
       }
   }
+  // its name, or nothing for the unit as it was made
   const lookNow = (u, K) => {
-    if (!K.looks || u.sold) return null;
-    if (u.built < 1) return K.looks['Half-built'];
-    return !alive(u) ? K.looks.Destroyed : u.health < spec(u).health * HURT ? K.looks.Damaged : null;
+    if (!K.looks || u.sold) return '';
+    const name =
+      u.built < 1 ? 'Half-built' : !alive(u) ? 'Destroyed' : u.health < spec(u).health * HURT ? 'Damaged' : '';
+    return K.looks[name] ? name : '';
   };
   // FIRST models are waited for before the battle is shown
   const LIST = KINDS.flatMap(t => [
@@ -1169,7 +1175,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     for (const K of kinds.values()) {
       K.close = null;
       K.cd = NEAR;
-      const zero = ls => ls.forEach(l => l.forEach(m => ((m.count = 0), (m.userData.fading = false))));
+      const zero = ls => ls.forEach(l => l.forEach(m => ((m.count = 0), (m.userData.whole = -1))));
       if (!K.ready) continue;
       K.pieces?.forEach(p => {
         zero(p.levels);
@@ -1180,15 +1186,20 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       K.men.forEach(k => k.poses.forEach(zero));
       K.tube?.poses?.forEach(zero);
     }
-    const put = (ms, m, tint, fade = 0) => {
-      for (const i of ms) {
-        if (i.count >= i.instanceMatrix.count) continue;
-        i.setMatrixAt(i.count, m);
-        i.setColorAt(i.count, fade > 0 ? faded(tint, fade, TINT) : tint);
-        if (fade > 0) i.userData.fading = true;
-        i.count++;
-      }
-    };
+    // copies that are changing go behind the others in each mesh. way and part: see fade.js
+    const later = [],
+      put = (ms, m, tint, way = GO, part = 0) => {
+        if (way !== GO || part > 0) {
+          later.push([ms, m.clone(), tint, way, part]);
+          return;
+        }
+        for (const i of ms) {
+          if (i.count >= i.instanceMatrix.count) continue;
+          i.setMatrixAt(i.count, m);
+          i.setColorAt(i.count, tint);
+          i.count++;
+        }
+      };
     for (const K of kinds.values())
       if (K.ready && K.tube?.make && buys(K.side, K.tube.needs)) {
         const { tube } = K;
@@ -1207,7 +1218,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         K = kinds.get(u.type + u.side),
         l = lookOf(u),
         on = alive(u),
-        look = K?.ready ? lookNow(u, K) : null,
+        look = K?.ready ? lookNow(u, K) : '',
         // how far a wreck or a ruin has faded
         fade =
           on || u.sold
@@ -1509,9 +1520,17 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.t = turn;
       }
       if (look !== l.looks) {
+        // the last sheet is on: nothing is left to dissolve
+        if (l.looks !== undefined && !(l.looks === 'Half-built' && u.built >= 1)) {
+          l.was = l.looks;
+          l.turned = time;
+          if (l.shown) api.turned?.(u, look, l);
+        }
         l.looks = look;
         moving = true;
       }
+      l.blend = l.turned === undefined ? 1 : Math.min(1, (time - l.turned) / BLEND);
+      if (l.blend < 1) moving = true;
       if (T.house) {
         // rises as it is built, sinks when it is sold
         const down = on
@@ -1521,7 +1540,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           : u.sold
             ? Math.max(0, (match.t - u.died) / 3) * K.tall
             : 0;
-        if (down || l.down) moving = true;
+        if (down || l.down || (look === 'Half-built' && u.built > SHEETS[0])) moving = true;
         l.down = down;
         l.m.makeRotationY(turn).setPosition(x, l.gy - down, z);
         if (u.type === 'airfield') {
@@ -1535,7 +1554,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         }
         if (works && !lod) moving = true;
       }
-      if (K.full && on && !look && d < K.cd) {
+      if (K.full && on && !look && l.blend >= 1 && d < K.cd) {
         K.close = u;
         K.cd = d;
       }
@@ -1549,7 +1568,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       if (T.men || !l.shown) continue;
       const on = alive(u),
         look = l.looks,
-        tint = on || (look && look !== K.looks['Half-built']) ? MARK : BURNT;
+        tint = on || look === 'Damaged' || look === 'Destroyed' ? MARK : BURNT;
       if (K.close === u) {
         const f = K.full;
         f.root.matrix.copy(l.m);
@@ -1574,14 +1593,21 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         for (const p of K.pieces) if (p.blur) put([p.blur], l.m, MARK);
         continue;
       }
-      const fall = T.house && !on && look && !u.sold ? (match.t - u.died) / FALL : 1;
-      if (fall < 1 && look === K.looks.Destroyed) {
+      const fall = T.house && look === 'Destroyed' ? (match.t + part * 0.1 - u.died) / FALL : 1;
+      if (fall < 1) {
         moving = true;
         A.copy(l.m);
         A.elements[13] -= fall * fall * K.tall;
         for (const p of K.looks.Damaged || K.pieces) if (!p.when || p.when(u)) put(p.levels[l.lod], A, MARK);
       }
-      for (const p of look || K.pieces) {
+      const sheets = look === 'Half-built' && on ? Math.max(0, (u.built - SHEETS[0]) / (SHEETS[1] - SHEETS[0])) : 0,
+        // which look, and how much of it is there
+        list = [
+          l.blend < 1 ? [look, COME, l.blend] : sheets > 0 ? [look, BARE, sheets] : [look, GO, l.fade > 0 ? l.fade : 0],
+        ];
+      if (l.blend < 1 && !(T.house && look === 'Destroyed')) list.push([l.was, GO, l.blend]);
+      else if (sheets > 0) list.push(['', CLAD, sheets]);
+      for (const [p, way, much] of list.flatMap(([n, ...how]) => (n ? K.looks[n] : K.pieces).map(p => [p, ...how]))) {
         if (p.when && !p.when(u)) continue;
         // a hangar that has been lost: a heap where it stood, and no doors
         const lost = ((u.ruin || 0) >> (p.bay || p.slot || 0)) & 1;
@@ -1596,7 +1622,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             .multiply(A.makeRotationAxis(p.axis, a))
             .multiply(B.makeTranslation(-p.pivot.x, -p.pivot.y, -p.pivot.z));
         }
-        put((lost ? p.wreck : p.levels)[l.lod], m, tint, l.fade);
+        put((lost ? p.wreck : p.levels)[l.lod], m, tint, way, much);
         if (p.blur && ((on && u.phase !== 'rearm') || l.up > 1)) put([p.blur], l.m, MARK);
       }
     }
@@ -1627,17 +1653,22 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       if (d > GONE) continue;
       A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
       if (fade > 0) moving = true;
-      put(k.shape[d < MID ? 0 : 1], A, MARK, fade);
+      put(k.shape[d < MID ? 0 : 1], A, MARK, GO, Math.max(0, fade));
     }
     for (const m of [poles, boards]) {
       m.visible = m.count > 0;
       if (m.count) m.instanceMatrix.needsUpdate = true;
     }
+    for (const [ms, m, tint, way, much] of later)
+      for (const i of ms) {
+        if (i.userData.whole < 0) i.userData.whole = i.count;
+        put([i], m, tinted(tint, way, much, TINT));
+      }
     let count = 0;
-    const done = m => {
+    const done = (m, span) => {
       m.visible = m.count > 0;
       if (m.count) {
-        dress(m, m.userData.fading);
+        dress(m, m.userData.whole ?? -1, span);
         m.instanceMatrix.needsUpdate = true;
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
@@ -1647,13 +1678,13 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       if (!K.ready) continue;
       if (K.full) K.full.root.visible = !!K.close;
       K.pieces?.forEach(p => {
-        p.levels.forEach(l => l.forEach(done));
-        p.wreck?.forEach(l => l.forEach(done));
+        p.levels.forEach(l => l.forEach(m => done(m, p.span)));
+        p.wreck?.forEach(l => l.forEach(m => done(m)));
         if (p.blur) done(p.blur);
       });
-      for (const n in K.looks) K.looks[n].forEach(p => p.levels.forEach(l => l.forEach(done)));
-      K.men.forEach(k => k.poses.forEach(ls => ls.forEach(l => l.forEach(done))));
-      K.tube?.poses?.forEach(ls => ls.forEach(l => l.forEach(done)));
+      for (const n in K.looks) K.looks[n].forEach(p => p.levels.forEach(l => l.forEach(m => done(m, p.span))));
+      K.men.forEach(k => k.poses.forEach(ls => ls.forEach(l => l.forEach(m => done(m)))));
+      K.tube?.poses?.forEach(ls => ls.forEach(l => l.forEach(m => done(m))));
     }
     const changed = moving || count !== G.userData.count;
     G.userData.count = count;
@@ -1687,6 +1718,19 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       T = spec(u);
     return to.set(l.X ?? u.x, (l.y ?? ground(u.x, u.z)) + (T.house ? 5 : T.men ? 1 : T.height ? 2 : 1.4), l.Z ?? u.z);
   };
-  const api = { group: G, ready, bind, remember, update, muzzle, middle, look: lookOf, kinds, ghost: null, weld: null };
+  const api = {
+    group: G,
+    ready,
+    bind,
+    remember,
+    update,
+    muzzle,
+    middle,
+    look: lookOf,
+    kinds,
+    ghost: null,
+    weld: null,
+    turned: null,
+  };
   return api;
 }
