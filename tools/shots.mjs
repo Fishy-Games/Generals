@@ -24,6 +24,7 @@ export function test(say = () => {}) {
         wall: () => false,
         near: (who, x, z) => [x, z],
         pocket: () => false,
+        fenced: () => {},
       });
       return m;
     },

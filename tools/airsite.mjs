@@ -24,6 +24,7 @@ export function field(seed = 'site') {
     wall: () => false,
     near: (who, x, z) => [x, z],
     pocket: () => false,
+    fenced: () => {},
   });
   m.units.length = 0; // no command centres: only what the test puts there
   m.byId.clear();
