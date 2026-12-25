@@ -125,6 +125,7 @@ Decided by the owner on 2026-12-25. This is a starting point, to be refined.
   - Vehicles: getting in, switching on, the engine starting, idling, speeding up and slowing down.
   - Jets: the engines too, with a sound of its own for the afterburner and for the flares.
 - **Keep the record.** `assets/sound/sources.json` has the name, page address, author, licence and what was changed for each file. If a licence asks for credit, the game shows it.
+- **Credit-required licences are approved** (owner, 2026-12-25): audio that requires crediting the source, such as CC BY, may be used. The credit lives in `assets/sound/sources.json` and the game shows it. Non-commercial, share-alike and no-derivatives licences are not approved.
 
 ## Files
 

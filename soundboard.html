@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Generals soundboard</title><meta name="description" content="Every sound in Generals: play it, and see where it came from, its licence and its credit">
+<meta name="theme-color" content="#17130e">
+<style>
+:root{--sand:#e9c48c;--ink:#1c1710;--earth:#17130e;--panel:#211b14;--line:#3b3226;--soft:#b9ad9b;--good:#8fbf7f;--bad:#e2806e;--l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right))}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--earth);color:#f3ece1;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0}
+h1,h2,.logo,button,select,.badge{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+a{color:var(--sand);text-underline-offset:3px}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:16px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) var(--r) 10px var(--l);background:var(--earth);border-bottom:1px solid var(--line)}
+.logo{font-size:30px;font-weight:700;color:#fff;text-decoration:none;line-height:1}
+header nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:19px}header nav a{color:#f3ece1;text-decoration:none}header nav a[aria-current]{color:var(--sand);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:28px var(--r) 90px var(--l)}
+h1{font-size:46px;line-height:1;margin:0 0 8px}
+.lead{color:var(--soft);font-size:19px;max-width:62ch;margin:0 0 14px}
+.warn{border-left:3px solid var(--sand);padding:2px 0 2px 14px;margin:0 0 22px;max-width:62ch}
+#controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;margin:0 0 8px}
+input[type=search],select{min-height:48px;width:100%;font:inherit;font-size:16px;color:#fff;background:#0007;border:1px solid var(--line);border-radius:4px;padding:0 12px}
+#playall{min-height:48px;padding:0 18px;font-size:20px;font-weight:600;color:var(--ink);background:var(--sand);border:0;border-radius:4px;cursor:pointer;white-space:nowrap}
+#count{color:var(--soft);margin:0 0 6px}
+h2{font-size:30px;margin:36px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:21px;line-height:1.2}
+.meta{color:var(--soft);font-size:15px;line-height:1.45}
+.meta b{color:#f3ece1;font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:15px;font-weight:600;letter-spacing:.02em;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--soft)}
+.badge.clear{color:var(--good);border-color:var(--good)}
+.badge.credit-required{color:var(--sand);border-color:var(--sand)}
+.badge.reverify-before-sale{color:var(--bad);border-color:var(--bad)}
+.badge.true{color:#f3ece1}.badge.relative{color:var(--soft)}
+audio{width:100%;margin-top:auto}
+.missing{margin-top:auto;border:1px dashed var(--line);border-radius:4px;padding:10px 12px;color:var(--soft);font-size:15px}
+.credit,.note{font-size:14px;color:var(--soft);line-height:1.45;overflow-wrap:anywhere}
+details summary{cursor:pointer;color:var(--sand);font-size:15px}
+@media(max-width:860px){.grid{min-width:0}.card{min-width:0}.meta{overflow-wrap:anywhere}#controls{grid-template-columns:1fr 1fr}#controls input{grid-column:1/-1}#playall{grid-column:1/-1}h1{font-size:40px}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><a class="logo" href="play.html">Generals</a><nav aria-label="Pages"><a href="play.html">Play</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html" aria-current="page">Soundboard</a></nav></header>
+<main>
+<h1>Soundboard</h1>
+<p class="lead">The sounds collected for the game so far, grouped by unit. The battle itself is still silent. Each one is true to the real equipment or its nearest real relative, and each card says where it was found, who made it, its licence and whether it is clear to sell.</p>
+<p class="warn"><b>Volume warning:</b> tank guns and afterburners are loud. Start quiet, especially on headphones.</p>
+<div id="controls">
+<input id="q" type="search" placeholder="Search sounds, units, authors…" autocomplete="off" aria-label="Search sounds">
+<select id="unit" aria-label="Filter by unit"><option value="">All units</option></select>
+<select id="licence" aria-label="Filter by licence"><option value="">All licences</option></select>
+<select id="commercial" aria-label="Filter by selling flag"><option value="">All selling flags</option><option value="clear">Clear to sell</option><option value="credit-required">Credit required</option><option value="reverify-before-sale">Reverify before sale</option></select>
+<button id="playall" type="button">▶ Play all shown</button>
+</div>
+<p id="count" role="status">Loading sounds…</p>
+<div id="board"></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kb=b=>b?Math.max(1,Math.round(b/1024))+' KB':'';
+const secs=s=>s?Number(s).toFixed(s<2?2:1).replace(/\.0$/,'')+' s':'';
+let sounds=[],playingAll=false,current=null;
+
+function card(s){
+  const file=(s.files||[])[0]||'';
+  const badges=[
+    `<span class="badge ${esc(s.commercial)}">${esc((s.commercial||'').replaceAll('-',' '))}</span>`,
+    s.trueOrRelative?`<span class="badge ${/^true/.test(s.trueOrRelative)?'true':'relative'}">${/^true/.test(s.trueOrRelative)?'true recording':'nearest relative'}</span>`:''
+  ].join('');
+  const credit=s.credit?`<p class="credit"><b>Credit:</b> ${esc(s.credit)}</p>`:'';
+  const detail=[
+    s.relativeNote?`<p class="note">${esc(s.relativeNote)}</p>`:'',
+    s.changed?`<p class="note"><b>Changed:</b> ${esc(s.changed)}</p>`:'',
+    s.saleNote?`<p class="note"><b>Selling:</b> ${esc(s.saleNote)}</p>`:'',
+    s.accessed?`<p class="note">Source checked ${esc(s.accessed)}${s.sourceId?' · '+esc(s.sourceId):''}</p>`:''
+  ].join('');
+  return `<article class="card" data-file="${esc(file)}">
+    <h3>${esc(s.event||file)}</h3>
+    <div class="badges">${badges}</div>
+    <p class="meta"><b>${esc(file)}</b>${s.durationSec?' · '+secs(s.durationSec):''}${s.bytes?' · '+kb(s.bytes):''}<br>
+    Licence: ${s.licenceUrl?`<a href="${esc(s.licenceUrl)}">${esc(s.licence)}</a>`:esc(s.licence)}<br>
+    Author: ${esc(s.author||'unknown')}<br>
+    Source: <a href="${esc(s.source)}">${esc(s.sourceSite||s.source)}</a></p>
+    ${credit}
+    ${detail?`<details><summary>Record</summary>${detail}</details>`:''}
+    <div class="player"><audio controls preload="none" src="assets/sound/${esc(file)}" aria-label="Play ${esc(s.unit)} ${esc(s.event)}"></audio></div>
+  </article>`;
+}
+
+function render(){
+  const q=$('q').value.trim().toLowerCase(),unit=$('unit').value,lic=$('licence').value,com=$('commercial').value;
+  const shown=sounds.filter(s=>(!unit||s.unit===unit)&&(!lic||s.licence===lic)&&(!com||s.commercial===com)&&
+    (!q||[s.unit,s.event,(s.files||[]).join(' '),s.author,s.licence,s.sourceSite,s.name].join(' ').toLowerCase().includes(q)));
+  stopAll();
+  const units=[...new Set(shown.map(s=>s.unit))];
+  $('board').innerHTML=units.map(u=>`<h2>${esc(u)}</h2><div class="grid">${shown.filter(s=>s.unit===u).map(card).join('')}</div>`).join('')||
+    '<p>No sounds match. Clear the search or filters.</p>';
+  $('count').textContent=`${shown.length} of ${sounds.length} sounds shown`;
+  document.querySelectorAll('audio').forEach(a=>{
+    a.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()});current=a});
+    a.addEventListener('error',()=>markMissing(a),{once:true});
+    // The .ogg files land separately from this page; say so plainly instead of a dead player.
+    fetch(a.getAttribute('src'),{method:'HEAD'}).then(r=>{if(!r.ok)markMissing(a)}).catch(()=>markMissing(a));
+  });
+}
+function markMissing(a){
+  const p=a.closest('.player');if(!p||p.dataset.missing)return;p.dataset.missing='1';
+  p.innerHTML='<div class="missing">Sound file not in the repo yet — it is recorded above and lands with the audio files.</div>';
+}
+function stopAll(){playingAll=false;$('playall').textContent='▶ Play all shown';if(current){current.pause();current=null}}
+async function playAll(){
+  if(playingAll){stopAll();return}
+  const list=[...document.querySelectorAll('audio')].filter(a=>a.closest('.player')&&!a.closest('.player').dataset.missing);
+  if(!list.length)return;
+  playingAll=true;$('playall').textContent='■ Stop';
+  for(const a of list){
+    if(!playingAll)break;
+    a.scrollIntoView({block:'nearest',behavior:'smooth'});
+    try{await a.play()}catch(e){continue}
+    await new Promise(r=>{a.addEventListener('ended',r,{once:true});a.addEventListener('pause',r,{once:true})});
+  }
+  stopAll();
+}
+$('playall').addEventListener('click',playAll);
+['q','unit','licence','commercial'].forEach(id=>$(id).addEventListener('input',render));
+fetch('assets/sound/sources.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
+  sounds=Array.isArray(data)?data:(data.sounds||[]);
+  for(const u of [...new Set(sounds.map(s=>s.unit))])$('unit').insertAdjacentHTML('beforeend',`<option>${esc(u)}</option>`);
+  for(const l of [...new Set(sounds.map(s=>s.licence))])$('licence').insertAdjacentHTML('beforeend',`<option>${esc(l)}</option>`);
+  render();
+}).catch(()=>{$('count').textContent='Could not load assets/sound/sources.json — the sound record is not in the repo yet.'});
+</script>
+</body></html>
