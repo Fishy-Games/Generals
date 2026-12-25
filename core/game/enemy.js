@@ -214,11 +214,7 @@ export function makeEnemy(m, side, level = 'normal') {
     }
     for (let i = groups.length; i--;) if (groups[i].done) groups.splice(i, 1);
     if (m.t < next) return;
-    // Hard's soldiers on foot guard the base. They walk slowly, so the tanks would wait for them or arrive without them
-    const rest = soldiers.filter(
-        u =>
-          !sent.has(u.id) && u.order.kind !== 'capture' && !away(u) && (level !== 'hard' || spec(u).move !== 'soldier'),
-      ),
+    const rest = soldiers.filter(u => !sent.has(u.id) && u.order.kind !== 'capture' && !away(u)),
       size = Math.min(40, L.send[0] + wave * L.send[1]),
       late = level === 'hard' && m.t > 1320,
       // Proposed: after 22 minutes 20 are enough, and one fewer each minute down to 8, because the enemy gets weaker too
@@ -477,7 +473,7 @@ export function makeEnemy(m, side, level = 'normal') {
       )
         buy(
           h,
-          share('rocket') * 2 < share('squad')
+          share('rocket') * (level === 'hard' ? 0.5 : 2) < share('squad')
             ? 'rocket'
             : level !== 'easy' && share('mg') * 3 < share('squad')
               ? 'mg'
