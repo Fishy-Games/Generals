@@ -119,7 +119,7 @@ const CLIMB = RUN + 2,
   TOIL = SIT + 1, // where these pictures start in the list of poses
   AIMED = SIT + 1, // a rifleman with his launcher on the shoulder. Riflemen don't build, so this is the same place
   PINNED = AIMED + 1, // the same man flat on the ground, two pictures
-  LIE = TOIL; // one more for a unit that hides. It never works, so the two don't meet
+  PRONE = TOIL; // one more for a unit that hides. It never works, so the two don't meet
 // the way in, on the vehicle's own plan: behind it, up the ramp or steps, along the inside. Then the seats: place, and
 // the way the soldier looks
 const CABIN = [
@@ -1318,13 +1318,13 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
                   : man.low && lies(u)
                     ? man.low
                     : T.spot && hidden(match, u)
-                      ? LIE
+                      ? PRONE
                       : 0;
           // a new pose casts a new shadow
           if (pose !== k.pose) moving = true;
           k.pose = pose;
           // whoever lies follows the slope under him. Upright, he stands straight on any slope
-          if (u.pinned || (pose && (pose === man.low || (T.spot && pose === LIE))))
+          if (u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))))
             stand(A, k.x, k.z, k.turn, 1.2, 0.35);
           else A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
           put(set[from + pose][lod], A, MARK);
