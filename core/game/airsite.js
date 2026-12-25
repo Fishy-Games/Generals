@@ -6,10 +6,19 @@ import { stock, loaded } from './ammo.js';
 import { coming } from './planes.js';
 import { done } from './base.js';
 import { skin } from './zones.js';
-const { hypot, abs, sign, ceil } = Math;
-const SLEW = 1.6; // radians a second the launcher and the engagement radar turn. Only for show
+const { hypot, abs, sign, ceil, PI } = Math;
+const SLEW = 1.6, // radians a second the launcher and the engagement radar turn. Only for show
+  STOP = 110; // degrees to each side the drawn launcher turns at most
 // how far it reaches now. Badly damaged, its radar reaches less far
 export const cover = h => (h.health < spec(h).health / 2 ? spec(h).damagedRange : spec(h).weapons[0].range);
+
+// where the drawn launcher stands, in degrees from straight ahead, on its way to the angle of what it aims at. It
+// can't turn past its stops, so a target that passes behind takes it round by the front
+export const swing = (was, angle, dt) => {
+  const to = Math.max(-STOP, Math.min(STOP, (wrap(angle) * 180) / PI)),
+    step = (SLEW * dt * 180) / PI;
+  return was === undefined ? to : was + Math.max(-step, Math.min(step, to - was));
+};
 
 export function sites(m) {
   for (const h of m.units) if (h.type === 'sam' && alive(h)) watch(m, h);

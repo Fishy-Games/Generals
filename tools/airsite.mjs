@@ -6,7 +6,7 @@ import { spec, SPECS, TYPES, BUILDINGS } from '../core/game/rules.js';
 import { lacks, done } from '../core/game/base.js';
 import { aloft, onGround } from '../core/game/planes.js';
 import { fight } from '../core/game/duel.js';
-import { cover } from '../core/game/airsite.js';
+import { cover, swing } from '../core/game/airsite.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { pathToFileURL } from 'node:url';
 
@@ -159,6 +159,18 @@ export function test() {
     }
     ok(!s.n, `it fired ${s.n} times at what it must not hit`);
     ok(near.health === spec(near).health && far.health === spec(far).health, 'something out of reach was hit');
+  }
+
+  // the drawn launcher turns at its own speed, also when a target passes exactly behind it
+  {
+    let at = swing(undefined, Math.PI - 0.05, 1 / 60),
+      most = 0;
+    for (let i = 0; i < 300; i++) {
+      const was = at;
+      at = swing(at, -Math.PI + 0.05, 1 / 60);
+      most = Math.max(most, Math.abs(at - was));
+    }
+    ok(most < 2 && Math.abs(at + 110) < 0.1, `the launcher turns ${most.toFixed(0)} degrees in one frame, and ends at ${at}`);
   }
 
   // four missiles, then it is out. The crew loads four new ones in 40 seconds, at no cost

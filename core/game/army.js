@@ -14,6 +14,7 @@ import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
 import { TYPES, SPECS, spec } from './rules.js';
 import { alive, men, visible, wrap, facing } from './match.js';
+import { swing } from './airsite.js';
 import { feet, trail, ride } from './ride.js';
 const NEAR = 46,
   MID = 140,
@@ -676,7 +677,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           : TYPES[u.type].plane
             ? { gear: l.gear || 0, bays: l.bays || 0 }
             : u.type === 'sam'
-              ? { doors: l.job?.doors || 0, aim: (wrap(l.aim - l.turn) * 180) / Math.PI }
+              ? l.job || {}
               : l.job || NONE;
   // where a plane is and how it lies in the air. On and just above its airfield it follows the concrete, higher up the ground below
   function plane(u, l, x, z, turn, dt, part) {
@@ -895,9 +896,10 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       // the launcher of an air defence site stands up while it has something to shoot at
       if (u.type === 'sam') {
         const s = (l.job ||= { doors: 0 }),
-          was = s.doors;
+          was = [s.doors, s.aim];
         ease(s, 'doors', on && u.target ? 1 : 0, dt, 2);
-        if (s.doors !== was || u.target) moving = true;
+        s.aim = swing(s.aim, l.aim - l.turn, dt);
+        if (s.doors !== was[0] || s.aim !== was[1] || u.target) moving = true;
       }
       l.seen = (u.side === side || (on ? visible(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
       if (!K?.ready || !l.seen || gone) {
