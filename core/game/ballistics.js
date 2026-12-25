@@ -39,7 +39,7 @@ export function launch(m, u, t, i, some, wait) {
     well = m.random() < aim(w, t, d);
   // where the target will be when the shot gets there
   const time = wait || max(DT / 2, d / w.velocity),
-    way = t.way ?? t.turn,
+    way = Number.isFinite(t.way) ? t.way : t.turn, // a plane keeps its list of taxi pieces in way (planes.js)
     lead = guided(w) || !t.speed ? 0 : t.speed * time;
   let x = t.x + cos(way) * lead,
     z = t.z - sin(way) * lead;
