@@ -13,7 +13,6 @@ import { crane } from '../crane.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
-import { sheetOf } from '../surface.js';
 import { TYPES, SPECS, spec } from './rules.js';
 import { alive, men, visible, wrap, facing } from './match.js';
 import { feet, trail, ride } from './ride.js';
