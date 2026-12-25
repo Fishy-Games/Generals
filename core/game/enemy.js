@@ -7,6 +7,7 @@ import { room } from './cabin.js';
 import { based, slots } from './planes.js';
 import { worn } from './repair.js';
 import { unready, flying } from './drone.js';
+import { cover } from './airsite.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
   const L = LEVELS[level],
@@ -21,6 +22,7 @@ export function makeEnemy(m, side, level = 'normal') {
     guard = 0,
     wave = 0,
     made = 0,
+    flown = false, // it has seen an enemy aircraft that fights
     tried = {};
   const give = o => order(m, side, o),
     send = (us, to) => us.length && give({ kind: 'advance', ids: us.map(u => u.id), x: to.x, z: to.z });
@@ -67,9 +69,10 @@ export function makeEnemy(m, side, level = 'normal') {
   return function think() {
     if (m.over || m.tick % 5) return;
     const mine = m.units.filter(u => u.side === side && alive(u)),
-      army = mine.filter(u => spec(u).weapons.length && !spec(u).plane && !u.in),
+      army = mine.filter(u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !u.in),
       seen = m.units.filter(u => u.side !== side && alive(u) && visible(m, u, side)),
       foes = seen.filter(u => spec(u).weapons.length);
+    flown ||= foes.some(f => spec(f).move === 'air');
     if (m.tick % 20 === 0) {
       ride(mine, foes, seen);
       sky(mine, seen);
@@ -99,19 +102,24 @@ export function makeEnemy(m, side, level = 'normal') {
         cars[i].goTo = to;
       }
   }
-  // planes: jets watch over the base, or go for an aircraft that was seen. The giant goes for the nearest building it knows
+  // planes: jets watch over the base, or go for an aircraft that was seen. The giant goes for the nearest building it knows.
+  // Neither goes where it knows an air defence site reaches
   function sky(mine, seen) {
+    const sams = seen.filter(t => t.type === 'sam'),
+      safe = t => !sams.some(h => far(h, t) <= cover(h));
     for (const u of mine) {
       if (!spec(u).plane || u.back) continue;
       const calm = ['idle', 'hold'].includes(u.order.kind);
       if (u.type === 'jet') {
-        const t = seen.filter(t => spec(t).move === 'air' && !t.in).sort((a, b) => far(a, spot) - far(b, spot))[0];
+        const t = seen
+          .filter(t => spec(t).move === 'air' && !t.in && safe(t))
+          .sort((a, b) => far(a, spot) - far(b, spot))[0];
         if (t && u.order.kind !== 'attack') give({ kind: 'attack', ids: [u.id], target: t.id });
         else if (!t && calm && u.phase !== 'rearm')
           give({ kind: 'circle', ids: [u.id], x: spot.x * 0.8, z: spot.z * 0.8, r: 260 });
       } else if (calm && u.phase !== 'rearm') {
         const t = seen
-          .filter(t => spec(t).house || spec(t).move === 'vehicle')
+          .filter(t => (spec(t).house || spec(t).move === 'vehicle') && safe(t))
           .sort((a, b) => far(a, spot) - far(b, spot))[0];
         if (t) give({ kind: 'attack', ids: [u.id], target: t.id });
       }
@@ -169,7 +177,8 @@ export function makeEnemy(m, side, level = 'normal') {
     if (S.money > 1200 && !flying(m, side) && !unready(m, side)) {
       const u = army.find(u => groups.some(g => g.go && g.ids.has(u.id))),
         to = u ? aim.slice().sort((a, b) => far(a, u) - far(b, u))[0] : there;
-      if (!foes.some(f => f.type === 'air' && far(f, to) < 500)) give({ kind: 'spy', x: to.x, z: to.z });
+      if (!foes.some(f => (f.type === 'air' && far(f, to) < 500) || (f.type === 'sam' && far(f, to) < cover(f))))
+        give({ kind: 'spy', x: to.x, z: to.z });
     }
     for (const g of groups) {
       const us = army.filter(u => g.ids.has(u.id));
@@ -272,6 +281,7 @@ export function makeEnemy(m, side, level = 'normal') {
         ['supply', spot, 40, dock && L.docks > 3 && n('supply') < 2],
         ['factory', spot, 34, !n('factory')],
         ['power', spot, 30, S.made - S.used < 3 && up('power').length === n('power')],
+        ['sam', spot, 40, flown && !soft && n('sam') < (level === 'hard' ? 2 : 1) && S.money > 1500],
         ['supply', bare, 26, bare && m.t > 200],
         ['supply', spot, 40, dock],
         ['repair', spot, 34, !n('repair') && m.t > 600 && !soft && cars > 2],
