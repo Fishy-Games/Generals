@@ -17,6 +17,21 @@ const house = (name, id, sign, size) => ({
   good: '',
   weak: 'Tanks and helicopters',
 });
+// walls and the like: pieces of a line that is drawn in one go (walls.js). piece: the length of one, in metres. tall:
+// how high it stands. soft: soldiers get past. cover: the share of a hit that reaches a soldier behind it. Proposed
+const fence = (name, id, piece, thick, tall) => ({
+  name: [name, name],
+  ids: ['usa-' + id, 'russia-' + id],
+  sign: 'engineer',
+  move: null,
+  house: [thick, piece],
+  radius: 1,
+  piece,
+  tall,
+  makes: [],
+  good: '',
+  weak: 'Tanks and rockets',
+});
 export const TYPES = {
   tank: {
     name: ['M1A2 Abrams', 'T-90M'],
@@ -402,6 +417,22 @@ export const TYPES = {
     needs: ['factory'],
     makes: ['jet', 'giant', 'grow'],
   },
+  // part: which numbers of its unit in data.js it takes, where one unit is more than one thing
+  wall: { ...fence('Wall', 'walls', 4, 1, 3), role: 'Stops vehicles and soldiers' },
+  gate: { ...fence('Gate', 'walls', 8, 1, 3.5), role: 'Opens for your own side', door: true, part: 'gate' },
+  sandbags: {
+    ...fence('Sandbags', 'walls', 4, 1, 1.2),
+    role: 'Cover for soldiers',
+    soft: true,
+    cover: 0.5,
+    part: 'sandbags',
+  },
+  traps: {
+    ...fence('Tank Traps', 'tank-traps', 10, 5, 1.2),
+    role: 'Stops vehicles, not soldiers',
+    soft: true,
+    cover: 0.75,
+  },
 };
 export const BUILDINGS = Object.keys(TYPES).filter(k => TYPES[k].house),
   FIGHTERS = Object.keys(TYPES).filter(k => TYPES[k].move && !TYPES[k].works);
@@ -473,7 +504,7 @@ export function retune(changes = CHANGES, quick = QUICK) {
     for (const [k, T] of Object.entries(TYPES)) {
       const n = D.units[T.ids[side]],
         S = (SPECS[side][k] ||= {});
-      Object.assign(S, T, n, { weapons: (n.weapons || []).filter(w => w.on) });
+      Object.assign(S, T, n, { weapons: (n.weapons || []).filter(w => w.on) }, T.part && n[T.part]);
     }
   // The hangars of an airfield are units of their own (hangars.js). Nobody builds or draws one by itself. So they are
   // found by name, but stay out of every list of kinds
@@ -482,7 +513,7 @@ export function retune(changes = CHANGES, quick = QUICK) {
     ['hangar', 'Hangar', [FIGHTER.x[1] - FIGHTER.x[0], BAY - 1], 0, 30],
     ['hall', 'Big hall', [HALL.front - HALL.back, HALL.half * 2], 3, 60],
   ]) {
-    unlisted(TYPES, k, { ...house(name, 'airfield', 'airfield', size), part: true });
+    unlisted(TYPES, k, { ...house(name, 'airfield', 'airfield', size), shed: true });
     for (const side of [0, 1]) {
       const F = SPECS[side].airfield;
       unlisted(SPECS[side], k, {

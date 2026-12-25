@@ -98,13 +98,13 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       g.globalAlpha = 1;
     }
     const list = [];
-    for (const u of match.units) {
+    for (const u of [...match.units, ...match.walls]) {
       if (!alive(u) || u.in || !visible(match, u, side)) continue;
       const T = spec(u),
         l = army.look(u);
       if (l.X === undefined) continue;
       // one who lies hidden is low on the ground
-      const top = T.house ? 13 : T.men ? (hidden(match, u) ? 1.2 : 2.6) : T.height ? 4.5 : 3.6,
+      const top = u.piece ? T.tall : T.house ? 13 : T.men ? (hidden(match, u) ? 1.2 : 2.6) : T.height ? 4.5 : 3.6,
         q = screen(C, l.X, l.y + top, l.Z);
       if (!q || q[0] < -40 || q[0] > w + 40 || q[1] < -40 || q[1] > h + 40) continue;
       const m = screen(C, l.X, l.y + 1, l.Z),
@@ -119,9 +119,11 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         y: q[1],
         mx: m ? m[0] : q[0],
         my: m ? m[1] : q[1],
-        r: Math.max(20, T.radius * px * (u.type === 'airfield' ? 0.5 : 1.15)),
+        r: u.piece
+          ? Math.max(14, u.len * px * 0.5)
+          : Math.max(20, T.radius * px * (u.type === 'airfield' ? 0.5 : 1.15)),
         px,
-        a: ss(T.men ? 110 : 170, T.men ? 190 : 270, d),
+        a: u.piece ? 0 : ss(T.men ? 110 : 170, T.men ? 190 : 270, d),
         sel: chosen.has(u.id),
       };
       spots.push(s);
@@ -172,6 +174,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         made.push(s);
         continue;
       }
+      // a long line of wall has a bar only on a piece that is picked or damaged
+      if (u.piece && !s.sel && (!done(u) || u.health > T.health * 0.995)) continue;
       if (T.house && !done(u)) {
         const b = Math.max(40, Math.min(90, T.radius * s.px * 1.5));
         bar(s.x - b / 2, y, b, u.built, 0, 0, foe);
@@ -454,7 +458,9 @@ export function makeHud({ sheet, mini, army, ground, point }) {
   }
   // where a side can build: round every command centre it has. A command centre itself is not tied to it, and shows the range it will bring
   const ranges = (match, side, laying) =>
-    laying ? [...hubs(match, side), ...(laying.type === 'centre' ? [laying] : [])].map(h => [h.x, h.z, REACH]) : [];
+    laying && !laying.line
+      ? [...hubs(match, side), ...(laying.type === 'centre' ? [laying] : [])].map(h => [h.x, h.z, REACH])
+      : [];
   // an order that is being given, and the one a selected unit is carrying out
   const dash = (C, pts, shut, colour, w = 2) => {
       path(C, pts, shut);
@@ -601,7 +607,27 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         }
       }
     }
-    if (laying) {
+    // a line being drawn: the ground under each piece of it
+    for (const p of laying?.line ? laying.pieces : []) {
+      const w = TYPES[laying.type].house[0] / 2,
+        l = p.len / 2;
+      path(
+        C,
+        [
+          [-w, -l],
+          [w, -l],
+          [w, l],
+          [-w, l],
+        ].map(q => onMap(p, ...q)),
+        true,
+      );
+      g.fillStyle = p.why ? '#ff8d7855' : '#ffe3b040';
+      g.fill();
+      g.lineWidth = 1.5;
+      g.strokeStyle = p.why ? '#ff8d78' : '#ffe3b0';
+      g.stroke();
+    }
+    if (laying && !laying.line) {
       const [l, w] = TYPES[laying.type].house,
         bad = laying.why,
         c = bad ? '#ff8d78' : '#ffe3b0',
@@ -806,6 +832,16 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       if (side) mg.rotate(Math.PI);
       spotSign(mg, s.kind, 0, 0, 0.52, s.flag[side], s.kind === 'cache' ? s.left / s.full : 1);
       mg.restore();
+    }
+    for (const p of match.walls) {
+      if (p.gone || !visible(match, p, side)) continue;
+      const [x, z, X, Z] = p.ends;
+      mg.strokeStyle = p.side !== side ? '#f0604e' : '#6fb7ee';
+      mg.lineWidth = 2.5;
+      mg.beginPath();
+      mg.moveTo(on(x), on(z));
+      mg.lineTo(on(X), on(Z));
+      mg.stroke();
     }
     for (const u of match.units) {
       if (!alive(u) || u.in || u.field || !visible(match, u, side)) continue;

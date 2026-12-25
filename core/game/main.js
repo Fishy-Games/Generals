@@ -49,6 +49,8 @@ import { record, watch, load as open, download, numbers } from './replay.js';
 import { openBugForm } from './report.js';
 import { story } from './endchart.js';
 import { clock } from './history.js';
+import { plan } from './walls.js';
+import { makeWallView } from './wallview.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -75,6 +77,7 @@ let floor = stand,
   mode = 'menu',
   stage = null,
   army,
+  wallView,
   fx,
   hud,
   match = null,
@@ -85,6 +88,8 @@ let floor = stand,
   ended = 0,
   tape = null, // saves this battle, or plays a saved one: replay.js
   shown = null; // the saved battle that is being watched
+// a gate and sandbags are parts of the model of the walls, so they have pictures of their own
+const pic = T => T.ids[side] + (T.part ? '-' + T.part : '');
 const setMode = m => (document.body.dataset.mode = mode = m);
 
 // ---------- the menu. Keys come from data.js, where the tuning panel changes them
@@ -533,6 +538,8 @@ const sheet = (page, hash = '') => {
   };
 };
 $('sheet').querySelector('button').onclick = () => sheet();
+// more cards than fit: the mouse wheel slides them sideways
+$('cards').addEventListener('wheel', e => (e.currentTarget.scrollLeft += e.deltaY), { passive: true });
 for (const b of all('[data-sheet]')) b.onclick = () => sheet(b.dataset.sheet, about());
 // the page about what is selected
 const about = () => {
@@ -574,8 +581,9 @@ function tell(s, bad) {
   hush = bad ? 3 : 4.5;
 }
 function cards() {
-  for (const u of match.units) if (chosen.has(u.id) && (!alive(u) || (u.in && !spec(u).plane))) chosen.delete(u.id);
-  const us = match.units.filter(u => chosen.has(u.id)),
+  const both = [...match.units, ...match.walls];
+  for (const u of both) if (chosen.has(u.id) && (!alive(u) || (u.in && !spec(u).plane))) chosen.delete(u.id);
+  const us = both.filter(u => chosen.has(u.id)),
     by = {};
   for (const u of us) (by[u.type] ||= []).push(u);
   const types = Object.keys(TYPES).filter(t => by[t]),
@@ -705,7 +713,7 @@ function cards() {
       name = g[0].shut ? 'Runway shut' : T.name[side];
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${stuck ? '<b>Stuck</b>' : rank ? `<b>${rank.name}</b>` : ''}${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}${t === 'truck' ? `<strong data-load>${load(g)}</strong>` : ''}<span>${name}</span>`,
+      `<img src="assets/ui/${pic(T)}.webp" alt="">${stuck ? '<b>Stuck</b>' : rank ? `<b>${rank.name}</b>` : ''}${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}${t === 'truck' ? `<strong data-load>${load(g)}</strong>` : ''}<span>${name}</span>`,
       `${name}, ${g.length} selected, health ${Math.round(hp * 100)} percent.${stuck ? ' Track broken.' : ''}${rank ? ` ${rank.words}.` : ''} Select only these`,
       () => {
         chosen = new Set(g.map(u => u.id));
@@ -723,8 +731,8 @@ function cards() {
     if (had || (t === 'grow' && T.done)) return;
     add(
       'card make' + (why[i] ? ' off' : ''),
-      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
-      `${name}. ${role(t) || T.role || T.what}. Costs ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
+      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : pic(T)}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
+      `${name}. ${role(t) || T.role || T.what}. ${T.piece ? 'Drag to draw a line. Each piece costs' : 'Costs'} ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
       () => {
         const no = lacks(match, side, t, one);
         if (no) return tell(no, true);
@@ -780,7 +788,7 @@ function cards() {
       rank = rankMark([u]);
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}<u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
+      `<img src="assets/ui/${pic(T)}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}<u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
       `${T.name[side]}, ${doing(u)}. Select it`,
       () => {
         chosen = new Set([u.id]);
@@ -1017,6 +1025,7 @@ function lay(type, by = 0) {
   $('pyes').textContent = by ? 'Unpack here' : 'Build here';
   laying = { type, by, x: 0, z: 0, turn: (side ? Math.PI : 0) + Math.PI / 4, why: '' };
   if (mouse.mode) arm(mouse.mode);
+  if (TYPES[type].piece) return layLine(p);
   put(...p);
   // without a mouse it starts at the nearest place that fits
   if (!mouse.on && laying.why) {
@@ -1036,14 +1045,26 @@ function lay(type, by = 0) {
   place.hidden = false;
   $('hud').classList.add('laying');
 }
+// walls and the like are a line: from a, where it was pressed, to b, where the pointer is. Until then a is nowhere
+function layLine(p) {
+  Object.assign(laying, { line: true, a: null, b: under(...p) || [stage.t.x, stage.t.z], pieces: [] });
+  // the way a single piece or a gate lies: across the way to the enemy
+  laying.turn = Math.PI / 2;
+  $('pno').textContent = 'Done';
+  check();
+  place.hidden = false;
+  $('hud').classList.add('laying');
+}
 function put(x, y) {
   const p = under(x, y);
   if (!p || !laying) return;
-  [laying.x, laying.z] = p.map(v => Math.round(v));
+  if (laying.line) laying.b = p;
+  else [laying.x, laying.z] = p.map(v => Math.round(v));
   check();
 }
 function check() {
   if (!laying) return;
+  if (laying.line) return checkLine();
   laying.why =
     fits(match, side, laying.type, laying.x, laying.z, laying.turn) ||
     (laying.by
@@ -1057,9 +1078,25 @@ function check() {
   $('pwhy').className = laying.why ? 'bad' : '';
   $('pyes').disabled = !!laying.why;
 }
+function checkLine() {
+  const P = plan(match, side, laying.type, laying.a || laying.b, laying.b, laying.turn),
+    T = SPECS[side][laying.type],
+    short = P.pieces.filter(p => p.why === 'Not enough supplies').length,
+    off = P.pieces.length - P.n - short;
+  Object.assign(laying, { pieces: P.pieces, why: P.why });
+  $('pwhy').textContent =
+    P.why ||
+    `${T.name[side]}: ${P.n > 1 ? P.n + ' pieces, ' : ''}$${(P.n ? P.price : T.cost).toLocaleString('en')}` +
+      (short && P.n ? `. Not enough supplies for ${short} more` : '') +
+      (off && P.n ? `. ${off} can't go there` : '') +
+      (laying.a ? '' : T.door ? '. Tap your wall to put it in' : '. Drag to draw a line');
+  $('pwhy').className = P.why ? 'bad' : '';
+  $('pyes').disabled = !!P.why;
+}
 const stopLaying = () => {
     laying = null;
     place.hidden = true;
+    $('pno').textContent = 'Cancel';
     $('hud').classList.remove('laying');
   },
   turnIt = () => {
@@ -1072,6 +1109,14 @@ function raise() {
   if (!laying) return;
   check();
   if (laying.why) return tell(laying.why, true);
+  if (laying.line) {
+    const { type, turn, b, a } = laying;
+    order(match, side, { kind: 'wall', type, a: a || b, b, turn, ids: mine() });
+    hud.call(...b);
+    // the next line can be drawn at once
+    laying.a = null;
+    return check();
+  }
   if (laying.by) {
     order(match, side, { kind: 'unpack', ids: [laying.by], x: laying.x, z: laying.z, turn: laying.turn });
     hud.call(laying.x, laying.z);
@@ -1130,6 +1175,10 @@ function hear() {
         T = spec(u);
       if (T.men) continue;
       if (!visible(match, u, side) && u.side !== side) continue;
+      if (u.piece) {
+        fx.explode(army.middle(u, A).clone(), 0.8);
+        continue;
+      }
       const l = army.look(u);
       fx.explode(army.middle(u, A).clone(), T.house ? 3 : T.move === 'air' ? 1 : 1.15);
       // a hangar that has been rebuilt stops burning
@@ -1170,7 +1219,7 @@ function news(e) {
         Math.abs((x - u.x) * c - (z - u.z) * q) < l / 2 + 3 && Math.abs((x - u.x) * q + (z - u.z) * c) < w / 2 + 3,
     );
     if (own || visible(match, u, side)) fx.dust(u.x, u.z, 22, l * 0.16);
-  } else if (e.kind === 'built' && own) {
+  } else if (e.kind === 'built' && own && !u.piece) {
     tell(`${spec(u).name[side]} ready`);
     cardKey = '';
   } else if (e.kind === 'equipped' && own) {
@@ -1580,6 +1629,7 @@ function hands(cv) {
     if (P.size > 1) {
       how = 'pinch';
       mouse.box = null;
+      if (laying?.line) laying.a = null;
       return;
     }
     start = [e.clientX, e.clientY, e.button, false];
@@ -1589,11 +1639,17 @@ function hands(cv) {
         ? 'turn'
         : e.button === 1
           ? 'pan'
-          : finger && mouse.mode !== 'box'
-            ? 'pan'
-            : laying
+          : laying?.line
+            ? 'line'
+            : finger && mouse.mode !== 'box'
               ? 'pan'
-              : 'box';
+              : laying
+                ? 'pan'
+                : 'box';
+    if (how === 'line') {
+      laying.a = under(e.clientX, e.clientY);
+      put(e.clientX, e.clientY);
+    }
   });
   cv.addEventListener('pointermove', e => {
     mouse.x = e.clientX;
@@ -1624,6 +1680,7 @@ function hands(cv) {
       return;
     }
     if (!start) return;
+    if (how === 'line') return void (mouse.on || put(e.clientX, e.clientY));
     if (!start[3] && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < (e.pointerType === 'touch' ? 10 : 5))
       return;
     start[3] = true;
@@ -1647,6 +1704,12 @@ function hands(cv) {
     const x = e.clientX,
       y = e.clientY,
       finger = e.pointerType === 'touch';
+    // the end of a line. With a mouse it is built at once. A finger hides where it is, so it gets to look first
+    if (laying?.line && s[2] === 0) {
+      put(x, y);
+      if (!finger) raise();
+      return;
+    }
     if (laying && !s[3]) {
       if (s[2] === 2) stopLaying();
       else if (s[2] === 0) {
@@ -1869,7 +1932,7 @@ function frame(dt) {
     stage.map.parts.sites?.userData.show(
       match.sites.map(s => ({ left: s.left / (s.full || 1), flag: mode === 'menu' ? s.side : s.flag[side] })),
     );
-  army.ghost = laying && live ? { ...laying, side } : null;
+  army.ghost = laying && !laying.line && live ? { ...laying, side } : null;
   if (laying && count % 6 === 0) check();
   stage.frame(dt, () => {
     {
@@ -1887,8 +1950,9 @@ function frame(dt) {
       think ? lag / DT : 1,
       think ? side : set.side,
     );
+    const walls = wallView(match, think ? side : set.side, laying && live ? laying.pieces : null, dt, stage.camera);
     // a phone redraws shadows on every third frame only, so a move is remembered until then
-    stale ||= moved;
+    stale ||= moved || walls;
     if (stale && (!LOW || count % 3 === 0)) {
       stage.redraw();
       stale = false;
@@ -1972,6 +2036,7 @@ async function boot() {
   fx = makeEffects({ scene: s.scene, low: LOW, ground, overlay: s.overlay });
   army.weld = fx.weld;
   hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
+  wallView = makeWallView({ scene: s.scene, low: LOW, ground });
   stage = s;
   hands($('c'));
   parade();

@@ -99,7 +99,7 @@ export function fetch(m, u) {
       h.type === 'truck'
         ? [h.x - (wide / 2) * cos(h.turn + u.id), h.z + (wide / 2) * sin(h.turn + u.id)]
         : at(h, ((u.id % 5) - 2) * 8, -(wide / 2 + 7 + (floor(u.id / 5) % 2) * 7));
-  const [a, b] = m.nav.near(who, x, z, u.x, u.z);
+  const [a, b] = m.nav.near(who, x, z, u.x, u.z, u.side);
   give(m, u, { kind: 'rearm', x: a, z: b, ...(was ? { keep: was } : {}) });
   if (!near(u, h)) m.waiting.push(u.id);
   return true;

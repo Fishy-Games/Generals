@@ -19,7 +19,7 @@ export function patch(m, u, v) {
     there = d <= T.radius + spec(u).radius + REACH;
   if (!(worn(v) || v.lamed) || v.bay || (o.there && d > LEFT)) return false;
   if (!there) {
-    seek(m, u, ...m.nav.near('soldier', v.x, v.z, u.x, u.z));
+    seek(m, u, ...m.nav.near('soldier', v.x, v.z, u.x, u.z, u.side));
     return true;
   }
   o.there = true;
