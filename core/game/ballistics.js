@@ -17,7 +17,11 @@ const CHASE = 1.35; // a missile fired within its range has this many times the 
 const FALL = 9.8;
 const CLOSE = 12; // metres from where a shot starts and ends in which a house or a rise in the ground doesn't stop it
 // what one hit takes off a target. A spy drone flies too high for guns: missiles reach it, and so do vehicles with a radar
-export const harm = (u, w, t) => (spec(t).spy && w.kind !== 'missile' && !spec(u).radar ? 0 : w.damage[skin(t)] || 0);
+export const harm = (u, w, t) => {
+  if (spec(t).spy && w.kind !== 'missile' && !spec(u).radar) return 0;
+  // an air defence site destroys a helicopter outright, but takes only so much off a plane
+  return skin(t) === 'air' && spec(t).plane && spec(u).planeDamage ? spec(u).planeDamage : w.damage[skin(t)] || 0;
+};
 export const guided = w => w.kind === 'missile';
 export const pull = w => (w.velocity ** 2 * sin((2 * (RAISE[w.kind] || 5) * PI) / 180)) / w.range;
 // metres from a unit to what it shoots at: the near side of a building

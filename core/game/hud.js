@@ -11,6 +11,7 @@ import { riders } from './cabin.js';
 import { patients } from './heal.js';
 import { loaded } from './aid.js';
 import { reach as range, away } from './ballistics.js';
+import { reaches } from './airsite.js';
 import { CLEAR, MONEY } from './rules.js';
 const ss = (a, b, x) => {
   x = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -534,6 +535,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         R.filter((_, j) => j !== i),
       ),
     );
+    for (const c of reaches(match, side, chosen, laying)) wide(C, ...c, '#9fd0f2', 2.2, [10, 7]);
     // what the drone sees from its circle
     const see = SPECS[side].drone.sight,
       up = busy(match, side);
@@ -765,6 +767,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         },
         up = busy(match, side);
       for (const c of ranges(match, side, laying)) circle(...c, '#ffe3b0', []);
+      for (const c of reaches(match, side, chosen, laying)) circle(...c, '#9fd0f2', [4, 3]);
       if (up) circle(up.order.x, up.order.z, SPECS[side].drone.sight, '#9fd0f2', [4, 3]);
     }
     if (corners.length === 4) {

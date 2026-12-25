@@ -263,6 +263,17 @@ export const TYPES = {
     makes: ['vehicles', 'infantry', 'aircraft', 'fences'].flatMap(l => [1, 2, 3].map(n => l + n)),
     one: true,
   },
+  // only shoots at aircraft: airsite.js. most: how many a side can have
+  sam: {
+    ...house('Air Defence Site', 'air-defence-site', 'sam', [16.2, 13.9]),
+    name: ['Patriot Site', 'S-400 Site'],
+    role: 'Shoots down aircraft',
+    needs: ['power'],
+    makes: [],
+    most: 3,
+    good: 'Helicopters, planes and drones',
+    weak: 'Soldiers, tanks and everything on the ground',
+  },
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the
   // start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield: {
@@ -284,6 +295,7 @@ export const BUILDINGS = Object.keys(TYPES).filter(k => TYPES[k].house),
 // centre. wells: how many oil wells it goes for.
 // first and gap: seconds before its first attack, and between attacks. send: how many units go the first time, and how
 // many more each time after.
+// wait: when they are not all there yet, how many times the gap it waits for them before it goes with what it has
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees,
 // moves and shoots by the same rules
 const FIRST = JSON.stringify(DATA); // the numbers as they are in data.js, before any test numbers

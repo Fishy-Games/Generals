@@ -358,6 +358,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Vehicles see wrecks ahead and steer round them,** in `core/game/steer.js`. Before, they drove at them and were pushed aside, up to a metre at once.
 - **Road speed comes and goes over 2 seconds.** Driving along the edge of a road used to switch it on and off twice a second.
 - **Hard attacks less often with more units:** 16 at first instead of 8. With the old waves it ran out of supplies before it could finish.
+- **Hard waits for its whole attack,** up to 9 minutes longer than planned, and then goes with what it has. Before, it sent 4 units after 8 minutes. They were lost, and nobody guarded its trucks. After 22 minutes 20 units are enough, and one fewer each minute down to 8. Before, 8 were enough from minute 22.
+- **Hard trains two anti-tank teams for every rifle squad.** Normal and Easy do the opposite. Between computer players a rifle squad destroys 0.1 to 0.3 of its price, a tank 1 to 3 times its price and an anti-tank team 2 to 5 times.
 
 ## The repair bay and its surface
 

@@ -26,6 +26,7 @@ import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
 import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
+import { siteWords } from './airsite.js';
 import { riders, carries } from './cabin.js';
 import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
@@ -352,7 +353,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   tip = '';
   think = makeEnemy(match, 1 - side, set.level);
   army.bind(match);
-  dry = warned = held = praised = -99;
+  dry = warned = held = praised = lockTold = -99;
   fx.clear();
   hud.clear();
   chosen = new Set();
@@ -528,13 +529,16 @@ function cards() {
   const cargo = $('cards').querySelector('[data-load]');
   if (cargo && by.truck) cargo.textContent = load(by.truck);
   const words = $('cards').querySelector('[data-left]');
-  if (words && us[0]) words.textContent = TYPES[types[0]].spy ? hover() : left(by[types[0]]);
+  if (words && us[0])
+    words.textContent = TYPES[types[0]].spy
+      ? hover()
+      : (types[0] === 'sam' && siteWords(match, us[0])) || left(by[types[0]] || [us[0]]);
   const sent = one && done(one) && spec(one).sends,
     cant = sent ? unready(match, side) : '',
     out = sent ? busy(match, side) : null,
     ready = $('cards').querySelector('.ready');
   if (ready) ready.style.width = share(match, side) * 100 + '%';
-  const hungry = us.some(u => alive(u) && armed(u) && spec(u).move !== 'air' && !full(u));
+  const hungry = us.some(u => alive(u) && armed(u) && spec(u).move && spec(u).move !== 'air' && !full(u));
   const hurt =
       match.units.some(h => h.side === side && h.type === 'repair' && alive(h) && done(h)) &&
       us.some(u => alive(u) && worn(u) && !u.bay),
@@ -974,7 +978,8 @@ $('pno').onclick = stopLaying;
 // the enemy's losses and hits on your own units, as they happen
 let warned = -99,
   dry = -99,
-  held = -99;
+  held = -99,
+  lockTold = -99;
 const A = new THREE.Vector3(),
   B = new THREE.Vector3();
 function hear() {
@@ -1085,7 +1090,10 @@ function news(e) {
   } else if (e.kind === 'out' && own && !spec(u).plane) {
     const T = spec(u);
     const w = T.weapons[e.weapon];
-    if (T.move === 'air' ? e.all : e.weapon === 0 || w.needs) {
+    if (!T.move) {
+      tell(`${T.name[side]} is out of missiles. Its crew is loading new ones`, true);
+      hud.ping(u.x, u.z);
+    } else if (T.move === 'air' ? e.all : e.weapon === 0 || w.needs) {
       if (match.t - dry > 8) {
         dry = match.t;
         tell(
@@ -1104,6 +1112,13 @@ function news(e) {
     if (match.t - held > 10) {
       held = match.t;
       tell(`${spec(u).role} pinned down. Press Retreat to get it out`, true);
+    }
+  } else if (e.kind === 'lock' && own) {
+    // a moment to turn away
+    if (match.t - lockTold > 6) {
+      lockTold = match.t;
+      tell(`Air defence is locking on to your ${spec(u).name[side]}`, true);
+      hud.ping(u.x, u.z);
     }
   } else if (e.kind === 'full' && own && spec(u).move === 'air')
     tell(`${spec(u).plane ? spec(u).name[side] : spec(u).role} rearmed`);
@@ -1171,6 +1186,14 @@ function give(o) {
 function send(x, y, kind) {
   const one = [...chosen].map(i => match.byId.get(i)).find(u => spec(u).house),
     site = hud.site(x, y, match);
+  // air defence sites were picked: an enemy aircraft that is clicked is the one they take first
+  const sams = [...chosen].filter(i => match.byId.get(i)?.type === 'sam'),
+    flier = sams.length && !mine().length && hud.at(x, y, 1 - side);
+  if (flier) {
+    order(match, side, { kind: 'attack', ids: sams, target: flier.id });
+    hud.call(flier.x, flier.z, true);
+    return;
+  }
   // a building was picked: this is where its new units meet
   if (one && !mine().length) {
     const p = site && one.type === 'supply' ? [site.x, site.z] : under(x, y);
@@ -1331,7 +1354,7 @@ const command = {
   all() {
     chosen = new Set(
       match.units
-        .filter(u => u.side === side && alive(u) && !u.in && !spec(u).plane && spec(u).weapons.length)
+        .filter(u => u.side === side && alive(u) && !u.in && spec(u).move && !spec(u).plane && spec(u).weapons.length)
         .map(u => u.id),
     );
   },

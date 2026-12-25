@@ -5,7 +5,7 @@ import { headOn } from './zones.js';
 import { makeMatch, step, order, alive } from './match.js';
 // how long one weapon needs to destroy a target, on average, standing still and head on. by: what fires it. New magazines are counted
 export const fight = (w, target, by) => {
-  const damage = (w.damage[target.armour] || 0) * headOn(w, by, target);
+  const damage = ((target.plane && by.planeDamage) || w.damage[target.armour] || 0) * headOn(w, by, target);
   if (!damage) return null;
   const shots = Math.ceil(target.health / damage);
   // several launchers fire one after another and then load together

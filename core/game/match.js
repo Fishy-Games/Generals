@@ -19,6 +19,7 @@ import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
 import { settle, cover, listening, hearRetreat } from './pin.js';
 import { earn } from './veterans.js';
+import { sites, hearSite } from './airsite.js';
 import { note } from './history.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
@@ -163,6 +164,7 @@ function obey(m, o) {
     hearDrone(m, o) ||
     hearPost(m, o, give) ||
     hearEquip(m, o) ||
+    hearSite(m, o) ||
     !o.ids
   )
     return;
@@ -305,8 +307,9 @@ function look(m) {
     for (const t of m.units) {
       if (t.side === u.side || !out(t) || t.seen[u.side] >= m.t) continue;
       const d = gapTo(u, t);
-      if (d < (T.radar && spec(t).move === 'air' ? T.radar : T.sight) && (d < 25 || T.spy || sightline(m, u, t)))
-        t.seen[u.side] = m.t;
+      // the radar of a building stops without power
+      const radar = T.radar && spec(t).move === 'air' && !(T.house && m.sides[u.side].low);
+      if (d < (radar ? T.radar : T.sight) && (d < 25 || T.spy || sightline(m, u, t))) t.seen[u.side] = m.t;
     }
   }
 }
@@ -736,6 +739,7 @@ export function step(m) {
   care(m);
   drones(m);
   fitOut(m);
+  sites(m);
   for (const u of m.units) {
     const T = spec(u);
     if (T.plane) {
