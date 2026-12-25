@@ -138,7 +138,8 @@ export const give = (m, u, ord) => {
   u.stuck = u.tries = 0;
   m.waiting = m.waiting.filter(w => w !== u.id);
 };
-export const order = (m, side, o) => m.inbox.push({ ...o, side });
+// a saved or watched battle listens in here: replay.js
+export const order = (m, side, o) => (m.tape ? m.tape(side, o) : m.inbox.push({ ...o, side }));
 function obey(m, o) {
   if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids) return;
   let us = o.ids

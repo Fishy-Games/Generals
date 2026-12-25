@@ -1,0 +1,173 @@
+// Saves a battle as its starting number and the orders, and plays it again. No drawing here: main.js, tools/replay.mjs
+// and the test use it.
+// A battle runs in fixed steps from orders alone, so only a person's orders are kept: the computer player gives the same
+// orders again by itself. A file also says which game and which numbers made it, and holds a short mark of the battle
+// every 10 seconds, so it is never played back wrong in silence
+import { LEVELS, DT } from './rules.js';
+import { DATA } from './data.js';
+
+const EVERY = 100, // steps between two marks
+  MOST = { bytes: 8e6, ticks: 216000, orders: 100000, list: 1000, word: 40 };
+
+// FNV-1a: small, and the same everywhere. Not for secrets
+const hash = s => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(16);
+};
+const mark = m =>
+  hash(
+    m.units.map(u => [u.x, u.z, u.turn, u.aim, u.health].join()).join(';') +
+      m.sides.map(s => [s.money, s.oil]).join(';'),
+  );
+// which numbers: data.js as it stands, with any test numbers from the tuning panel. Keys don't change a battle
+const numbers = () => hash(JSON.stringify([DATA.units, DATA.game]));
+// which game: the text of every file the battle's rules are made of, found by following their imports
+let game;
+const version = () =>
+  (game ||= (async () => {
+    const found = new Map(),
+      look = ['./river.js', './enemy.js'].map(f => new URL(f, import.meta.url).href);
+    while (look.length) {
+      const url = look.pop();
+      if (found.has(url) || url.endsWith('/data.js')) continue; // the numbers are told apart by themselves
+      const s = (await read(url)).replace(/\r/g, '');
+      found.set(url, s);
+      for (const [, path] of s.matchAll(/\bfrom\s*['"](\.[^'"]+)['"]/g)) look.push(new URL(path, url).href);
+    }
+    return hash([...found.values()].sort().join());
+  })());
+const read = async url => {
+  if (url.startsWith('file:')) return (await import('node:fs/promises')).readFile(new URL(url), 'utf8');
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`Could not read the game's version (${r.status}). Load the page again.`);
+  return r.text();
+};
+
+// keeps the orders of the person on `side` from the first step on. Call step() before each step of the match
+export function record(m, { seed, side, level }) {
+  const orders = [],
+    marks = [],
+    made = numbers();
+  let spoilt = '',
+    last = null;
+  version().catch(() => {}); // read now, while the files are the ones that are running. save() says if it failed
+  m.tape = (by, o) => {
+    if (by !== side || m.over) return m.inbox.push({ ...o, side: by });
+    // what is played back is exactly what was played: both get the same copy
+    const copy = JSON.parse(JSON.stringify(o));
+    orders.push([m.tick, copy]);
+    m.inbox.push({ ...copy, side: by });
+  };
+  const now = () => ({ ticks: m.tick, end: mark(m) });
+  return {
+    step() {
+      if (m.over) last ||= now();
+      else if (m.tick && m.tick % EVERY === 0) marks.push(mark(m));
+      return '';
+    },
+    spoil(why) {
+      spoilt = `${why}, so it can't be saved.`;
+    },
+    tuned() {
+      if (numbers() !== made) this.spoil('The numbers changed during this battle');
+    },
+    // the file, as words
+    async save() {
+      if (spoilt) throw new Error(spoilt);
+      const file = { battle: 'generals', format: 1, numbers: made, seed, side, level, ...(last || now()) };
+      Object.assign(file, { marks: marks.slice(), orders: orders.slice() });
+      return JSON.stringify({ ...file, game: await version() });
+    },
+  };
+}
+
+// plays a loaded file on a new match with the same starting number. Call step() before each step, as above: it returns ''
+// to carry on, or why the replay stops here
+export function watch(m, file) {
+  let next = 0,
+    stop = '';
+  // the person's orders come from the file, and nobody else can give any for that side
+  m.tape = (by, o) => {
+    if (by !== file.side) m.inbox.push({ ...o, side: by });
+  };
+  const lost = () => {
+    const s = Math.floor(m.tick * DT);
+    return `The replay went out of step at ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, so it stops here. Another browser or computer can do sums a little differently.`;
+  };
+  return {
+    step() {
+      if (stop) return stop;
+      const i = m.tick / EVERY - 1;
+      if (Number.isInteger(i) && i >= 0 && i < file.marks.length && mark(m) !== file.marks[i]) return (stop = lost());
+      if (m.tick === file.ticks && mark(m) !== file.end) return (stop = lost());
+      // once someone has won, the battle runs on for the end screen, as it did when it was played
+      if (m.tick >= file.ticks && !m.over) return (stop = 'The saved battle ends here.');
+      while (next < file.orders.length && file.orders[next][0] <= m.tick)
+        m.inbox.push({ ...structuredClone(file.orders[next++][1]), side: file.side });
+      return '';
+    },
+    tuned() {
+      if (numbers() !== file.numbers) stop = 'The numbers changed, so the replay stops here.';
+    },
+  };
+}
+
+// A file comes from outside. Nothing in it is run, and its size and form are checked before it is used
+const whole = (v, most = 1e9) => Number.isInteger(v) && v >= 0 && v <= most,
+  word = v => typeof v === 'string' && v.length <= MOST.word,
+  list = v => Array.isArray(v) && v.length <= MOST.list,
+  numberList = v => list(v) && v.every(Number.isFinite),
+  plain = v => v === null || typeof v === 'boolean' || Number.isFinite(v) || word(v),
+  // what an order holds. A new kind of order may add names: plain values, numbers and lists of numbers are let through
+  FORM = { kind: word, type: word, ids: numberList, a: numberList, b: numberList, from: whole, target: whole },
+  other = v => plain(v) || (list(v) && v.every(x => Number.isFinite(x) || numberList(x)));
+FORM.index = FORM.site = whole;
+const isOrder = o =>
+  !!o &&
+  typeof o === 'object' &&
+  !Array.isArray(o) &&
+  word(o.kind) &&
+  Object.entries(o).every(([k, v]) => k !== '__proto__' && (Object.hasOwn(FORM, k) ? FORM[k] : other)(v));
+const isBattle = f =>
+  f?.battle === 'generals' &&
+  f.format === 1 &&
+  [f.game, f.numbers, f.seed, f.end].every(word) &&
+  (f.side === 0 || f.side === 1) &&
+  Object.hasOwn(LEVELS, f.level) &&
+  whole(f.ticks, MOST.ticks) &&
+  Array.isArray(f.marks) &&
+  f.marks.length <= MOST.ticks / EVERY &&
+  f.marks.every(word) &&
+  Array.isArray(f.orders) &&
+  f.orders.length <= MOST.orders &&
+  f.orders.every(
+    (e, i) => Array.isArray(e) && whole(e[0], f.ticks) && e[0] >= (i ? f.orders[i - 1][0] : 0) && isOrder(e[1]),
+  );
+// reads a saved battle from a File. Throws with words for the player when it can't be played back right
+export async function load(blob) {
+  if (blob.size > MOST.bytes) throw new Error('That file is too big to be a saved battle.');
+  let f = null;
+  try {
+    f = JSON.parse(await blob.text());
+  } catch (e) {
+    if (!(e instanceof SyntaxError)) throw e;
+  }
+  if (!isBattle(f)) throw new Error("That file isn't a saved battle.");
+  if (f.game !== (await version()))
+    throw new Error('That battle was saved by another version of the game, so it would not play back the same.');
+  if (f.numbers !== numbers())
+    throw new Error(
+      'That battle was saved with other numbers, so it would not play back the same. Look at the tuning panel.',
+    );
+  return f;
+}
+
+// hands the player the file
+export function download(text, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
