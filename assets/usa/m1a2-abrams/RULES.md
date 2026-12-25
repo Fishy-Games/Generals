@@ -25,12 +25,12 @@ Shared rules apply: the camera returns to the command view, and the player selec
 
 ## When a track is hit
 
-In the battle. A hit on the tracks stopping the tank is Decided (the issue). The numbers and details are Proposed.
+In the battle. A hit on the tracks stopping the tank is Decided (the issue). That a shell or missile does it 1 time in 3 was decided on 25 December 2026. The other numbers and details are Proposed.
 
 | Rule | Value | State |
 |---|---|---|
 | Chance | 1 hit in 10 from the front, side or back lands on the tracks. None from above | Proposed |
-| What throws the track | A tank shell or a missile, 1 time in 3 that it lands on the tracks. Machine guns and cannon bursts only scratch it | Proposed |
+| What throws the track | A tank shell or a missile, 1 time in 3 that it lands on the tracks. Machine guns and cannon bursts only scratch it | Decided (25 December 2026) |
 | Stuck | It can't drive or turn its hull, and nothing pushes it. The turret still turns and the guns fire | Proposed |
 | Orders | It keeps a move or attack order, and carries it out when the track is on again | Proposed |
 | What the player sees | "Stuck" over it and on its card, and one message | Proposed |

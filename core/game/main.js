@@ -136,6 +136,7 @@ const HOW = () => [
     'Right click it with engineers. A repair bay is quicker',
     'Tap it with engineers. A repair bay is quicker',
   ],
+  ['A stuck tank', 'Its track is broken. Right click it with engineers', 'Its track is broken. Tap it with engineers'],
   [
     'Repair a vehicle',
     'Select it, then right click a repair bay, or press Repair',
