@@ -256,8 +256,7 @@ Money rules are in [TODO.md](TODO.md), which is newer.
 - **Soldiers can't use that method as it is.** Godot's MultiMesh doesn't play skeletons. 100 squads is 500
   animated soldiers, so distant ones need their movements baked into a texture or played at a lower rate.
   This is untested and may matter more than the tanks.
-- **No licence.** The repo is public without one, so nobody else has clear rights to reuse or contribute.
-  The owner has to choose.
+- **Who owns which contribution.** [LICENSE.md](LICENSE.md) says all rights reserved since 2026-12-25. What the contributors agree between them is not written down yet, and should be before the game is sold.
 - **Scenery in the unit viewer** is about 3.9 million triangles with no lighter versions. The three maps have
   their own, lighter scenery.
 - **The viewer needs the internet:** three.js and the font load from outside.
