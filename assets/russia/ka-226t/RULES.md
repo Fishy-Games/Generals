@@ -15,6 +15,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Members | 1 helicopter, no squad of its own | Proposed |
 | Seats | Inside: two rows of 3 behind the pilots, facing forward | Proposed |
 | Getting on and off | On the ground, through the sliding doors on both sides at once. As fast as the Little Bird | Proposed |
+| Radar | Doesn't show at once: it appears on the enemy's small map, and to his radar vehicles, 5 seconds after they first pick it up. Time to get in and out before he knows | Decided |
+| Seen by eye | Enemy units close enough to see it without radar can shoot at it straight away | Proposed |
+| Out of sight again | Once the enemy has lost it, the next time takes 5 seconds again | Proposed |
 | Weapons | None | Proposed |
 | Speed | 40, the same as the Little Bird. The real one is slower, but both sides have to be equal | Proposed |
 | Health | 250, the same as the Little Bird. The Mi-8 has 500 | Proposed |
