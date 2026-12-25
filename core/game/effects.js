@@ -381,6 +381,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
   function weld(x, y, z, nx, nz, dt) {
     if (B0.set(x, y, z).distanceTo(seat) > 320) return;
     arc += dt;
+    // the further away, the bigger, or nobody would see it from the command view
+    const far = Math.min(3, Math.max(1, B0.distanceTo(seat) / 38));
     const every = low ? 0.07 : 0.035;
     while (arc >= every) {
       arc -= every;
@@ -393,23 +395,27 @@ export function makeEffects({ scene, low, ground, overlay }) {
         g: 3.4 * k,
         b: 5 * k,
         a: 0.95,
-        size: R(0.7, 1.5),
+        size: R(1.1, 2) * far,
         life: 0.07,
         grow: 1,
       });
-      for (let i = 0; i < (low ? 1 : 3); i++)
-        fire.add({
+      for (let i = 0; i < (low ? 5 : 7); i++)
+        smoke.add({
+          hot: 1,
+          r: 3.4,
+          g: 0,
+          b: 0,
           x,
           y,
           z,
-          vx: nx * R(0.1, 1.1) + R(-1.1, 1.1),
-          vy: R(0.2, 2.4),
-          vz: nz * R(0.1, 1.1) + R(-1.1, 1.1),
+          vx: nx * R(0.3, 2.6) + R(-2.4, 2.4),
+          vy: R(0.8, 5.2),
+          vz: nz * R(0.3, 2.6) + R(-2.4, 2.4),
           rise: -9,
           drag: 0.4,
           a: 1,
-          size: R(0.1, 0.2),
-          life: R(0.35, 0.75),
+          size: R(0.2, 0.38) * far,
+          life: R(0.4, 1),
           grow: 0.5,
         });
       if (R() < 0.12)

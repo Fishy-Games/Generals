@@ -8,7 +8,7 @@ export async function test(say=()=>{}){fakeCanvas();const er=[],ok=(c,m)=>c||er.
     lighten(o,[4200,700]);ok(o.light[0].body.index.count/3<=5000&&o.light[1].body.index.count/3<=800,'the lighter mechanics are heavier than AGENTS.md says');
     const bay=(await UNITS[SPECS[side].repair.ids[side]]()).build(),plan=bay.crew;
     for(const type of Object.keys(SPECS[side]).filter(t=>SPECS[side][t].move==='vehicle')){const id=SPECS[side][type].ids[side],v=await UNITS[id](),car=v.build();
-      for(const part of[.02,.5,.85,.93,.98]){
+      for(const part of[.02,.3,.38,.5,.85,.93,.98]){
         // the same repair twice: with mechanics and without. ready() only looks
         const run=watch=>{const m=riverMatch({seed:'mechanics',money:50000}),c=m.units.find(q=>q.side===side),h=spawn(m,{side,type:'repair',x:c.x+(side?-60:60),z:c.z+(side?70:-70),turn:0});m.nav.block(h.x,h.z,...SPECS[side].repair.house,0,h.id);const[x,z]=at(h,34,0),q=spawn(m,{side,type,x,z,turn:Math.PI});q.health*=part;order(m,side,{kind:'mend',ids:[q.id],target:h.id});
           let stood=0,left=0;const all=()=>m.units.map(e=>[e.x,e.z,e.health,e.turn].join()).join()+m.sides.map(s=>s.money);const log=[];while(m.t<110){step(m);if(h.guest===q.id&&h.open>0&&!q.legs?.length&&!q.leaving)stood||=m.t;else if(stood&&!left)left=m.t;watch?.(m,h,q,stood,left);if(m.t%5<.05)log.push(all())}return{log:log.join('|'),took:left-stood}};
@@ -18,7 +18,7 @@ export async function test(say=()=>{}){fakeCanvas();const er=[],ok=(c,m)=>c||er.
           c.men.forEach((w,i)=>{const p=w.u.root.position;if(w.works)worked[i]+=.1;if(p.z-plan.lane[1]<v.meta.size.width/2+.3&&w.s>0)inWay++;for(const e of c.men)if(e!==w)close=Math.min(close,p.distanceTo(e.u.root.position));furthest=Math.max(furthest,w.s);if(left&&m.t-left<.15&&w.go)late++;
             // out of the lane when the vehicle begins to move
             if(left&&m.t-left<.15&&!c.quick){const k=plan.out[plan.clear];if(w.s>w.S[clearAt(w,k)]+.4)late++}})});
-        const b=run();ok(a.log===b.log,`${id}: the match changes when somebody watches the mechanics`);ok(!inWay,`${id}: a mechanic stands in the vehicle's way ${inWay} times`);ok(close>.55,`${id}: two mechanics are ${close.toFixed(2)} m apart`);ok(furthest>3,`${id} at ${part*100}%: nobody came out`);if(a.took>4)ok(worked.some(w=>w>1),`${id} at ${part*100}%: somebody came out, but nobody worked`);ok(!late,`${id} at ${part*100}%: a mechanic is still beside it when it drives off`);
+        const b=run();ok(a.log===b.log,`${id}: the match changes when somebody watches the mechanics`);ok(!inWay,`${id}: a mechanic stands in the vehicle's way ${inWay} times`);ok(close>.55,`${id}: two mechanics are ${close.toFixed(2)} m apart`);ok(furthest>3,`${id} at ${part*100}%: nobody came out`);if(a.took>4)ok(worked.every(w=>w>1),`${id} at ${part*100}%: not all three worked: ${worked.map(w=>w.toFixed(0))} seconds`);ok(!late,`${id} at ${part*100}%: a mechanic is still beside it when it drives off`);
         if(part<.1)ok(worked.every(w=>w>4),`${id}: the mechanics worked only ${worked.map(w=>w.toFixed(0))} seconds`);ok(!c.out,`${id}: the mechanics did not go home`);if(part<1&&part>.02)ok(Math.abs(a.took-(1-part)*MEND.full)<2,`${id}: a repair from ${part*100}% took ${a.took.toFixed(0)} seconds`);
         say(id,part,'took',a.took.toFixed(1),'worked',worked.map(w=>w.toFixed(0)).join(),'closest',close.toFixed(2))}}}
   return er}
