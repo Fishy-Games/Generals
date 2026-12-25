@@ -100,6 +100,7 @@ const LEVERS = {
   giant: ['gear', 'bays'],
   airfield: ['doors'],
   repair: ['doors', 'along', 'across', 'hook'],
+  sam: ['doors'],
 };
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
 function pieces(u, type) {
@@ -116,8 +117,8 @@ function pieces(u, type) {
         wide: new THREE.Box3().setFromObject(r.node).getSize(new V()).y,
       });
   }
-  // the aerial of a base radar turns as fast as the real one
-  if (type === 'radar')
+  // the aerial of a base radar turns as fast as the real one, and so does the search radar of an air defence site
+  if (type === 'radar' || type === 'sam')
     for (const r of u.radars) nodes.push({ node: r.node, axis: UP, speed: r.speed, pace: 1, share: 0.2 });
   if (u.turret && type !== 'heli') nodes.push({ node: u.turret, turret: true, axis: UP });
   for (const r of u.rotors || [])
@@ -145,7 +146,22 @@ function pieces(u, type) {
   for (const n of doors) nodes.push({ node: n, share: 0.04, when: u => !(u.open > 0) });
   // hinged parts, each with the hinges it hangs on, outermost first. An airfield's hangars come and go as it grows
   if (levers) {
-    const turns = u.moving.filter(m => levers.some(c => c in m.moves)),
+    const turns = u.moving
+        .filter(m => levers.some(c => c in m.moves))
+        // an air defence site turns these to what it aims at, not by the doors lever of the viewer
+        .map(m =>
+          type === 'sam' && /turntable|engagement_radar/.test(m.name)
+            ? {
+                ...m,
+                moves: {
+                  aim: [
+                    [-180, -180],
+                    [180, 180],
+                  ],
+                },
+              }
+            : m,
+        ),
       at = new Map(turns.map(m => [m.node, m]));
     if (type === 'airfield')
       for (const g of new Set(Object.values(u.states).flat()))
@@ -177,7 +193,8 @@ function pieces(u, type) {
         node: m.node,
         chain,
         slot,
-        share: type === 'repair' ? 0 : type === 'airfield' ? 0.006 : type === 'carrier' ? 0.05 : 0.022,
+        share:
+          type === 'repair' || type === 'sam' ? 0 : type === 'airfield' ? 0.006 : type === 'carrier' ? 0.05 : 0.022,
         ...(group ? { when: h => !u.states[STATES[h.size || 0]].includes(group) } : {}),
       });
     }
@@ -423,6 +440,15 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       u.root.updateMatrixWorld(true);
       K.feet = T.move === 'vehicle' ? feet(u) : null;
       K.muzzle = u.muzzle ? new V().setFromMatrixPosition(u.muzzle.matrixWorld) : new V(0, 6, 0);
+      // missiles leave from the raised launcher
+      if (type === 'sam') {
+        setMoving(u.moving, { doors: 1 });
+        u.root.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(u.root.getObjectByName('launcher'));
+        K.muzzle.set((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2);
+        setMoving(u.moving, {});
+        u.root.updateMatrixWorld(true);
+      }
       K.job = u.job;
       K.pieces = ps.map((p, k) => {
         let parts = p.parts;
@@ -516,6 +542,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       'radar',
       'drone',
       'post',
+      'sam',
       'airfield',
       'jet',
       'giant',
@@ -648,7 +675,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           ? { doors: u.door || 0 }
           : TYPES[u.type].plane
             ? { gear: l.gear || 0, bays: l.bays || 0 }
-            : l.job || NONE;
+            : u.type === 'sam'
+              ? { doors: l.job?.doors || 0, aim: (wrap(l.aim - l.turn) * 180) / Math.PI }
+              : l.job || NONE;
   // where a plane is and how it lies in the air. On and just above its airfield it follows the concrete, higher up the ground below
   function plane(u, l, x, z, turn, dt, part) {
     const T = spec(u),
@@ -863,6 +892,13 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.y = l.gy + l.up;
       }
       const works = K?.ready && K.job && u.built !== 0 && !(u.built < 1) && mending(u, l, K, dt);
+      // the launcher of an air defence site stands up while it has something to shoot at
+      if (u.type === 'sam') {
+        const s = (l.job ||= { doors: 0 }),
+          was = s.doors;
+        ease(s, 'doors', on && u.target ? 1 : 0, dt, 2);
+        if (s.doors !== was || u.target) moving = true;
+      }
       l.seen = (u.side === side || (on ? visible(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
       if (!K?.ready || !l.seen || gone) {
         l.shown = false;
@@ -984,7 +1020,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       }
       if (on && (u.speed || (T.move === 'air' && !T.plane) || u.door > 0)) moving = true;
       l.run += u.speed * dt;
-      if (u.type !== 'radar') l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
+      if (u.type !== 'radar' && u.type !== 'sam') l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
       else if (on && u.built !== 0 && !(u.built < 1) && !match.sides[u.side].low) {
         l.spin += dt;
         if (!lod) moving = true;
