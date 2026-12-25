@@ -221,6 +221,17 @@ export const TYPES = {
     sends: 'drone',
     one: true,
   },
+  // only shoots at aircraft: airsite.js. most: how many a side can have
+  sam: {
+    ...house('Air Defence Site', 'air-defence-site', 'sam', [16.2, 13.9]),
+    name: ['Patriot Site', 'S-400 Site'],
+    role: 'Shoots down aircraft',
+    needs: ['power'],
+    makes: [],
+    most: 3,
+    good: 'Helicopters, planes and drones',
+    weak: 'Soldiers, tanks and everything on the ground',
+  },
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the
   // start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield: {

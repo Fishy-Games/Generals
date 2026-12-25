@@ -14,6 +14,7 @@ import { hearMend, mend } from './repair.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
+import { sites, hearSite } from './airsite.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -140,7 +141,7 @@ export const give = (m, u, ord) => {
 };
 export const order = (m, side, o) => m.inbox.push({ ...o, side });
 function obey(m, o) {
-  if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids) return;
+  if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || hearSite(m, o) || !o.ids) return;
   let us = o.ids
     .map(id => m.byId.get(id))
     .filter(u => u && u.side === o.side && alive(u) && spec(u).move && !spec(u).spy);
@@ -279,8 +280,9 @@ function look(m) {
     for (const t of m.units) {
       if (t.side === u.side || !out(t) || t.seen[u.side] >= m.t) continue;
       const d = gapTo(u, t);
-      if (d < (T.radar && spec(t).move === 'air' ? T.radar : T.sight) && (d < 25 || T.spy || sightline(m, u, t)))
-        t.seen[u.side] = m.t;
+      // the radar of a building stops without power
+      const radar = T.radar && spec(t).move === 'air' && !(T.house && m.sides[u.side].low);
+      if (d < (radar ? T.radar : T.sight) && (d < 25 || T.spy || sightline(m, u, t))) t.seen[u.side] = m.t;
     }
   }
 }
@@ -695,6 +697,7 @@ export function step(m) {
   route(m);
   run(m);
   drones(m);
+  sites(m);
   for (const u of m.units) {
     const T = spec(u);
     if (T.plane) {

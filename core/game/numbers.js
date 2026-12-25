@@ -36,6 +36,11 @@ export const FIELDS = {
   oil: ['Price in oil', 'oil', 0, 50000, 50, 'Paid when it is ordered, on top of the supplies'],
   time: ['Time to make', 's', 1, 600, 1, 'With enough power'],
   power: ['Power', '', -50, 50, 1, 'Above 0 makes power, below 0 uses it'],
+  closest: ['Closest range', 'm', 0, 500, 10, 'It cannot fire at an aircraft nearer than this'],
+  lock: ['Lock-on time', 's', 0, 20, 0.5, 'Before the first missile at each aircraft. The pilot is warned'],
+  load: ['Loading new missiles', 's', 1, 600, 1, 'For all of them, at no cost'],
+  planeDamage: ['Damage to planes', '', 1, 20000, 10, 'What one missile takes off a jet or a heavy plane'],
+  damagedRange: ['Range when damaged', 'm', 1, 4000, 5, 'Below half health its radar reaches no further than this'],
 };
 export const WEAPON = {
   range: ['Range', 'm', 1, 4000, 5, 'The furthest it can hit. Fired at something further away, the shot falls short'],

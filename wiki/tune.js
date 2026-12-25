@@ -368,7 +368,19 @@ const worth = u => u.cost + (u.oil || 0);
 function unitPage(id) {
   const u = WAS.units[id],
     o = INFO[id].twin,
-    basic = ['health', 'armour', 'men', 'sight', 'radar', 'seats'],
+    basic = [
+      'health',
+      'armour',
+      'men',
+      'sight',
+      'radar',
+      'seats',
+      'closest',
+      'lock',
+      'load',
+      'planeDamage',
+      'damagedRange',
+    ],
     going = ['speed', 'accel', 'turn', 'turret', 'fuel', 'height'],
     pay = ['cost', 'oil', 'time', 'power'],
     some = l =>

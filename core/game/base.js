@@ -194,6 +194,8 @@ export function lacks(m, side, type, h) {
   }
   if ((type === 'centre' || TYPES[type]?.one) && houses(m, side).some(h => h.type === type))
     return 'You already have one';
+  if (TYPES[type]?.most <= houses(m, side).filter(h => h.type === type).length)
+    return `You can have ${TYPES[type].most} at most`;
   for (const n of T.needs || []) if (!owns(m, side, n)) return `Build a ${TYPES[n].name[side].toLowerCase()} first`;
   const no = S.money < T.cost,
     dry = S.oil < (T.oil || 0);
