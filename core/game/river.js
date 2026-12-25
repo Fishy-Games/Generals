@@ -12,13 +12,14 @@ import {
   plotGap,
   propGap,
   roadGap,
+  siteGap,
   along,
   ahead,
   riverAt,
 } from '../map/river/land.js';
 import { barred, WRECKS, SIZES } from '../map/river/dress.js';
 import { ROOM } from '../map/river/paths.js';
-import { STEP, N, vehicle, soldier, road } from '../map/river/grid.js';
+import { STEP, N, vehicle, soldier, road, trees } from '../map/river/grid.js';
 import { makeNav, unpack } from './nav.js';
 import { makeMatch } from './match.js';
 import { START } from './rules.js';
@@ -44,6 +45,29 @@ const obstacles = [...WRECKS, ...PROPS.filter(p => SIZES[p.id])].flatMap(w => {
   }
   return o;
 });
+const wood = unpack(trees, N); // the squares a tree stands in
+// is the map clear r metres each way, for a helicopter to set down? No river bed, house, wall, wreck, supplies or tree
+function open(x, z, r) {
+  if (
+    Math.max(Math.abs(x), Math.abs(z)) > SIZE / 2 - 25 ||
+    Math.abs(ahead(x, z) - riverAt(along(x, z))) < RIVER.top + r ||
+    (Math.abs(along(x, z)) < BRIDGE.wide && Math.abs(ahead(x, z)) < BRIDGE.half + r) ||
+    plotGap(x, z) < r ||
+    propGap(x, z) < r ||
+    siteGap(x, z) < r ||
+    barred(x, z, x, z, r) ||
+    obstacles.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r)
+  )
+    return false;
+  // a trunk can stand anywhere in its square, so up to 3.6 m from the middle of it
+  const cell = v => Math.max(0, Math.min(N - 1, Math.floor((v + SIZE / 2) / STEP))),
+    mid = i => (i + 0.5) * STEP - SIZE / 2,
+    near = r + 3.6;
+  for (let j = cell(z - near); j <= cell(z + near); j++)
+    for (let i = cell(x - near); i <= cell(x + near); i++)
+      if (wood[j * N + i] && Math.hypot(mid(i) - x, mid(j) - z) < near) return false;
+  return true;
+}
 export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } = {}) {
   const nav = makeNav({
     size: SIZE,
@@ -106,6 +130,7 @@ export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } =
     height,
     tall,
     ground,
+    open,
     obstacles,
     random: seeded(seed),
   });

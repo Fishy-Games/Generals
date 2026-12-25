@@ -485,7 +485,7 @@ In the battle since 2026-12-25. The code is in `core/game/kit.js`, and `tools/ro
 
 ## Planes, passengers and standing orders
 
-In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js` and `duty.js`. `tools/orders.mjs` tests it.
+In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`, `duty.js` and `lift.js`. `tools/orders.mjs` and `tools/lift.mjs` test it.
 
 - **Decided:** soldiers get in and out of vehicles, planes take off from and land at the airfield, and units can patrol between two points, circle an area or guard something.
 - **A plane rolls along lines** laid on the airfield's own plan, `core/base-airfield.js`, so it goes where the paint is. In the air it always moves forward and turns at the rate in `data.js`. It comes home along a circle that touches the line of the runway, which works from any direction.
@@ -494,6 +494,7 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **The airfield takes all of its ground at once,** 99 by 151 m, so an upgrade can never be blocked. Both bases have level ground for it.
 - **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
+- **Proposed:** the Black Hawk and the Mi-8 carry one squad each and have no weapons yet. They land only on flat, open ground. A squad inside one is lost when it is shot down in the air. The computer player doesn't build them yet.
 
 ## Climbing in and out
 

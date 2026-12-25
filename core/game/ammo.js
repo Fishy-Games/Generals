@@ -8,7 +8,7 @@ import { on, quiet, HELISPOT } from './planes.js';
 import { gives, ready as stocked, beside, charge } from './aid.js';
 const { hypot, floor, min, max, cos, sin, sign, abs } = Math;
 const REACH = 20; // metres from a supply point or a building within which a unit gets ammunition
-const CLIMB = 7; // metres a second, up and down
+export const CLIMB = 7; // metres a second, up and down
 const WAIT = 36; // how far from the pad helicopters hover
 const air = u => spec(u).move === 'air',
   ready = (w, left) => min(loads(w), floor(left));

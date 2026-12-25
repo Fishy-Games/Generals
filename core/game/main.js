@@ -189,11 +189,11 @@ const HOW = () => [
     'Guard, then tap a place, a building or one of your units',
   ],
   [
-    'Get into a carrier',
+    'Get into a carrier or helicopter',
     `Right click it with soldiers selected, or press ${cap('load')}`,
     'Select soldiers, then Load',
   ],
-  ['Get out', cap('unload'), 'Select the carrier or building, then Unload'],
+  ['Get out', cap('unload'), 'Select the carrier, helicopter or building, then Unload'],
   [
     'Planes',
     `Click the airfield, then a plane. It takes off when you give it an order. ${cap('home')} calls it back`,
@@ -796,7 +796,7 @@ function cards() {
   if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
   if (hurt) act('Repair', 'Send the damaged vehicles to a repair bay', 'mend');
   if (sick) act('Heal', 'Send the hurt soldiers to the field hospital', 'treat');
-  if (can.load) act('Load', 'Get into the nearest carrier', 'load');
+  if (can.load) act('Load', 'Get into the nearest carrier or transport helicopter', 'load');
   if (can.unload) act('Unload', 'Let the soldiers out', 'unload');
   if (can.home) act('Return', 'Fly home and land', 'home');
   if (one) {
