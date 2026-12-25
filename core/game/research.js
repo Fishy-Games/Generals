@@ -19,3 +19,7 @@ export function barred(m,side,id){const[l,n]=cut(id);if(LINES[l].waits)return LI
 const lineFor=u=>Object.keys(LINES).find(l=>LINES[l].armour.includes(spec(u).armour));
 export const through=(m,u)=>{const l=lineFor(u),n=l?level(m,u.side,l):0;return n?1-UPGRADES[l+n].less:1};
 export const armourLevel=(m,u)=>{const l=lineFor(u);return l?level(m,u.side,l):0};
+// for the computer player: which armour helps this army most, and by how much more than the units it could buy instead. 10% less damage is like a ninth more army.
+// The army counts twice, because the units that replace it later get the armour too
+export const worthMost=(m,side,army)=>Object.keys(LINES).filter(l=>!LINES[l].waits).map(l=>{const id=next(m,side,l);if(!id)return[null,-Infinity];
+  const n=level(m,side,l),had=n?UPGRADES[l+n].less:0,mine=army.filter(u=>lineFor(u)===l).reduce((c,u)=>c+spec(u).cost,0);return[id,2*mine*((1-had)/(1-UPGRADES[id].less)-1)-UPGRADES[id].cost]}).sort((a,b)=>b[1]-a[1])[0];

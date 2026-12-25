@@ -381,6 +381,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **An upgrade counts for the whole side,** also for units made later. Armour takes 10%, 20% or 30% off the damage. Vehicles means tanks and every other vehicle together.
+- **Research is a real choice, not a cheap extra.** The owner doesn't want it easy (2026-12-25), and between two people it can be worth something else than between two computer players. So battles of the computer against itself don't set these prices. It only researches when its army is large enough to make it worth the money.
 - **It comes after the war factory,** so it doesn't change the first minutes of a battle. All prices are in supplies, because oil is needed for tanks.
 - **The two look different on purpose.** The American one has a long gas gun that fires into a target tank, the Russian one a steel sphere for test blasts. The halls beside them have the same plan.
 - **Fence levels are shown but not sold** until engineers can build fences. `waits` in `core/game/research.js` is the switch.
