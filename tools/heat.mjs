@@ -24,7 +24,7 @@ export async function test() {
       heat = makeHeat({ group, soft: low ? null : new THREE.Scene(), bend, low, ground: () => 0, puff: (...p) => puffs.push(p), R: (a = 1, b) => (b === undefined ? a / 2 : (a + b) / 2) }),
       u = { id: 7, type, side, health: 100, x: 0, z: 0, alt: 34, speed: SPECS[side][type].speed, turn: 0, target: 0, ...set },
       m = { units: [u], flying, byId: new Map([[7, u]]) },
-      l = { shown: true, d: 120, bank, m: new THREE.Matrix4() },
+      l = { shown: true, d: 90, bank, m: new THREE.Matrix4() },
       top = { flames: 0, lines: 0, flares: 0, air: 0 };
     const before = JSON.stringify(u);
     for (let t = 0; t < seconds; t += 1 / 30) {

@@ -164,7 +164,7 @@ export function makeHeat({ group, soft, bend, low, ground, puff, R }) {
         blendDst: THREE.OneFactor,
         uniforms: { uH: { value: 800 }, uT: { value: 0 }, uWide: { value: 1 }, ...seen() },
         vertexShader:
-          'varying float reach;' + POINT + 'reach=projectionMatrix[1][1]*.5/max(6.,far)*smoothstep(140.,90.,far);}',
+          'varying float reach;' + POINT + 'reach=projectionMatrix[1][1]*.5/max(6.,far)*smoothstep(100.,65.,far);}',
         fragmentShader: `${FADE + CLEAR}uniform float uT,uWide;varying float much,seed,far,reach;
           float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
           void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);if(r>1.)discard;vec2 p=q*4.5+vec2(seed*7.3,seed*3.1+uT*5.);
@@ -374,7 +374,7 @@ export function makeHeat({ group, soft, bend, low, ground, puff, R }) {
             }
             // from the command view it is too small to see, so it is left out there. Hot air: spots along the way it
             // blows, larger and weaker further out. They drift along, so it never stands still
-            if (air && l.d < 140) {
+            if (air && l.d < 100) {
               const many = l.d < 160 ? 6 : 3,
                 push = E.flame ? 0.4 + 0.6 * s.b : hard ? 1 : 0.7;
               for (let k = 0; k < many; k++) {
