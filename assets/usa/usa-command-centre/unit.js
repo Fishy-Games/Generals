@@ -3,9 +3,8 @@
 // bolted armour panels, a workshop bay with a bi-fold door, a watch room with slanted glass and armoured flaps, 20-foot container
 // shelters, a panelled radome, a satellite terminal, earth-filled wire baskets, cast blast walls, field generators and netting.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET,FELT,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -16,7 +15,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:26,look:4.1,soft:2.2},
   sources:['https://www.rheinmetall.com/en/products/mobile-functional-spaces-and-shelters/zeppelin-shelter?utm_id=17388364','https://www.mod-sales.com/stock/hesco-concertainer-mil-1','https://unicat.msf.org/cat/product/71108?page=133','https://en.wikipedia.org/wiki/Hesco_bastion'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real building. The container shelter (6.06 x 2.44 x 2.59 m) and the earth baskets (1.37 m high, 1.06 m deep) follow published sizes. Everything else is our own estimate',
     'Only the workshop bay behind the big door has an inside. The other rooms are closed, with dark glass',
     'The doors for people, the window flaps and the stairs do not move',
@@ -24,8 +23,8 @@ export const meta={
     'The flag and the netting do not move in the wind',
     'No damaged or half-built version yet']
 };
-const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,ROOF=K.shade(MAT.headLight,.46,{r:.96,p:.6}),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,onWall,CONCRETE,CONCRETE_DARK,LAMP}=K,{PI}=Math,NAVY=shade(GLASS,2.0,{r:.95,m:0}),STRIPE=shade(RED,1.25,{r:.95}),CLOTHWHITE=shade(WHT,.85,{r:.95});
+const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,ROOF=on(K.shade(MAT.headLight,.46,{r:.96,p:.6}),FELT),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const {shade,onWall,LAMP}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI}=Math,SACK=on(K.SANDBAG,CANVAS),NAVY=shade(GLASS,2.0,{r:.95,m:0}),STRIPE=shade(RED,1.25,{r:.95}),CLOTHWHITE=shade(WHT,.85,{r:.95});
 
 // ---------- the main sizes
 const S=.16;                                          // top of the slab
@@ -164,9 +163,9 @@ function yard(b){
   b.at(2.1,S,6.15);b.box(0,.05,0,1.5,.10,1.5,.02,CONCRETE_DARK);for(let i=0;i<3;i++){const a=i/3*2*PI+.4;b.bar([Math.cos(a)*.66,.12,Math.sin(a)*.66],[0,.80,0],.035,TAN2,8);b.post(Math.cos(a)*.66,.10,Math.sin(a)*.66,.10,.03,DARK,12)}b.post(0,.10,0,.11,1.0,TAN,18,.01);b.box(0,1.16,0,.34,.24,.34,.02,TAN2);b.box(-.32,.62,.05,.26,.42,.40,.02,TAN);
   b.at(.10,1.62,0,0,-.55,.62);K.dish(b,1.2,shade(WHT,.72,{r:.6,p:.3}),TAN2);b.box(-.62,0,0,.24,.34,.34,.02,TAN2);b.pop();b.pop();K.line(b,[[1.8,S+.03,6.1],[1.2,S+.03,5.2],[1.1,S+.03,Z1+.15]],.024,RUB,6);
   // guard post of sandbags with its roof on poles
-  K.sandbags(b,[[5.0,4.9],[7.9,4.9],[7.9,7.6],[5.0,7.6]],8,{y:S,seed:3});for(const[x,z]of[[5.2,5.25],[7.55,5.25],[7.55,7.25],[5.2,7.25]])b.box(x,S+1.25,z,.09,2.5,.09,.008,shade(CANV,.62));
+  K.sandbags(b,[[5.0,4.9],[7.9,4.9],[7.9,7.6],[5.0,7.6]],8,{y:S,seed:3,mat:SACK});for(const[x,z]of[[5.2,5.25],[7.55,5.25],[7.55,7.25],[5.2,7.25]])b.box(x,S+1.25,z,.09,2.5,.09,.008,shade(CANV,.62));
   for(const z of[5.25,7.25])b.box(6.38,S+2.52,z,2.9,.12,.08,.008,shade(CANV,.55));for(let i=0;i<13;i++)b.at(5.02+i*.226,S+2.62+(i%2)*.012,6.25,0,0,(i%2?1:-1)*.05).box(0,0,0,.24,.022,2.75,.004,shade(TAN2,.86+.05*(i%3))).pop();
-  K.sandbags(b,[[5.15,5.3],[7.6,5.3]],1,{y:S+2.64,seed:8});K.sandbags(b,[[5.15,7.2],[7.6,7.2]],1,{y:S+2.64,seed:5});b.at(7.0,S,5.7);K.crate(b,.6,.4,.42,OLV);b.pop();b.at(5.7,S,7.05);K.crate(b,.7,.36,.40,CAN2);b.pop();
+  K.sandbags(b,[[5.15,5.3],[7.6,5.3]],1,{y:S+2.64,seed:8,mat:SACK});K.sandbags(b,[[5.15,7.2],[7.6,7.2]],1,{y:S+2.64,seed:5,mat:SACK});b.at(7.0,S,5.7);K.crate(b,.6,.4,.42,OLV);b.pop();b.at(5.7,S,7.05);K.crate(b,.7,.36,.40,CAN2);b.pop();
   // stores beside the stairs and behind the blast walls
   for(const[x,z,w,h,d,m,y,r]of[[-.6,6.2,1.1,.62,.75,OLV,0,.05],[-.55,6.2,.9,.44,.6,CAN2,.62,-.1],[-1.8,6.3,.9,.7,.8,TAN2,0,-.08],[3.3,-6.9,1.2,.7,.8,OLV,0,.1],[4.6,-7.0,1.0,.6,.7,CAN2,0,-.06],[3.35,-6.9,1.0,.45,.6,OLV,.7,.02]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const[x,z]of[[5.9,-7.2],[6.55,-7.05],[6.2,-6.5]])K.barrel(b,x,S,z,OLV);for(let i=0;i<4;i++){b.at(.6+i*.02,S,4.95+i*.20);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
@@ -194,12 +193,12 @@ function radar(){const b=new Builder();b.at(0,TOP+1.16,0);
   for(const z of[-.95,-.45,.45,.95])b.bar([-.05,.30,z*.25],[.12,.36+Math.abs(z)*.2,z],.016,TAN2,5);b.bar([.05,.22,0],[.72,.36,0],.022,TAN2,6);b.box(.74,.42,0,.10,.10,.40,.015,DARK);b.pop();return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['block',block],['upper_floor',upper],['workshop',bay],['roof_kit',roofs],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('container',shape(b=>K.shelter(b,TAN,TAN2)),[[-6.67,S+.14,4.72],[-8.5,S+.14,-1.7,PI/2]]);
-  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-10.45,S,-5.7,PI/2],[-10.45,S,-.12,PI/2],[-10.45,S,5.46,PI/2],[-10.45,S+1.40,-5.6,PI/2],[-10.45,S+1.40,0,PI/2],[-7.1,S,8.02],[-1.52,S,8.02,PI],[-7.1,S,-8.02],[-1.52,S,-8.02,PI],[-7.0,S+1.40,-8.02,PI]]);
+  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2,lip:true})),[[-10.45,S,-5.7,PI/2],[-10.45,S,-.12,PI/2],[-10.45,S,5.46,PI/2],[-10.45,S+1.40,-5.6,PI/2],[-10.45,S+1.40,0,PI/2],[-7.1,S,8.02],[-1.52,S,8.02,PI],[-7.1,S,-8.02],[-1.52,S,-8.02,PI],[-7.0,S+1.40,-8.02,PI]]);
   copies('blast_wall',shape(b=>K.blastWall(b)),[[4.62,S-.02,-7.98],[6.13,S-.02,-7.98],[7.64,S-.02,-7.98]]);
   copies('air_conditioner',shape(b=>{b.at(0,RF,0);K.acUnit(b,TAN,TAN2);b.pop()}),[[-6.25,0,-2.9,-PI/2],[-6.25,0,-1.5,-PI/2],[-4.6,TOP-RF,.95,0],[-5.6,S+2.75-RF,4.9,0],[-4.3,S+2.75-RF,4.9,0],[.55,TOP-RF,-.55-1.4,PI/2]]);
   copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-5.4,S,-6.75,PI],[-1.5,S,-6.75,PI],[-7.2,S,6.75]]);
@@ -217,4 +216,4 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('HQ',.95,.62,UX1+.0465,4.98,-1.6,PI/2,3);put('HQ',.95,.62,UX0-.0465,6.5,-3.85,-PI/2,5);put('01',.62,.42,X1+.0465,2.95,2.17,PI/2,7);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.6,0,DZ);root.add(spawn);centre();
-  return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.9}]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.9}]}}
