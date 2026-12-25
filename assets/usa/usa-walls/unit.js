@@ -2,9 +2,8 @@
 // Our own design, put together from real things found round bases: precast blast walls shaped like an upside-down T, earth-filled wire
 // baskets two high, coiled wire, a sandbag firing line and a double steel gate between concrete-footed posts.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as W from '../../../core/base-walls.js';
 
@@ -16,7 +15,7 @@ export const meta={
   shelter:[0,-5],                // no running gear to keep dark
   view:{close:21,look:1.7,soft:1.6},
   sources:['https://en.wikipedia.org/wiki/Bremer_wall','https://en.wikipedia.org/wiki/Hesco_bastion','https://www.mod-sales.com/stock/hesco-concertainer-mil-1'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'An original layout, not a real base. Real walls of this kind are often 3.66 m high. These are 3 m, so units behind them can still be seen',
     'The earth-filled baskets are 1.00 m a cell instead of 1.06 m, so that four of them make exactly one 4 m piece',
     'Every piece of one kind is the same shape, with the same stains. Turning a wall piece half way round hides the repeat',
@@ -25,7 +24,7 @@ export const meta={
     'No damaged or broken versions yet']
 };
 const TAN=K.still(PAINT.usa.main,.6),TAN2=K.still(PAINT.usa.dark,.7),{fitting:DARK,steel:STEEL,hole:HOLE,headLight:WHT,brass:BRASS,canvas:CANV}=MAT,{shade,mix}=K,{PI}=Math;
-const CAST=mix(K.CONCRETE,TAN,.42,{r:.95,p:.42}),CAST2=shade(CAST,.9),D=W.DEEP,H=3;
+const CAST=on(mix(K.CONCRETE,TAN,.42,{r:.95,p:.42}),CAST_SHEET),CAST2=shade(CAST,.9),D=W.DEEP,H=3;
 // the upside-down T: a wide foot and a thin wall
 const T=(h=H)=>[[-.55,D],[.55,D],[.55,.18],[.17,.52],[.10,h],[-.10,h],[-.17,.52],[-.55,.18]];
 const run=(b,z0,z1,mat,h0=H,h1=H)=>b.loft(T(h0).map(([x,y])=>[x,y,z0]),T(h1).map(([x,y])=>[x,y,z1]),.018,mat);
@@ -39,8 +38,8 @@ const PIECES={
   wall_corner:[1.2,b=>{const a=T().map(([u,y])=>[u,y,-.6]),m=T().map(([u,y])=>[u,y,u]),c=T().map(([u,y])=>[-.6,y,u]);b.loft(a,m,.012,CAST);b.loft(m,c,.012,CAST);
     for(let k=0;k<2;k++){b.at(0,0,0,0,k?PI/2:0,0);W.coil(b,-.6,0,H+.22,.23,2);b.pop()}b.box(0,H+.22,0,.05,.50,.05,.005,TAN2);W.loop(b,-.3,H,0);W.loop(b,0,H,-.3,.07,PI/2)}],
   wall_end:[1,b=>{run(b,.5,-.5,CAST2,H,2.15);W.loop(b,0,2.58,0,.06,PI/2);pocket(b,0)}],
-  earth_straight:[4,b=>W.earthWall(b,{cloth:shade(CANV,1.05),fill:shade(K.EARTH,1.1),seed:4})],
-  sandbag_straight:[4,b=>W.sandbagLine(b,{seed:3,mat:shade(K.SANDBAG,1.05),soil:shade(K.EARTH,1.1)})],
+  earth_straight:[4,b=>W.earthWall(b,{cloth:on(shade(CANV,1.05),CANVAS),fill:shade(K.EARTH,1.1),seed:4})],
+  sandbag_straight:[4,b=>W.sandbagLine(b,{seed:3,mat:on(shade(K.SANDBAG,1.05),CANVAS),soil:shade(K.EARTH,1.1)})],
   gate:[8,b=>{for(const s of[-1,1]){
     // concrete footing and pier, then the steel gate post
     b.box(0,(.6+D)/2,s*3.5,1.14,.6-D,1,.03,CAST2);b.box(0,1.85,s*3.755,.42,2.6,.49,.025,CAST);
@@ -68,7 +67,7 @@ function leaf(s){const b=new Builder(),y0=.14,y1=2.85,z=v=>s*v,B=(x,y,zz,sx,sy,s
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),F=4.0,mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
+  const mat=surfaceMat(meta),root=new THREE.Group(),F=4.0,mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
   const geo={},pieces={},count={};for(const n in PIECES){const b=new Builder();PIECES[n][1](b);geo[n]=b.geometry()}
   // put one piece down: x and z of its middle, and how far it is turned
   const put=(n,x,z,r=0)=>{const g=new THREE.Group(),i=count[n]=(count[n]||0)+1;g.name=i>1?`${n}_${i}`:n;g.position.set(x,0,z);g.rotation.y=r;g.add(mk(geo[n],g.name+'_mesh'));root.add(g);pieces[n]??={node:g,length:PIECES[n][0]};return g};
@@ -77,4 +76,4 @@ export function build(){
   const gate=put('gate',F,0),moving=[1,-1].map(s=>{const name=s>0?'gate_right':'gate_left',node=K.hinged(gate,mk(leaf(s),''),name,[HX,0,s*HZ]);return{node,name,axis:[0,1,0],limits:s>0?[0,90]:[-90,0],moves:{doors:[[0,0],[1,s*90]]}}});
   const ink='#1c1b18';for(const[t,s,seed]of[['1',1,3],['A',-1,5]]){const d=decal((g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.9}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)},.36,.44,128,seed);d.position.set(.2115,2.3,s*3.755);d.rotation.y=PI/2;gate.add(d)}
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(F+1.6,0,0);root.add(spawn);
-  return{root,spawn,moving,pieces}}
+  return{root,sheets:surfacesReady(),spawn,moving,pieces}}

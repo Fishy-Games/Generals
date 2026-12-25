@@ -203,6 +203,20 @@ TESTS.fights=async()=>{const er=[],{duel}=await import('../core/game/duel.js'),{
   // the heavy planes use their bombs and guns, from either side
   for(const[id,foe,n]of[['tu-95','m1a2-abrams',1],['ac-130','t-90m',10]])for(const swap of[0,1]){const f=[{id,unit:U[id],count:1},{id:foe,unit:U[foe],count:n}];if(duel(...swap?f.reverse():f).winner!==swap)er.push(`${id} does not win against ${n} ${foe}`)}
   console.log(`${er.length?'FAIL':'ok  '} test fights: ${all.length} units, each against two tanks`);er.slice(0,8).forEach(e=>console.log('     - '+e));bad+=er.length};
+// the BMM-80 ambulance: eight wheels, the front four steer, doors that open into a real inside, and a white cross on green, never red
+TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS['bmm-80'];
+  if(!load)er.push('there is no bmm-80');else{canvases.length=0;const u=(await load()).build(),paints=canvases.flatMap(c=>c.drawn).filter(d=>d[0]==='fillStyle').map(d=>d[1]),crosses=[],W=u.running.wheels;u.root.updateMatrixWorld(true);
+    ok(W.length===8&&W.filter(w=>w.steer>0&&w.node.parent.position.x>0).length===4&&!W.some(w=>w.steer&&w.node.position.x<0),'eight wheels, and the front four steer');
+    // red in any spelling: #c11, #cc1111, rgb(), or a name
+    const red=c=>{if(/red|crimson|scarlet|firebrick|maroon|tomato/i.test(c))return true;const h=/^#([0-9a-f]+)$/i.exec(c)?.[1],[r,g,b]=h?[0,1,2].map(i=>parseInt(h.length<6?h[i]+h[i]:h.slice(i*2,i*2+2),16)):(String(c).match(/[\d.]+/g)||[]).map(Number);return r>80&&g<r*.6&&b<r*.6};
+    ok(!paints.some(red),'a red mark: the red cross is protected by law');u.root.traverse(o=>{if(o.name==='white_cross')crosses.push(o)});
+    const faces=o=>new V(0,0,1).transformDirection(o.matrixWorld);ok(crosses.some(o=>faces(o).y>.99)&&crosses.some(o=>faces(o).z>.8)&&crosses.some(o=>faces(o).z<-.8),'a cross on the roof for the command view, and one on each side');
+    const top=measure(u.root.getObjectByName('hull')).max.y;ok(Math.abs(top/2.63-1)<=.03,`height without aerials is ${top.toFixed(2)} m, published 2.63 m`);
+    const ray=new THREE.Raycaster(),into=(from,dir)=>{const solid=[];u.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});solid.push(o)}});ray.set(new V(...from),new V(...dir));return ray.intersectObjects(solid,false)[0]?.distance??99},
+      WAYS={'the right side door':[[.07,1.55,4],[0,0,-1],2.9],'the left side door':[[.07,1.55,-4],[0,0,1],2.9],'the right step leaf':[[.07,1.05,4],[0,0,-1],2.9],'the left step leaf':[[.07,1.05,-4],[0,0,1],2.9],'the right rear door':[[-4.5,2.30,.3],[1,0,0],3.4],'the left rear door':[[-4.5,2.30,-.3],[1,0,0],3.4]},shut=Object.values(WAYS).map(([a,d])=>into(a,d));
+    ok(u.moving.filter(m=>m.moves.doors).length===6,'two leaves on each side door and two rear doors');setMoving(u.moving,{doors:1});u.root.updateMatrixWorld(true);
+    Object.entries(WAYS).forEach(([n,[a,d,deep]],i)=>{const open=into(a,d);ok(shut[i]<deep&&open>deep,`${n} must be a real opening: ${shut[i].toFixed(2)} m shut, ${open.toFixed(2)} m open`)})}
+  console.log(`${er.length?'FAIL':'ok  '} BMM-80 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);

@@ -9,6 +9,8 @@ const {PI,sin,cos,min,max,abs,hypot,ceil,round}=Math,V=(x,y,z)=>new THREE.Vector
 // ---------- colours made from the shared palette, and small helpers
 export const shade=(m,k,o={})=>({...m,...o,c:m.c.map(v=>v*k)});
 export const mix=(a,b,t,o={})=>({...a,...o,c:a.c.map((v,i)=>v+(b.c[i]-v)*t)});
+// the blue of the Russian flag. A darker or greener one turns green in the low sun
+export const FLAGBLUE={...WHT,c:[.017,.043,.165],r:.95,m:0};
 export const CONCRETE=shade(WHT,.40,{r:.95,p:.45}),CONCRETE_DARK=shade(WHT,.27,{r:.96,p:.45}),EARTH=mix(CANV,STEEL,.35,{r:.98,m:0}),SANDBAG=shade(CANV,1.12),
   LAMP=shade(WHT,2.2,{r:.95}),RADOME=shade(WHT,.80,{r:.62,p:.25});
 // paint on a building: walls stand still, so they carry fewer chips and streaks than a vehicle
@@ -634,8 +636,8 @@ export function fuelTank(b,L,r,y,mat,dark){b.at(0,y,0).lathe([[-L/2-.22,0],[-L/2
   b.post(L*.12,y+r-.02,0,.30,.14,dark,22,.02);b.post(L*.12,y+r+.12,0,.34,.04,mat,22,.01);for(let i=0;i<8;i++){const a=i*PI/4;b.post(L*.12+cos(a)*.30,y+r+.15,sin(a)*.30,.016,.02,STEEL,6,.003)}b.tube([[-L*.2,y+r-.05,0],[-L*.2,y+r+.45,0],[-L*.2+.10,y+r+.55,0],[-L*.2+.2,y+r+.45,0]],.03,dark,8,10);
   b.at(L/2+.12,0,-.02,0,PI/2,0);ladder(b,.05,y+r+.1,dark,{w:.36});b.pop();b.tube([[-L/2-.15,y-r*.55,0],[-L/2-.42,y-r*.55,0],[-L/2-.46,y-r*.75,0],[-L/2-.46,.12,0]],.045,STEEL,8,10);torus(b,-L/2-.46,y-r*.25,0,.10,.012,SIGNRED,PI/2,0,0,14);b.bar([-L/2-.46,y-r*.55,0],[-L/2-.46,y-r*.25,0],.014,STEEL,6);return b}
 // corrugated metal roof slope from the eave line a-c up to the ridge line e-f, ribs running up it
-export function heliSheet(b,a,c,e,f,ribs,mat,{d=.028}={}){const P=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),A=V(...a),n=V(...c).sub(A).cross(V(...e).sub(A)).normalize();if(n.y<0)n.negate();for(let i=0;i<ribs;i++)for(let k=0;k<2;k++){const u0=(i+k*.5)/ribs,u1=(i+k*.5+.5)/ribs,h0=k?d:-d,h1=-h0;const m=shade(mat,.94+.08*((i*7)%5)/4);
-    surface(b,(u,v)=>{const p=P(P(a,c,u0+(u1-u0)*u),P(e,f,u0+(u1-u0)*u),v),h=h0+(h1-h0)*u;return p.map((q,j)=>q+n.getComponent(j)*h)},1,1,m,true)}return b}
+export function heliSheet(b,a,c,e,f,ribs,mat,{d=.028,both=true}={}){const P=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t),A=V(...a),n=V(...c).sub(A).cross(V(...e).sub(A)).normalize(),back=n.y<0;if(back)n.negate();for(let i=0;i<ribs;i++)for(let k=0;k<2;k++){const u0=(i+k*.5)/ribs,u1=(i+k*.5+.5)/ribs,h0=k?d:-d,h1=-h0;const m=shade(mat,.94+.08*((i*7)%5)/4);
+    surface(b,(w,v)=>{const u=back?1-w:w,p=P(P(a,c,u0+(u1-u0)*u),P(e,f,u0+(u1-u0)*u),v),h=h0+(h1-h0)*u;return p.map((q,j)=>q+n.getComponent(j)*h)},1,1,m,both)}return b}
 // small wind gauge: three cups that spin about their own post
 export function windGauge(b){b.post(0,-.02,0,.03,.10,DARK,10,.004);for(let i=0;i<3;i++){const a=i/3*2*PI;b.bar([0,.05,0],[cos(a)*.24,.05,sin(a)*.24],.007,STEEL,5);b.at(cos(a)*.26,.05,sin(a)*.26,0,-a+PI/2,0).lathe([[-.05,0],[-.04,.035],[0,.055],[.004,.052],[.004,0]],10,DARK).pop()}return b}
 
@@ -664,7 +666,7 @@ export function tentEnd(b,x,top,w,mat,holes=[],step=.16){const z=[-w/2,w/2,...ho
   return b}
 // ribbed hose for warm or cold air along a list of points
 export function duct(b,pts,r,mat,{ribs,seg=14}={}){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'catmullrom',.5),L=c.getLength(),n=ribs||ceil(L/.11),k=n*2,F=c.computeFrenetFrames(k,false),P=[...Array(k+1).keys()].map(i=>c.getPointAt(i/k));
-  return surface(b,(u,v)=>{const i=round(u*k),a=-v*2*PI,R=r*(i%2?1.06:.94);return P[i].clone().addScaledVector(F.normals[i],cos(a)*R).addScaledVector(F.binormals[i],-sin(a)*R).toArray()},k,seg,mat)}
+  return surface(b,(u,v)=>{const i=round(u*k),a=v*2*PI,R=r*(i%2?1.06:.94);return P[i].clone().addScaledVector(F.normals[i],cos(a)*R).addScaledVector(F.binormals[i],-sin(a)*R).toArray()},k,seg,mat)}
 // white cross on green, the international first-aid sign, painted flat or laid over a curved sheet f(u,v). Never a red cross: that is protected by law
 export function crossPanel(w,h,{f,nu=1,nv=1,seed=1,px=384}={}){const d=decal((g,W,H)=>{g.fillStyle='#24513a';g.fillRect(0,0,W,H);g.fillStyle='#d2d0c0';const k=min(W,H);g.fillRect(W/2-k*.12,H/2-k*.36,k*.24,k*.72);g.fillRect(W/2-k*.36,H/2-k*.12,k*.72,k*.24)},w,h,px,seed);
   if(f){const g=new THREE.PlaneGeometry(1,1,nu,nv),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...f(p.getX(i)+.5,p.getY(i)+.5));g.computeVertexNormals();d.geometry=g}d.name='white_cross';return d}

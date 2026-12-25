@@ -2,9 +2,8 @@
 // Our own design. It is put together from real things found at forward hospitals: air-frame tents 10 m long joined by a corridor,
 // 20-foot containers with walls that fold out, cooling units with fabric ducts, a covered ambulance bay, a raised water tank and a generator.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:26,look:2.7,soft:2.2},
   sources:['https://www.dla.mil/Portals/104/Documents/TroopSupport/CloTex/shelters/basex/V00-010-670.pdf','https://unicat.msf.org/cat/product/12947','https://unicat.msf.org/cat/product/12988','https://www.rheinmetall.com/en/products/mobile-functional-spaces-and-shelters/zeppelin-shelter?utm_id=17388364'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'An original design, not a real hospital. The big tent (10.03 x 6.65 x 3.33 m), the containers (6.06 x 2.44 x 2.59 m), the beds (2.00 x 0.75 m) and the stretchers follow published sizes. Everything else is our own estimate',
     'Only the ward behind the double doors has an inside. The second tent, the corridor and the containers are closed',
     'The other doors, the tent flaps and the fold-out container walls do not move',
@@ -25,8 +24,11 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const BAGCLOTH=on(K.SANDBAG,CANVAS);
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
 const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,LAMP,CLEAN,SHEET}=K,{PI,sin,cos,min,max,abs}=Math,NAVY=shade(GLASS,2.0,{r:.95,m:0}),STRIPE=shade(RED,1.25,{r:.95}),CLOTHWHITE=shade(WHT,.85,{r:.95});
-const SKIN=mix(PAINT.usa.main,CANV,.30,{r:.95,p:.22}),RIB=shade(SKIN,.86),HEM=shade(CANV,.80),HOSE=mix(SKIN,WHT,.22,{r:.93});
+const SKIN=on(mix(PAINT.usa.main,CANV,.30,{r:.95,p:.22}),CANVAS),RIB=shade(SKIN,.86),HEM=on(shade(CANV,.80),CANVAS),HOSE=mix(SKIN,WHT,.22,{r:.93});
 
 // ---------- the main sizes
 const S=.16,CLEAR=3;                                    // top of the slab
@@ -139,7 +141,7 @@ function yard(b){
   b.tube([[.55,2.78,.55],[.55,2.4,.6],[.55,.5,.95],[.55,.25,1.0],[1.2,.12,1.3],[2.2,.10,2.1]],.04,DARK,8,24);K.torus(b,.55,1.15,.93,.08,.012,RED,PI/2,0,0,14);onWall(b,'front',.90,0,0,b=>K.ladder(b,.1,4.3,TAN2,{w:.38}));b.pop();
   for(const[x,z]of[[-9.7,-5.2],[-9.05,-5.35]])K.barrel(b,x,S,z,OLV);b.at(-8.45,S,-5.2);K.jerryCan(b,OLV);b.pop();
   // sandbags on the tent's foot along the open side, and round the corridor's end
-  K.sandbags(b,[[-3.6,8.92],[3.5,8.92]],1,{y:S,seed:6,seg:7});K.sandbags(b,[[X2+.32,2.5],[X2+.32,3.9]],2,{y:S,seed:16,seg:7});K.sandbags(b,[[X2+.32,6.6],[X2+.32,8.2]],2,{y:S,seed:19,seg:7});
+  K.sandbags(b,[[-3.6,8.92],[3.5,8.92]],1,{y:S,seed:6,seg:7,mat:BAGCLOTH});K.sandbags(b,[[X2+.32,2.5],[X2+.32,3.9]],2,{y:S,seed:16,seg:7,mat:BAGCLOTH});K.sandbags(b,[[X2+.32,6.6],[X2+.32,8.2]],2,{y:S,seed:19,seg:7,mat:BAGCLOTH});
   // stores under a sheet, crates, folded stretchers in a rack by the door
   for(const[x,z,w,h,d,m,y,r]of[[4.7,2.35,.9,.42,.6,OLV,0,.06],[4.7,2.35,.8,.36,.5,CAN2,.42,-.05],[8.7,3.05,1.1,.55,.75,TAN2,0,.1],[8.65,3.0,.9,.40,.6,OLV,.55,-.05],[8.8,7.6,1.0,.6,.7,OLV,0,-.08],[7.7,7.75,.9,.45,.6,CAN2,0,.12]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
   for(const z of[1.42,1.72])for(const x of[X1+.18]){b.at(x+.12,S+.12,z,0,0,PI/2-.10).at(1.15,0,0);for(const s of[-1,1])b.bar([-1.14,0,s*.05],[1.14,0,s*.05],.017,STEEL,7);b.bag(0,.0,0,1.8,.10,.17,HEM,z*7,12);for(const u of[-.6,0,.6])b.box(u,0,0,.04,.12,.19,.01,STRAP);b.pop().pop()}
@@ -174,7 +176,7 @@ function leaf(s){const b=new Builder(),w=DW/2-.012,z=DZ+s*(w/2+.004),x=PX+.075,y
   for(const q of[.35,1.15,1.95])b.post(PX+.10,S+q,DZ+s*DW/2,.022,.14,STEEL,9,.004);b.box(x,S+DH-.10,z,.06,.05,w-.2,.006,DARK);return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   root.add(mk(shape(slab),'slab'));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -188,7 +190,7 @@ export function build(){
   const inside=mk(shape(b=>{b.at(0,CLEAR,0);ward(b);b.pop()}),'ward');inside.position.y=-CLEAR;root.add(inside);
   copies('bed',shape(b=>{b.at(0,CLEAR,0);K.wardBed(b,shade(OLV,1.25),{k:.80});b.pop()}),[-2.05,.35,2.75].flatMap(x=>[[x,S+.02-CLEAR,DZ+2.82,PI],[x,S+.02-CLEAR,DZ-2.82,0]]).concat([[4.85,S+.02-CLEAR,DZ-2.82,0]]));
   copies('stretcher',shape(b=>K.stretcher(b,shade(CAN2,1.15))),[[1.0,S,-5.62],[-1.55,S,-5.62],[8.35,S,2.20,.03]]);
-  copies('basket_wall',shape(b=>K.basketWall(b,4,{seed:2})),[[9.12,S,6.35,PI/2],[6.35,S,8.60]]);
+  copies('basket_wall',shape(b=>K.basketWall(b,4,{seed:2,lip:true})),[[9.12,S,6.35,PI/2],[6.35,S,8.60]]);
   copies('floodlight',shape(b=>K.floodlight(b,4.6,TAN2)),[[4.45,S,8.62,-.5],[6.55,S,-4.85,.2],[-9.7,S,8.6,PI-.6]]);
   copies('cooler',cooler(),[[6.72,0,3.40],[6.72,0,6.05]]);
   const blades=fan(),fans=[3.40,6.05].map((z,i)=>{const g=new THREE.Group();g.name=`fan_${i+1}`;g.position.set(6.72,0,z);g.rotation.y=i;g.add(mk(blades,`fan_${i+1}_mesh`));root.add(g);return{node:g,name:g.name,axis:'y',speed:14}});
@@ -198,4 +200,4 @@ export function build(){
   for(const[c,x,z,seed]of[[.5,TX0+2*TL,DZ,2],[.355,TX0+TL,TZ2,9]])put(K.crossPanel(W,W,{f:over(c-half,c+half),nu:40,nv:26,seed,px:512}),x,S,z);
   put(K.crossPanel(1.0,1.0,{seed:4}),PX+.0165,S+3.30,DZ,PI/2);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(10.7,0,DZ);root.add(spawn);
-  return{root,spawn,moving,radars:fans}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:fans}}
