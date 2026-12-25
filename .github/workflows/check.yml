@@ -11,14 +11,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   # every unit, test and export, dealt out over jobs that run at the same time. A new unit or test needs no change here.
-  # GitHub counts the jobs itself, so no share can be left out. If this gets slow, add one: [1, 2, 3, 4]
+  # GitHub counts the jobs itself, so no share can be left out. If this gets slow, add one
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        share: [1, 2, 3]
+        share: [1, 2, 3, 4]
     env:
       INDEX: ${{ strategy.job-index }}
       TOTAL: ${{ strategy.job-total }}

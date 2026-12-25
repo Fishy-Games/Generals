@@ -22,7 +22,7 @@ export function makeEffects({scene,low,ground,overlay}){const R0=seeded('effects
   const N=160,bars=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#fff',fog:false}),N),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),X=new V(1,0,0),D=new V(),S=new V(),C=new THREE.Color();bars.frustumCulled=false;bars.count=0;bars.setColorAt(0,C);G.add(bars);let shots=[],burning=[];
   const puff=(x,y,z,o)=>smoke.add({x,y,z,r:.42,g:.37,b:.31,a:.5,size:2,grow:3,life:2,...o}),flash=(x,y,z,size,o)=>fire.add({x,y,z,r:4,g:2.2,b:.8,a:1,size,life:.09,...o});
   const dust=(x,z,n,big)=>{const y=ground(x,z);for(let i=0;i<n;i++)puff(x+R(-1,1),y+.4,z+R(-1,1),{vx:R(-2.5,2.5)*big,vy:R(1,4)*big,vz:R(-2.5,2.5)*big,r:.55,g:.46,b:.34,a:.45,size:R(.9,1.8)*big,grow:3,life:R(1.2,2.4),wind:1.4})};
-  const A=new V(),B=new V();
+  const A=new V(),B=new V(),B0=new V();
   // e: a shot from the match. from, to: where it starts and ends
   function shot(e,from,to){const n=e.shot==='burst'?4:e.shot==='bullet'?3:1,miss=e.hit?0:3.5;D.subVectors(to,from).normalize();
     if(e.shot==='shell'){flash(from.x,from.y,from.z,5.5,{life:.13});flash(from.x+D.x*2,from.y,from.z+D.z*2,3.4,{life:.1});for(let i=0;i<(low?5:10);i++)puff(from.x+D.x*i*.35,from.y,from.z+D.z*i*.35,{vx:D.x*R(3,10),vy:R(.4),vz:D.z*R(3,10),r:.62,g:.58,b:.52,a:.4,size:R(1,1.8),life:R(1,2.2),wind:1.5});dust(from.x+D.x*2,from.z+D.z*2,low?2:5,1.1)}
@@ -31,6 +31,9 @@ export function makeEffects({scene,low,ground,overlay}){const R0=seeded('effects
   function strike(s){const p=s.to;if(s.kind==='shell'||s.kind==='missile'){flash(p.x,p.y,p.z,s.hit?6:4,{life:.18});for(let i=0;i<(low?4:9);i++)fire.add({x:p.x,y:p.y,z:p.z,vx:R(-7,7),vy:R(1,8),vz:R(-7,7),r:3,g:1.3,b:.35,a:1,size:R(.3,1),life:R(.25,.6),drag:2});for(let i=0;i<(low?4:8);i++)puff(p.x+R(-1,1),p.y,p.z+R(-1,1),{vx:R(-3,3),vy:R(1,4),vz:R(-3,3),r:.2,g:.18,b:.16,a:.34,size:R(.8,1.7),life:R(.8,1.7),wind:2.2});if(!s.hit)dust(p.x,p.z,5,1.4)}
     else if(s.kind==='burst'){flash(p.x,p.y,p.z,1.3,{life:.07});dust(p.x,p.z,1,.7)}else if(R()<.5)dust(p.x,p.z,1,.35)}
   function explode(p,big=1){flash(p.x,p.y+1,p.z,15*big,{life:.22,r:5,g:3,b:1.3});for(let i=0;i<(low?10:24);i++)fire.add({x:p.x+R(-1.5,1.5),y:p.y+R(2),z:p.z+R(-1.5,1.5),vx:R(-9,9)*big,vy:R(2,13)*big,vz:R(-9,9)*big,a:.95,size:R(1.6,4)*big,life:R(.45,1.2),drag:2.6,grow:1.7});for(let i=0;i<(low?8:18);i++)puff(p.x+R(-2,2),p.y+R(2),p.z+R(-2,2),{vx:R(-5,5)*big,vy:R(2,8)*big,vz:R(-5,5)*big,r:.075,g:.066,b:.06,a:.8,size:R(2.5,5)*big,life:R(2,4.5),wind:1.8});dust(p.x,p.z,low?5:12,1.8*big)}
+  // welding: a blue-white light that flickers, sparks that fall and a little smoke. nx, nz: away from the metal. Called for every frame it goes on
+  let arc=0;function weld(x,y,z,nx,nz,dt){if(B0.set(x,y,z).distanceTo(B)>320)return;arc+=dt;const every=low?.07:.035;while(arc>=every){arc-=every;const k=R(.6,1.3);smoke.add({x:x+nx*.05,y,z:z+nz*.05,r:2.6*k,g:3.4*k,b:5*k,a:.95,size:R(.7,1.5),life:.07,grow:1});
+      for(let i=0;i<(low?1:3);i++)fire.add({x,y,z,vx:nx*R(.1,1.1)+R(-1.1,1.1),vy:R(.2,2.4),vz:nz*R(.1,1.1)+R(-1.1,1.1),rise:-9,drag:.4,a:1,size:R(.10,.2),life:R(.35,.75),grow:.5});if(R()<.12)puff(x,y+.2,z,{vy:R(.5,1),r:.5,g:.5,b:.52,a:.22,size:.5,life:R(1,2),wind:.6})}}
   const burn=(at,time=45,big=1)=>burning.push({at,left:time,next:0,big});
   function update(dt,camera,h){const eye=B.setFromMatrixPosition(camera.matrixWorld);mat.uniforms.uH.value=soft?h/2:h;let n=0;
     for(const s of shots){s.t+=dt;if(s.t<0)continue;if(!s.lit){s.lit=true;if(s.kind==='burst'||s.kind==='bullet')flash(s.from.x,s.from.y,s.from.z,s.kind==='burst'?1.7:.6,{life:.05})}const k=s.t/s.time;if(k>=1){strike(s);s.done=true;continue}if(n>=N)continue;
@@ -39,4 +42,4 @@ export function makeEffects({scene,low,ground,overlay}){const R0=seeded('effects
     shots=shots.filter(s=>!s.done);bars.count=n;bars.visible=n>0;bars.instanceMatrix.needsUpdate=true;bars.instanceColor.needsUpdate=true;
     for(const b of burning){b.left-=dt;b.next-=dt;if(b.next>0)continue;b.next=low?.34:.17;const p=b.at(A);if(!p||p.distanceTo(eye)>900)continue;const k=Math.min(1,b.left/12);puff(p.x+R(-.8,.8),p.y+1,p.z+R(-.8,.8),{vy:R(2,3.5),rise:.5,r:.07,g:.065,b:.06,a:.6*k+.1,size:R(1.6,2.6)*b.big,grow:4.6,life:R(4,7),drag:.35,wind:.8});if(b.left>10&&R()<.8)fire.add({x:p.x+R(-1,1),y:p.y+R(.6,1.4),z:p.z+R(-1,1),vy:R(1,2.4),r:2.4,g:.9,b:.2,a:.8,size:R(.8,1.9)*b.big,life:R(.3,.6)})}
     burning=burning.filter(b=>b.left>0);drift(dt,eye);return n>0}
-  return{group:G,shot,explode,burn,dust,update,clear:()=>{shots=[];burning=[];live=[]}}}
+  return{group:G,shot,explode,burn,weld,dust,update,clear:()=>{shots=[];burning=[];live=[]}}}
