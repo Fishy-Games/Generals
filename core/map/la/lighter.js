@@ -32,17 +32,18 @@ function snap(L,cell){const P=L.position,N=L.normal,count=P.length/3,cells=new M
     const low=Math.min(a,b,c),key=low===a?`${a},${b},${c}`:low===b?`${b},${c},${a}`:`${c},${a},${b}`;if(had.has(key))continue;had.add(key);index.push(...id)}
   return{out,index}}
 // takes corners away one at a time, the least missed first. Corners stay where they were, so wheels stay round and plates stay flat
-function trim(L,most){const P=L.position,N=L.normal,count=P.length/3,verts=new Map(),out={position:[],normal:[],color:[],aP:[]},ix=new Uint32Array(count);let made=0;
-  for(let i=0;i<count;i++){const key=`${Math.round(P[i*3]*2000)},${Math.round(P[i*3+1]*2000)},${Math.round(P[i*3+2]*2000)},${Math.round(N[i*3]*6)},${Math.round(N[i*3+1]*6)},${Math.round(N[i*3+2]*6)},${Math.round(L.aP[i*4+3]*16)}`;let v=verts.get(key);
+// paint: how much a change of colour counts, for stripes and markings that must not smear. 0 leaves colour out
+function trim(L,most,paint=0){const P=L.position,N=L.normal,count=P.length/3,verts=new Map(),out={position:[],normal:[],color:[],aP:[]},ix=new Uint32Array(count);let made=0;
+  for(let i=0;i<count;i++){const key=`${Math.round(P[i*3]*2000)},${Math.round(P[i*3+1]*2000)},${Math.round(P[i*3+2]*2000)},${Math.round(N[i*3]*6)},${Math.round(N[i*3+1]*6)},${Math.round(N[i*3+2]*6)},${Math.round(L.aP[i*4+3]*16)}`+(paint?[0,1,2].map(e=>','+Math.round(L.color[i*3+e]*24)).join(''):'');let v=verts.get(key);
     if(v===undefined){verts.set(key,v=made++);for(const[name,s]of KEEP)for(let e=0;e<s;e++)out[name].push(L[name][i*s+e])}ix[i]=v}
-  const pos=new Float32Array(out.position),nor=new Float32Array(out.normal);let index=ix;
-  if(count/3>most){[index]=Best.simplifyWithAttributes(ix,pos,3,nor,3,[.35,.35,.35],null,Math.floor(most)*3,1,['Prune','Permissive']);if(index.length>most*3.6)[index]=Best.simplifySloppy(index,pos,3,null,Math.floor(most)*3,1)}
+  const pos=new Float32Array(out.position),nor=new Float32Array(out.normal),n=paint?6:3,look=paint?new Float32Array(made*6):nor;let index=ix;if(paint)for(let i=0;i<made;i++)for(let e=0;e<3;e++){look[i*6+e]=nor[i*3+e];look[i*6+3+e]=Math.sqrt(Math.max(0,out.color[i*3+e]))}
+  if(count/3>most){[index]=Best.simplifyWithAttributes(ix,pos,3,look,n,[.35,.35,.35,...(paint?[paint,paint,paint]:[])],null,Math.floor(most)*3,1,['Prune','Permissive']);if(index.length>most*3.6)[index]=Best.simplifySloppy(index,pos,3,null,Math.floor(most)*3,1)}
   // keep only the corners still in use
   const now=new Map(),used={position:[],normal:[],color:[],aP:[]},end=[];for(const v of index){let w=now.get(v);if(w===undefined){now.set(v,w=now.size);for(const[name,s]of KEEP)for(let e=0;e<s;e++)used[name].push(out[name][v*s+e])}end.push(w)}
   return{out:used,index:end}}
 // a grid that keeps every paint together within `most` triangles. Triangles left fall with the square of the grid size, so a few steps get there
-export function lighter(parts,most){let cell=Math.sqrt(700/most)*.3,best=null,size=0;const all=parts.reduce((n,p)=>n+p.list.position.length/9,0);
-  if(careful){best=parts.map(p=>({material:p.material,...trim(p.list,most*(p.list.position.length/9)/all)}))}
+export function lighter(parts,most,paint=0){let cell=Math.sqrt(700/most)*.3,best=null,size=0;const all=parts.reduce((n,p)=>n+p.list.position.length/9,0);
+  if(careful){best=parts.map(p=>({material:p.material,...trim(p.list,most*(p.list.position.length/9)/all,paint)}))}
   else for(let k=0;k<7;k++){const r=parts.map(p=>({material:p.material,...snap(p.list,cell)})),n=r.reduce((s,p)=>s+p.index.length/3,0);if(n<=most&&n>size){best=r;size=n;if(n>most*.78||all<=most&&cell<.004)break}cell*=Math.max(.45,Math.min(2.2,Math.sqrt(n/most)*(n>most?1.07:1.04)))}
   return(best||[]).filter(p=>p.index.length).map(p=>{const g=new THREE.BufferGeometry();for(const[name,s]of KEEP)g.setAttribute(name,new THREE.Float32BufferAttribute(p.out[name],s));g.setIndex(p.index);
     // a merged corner can carry the shine of glass over a whole panel, which sparkles from far away: keep far copies matt

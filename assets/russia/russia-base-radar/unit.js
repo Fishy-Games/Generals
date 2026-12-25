@@ -2,9 +2,8 @@
 // Our own design. It is put together from real things found at older air-search sites: a wide curved lattice reflector with a stack of
 // feed horns on a braced mast, box-body vans on trailers, a corrugated generator shelter, a four-spiral drone aerial, fencing and netting.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as D from '../../../core/base-radar.js';
 
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:24,look:4.2,soft:2.2},
   sources:['https://armsnet.duckdns.org/equipment/79f3b17b-fd92-44a5-ea78-08de6e3c1543','https://citizendium.org/wiki/BAR_LOCK_radar','https://ausairpower.net/APA-Acquisition-GCI.html'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real site. The aerial follows the idea of the P-37: a curved, cut-off reflector fed by a stack of horns, turning 6 times a minute as published',
     'The published aerial is 14 x 4 m. That would reach far over the edge of the base, so this one is 9.6 x 3.4 m, and there is one reflector where the real radar has two',
     'The real radar stands on a trailer. Here it stands on a mast, so it is easy to tell apart',
@@ -26,7 +25,9 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos,abs}=Math,CAST=mix(GRN,CONCRETE,.30,{r:.92,p:.3}),AER=shade(GRN,1.45);
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,mix,onWall}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,sin,cos,abs}=Math,CAST=on(mix(GRN,CONCRETE,.30,{r:.92,p:.3}),CAST_SHEET),AER=shade(GRN,1.45);
 
 // ---------- the main sizes
 const S=.16,MX=-3.4,MZ=-1.4,MT=5.5;                       // slab top, mast, top of the mast
@@ -80,7 +81,7 @@ function yard(b){
   b.at(.7,S,.4,0,.35,0);D.cableDrum(b,.62,.62);b.pop();b.at(1.9,S,.1,0,-.5,0);D.cableDrum(b,.48,.5);b.pop();for(const[x,z]of[[-7.9,1.6],[-7.3,1.9],[-7.75,2.25]])K.barrel(b,x,S,z,GRN);for(let i=0;i<4;i++){b.at(-5.0+i*.21,S,-5.6,0,PI/2,0);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
   // cables from the shelter and the mast to the vans, on low trestles
   D.cables(b,[[-4.2,4.3],[-3.0,3.9],[-2.2,3.4],[-1.4,3.2]],3,S+.03);D.cables(b,[[-2.0,-.4],[-1.0,.9],[-.8,1.9],[-.4,2.6]],4,S+.03);D.cables(b,[[-2.4,-2.9],[-1.6,-3.6],[-.8,-4.1],[-.5,-4.3]],3,S+.03);
-  K.sandbags(b,[[4.7,-4.7],[8.1,-4.7],[8.1,-1.0]],5,{y:S,seed:19,mat:shade(CAN2,1.15)});
+  K.sandbags(b,[[4.7,-4.7],[8.1,-4.7],[8.1,-1.0]],5,{y:S,seed:19,mat:on(shade(CAN2,1.15),CANVAS)});
   // whip aerials on a pole mast away from the turning aerial, with stays
   b.at(5.6,S,6.6);b.post(0,0,0,.22,.12,CONCRETE,16,.02);b.post(0,.1,0,.055,7.2,GRN2,12,.01);for(const[y,l,a]of[[7.1,.8,.3],[6.3,1.0,.3]]){b.at(0,y,0,0,a,0);b.bar([-l,0,0],[l,0,0],.018,STEEL,6);for(const s of[-1,1]){b.post(s*l,-.5,0,.020,1.0,shade(WHT,.7),7,.005);b.post(s*l,-.05,0,.034,.10,DARK,8)}b.pop()}for(const a of[.6,2.6,4.7])b.bar([0,6.0,0],[cos(a)*1.6,.03,sin(a)*.8],.006,STEEL,4);b.box(0,1.2,.10,.34,.45,.16,.015,GRN);b.pop();
 }
@@ -108,7 +109,7 @@ function aerial(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['mast',mast],['control_van',controlVan],['drone_aerial',droneAerial],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -127,4 +128,4 @@ export function build(){
   const ink='#c9c4b2',put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)},text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   put(text('РЛС-2'),.95,.36,VA[0]-.5+.0,S+y0+.45,VA[1]+W/2+.0015,0,3);put((g,w,h)=>{g.fillStyle=ink;g.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,r=i%2?.19:.48;g.lineTo(w/2+cos(a)*r*w,h/2+sin(a)*r*h)}g.fill()},.55,.55,VB[0]-L/2-.0015,S+y0+1.2,VB[1],-PI/2,9);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.4,0,VA[1]);root.add(spawn);
-  return{root,spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.63}]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[{node:spin,name:'radar',axis:'y',speed:.63}]}}

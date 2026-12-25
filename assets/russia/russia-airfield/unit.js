@@ -4,9 +4,8 @@
 // a slanted glass cabin, and a wide repair hall for bombers with a stepped roof and concertina doors.
 // The ground plan is in core/base-airfield.js and is shared with the other side.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import {runway,heliSpot,lamp,wayOut,lamps,NUMBERS,LABEL} from '../../../core/base-runway.js';
 import {STATES,TOP,DEEP,GROUND,RUNWAY,HELI,SIDE,BAY,FIGHTER,hangarZ,leftEdge,HALL,FRAMING} from '../../../core/base-airfield.js';
@@ -23,7 +22,7 @@ export const meta={
     ['2 hangars, doors open',{doors:1},[.66,.75,.10,0,0,0],0,0,'2 hangars'],['4 hangars',{},[.62,.62,.34,0,0,0],0,0,'4 hangars'],
     ['Big hangar, doors open',{doors:1},[.70,1.02,.02,0,0,0],0,0,'Big hangar'],['Biggest size, from above',{doors:1},[.50,.75,.62,0,0,0],0,0,'Big hangar']]},
   sources:['https://militarnyi.com/en/articles/air-base-protection-of-an-aircraft-what-is-needed-to-ensure-safe-aviation/','https://en.wikipedia.org/wiki/Sukhoi_Su-57','https://en.wikipedia.org/wiki/Tupolev_Tu-95','https://www.jble.af.mil/Portals/46/F-22%20Fact%20Sheet.pdf','https://en.wikipedia.org/wiki/Hardened_aircraft_shelter'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables, grass and lamps have none',
     'An original design, not a real airfield. A real runway is kilometres long; this one is 150 m, so take-off and landing have to be shortened for the game',
     'Real Soviet arch shelters have a hall of about 12.9 x 28 m. Ours is wider and shorter, 15 x 21 m, so a modern jet the size of an F-22 or Su-57 fits',
     'Real shelter gates slide sideways. Ours swing, because the shelters stand too close together',
@@ -36,9 +35,9 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
-const {shade,mix,onWall,plain,CONCRETE,CONCRETE_DARK,EARTH,LAMP}=K,{PI,cos,sin,abs,max,min}=Math;
-const CAST=mix(GRN,CONCRETE,.16,{r:.92,p:.26}),CAP=mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),ROOF=mix(GRN,EARTH,.12,{r:.92,p:.4}),SOIL=mix(shade(EARTH,1.05),OLV,.62,{r:.98}),PLATE=mix(CONCRETE,DARK,.60,{r:.925,m:0,p:.4}),
-  CONC=mix(CONCRETE,GRN,.22,{r:.94,p:.4}),CONC2=mix(CONCRETE_DARK,GRN2,.22,{r:.94,p:.4}),PAINTW=shade(WHT,.66,{r:.925,p:.8}),REDP=shade(RED,1.7,{r:.9,p:.4}),CLOTH=shade(WHT,.8,{r:.95}),MISSILE=shade(WHT,.50,{r:.55,p:.1}),NOSE=shade(CANV,.8,{r:.5}),LIME=mix(WHT,CONCRETE,.55,{r:.94,p:.5}),OIL=shade(DARK,.8,{r:.8,m:0});
+const {shade,mix,onWall,plain,EARTH,LAMP}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,cos,sin,abs,max,min}=Math;
+const CAST=on(mix(GRN,CONCRETE,.16,{r:.92,p:.26}),CAST_SHEET),CAP=on(mix(GRN2,CONCRETE_DARK,.12,{r:.92,p:.4}),CAST_SHEET),ROOF=mix(GRN,EARTH,.12,{r:.92,p:.4}),SOIL=on(mix(shade(EARTH,1.05),OLV,.62,{r:.98}),0),PLATE=on(mix(CONCRETE,DARK,.60,{r:.925,m:0,p:.4}),CAST_SHEET),
+  CONC=on(mix(CONCRETE,GRN,.22,{r:.94,p:.4}),CAST_SHEET),CONC2=on(mix(CONCRETE_DARK,GRN2,.22,{r:.94,p:.4}),CAST_SHEET),PAINTW=on(shade(WHT,.66,{r:.925,p:.8}),CAST_SHEET),REDP=shade(RED,1.7,{r:.9,p:.4}),CLOTH=shade(WHT,.8,{r:.95}),MISSILE=shade(WHT,.50,{r:.55,p:.1}),NOSE=shade(CANV,.8,{r:.5}),LIME=on(mix(WHT,CONCRETE,.55,{r:.94,p:.5}),CAST_SHEET),OIL=shade(DARK,.8,{r:.8,m:0});
 
 // ---------- the main sizes
 const S=TOP,X0=GROUND[0],X1=GROUND[1];                // top, back and front of the ground
@@ -76,7 +75,7 @@ function bay(b){const h=BAY/2;slab(b,X0,X1,-h,h);onWall(b,'back',X0,0,0,b=>retai
   // gullies beside the shelter, with weeds
   for(const s of[-1,1]){for(let i=0;i<7;i++)plain(b,-21+i*2.9,S+.008,s*(h-.24),2.7,.02,.36,shade(DARK,.9+(i%3)*.15));K.turf(b,(u,v)=>[X0+.5+u*19.5,S,s*(8.2+v*.2)],26,[shade(CANV,1.6),shade(OLV,1.5)],s+4)}
 }
-const RUN={concrete:mix(CONCRETE,GRN,.12,{r:.94,p:.4}),under:CONCRETE_DARK,asphalt:PLATE,paint:PAINTW,rubber:RUB,steel:STEEL,housing:CONCRETE_DARK};
+const RUN={concrete:on(mix(CONCRETE,GRN,.12,{r:.94,p:.4}),CAST_SHEET),under:CONCRETE_DARK,asphalt:PLATE,paint:PAINTW,rubber:RUB,steel:STEEL,housing:CONCRETE_DARK};
 function ground(b){runway(b,RUN,retain);
   const z0=BAY/2+hangarZ(1),z1=SIDE[1];slab(b,X0,X1,z0,z1);onWall(b,'back',X0,0,(z0+z1)/2,b=>retain(b,z1-z0));onWall(b,'right',(X0+X1)/2,0,z1,b=>retain(b,X1-X0));plates(b,X0,X1-.05,z0,z1,5.4,3,.95);
   heliSpot(b,{paint:PAINTW},S+.0225);for(let i=0;i<8;i++)ln(b,[X1-1,z0+1+i*2.1],[X1-1,z0+2.3+i*2.1],.14,REDP);
@@ -85,7 +84,7 @@ function ground(b){runway(b,RUN,retain);
   for(const[x,z,r,q]of[[HELI[0]-.8,HELI[1]+1.9,.8,1],[-8,8.8,1,2],[-5.5,14.4,.7,3],[27,7,.9,4]])K.stain(b,x,S+.0215,z,r,shade(CONCRETE,.45),q)}
 
 // ---------- the arch shelter. Its middle line is z = 0
-const sod=(u,v)=>{const x=HB+.4+(HM-HB-.3)*u,t=.135+.73*v,[z,h]=K.archPoint(SOD,t),n=.08*sin(u*17+v*7)+.06*sin(u*8-v*15)+.04*sin(v*24+u*21);return[x,h+S-.05+n*.8,z*(1+n*.006)]};
+const sod=(u,v)=>{const x=HB+.4+(HM-HB-.3)*u,t=.115+.77*v,[z,h]=K.archPoint(SOD,t),n=.08*sin(u*17+v*7)+.06*sin(u*8-v*15)+.04*sin(v*24+u*21);return[x,h+S-.05+n*.8,z*(1+n*.006)]};
 // grass grows in tufts: blades gather round many spots
 const tuft=(u,v)=>{const i=Math.floor(u*46),j=Math.floor(v*28),h=(p,q)=>{const s=sin(i*p+j*q)*43.7;return s-Math.floor(s)};return sod(min(.995,(i+.15+.7*h(12.9,78.2)+(u*46-i-.5)*.45)/46),.03+.94*min(1,(j+.15+.7*h(39.3,11.1)+(v*28-j-.5)*.45)/28))};
 // broad blades, few enough for four shelters, each seen from both sides
@@ -137,7 +136,7 @@ function extras(b,n){const W=ARCH.a,D=dim,crates=l=>{for(const[x,s,w,h,d,m]of l)
   const stains=l=>{for(const[x,z,r,q]of l)K.stain(b,x,S+.0215,z,r,x<HF?shade(CONCRETE_DARK,.35):shade(CONCRETE,.42),q)};
   if(n===1){bottles(-16.2,1);power(-10.6,-1);crates([[-20.1,1,1.2,.55,.6,OLV],[-13.2,1,1.3,.5,.6,GRN2],[-4.8,-1,1.0,.6,.6,GRN2]]);drums([-18.1,-17.5]);chocks(-11.3,4.4);stains([[-15,.6,.9,1],[-9.8,-2.6,.5,2],[3.0,-2.6,.8,3],[10.8,1.6,.5,4]]);
     // low stores beside the strip, under the wings of passing jets
-    K.sandbags(b,[[-19.5,8.42],[-16.5,8.42]],3,{y:S,seed:71,mat:shade(CAN2,1.15),seg:6});}
+    K.sandbags(b,[[-19.5,8.42],[-16.5,8.42]],3,{y:S,seed:71,mat:on(shade(CAN2,1.15),CANVAS),seg:6});}
   else{ // the lane carries on over the ground of the shelter before
     const z=8.75;
     if(n===2){power(-15.4,1);bench(-9.0,-1);crates([[-20.2,-1,1.1,.6,.6,CAN2],[-18.6,-1,1.2,.45,.6,OLV],[-6.4,1,1.3,.5,.6,OLV]]);chocks(-11.3,-4.4);stains([[-12,-.7,1.1,5],[-6,2.4,.5,6],[2.6,-1.4,.6,7],[9.5,-3,.9,8]]);
@@ -148,7 +147,7 @@ function extras(b,n){const W=ARCH.a,D=dim,crates=l=>{for(const[x,s,w,h,d,m]of l)
       // camouflage net thrown over the crown of the roof
       K.camoNet(b,(u,v)=>{const t=.33+.34*v,[y,h]=K.archPoint(SOD,t);return[-15.2+u*6.4,h+S+.20+.10*sin(u*11+v*8),y*1.02]},[shade(OLV,1.3),shade(OLV,.9),shade(CANV,.9)],{n:200,seed:6,nu:8,nv:6,size:2.6})}
     if(n===4){power(-18.6,-1);bench(-13.6,1);crates([[-6.2,-1,1.3,.6,.6,OLV],[-4.8,-1,1.1,.5,.6,CAN2],[-20.6,1,1.0,.6,.6,OLV],[-7.6,1,1.2,.5,.6,GRN2]]);chocks(-11.3,-4.4);stains([[-13.4,1.2,.8,13],[-8,-1.2,.6,14],[3.4,2.6,.7,15],[8,.6,1.2,16]]);
-      K.sandbags(b,[[-13.5,z],[-9.5,z]],4,{y:S,seed:73,mat:shade(CAN2,1.15),seg:6});b.at(-18,S,z);K.crate(b,1.3,.7,.7,GRN2);b.pop();b.at(-6.0,S,z,0,.05,0);K.crate(b,1.1,.6,.6,OLV);b.pop();
+      K.sandbags(b,[[-13.5,z],[-9.5,z]],4,{y:S,seed:73,mat:on(shade(CAN2,1.15),CANVAS),seg:6});b.at(-18,S,z);K.crate(b,1.3,.7,.7,GRN2);b.pop();b.at(-6.0,S,z,0,.05,0);K.crate(b,1.1,.6,.6,OLV);b.pop();
       b.post(-10,7.4,.0,.05,3.6,GRN2,8);for(const y of[9.4,10.1,10.8])b.bar([-10,y,-.8+(y-9.4)*.2],[-10,y,.8-(y-9.4)*.2],.018,STEEL,5)}
   }
 }
@@ -178,7 +177,7 @@ function side(b){
   b.at(-5.9,0,18.1,0,PI,0);b.box(0,S+.05,0,4.2,.10,3.0,.02,CONCRETE_DARK);
   for(const q of[-.72,.72]){b.at(-.15,S+1.02,q);b.lathe([[-1.55,0],[-1.52,.25],[-1.42,.50],[-1.28,.62],[1.28,.62],[1.42,.50],[1.52,.25],[1.55,0]],24,GRN);for(const u of[-.8,.8])b.cyl(u-.04,u+.04,.64,GRN2,24,.008);b.post(-.3,.60,0,.18,.12,GRN2,14,.02);b.post(.6,.60,0,.04,.30,DARK,8);b.pop();for(const u of[-.95,.65])b.box(u,S+.30,q,.30,.50,1.0,.03,CONCRETE);b.bar([1.38,S+1.02,q],[1.72,S+1.02,q],.05,GRN2,8);K.torus(b,1.62,S+1.24,q,.10,.014,shade(RED,1.5),PI/2,0,0,12);b.bar([1.62,S+1.02,q],[1.62,S+1.24,q],.015,STEEL,5)}
   K.line(b,[[1.72,S+1.02,-.72],[1.72,S+1.02,.72],[1.72,S+.35,.72],[1.72,S+.35,1.5]],.05,GRN2,8);b.box(1.72,S+.45,1.62,.55,.75,.5,.04,GRN2);b.at(1.72,S+.62,1.88,0,-PI/2,0).cyl(0,.05,.11,WHT,14,.01).pop();b.tube([[1.4,S+.35,1.7],[.8,S+.05,1.9],[0,S+.04,2.3],[-.8,S+.04,2.0],[-1.3,S+.05,2.2]],.036,RUB,6,16);
-  K.sandbags(b,[[-2.2,1.45],[1.2,1.45]],5,{y:S,seed:71,mat:shade(CAN2,1.15),seg:6});b.pop();
+  K.sandbags(b,[[-2.2,1.45],[1.2,1.45]],5,{y:S,seed:71,mat:on(shade(CAN2,1.15),CANVAS),seg:6});b.pop();
   b.at(-.9,S,18.4);b.box(0,.16,0,2.9,.22,1.15,.03,DARK);b.box(0,1.0,0,2.7,1.45,1.1,.05,GRN);b.box(0,1.76,0,2.8,.09,1.2,.02,GRN2);b.at(-.55,1.05,-.55,0,PI,0);K.louvre(b,1.2,.8,DARK,GRN2,7);b.pop();b.box(.85,1.0,-.56,.8,1.1,.04,.012,GRN2);b.post(-.9,1.78,.2,.05,.55,DARK,10);b.pop();
   for(let i=0;i<4;i++){b.at(2.4+i*3,S,19.78);K.fencePanel(b);b.pop()}
   for(const[X,Z,w,h,d,m,y,r]of[[-9.4,18.6,1.1,.6,.7,OLV,0,-.08],[-9.4,18.6,.9,.45,.6,GRN2,.6,.06],[9.4,19.1,1.2,.5,.7,GRN2,0,.1],[11.0,19.2,1.1,.45,.6,OLV,0,-.05],[-17.9,17.0,1.1,.5,.6,OLV,0,1.5]]){b.at(X,S+y,Z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
@@ -294,7 +293,7 @@ function leaf(b){const y0=S+.05,y1=GH+.08,h=y1-y0,w=PW-.03,t=PT_-.012;
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()},moving=[],stands=[];
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()},moving=[],stands=[];
   const group=(n,z=0,x=0)=>{const g=new THREE.Group();g.name=n;g.position.set(x,0,z);root.add(g);return g},spot=(par,n,x,z)=>{const o=new THREE.Object3D();o.name=n;o.position.set(x,S,z);par.add(o);return o};
   const text=(t,ink,k=.98)=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*k}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h*.54)};
   // markings all share one flat square, stretched to size
@@ -325,4 +324,4 @@ export function build(){
   stands.push({node:spot(hall,'stand_big',HALL.mid,0),from:STATES[4],until:null,size:'giant'});
   const spawn=spot(root,'spawn',RUNWAY.mid,RUNWAY.z[1]-9);spawn.position.y=0;spawn.rotation.y=PI/2;stands.push({node:spot(base,'stand_helicopter',...HELI),from:STATES[0],until:null,size:'helicopter'});
   const kids=['hangar_2','hangar_3','hangar_4','big_hall','end_1','end_2','end_3','end_4'],show=[['end_1'],['hangar_2','end_2'],['hangar_2','hangar_3','end_3'],['hangar_2','hangar_3','hangar_4','end_4'],['hangar_2','hangar_3','big_hall']],states=Object.fromEntries(STATES.map((n,i)=>[n,kids.filter(k=>!show[i].includes(k))]));
-  const u={root,spawn,moving,stands,states,radars:[{node:spin,name:'radar',axis:'y',speed:.8}]};showState(u,STATES[0]);return u}
+  const u={root,sheets:surfacesReady(),spawn,moving,stands,states,radars:[{node:spin,name:'radar',axis:'y',speed:.8}]};showState(u,STATES[0]);return u}

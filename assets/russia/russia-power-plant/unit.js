@@ -204,4 +204,4 @@ export function build(){
   const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put(text('ЭС-1',ink),.95,.29,X1+.2015,EV-.16,DZ,PI/2,3);SIGN.forEach((x,i)=>put(volt,.50,.46,x,1.46,8.4495,0,5+i));put(text('ОГНЕОПАСНО','#6e1f18'),1.40,.26,1.4695,S+.46,-6.0,PI/2,8);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(10.6,0,DZ);root.add(spawn);
-  return{root,sheets:surfacesReady(),bed:[MORTAR,BRICK],spawn,moving,radars}}
+  return{root,sheets:surfacesReady(),bed:[MORTAR,BRICK],stripes:.6,spawn,moving,radars}}
