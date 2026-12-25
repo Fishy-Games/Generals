@@ -3,9 +3,8 @@
 // wavy sheet roof and stove chimneys, a deep porch over heavy double doors, small-paned windows, duckboards, a washing trough,
 // a concrete assault wall and balance beam, a sentry box, a loudspeaker pole and a painted square for drill.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET,CLAY} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:25,look:3.2,soft:2.2},
   sources:['https://meganorm.ru/mega_doc/norm/gost_gosudarstvennyj-standart/10/gost_379-95_kirpich_i_kamni_silikatnye_tekhnicheskie.html','https://meganorm.ru/mega_doc/norm/gost_gosudarstvennyj-standart/23/gost_2056-77_gosudarstvennyy_standart_soyuza_ssr_krovat.html','https://pravo.ppt.ru/prikaz/minoborony/n-102-216085'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real building. The bricks and the bunks are drawn to the size of ordinary Russian ones. Everything else is our own estimate',
     'Only the sleeping hall behind the double doors has an inside. The other windows are dark glass',
     'The door in the end wall does not move',
@@ -24,9 +23,9 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK}=K,{PI,cos,sin,min,max,abs}=Math;
-const BRICK=mix(GRN,CONCRETE,.10,{r:.93,p:.3}),PIER=mix(GRN,CONCRETE,.30,{r:.93,p:.3}),JOINT=mix(GRN2,CONCRETE_DARK,.35,{r:.96,p:.3}),STONE=mix(CONCRETE,GRN,.22,{r:.95,p:.4}),SHEET=mix(GRN,CONCRETE,.34,{r:.93,p:.45}),
-  TIMBER=shade(GRN2,.92,{r:.92}),WOOD=shade(CANV,.62,{r:.96}),PAINTED=shade(WHT,.56,{r:.9,p:.35}),MARK=shade(WHT,.60,{r:.95,p:.5});
+const {shade,mix,onWall}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,cos,sin,min,max,abs}=Math;
+const BRICK=on(mix(GRN,CONCRETE,.10,{r:.93,p:.3}),CLAY),PIER=on(mix(GRN,CONCRETE,.30,{r:.93,p:.3}),CLAY),JOINT=on(mix(GRN2,CONCRETE_DARK,.35,{r:.96,p:.3}),CAST_SHEET),STONE=mix(CONCRETE,GRN,.22,{r:.95,p:.4}),SHEET=on(mix(GRN,CONCRETE,.34,{r:.93,p:.45}),CAST_SHEET),
+  TIMBER=on(shade(GRN2,.92,{r:.92}),0),WOOD=shade(CANV,.62,{r:.96}),PAINTED=on(shade(WHT,.56,{r:.9,p:.35}),0),MARK=shade(WHT,.60,{r:.95,p:.5});
 
 // ---------- the main sizes
 const S=.16;                             // top of the slab
@@ -155,7 +154,7 @@ function leaf(s){const b=new Builder(),w=DW/2-.012,z=s*(w/2+.006),y=S+DH/2+.012,
   for(const q of[-1,1]){b.box(x+q*.060,S+1.20,z-s*(w/2-.10),.012,.30,.09,.004,STEEL);K.torus(b,x+q*.085,S+1.14,z-s*(w/2-.10),.07,.011,STEEL,0,PI/2,0,16)}if(s<0)b.box(x+.036,y,-.012,.016,h-.05,.09,.004,GRN2);return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['walls',walls],['roof',roof],['porch',porch],['sleeping_hall',hall],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -172,4 +171,4 @@ export function build(){
   const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put(star,.56,.56,PX-.1585,PE+.56,0,PI/2,9);put(text('КАЗАРМА'),1.3,.21,PX-.0685,PE-.13,0,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(8.7,0,0);root.add(spawn);centre();
-  return{root,spawn,moving,radars:[]}}
+  return{root,sheets:surfacesReady(),bed:[JOINT,shade(BRICK,.98)],spawn,moving,radars:[]}}

@@ -3,9 +3,8 @@
 // insulated cladding, a standing-seam roof with a ridge vent, four-leaf folding doors, an overhead crane, a grating-covered pit,
 // exhaust hoses, a lean-to office, a parts container, a canopy for tracks and wheels, a turbine on a stand and a fuel point.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -16,7 +15,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:29,look:4.3,soft:2.2},
   sources:['https://buildingcriteria2.tpub.com/ufc_4_214_02/ufc_4_214_020204.htm','https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_4_214_02_2003.pdf','https://www.rheinmetall.com/en/products/mobile-functional-spaces-and-shelters/zeppelin-shelter?utm_id=17388364'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real building. A real Army repair bay is 9.8 m wide and 19.6 m deep, with a door 7.4 m wide and 4.3 m high. This hall is shorter to save space on the map, and its door is narrower and taller, so the same opening suits both sides',
     'Only the hall has an inside. The office, the parts container and the roof vent are closed',
     'The overhead crane, the shutter at the back, the doors for people and the exhaust hoses do not move',
@@ -26,7 +25,7 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,SAFETY}=K,{PI,abs,cos,sin,min,max}=Math;
+const {shade,mix,onWall,SAFETY}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,abs,cos,sin,min,max}=Math;
 const SHEET=K.still(shade(PAINT.usa.main,1.10),.38),ROOF=mix(PAINT.usa.main,WHT,.30,{r:.80,p:.38}),FRAME=K.still(shade(PAINT.usa.dark,.72),.5);
 
 // ---------- the main sizes
@@ -201,7 +200,7 @@ function leaf(s,k){const b=new Builder(),x=HX-LT/2,zc=DZ+s*(DW/2-LW*(k+.5)),y0=S
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['hall',hall],['office',office],['inside',inside],['fronts',fronts],['roof_kit',roofKit],['yard',yard]])root.add(mk(shape(f),n));
   // glass of the high windows: it casts no shadow, so the low sun reaches the floor
@@ -223,4 +222,4 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('BAY 1',1.9,.60,X1+.1615,7.35,DZ,PI/2,3);put('5.6 M',.62,.26,X1+.1515,3.32,3.72,PI/2,7);put('MAX',.55,.24,X1+.1515,3.0,3.72,PI/2,8);put('DIESEL',1.3,.40,7.9,S+1.23,7.65-.8415,PI,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(11.9,0,DZ);root.add(spawn);
-  return{root,spawn,moving,radars}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars}}

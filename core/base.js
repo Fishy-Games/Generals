@@ -15,6 +15,9 @@ export const CONCRETE=shade(WHT,.40,{r:.95,p:.45}),CONCRETE_DARK=shade(WHT,.27,{
 export const still=(m,p=.45)=>({...m,p});
 export const FACE={right:0,front:PI/2,left:PI,back:-PI/2};
 export const onWall=(b,face,x,y,z,f)=>{b.at(x,y,z,0,typeof face==='string'?FACE[face]:face,0);f(b);b.pop();return b};
+// a builder whose thicker bars and pipes have closed ends: const Builder=capped(Surfaced)
+export const capped=B=>class extends B{bar(a,c,r,mat,seg=7){if(r<.02)return super.bar(a,c,r,mat,seg);const g=new THREE.TubeGeometry(new THREE.LineCurve3(V(...a),V(...c)),1,r,seg),p=g.attributes.position,d=V(...c).sub(V(...a)).normalize(),at=k=>Array.from({length:seg},(_,i)=>V(p.getX(k+i),p.getY(k+i),p.getZ(k+i)));this.geo(g,mat);
+  for(const[k,n]of[[0,d.clone().negate()],[seg+1,d]]){const P=at(k);if(P[1].clone().sub(P[0]).cross(P[2].clone().sub(P[0])).dot(n)<0)P.reverse();this.fan(P,P.map(()=>n),mat,0)}return this}};
 // repeatable pseudo-random numbers, so both players see the same scatter
 export const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export const torus=(b,x,y,z,r,t,mat,rx=0,ry=0,rz=0,n=16)=>b.at(x,y,z,rx,ry,rz).geo(new THREE.TorusGeometry(r,t,5,n),mat).pop();
@@ -83,17 +86,17 @@ export function ladder(b,y0,y1,mat,{w=.42,cage=0}={}){for(const s of[-1,1]){b.ba
   return b}
 
 // ---------- barriers
-// earth-filled wire baskets lined with cloth. n cells along x, centred. 1.37 m high and 1.06 m deep by default, as sold
-export function basketWall(b,n,{h=1.37,d=1.06,cell=1.11,cloth=CANV,fill=EARTH,seed=1}={}){const L=n*cell,R=dice(seed*977),wire=shade(WHT,.42,{r:.7,m:.3});
+// earth-filled wire baskets lined with cloth. n cells along x, centred. 1.37 m high and 1.06 m deep by default, as sold. lip also draws the inside of the cloth above the earth
+export function basketWall(b,n,{h=1.37,d=1.06,cell=1.11,cloth=CANV,fill=EARTH,seed=1,lip=false}={}){const L=n*cell,R=dice(seed*977),wire=shade(WHT,.42,{r:.7,m:.3});
   for(let i=0;i<n;i++){const x=-L/2+(i+.5)*cell,k=.07+R()*.05,tone=shade({...cloth,sheet:4},.86+R()*.24),lean=(R()-.5)*.03;
     for(const s of[-1,1]){const z=v=>s*(d/2-.05+lean*s*v);
-      surface(b,(u,v)=>{const p=s>0?u:1-u;return[x+(p-.5)*cell,v*h,z(v)+s*k*sin(PI*u)**.6*(.35+.65*sin(PI*min(1,v*1.15+.05)))*(1+.18*sin(v*17+i*2+u*5))]},7,6,tone);
+      const cover=(u,v)=>{const p=s>0?u:1-u;return[x+(p-.5)*cell,v*h,z(v)+s*k*sin(PI*u)**.6*(.35+.65*sin(PI*min(1,v*1.15+.05)))*(1+.18*sin(v*17+i*2+u*5))]};surface(b,cover,7,6,tone);if(lip)surface(b,(u,v)=>cover(1-u,.8+v*.2),7,2,tone);
       // wire mesh over the cloth
       const q=s*(d/2+.045);for(let j=0;j<=9;j++)b.bar([x-cell/2+j*cell/9,0,q],[x-cell/2+j*cell/9,h+.02,q],.0055,wire,3);for(let j=0;j<=11;j++)b.bar([x-cell/2,j*h/11,q],[x+cell/2,j*h/11,q],.0055,wire,3);
       b.bar([x-cell/2,0,q],[x-cell/2,h+.05,q],.016,wire,5)}
     // heaped fill
     surface(b,(u,v)=>[x+(u-.5)*cell,h-.09+.12*sin(PI*u)*sin(PI*v)+.05*sin(u*7+i*3)*cos(v*6+i),(.5-v)*(d-.02)],6,6,shade(fill,.9+R()*.25))}
-  for(const s of[-1,1]){const x=s*(L/2);surface(b,(u,v)=>[x+s*.05*sin(PI*u)*sin(PI*v),v*h,(s>0?.5-u:u-.5)*(d-.03)],4,4,cloth);for(let j=0;j<=9;j++)b.bar([x+s*.055,0,(j/9-.5)*d],[x+s*.055,h+.02,(j/9-.5)*d],.0055,wire,3);for(let j=0;j<=11;j++)b.bar([x+s*.055,j*h/11,-d/2],[x+s*.055,j*h/11,d/2],.0055,wire,3);for(const q of[-1,1])b.bar([x,0,q*(d/2+.045)],[x,h+.05,q*(d/2+.045)],.016,wire,5)}
+  for(const s of[-1,1]){const x=s*(L/2);const end=(u,v)=>[x+s*.05*sin(PI*u)*sin(PI*v),v*h,(s>0?.5-u:u-.5)*(d-.03)];surface(b,end,4,4,cloth);if(lip)surface(b,(u,v)=>end(1-u,.75+v*.25),4,1,cloth);for(let j=0;j<=9;j++)b.bar([x+s*.055,0,(j/9-.5)*d],[x+s*.055,h+.02,(j/9-.5)*d],.0055,wire,3);for(let j=0;j<=11;j++)b.bar([x+s*.055,j*h/11,-d/2],[x+s*.055,j*h/11,d/2],.0055,wire,3);for(const q of[-1,1])b.bar([x,0,q*(d/2+.045)],[x,h+.05,q*(d/2+.045)],.016,wire,5)}
   return b}
 // sandbags laid like bricks along a path of [x,z] points, rows high
 export function sandbags(b,path,rows,{y=0,mat=SANDBAG,seed=1,seg=9}={}){const R=dice(seed*131),D=path.slice(1).map((p,i)=>hypot(p[0]-path[i][0],p[1]-path[i][1])),T=D.reduce((a,v)=>a+v,0),P=t=>{let i=0;while(i<D.length-1&&t>D[i]){t-=D[i];i++}const a=path[i],c=path[i+1],k=t/D[i];return[a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k,-Math.atan2(c[1]-a[1],c[0]-a[0])]};

@@ -12,6 +12,7 @@ import { crane } from '../crane.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
+import { sheetOf } from '../surface.js';
 import { TYPES, SPECS, spec } from './rules.js';
 import { alive, men, visible, wrap, facing } from './match.js';
 import { feet, trail, ride } from './ride.js';
@@ -357,6 +358,28 @@ function poses(u, clips, most) {
   });
 }
 
+// Lighter copies leave out single bricks, which bares the mortar behind them. That bed takes the colour of the bricks.
+// bed: the paint of the mortar, then of the bricks
+function bricked(ps, bed) {
+  if (!bed) return;
+  const [from, to] = bed,
+    sheet = sheetOf(from),
+    paint = Math.min(1, to.p) + 2 * sheetOf(to);
+  for (const p of ps)
+    for (const { list } of p.parts) {
+      const C = list.color,
+        A = list.aP;
+      for (let i = 0; i < C.length / 3; i++)
+        if (
+          Math.round((A[i * 4 + 3] - Math.min(1, from.p)) / 2) === sheet &&
+          from.c.every((v, k) => Math.abs(C[i * 3 + k] - v) < 1e-4)
+        ) {
+          for (let k = 0; k < 3; k++) C[i * 3 + k] = to.c[k];
+          A[i * 4 + 1] = to.r;
+          A[i * 4 + 3] = paint;
+        }
+    }
+}
 export function makeArmy({ scene, low, ground, say = () => {} }) {
   const G = new THREE.Group(),
     kinds = new Map(),
@@ -418,8 +441,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     } else {
       const u = unit.build();
       calm(u);
-      const ps = pieces(u, type),
-        all = ps.reduce((n, p) => n + tris(p.parts), 0);
+      const ps = pieces(u, type);
+      bricked(ps, u.bed);
+      const all = ps.reduce((n, p) => n + tris(p.parts), 0);
       u.root.updateMatrixWorld(true);
       K.feet = T.move === 'vehicle' ? feet(u) : null;
       K.muzzle = u.muzzle ? new V().setFromMatrixPosition(u.muzzle.matrixWorld) : new V(0, 6, 0);
