@@ -11,7 +11,7 @@ import { roll } from '../running.js';
 import { setMoving, angleOf } from '../jet.js';
 import { crane } from '../crane.js';
 import { outfit, lighten, Crew, feel } from '../mechanics.js';
-import { ready as readyIn, guest } from './repair.js';
+import { ready as readyIn, soon, guest } from './repair.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
@@ -849,26 +849,39 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     c.group.visible = true;
     c.detail(l.d < 60 ? 0 : 1);
     const left = readyIn(match, h),
+      due = left || soon(match, h),
+      short = !left && due > 0 && due < 24,
       q = guest && looks.get(guest.id),
       Q = guest && kinds.get(guest.type + guest.side);
     // the camera came back in the middle of the work: everybody is where he would be by now
     const away = match.t - (l.crewAt ?? -9) > 3;
     l.crewAt = match.t;
     if (away) c.home();
-    if (left && (c.guest !== guest.id || away) && !c.out && Q?.half && q?.m) {
+    if ((left || short) && (c.guest !== guest.id || away) && !c.out && Q?.half && q?.m) {
       c.guest = guest.id;
       const seen = Q.pieces.map(p => p.levels[0]).flat();
+      // where it will stand, when it is still on its way
+      const place = left
+        ? q.m
+        : l.m
+            .clone()
+            .multiply(new M4().makeRotationY(Math.PI).setPosition(K.crew.lane[0], K.crew.floor, K.crew.lane[1]));
       // whatever stands in for the vehicle, its shape is the lighter copy
       const all = seen.map(m => {
         const o = new THREE.Mesh(m.geometry, m.material);
-        o.matrixWorld.copy(q.m);
+        o.matrixWorld.copy(place);
         return o;
       });
-      c.begin(feel(all, l.m, K.crew.lane[1] + 3.2), Q.half[0] * 2, guest.type === 'tank' ? 1 : -1, left);
-      if (away) c.jump(left);
+      c.begin(feel(all, l.m, K.crew.lane[1] + 3.2), Q.half[0] * 2, guest.type === 'tank' ? 1 : -1, due, short);
+      if (away && left) c.jump(left);
     }
     if (!guest) c.guest = 0;
-    return c.update(dt, { on: left > 0 && c.guest === guest?.id, left, doors: l.job.doors });
+    return c.update(dt, {
+      on: (left > 0 || (c.quick && due > 0)) && c.guest === guest?.id,
+      left: due,
+      here: left > 0,
+      doors: l.job.doors,
+    });
   }
   function mending(h, l, K, dt) {
     const v = alive(h) && h.open > 0 ? match.byId.get(h.guest) : null,

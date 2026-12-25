@@ -24,7 +24,14 @@ export const guest = (m, h) => {
 // about how many seconds until the vehicle in the bay is ready. Only for drawing: the mechanics walk away in time
 export function ready(m, h) {
   const u = guest(m, h);
-  if (!u || u.leaving || u.legs?.length || !(h.open > 0)) return 0;
+  return !u || u.leaving || u.legs?.length || !(h.open > 0) ? 0 : work(m, h, u);
+}
+// the same while the vehicle is still driving in
+export function soon(m, h) {
+  const u = guest(m, h);
+  return u && !u.leaving && !u.legs?.out ? work(m, h, u) : 0;
+}
+function work(m, h, u) {
   const slow = m.sides[h.side].low ? 2 : 1;
   return Math.max((1 - u.health / spec(u).health) * MEND.full * slow, (1 - least(u)) * REARM.vehicle);
 }

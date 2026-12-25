@@ -375,6 +375,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
   - Their movements (`TRADES` in `core/soldier.js`) can be used by any soldier who names them in `dress()`. Other soldiers don't carry them, so nothing about them changed.
   - All three work on the workshop side of the vehicle. The other side would lead them under the crane's load.
   - They touch the vehicle where its side really is: the drawing measures it when the vehicle stops.
+  - **Decided by the owner (2026-12-26): somebody always comes out, however short the repair.** For anything under about 22 seconds one man walks out while the vehicle is still driving in, waits beside the lane, and steps up when it stops. `soon()` tells the drawing about it. Nobody beside the lane is ever in the way, so he may work until the vehicle leaves.
 - **The command centres, barracks and war factories use them too (the owner asked for it, 2026-12-25).** The models are still the ones in code: same size, doors and places to drive. Each material is named in its `unit.js`: brick, cast concrete, roofing felt, sandbag cloth, painted steel. The power plants and supply centres followed on the same day, also asked for by the owner. The heliports, base radars and airfields came last. The hospitals, bunkers, watch towers, machine gun nests, air defence sites, walls and tank traps came after that, so every building either side has now uses them, the research centres included. Only the neutral places are still without.
 - **Brick stays brick in battle.** The lighter copies drop single bricks, which left bare mortar. A building's `bed` names the paint of its mortar and its bricks, and the lighter copies use the second for both.
 - **Edges were checked on all of them:** large visible edges are rounded by 0.4 cm or more, as real steel and concrete are, and corners stay crisp.
@@ -485,6 +486,17 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **The airfield takes all of its ground at once,** 99 by 151 m, so an upgrade can never be blocked. Both bases have level ground for it.
 - **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
+
+## Climbing in and out
+
+In the unit viewer since 2026-12-26, for the four helicopters that carry soldiers. The owner asked for it. How it looks, and the times, are Proposed.
+
+- **`core/ways.js` says where,** in plain numbers: the door, the rungs, the floor, the roof, the handhold and the seats. It has no drawing in it, so the battle can use the same places.
+- **`core/climb.js` works out the movement from that.** First where each foot goes, step by step, then the body above the feet, then every joint. So any soldier can climb into any vehicle that has a way in, and a new helicopter needs only one entry.
+- **Decided by the owner (2026-12-26):** the Ka-226T loads and unloads as fast as the Little Bird, so it uses both its doors.
+- **Two kinds so far:** a side door, and a bench outside. The ramps of the Bradley and the BMP-3 keep their own way in the battle, `core/game/cabin.js`.
+- **`npm run check` tests every seat, in and out:** feet that stand don't slide, hands and feet reach, heads stay under the roof, and he ends up on his seat.
+- **Not yet:** the battle, where the helicopters don't fly yet. And the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
 
 ## Shots in the air
 

@@ -115,8 +115,10 @@ export class Crew{
     const floor=(x,z)=>this.floor(x,z);this.fuel=new Hose(this.o,.019,floor);this.cable=new Hose(this.o,.0125,floor);this.group.add(this.fuel.m,this.cable.m);if(light)steady(this.o.mat);this.f=f}
   // a vehicle has stopped. skin(x,y): z of the vehicle's side there, or null. L: its length. engine: 1 when that is at the end nearest the door
   // The one who has furthest to go leaves first and nobody has to pass another
-  // left: seconds until the vehicle is ready. When that is too short for all three, only the first one goes, to the near end
-  begin(skin,L,engine=1,left=99){const{plan,o}=this,[cx,lz,wz]=plan.lane,far=this.men[0],mid=this.men[1],near=this.men[2];
+  // left: seconds until the vehicle is ready. When that is too short for all three, only the first one goes, to the near end.
+  // quick: a short job. One man comes out while the vehicle is still driving in, waits beside the lane, and steps up when it stops.
+  // He may stay until the end, because nobody who walks along the side of the lane is ever in the vehicle's way
+  begin(skin,L,engine=1,left=99,quick=false){const{plan,o}=this,[cx,lz,wz]=plan.lane,far=this.men[0],mid=this.men[1],near=this.men[2];
     [far.role,near.role]=engine>0?['wrench','weld']:['weld','wrench'];this.gear();
     const send=(m,k)=>{const[tx,ty,tz]=o.tips[m.role];let best=null;
       // facing the vehicle he looks along -z, so his own right is +x
@@ -126,29 +128,30 @@ export class Crew{
       const walk=[...plan.out,...m===mid?[]:[[m.goal[0]+.9,wz]]];m.stops=[];
       if(m===mid){const a=round([m.at,...plan.out,[plan.pump.stand[0]+.9,wz],plan.pump.stand]);m.P=[...a,...round([plan.pump.stand,[(plan.pump.stand[0]+m.goal[0])/2,wz],m.goal]).slice(1)];m.S=measure(m.P);m.stops=[m.S[a.length-1]]}
       else{m.P=round([m.at,...walk,m.goal]);m.S=measure(m.P)}
-      m.all=m.S.at(-1);const c=plan.out[plan.clear];let q=0,d=1e9;m.P.forEach((p,i)=>{const e=hypot(p[0]-c[0],p[1]-c[1]);if(e<d-1e-6){d=e;q=i}});m.home=(m.all-m.S[q])/PACE+(m===mid?1.6:m===far?1.8:.2);m.need=m.all/PACE+m.home+3+(m===mid?1.6:0)};
-    send(far,-.28);send(mid,.06);send(near,.35);if(left<max(far.need,mid.need)+3){send(far,.35);mid.need=near.need=Infinity}this.set=true}
+      m.all=m.S.at(-1);const c=plan.out[plan.clear];let q=0,d=1e9;m.P.forEach((p,i)=>{const e=hypot(p[0]-c[0],p[1]-c[1]);if(e<d-1e-6){d=e;q=i}});m.home=(m.all-m.S[q])/PACE+(m===mid?1.6:m===far?1.8:.2);m.need=m.all/PACE+m.home+3+(m===mid?1.6:0);
+      let e=1e9;m.hold=0;m.P.forEach((p,i)=>{const g=hypot(p[0]-m.goal[0]-.9,p[1]-wz);if(g<e){e=g;m.hold=m.S[i]}})};
+    send(far,-.28);send(mid,.06);send(near,.35);this.quick=false;if(quick||left<max(far.need,mid.need)+3){send(far,.35);mid.need=near.need=Infinity;if(quick||left<far.need+1){this.quick=true;far.need=0}}this.set=true}
   gear(){for(const m of this.men){const lid=m.role==='weld';m.tool.geometry=(this.light?this.o.light[max(0,this.level)].tools:this.o.tools)[m.role]}
     const w=this.men.find(m=>m.role==='weld'),g=this.men.find(m=>m.lid);if(w!==g){w.u.root.getObjectByName('Head').add(g.lid);w.lid=g.lid;w.up=1;g.lid=null}}
   // everybody inside, or at work already
   home(){for(const m of this.men){m.s=m.v=m.wait=m.turn=m.works=0;m.go=m.done=false;m.got=m.role!=='refuel'}this.busy=false}
-  jump(left){this.busy=true;for(const m of this.men)if(left>m.home+3&&m.need<99){m.go=m.done=m.got=true;m.s=m.all;m.turn=PI/2;m.late=0}}
+  jump(left){this.busy=true;for(const m of this.men)if(left>(this.quick?.5:m.home+3)&&m.need<99){m.go=m.done=m.got=true;m.s=m.all;m.turn=PI/2;m.late=0}}
   get out(){return this.men.some(m=>m.s>0||m.go)}
-  // on: a vehicle stands in the bay. left: seconds until it is ready. doors: 0 shut to 1 open
+  // on: a vehicle stands in the bay, or for a short job is on its way in. here: it stands. left: seconds until it is ready. doors: 0 shut to 1 open
   // Returns true while anything has to be drawn again
-  update(dt,{on,left=99,doors=1}){this.t+=dt;const{men,plan}=this;this.sparks=null;
+  update(dt,{on,left=99,doors=1,here=true}){this.t+=dt;const{men,plan}=this;this.sparks=null;
     if(on&&this.set&&!this.busy){this.busy=true;let n=0;for(const m of men)if(left>m.need){m.go=true;m.late=n++*.9}}
     if(!on)this.busy=false;
     // all go home together when the one who needs longest has to leave, the nearest to the door in front
-    const abroad=men.filter(m=>m.go);if(abroad.length&&(!on||left<max(...abroad.map(m=>m.home))+1.6)){let n=0;for(const m of[...men].reverse())if(m.go){m.go=false;m.late=n++*.45}}
+    const abroad=men.filter(m=>m.go);if(abroad.length&&(!on||(this.quick?here&&left<.3:left<max(...abroad.map(m=>m.home))+1.6))){let n=0;for(const m of[...men].reverse())if(m.go){m.go=false;m.late=n++*.45}}
     let show=false;for(const m of men){const{u}=m;u.root.visible=doors>.06||m.s>0;if(!u.root.visible||!m.P){if(!m.P){u.root.position.set(m.at[0],this.floor(...m.at),m.at[1]);u.root.rotation.y=0;this.play(m,m.got?'idle':'rest',dt)}if(!u.root.visible)continue;show=true;continue}show=true;
       // how far to walk: to the end, back to the start, or to the pump first
-      m.late=max(0,(m.late||0)-dt);const k=m.stops[0],calls=k!==undefined&&(m.done!==m.go||m.got!==m.go),to=calls?k:m.go?m.all:0,held=this.behind(m),gap=m.late||held?0:to-m.s;let face=null,busy=false;
+      m.late=max(0,(m.late||0)-dt);const k=m.stops[0],calls=k!==undefined&&(m.done!==m.go||m.got!==m.go),to=calls?k:m.go?here?m.all:m.hold:0,held=this.behind(m),gap=m.late||held?0:to-m.s;let face=null,busy=false;
       if(held&&!m.late){m.v=max(0,m.v-5*dt);m.s=max(0,min(m.all,m.s+(m.go?1:-1)*m.v*dt))}
       else if(abs(gap)<.012&&!m.late){m.s=to;m.v=0;
         // at the pump: he turns to it, takes the nozzle or hangs it up, and goes on
         if(calls){face=plan.pump.face;m.wait+=dt;if(m.wait>.65)m.got=m.go;if(m.wait>1.15){m.done=m.go;m.wait=0}}
-        else if(m.go){face=PI/2;busy=true}else face=0}
+        else if(m.go){face=PI/2;busy=here}else face=0}
       else if(!m.late){const way=Math.sign(gap),off=abs(wrap(this.heading(m,way)-m.turn)),want=min(PACE,sqrt(3.2*abs(gap))+.12)*(off>1.1?.12:1);m.v+=max(-4*dt,min(2.6*dt,want-m.v));m.s+=way*min(abs(gap),m.v*dt);face=this.heading(m,way)}
       if(face!==null){const d=wrap(face-m.turn);m.turn=abs(d)<.004?face:m.turn+d*(1-exp(-dt*(m.v>.3?7:5)))}
       const p=this.point(m,m.s),ready=busy&&abs(wrap(PI/2-m.turn))<.12;u.root.position.set(p[0],this.floor(...p),p[1]);u.root.rotation.y=m.turn;m.tool.visible=m.got;

@@ -50,7 +50,8 @@ The owner's idea (2026-12-25): "if a tank goes to the repair building some mecha
 | Work | One loosens wheel nuts or track bolts on his knees, one welds at the side where the engine is, one fetches the fuel hose from the pump and holds it on the vehicle | Proposed |
 | Pace | 1.7 metres a second. They take about 8 seconds to get there | Proposed |
 | Going home | They stop in time and are back at the workshop before the vehicle drives off | Proposed |
-| Short repairs | Under about 22 seconds only one comes out. Under about 13 seconds nobody does | Proposed |
+| Short repairs | Somebody always comes out, however short the repair | Decided |
+| How | Under about 22 seconds one man comes. He walks out while the vehicle is still driving in, waits beside it, and steps up when it stops | Proposed |
 | In the match | Nothing. Repairs take as long and cost as much as without them. They can't be selected, ordered or shot, and are not units | Proposed |
 | From far away | Within 60 metres in detail, to 140 metres very simply, beyond that not at all | Proposed |
 
