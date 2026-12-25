@@ -227,7 +227,7 @@ function frame(dt){const {v,t}=stage;
 
 async function boot(){let n=0;const bar=$('load').querySelector('b'),up=x=>bar.style.width=x*100+'%';
   stage=null;const s=await makeStage({cv:$('c'),LOW,only:(Q.get('only')||'ground,plants,buildings,props,bridge,dressing,smoke,sites').split(','),say:t=>$('note').textContent=t,step:()=>up(++n/COUNT*.6)});
-  const net=s.scene.getObjectByName('ground')?.geometry,drawn=net?skin(net,SIZE,height):height;floor=(x,z)=>stand(x,z,drawn);const ground=floor;army=makeArmy({scene:s.scene,low:LOW,ground,say:t=>$('note').textContent=t});fx=makeEffects({scene:s.scene,low:LOW,ground,overlay:s.overlay});hud=makeHud({sheet:$('over'),mini:$('mini'),army,ground,point:new THREE.Vector3()});stage=s;hands($('c'));parade();Object.assign(s.v,pose());Object.assign(s.t,s.v);
+  const net=s.scene.getObjectByName('ground')?.geometry,drawn=net?skin(net,SIZE,height):height;floor=(x,z)=>stand(x,z,drawn);const ground=floor;army=makeArmy({scene:s.scene,low:LOW,ground,say:t=>$('note').textContent=t});fx=makeEffects({scene:s.scene,low:LOW,ground,overlay:s.overlay});army.weld=fx.weld;hud=makeHud({sheet:$('over'),mini:$('mini'),army,ground,point:new THREE.Vector3()});stage=s;hands($('c'));parade();Object.assign(s.v,pose());Object.assign(s.t,s.v);
   if(s.map.failed.length)$('note').textContent='Some of the map did not load: '+s.map.failed.join(', ');
   if(!still)s.run(frame);const every=setInterval(()=>up(.6+.4*[...army.kinds.values()].filter(k=>k.ready).length/4),200);
   // the picture gives way to the live map once the first tanks stand there

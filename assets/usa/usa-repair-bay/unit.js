@@ -18,7 +18,7 @@ export const meta={
   known:[
     'An original design, not a real building. The containers (6.06 x 2.44 x 2.59 m) and the earth baskets follow published sizes. The real army maintenance shelter is 9.75 x 7.3 m and 4.7 m high; this one is longer and taller so an Abrams or a Pantsir fits. Everything else is our own estimate',
     'Clear space inside: 12.8 m long, 7.3 m wide between the posts and 5.7 m high under the crane hook beam',
-    'The cranes and hooks do not move',
+    'The bridge crane works while a vehicle is repaired. The pillar crane in the corner does not move',
     'Only the front container has an inside',
     'Lamps are pale surfaces. They do not give off light',
     'The fabric does not move in the wind',
@@ -70,13 +70,17 @@ function fabric(b){
     if(s>0)for(let i=0;i<14;i++){const x=x0+.3+i*(x1-x0-.6)/13;b.bar([x,yl,z],[x+.05,yl-.45,z-s*.10],.007,STRAP,4)}}
 }
 
-// travelling crane, parked over the middle with its hook drawn aside
-function crane(b){
-  const x=-.6,y=6.36;for(const s of[-1,1]){R.ibeam(b,[x+s*.34,y,-3.5],[x+s*.34,y,3.5],.34,.16,R.YELLOW);b.box(x,y-.08,s*3.52,1.5,.22,.20,.02,R.YELLOW);for(const u of[-.55,.55])b.at(x+u,6.16,s*3.52,0,PI/2,0).cyl(-.05,.05,.09,STEEL,16,.006).pop()}
-  // trolley on top of the two beams, drum and motor, with its hook parked beside the lane
-  const z=-3.08;b.box(x,y+.26,z,.98,.10,.62,.012,DARK);b.at(x-.36,y+.44,z).cyl(0,.62,.15,STEEL,18,.02).cyl(-.22,0,.11,DARK,16,.02).pop();b.at(x,y+.14,z);R.hookBlock(b,1.35);b.pop();
+// travelling crane, parked over the middle with its hook drawn aside. Bridge, trolley and hook each slide on their own
+const BX=-.6,BY=6.36,TZ=-3.08,ROPE=1.35;
+function bridge(b){
+  const x=BX,y=BY;for(const s of[-1,1]){R.ibeam(b,[x+s*.34,y,-3.5],[x+s*.34,y,3.5],.34,.16,R.YELLOW);b.box(x,y-.08,s*3.52,1.5,.22,.20,.02,R.YELLOW);for(const u of[-.55,.55])b.at(x+u,6.16,s*3.52,0,PI/2,0).cyl(-.05,.05,.09,STEEL,16,.006).pop()}
   b.tube([[x+.4,y-.2,2.4],[x+.42,4,2.95],[x+.42,1.75,3.05]],.014,RUB,5,10);b.box(x+.42,1.55,3.05,.10,.36,.08,.012,R.YELLOW);for(let i=0;i<4;i++)b.at(x+.42,1.67-i*.075,3.0,0,PI/2,0).cyl(0,.018,.017,i?DARK:R.TOOLRED,8,.003).pop();
 }
+// trolley on top of the two beams, drum and motor, parked beside the lane. Its ropes stay where they are when the hook goes down, so there is never a gap
+function trolley(b){
+  const x=BX,y=BY,z=TZ;b.box(x,y+.26,z,.98,.10,.62,.012,DARK);b.at(x-.36,y+.44,z).cyl(0,.62,.15,STEEL,18,.02).cyl(-.22,0,.11,DARK,16,.02).pop();for(const s of[-1,1])b.bar([x,y+.14,z+s*.10],[x,y+.14-ROPE,z+s*.10],.010,STEEL,5);
+}
+function hook(b){b.at(BX,BY+.14,TZ);R.hookBlock(b,ROPE);b.pop()}
 
 // pillar crane in the front left corner holding a chain over the engine stand
 function jib(b){
@@ -118,7 +122,7 @@ function yard(b){
 export function build(){
   const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Surfaced();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
-  for(const[n,f]of[['slab',slab],['frame',frame],['fabric_roof',fabric],['bridge_crane',crane],['jib_crane',jib],['workshop',workshop],['stores',stores],['yard',yard]])root.add(mk(shape(f),n));
+  for(const[n,f]of[['slab',slab],['frame',frame],['fabric_roof',fabric],['jib_crane',jib],['workshop',workshop],['stores',stores],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('container',shape(b=>K.shelter(b,TAN,TAN2)),[[-5.0,S,CZ,PI]]);
   copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:4})),[[-6.1,S,7.68],[-.45,S,7.68,PI],[-6.1,S,-7.72]]);
@@ -131,10 +135,15 @@ export function build(){
   // container doors
   const HX=1.17+R.BOX.L/2+.07,HZ=R.BOX.W/2-.04;
   const moving=[1,-1].map(s=>{const name=s>0?'door_right':'door_left',g=shape(b=>{b.at(1.17,0,CZ);R.containerDoor(b,TAN,TAN2,s,S);b.pop()});return{node:K.hinged(root,mk(g,''),name,[HX,0,CZ+s*HZ]),name,axis:[0,1,0],limits:s>0?[-105,0]:[0,105],moves:{doors:[[0,0],[1,-105*s]]}}});
+  // the bridge crane: the bridge slides along the bay, the trolley across it, the hook up and down
+  const slide=(on,f,name,axis,limits,lever,m)=>{const node=K.hinged(on,mk(shape(f),''),name,[0,0,0]);moving.push({node,name,axis,slide:true,limits,moves:{[lever]:[[0,0],[1,m]]}});return node};
+  slide(slide(slide(root,bridge,'crane_bridge',[1,0,0],[0,2.2],'along',2.2),trolley,'crane_trolley',[0,0,1],[0,3.2],'across',3.2),hook,'crane_hook',[0,1,0],[-1.1,0],'hook',-1.1);
+  // over the engine deck, a little further back, then aside for the next part
+  const job={carry:0,over:true,speed:{along:.35,across:.4,hook:.8},stops:[{along:.73,across:1,hook:1,hold:6},{along:1,across:.8,hook:.9,hold:5},{along:.4,across:0,hook:.6,hold:2}]};
   // sign over the way in: a spanner, so the job is clear from a distance
   const sx=FX[4]+.13;root.add(mk(shape(b=>{b.box(sx,7.18,0,.07,.86,2.5,.015,TAN2);b.box(sx+.04,7.18,0,.02,.74,2.38,.006,shade(TAN,1.08));for(const z of[-.9,.9])b.box(sx-.06,7.18,z,.08,1.1,.08,.008,DARK)}),'sign'));
   const ink='#1c1b18',put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.27,l=h*.34,r=w*.37;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
     g.font=`700 ${h*.52}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('REPAIR',w*.725,y+h*.03)},2.2,.62,sx+.0515,7.18,0,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.9,0,0);root.add(spawn);
-  return{root,spawn,moving,radars:[],sheets:surfacesReady()}}
+  return{root,spawn,moving,job,radars:[],sheets:surfacesReady()}}
