@@ -142,6 +142,13 @@ function steer(m, f) {
   }
   return d;
 }
+// an airfield covers much open ground. Neither it, for a shot at a hangar or a plane on it, nor a hangar, for a shot
+// at a plane based there, takes a shot that is meant for something else
+function covers(m, t, id) {
+  const v = m.byId.get(id),
+    home = v && (v.field || (spec(v).plane && v.home));
+  return !!home && (t.id === home || (t.field === home && !v.field));
+}
 // the first enemy that the piece of flight from a to b goes through. Soldiers don't stop a shell on its way to
 // something else, and a missile only goes for its own target
 function struck(m, f, a, b) {
@@ -155,6 +162,7 @@ function struck(m, f, a, b) {
     const mine = t.id === f.to;
     if (!mine && (guided(f.w) || (spec(t).move === 'soldier' && ['shell', 'rocket'].includes(f.w.kind)))) continue;
     if (mine && !f.well && !f.short) continue; // aimed badly
+    if (!mine && covers(m, t, f.to)) continue;
     const T = spec(t),
       r = T.house ? (mine ? T.radius : min(...T.house) / 2) : T.radius * (mine ? 1 : 0.75);
     if (

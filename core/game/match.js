@@ -11,6 +11,7 @@ import { watch, duty, WATCH } from './duty.js';
 import { cabin, board, doors, wrecked, carries } from './cabin.js';
 import { garrison, crew } from './works.js';
 import { fly, hangars, fieldLost } from './planes.js';
+import { sheds, hearRebuild } from './hangars.js';
 import { hearMend, mend } from './repair.js';
 import { hearHeal, care } from './heal.js';
 import { escort, follow, aid } from './aid.js';
@@ -167,6 +168,7 @@ function obey(m, o) {
     hearPost(m, o, give) ||
     hearEquip(m, o) ||
     hearSite(m, o) ||
+    hearRebuild(m, o) ||
     !o.ids
   )
     return;
@@ -752,6 +754,7 @@ export function step(m) {
   drones(m);
   fitOut(m);
   sites(m);
+  sheds(m);
   for (const u of m.units) {
     const T = spec(u);
     if (T.plane) {

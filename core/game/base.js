@@ -120,7 +120,8 @@ export function fits(m, side, type, x, z, turn) {
     back = T.back || 0,
     mine = plot(x, z, turn, T.house, front, back);
   for (const h of m.units) {
-    if (!spec(h).house || (!alive(h) && m.t - h.died > (spec(h).rubble ?? 30))) continue;
+    // a hangar is inside its airfield's own ground
+    if (!spec(h).house || h.field || (!alive(h) && m.t - h.died > (spec(h).rubble ?? 30))) continue;
     const d = hypot(h.x - x, h.z - z);
     if (
       d < 60 + T.radius + spec(h).radius &&
@@ -196,7 +197,7 @@ export function lacks(m, side, type, h) {
   if (T.plane) {
     const n = slots(h, type).length,
       had = based(m, h).filter(u => u.type === type).length + h.queue.filter(q => q === type).length;
-    if (!n) return 'Needs the big hall';
+    if (!n) return type === 'giant' && h.size < 4 ? 'Needs the big hall' : 'Rebuild a hangar first';
     if (had >= n) return 'Every hangar has its plane';
   }
   if ((type === 'centre' || TYPES[type]?.one) && houses(m, side).some(h => h.type === type))
@@ -249,7 +250,7 @@ export function hear(m, o) {
         .filter(u => u && u.side === o.side && alive(u) && !u.in && !u.boarding && (!t || u.type === t));
   if (o.kind === 'build') {
     const T = spec(o);
-    if (!T?.house || ![o.x, o.z, o.turn].every(Number.isFinite)) return true;
+    if (!T?.house || T.part || ![o.x, o.z, o.turn].every(Number.isFinite)) return true;
     let us = pick('engineer');
     if (!us.length) {
       const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u) && !u.in && !u.boarding),
@@ -328,7 +329,7 @@ export function hear(m, o) {
   }
   // before it is finished all the money comes back, afterwards half. The command centre can't be sold
   if (o.kind === 'sell') {
-    if (h && h.side === o.side && alive(h) && spec(h).house && h.type !== 'centre') {
+    if (h && h.side === o.side && alive(h) && spec(h).house && h.type !== 'centre' && !h.field) {
       if (h.type === 'airfield' && based(m, h).length) return no('Planes still live here');
       pay(S, spec(h), done(h) ? -MONEY.sell : -1);
       for (const q of h.queue) pay(S, item(o.side, q, h), -1);
@@ -657,7 +658,8 @@ function toil(m, u) {
     give(m, u, then.length ? { kind: 'work', target: then[0], then: then.slice(1) } : { kind: 'idle' });
     return;
   }
-  if (edge(h, u.x, u.z) > 11) {
+  // a hangar is worked on from the edge of its airfield, where the ground is open
+  if (edge(h.field ? m.byId.get(h.field) : h, u.x, u.z) > 11) {
     seek(m, u, h.x, h.z);
     return;
   }

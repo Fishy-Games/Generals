@@ -3,7 +3,7 @@
 // ready (in its hangar, doors shut), open (doors opening), out (rolling to the start), roll (take-off), climb, air,
 // base (going to land), final, brake, back (rolling in), rearm
 import { spec, TYPES, REARM, DT } from './rules.js';
-import { alive, visible, wrap, facing, fire, give, sightline } from './match.js';
+import { alive, visible, wrap, facing, fire, give, sightline, wreck } from './match.js';
 import { at, done } from './base.js';
 import { skin } from './zones.js';
 import { has, spent, stock, full } from './ammo.js';
@@ -33,14 +33,16 @@ const plan = (h, x, z) => {
 };
 const middle = slot => (slot === BIG ? HALL.z : hangarZ(slot)),
   stand = slot => (slot === BIG ? HALL.mid : FIGHTER.mid);
+// the hangars that stand and can take a plane of this kind. h.ruin: a bit for each one that is down, see hangars.js
 export const slots = (h, type) =>
-  type === 'giant'
+  (type === 'giant'
     ? h.size === 4
       ? [BIG]
       : []
     : h.size === 4
       ? [1, 2, 3]
-      : Array.from({ length: (h.size || 0) + 1 }, (_, i) => i + 1);
+      : Array.from({ length: (h.size || 0) + 1 }, (_, i) => i + 1)
+  ).filter(s => !(((h.ruin || 0) >> s) & 1));
 export const based = (m, h) => m.units.filter(u => alive(u) && u.home === h.id);
 export const freeSlot = (m, h, type) => {
   const b = based(m, h);
@@ -52,7 +54,8 @@ const DOWN = ['ready', 'open', 'out', 'brake', 'back', 'rearm'],
 export const onGround = u => DOWN.includes(u.phase);
 const user = (m, h) => {
   const u = m.byId.get(h.strip);
-  return u && alive(u) && u.home === h.id && STRIP.includes(u.phase) ? u : null;
+  // one that has stopped on a cratered runway is not using it: a helicopter may come in meanwhile
+  return u && alive(u) && u.home === h.id && STRIP.includes(u.phase) && !(h.shut && u.phase === 'out') ? u : null;
 };
 export const quiet = (m, h) => !user(m, h) && !h.visitor;
 // a new plane, in its own hangar
@@ -122,6 +125,45 @@ function wayOut(u) {
     {
       pts: [
         ...p,
+        ...line(e, [MID + w, START - w]).slice(1),
+        ...bend(MID, START - w, w, 0, PI).slice(1),
+        ...line([MID - w, START - w], [MID, START - w - 7]).slice(1),
+      ],
+    },
+  ];
+}
+// ---------- a hangar is lost. The plane inside it is lost with it. One that is out of it looks for another
+const APRON = 10, // metres along the plan, in front of every fighter hangar, where a jet turns to one of them
+  ADRIFT = 300; // seconds a plane with nowhere to come down stays up, long enough to rebuild a hangar. Proposed
+const inside = u =>
+  ['ready', 'open', 'shut', 'rearm'].includes(u.phase) ||
+  (['out', 'back'].includes(u.phase) && u.pa <= (u.slot === BIG ? HALL.front : FIGHTER.x[1]));
+export function evict(m, h, slot, by) {
+  for (const u of based(m, h).filter(u => u.slot === slot)) {
+    if (inside(u)) {
+      u.in = 0;
+      wreck(m, u, u.health, by);
+      continue;
+    }
+    u.slot = freeSlot(m, h, u.type);
+    if (u.phase === 'back') turnIn(u);
+  }
+}
+// it has landed and its own hangar is gone: across the apron to another, or back to the start and off again
+function turnIn(u) {
+  const here = [u.pa, u.pb];
+  if (u.slot) {
+    const door = [APRON, middle(u.slot)];
+    u.way = [{ pts: line(here, door) }, { pts: line(door, [stand(u.slot), middle(u.slot)]), back: true }];
+    return;
+  }
+  const w = 4.6,
+    e = [MID + w, min(u.pb, START - 2 * w)];
+  u.phase = 'out';
+  u.way = [
+    {
+      pts: [
+        ...line(here, e),
         ...line(e, [MID + w, START - w]).slice(1),
         ...bend(MID, START - w, w, 0, PI).slice(1),
         ...line([MID - w, START - w], [MID, START - w - 7]).slice(1),
@@ -380,19 +422,28 @@ const field = (m, u) => {
   const h = m.byId.get(u.home);
   return h && alive(h) && done(h) ? h : null;
 };
-const otherHome = (m, u) => {
-  for (const h of m.units)
-    if (h.side === u.side && h.type === 'airfield' && alive(h) && done(h)) {
-      const s = freeSlot(m, h, u.type);
-      if (s) {
-        u.home = h.id;
-        u.slot = s;
-        return h;
-      }
+// another hangar for a plane in the air, on an airfield with an open runway first. h: the one it has, if that stands.
+// It keeps a hangar on a cratered airfield until there is one somewhere better
+function rehome(m, u, h) {
+  const fields = m.units
+    .filter(f => f.side === u.side && f.type === 'airfield' && alive(f) && done(f))
+    .sort((a, b) => !!a.shut - !!b.shut);
+  for (const f of fields) {
+    if (h && u.slot && f.shut) break;
+    const s = freeSlot(m, f, u.type);
+    if (!s) continue;
+    if (f.id !== u.home) {
+      u.turnTo = 0;
+      if (u.phase === 'final') u.phase = 'air';
     }
-  u.home = 0;
+    u.home = f.id;
+    u.slot = s;
+    return f;
+  }
+  if (h && u.slot) return h;
+  u.home = u.slot = 0;
   return null;
-};
+}
 // it lands from the end that has more map behind it
 const gate = (u, h, way) =>
   on(h, MID, way < 0 ? RUNWAY.z[1] + max(420, turnRadius(u) * 2) : RUNWAY.z[0] - max(420, turnRadius(u) * 2));
@@ -421,8 +472,14 @@ export function fly(m, u) {
   }
   if (['air', 'climb', 'base', 'final'].includes(u.phase)) {
     u.fuel -= DT;
-    if (!h) h = otherHome(m, u);
+    if (!h || !u.slot || (h.shut && (u.phase === 'air' || u.phase === 'base'))) h = rehome(m, u, h);
     if ((u.fuel <= 0 || spent(u)) && h) u.back = true;
+    // nowhere to come down for too long: it is lost. No plane circles for ever
+    u.adrift = !h || h.shut ? (u.adrift || 0) + DT : 0;
+    if (u.adrift >= ADRIFT && u.phase !== 'final') {
+      wreck(m, u, u.health);
+      return;
+    }
   }
   const ends = () => {
     if (!['patrol', 'circle', 'guard'].includes(u.order.kind)) u.order = { kind: 'idle' };
@@ -446,7 +503,7 @@ export function fly(m, u) {
         u.phase = 'shut';
         return;
       }
-      if (h.doors[u.slot - 1] < 1 || !quiet(m, h) || queue(m, h).length) return;
+      if (h.shut || h.doors[u.slot - 1] < 1 || !quiet(m, h) || queue(m, h).length) return;
       h.strip = u.id;
       u.phase = 'out';
       u.way = wayOut(u);
@@ -460,7 +517,9 @@ export function fly(m, u) {
       }
       return;
     case 'out':
-      if (taxi(m, u, h)) {
+      // a cratered runway: it stops where it is until engineers have been, and until any helicopter has left
+      if (h.shut || h.visitor) u.speed = 0;
+      else if (taxi(m, u, h)) {
         u.phase = 'roll';
         u.t = 0;
       }
@@ -520,7 +579,7 @@ export function fly(m, u) {
         u.turnTo = f(1) <= f(-1) ? 1 : -1;
       }
       const s = u.turnTo;
-      if (first && quiet(m, h) && d < max(45, r * 0.3) && abs(wrap(aim - u.turn)) < 0.55) {
+      if (first && !h.shut && quiet(m, h) && d < max(45, r * 0.3) && abs(wrap(aim - u.turn)) < 0.55) {
         u.phase = 'final';
         u.way_ = way;
         u.turnTo = 0;
@@ -550,7 +609,7 @@ export function fly(m, u) {
         k = b + way * max(70, min(200, left * 0.6)),
         [x, z] = on(h, MID, k),
         want = facing(x - u.x, z - u.z);
-      if (left < 130 && (abs(a - MID) > 14 || abs(wrap(heading(h, way) - u.turn)) > 0.35)) {
+      if ((h.shut && left > 60) || (left < 130 && (abs(a - MID) > 14 || abs(wrap(heading(h, way) - u.turn)) > 0.35))) {
         u.phase = 'base';
         u.since = m.t - 1e4;
         h.strip = 0;
@@ -588,7 +647,8 @@ export function fly(m, u) {
       [u.x, u.z] = on(h, u.pa, u.pb);
       if (u.speed <= 0) {
         u.phase = 'back';
-        u.way = wayIn(u, u.pa, u.pb, way);
+        if (u.slot) u.way = wayIn(u, u.pa, u.pb, way);
+        else turnIn(u);
       }
       return;
     }

@@ -147,6 +147,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         foe = u.side !== side;
       let y = s.y - 6;
       if (s.a > 0.03) {
+        // the airfield's own marker stands for its hangars
+        if (u.field) continue;
         // far off, a marker stands for the unit. Units of a kind that crowd together share one
         const near =
           !s.sel &&
@@ -803,7 +805,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       mg.restore();
     }
     for (const u of match.units) {
-      if (!alive(u) || u.in || !visible(match, u, side)) continue;
+      if (!alive(u) || u.in || u.field || !visible(match, u, side)) continue;
       const x = on(u.x),
         z = on(u.z),
         s = u.type === 'centre' ? 6 : spec(u).house ? 3.8 : 3.2;
