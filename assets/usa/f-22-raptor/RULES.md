@@ -87,7 +87,7 @@ The exported `.json` lists every hinge with its axis, its limits in degrees, and
 ## Still to do
 
 - Flight, take-off and landing
-- Engine flame, vapour and heat haze
+- Engine flame, vapour and heat haze in the viewer. The battle has them
 - Symbols on the head-up display and pictures on the screens
 - A second door on each side bay, and a gun port that opens
 - Shock struts and tyres that squash

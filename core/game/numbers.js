@@ -14,6 +14,7 @@ export const KINDS = {
   bullet: 'Bullets',
   burst: 'Cannon rounds',
   missile: 'Missile or rocket',
+  rocket: 'Rocket, flies straight',
   bomb: 'Bombs',
   charge: 'Charge, placed by hand',
   flare: 'Flares',
@@ -49,10 +50,18 @@ export const WEAPON = {
     5,
     'How fast the shot flies. Slow shots land later and miss more of what turns away',
   ],
+  by: ['Soldiers who carry one', '', 1, 12, 1, 'How many of the squad have this weapon'],
+  pause: ['Between the first and the next', 's', 0, 30, 0.5, 'When several carry one, they fire one after another'],
   carried: ['Carried', '', 0, 20000, 1, 'All the ammunition on board. For soldiers, what each man carries'],
   ready: ['Ready to fire', '', 1, 20000, 1, 'In the magazine, on the belt or on the rails'],
   rounds: ['Rounds in each burst', '', 1, 200, 1, 'What one shot takes from the ammunition'],
   change: ['Changing magazine', 's', 0, 300, 0.5, 'When what is ready has been fired'],
+};
+// for a unit that heals soldiers in the field: the heals entry in its numbers
+export const HEALS = {
+  time: ['Healing a badly hurt soldier', 's', 0.5, 120, 0.5, 'One soldier of one squad at a time'],
+  back: ['Saves a fallen man for', 's', 0, 120, 1, 'How long after he fell he can still be brought back'],
+  reach: ['How near a squad has to be', 'm', 2, 200, 1, 'Both have to stand still'],
 };
 export const DAMAGE = ['Damage', '', 0, 20000, 1, 'What one hit takes off this kind of target'],
   TIMES = ['Damage taken', '×', 0, 10, 0.05, '1 is normal, 2 is double'],
@@ -73,6 +82,10 @@ export const GAME = {
   'money/sell': ['Money back when selling', '×', 0, 1, 0.05],
   'upgrades/flags/cost': ['Capture oil wells', '$', 0, 1e5, 50],
   'upgrades/flags/time': ['Capture oil wells, time', 's', 1, 600, 1],
+  'upgrades/rockets/cost': ['Anti-tank rockets', '$', 0, 1e5, 50],
+  'upgrades/rockets/time': ['Anti-tank rockets, time', 's', 1, 600, 1],
+  'upgrades/rockets/each': ['Anti-tank rockets, each squad', '$', 0, 1e5, 25],
+  'upgrades/rockets/fit': ['Anti-tank rockets, time for a squad', 's', 0.5, 600, 1],
   'hit/still': ['Chance to hit, target standing still', '×', 0.05, 1, 0.01],
   'hit/moving': ['Chance to hit, target moving', '×', 0.05, 1, 0.01],
   'hit/far': ['The same at the end of the range', '×', 0.05, 1, 0.01],
@@ -88,7 +101,21 @@ export const GAME = {
   'drone/circle': ['Spy drone, from the middle of its circle to the edge', 'm', 55, 500, 5],
   'repair/full': ['Repair bay, from wrecked to full health', 's', 1, 600, 1],
   'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
+  'hospital/full': ['Hospital, healing a badly hurt squad', 's', 1, 600, 1],
+  'hospital/man': ['Hospital, replacing one lost man', 's', 1, 600, 1],
+  'hospital/share': ["Hospital, price of a new man, of his share of the squad's", '×', 0, 2, 0.05],
+  'hospital/beds': ['Hospital, squads treated at once', '', 1, 12, 1],
+  'aid/full': ['Supply truck, repairing a vehicle from wrecked to full health', 's', 1, 3600, 5],
+  'aid/share': ['Supply truck, a full repair takes this share of the price out of its load', '×', 0, 2, 0.05],
+  'aid/rearm': ['Supply truck, full ammunition takes this share of the price out of its load', '×', 0, 2, 0.01],
+  'aid/reach': ['Supply truck, how far it can hand things over', 'm', 8, 60, 1],
+  'aid/back': ['Supply truck, how far behind the army it drives', 'm', 15, 200, 1],
+  'aid/quiet': ['Supply truck, wait after a shot or a hit', 's', 0, 60, 1],
   hangars: ['Most planes at one airfield', '', 1, 12, 1],
+  'pin/after': ['Steady machine gun fire that pins a squad', 's', 0.5, 30, 0.5],
+  'pin/free': ['A pinned squad gets up this long after the fire stops', 's', 0.5, 30, 0.5],
+  'pin/near': ['How close a machine gun shot has to land to count', 'm', 1, 50, 1],
+  'pin/setup': ['A machine gun team stands still this long before it can pin', 's', 0, 30, 0.5],
 };
 // the research centre: three levels in each line. less: how much less damage those units take
 for (const [k, name] of Object.entries({
@@ -147,6 +174,7 @@ export function limits(DATA, path) {
         ? ['key']
         : null;
   if (r.length === 1) return own(FIELDS, r[0]);
+  if (r[0] === 'heals' && r.length === 2) return own(HEALS, r[1]);
   if (r[0] === 'weapons')
     return r.length === 3
       ? r[2] === 'on' || r[2] === 'top'
@@ -244,6 +272,7 @@ export function write(DATA) {
 // Each unit has its own numbers, so changing the Abrams doesn't change the T-90M. Unless something says Decided, a number is Proposed.
 // battle: true when the unit is in the battle. The numbers of the others wait for their turn, and so do hangars and upgrades of a single unit.
 // weapons: damage is what one hit takes off each kind of target. on:false: this weapon isn't used in the battle yet. carried and ready are for each soldier in a squad.
+// needs: the upgrade that has to be bought first. by: how many of the squad carry one, pause: seconds between their shots
 // rounds: what one shot takes from them, 1 when it isn't there. change: seconds for a new magazine. top: comes down on the roof
 // zones: from is the side a hit has to come from: front, side, right, back, top, under, face (the front of the turret), ground (standing on it) or any. chance: how many of those hits land there. Without it, the rest do
 export const DATA={units:{

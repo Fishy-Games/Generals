@@ -14,3 +14,9 @@ body:
     attributes:
       label: Where
       description: The page or unit, your phone or browser, and the version shown in the corner of the main menu
+  - type: textarea
+    id: details
+    attributes:
+      label: From the game
+      description: The "Report a bug" button in the pause menu fills this in. Delete anything you don't want to share
+      render: text

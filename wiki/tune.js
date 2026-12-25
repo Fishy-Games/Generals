@@ -5,6 +5,7 @@ import { TYPES, SPECS, original, retune } from '../core/game/rules.js';
 import {
   ARMOUR,
   FIELDS,
+  HEALS,
   WEAPON,
   DAMAGE,
   TIMES,
@@ -55,6 +56,7 @@ const ACT = {
   guard: 'Guard',
   load: 'Get into a carrier',
   unload: 'Let soldiers out',
+  retreat: 'Retreat a pinned squad',
   home: 'Call a plane home',
   wiki: 'Wiki',
   tuning: 'Tuning panel',
@@ -359,6 +361,7 @@ const WHAT = {
   bullet: 'bullet',
   burst: 'round',
   missile: 'missile',
+  rocket: 'rocket',
   bomb: 'bomb',
   charge: 'charge',
   flare: 'flare',
@@ -384,7 +387,13 @@ function unitPage(id) {
         .join('')}</optgroup>`;
   P.innerHTML = `<div class="head"><img src="assets/${side(id)}/${id}/thumb.jpg" alt="" width="480" height="270"><div><h1>${esc(name(id))}</h1><span class="tag ${side(id)}">${SIDE[side(id)]}</span>${u.battle ? '<b class="now">In the battle now</b>' : '<b class="plan">Not in the battle yet</b>'}</div></div>
   <div class="act">${o ? `<label class="sw"><input type="checkbox" id="both"${both() ? ' checked' : ''}>Change the ${esc(INFO[o].name)}${house(o) ? ` of ${SIDE[side(o)]}` : ''} too</label>` : ''}<button id="clear">Put this unit back</button><a class="btn" href="wiki.html${IN ? '?in' : ''}#/unit/${id}">Wiki page</a></div>${IN && u.battle ? `<div class="act test"></div>` : ''}
-  <h2>Toughness and sight</h2>${some(basic)}${going.some(k => u[k] !== undefined) && u.speed ? `<h2>Movement</h2>${some(going)}` : ''}<h2>Price</h2>${some(pay)}
+  <h2>Toughness and sight</h2>${some(basic)}${going.some(k => u[k] !== undefined) && u.speed ? `<h2>Movement</h2>${some(going)}` : ''}<h2>Price</h2>${some(pay)}${
+    u.heals
+      ? `<h2>Healing</h2><div class="grid">${Object.keys(HEALS)
+          .map(k => field(`${id}/heals/${k}`, HEALS[k]))
+          .join('')}</div>`
+      : ''
+  }
   ${
     u.weapons?.length
       ? `<h2>Weapons</h2>${u.weapons
@@ -397,7 +406,7 @@ function unitPage(id) {
       .map(([a, n]) => field(`${p}/damage/${a}`, [...DAMAGE.slice(0, 5), ''], n))
       .join('')}</div>
     <h4>Ammunition</h4><div class="grid">${
-      ['carried', 'ready', 'rounds', 'change']
+      ['by', 'pause', 'carried', 'ready', 'rounds', 'change']
         .filter(k => w[k] !== undefined)
         .map(k => field(`${p}/${k}`, WEAPON[k]))
         .join('') || '<p>No limit</p>'
@@ -406,7 +415,7 @@ function unitPage(id) {
           .join('')}`
       : ''
   }
-  ${u.weapons?.length ? `<div class="fight"><h2>Test a fight</h2><p>Runs 60 fights with the battle's own rules on an open field, starting 500 m apart.</p><div class="row"><label>${esc(INFO[id].name)}<input id="na" type="number" min="1" max="20" value="1"></label><label>Against<select id="foe">${group(side(id) === 'usa' ? 'russia' : 'usa')}${group(side(id))}</select></label><label>How many<input id="nb" type="number" min="1" max="20" value="1"></label><button class="main" id="go">Test</button><button id="every">Against everyone, for equal money</button></div><div id="out" class="res" aria-live="polite"></div></div>` : ''}
+  ${u.weapons?.length ? `<div class="fight"><h2>Test a fight</h2><p>Runs 60 fights with the battle's own rules on an open field, starting 500 m apart.${u.weapons.some(w => w.needs) ? ' Weapons that have to be bought count as bought.' : ''}</p><div class="row"><label>${esc(INFO[id].name)}<input id="na" type="number" min="1" max="20" value="1"></label><label>Against<select id="foe">${group(side(id) === 'usa' ? 'russia' : 'usa')}${group(side(id))}</select></label><label>How many<input id="nb" type="number" min="1" max="20" value="1"></label><button class="main" id="go">Test</button><button id="every">Against everyone, for equal money</button></div><div id="out" class="res" aria-live="polite"></div></div>` : ''}
   ${
     u.zones
       ? `<h2>Weak zones</h2><p>How many times the normal damage each part takes. A small part also has a chance to be hit. The big ones get the rest.</p><div class="grid">${u.zones
@@ -514,7 +523,10 @@ function gamePage() {
   )}${part(
     'Upgrades',
     K.filter(k => k.startsWith('upgrades')),
-  )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}
+  )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}${part(
+    'Field hospital',
+    K.filter(k => k.startsWith('hospital')),
+  )}${part('Pinning', ['pin/after', 'pin/free', 'pin/near', 'pin/setup'])}
   ${Object.entries(WAS.game.levels)
     .map(
       ([k, l]) =>

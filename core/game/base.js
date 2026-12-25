@@ -240,13 +240,16 @@ export function hear(m, o) {
       return true;
     },
     pick = t =>
-      (o.ids || []).map(i => m.byId.get(i)).filter(u => u && u.side === o.side && alive(u) && (!t || u.type === t));
+      // whoever is inside a vehicle or a hospital takes no orders
+      (o.ids || [])
+        .map(i => m.byId.get(i))
+        .filter(u => u && u.side === o.side && alive(u) && !u.in && (!t || u.type === t));
   if (o.kind === 'build') {
     const T = spec(o);
     if (!T?.house || ![o.x, o.z, o.turn].every(Number.isFinite)) return true;
     let us = pick('engineer');
     if (!us.length) {
-      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u)),
+      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u) && !u.in),
         free = all.filter(u => u.order.kind === 'idle');
       us = (free.length ? free : all)
         .sort((a, b) => hypot(a.x - o.x, a.z - o.z) - hypot(b.x - o.x, b.z - o.z) || a.id - b.id)
@@ -504,6 +507,11 @@ function haul(m, u) {
   if (o.phase === 'leave') {
     o.in = '';
     o.phase = u.load ? 'home' : 'go';
+    // it only came for a load, and goes after the army now
+    if (o.then && u.load) {
+      give(m, u, o.then);
+      return;
+    }
   }
   if (o.phase === 'home') {
     const c = dockFor(m, u);
@@ -587,7 +595,7 @@ function pump(m, s) {
   for (const u of m.units)
     if (alive(u) && !u.in && spec(u).move === 'soldier' && edge(s, u.x, u.z) < 9) {
       here[u.side] = true;
-      if (u.order.kind === 'capture' && u.order.site === s.i) on[u.side] = true;
+      if (u.order.kind === 'capture' && u.order.site === s.i && !u.pinned) on[u.side] = true;
     }
   if (s.taking && !on[s.taking.side]) s.taking = null;
   if (!s.taking) {
@@ -637,7 +645,7 @@ function toil(m, u) {
     }
     return;
   }
-  if (o.kind !== 'work') return;
+  if (o.kind !== 'work' || u.pinned) return;
   const h = m.byId.get(o.target),
     T = h && spec(h);
   if (!h || !alive(h) || (done(h) && h.health >= T.health) || (done(h) && o.then?.length)) {

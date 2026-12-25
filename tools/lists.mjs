@@ -1,4 +1,4 @@
-// Writes assets/index.js, the list of every unit, and the tables of units, buildings and map places in README.md.
+// Writes assets/index.js, the list of every unit, and the tables of units, buildings and map places in UNITS.md.
 // Both come from the units themselves, so nobody edits them by hand. Run by npm run sources. npm run check fails when
 // one is out of date.
 // Three things in a unit's meta are for these lists:
@@ -48,7 +48,7 @@ export async function lists() {
     let wrong;
     if (l === id) {
       if (!m.what)
-        wrong = `meta needs what:'Fast scout' or similar, for the README table, or twin:'<id>' when a unit of the other side does the same job`;
+        wrong = `meta needs what:'Fast scout' or similar, for the table in UNITS.md, or twin:'<id>' when a unit of the other side does the same job`;
     } else if (!all[l] || all[l].faction === m.faction) wrong = `twin must be a unit of the other side, not ${l}`;
     else if (lead(all, l) !== l)
       wrong = `only one of two twins names the other. Take twin out of this one or out of ${l}`;
@@ -75,8 +75,8 @@ export async function lists() {
       const { faction } = all[id],
         name = cell(all[id].name),
         dir = `assets/${faction}/${id}`,
-        page = `${SITE}#${id}`;
-      return `[![${name}](${dir}/thumb.jpg)](${page})<br>**${name}**<br>[See it in 3D](${page}) · [Rules](${dir}/RULES.md) · [Pictures](${dir})`;
+        link = `${SITE}#${id}`;
+      return `[![${name}](${dir}/thumb.jpg)](${link})<br>**${name}**<br>[See it in 3D](${link}) · [Rules](${dir}/RULES.md) · [Pictures](${dir})`;
     },
     what = id => cell(all[id].what || ''),
     row = cells => `| ${cells.join(' | ')} |`,
@@ -90,28 +90,31 @@ export async function lists() {
     'map places': [row(places.map(what)), `|${'---|'.repeat(places.length)}`, row(places.map(card))],
     'units': pairs(units),
   };
-  let readme = read('README.md');
+  let page = read('UNITS.md');
   for (const [name, lines] of Object.entries(tables)) {
     const from = `<!-- ${name}: npm run sources writes this table from the unit files. Don't edit it here -->`,
       to = `<!-- end of ${name} -->`,
-      [before, inside, ...more] = readme.split(from),
+      [before, inside, ...more] = page.split(from),
       [, after, ...rest] = (inside || '').split(to);
     if (after === undefined || more.length || rest.length)
-      bad.push(`README.md needs these two lines once each, in this order: ${from} and ${to}`);
-    else readme = `${before}${from}\n\n${lines.join('\n')}\n\n${to}${after}`;
+      bad.push(`UNITS.md needs these two lines once each, in this order: ${from} and ${to}`);
+    else page = `${before}${from}\n\n${lines.join('\n')}\n\n${to}${after}`;
   }
   const index = `// Every unit in the game. Written by npm run sources from the folders in assets/, so don't edit it here.
 export const UNITS={
 ${[...list].map(id => `  '${id}':()=>import('./${all[id].faction}/${id}/unit.js'),\n`).join('')}};
+// what the viewer's lists say before a unit is loaded: its name, and its kind
+export const LABELS={
+${[...list].map(id => `  '${id}':${JSON.stringify([all[id].name, all[id].kind])},\n`).join('')}};
 `;
-  return { files: { 'assets/index.js': index, 'README.md': readme }, bad };
+  return { files: { 'assets/index.js': index, 'UNITS.md': page }, bad };
 }
 
 // for npm run check. Gives the number of things that are wrong
 export async function check() {
   const { files, bad } = await lists();
   for (const f in files) if (read(f) !== files[f]) bad.push(`${f} is out of date: run npm run sources`);
-  console.log(`${bad.length ? 'FAIL' : 'ok  '} list of units and README tables`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} list of units and the tables in UNITS.md`);
   bad.forEach(b => console.log('     - ' + b));
   return bad.length;
 }

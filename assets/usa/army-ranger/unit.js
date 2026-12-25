@@ -10,7 +10,7 @@ export const meta={
   squad:5,launcher:'upgrade',contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://en.wikipedia.org/wiki/M4_carbine','https://en.wikipedia.org/wiki/75th_Ranger_Regiment','https://soldiersystems.net/2019/06/25/patrolling-is-better-when-youre/'],
-  known:['Fingers do not move on their own; each hand moves as one piece','The resting pose is the aiming stance, not the arms-out pose some engines expect when sharing animations between characters','Face is covered by eyewear and a neck gaiter','Kit is generic rather than exact brands']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip','The resting pose is the aiming stance, not the arms-out pose some engines expect when sharing animations between characters','Face is covered by eyewear and a neck gaiter','Kit is generic rather than exact brands']
 };
 
 export const build=dress({meta,rifle:K.rifle,magazine:K.magazine,launcher:K.launcher,back:K.back,patch:()=>flagPatch(.074,.044,true),

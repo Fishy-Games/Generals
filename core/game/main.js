@@ -15,6 +15,7 @@ import {
   BUILDINGS,
   MONEY,
   MEND,
+  HOSPITAL,
   MOST,
   UNPACK,
   SPY,
@@ -27,16 +28,22 @@ import { fits, lacks, done, item, GROWN } from './base.js';
 import { riders, carries } from './cabin.js';
 import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
+import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
 import { step, order, alive, visible, men, spawn } from './match.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
+import { wounded, patients } from './heal.js';
 import { unready, busy, share } from './drone.js';
 import { lineOf, next, role, armourLevel } from './research.js';
+import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
+import { openBugForm } from './report.js';
+import { story } from './endchart.js';
+import { clock } from './history.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -97,15 +104,35 @@ const HOW = () => [
   ['Meeting point for new units', 'Click a building, then right click the ground', 'Tap a building, then Meet here'],
   ['Fetch supplies', 'Trucks do it by themselves. Right click a cache to change it', 'Pick a truck, then tap a cache'],
   [
+    'A truck for your army',
+    `Right click one of your units with a truck, or press ${cap('guard')}. It follows, hands out ammunition and repairs vehicles until its load is used up`,
+    'Pick a truck, then Follow, then tap a unit. It hands out ammunition and repairs vehicles until its load is used up',
+  ],
+  [
     'Take an oil well',
     'Buy it at the barracks, then right click the well with a rifle squad',
     'Buy it at the barracks, then tap the well with a rifle squad',
+  ],
+  [
+    'Give a rifle squad rockets',
+    'Unlock them at the barracks. Then click a squad and the rocket card. Each squad pays for its own',
+    'Unlock them at the barracks. Then tap a squad and the rocket card. Each squad pays for its own',
+  ],
+  [
+    'Better armour',
+    'Build a research centre after the war factory. Click it, then a picture. It counts for your whole side',
+    'Build a research centre after the war factory. Tap it, then a picture. It counts for your whole side',
   ],
   ['Repair a building', 'Right click it with engineers', 'Tap it with engineers'],
   [
     'Repair a vehicle',
     'Select it, then right click a repair bay, or press Repair',
     'Select it, then tap a repair bay, or Repair',
+  ],
+  [
+    'Heal soldiers',
+    'Medics heal whoever stands near. Right click a field hospital with soldiers, or press Heal',
+    'Medics heal whoever stands near. Tap a field hospital with soldiers, or Heal',
   ],
   ['Move', 'Right click the ground', 'Tap the ground'],
   [
@@ -124,6 +151,12 @@ const HOW = () => [
     'Click a mobile command post, then Unpack, then the ground. It unpacks once',
     'Tap a mobile command post, then Unpack, then the ground. It unpacks once',
   ],
+  [
+    'Pin soldiers down',
+    'A machine gun team that stands still pins the soldiers it fires at. They cannot shoot or move',
+    'A machine gun team that stands still pins the soldiers it fires at. They cannot shoot or move',
+  ],
+  ['Get a pinned squad out', `${cap('retreat')}, or press Retreat. It runs home`, 'Retreat. It runs home'],
   ['Stay and hold', cap('hold'), 'Hold'],
   ['Stop', cap('stop'), 'Stop'],
   [
@@ -311,13 +344,14 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   waiting = false;
   side = set.side;
   match = riverMatch({ seed });
+  match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   laying = null;
   place.hidden = true;
   tip = '';
   think = makeEnemy(match, 1 - side, set.level);
   army.bind(match);
-  dry = warned = -99;
+  dry = warned = held = -99;
   fx.clear();
   hud.clear();
   chosen = new Set();
@@ -361,9 +395,13 @@ function finish() {
   ]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
     .join('');
+  $('story').innerHTML = story(match, side);
   e.hidden = false;
   setMode('over');
-  $('again').focus();
+  // a phone screen is shorter than all of it, and must not jump past the top
+  $('again').focus({ preventScroll: true });
+  // both panels, or the last battle's scrolling hides the sentence
+  e.firstChild.scrollTop = $('story').scrollTop = 0;
 }
 const leave = () => {
   $('end').hidden = $('paused').hidden = true;
@@ -382,6 +420,8 @@ const pause = on => {
 };
 $('pause').onclick = () => pause(true);
 $('resume').onclick = () => pause(false);
+$('bug').onclick = () =>
+  openBugForm({ ...set, side, level: LEVELS[set.level].name, seed: match.seed, time: match.t, low: LOW });
 for (const b of all('[data-pause]'))
   b.onclick = () => {
     $('paused').hidden = true;
@@ -445,7 +485,6 @@ addEventListener('visibilitychange', () => {
 });
 
 // ---------- what the player is told
-const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 let hush = 0;
 function tell(s, bad) {
   const e = $('say');
@@ -485,6 +524,8 @@ function cards() {
     const n = Math.min(...g.map(least));
     b.style.width = n * 100 + '%';
   }
+  const cargo = $('cards').querySelector('[data-load]');
+  if (cargo && by.truck) cargo.textContent = load(by.truck);
   const words = $('cards').querySelector('[data-left]');
   if (words && us[0]) words.textContent = TYPES[types[0]].spy ? hover() : left(by[types[0]]);
   const sent = one && done(one) && spec(one).sends,
@@ -496,15 +537,31 @@ function cards() {
   const hurt =
       match.units.some(h => h.side === side && h.type === 'repair' && alive(h) && done(h)) &&
       us.some(u => alive(u) && worn(u) && !u.bay),
-    inside = one?.type === 'repair' ? guest(match, one) : null;
+    inside = one?.type === 'repair' ? guest(match, one) : null,
+    sick =
+      match.units.some(h => h.side === side && h.type === 'hospital' && alive(h) && done(h)) &&
+      us.some(u => alive(u) && wounded(u) && u.order.kind !== 'treat'),
+    beds = one?.type === 'hospital' ? patients(match, one) : [];
   const live = us.filter(u => alive(u) && !(u.in && !spec(u).plane)),
     can = {
       fight: live.some(u => spec(u).weapons.length && spec(u).move),
       load: live.some(u => spec(u).move === 'soldier'),
       unload: live.some(u => u.riders?.length),
       home: live.some(u => spec(u).plane && !onGround(u)),
+      retreat: live.some(u => u.pinned),
+      running: live.some(u => u.order.kind === 'retreat'),
+      follow: live.length > 0 && live.every(u => u.type === 'truck'),
     },
-    homes = one?.type === 'airfield' ? based(match, one) : [];
+    homes = one?.type === 'airfield' ? based(match, one) : [],
+    // squads that can still get launchers of their own, those that wait for theirs, and why not
+    bare = live.filter(u => fittable(u) && !u.fitting),
+    fitted = live.filter(u => u.fitting),
+    unfitted = bare.length ? unfit(match, bare[0]) : '';
+  const wait = $('cards').querySelector('.fit');
+  if (wait && fitted.length) {
+    const { what, left } = fitted[0].fitting;
+    wait.style.width = (1 - left / UPGRADES[what].fit) * 100 + '%';
+  }
   for (const e of all('#cards [data-state]')) {
     const u = match.byId.get(+e.dataset.state);
     if (u) e.textContent = e.tagName === 'SMALL' ? brief(u) : doing(u);
@@ -513,6 +570,8 @@ function cards() {
     key +
     hungry +
     hurt +
+    sick +
+    beds.map(u => u.id) +
     (inside ? inside.id : '') +
     JSON.stringify(can) +
     homes.map(u => u.id) +
@@ -521,7 +580,7 @@ function cards() {
     (one ? [one.id, one.queue.join(), done(one)].join() : '') +
     why.join() +
     [...S.has].join() +
-    [sent, cant, out?.id, out?.order.there].join();
+    [sent, cant, out?.id, out?.order.there, bare.length, fitted.length, unfitted].join();
   if (one)
     for (const b of all('#cards .run'))
       b.style.width = one.queue.length ? (one.work / item(side, one.queue[0], one).time) * 100 + '%' : '0';
@@ -549,7 +608,7 @@ function cards() {
       hp = g.reduce((n, u) => n + u.health, 0) / g.length / T.health;
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}<span>${T.name[side]}</span>`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}${t === 'truck' ? `<strong data-load>${load(g)}</strong>` : ''}<span>${T.name[side]}</span>`,
       `${T.name[side]}, ${g.length} selected, health ${Math.round(hp * 100)} percent. Select only these`,
       () => {
         chosen = new Set(g.map(u => u.id));
@@ -567,7 +626,7 @@ function cards() {
     if (had || (t === 'grow' && T.done)) return;
     add(
       'card make' + (why[i] ? ' off' : ''),
-      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : 'capture') : t === 'grow' ? spec(one).ids[side] : T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
+      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
       `${name}. ${role(t) || T.role || T.what}. Costs ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
       () => {
         const no = lacks(match, side, t, one);
@@ -577,6 +636,22 @@ function cards() {
       },
     );
   });
+  // rockets for the chosen rifle squads: each pays for its own
+  if (bare.length || fitted.length) {
+    const what = fittable(bare[0] || fitted[0]),
+      X = UPGRADES[what],
+      n = bare.length;
+    add(
+      'card make' + (n && !unfitted ? '' : ' off'),
+      `<img src="assets/ui/${what}-${side ? 'russia' : 'usa'}.webp" alt=""><strong>${n ? '$' + (X.each * n).toLocaleString('en') : 'Coming'}</strong>${n > 1 ? `<em>${n}</em>` : ''}<u>${fitted.length ? '<b class="fit"></b>' : ''}</u><span>${X.name}</span>`,
+      `${X.name} for ${n > 1 ? `these ${n} squads` : 'this squad'}. Two soldiers of each squad get a rocket launcher. $${X.each} for each squad, takes ${X.fit} seconds.${unfitted ? ' ' + unfitted + '.' : ''}`,
+      () => {
+        if (!n) return tell('The rockets are on their way');
+        if (unfitted) return tell(unfitted, true);
+        order(match, side, { kind: 'equip', ids: bare.map(u => u.id) });
+      },
+    );
+  }
   // the radar's drone: how nearly the next one is ready, or how long this one stays
   if (sent) {
     const T = SPECS[side][sent];
@@ -627,13 +702,16 @@ function cards() {
     };
     $('acts').append(b);
   };
+  if (can.retreat) act('Retreat', 'Run home to the barracks or command centre', 'retreat');
   if (hungry) act('Rearm', 'Send these to the nearest place with ammunition', 'rearm');
   if (can.fight) {
     act('Patrol', 'Go to and fro between two points', 'patrol', 1);
     act('Circle', 'Go round an area', 'circle', 1);
     act('Guard', 'Guard a place, a building or a unit', 'guard', 1);
   }
+  if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
   if (hurt) act('Repair', 'Send the damaged vehicles to a repair bay', 'mend');
+  if (sick) act('Heal', 'Send the hurt soldiers to the field hospital', 'treat');
   if (can.load) act('Load', 'Get into the nearest carrier', 'load');
   if (can.unload) act('Unload', 'Let the soldiers out', 'unload');
   if (can.home) act('Return', 'Fly home and land', 'home');
@@ -653,7 +731,11 @@ function cards() {
       put('Cancel one', 'Cancel the last one and get the money back', () =>
         order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
       );
-    if ((spec(one).makes.some(t => TYPES[t]) || one.type === 'repair') && done(one) && touch)
+    if (beds.length)
+      put('Send out', 'Let the squads out now, with the healing they have had', () =>
+        order(match, side, { kind: 'discharge', from: one.id }),
+      );
+    if (meets(one) && done(one) && touch)
       put('Meet here', 'Choose where units go when they come out', () => arm('meet'));
     if (one.type !== 'centre') {
       const back = done(one) ? spec(one).cost * MONEY.sell : spec(one).cost;
@@ -691,22 +773,36 @@ function cards() {
             ? `<p data-state="${by[t][0].id}">${doing(by[t][0])}</p><p data-left>${left(by[t])}</p>`
             : t === 'repair' && one && done(one)
               ? `<p>${inside ? `Repairing: ${spec(inside).name[side]}` : 'Empty'}</p><p>A full repair costs ${Math.round(MEND.share * 100)}% of the price in supplies</p>`
-              : t === 'truck'
-                ? `<p>${us[0].load ? `Carrying $${us[0].load}` : 'Empty'}</p>`
-                : T.spy
-                  ? `<p data-left>${hover()}</p><p>Right click or tap a place to send it on. ${T.weak} can shoot it down</p>`
-                  : t === 'post'
-                    ? `<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`
-                    : sent
-                      ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
-                      : t === 'lab'
-                        ? '<p>Everything here is researched</p>'
-                        : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
-    i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${text}`;
+              : t === 'hospital' && one && done(one)
+                ? `<p>${beds.length ? `Treating: ${beds.map(u => `${spec(u).name[side]}, ${men(u)} of ${spec(u).men}`).join('. ')}` : 'Empty'}</p><p>Healing is free. A new man costs ${Math.round(HOSPITAL.share * 100)}% of his share of the squad's price</p>`
+                : T.heals
+                  ? `<p>Heals soldiers within ${T.heals.reach} m while both stand still</p><p>No shooting while healing</p>`
+                  : t === 'truck'
+                    ? `<p data-state="${by[t][0].id}">${doing(by[t][0])}</p>`
+                    : T.spy
+                      ? `<p data-left>${hover()}</p><p>Right click or tap a place to send it on. ${T.weak} can shoot it down</p>`
+                      : t === 'post'
+                        ? `<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`
+                        : sent
+                          ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
+                          : t === 'lab'
+                            ? '<p>Everything here is researched</p>'
+                            : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+    const down = can.retreat
+      ? "<p>Pinned down. It can't shoot or move</p>"
+      : can.running
+        ? '<p>Running home. It takes no orders on the way</p>'
+        : '';
+    i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${down}${text}`;
     box.append(i);
   }
   box.scrollLeft = kept;
 }
+// what the chosen trucks carry together. On a phone there is no room for more words than this
+const load = g => {
+  const n = Math.ceil(g.reduce((n, u) => n + (u.load || 0), 0));
+  return n ? '$' + n.toLocaleString('en') : 'Empty';
+};
 const hover = () => {
   const u = busy(match, side);
   return u ? (u.order.there ? `Goes home in ${Math.ceil(u.order.left)} seconds` : 'On its way') : 'Flying home';
@@ -726,12 +822,16 @@ const g1 = g => g.length === 1,
     brake: 'Landed',
     back: 'Rolling to its hangar',
   };
+// a building whose units can be sent to a meeting point
+const meets = h => spec(h).makes.some(t => TYPES[t]) || h.type === 'repair' || h.type === 'hospital';
 const doing = u =>
-  u.phase === 'rearm'
-    ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
-    : u.phase === 'air'
-      ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
-      : HOME[u.phase] || '';
+  u.type === 'truck'
+    ? `${says(match, u)}. ${u.load ? `Carrying $${Math.ceil(u.load)}` : 'Empty'}`
+    : u.phase === 'rearm'
+      ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
+      : u.phase === 'air'
+        ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
+        : HOME[u.phase] || '';
 const brief = u =>
   u.phase === 'rearm'
     ? clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))
@@ -748,7 +848,8 @@ const left = g =>
     ? `Lowest ammunition: ${Math.round(Math.min(...g.map(least)) * 100)}%`
     : 'Left: ' +
       spec(g[0])
-        .weapons.map((w, i) => `${w.name} ${Math.floor(g[0].left[i]).toLocaleString('en')}`)
+        .weapons.map((w, i) => (locked(g[0], w) ? '' : `${w.name} ${Math.floor(g[0].left[i]).toLocaleString('en')}`))
+        .filter(Boolean)
         .join(', ');
 // what to do next, until the base is running
 function advise() {
@@ -868,7 +969,8 @@ $('pyes').onclick = raise;
 $('pno').onclick = stopLaying;
 // the enemy's losses and hits on your own units, as they happen
 let warned = -99,
-  dry = -99;
+  dry = -99,
+  held = -99;
 const A = new THREE.Vector3(),
   B = new THREE.Vector3();
 function hear() {
@@ -879,7 +981,7 @@ function hear() {
       if (visible(match, u, side) || visible(match, t, side))
         fx.shot(
           e,
-          army.muzzle(u, A),
+          army.muzzle(u, A, e.shot === 'rocket' ? e.man : -1),
           match.flying.find(f => f.id === e.id),
         );
     } else if (e.kind === 'land') {
@@ -907,7 +1009,7 @@ function hear() {
       if (!visible(match, u, side) && u.side !== side) continue;
       const l = army.look(u);
       fx.explode(army.middle(u, A).clone(), T.house ? 3 : T.move === 'air' ? 1 : 1.15);
-      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 400 : 60, T.house ? 2.4 : 1);
+      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 34 : 60, T.house ? 2.4 : 1);
       if (u.side === side) {
         hud.ping(u.x, u.z);
         tell(`${T.house ? T.name[side] : T.role} lost`, true);
@@ -935,11 +1037,16 @@ function news(e) {
   } else if (e.kind === 'built' && own) {
     tell(`${spec(u).name[side]} ready`);
     cardKey = '';
+  } else if (e.kind === 'equipped' && own) {
+    tell(`${spec(u).role}: rockets ready`);
+    cardKey = '';
   } else if (e.kind === 'learnt' && e.side === side)
     tell(
       e.what === 'flags'
         ? 'Rifle squads can now take oil wells'
-        : `${UPGRADES[e.what].name}: ${role(e.what)[0].toLowerCase() + role(e.what).slice(1)}`,
+        : e.what === 'rockets'
+          ? `Rockets unlocked. Pick a rifle squad and buy them for $${UPGRADES.rockets.each}`
+          : `${UPGRADES[e.what].name}: ${role(e.what)[0].toLowerCase() + role(e.what).slice(1)}`,
     );
   else if (e.kind === 'paid' && e.side === side) hud.pay(e.x, e.z, e.oil ? `+${e.sum} oil` : '+$' + e.sum);
   else if (e.kind === 'taking' && e.side === side) {
@@ -965,7 +1072,8 @@ function news(e) {
     if (own || visible(match, u, side) || true) fx.explode(army.middle(u, A).clone(), 1.5);
   } else if (e.kind === 'out' && own && !spec(u).plane) {
     const T = spec(u);
-    if (T.move === 'air' ? e.all : e.weapon === 0) {
+    const w = T.weapons[e.weapon];
+    if (T.move === 'air' ? e.all : e.weapon === 0 || w.needs) {
       if (match.t - dry > 8) {
         dry = match.t;
         tell(
@@ -973,17 +1081,27 @@ function news(e) {
             ? match.units.some(h => h.side === side && h.type === 'heliport' && alive(h))
               ? `${T.role} out of ammunition. It lands at the heliport`
               : `${T.role} out of ammunition, and there is no heliport`
-            : `${T.role} out of ${T.weapons[0].kind === 'missile' ? 'missiles' : T.weapons[0].kind === 'shell' ? 'shells' : 'ammunition'}. Press Rearm`,
+            : `${T.role} out of ${{ missile: 'missiles', shell: 'shells', rocket: 'rockets' }[w.kind] || 'ammunition'}. Press Rearm`,
           true,
         );
       }
       hud.ping(u.x, u.z);
     }
+  } else if (e.kind === 'pinned' && own) {
+    hud.ping(u.x, u.z);
+    if (match.t - held > 10) {
+      held = match.t;
+      tell(`${spec(u).role} pinned down. Press Retreat to get it out`, true);
+    }
   } else if (e.kind === 'full' && own && spec(u).move === 'air')
     tell(`${spec(u).plane ? spec(u).name[side] : spec(u).role} rearmed`);
   else if (e.kind === 'made' && own && spec(u).plane) tell(`${spec(u).name[side]} ready in its hangar`);
   else if (e.kind === 'mended' && own) tell(`${spec(u).role} repaired`);
-  else if (e.kind === 'sent' && own) tell('The drone is on its way');
+  else if (e.kind === 'treated' && own) tell(`${spec(u).name[side]} treated`);
+  else if (e.kind === 'spent' && own) {
+    hud.ping(u.x, u.z);
+    tell('A supply truck is empty and has nothing left to give. Order it to follow again and it fetches more', true);
+  } else if (e.kind === 'sent' && own) tell('The drone is on its way');
   else if (e.kind === 'over' && own) tell(`The drone is there. It stays ${SPY.over} seconds`);
   else if (e.kind === 'home' && own) tell('The drone is flying home');
   else if (e.kind === 'unpacked' && own) {
@@ -1043,7 +1161,7 @@ function send(x, y, kind) {
   // a building was picked: this is where its new units meet
   if (one && !mine().length) {
     const p = site && one.type === 'supply' ? [site.x, site.z] : under(x, y);
-    if (p && (spec(one).makes.some(t => TYPES[t]) || one.type === 'repair')) {
+    if (p && meets(one)) {
       order(match, side, { kind: 'rally', from: one.id, x: p[0], z: p[1], ...(site ? { site: site.i } : {}) });
       hud.call(...p);
     }
@@ -1070,6 +1188,13 @@ function send(x, y, kind) {
     hud.call(mate.x, mate.z);
     return;
   }
+  // a truck goes with the army
+  if (mate && us.length && us.every(u => u.type === 'truck') && follows(mate)) {
+    order(match, side, { kind: 'guard', ids: us.map(u => u.id), target: mate.id });
+    hud.call(mate.x, mate.z);
+    goes(us, mate);
+    return;
+  }
   if (mate?.type === 'airfield' && us.some(u => spec(u).plane)) {
     order(match, side, { kind: 'home', ids: us.filter(u => spec(u).plane).map(u => u.id) });
     hud.call(mate.x, mate.z);
@@ -1087,6 +1212,12 @@ function send(x, y, kind) {
     hud.call(bay.x, bay.z);
     return;
   }
+  const ward = us.some(u => spec(u).men) && hud.at(x, y, side);
+  if (ward && ward.type === 'hospital' && done(ward) && kind === 'move') {
+    order(match, side, { kind: 'treat', ids: us.filter(u => spec(u).men).map(u => u.id), target: ward.id });
+    hud.call(ward.x, ward.z);
+    return;
+  }
   const foe = hud.at(x, y, 1 - side);
   if (foe) {
     // Attack and a click on an enemy: go there and fight. Only a click: fire from here
@@ -1098,6 +1229,13 @@ function send(x, y, kind) {
   if (p && Math.max(Math.abs(p[0]), Math.abs(p[1])) < SIZE / 2 + 20 && give({ kind, x: p[0], z: p[1] }))
     hud.call(p[0], p[1], kind === 'advance');
 }
+const goes = (us, to) =>
+  tell(
+    us.every(u => u.load)
+      ? `The truck follows: ${spec(to).name[side]}`
+      : `Empty, so it fetches a load first. Then it follows: ${spec(to).name[side]}`,
+  );
+const follows = u => ['vehicle', 'soldier'].includes(spec(u).move) && u.type !== 'truck';
 // patrol wants two points, circle a middle and how far out, guard one place or unit
 let first = null;
 const DUTY = ['patrol', 'circle', 'guard'];
@@ -1108,6 +1246,8 @@ function watchAt(x, y) {
     const u = hud.at(x, y, side),
       s = !u && hud.site(x, y, match);
     if (u || s || p) {
+      const us = mine().map(i => match.byId.get(i));
+      if (u && us.length && us.every(u => u.type === 'truck') && follows(u)) goes(us, u);
       if (give(u ? { kind, target: u.id } : s ? { kind, x: s.x, z: s.z } : { kind, x: p[0], z: p[1] }))
         hud.call(...(u ? [u.x, u.z] : s ? [s.x, s.z] : p));
     }
@@ -1169,7 +1309,7 @@ function pick(x, y, add) {
 }
 const command = {
   build() {
-    const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer'),
+    const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer' && !u.in),
       u = all.find(u => u.order.kind === 'idle') || all[0];
     if (laying) stopLaying();
     if (u) chosen = new Set([u.id]);
@@ -1200,6 +1340,9 @@ const command = {
   mend() {
     give({ kind: 'mend' });
   },
+  treat() {
+    give({ kind: 'treat' });
+  },
   load() {
     give({ kind: 'load' });
   },
@@ -1209,13 +1352,24 @@ const command = {
   home() {
     give({ kind: 'home' });
   },
+  retreat() {
+    give({ kind: 'retreat' });
+  },
 };
 for (const k of DUTY)
   command[k] = () => {
     if (mine().length) {
       arm(k);
       if (mouse.mode)
-        tell(k === 'patrol' ? 'Pick the first point' : k === 'circle' ? 'Pick the middle' : 'Pick what to guard');
+        tell(
+          k === 'patrol'
+            ? 'Pick the first point'
+            : k === 'circle'
+              ? 'Pick the middle'
+              : mine().every(i => match.byId.get(i).type === 'truck')
+                ? 'Pick the unit to follow'
+                : 'Pick what to guard',
+        );
     }
   };
 for (const b of all('#orders button'))
@@ -1382,7 +1536,8 @@ function hands(cv) {
             spec(near).house &&
             (!done(near) || near.health < spec(near).health) &&
             mine().some(i => match.byId.get(i).type === 'engineer')) ||
-          (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle'));
+          (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
+          (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men));
       if (b || (!near && hud.site(x, y, match))) {
         send(x, y, 'move');
         return;
@@ -1482,6 +1637,7 @@ function hands(cv) {
     else if (is('load')) command.load();
     else if (is('unload')) command.unload();
     else if (is('home')) command.home();
+    else if (is('retreat')) command.retreat();
     else if (is('wiki')) sheet('wiki', about());
     else if (is('tuning')) sheet('tune', about());
     else if (is('zoomIn') || (KEY('zoomIn') === '+' && k === '=')) T().zoom = Math.min(0.8, T().zoom + 0.05);
@@ -1562,7 +1718,7 @@ function frame(dt) {
       think ? side : set.side,
     );
     if (moved && (!LOW || count % 3 === 0)) stage.redraw();
-    if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height);
+    if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height, match, army);
     count++;
     if (live) {
       if (mouse.on && !mouse.box && count % 4 === 0) {

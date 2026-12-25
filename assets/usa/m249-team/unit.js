@@ -11,7 +11,7 @@ export const meta={
   squad:3,roles:['gunner','rifleman','rifleman'],contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://man.fas.org/dod-101/sys/land/m249.htm', 'https://www.pbs.org/wgbh/pages/frontline/shows/ambush/weapons/saw.html', 'https://en.wikipedia.org/wiki/M249_light_machine_gun'],
-  known:['Fingers do not move on their own; each hand moves as one piece', 'Kit is generic rather than exact brands', 'The belt does not feed through the gun as it fires', 'Reload swaps the pouch and belt in one piece, without opening the cover']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip', 'Kit is generic rather than exact brands', 'The belt does not feed through the gun as it fires', 'Reload swaps the pouch and belt in one piece, without opening the cover']
 };
 const patch=()=>flagPatch(.074,.044,true),head=[[K.face,'head'],[K.helmet({nvg:false}),'headKit']],body=[[uniform,'uniform'],[boots(),'boots'],[K.legKit,'legKit'],[K.belt,'holster'],[K.carrier,'kit'],[K.sling,'sling'],[gloves(),'hands']];
 const gunner=dress({meta,rifle:K.m249,magazine:K.m249Belt,bipod:K.m249Bipod,legs:K.m249Legs,muzzle:K.m249Muzzle,sight:K.m249Sight,patch,head,parts:[...body,[C.ammoPouches(CLOTH),'belt'],[K.assaultPack,'kit']]});

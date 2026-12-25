@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Black Hawk.
 
-**Status:** the model is approved. In the viewer the rotors turn and you can look round from the pilot's seat. It doesn't fly, carry soldiers or fire yet.
+**Status:** the model is approved. In the viewer the rotors turn and you can look round from the pilot's seat. A squad climbs in and out. It doesn't fly or fire yet.
 
 ## Unit
 
@@ -35,6 +35,15 @@ Speed, height, guns, armour and damage still need the project owner's decision.
 | Time on the ground | 1 minute | Decided |
 | If the heliport is destroyed | It can land beside an airfield, or on its tarmac, and rearm there. No plane can take off or land meanwhile | Decided |
 
+## Getting in and out
+
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle it waits for flying ([#58](https://github.com/Fishy-Games/Generals/issues/58)).
+
+| What | How |
+|---|---|
+| Way in | The right side door. One knee up, a boot on the sill, the left hand on the door frame, then in with the head down |
+| Order | One after the other, 1.4 seconds apart in the door. The first sits furthest from it. A squad of 5 is in after 11 seconds and out after 10 |
+
 ## When it is destroyed
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit. Proposed: soldiers aboard are lost if it is destroyed in the air.
@@ -55,5 +64,5 @@ Show the rotors slower than their real speed, or they flicker on a screen. The v
 ## Still to do
 
 - Rappel ropes, and a movement for soldiers on them
-- Soldiers sitting in the cabin
+- Soldiers riding along in the battle
 - Blades that lift and flex as the rotor speeds up

@@ -23,6 +23,7 @@ export const meta={
     'Lamps are pale surfaces. They do not give off light',
     'The fabric does not move in the wind',
     'The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, cables, tyres and lamps have none',
+    'The mechanics are made in core/mechanics.js and shared by both sides. They stay beside the vehicle: nobody climbs onto it. They are not in the exported file, only their plan is',
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),{fitting:DARK,steel:STEEL,rubber:RUB,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,headLight:WHT}=MAT;
@@ -109,7 +110,9 @@ function stores(b){
 }
 
 function yard(b){
-  b.at(7.2,S,4.05);R.ramp(b,TAN,TAN2);b.pop();b.at(7.2,S,5.15);R.ramp(b,TAN,TAN2);b.pop();
+  // the ramps leave a way between them and the open workshop door, for the mechanics
+  for(const z of[4.05,5.15]){b.at(7.6,S,z);R.ramp(b,TAN,TAN2,{l:2.5});b.pop()}
+  onWall(b,'left',-.6,S,CZ-R.BOX.W/2-.02,b=>R.fuelPoint(b,TAN,TAN2));
   b.at(5.0,S,7.5,0,.4,0);R.gasCart(b);b.pop();b.at(6.3,S,7.25,0,PI/2+.9,0);R.welder(b);b.pop();for(const[x,z]of[[7.5,6.7],[8.0,7.1]]){b.at(x,S,z);R.axleStand(b);b.pop()}
   b.at(-.6,S,-4.75,0,-.2,0);R.toolChest(b);b.pop();for(const[x,z]of[[-7.9,-4.9],[-7.25,-4.75],[-7.7,-5.5]])K.barrel(b,x,S,z,OLV);for(let i=0;i<4;i++){b.at(-6.2+i*.21,S,-4.8,0,PI/2,0);K.jerryCan(b,i%2?OLV:shade(OLV,.8));b.pop()}
   for(const[x,y,z,w,h,d,m,r]of[[5.4,0,-7.4,1.1,.6,.7,OLV,.06],[5.4,.6,-7.4,.8,.42,.55,CAN2,-.1],[-4.9,0,-5.3,1.0,.5,.6,TAN2,.1],[2.2,0,7.0,1.0,.55,.6,OLV,-.1]]){b.at(x,S+y,z,0,r,0);K.crate(b,w,h,d,m);b.pop()}
@@ -140,10 +143,12 @@ export function build(){
   slide(slide(slide(root,bridge,'crane_bridge',[1,0,0],[0,2.2],'along',2.2),trolley,'crane_trolley',[0,0,1],[0,3.2],'across',3.2),hook,'crane_hook',[0,1,0],[-1.1,0],'hook',-1.1);
   // over the engine deck, a little further back, then aside for the next part
   const job={carry:0,over:true,speed:{along:.35,across:.4,hook:.8},stops:[{along:.73,across:1,hook:1,hold:6},{along:1,across:.8,hook:.9,hold:5},{along:.4,across:0,hook:.6,hold:2}]};
+  // the mechanics (core/mechanics.js): where they wait, the way round the open door, the line beside the vehicle, their fuel point and welding set
+  const crew={floor:S,sill:{x:4.2,z:CZ-1.2,up:.175},wait:[[3.5,CZ],[2.5,CZ],[1.5,CZ]],out:[[4.9,5.2],[5.88,4.4],[5.75,3.2]],clear:1,lane:[-2,0,2.65],pump:{stand:[-.6,3.2],face:-PI/2,hose:[-.6,S+.72,CZ-R.BOX.W/2-.02-R.FUEL_OUT]},weld:{from:[6.05,S+.27,7.05],by:[[5.8,6.4],[5.65,5.6],[5.6,4.75]]}};
   // sign over the way in: a spanner, so the job is clear from a distance
   const sx=FX[4]+.13;root.add(mk(shape(b=>{b.box(sx,7.18,0,.07,.86,2.5,.015,TAN2);b.box(sx+.04,7.18,0,.02,.74,2.38,.006,shade(TAN,1.08));for(const z of[-.9,.9])b.box(sx-.06,7.18,z,.08,1.1,.08,.008,DARK)}),'sign'));
   const ink='#1c1b18',put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.27,l=h*.34,r=w*.37;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
     g.font=`700 ${h*.52}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('REPAIR',w*.725,y+h*.03)},2.2,.62,sx+.0515,7.18,0,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.9,0,0);root.add(spawn);
-  return{root,spawn,moving,job,radars:[],sheets:surfacesReady()}}
+  return{root,spawn,moving,job,crew,radars:[],sheets:surfacesReady()}}

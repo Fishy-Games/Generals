@@ -68,6 +68,16 @@ export function welder(b,mat=YELLOW){b.box(0,.42,0,.72,.52,.44,.03,mat);b.at(0,.
   for(let i=0;i<3;i++)torus(b,-.62,.035+i*.02,.15,.20-i*.012,.013,RUB,PI/2,0,0,18);b.tube([[-.16,.27,.27],[-.28,.12,.36],[-.42,.03,.22]],.013,RUB,5,8);return b}
 // roller cabinet with drawers
 export function toolChest(b,mat=TOOLRED){b.box(0,.55,0,.76,.80,.46,.015,mat);for(let i=0;i<6;i++){b.box(0,.25+i*.115,.235,.70,.10,.012,.004,shade(mat,.85));b.box(0,.28+i*.115,.245,.60,.014,.014,.003,STEEL)}for(const x of[-.30,.30])for(const z of[-.16,.16])b.at(x,.07,z).cyl(-.02,.02,.07,RUB,12,.006).pop();b.box(0,.96,0,.78,.02,.48,.006,RUB);b.box(-.12,1.02,0,.34,.10,.18,.01,DARK);b.bar([.08,.99,.1],[.32,.99,-.06],.012,STEEL,6);b.bar([.42,.80,-.18],[.42,.80,.18],.014,STEEL,6);return b}
+// fuel point against a wall, in the wall frame: a steel cabinet with a hose reel, a gauge and a nozzle locker. The hose the mechanics use leaves
+// it in the middle, .72 m above the floor and FUEL_OUT m from the wall
+export const FUEL_OUT=.40;
+export function fuelPoint(b,paint,dark){b.box(0,.03,.19,.66,.06,.42,.010,DARK);b.box(0,.70,.17,.58,1.28,.32,.022,paint);b.box(0,1.365,.18,.64,.05,.38,.014,dark);b.box(0,.70,.334,.60,.07,.012,.003,shade(YELLOW,.85));
+  // locker for the nozzle, dark inside, with its lip; gauge and handle beside it
+  b.box(-.10,1.10,.326,.24,.34,.020,.004,dark);b.box(-.10,1.10,.334,.19,.29,.010,.002,HOLE);b.box(-.10,.955,.345,.19,.02,.05,.004,STEEL);b.at(.15,1.17,.33,0,-PI/2,0).cyl(0,.03,.070,dark,22,.005).cyl(.03,.034,.058,WHT,22,.001).pop();b.bar([.15,1.17,.367],[.185,1.20,.367],.004,TOOLRED,5);b.box(.15,1.02,.345,.10,.035,.035,.006,TOOLRED);
+  // reel behind the outlet
+  b.at(0,.36,.33,0,-PI/2,0).cyl(0,.035,.215,dark,26,.006).pop();for(let i=0;i<3;i++)torus(b,0,.36,.375,.185-i*.036,.017,RUB,0,0,0,26);b.at(0,.36,.36,0,-PI/2,0).cyl(0,.04,.055,STEEL,16,.005).pop();b.at(0,.72,.33,0,-PI/2,0).cyl(0,.075,.030,STEEL,14,.004).pop();b.bar([.10,.44,.38],[.02,.70,.395],.017,RUB,8);
+  // supply pipe with its valve, vent
+  b.tube([[.22,1.39,.10],[.22,1.75,.10],[.22,1.90,.02]],.026,dark,8,10);b.at(.22,1.56,.10,0,0,0).box(0,0,0,.08,.07,.08,.010,STEEL).pop();torus(b,.22,1.56,.17,.045,.007,TOOLRED,0,0,0,16);b.post(-.2,1.39,.17,.035,.09,dark,14,.006);return b}
 // heavy axle stand
 export function axleStand(b,h=.62,mat=YELLOW){const q=(k,y)=>[[-k,y,-k],[k,y,-k],[k,y,k],[-k,y,k]];for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])b.bar([a*.20,.02,c*.20],[a*.05,h*.72,c*.05],.018,mat,6);for(const s of[-1,1]){b.box(0,.02,s*.20,.46,.03,.05,.004,mat);b.box(s*.20,.02,0,.05,.03,.46,.004,mat)}b.post(0,h*.5,0,.035,h*.5,STEEL,12,.004);b.prism([[-.10,h],[.10,h],[.10,h+.06],[.04,h+.02],[-.04,h+.02],[-.10,h+.06]],-.05,.05,.006,DARK);return b}
 // drive-on inspection ramp for one side of a vehicle, l along x, climbs towards -x
