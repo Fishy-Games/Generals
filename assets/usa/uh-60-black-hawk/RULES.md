@@ -8,11 +8,11 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
-| Role | USA fast insertion helicopter: puts soldiers down quickly where they are needed | Decided |
+| Role | USA transport helicopter | Decided |
 | Colour | Black, so it stands out on the desert map | Decided |
 | Rappel | Soldiers can rappel from it into buildings | Decided |
 | Members | 1 helicopter, no squad of its own | Proposed |
-| Carries | 6 soldiers: 1 squad of Rangers, or 2 engineer squads | Decided |
+| Carries | 1 squad of 5 | Proposed |
 | Loading | On the ground through either cabin door. Faster than rappelling | Proposed |
 | While rappelling | It hovers and can't move or fire until everyone is down | Proposed |
 | First-person view | From the right-hand pilot's seat (works in the viewer) | Proposed |

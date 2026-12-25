@@ -9,10 +9,10 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Rule | Value | State |
 |---|---|---|
 | In the game | Yes, as Russia's squad helicopter | Decided |
-| Role | Russia's own fast insertion helicopter. The answer to the Black Hawk | Decided |
+| Role | Carries a squad. The answer to the Black Hawk | Decided |
 | Colour | Olive green, like the rest of the Russian army | Decided |
 | Members | 1 helicopter, no squad of its own | Proposed |
-| Carries | 6 soldiers, the same as the Black Hawk: 1 squad of Motor Riflemen, or 2 engineer squads | Decided |
+| Carries | 1 squad of 5, the same as the Black Hawk | Proposed |
 | Loading | On the ground, through the sliding door on the left or the rear doors. Faster than rappelling | Proposed |
 | Rappel | Soldiers can rappel from it into buildings, as from the Black Hawk | Proposed |
 | While rappelling | It hovers and can't move or fire until everyone is down | Proposed |
