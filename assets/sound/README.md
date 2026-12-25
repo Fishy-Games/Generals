@@ -9,16 +9,18 @@ re-checked later - `source` (full page URL), `sourceSite`, `sourceId`
 (Freesound/DVIDS ID or Commons filename), `author`, `licence` + `licenceUrl`,
 and `accessed` date. The checker requires these fields.
 
-Licences: 17 CC0, 5 US public domain, 2 CC BY 4.0 (Su-57 engine sounds, from a
-Su-35S recording). Owner decision 2026-12-25: audio that requires crediting
+Licences: 14 CC0, 5 US public domain, 5 CC BY 4.0 (Su-57 engine from a Su-35S
+recording; T-90M gun/idle/drive upgraded 2026-12-25 to true T-90A/T-90M
+Mil.ru recordings once credit-required audio was approved). Owner decision 2026-12-25: audio that requires crediting
 the source is fine to use; the credit goes in this database
 (`sources.json`, `credit` field) and the game shows it, per AGENTS.md
 "Sound". CC BY 4.0 is in the approved list in `tools/sources.mjs`.
 Non-commercial, share-alike and no-derivatives licences are not approved.
 
 Nearest relatives, to be noted in each unit's RULES.md when integrated:
-Abrams turbine start (real jet turbine, not AGT1500); all T-90M sounds (real
-tank gun/diesel, model unstated - true T-72/T-90 recordings found were CC BY);
+Abrams turbine start (real jet turbine, not AGT1500); T-90M engine start
+(real tank diesel, model unstated - no true V-92S2 start found; gun is true
+T-90A, idle/drive true T-90M);
 M4 reload steps (real AR-15), M4 auto (constructed from true M4A1 single shots);
 AK-12 shot (Saiga/AK-74M family), auto (AK-47), bolt (AKM-pattern), magazine
 clicks are true AK-12; Su-57 engine (Su-35S AL-41 family); both flare sounds
@@ -37,7 +39,8 @@ therefore carries `commercial` (`clear`, `credit-required`, or
 `reverify-before-sale`) and a `saleNote`. The checker requires the field.
 
 - **Credit-required (fine to sell with credit):** `su57-engine-idle.ogg`,
-  `su57-afterburner.ogg` (CC BY 4.0). Build the in-game credits screen from
+  `su57-afterburner.ogg`, `t90m-gun-fire.ogg`, `t90m-engine-idle.ogg`,
+  `t90m-drive.ogg` (CC BY 4.0). Build the in-game credits screen from
   the `credit` fields in `sources.json`; no endorsement implied.
 - **Re-verify before sale:** `m4-reload-mag-out.ogg`, `m4-reload-mag-in.ogg`,
   `m4-bolt.ogg` (CC0 corroborated via secondary listings, source page was
@@ -45,7 +48,7 @@ therefore carries `commercial` (`clear`, `credit-required`, or
   `ak12-reload-mag-out.ogg`, `ak12-reload-mag-in.ogg` (CC0 sample of a
   CC BY original with stated permission - confirm the permission is
   documented, else credit under CC BY or replace).
-- **Clear:** the other 17 (CC0 / US public domain). Nearest-relative and
+- **Clear:** the other 14 (CC0 / US public domain). Nearest-relative and
   constructed-burst notes are authenticity, not licence issues. Freesound
   files came from HQ preview MP3s; re-download originals for quality if
   selling. US public-domain files: do not imply government endorsement.
