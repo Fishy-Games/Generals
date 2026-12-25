@@ -1,0 +1,42 @@
+# Every night the computer plays itself many times, and the issue "Balance report" says who won how often.
+# Also by hand: Actions, Balance report, Run workflow. The full list of battles is in the run's summary.
+# It needs no password of its own: GitHub's token for the run may read the code and write issues, nothing else
+name: Balance report
+on:
+  schedule:
+    - cron: '37 14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+# two reports never write at the same time
+concurrency:
+  group: balance
+jobs:
+  report:
+    # copies of the project don't run it
+    if: github.repository == 'Fishy-Games/Generals'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # nothing is installed: a battle needs only this project's own code, so no outside package runs in a job that can write issues
+      # by the clock, it only runs when the game has changed since the last report
+      - id: due
+        if: github.event_name == 'schedule'
+        run: node tools/balance.mjs due >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - id: play
+        if: steps.due.outputs.run != 'false'
+        run: node tools/balance.mjs > report.md
+      # a report is posted even when a battle failed, and says so. Only main goes into the issue
+      - if: ${{ !cancelled() && steps.play.outcome != 'skipped' && github.ref == 'refs/heads/main' }}
+        run: test ! -s report.md || node tools/balance.mjs post report.md
+        env:
+          GH_TOKEN: ${{ github.token }}
