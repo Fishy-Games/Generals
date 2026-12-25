@@ -448,8 +448,8 @@ In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `t
 | Javelin and Kornet teams | 2,500 m, [Javelin](https://www.mca-marines.org/wp-content/uploads/TDG-Weapons-Guide.pdf). 5,500 m, [Kornet](https://esp.fsvts.gov.ru/catalog/964.en.html) | 370 m | 360 m |
 | Helicopter missiles | 8,000 m, [Hellfire](https://www.scribd.com/document/466728120/MCCC-US-Wp3) | 420 m | 400 m |
 
-- **Sight goes as far as a unit's own weapons reach,** and no further than before. When it was raised to 400 m, defenders saw attackers so early that Normal stopped beating Easy.
-- **Longer ranges were tried and dropped.** With missiles at 390 to 480 m, whoever defended nearly always held, and battles between two computer players stopped ending. With these ranges Hard against Normal is as it was: 7 wins, 1 loss and 2 undecided after 40 minutes, in ten battles. Normal against Easy is too: 8 wins and 2 undecided. `npm run check` now plays five battles for each pair instead of three, because three were too few to tell.
+- **Sight goes as far as a unit's own weapons reach,** and no further than before. At 400 m, defenders saw attackers so early that battles between two computer players often didn't end.
+- **Longer ranges were tried and dropped.** With missiles at 390 to 480 m, whoever defended nearly always held, and battles between two computer players stopped ending. With these ranges Hard beats Normal in 8 of 10 battles and Normal beats Easy in 9 of 10. The rest were undecided after 40 minutes. Before, both won all 10.
 - **The computer player** moves up when it is hit from further away than it can reach, by giving an order as a person would.
 - **Not yet:** rockets that don't steer, blasts that hurt what stands beside the target, and firing at a place instead of a unit.
 
