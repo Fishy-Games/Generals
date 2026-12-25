@@ -368,12 +368,22 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **The colour picture came first,** and its height and roughness were made from it, so all three line up.
 - **Large soft stains** come from the same pictures, because grain finer than a pixel is lost from the command view.
 - **The bay moves while it works (the owner asked for it, 2026-12-25).** Doors open, the crane goes round and there are welding sparks. Parts can now slide as well as turn: `slide: true` in `moving`. The round of a crane is a list of stops, `job`, in the building's own file. `core/crane.js` plays it in the viewer and in the battle.
-- **The command centres, barracks and war factories use them too (the owner asked for it, 2026-12-25).** The models are still the ones in code: same size, doors and places to drive. Each material is named in its `unit.js`: brick, cast concrete, roofing felt, sandbag cloth, painted steel. The power plants and supply centres followed on the same day, also asked for by the owner. The heliports, base radars and airfields came last. The hospitals, bunkers, watch towers, machine gun nests, air defence sites, walls and tank traps came after that, so every building either side has now uses them. Only the neutral places are still without.
+- **The command centres, barracks and war factories use them too (the owner asked for it, 2026-12-25).** The models are still the ones in code: same size, doors and places to drive. Each material is named in its `unit.js`: brick, cast concrete, roofing felt, sandbag cloth, painted steel. The power plants and supply centres followed on the same day, also asked for by the owner. The heliports, base radars and airfields came last. The hospitals, bunkers, watch towers, machine gun nests, air defence sites, walls and tank traps came after that, so every building either side has now uses them, the research centres included. Only the neutral places are still without.
 - **Brick stays brick in battle.** The lighter copies drop single bricks, which left bare mortar. A building's `bed` names the paint of its mortar and its bricks, and the lighter copies use the second for both.
 - **Edges were checked on all of them:** large visible edges are rounded by 0.4 cm or more, as real steel and concrete are, and corners stay crisp.
 - **Thin sheet roofs need a solid deck under them.** Two sheets back to back cancel out in the lighter battle copy, and the building loses its roof. This happened to the Russian power plant and heliport. A building with stripes that must not smear returns `stripes`.
 - **Room to drive:** the bay keeps 20 m open in front and 14 m behind. Without that, the computer built one facing its own command centre and tanks waited there for ever.
 - **A unit walled in by a new building can always drive out.** Before, an engineer could get stuck beside a finished building, and the computer stopped building for the rest of the battle.
+
+## The research centre
+
+**Decided by the owner (2026-12-25):** a building for research, with three fence upgrades and three armour upgrades each for vehicles, infantry and aircraft. Engineers will build fences. Watch towers get machine guns first, then rockets.
+
+**Proposed**, everything else here:
+- **An upgrade counts for the whole side,** also for units made later. Armour takes 10%, 20% or 30% off the damage. Vehicles means tanks and every other vehicle together.
+- **It comes after the war factory,** so it doesn't change the first minutes of a battle. All prices are in supplies, because oil is needed for tanks.
+- **The two look different on purpose.** The American one has a long gas gun that fires into a target tank, the Russian one a steel sphere for test blasts. The halls beside them have the same plan.
+- **Fence levels are shown but not sold** until engineers can build fences. `waits` in `core/game/research.js` is the switch.
 
 ## The first playable battle
 
@@ -382,7 +392,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
 - **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, a base radar and its drone, mobile command posts, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** healing, pinning, most upgrades, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
+- **What is not:** healing, pinning, upgrades for single units, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.

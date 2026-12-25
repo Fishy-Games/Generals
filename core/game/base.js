@@ -5,6 +5,7 @@ import {price} from './numbers.js';
 import {alive,spawn,give,wrap,facing} from './match.js';
 import {padBusy} from './ammo.js';
 import {berth,freeSlot,slots,based,FOURTH} from './planes.js';
+import {lineOf,barred} from './research.js';
 const {PI,hypot,cos,sin,abs,min,max}=Math;
 export const at=(h,a,b)=>[h.x+a*cos(h.turn)+b*sin(h.turn),h.z-a*sin(h.turn)+b*cos(h.turn)]; // a metres forward and b to the right of a thing, on the map
 const local=(h,x,z)=>[(x-h.x)*cos(h.turn)-(z-h.z)*sin(h.turn),(x-h.x)*sin(h.turn)+(z-h.z)*cos(h.turn)];
@@ -46,6 +47,7 @@ export const GROWN=['One hangar','Two hangars','Three hangars','Four hangars','T
 export const item=(side,q,h)=>q==='grow'?{...grown(h)}:SPECS[side][q]||UPGRADES[q];
 const grown=h=>{const n=h.size||0,u=spec(h).upgrades?.[n];return{name:HANGAR[n]||'',what:u?.what,cost:u?.price||0,time:n===3?60:30,done:n>3}};
 export function lacks(m,side,type,h){const T=item(side,type,h),S=m.sides[side];
+  if(lineOf(type)){const why=barred(m,side,type)||(houses(m,side).some(b=>b.queue.includes(type))?'It is being researched':'');if(why)return why}
   if(type==='grow'){if(T.done)return'This airfield is as big as it gets';if(h.queue.includes('grow'))return'It is already growing';if(h.size===3&&based(m,h).some(u=>u.slot===FOURTH))return'The plane in the fourth hangar has no other place to go'}
   if(T.plane){const n=slots(h,type).length,had=based(m,h).filter(u=>u.type===type).length+h.queue.filter(q=>q===type).length;if(!n)return'Needs the big hall';if(had>=n)return'Every hangar has its plane'}
   if((type==='centre'||TYPES[type]?.one)&&houses(m,side).some(h=>h.type===type))return'You already have one';
@@ -65,7 +67,7 @@ export function hear(m,o){const S=m.sides[o.side],no=why=>{m.events.push({kind:'
   if(o.kind==='capture'){const s=m.sites[o.site];if(!s||s.kind!=='well'||s.side===o.side)return true;const us=pick('squad');if(!us.length)return true;if(!S.has.has('flags'))return no('Buy “Capture oil wells” at the barracks first');us.forEach((u,i)=>give(m,u,{kind:'capture',site:s.i,spot:i}));return true}
   const h=m.byId.get(o.from);
   if(o.kind==='train'){const T=h&&spec(h)?.house&&item(o.side,o.type,h);if(!h||h.side!==o.side||!alive(h)||!T||!spec(h).makes?.includes(o.type))return true;if(!done(h))return no('It isn\'t finished yet');if(h.queue.length>=QUEUE)return no('That building is busy enough');
-    if(UPGRADES[o.type]&&(S.has.has(o.type)||houses(m,o.side).some(b=>b.queue.includes(o.type))))return no('You already have that');if(spec(o)&&count(m,o.side)>=MOST)return no(`${MOST} units is the most you can have`);
+    if(UPGRADES[o.type]&&!lineOf(o.type)&&(S.has.has(o.type)||houses(m,o.side).some(b=>b.queue.includes(o.type))))return no('You already have that');if(spec(o)&&count(m,o.side)>=MOST)return no(`${MOST} units is the most you can have`);
     const why=lacks(m,o.side,o.type,h);if(why)return no(why);pay(S,T);h.queue.push(o.type);return true}
   if(o.kind==='drop'){if(h&&h.side===o.side&&alive(h)&&h.queue?.[o.index]){const[t]=h.queue.splice(o.index,1);pay(S,item(o.side,t,h),-1);if(!o.index)h.work=0}return true}
   if(o.kind==='rally'){if(h&&h.side===o.side&&Number.isFinite(o.x+o.z)){h.rally=[o.x,o.z];h.fetch=o.site!==undefined&&m.sites[o.site]?.kind==='cache'?o.site:undefined}return true}
@@ -76,7 +78,7 @@ export function hear(m,o){const S=m.sides[o.side],no=why=>{m.events.push({kind:'
 // ---------- every step
 export function run(m){const all=[[],[]];for(const u of m.units)if(spec(u).house){if(alive(u))all[u.side].push(u);else if(!u.sold&&!u.gone&&m.t-u.died>30){u.gone=true;m.nav.open(u.id)}}
   all.forEach((hs,side)=>{const S=m.sides[side];S.made=S.used=0;for(const h of hs)if(done(h)){const p=spec(h).power;if(p>0)S.made+=h.health<spec(h).health/2&&h.type==='power'?p/2:p;else S.used-=p}S.low=S.used>S.made;
-    for(const h of hs){if(h.open>0)h.open-=DT;if(h.self&&!done(h))rise(m,h,DT/UNPACK);if(!done(h)||!h.queue.length)continue;const q=h.queue[0],T=item(side,q,h);h.work+=DT*(S.low&&h.type!=='centre'?.5:1);if(h.work<T.time)continue;
+    for(const h of hs){if(h.open>0)h.open-=DT;if(h.self&&!done(h))rise(m,h,DT/UNPACK);if(!done(h)||!h.queue.length)continue;const q=h.queue[0],T=item(side,q,h);if(h.type==='lab'&&!S.low)h.open=1;h.work+=DT*(S.low&&h.type!=='centre'?.5:1);if(h.work<T.time)continue;
       if(q==='grow'){h.size++;m.events.push({kind:'grown',id:h.id})}else if(UPGRADES[q]){S.has.add(q);m.events.push({kind:'learnt',side,what:q})}else if(!come(m,h,q)){h.work=T.time;continue}h.queue.shift();h.work=0}});
   for(const s of m.sites)if(s.kind==='well')pump(m,s);
   for(const u of m.units)if(alive(u)){if(u.type==='truck'&&u.order.kind==='gather')haul(m,u);else if(u.type==='engineer')toil(m,u)}}

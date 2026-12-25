@@ -35,6 +35,7 @@ export const UNITS={
   'usa-machine-gun-nest':()=>import('./usa/usa-machine-gun-nest/unit.js'),
   'usa-repair-bay':()=>import('./usa/usa-repair-bay/unit.js'),
   'usa-base-radar':()=>import('./usa/usa-base-radar/unit.js'),
+  'usa-research-centre':()=>import('./usa/usa-research-centre/unit.js'),
   't-90m':()=>import('./russia/t-90m/unit.js'),
   'bmp-3':()=>import('./russia/bmp-3/unit.js'),
   'pantsir-s1':()=>import('./russia/pantsir-s1/unit.js'),
@@ -70,6 +71,7 @@ export const UNITS={
   'russia-machine-gun-nest':()=>import('./russia/russia-machine-gun-nest/unit.js'),
   'russia-repair-bay':()=>import('./russia/russia-repair-bay/unit.js'),
   'russia-base-radar':()=>import('./russia/russia-base-radar/unit.js'),
+  'russia-research-centre':()=>import('./russia/russia-research-centre/unit.js'),
   'supply-point':()=>import('./neutral/supply-point/unit.js'),
   'oil-derrick':()=>import('./neutral/oil-derrick/unit.js'),
 };
