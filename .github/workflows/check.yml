@@ -49,8 +49,22 @@ jobs:
       - run: npm run play
         env:
           PICTURES: pictures
+          SKIP: speed limit   # it has a job of its own, below
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pictures
           path: pictures
+  # 100 units against 100: triangles and draw calls must not get worse. A job of its own, so that it adds nothing to the time of the run
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --only-shell chromium
+      - run: npm run play -- "speed limit"

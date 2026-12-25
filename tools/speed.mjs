@@ -1,7 +1,7 @@
 // The speed limit for big battles: 100 units against 100 on Dry River, on a computer screen. Frames a second differ from computer to
 // computer, triangles and draw calls don't, so those are counted. Nothing is really drawn: three.js counts each draw and the graphics call
 // does nothing, so no graphics card is needed. It fails when a number is more than MORE above TODAY. When a number gets much lower, it says
-// so: then lower TODAY, so that the gain is kept. tools/play.mjs runs it:   npm run play -- speed
+// so: then lower TODAY, so that the gain is kept. tools/play.mjs runs it (npm run play -- speed), and GitHub in a job of its own
 const TARGET=1500000; // triangles in view, from AGENTS.md
 const ARMY={tank:30,carrier:15,air:10,squad:25,rocket:12,heli:8}; // the 100 units of each side, front rank first
 // along, ahead: the point looked at, in metres sideways and towards the enemy from the middle of the map. units: the fewest that must be in view
