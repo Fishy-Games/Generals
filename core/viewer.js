@@ -142,7 +142,9 @@ async function boot(){
     C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,hands?.03:.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6;const hs=Math.max(unit.framing?close*1.05:house?meta.contact[0]*2.2:Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
     document.body.classList.toggle('fp',f>.9);if(hands&&!still){if(f<=.9&&document.pointerLockElement===cv)document.exitPointerLock();$('sights').setAttribute('aria-pressed',String(hands.aiming));$('rounds').textContent=hands.busy==='reload'?'Reloading':hands.left+' / 30'}for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
-  r.shadowMap.autoUpdate=false;let seen='';
+  // a link can open with an animation already playing: ?unit=ka-226t&play=soldiers get in, or play=first person
+  const wish=q.get('play')?.toLowerCase();if(wish==='first person'&&!house)zt=1;else if(wish)for(const box of[clipBox,kit]){const i=[...box.options].findIndex(o=>o.text.toLowerCase()===wish);if(i>=0){box.selectedIndex=i;box.dispatchEvent(new Event('change'));break}}
+  r.shadowMap.autoUpdate=false;let seen='',bay=null;
   function frame(dt){step_=dt;T+=dt;if(goal){const k=1-Math.exp(-dt*3);close+=(goal.close-close)*k;lookY+=(goal.look-lookY)*k;mid.lerp(goal.mid,k);shown=T;if(Math.abs(goal.close-close)<.002)goal=null}W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
     const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle')&&!hands?.active);if(live){move(dt,z>.9);shown=T}
     const drive=tk.running&&DRIVE[choice],aim=drive?.[2]||0,driving=drive&&(choice||Math.abs(lock)>.002);if(steers)lock+=(aim-lock)*(1-Math.exp(-dt*3));if(driving){went[0]+=drive[0]*dt;went[1]+=drive[1]*dt;roll(tk.running,...went,lock);shown=T}
@@ -150,7 +152,9 @@ async function boot(){
     if(tk.radars?.length&&!still&&!(levers.travel>.01)&&choice!=='Packed for travel'){for(const a of tk.radars)a.node.rotation[a.axis]+=a.speed*dt;r.shadowMap.needsUpdate=true;shown=T}else if(tk.radars)for(const a of tk.radars)a.node.rotation[a.axis]=0;
     if(tk.pump&&!still){runPump(tk.pump,nod+=tk.pump.speed*dt);r.shadowMap.needsUpdate=true;shown=T}
     // rotors run up to a watchable speed and down again; real speed would flicker on a screen
-    if(hinged&&!still&&runMoves(tk.moving,levers,clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
+    // a repair bay: its mechanics and a tank come when they are first asked for (core/mechanics.js)
+    if(tk.crew&&!still){if(clipBox.value==='Repairing')bay??=import('./mechanics.js').then(m=>m.visit(tk,meta)).then(v=>bay=v);if(bay?.step?.(dt,clipBox.value==='Repairing',levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
+    if(hinged&&!still&&runMoves(tk.moving,levers,bay?.out?'Repairing':clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
     if(crew&&!still&&clipBox.value in CLIMBS){const busy=crew.update(dt);if(busy||!SOFT){r.shadowMap.needsUpdate=true;shown=T}}
     if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1||clipBox.value==='Gear up'||clipBox.value in CLIMBS?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();

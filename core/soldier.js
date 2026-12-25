@@ -115,9 +115,13 @@ export const CLIPS={aim:{loop:1},idle:{loop:1},
   // riding: ducked, with high steps, up a ramp and through a low door. Then sitting on the bench, rifle between the knees with its muzzle down
   board:{loop:1,speed:1.6},sit:{loop:1},
   // machine gunners: long bursts from the ground with the gun on its bipod
-  suppress:{loop:1}};
+  suppress:{loop:1},
+  // people who work in a building, such as the mechanics of a repair bay. Only for soldiers that name them in dress(): see core/mechanics.js.
+  // walking with a tool in both hands and with empty hands, standing with empty hands, a power wrench low on a wheel, a torch and a fuel nozzle at a vehicle's side
+  stroll:{loop:1,speed:1.6},walk_free:{loop:1,speed:1.6},rest:{loop:1},wrench:{loop:1},weld:{loop:1},refuel:{loop:1}};
+export const TRADES=['stroll','walk_free','rest','wrench','weld','refuel'];
 // the movements a soldier has: the rocket ones need a launcher, work needs a tool, suppress needs a bipod
-export const clipNames=u=>Object.keys(CLIPS).filter(n=>(u.launcher||!n.startsWith('rocket'))&&(u.tool||n!=='work')&&(u.bipod||n!=='suppress'));
+export const clipNames=u=>Object.keys(CLIPS).filter(n=>(u.launcher||!n.startsWith('rocket'))&&(u.tool||n!=='work')&&(u.bipod||n!=='suppress')&&!TRADES.includes(n));
 const DIR={forward:[1,0],back:[-1,0],left:[0,-1],right:[0,1]};
 export function soldierClips(P){
   const j=P.j,fy=P.J.footYaw,foot=(i,y=0,p=0)=>turn(p,y).multiply(turn(0,-fy[i])),stand=(i,dy=0)=>({at:[j[S[i]+'Foot'].x,j[S[i]+'Foot'].y+dy,j[S[i]+'Foot'].z],q:turn(0,0),pole:P.lim[S[i]+'UpperLeg'].pole.toArray()}),S=['Left','Right'];
@@ -147,7 +151,8 @@ export function soldierClips(P){
     return{hips:[-.455,.238,0],hipsQ:turn(-1.47),spineQ:turn(-1.47),chestQ:turn(-1.46+.008*b,.05),neckQ:turn(-1.50-.05*k),headQ:turn(-1.30-.07*k,.0,.16),aimQ:turn(-.02,-.12,1.25),buttQ:turn(-1.0),butt:[.02,-.115,.05],
       elbows:[[-.1,.15,-1],[-.3,.05,1]],left:(on,w)=>({at:v([-.030,.170-.012*k,-.070]).applyQuaternion(w.Head.q).add(w.Head.p),q:turn(-.35,-.75,1.15)}),
       feet:[0,1].map(i=>{const z=i?1:-1;return{at:[-1.30,.115,z*.20],q:foot(i,z*-.95,-1.45),pole:[.1,-.1,z]}})}};
-  const add=(n,dur,fn,fps)=>out.push(P.bake(n,dur,!!CLIPS[n].loop,fn,fps));
+  // a unit that names its movements gets only those
+  const only=P.J.only,add=(n,dur,fn,fps)=>{if(only?only.includes(n):!TRADES.includes(n))out.push(P.bake(n,dur,!!CLIPS[n].loop,fn,fps))};
   add('aim',3.2,aim);add('idle',7,idle);
   for(const k in DIR){const d=DIR[k],side=!!d[1];
     let v0=CLIPS['walk_'+k].speed,o={L:side?1.02:1.10,duty:.60,max:.66,hip:.868,lean:.05};add('walk_'+k,o.L/v0,gait(d,v0,o));
@@ -239,6 +244,22 @@ export function soldierClips(P){
   const ready=G.tripod?t=>crew({low:ss(0,.24,t),grab:ss(.06,.28,t),up:ss(.30,.76,t),kneel:ss(.38,.74,t),ctrl:ss(.72,.92,t),fore:ss(.70,.97,t)}):t=>rocket({low:ss(0,.34,t),grab:ss(.10,.40,t),up:ss(.42,.84,t),fore:ss(.46,.94,t)});
   const long=G.tripod?2.8:1.6,hold0=G.tripod?crew:rocket;add('rocket_ready',long,ready);add('rocket_aim',3.2,t=>hold0({b:breathe(t)}));
   add('rocket_fire',.7,t=>hold0({kick:t<.07?t/.07:(1-(t-.07)/.93)**3}));add('rocket_stow',long,t=>ready(1-t))}
+  if(only?.some(n=>TRADES.includes(n))){
+    // an arm that hangs beside the body: swing forward (radians), how far the elbow is bent. The hand turns with the forearm, its palm to the thigh
+    const hang1=(S,sw,b)=>w=>{const z=S==='Left'?-1:1,p=w[S+'UpperArm'].p,at=p.clone().add(V(.02+.50*sin(sw)+.05*b,-.50*cos(sw)+.09*b,z*.055)),fore=j[S+'Hand'].clone().sub(j[S+'LowerArm']).normalize(),dir=V(sin(sw)+.30+b,-cos(sw),-z*.06).normalize(),q=Q().setFromUnitVectors(fore,dir);
+      if(z<0)q.premultiply(Q().setFromAxisAngle(dir,1.15));return{at,q,curl:z<0?{fingers:.35,tips:.45,thumb:.3}:{}}};
+    const free=(p,sw,b)=>({...p,right:hang1('Right',-sw,b),left:(on,w)=>hang1('Left',sw,b)(w),elbows:[[-1,-.1,-.35],[-1,-.1,.35]],aimQ:LOW});
+    const o={L:1.16,duty:.60,max:.68,hip:.868,lean:.05,low:1},step=gait([1,0],1.6,o);
+    add('stroll',o.L/1.6,step);add('walk_free',o.L/1.6,t=>free(step(t),-.42*cos(t*TAU),.16));
+    add('rest',6,t=>{const b=breathe(t*2);return free({hips:[H[0]-.02,H[1]-.002+.002*b,H[2]+.010*breathe(t)],spineQ:turn(.05),chestQ:turn(.08+.006*b),neckQ:turn(.05,.08*breathe(t)),headQ:turn(-.03,.22*breathe(t)),feet:[stand(0),stand(1)]},.02*b,.10)});
+    // three wheel nuts, one after the other: set the wrench on, a burst that shakes it, off again
+    add('wrench',6,t=>{const n=3,k=fr(t*n),i=Math.floor(t*n)%n,a=crouch(0),spot=[[0,0],[.17,.06],[.05,.20]],go=ss(0,.24,k),p=[0,1].map(e=>mix(spot[(i+n-1)%n][e],spot[i][e],go)),off=.09*sin(go*PI),on=ss(.26,.32,k)*(1-ss(.84,.92,k)),q=on*sin(t*6*TAU*9);
+      return{...a,hips:[-.06,.52,.02],spineQ:turn(-.26,.03),chestQ:turn(-.36,.05+.10*p[0]),neckQ:turn(-.26),headQ:turn(-.24,.05),aimQ:turn(-.10+.004*q,.0),butt:[-.15-off,-.27+p[1]+.003*q,-.03-p[0]*.6],curl:{trigger:on},elbows:[[-.2,-1,-.6],[-.55,-.7,.8]]}});
+    // a slow bead along a seam, and a pause to look at it
+    add('weld',8,t=>{const back=ss(.80,.86,t)*(1-ss(.94,1,t)),x=t<.80?t/.8:1-ss(.84,.98,t),a=aim(0),s=sin(t*TAU*7);
+      return{...a,hips:[H[0]+.02,H[1]-.035,H[2]],hipsQ:turn(-.05),spineQ:turn(-.12),chestQ:turn(-.17+.03*back,.04-.10*x),neckQ:turn(-.12),headQ:turn(-.20+.06*back,.02,.05*back),aimQ:turn(-.12,.02),butt:[-.11-.08*back,-.13+.006*s,-.09+.14*x],elbows:[[-.1,-1,-.5],[-.45,-1,.7]],curl:{trigger:1-back}}});
+    // the coupling is on and the fuel runs: he holds it still, shifts his weight and looks round
+    add('refuel',7,t=>{const b=breathe(t*2),l=breathe(t),a=aim(0);return{...a,hips:[H[0],H[1]-.012,H[2]+.018*l],hipsQ:turn(-.02,0,.014*l),spineQ:turn(-.03),chestQ:turn(-.04+.005*b,.02*l),neckQ:turn(-.04,.10*l),headQ:turn(-.12+.05*breathe(t+.3),.34*breathe(t+.1)),aimQ:turn(-.03),butt:[-.06,-.245,-.03],elbows:[[-.1,-1,-.45],[-.6,-1,.6]],curl:{trigger:1}}})}
   if(P.J.tool){const Rq=new THREE.Quaternion(...P.J.tool.rifleQ).invert();add('work',4,t=>{const s=sin(t*TAU*2),c=sin(t*TAU),a=crouch(0),grip=(g,C,at,tq)=>({at:v(g).sub(C).applyQuaternion(tq).add(v(at)),q:tq.clone().multiply(Rq)});
     return{...a,hips:[-.05,.51,.02],spineQ:turn(-.30),chestQ:turn(-.42+.02*s,.05*c),neckQ:turn(-.42),headQ:turn(-.30+.03*c,.10*c),aimQ:flat,butt:hang,elbows:[[-.2,-1,-.6],[-.3,-1,.7]],
       right:()=>grip(P.J.tool.gripR,C1,[.52+.025*s,.60+.03*s,.10+.02*c],turn(-.55+.25*s,.25)),left:()=>grip(P.J.tool.gripL,C0,[.55,.50+.008*c,-.09],turn(-.35,-.55,-.5))}})}
