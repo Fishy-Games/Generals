@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the door opens and closes. No squad can go in yet, and it doesn't take damage yet.
+**Status:** the model is waiting for approval. In the battle a squad can go in, shoot out of the slits and come out, and the bunker can be destroyed. Grenades through a slit are not in the game yet.
 
 ## Building
 
@@ -77,7 +77,6 @@ The exported `.json` lists the hinge and the point where the squad comes out.
 
 ## Still to do
 
-- Exact standing places for the men at the slits
 - Damaged, destroyed and half-built versions
 - Lamps that light up at night
 - Sounds

@@ -311,6 +311,7 @@ export function makeEnemy(m, side, level = 'normal') {
         ['barracks', spot, 30, S.money > 4000 && n('barracks') < 2],
         // one of each at the front of the base, once there is money to spare
         ['bunker', front, 20, !soft && !n('bunker') && m.t > 420 && S.money > 1800],
+        ['nest', front, 14, !soft && !n('nest') && m.t > 540 && S.money > 1800],
       ].find(w => w[3]) || null;
     const building = mine.some(h => spec(h).house && !done(h)),
       team = of('engineer');

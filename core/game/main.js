@@ -689,7 +689,7 @@ function cards() {
                     ? `<p>Unpacks once, in ${UNPACK} seconds, and brings its own build range</p>`
                     : sent
                       ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
-                      : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+                      : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.garrison ? 'one squad fits' : `${T.seats} seats`}</p>` : ''}`;
     i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${text}`;
     box.append(i);
   }
@@ -861,7 +861,10 @@ const A = new THREE.Vector3(),
   B = new THREE.Vector3();
 function hear() {
   for (const e of match.events.splice(0)) {
-    if (e.kind === 'shot') {
+    if (e.kind === 'warn' && e.side === side) {
+      hud.ping(e.x, e.z);
+      tell('Watch tower: enemy in sight', true);
+    } else if (e.kind === 'shot') {
       const u = match.byId.get(e.from),
         t = match.byId.get(e.to);
       if (visible(match, u, side) || visible(match, t, side))

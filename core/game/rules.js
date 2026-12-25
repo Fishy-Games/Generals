@@ -243,6 +243,57 @@ export const TYPES = {
     blast: 0,
     rubble: 30,
   },
+  // gun: it fires its own weapon. open: no cover from behind. tip: how far up its gun goes, as height for distance.
+  // posts: where the men stand who are drawn: along, across and up. back: ground kept open behind it
+  nest: {
+    ...house('Machine Gun Nest', 'machine-gun-nest', 'nest', [5.8, 5.8]),
+    role: 'A soldier fires its machine gun',
+    good: 'Soldiers',
+    makes: [],
+    garrison: true,
+    gun: true,
+    open: true,
+    arc: [0, Math.PI / 3],
+    tip: 0.21,
+    up: 1.4,
+    stand: [
+      [-5.5, 0],
+      [-5.5, 0],
+    ],
+    posts: [
+      [-0.45, 0, 0],
+      [-1.5, -1.2, 0],
+      [-1.5, 1.2, 0],
+    ],
+    max: 4,
+    hands: 1,
+    blast: 1,
+    rubble: 0,
+    back: 6,
+  },
+  // warns: it tells its side when an enemy comes into sight
+  tower: {
+    ...house('Watch Tower', 'watch-tower', 'tower', [6.8, 6.2]),
+    role: 'Sees far and warns of attacks',
+    good: 'Seeing the enemy early',
+    makes: [],
+    garrison: true,
+    warns: true,
+    arc: [0, Math.PI],
+    up: 8,
+    stand: [
+      [6, -0.35],
+      [6, 0.9],
+    ],
+    posts: [
+      [0.3, -0.6, 6.8],
+      [0.3, 0.6, 6.8],
+    ],
+    max: 4,
+    hands: 2,
+    blast: 0.5,
+    rubble: 15,
+  },
   // mid: the middle of the ground it covers, on the plan in core/base-airfield.js. All of that ground is taken from the
   // start, so it can always grow. rough: how uneven the ground may be, in metres
   airfield: {

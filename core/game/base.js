@@ -1,5 +1,6 @@
 // Money and bases: supply caches, oil wells, trucks, putting up buildings, power, and making units in them. Only numbers, no drawing.
 // match.js runs it. Orders come in through match.js too.
+import { empty } from './works.js';
 import { TYPES, SPECS, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK, DT } from './rules.js';
 import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
@@ -324,6 +325,7 @@ export function hear(m, o) {
       h.sold = true;
       h.order = { kind: 'dead' };
       m.nav.open(h.id);
+      if (spec(h).garrison) empty(m, h); // the soldiers inside are let out unhurt
       m.events.push({ kind: 'sold', id: h.id });
     }
     return true;

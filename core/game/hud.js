@@ -7,6 +7,7 @@ import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
 import { least, has } from './ammo.js';
 import { riders } from './cabin.js';
+import { crew } from './works.js';
 import { reach as range, away } from './ballistics.js';
 import { CLEAR, MONEY } from './rules.js';
 const ss = (a, b, x) => {
@@ -638,8 +639,9 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     fg.globalCompositeOperation = 'destination-out';
     for (const u of match.units)
       if (u.side === side && alive(u) && !u.in) {
+        const eyes = (spec(u).garrison && crew(match, u)) || u; // a manned building sees as its soldiers do
         fg.beginPath();
-        fg.arc(on(u.x), on(u.z), (spec(u).sight / SIZE) * M, 0, 7);
+        fg.arc(on(u.x), on(u.z), ((spec(eyes).sight * (eyes.reach || 1)) / SIZE) * M, 0, 7);
         fg.fill();
       }
     mg.drawImage(fog, 0, 0);

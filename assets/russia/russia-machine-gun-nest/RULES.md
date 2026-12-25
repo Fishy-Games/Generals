@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. The gun is on real hinges, but nothing in the viewer moves it yet. It doesn't shoot, pin soldiers or take damage yet.
+**Status:** the model is waiting for approval. In the battle a squad can go in, and one man of it fires the gun. The other men go in with him, so they do not stand apart behind the wall. Pinning, and enemy use of an empty nest, are not in the game yet.
 
 ## Building
 

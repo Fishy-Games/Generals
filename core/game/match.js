@@ -281,7 +281,9 @@ function look(m) {
     for (const t of m.units) {
       if (t.side === u.side || !out(t) || t.seen[u.side] >= m.t) continue;
       const d = gapTo(u, t);
-      const far = T.radar && spec(t).move === 'air' ? T.radar : T.sight * (u.reach || 1);
+      // a tower without power sees half as far
+      const dim = spec(h).warns && m.sides[h.side].low ? 0.5 : 1,
+        far = T.radar && spec(t).move === 'air' ? T.radar : T.sight * (u.reach || 1) * dim;
       if (d < far && (d < 25 || T.spy || sightline(m, u, t))) t.seen[u.side] = m.t;
     }
   }

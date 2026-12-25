@@ -118,9 +118,10 @@ function pieces(u, type) {
       });
   }
   // the aerial of a base radar turns as fast as the real one
-  if (type === 'radar')
+  if (type === 'radar' || type === 'tower')
     for (const r of u.radars) nodes.push({ node: r.node, axis: UP, speed: r.speed, pace: 1, share: 0.2 });
   if (u.turret && type !== 'heli') nodes.push({ node: u.turret, turret: true, axis: UP });
+  if (u.gunTurn) nodes.push({ node: u.gunTurn, turret: true, axis: UP });
   for (const r of u.rotors || [])
     nodes.push({
       node: r.node,
@@ -423,7 +424,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         all = ps.reduce((n, p) => n + tris(p.parts), 0);
       u.root.updateMatrixWorld(true);
       K.feet = T.move === 'vehicle' ? feet(u) : null;
-      K.muzzle = u.muzzle ? new V().setFromMatrixPosition(u.muzzle.matrixWorld) : new V(0, 6, 0);
+      const mouth = u.muzzle || u.root.getObjectByName('gun_muzzle');
+      K.muzzle = mouth ? new V().setFromMatrixPosition(mouth.matrixWorld) : new V(0, 6, 0);
       K.job = u.job;
       K.pieces = ps.map((p, k) => {
         let parts = p.parts;
@@ -521,6 +523,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       'jet',
       'giant',
       'bunker',
+      'nest',
+      'tower',
     ].flatMap(t => [
       [t, 0],
       [t, 1],
@@ -1017,7 +1021,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       }
       if (on && (u.speed || (T.move === 'air' && !T.plane) || u.door > 0)) moving = true;
       l.run += u.speed * dt;
-      if (u.type !== 'radar') l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
+      if (u.type !== 'radar' && u.type !== 'tower') l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
       else if (on && u.built !== 0 && !(u.built < 1) && !match.sides[u.side].low) {
         l.spin += dt;
         if (!lod) moving = true;
@@ -1091,7 +1095,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           f.load ??= f.root.getObjectByName('load');
           f.load.visible = u.load > 0;
         }
-        if (f.turret && T.turret) f.turret.rotation.y = wrap(l.aim - l.turn);
+        const top = f.turret || f.gunTurn;
+        if (top && T.turret) top.rotation.y = wrap(l.aim - l.turn);
         if (f.moving && LEVERS[u.type]) {
           const t = levers(u, l, 0);
           t.bank = l.bank || 0;

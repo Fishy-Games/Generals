@@ -2,7 +2,7 @@
 // gun nest's gun needs a gunner, and the watch tower sees further. Getting in and out is cabin.js. Only numbers, no
 // drawing. match.js runs it
 import { spec, DT } from './rules.js';
-import { alive, wrap, facing, fire, choose, sightline, wreck, men } from './match.js';
+import { alive, out, visible, wrap, facing, fire, choose, sightline, wreck, men } from './match.js';
 import { at } from './base.js';
 import { doors, riders } from './cabin.js';
 import { harm, away } from './ballistics.js';
@@ -24,9 +24,24 @@ export function crew(m, v) {
   r.hands = T.hands;
   return r;
 }
+// a tower calls out when an enemy comes into its sight, then is quiet for 20 seconds
+function warn(m, v) {
+  const u = crew(m, v) || v,
+    far = spec(u).sight * (u.reach || 1) * (m.sides[v.side].low ? 0.5 : 1),
+    near = m.units.filter(
+      t => t.side !== v.side && out(t) && !spec(t).house && away(v, t) < far && visible(m, t, v.side),
+    ),
+    fresh = near.find(t => !v.near?.has(t.id));
+  v.near = new Set(near.map(t => t.id));
+  m.warned ||= [-99, -99];
+  if (!fresh || m.t - m.warned[v.side] < 20) return;
+  m.warned[v.side] = m.t;
+  m.events.push({ kind: 'warn', side: v.side, x: fresh.x, z: fresh.z });
+}
 // every step, for a building that soldiers go into
 export function garrison(m, v) {
   doors(m, v);
+  if (spec(v).warns && m.tick % 5 === 0) warn(m, v);
   const T = spec(v),
     r = crew(m, v),
     u = T.gun ? v : r; // who fires: the gun of the building, or the soldiers
@@ -78,23 +93,17 @@ export function spill(m, v, f) {
     through = small ? (behind ? 1 : T.cover) : T.blast;
   wreck(m, r, (f.w.damage.foot || 0) * f.load * through, f.from, true);
 }
-// the building is lost. A bunker gives each man an even chance of getting out, with half his health. The gunner of a
-// nest and the men up a tower are lost. The rest of their squad stood clear
-export function fallen(m, v) {
-  for (const r of riders(m, v)) {
-    const n = men(r),
-      T = spec(v);
-    let kept = T.hands ? max(0, n - T.hands) : 0;
-    if (!T.hands) for (let i = 0; i < n; i++) kept += m.random() < 0.5;
-    r.health *= (min(kept, n) / n) * (T.hands ? 1 : 0.5);
-    r.in = 0;
-    r.up = r.reach = r.hands = undefined;
-    r.hurt = m.t;
-    r.order = { kind: 'idle' };
-    r.path = null;
-    [r.x, r.z] = m.nav.near('soldier', ...at(v, ...T.stand[v.side]), v.x, v.z);
-    if (!kept) wreck(m, r, Infinity, v.by);
-  }
+// puts a soldier from inside on the ground where squads line up
+function outside(m, v, r) {
+  r.in = 0;
+  r.up = r.reach = r.hands = undefined;
+  r.order = { kind: 'idle' };
+  r.path = null;
+  [r.x, r.z] = m.nav.near('soldier', ...at(v, ...spec(v).stand[v.side]), v.x, v.z);
+}
+// the building is going. Everyone inside and at the door is let out
+export function empty(m, v) {
+  for (const r of riders(m, v)) outside(m, v, r);
   const p = v.passing && m.byId.get(v.passing);
   if (p) {
     p.boarding = null;
@@ -102,5 +111,20 @@ export function fallen(m, v) {
   }
   v.riders = [];
   v.passing = 0;
-  if (!spec(v).rubble) m.nav.open(v.id); // nothing is left that blocks the way
+}
+// the building is lost. A bunker gives each man an even chance of getting out, with half his health. The gunner of a
+// nest and the men up a tower are lost. The rest of their squad stood clear
+export function fallen(m, v) {
+  const T = spec(v),
+    inside = riders(m, v);
+  empty(m, v);
+  for (const r of inside) {
+    const n = men(r);
+    let kept = T.hands ? max(0, n - T.hands) : 0;
+    if (!T.hands) for (let i = 0; i < n; i++) kept += m.random() < 0.5;
+    r.health *= (min(kept, n) / n) * (T.hands ? 1 : 0.5);
+    r.hurt = m.t;
+    if (!kept) wreck(m, r, Infinity, v.by);
+  }
+  if (!T.rubble) m.nav.open(v.id); // nothing is left that blocks the way
 }
