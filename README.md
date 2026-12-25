@@ -51,8 +51,8 @@ You can play whole battles against the computer today. Still to come: sound, pla
 
 <div align="center">
 
-Made by Fishy-Games. Every unit is our own model, built in code.
+© 2026 Fishy-Games and contributors. All rights reserved. Every unit is our own model, built in code.
 
-[Build it with us](docs/BUILD-WITH-US.md) · [Ideas and jobs](https://github.com/Fishy-Games/Generals/issues) · [Rules for contributors](AGENTS.md) · [Tuning panel](https://fishy-games.github.io/Generals/tune.html) · [Sources and licences](ASSETS.md)
+[Build it with us](docs/BUILD-WITH-US.md) · [Ideas and jobs](https://github.com/Fishy-Games/Generals/issues) · [Rules for contributors](AGENTS.md) · [Tuning panel](https://fishy-games.github.io/Generals/tune.html) · [Sources and licences](ASSETS.md) · [Licence](LICENSE.md)
 
 </div>
