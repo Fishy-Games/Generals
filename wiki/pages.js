@@ -80,7 +80,7 @@ ${table(
     title: 'Range and how shots fly',
     about: 'Why a shot falls short, and how to get close enough',
     body: `
-<p>${now}Every shell, burst and missile really flies across the map. It takes time, it drops, and it lands somewhere.</p>
+<p>${now}Every shell, burst, rocket and missile really flies across the map. It takes time, it drops, and it lands somewhere.</p>
 <h2>Too far away</h2><ul><li>Click an enemy and your units fire at it <b>from where they stand</b>. They don't drive closer.</li><li>Beyond its range a shot hits the ground short of the target. The ammunition is gone.</li><li>Point at an enemy to see how far it is. A red dashed line shows how far your units reach.</li><li>A unit without an order fires by itself, but only at what is in range. It doesn't go after what it can't reach.</li><li>To close in, move them, or use <b>Attack</b> and click the ground or the enemy. They stop to fight at the end of their range.</li><li>Told to fire at something too far away, a unit uses only the weapon that reaches furthest.</li><li>Planes are different: they can't stand still, so they fly to their target.</li></ul>
 <h2>In the air</h2><ul><li><b>Shells, cannon rounds and bullets</b> fly in a curve. They are aimed where a moving target will be.</li><li><b>Missiles</b> steer to their target and can follow one that turns away. They burn out when they have flown too far.</li><li><b>Bombs</b> fall.</li><li>An enemy vehicle or building in the way takes the hit instead. Your own units are never hit.</li><li>A shot that misses goes on until it hits the ground, a hill or a house.</li><li>What counts is the side the shot came from, even if whoever fired it has moved since.</li></ul>
 <h2>How far each weapon reaches</h2>${table(
@@ -97,7 +97,7 @@ ${table(
     about: 'How guns reload, how long it takes, and how units get more',
     body: `
 <h2>Reloading between shots</h2><p>${now}Each weapon has one number, its <b>reload time</b>. After a shot the weapon waits that long before it can fire again. The time varies by up to 8% either way, so a row of tanks doesn't fire in step.</p>
-<ul><li>Every weapon on a unit reloads by itself. A tank can use its machine gun while the main gun loads.</li><li>Reloading carries on while the unit moves, turns or changes target.</li><li>Soldiers have to stand still to fire a missile.</li></ul>
+<ul><li>Every weapon on a unit reloads by itself. A tank can use its machine gun while the main gun loads.</li><li>Reloading carries on while the unit moves, turns or changes target.</li><li>Soldiers have to stand still to fire a missile or a rocket.</li></ul><h2>Rockets of a rifle squad</h2><p>Buy “${UPGRADES.rockets.name}” at the barracks first.</p><ul><li>The leader and one more man carry a launcher, with ${T.squad.weapons.find(w => w.needs).carried} rockets each.</li><li>They fire one after the other at vehicles and buildings within ${T.squad.weapons.find(w => w.needs).range} m. Then both take ${T.squad.weapons.find(w => w.needs).reload} seconds to load. In between, the squad fires its rifles at soldiers.</li><li>A rocket doesn't steer. A vehicle that turns away can be missed, and beyond its range it falls short.</li><li>When a man with a launcher dies, another picks it up. A last man alone has only one.</li><li>New rockets come with the other ammunition.</li></ul>
 ${table(
   ['Weapon', 'Unit', 'Reload', 'Shots a minute'],
   both
@@ -207,7 +207,7 @@ ${table(
     id: 'upgrades',
     title: 'Upgrades',
     about: 'Everything that can be bought once a unit or building exists',
-    body: `<p>${now}Upgrades are bought once and count for your whole side, also for units you make later.</p><h2>At the barracks</h2><p><b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, for every rifle squad.</p><h2>At the research centre</h2><p>Each line has three levels, bought one after another. A higher level takes the place of the one before.</p>${table(
+    body: `<p>${now}Upgrades are bought once and count for your whole side, also for units you make later.</p><h2>At the barracks</h2><p><b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, for every rifle squad.</p><p><b>${UPGRADES.rockets.name}</b>, ${$(UPGRADES.rockets.cost)} and ${UPGRADES.rockets.time} seconds. Two men of every rifle squad then carry a rocket launcher, also in squads you already have. <a href="#/ammunition">How rockets work</a></p><h2>At the research centre</h2><p>Each line has three levels, bought one after another. A higher level takes the place of the one before.</p>${table(
       ['Upgrade', 'What it does', 'Cost', 'Time'],
       RESEARCH.map(k => [
         UPGRADES[k].name,
@@ -336,6 +336,7 @@ export const GLOSSARY = [
   ['Rearm', 'To get new ammunition at base', 'ammunition'],
   ['Reload', 'The wait between two shots of one weapon', 'ammunition'],
   ['Repair', 'Engineers bring a building back to full hitpoints', 'unit:combat-engineer'],
+  ['Rocket', 'Flies straight and drops, like a shell. A missile steers, a rocket does not', 'ammunition'],
   ['RPG', "A soldier's rocket launcher", 'unit:motor-rifleman'],
   ['Sight', 'How far a unit can see', 'sight'],
   ['Sling load', 'A vehicle or supplies carried under a helicopter', 'unit:ch-47-chinook'],

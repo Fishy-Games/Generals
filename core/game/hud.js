@@ -6,6 +6,7 @@ import { alive, visible, men } from './match.js';
 import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
 import { least, has } from './ammo.js';
+import { locked } from './kit.js';
 import { riders } from './cabin.js';
 import { reach as range, away } from './ballistics.js';
 import { CLEAR, MONEY } from './rules.js';
@@ -247,7 +248,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     }
   }
   // ammunition: a line under the health, and a round beside a unit that has an empty weapon
-  const low = u => spec(u).weapons.some((w, i) => !has(u, i)),
+  const low = u => spec(u).weapons.some((w, i) => !has(u, i) && !locked(u, w)),
     filling = u => u.fed || (u.order.kind === 'rearm' && u.order.phase === 'fill');
   const stores = (x, y, w, u) => {
     g.fillStyle = '#14110dd0';

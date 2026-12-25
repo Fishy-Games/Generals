@@ -6,6 +6,7 @@ import { alive, spawn, give, wrap, facing } from './match.js';
 import { padBusy } from './ammo.js';
 import { berth, freeSlot, slots, based, FOURTH } from './planes.js';
 import { lineOf, barred } from './research.js';
+import { issue } from './kit.js';
 const { PI, hypot, cos, sin, abs, min, max } = Math;
 // a metres forward and b to the right of a thing, on the map
 export const at = (h, a, b) => [h.x + a * cos(h.turn) + b * sin(h.turn), h.z - a * sin(h.turn) + b * cos(h.turn)];
@@ -374,6 +375,7 @@ export function run(m) {
         m.events.push({ kind: 'grown', id: h.id });
       } else if (UPGRADES[q]) {
         S.has.add(q);
+        issue(m, side, q);
         m.events.push({ kind: 'learnt', side, what: q });
       } else if (!come(m, h, q)) {
         h.work = T.time;

@@ -34,6 +34,7 @@ import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
 import { unready, busy, share } from './drone.js';
 import { lineOf, next, role, armourLevel } from './research.js';
+import { locked } from './kit.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
@@ -567,7 +568,7 @@ function cards() {
     if (had || (t === 'grow' && T.done)) return;
     add(
       'card make' + (why[i] ? ' off' : ''),
-      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : 'capture') : t === 'grow' ? spec(one).ids[side] : T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
+      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : T.ids[side]}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
       `${name}. ${role(t) || T.role || T.what}. Costs ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
       () => {
         const no = lacks(match, side, t, one);
@@ -748,7 +749,8 @@ const left = g =>
     ? `Lowest ammunition: ${Math.round(Math.min(...g.map(least)) * 100)}%`
     : 'Left: ' +
       spec(g[0])
-        .weapons.map((w, i) => `${w.name} ${Math.floor(g[0].left[i]).toLocaleString('en')}`)
+        .weapons.map((w, i) => (locked(g[0], w) ? '' : `${w.name} ${Math.floor(g[0].left[i]).toLocaleString('en')}`))
+        .filter(Boolean)
         .join(', ');
 // what to do next, until the base is running
 function advise() {
@@ -879,7 +881,7 @@ function hear() {
       if (visible(match, u, side) || visible(match, t, side))
         fx.shot(
           e,
-          army.muzzle(u, A),
+          army.muzzle(u, A, e.shot === 'rocket' ? e.man : -1),
           match.flying.find(f => f.id === e.id),
         );
     } else if (e.kind === 'land') {
@@ -965,7 +967,8 @@ function news(e) {
     if (own || visible(match, u, side) || true) fx.explode(army.middle(u, A).clone(), 1.5);
   } else if (e.kind === 'out' && own && !spec(u).plane) {
     const T = spec(u);
-    if (T.move === 'air' ? e.all : e.weapon === 0) {
+    const w = T.weapons[e.weapon];
+    if (T.move === 'air' ? e.all : e.weapon === 0 || w.needs) {
       if (match.t - dry > 8) {
         dry = match.t;
         tell(
@@ -973,7 +976,7 @@ function news(e) {
             ? match.units.some(h => h.side === side && h.type === 'heliport' && alive(h))
               ? `${T.role} out of ammunition. It lands at the heliport`
               : `${T.role} out of ammunition, and there is no heliport`
-            : `${T.role} out of ${T.weapons[0].kind === 'missile' ? 'missiles' : T.weapons[0].kind === 'shell' ? 'shells' : 'ammunition'}. Press Rearm`,
+            : `${T.role} out of ${{ missile: 'missiles', shell: 'shells', rocket: 'rockets' }[w.kind] || 'ammunition'}. Press Rearm`,
           true,
         );
       }

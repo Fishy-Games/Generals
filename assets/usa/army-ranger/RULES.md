@@ -78,21 +78,26 @@ All proposed:
 
 ## Anti-tank upgrade
 
+In the battle since 2026-12-25, except what needs first person.
+
 | Rule | Value | State |
 |---|---|---|
 | How to get it | The player pays to upgrade the squad | Decided |
 | Who carries a launcher | 2 of the 5: the leader and one other | Decided |
 | Leader's launcher | Fired by the player in first person | Decided |
-| Second launcher | That soldier fires by himself at the leader's target | Proposed |
-| Bought for | One squad at a time | Proposed |
+| Second launcher | That soldier fires by himself at the leader's target, 1 second after him | Proposed |
+| Bought for | The whole side: once at the barracks, for every squad, also ones made later. Like every other upgrade | Proposed |
 | Switch weapon | 1 rifle, 2 launcher | Proposed |
 | Firing | Left click fires, right click looks through the launcher's sight | Proposed |
 | Launcher | Light shoulder-fired rocket carried across the pack | Proposed |
-| Shots | One for each launcher, then a slow reload | Proposed |
-| Range | Shorter than a dedicated anti-tank squad | Proposed |
-| If a carrier dies | Another member picks the launcher up. A new leader always has one if any is left | Proposed |
+| Shots | One loaded and one spare for each launcher. After both have fired, 20 seconds to load. New ones come with other ammunition, at a barracks or beside a supply truck. Both sides get the same | Proposed |
+| Flight | It doesn't steer. It flies straight, drops, and falls short beyond its range | Proposed |
+| Fired at | Vehicles and buildings. A loaded rocket goes first, then the rifles go on at soldiers. Never at soldiers or aircraft | Proposed |
+| While moving | The squad has to stand still to fire one | Proposed |
+| Range | 150 m, much shorter than a dedicated anti-tank squad | Proposed |
+| If a carrier dies | Another member picks the launcher up. A new leader always has one. A last man alone has one launcher and all the rockets that are left | Proposed |
 | How it looks | The launcher is hidden until the upgrade is bought | Proposed |
-| Price | Set when the economy is built, the same for both sides | Proposed |
+| Price | $400 in supplies and 20 seconds at the barracks, the same for both sides | Proposed |
 
 ## Movements
 
@@ -127,4 +132,4 @@ Squad members start each clip at a different point and run up to 7% faster or sl
 - Looking up and down: bend `Spine`, `Chest` and the arms together
 - Dying from crouched or prone
 - Using the launcher while crouched or prone
-- The rocket, smoke and back blast
+- The rocket, smoke and back blast in first person. The battle has them

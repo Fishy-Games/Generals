@@ -3,6 +3,7 @@
 // Each unit has its own numbers, so changing the Abrams doesn't change the T-90M. Unless something says Decided, a number is Proposed.
 // battle: true when the unit is in the battle. The numbers of the others wait for their turn, and so do hangars and upgrades of a single unit.
 // weapons: damage is what one hit takes off each kind of target. on:false: this weapon isn't used in the battle yet. carried and ready are for each soldier in a squad.
+// needs: the upgrade that has to be bought first. by: how many of the squad carry one, pause: seconds between their shots
 // rounds: what one shot takes from them, 1 when it isn't there. change: seconds for a new magazine. top: comes down on the roof
 // zones: from is the side a hit has to come from: front, side, right, back, top, under, face (the front of the turret), ground (standing on it) or any. chance: how many of those hits land there. Without it, the rest do
 export const DATA={units:{
@@ -210,22 +211,22 @@ export const DATA={units:{
     refill:"Unarmed"},
   "army-ranger":{battle:true,keys:"infantry",health:500,armour:"foot",men:5,speed:3.2,accel:8,turn:5,sight:320,cost:300,time:10,
     weapons:[{name:"M4 carbine",kind:"bullet",on:true,range:150,real:500,reload:1.2,velocity:900,damage:{heavy:0,light:0,foot:42,air:3,house:5},carried:210,ready:30,rounds:3,change:2.2,how:"Changes the magazine"},
-      {name:"Rocket, after the upgrade",kind:"missile",on:false,range:150,reload:20,velocity:250,damage:{heavy:220,light:350,foot:60,air:0,house:90},carried:1,ready:1,how:"A slow reload by the leader"}],
+      {name:"Anti-tank rocket",kind:"rocket",on:true,needs:"rockets",range:150,reload:20,velocity:250,damage:{heavy:220,light:350,foot:0,air:0,house:90},by:2,pause:1,carried:2,ready:1,how:"The leader fires, then the second man. Then both take 20 seconds to load again"}],
     zones:[{where:"Head",times:2,from:["any"],chance:0.1,why:"A hit from a sniper kills"},
       {where:"Body",times:1,from:["any"],why:"Body armour takes the edge off fragments"},
       {where:"From any side while pinned down",times:0.5,from:[],why:"Lying flat behind cover, but unable to shoot back"}],
     upgrades:[{name:"Capture oil wells",what:"Lets the squad take oil wells. Bought once at the barracks, for every squad",price:500,decided:true},
-      {name:"Anti-tank rocket",what:"The leader carries one shoulder-fired rocket",price:400,decided:true}],
+      {name:"Anti-tank rockets",what:"Two of the five carry a rocket launcher: the leader and one more. Bought once at the barracks, for every squad",price:400,decided:true}],
     refill:"At a barracks, or beside a supply truck. 10 seconds",
     note:"A squad of 5. The leader is the one the player controls."},
   "motor-rifleman":{battle:true,keys:"infantry",health:500,armour:"foot",men:5,speed:3.2,accel:8,turn:5,sight:320,cost:300,time:10,
     weapons:[{name:"AK-12",kind:"bullet",on:true,range:150,reload:1.2,velocity:900,damage:{heavy:0,light:0,foot:42,air:3,house:5},carried:210,ready:30,rounds:3,change:2.2,how:"Changes the magazine"},
-      {name:"RPG-7, after the upgrade",kind:"missile",on:false,range:150,reload:20,velocity:200,damage:{heavy:220,light:350,foot:60,air:0,house:90},carried:1,ready:1,how:"A slow reload by the leader"}],
+      {name:"RPG-7",kind:"rocket",on:true,needs:"rockets",range:150,reload:20,velocity:200,damage:{heavy:220,light:350,foot:0,air:0,house:90},by:2,pause:1,carried:2,ready:1,how:"The leader fires, then the second man. Then both take 20 seconds to load again"}],
     zones:[{where:"Head",times:2,from:["any"],chance:0.1,why:"A hit from a sniper kills"},
       {where:"Body",times:1,from:["any"],why:"Body armour takes the edge off fragments"},
       {where:"From any side while pinned down",times:0.5,from:[],why:"Lying flat behind cover, but unable to shoot back"}],
     upgrades:[{name:"Capture oil wells",what:"Lets the squad take oil wells. Bought once at the barracks, for every squad",price:500,decided:true},
-      {name:"RPG-7",what:"The leader carries one loaded launcher",price:400,decided:true}],
+      {name:"Anti-tank rockets",what:"Two of the five carry a rocket launcher: the leader and one more. Bought once at the barracks, for every squad",price:400,decided:true}],
     refill:"At a barracks, or beside a supply truck. 10 seconds",
     note:"A squad of 5."},
   "javelin-team":{battle:true,keys:"infantry",health:300,armour:"foot",men:3,speed:3.2,accel:8,turn:5,sight:370,cost:500,time:15,
@@ -360,6 +361,7 @@ game:{
   money:{start:5000,oil:0,home:22500,out:13500,truck:450,loading:5,unloading:5,again:200,every:20,first:500,capture:60,sell:0.5},
   upgrades:{
     flags:{name:"Capture oil wells",role:"Lets rifle squads take oil wells",cost:500,time:20},
+    rockets:{name:"Anti-tank rockets",role:"Two soldiers of every rifle squad carry a rocket launcher",cost:400,time:20},
     vehicles1:{name:"Vehicles 1",cost:1000,time:40,less:0.1},
     vehicles2:{name:"Vehicles 2",cost:2000,time:60,less:0.2},
     vehicles3:{name:"Vehicles 3",cost:3500,time:90,less:0.3},

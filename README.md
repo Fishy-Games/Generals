@@ -31,7 +31,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 [![A battle on Dry River](docs/play-battle.jpg)](https://fishy-games.github.io/Generals/play.html)
 
 1. **Supply centre** first, close to the supplies at your base. Its trucks fetch supplies by themselves. Supplies pay for everything.
-2. **Barracks** next. Buy "Capture oil wells" there, then send a rifle squad to the **oil well** at your base and keep it there for a minute. Tanks, vehicles and helicopters need oil as well as supplies.
+2. **Barracks** next. Buy "Capture oil wells" there, then send a rifle squad to the **oil well** at your base and keep it there for a minute. Tanks, vehicles and helicopters need oil as well as supplies. "Anti-tank rockets", also sold there, lets every rifle squad fire at vehicles and buildings.
 3. **Power plant**, then a **war factory** for tanks and a **heliport** for helicopters. The war factory needs a barracks first. After it, a **repair bay** mends and rearms vehicles.
 4. A **base radar** sends up a spy drone. Pick a place and see what is there for a minute.
 5. You can only build near a command centre: the ring on the ground shows how far. The supplies at home run out, so make a **mobile command post** at the war factory, drive it to the next supplies and unpack it. It unpacks once.

@@ -126,7 +126,9 @@ function unitPage(u) {
       ['Weapon', 'In the battle', 'Range', 'Reload', 'Shots a minute', 'Shot flies at', ...Object.values(ARMOUR)],
       arms.map(w => [
         `<b>${w.name}</b>`,
-        t && w.on !== false ? '<b class="now">Yes</b>' : '<b class="plan">Not yet</b>',
+        t && w.on !== false
+          ? `<b class="now">${w.needs ? `Once you buy “${UPGRADES[w.needs].name}”` : 'Yes'}</b>`
+          : '<b class="plan">Not yet</b>',
         w.range + ' m',
         w.reload + ' s',
         Math.round(600 / w.reload) / 10,
@@ -141,7 +143,7 @@ function unitPage(u) {
             ['Weapon', 'Carries', 'Ready to fire', 'In one burst', 'Reload', 'Changing magazine'],
             arms.map(w => [
               `<b>${w.name}</b>`,
-              w.carried?.toLocaleString('en') ?? 'No limit',
+              (w.carried?.toLocaleString('en') ?? 'No limit') + (w.by ? `, by ${w.by} of the squad` : ''),
               w.ready?.toLocaleString('en') ?? '–',
               w.rounds || 1,
               w.reload + ' s',
@@ -180,7 +182,7 @@ function unitPage(u) {
               `<b>${n}</b>`,
               w,
               c ? money(c) : '–',
-              n === UPGRADES.flags.name
+              Object.values(UPGRADES).some(x => x.name === n)
                 ? '<b class="now">In the battle now</b>'
                 : d
                   ? '<b class="d">Decided</b>'
@@ -205,9 +207,11 @@ function unitPage(u) {
             b = best(x, t);
           return [
             esc(x.name[u.side === 'usa' ? 1 : 0]),
-            a ? `${a.f.shots === 1 ? 'The first hit' : `${secs(a.f.seconds)}, ${a.f.shots} hits`}` : "Can't hurt it",
-            a ? a.w.name : '–',
-            b ? (b.f.shots === 1 ? 'The first hit' : secs(b.f.seconds)) : "Can't hurt it",
+            a
+              ? `${a.f.dry ? `Not alone. It takes ${a.f.shots} hits, more than it carries` : a.f.shots === 1 ? 'The first hit' : `${secs(a.f.seconds)}, ${a.f.shots} hits`}`
+              : "Can't hurt it",
+            a ? a.w.name + (a.w.needs ? ', once bought' : '') : '–',
+            b ? (b.f.dry ? 'Not alone' : b.f.shots === 1 ? 'The first hit' : secs(b.f.seconds)) : "Can't hurt it",
           ];
         }),
     )}`;
@@ -506,7 +510,7 @@ function route() {
         ['Upgrade', 'For', 'What it does', 'Price', 'State'],
         ALL.flatMap(u =>
           (u.s.upgrades || [])
-            .filter(x => x.name !== UPGRADES.flags.name)
+            .filter(x => !Object.values(UPGRADES).some(b => b.name === x.name))
             .map(x => [x.name, u, x.what, x.price, x.decided]),
         ).map(([n, u, w, c, d]) => [
           `<b>${n}</b>`,

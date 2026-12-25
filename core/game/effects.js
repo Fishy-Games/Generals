@@ -153,8 +153,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
         });
       dust(from.x + D.x * 2, from.z + D.z * 2, low ? 2 : 5, 1.1);
     }
-    if (e.shot === 'missile') {
-      flash(from.x, from.y, from.z, 3, { life: 0.16 });
+    if (e.shot === 'missile' || e.shot === 'rocket') {
+      flash(from.x, from.y, from.z, e.shot === 'rocket' ? 1.3 : 3, { life: 0.16 });
       for (let i = 0; i < 6; i++)
         puff(from.x - D.x * i * 0.4, from.y, from.z - D.z * i * 0.4, {
           vx: -D.x * R(2, 6),
@@ -167,6 +167,11 @@ export function makeEffects({ scene, low, ground, overlay }) {
           life: R(1, 2),
           wind: 1.2,
         });
+    }
+    // the blast out of the back of a shoulder launcher, and the dust it blows up
+    if (e.shot === 'rocket') {
+      flash(from.x - D.x * 1.6, from.y, from.z - D.z * 1.6, 1.8, { life: 0.12 });
+      dust(from.x - D.x * 2.5, from.z - D.z * 2.5, low ? 3 : 6, 0.8);
     }
     for (let i = 0; i < n; i++)
       shots.push({
@@ -197,7 +202,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
   function strike(s) {
     const p = s.to;
     if (s.kind === 'bomb') explode(p, 1.1);
-    else if (s.kind === 'shell' || s.kind === 'missile') {
+    else if (['shell', 'missile', 'rocket'].includes(s.kind)) {
       flash(p.x, p.y, p.z, s.hit ? 6 : 4, { life: 0.18 });
       for (let i = 0; i < (low ? 4 : 9); i++)
         fire.add({
@@ -362,8 +367,9 @@ export function makeEffects({ scene, low, ground, overlay }) {
       }
       Q.setFromUnitVectors(X, D);
       const far = Math.max(1, A.distanceTo(eye) / 90);
-      if (s.kind === 'missile') {
-        S.set(1.7, 0.17 * far, 0.17 * far);
+      if (s.kind === 'missile' || s.kind === 'rocket') {
+        if (s.kind === 'rocket') S.set(0.9, 0.1 * far, 0.1 * far);
+        else S.set(1.7, 0.17 * far, 0.17 * far);
         C.setRGB(3.2, 2, 1);
         if ((s.puff = (s.puff || 0) - dt) <= 0) {
           s.puff = 0.035;
