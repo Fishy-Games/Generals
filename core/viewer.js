@@ -19,6 +19,7 @@ import {calm} from './calm.js';
 import {FirstPerson} from './first-person.js';
 import {WAYS,SQUAD} from './ways.js';
 import {Boarding} from './climb.js';
+import {HALL,hangarZ} from './base-airfield.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
@@ -109,8 +110,14 @@ async function boot(){
   const call=async()=>crew||(calling||=(async()=>{const m=await UNITS[SQUAD[meta.faction]]();return crew=new Boarding(tk.root,way,Array.from({length:m.meta.squad},(_,i)=>m.build(i+1)))})());
   const board=async name=>{if(!(name in CLIMBS)){crew?.show(false);if(crew)goal=far;r.shadowMap.needsUpdate=true;shown=T;return}if(zt<=.9){const right=way.side!==-1;yt=right?-.75:2.25;pt=.06;zt=Math.max(zt,.80)}await call();if(clipBox.value===name)goal=door();if(clipBox.value===name||still)crew.start(CLIMBS[name]);shown=T};
   if(way){for(const n in CLIMBS)clipBox.add(new Option(n));clipBox.addEventListener('change',()=>board(clipBox.value))}
+  let bay=null;
   // the same at a repair bay, where the mechanics are small beside the building
   if(tk.crew&&house)clipBox.addEventListener('change',()=>{if(clipBox.value!=='Repairing'){if(goal||close<far.close)goal=far;return}const[x,,z]=tk.crew.lane;goal={close:9,look:1.3,mid:tk.root.localToWorld(new THREE.Vector3(x+2.2,0,z-.4)).setY(far.mid.y)};yt=1.14;pt=.19;zt=Math.max(zt,.80)});
+  // the same at an airfield, for a jet and for the giant of its side (core/crew-airfield.js). The giant needs the big hall
+  const field=/-airfield$/.test(meta.id)&&!still&&await import('./crew-airfield.js'),VISITS=field?field.VISITS[meta.faction]:{};
+  if(field){for(const n in VISITS)clipBox.add(new Option(n));clipBox.addEventListener('change',()=>{const v=VISITS[clipBox.value];if(!v){if(goal||bay)settle(kit.value);goal=null;return}const big=v[1]===5;if(big&&kit.value!=='Big hangar'){kit.value='Big hangar';showState(tk,kit.value)}settle(kit.value);
+      const s=field.SIGHT[v[1]],to=tk.root.localToWorld(new THREE.Vector3(s.at[0],0,s.at[1]+(big?HALL.z:hangarZ(v[1])))).setY(mid.y);goal={close:s.close,look:s.look,mid:to};sun.position.copy(W.SUN).multiplyScalar(90).add(to);sun.target.position.copy(to);sun.target.updateMatrixWorld();yt=s.yaw;pt=s.pitch;zt=Math.max(zt,.80);r.shadowMap.needsUpdate=true});
+    kit.addEventListener('change',()=>{if(clipBox.value in VISITS){clipBox.value='Standing by';goal=null}if(bay?.free){bay.free();bay=null}})}
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
@@ -150,7 +157,7 @@ async function boot(){
     document.body.classList.toggle('fp',f>.9);if(hands&&!still){if(f<=.9&&document.pointerLockElement===cv)document.exitPointerLock();$('sights').setAttribute('aria-pressed',String(hands.aiming));$('rounds').textContent=hands.busy==='reload'?'Reloading':hands.left+' / 30'}for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
   // a link can open with an animation already playing: ?unit=ka-226t&play=soldiers get in, or play=first person
   const wish=q.get('play')?.toLowerCase();if(wish==='first person'&&!house)zt=1;else if(wish)for(const box of[clipBox,kit]){const i=[...box.options].findIndex(o=>o.text.toLowerCase()===wish);if(i>=0){box.selectedIndex=i;box.dispatchEvent(new Event('change'));break}}
-  r.shadowMap.autoUpdate=false;let seen='',bay=null;
+  r.shadowMap.autoUpdate=false;let seen='';
   function frame(dt){step_=dt;T+=dt;if(goal){const k=1-Math.exp(-dt*3);close+=(goal.close-close)*k;lookY+=(goal.look-lookY)*k;mid.lerp(goal.mid,k);shown=T;if(Math.abs(goal.close-close)<.002)goal=null}W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
     const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle')&&!hands?.active);if(live){move(dt,z>.9);shown=T}
     const drive=tk.running&&DRIVE[choice],aim=drive?.[2]||0,driving=drive&&(choice||Math.abs(lock)>.002);if(steers)lock+=(aim-lock)*(1-Math.exp(-dt*3));if(driving){went[0]+=drive[0]*dt;went[1]+=drive[1]*dt;roll(tk.running,...went,lock);shown=T}
@@ -160,7 +167,8 @@ async function boot(){
     // rotors run up to a watchable speed and down again; real speed would flicker on a screen
     // a repair bay: its mechanics and a tank come when they are first asked for (core/mechanics.js)
     if(tk.crew&&!still){if(clipBox.value==='Repairing')bay??=import('./mechanics.js').then(m=>m.visit(tk,meta)).then(v=>bay=v);if(bay?.step?.(dt,clipBox.value==='Repairing',levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
-    if(hinged&&!still&&runMoves(tk.moving,levers,bay?.out?'Repairing':clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
+    if(field){const n=clipBox.value;if(n in VISITS&&(!bay||bay.name&&bay.name!==n&&!bay.out))(bay?.free?.(),bay=field.visit(tk,meta,n).then(v=>bay=v));if(bay?.step?.(dt,bay.name===n,levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
+    if(hinged&&!still&&runMoves(tk.moving,levers,bay?.out?bay.doors||'Repairing':clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
     if(crew&&!still&&clipBox.value in CLIMBS){const busy=crew.update(dt);if(busy||!SOFT){r.shadowMap.needsUpdate=true;shown=T}}
     if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1||clipBox.value==='Gear up'||clipBox.value in CLIMBS?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();

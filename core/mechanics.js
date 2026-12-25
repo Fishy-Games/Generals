@@ -76,10 +76,10 @@ export function outfit(side){let o=made.get(side);if(o)return o;const S=SIDES[si
     const far=max(...all.map(p=>p.x));for(const q of all)at.addScaledVector(q,1/n);o.tips[k]=[far,k==='wrench'?all[Math.round(n*.2)].y:at.y,at.z]}
   return o}
 // a point of the tool in the world. p is in the rifle's frame
-const RI=new THREE.Vector3(),place=(u,p,out)=>out.set(...p).applyMatrix4(R).sub(RI.set(...JOINTS.RightHand)).applyMatrix4(u.root.getObjectByName('Weapon').matrixWorld);
+const RI=new THREE.Vector3();export const place=(u,p,out)=>out.set(...p).applyMatrix4(R).sub(RI.set(...JOINTS.RightHand)).applyMatrix4(u.root.getObjectByName('Weapon').matrixWorld);
 
 // lighter bodies for the battle: the same skeleton and movements on far fewer triangles. Every corner that is left keeps the bones it had
-export function lighten(o,most){const u=o.man();u.weapon.visible=false;u.root.updateMatrixWorld(true);const flat=flatten(u.root),cell=.02,key=(x,y,z)=>`${Math.round(x/cell)},${Math.round(y/cell)},${Math.round(z/cell)}`,grid=new Map();
+export function lighten(o,most){if(o.light.length)return o;const u=o.man();u.weapon.visible=false;u.root.updateMatrixWorld(true);const flat=flatten(u.root),cell=.02,key=(x,y,z)=>`${Math.round(x/cell)},${Math.round(y/cell)},${Math.round(z/cell)}`,grid=new Map();
   u.root.traverse(q=>{if(!q.isSkinnedMesh)return;const A=q.geometry.attributes;for(let i=0;i<A.position.count;i++){const p=[A.position.getX(i),A.position.getY(i),A.position.getZ(i)],k=key(...p);let l=grid.get(k);if(!l)grid.set(k,l=[]);l.push([...p,A,i])}});
   let parts=flat;const cut=(g,n)=>{const[p]=lighter([{material:o.mat,list:Object.fromEntries(['position','normal','color','aP'].map(k=>[k,g.attributes[k].array]))}],n);return p.geometry};
   o.light=most.map(n=>{const[p]=lighter(parts,n);parts=again([p]);const g=p.geometry,P=g.attributes.position,I=new Uint16Array(P.count*4),W=new Float32Array(P.count*4);
@@ -90,13 +90,13 @@ export function lighten(o,most){const u=o.man();u.weapon.visible=false;u.root.up
 
 // ---------- a hose or cable: many short copies of one piece along a line
 const LINKS=44,Mx=new THREE.Matrix4(),Qx=new THREE.Quaternion(),Sx=V(),Ax=V(),Bx=V(),Xx=V(1,0,0);
-class Hose{constructor(o,r,floor){this.r=r;this.floor=floor;this.m=new THREE.InstancedMesh(o.hose,o.mat,LINKS);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.m.visible=false}
+export class Hose{constructor(o,r,floor){this.r=r;this.floor=floor;this.m=new THREE.InstancedMesh(o.hose,o.mat,LINKS);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.m.visible=false}
   lay(pts){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal'),p=c.getSpacedPoints(LINKS);for(const q of p)q.y=max(q.y,this.floor(q.x,q.z)+this.r);for(let i=0;i<LINKS;i++){Ax.copy(p[i+1]).sub(p[i]);const l=Ax.length();Bx.copy(p[i]).addScaledVector(Ax,.5);Qx.setFromUnitVectors(Xx,Ax.divideScalar(l||1));this.m.setMatrixAt(i,Mx.compose(Bx,Qx,Sx.set(l*1.16,this.r,this.r)))}this.m.instanceMatrix.needsUpdate=true}}
 
 // ---------- the walk. Corners are cut twice, so nobody turns on the spot
-const round=P=>{for(let k=0;k<2;k++)P=[P[0],...P.slice(1).flatMap((p,i)=>{const a=P[i],q=t=>[a[0]+(p[0]-a[0])*t,a[1]+(p[1]-a[1])*t];return[i?q(.25):null,i<P.length-2?q(.75):null].filter(Boolean)}),P.at(-1)];return P};
-const measure=P=>{const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return S};
-const wrap=a=>a-2*PI*Math.round(a/(2*PI)),PACE=1.7;
+export const round=P=>{for(let k=0;k<2;k++)P=[P[0],...P.slice(1).flatMap((p,i)=>{const a=P[i],q=t=>[a[0]+(p[0]-a[0])*t,a[1]+(p[1]-a[1])*t];return[i?q(.25):null,i<P.length-2?q(.75):null].filter(Boolean)}),P.at(-1)];return P};
+export const measure=P=>{const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return S};
+export const wrap=a=>a-2*PI*Math.round(a/(2*PI));const PACE=1.7;
 /* A building's crew:
    floor   height of the floor
    sill    {x,z,up}: the workshop floor is this much higher behind x and beyond z
