@@ -103,6 +103,9 @@ export async function lists() {
   const index = `// Every unit in the game. Written by npm run sources from the folders in assets/, so don't edit it here.
 export const UNITS={
 ${[...list].map(id => `  '${id}':()=>import('./${all[id].faction}/${id}/unit.js'),\n`).join('')}};
+// what the viewer's lists say before a unit is loaded: its name, and its kind
+export const LABELS={
+${[...list].map(id => `  '${id}':${JSON.stringify([all[id].name, all[id].kind])},\n`).join('')}};
 `;
   return { files: { 'assets/index.js': index, 'UNITS.md': page }, bad };
 }

@@ -13,7 +13,7 @@ export const meta={
   contact:[1.9,.95],shelter:[0,0],dust:.08,gunLimits:[0,0],
   view:{close:6.6,look:1.45,soft:1.2},
   sources:['https://warriorlodge.com/pages/md-helicopters-mh-6-little-bird','https://aerocorner.com/aircraft/md-mh-6m-little-bird/','https://americanspecialops.com/night-stalkers/helicopters/little-birds.php'],
-  known:['Painted black like the other American helicopters in the game','All four doors are left off, as crews often fly it, so there are none to open','Windows are dark from outside and clear from the pilot\'s seat','Nobody sits on the benches or in the seats yet','Rotor blades hang as if parked; they do not flex or change pitch yet','Shapes between the published sizes are judged by eye']
+  known:['Painted black like the other American helicopters in the game','All four doors are left off, as crews often fly it, so there are none to open','Windows are dark from outside and clear from the pilot\'s seat','The pilots\' seats are empty','Rotor blades hang as if parked; they do not flex or change pitch yet','Shapes between the published sizes are judged by eye']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usaAir,{fitting:DARK,steel:STEEL,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT,{black:BLK}=CLOTH;
 const {PI,sin,cos,abs,sign}=Math,TAU=PI*2,V=(...a)=>new THREE.Vector3(...a);

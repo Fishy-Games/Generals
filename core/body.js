@@ -19,7 +19,8 @@ export const wrR=go(R,[-.060,-.118,.036]),wrL=go(R,[.212,-.090,-.048]);
 export const elR=joint(shR,wrR,.285,.255,[-.25,-1,.75]),elL=joint(shL,wrL,.285,.255,[.1,-1,-.42]);
 export const hip=[[0,.885,-.092],[0,.885,.092]],ank=[[.22,.10,-.145],[-.27,.10,.155]],yaw=[.07,-.62],knee=[joint(hip[0],ank[0],.43,.41,[1,0,-.12]),joint(hip[1],ank[1],.43,.41,[1,0,.55])];
 
-export function uniform(b){
+// whole: also the chest and back, which armour hides on a soldier
+export function uniform(b,whole){
   const bump=(c,w)=>t=>Math.exp(-(((t-c)/w)**2)),parts=[],F=[];
   const L=(a,c,ra,rb,amp,wave,env,seed)=>{const l=limb(a,c,ra,rb),f=folds(l,amp,wave,env,seed);return(x,y,z)=>{const d=l(x,y,z);return d>.03?d:d+f(x,y,z)}};
   for(const i of[0,1]){const h=hip[i],k=knee[i],a=ank[i],bl=lerp(k,a,.70),s=i*2.1+.4;
@@ -32,7 +33,7 @@ export function uniform(b){
   const trunk=(x,y,z)=>smin(smin(smin(chest(x,y,z),abd(x,y,z),.06),pel(x,y,z),.05),yoke(x,y,z),.05)-.003*Math.sin(y*62+3*Math.sin(z*14+x*9))*Math.exp(-(((y-1.06)/.09)**2));
   const f=(x,y,z)=>{let d=y<1.02?smin(trunk(x,y,z),leg(x,y,z),.045):trunk(x,y,z);if(y>.95)d=smin(d,smin(aR(x,y,z),aL(x,y,z),.01),.028);return d};
   const inv=T.clone().invert(),v=new THREE.Vector3(),C=camo(0);
-  sculpt(b,f,[-.46,.17,-.42],[.78,1.50,.48],.0209,C,(x,y,z)=>{v.set(x,y,z).applyMatrix4(inv);return v.y>-.13&&v.y<.12&&Math.abs(v.z)<.115&&Math.abs(v.x)<.125&&Math.abs(v.x)>.04});
+  sculpt(b,f,[-.46,.17,-.42],[.78,1.50,.48],.0209,C,whole?null:(x,y,z)=>{v.set(x,y,z).applyMatrix4(inv);return v.y>-.13&&v.y<.12&&Math.abs(v.z)<.115&&Math.abs(v.x)<.125&&Math.abs(v.x)>.04});
 }
 
 export const boots=(BT=BOOT,SL=SOLE)=>b=>{for(const i of[0,1]){const m=E(ank[i][0],0,ank[i][2],0,yaw[i],0);b.push(m);
@@ -74,15 +75,16 @@ export const JOINTS={Hips:[0,.90,0],Spine:go(T,[-.02,-.175,0]),Chest:go(T,[-.02,
 // rocket: only for launchers whose rocket sticks out of the tube, so the game can hide it once fired.
 // tube: where the launcher's hands, front end and sight are, when they differ from the plain tube
 // tripod: a stand that unfolds under a heavy launcher. tool: what engineers and medics work with. marks: extra badges [{make, bone, at}]
+// only: names of movements, for people who need just those (core/mechanics.js)
 // rifle.works: how the weapon works, beside its drawing in the kit file.
 //   reload 'catch' or 'handle', mag: middle of the magazine, handle: where a hand pulls, bolt {draw, at, slide or hide},
 //   eject: where cases leave, case and flash: what comes out, rate: rounds a minute, sounds: names in assets/sound
 // one shape made once, however many kinds of soldier in a team wear it
 const kept=new Map();
-export function dress({meta,parts,head,rifle,magazine,bipod,legs,tripod,tool,marks=[],launcher,rocket,tube:fit={},back,patch,muzzle:mz=[.746,0,0],sight:sg=[-.100,.0735,0]}){
+export function dress({meta,parts,head,rifle,magazine,bipod,legs,tripod,tool,marks=[],only,launcher,rocket,tube:fit={},back,patch,muzzle:mz=[.746,0,0],sight:sg=[-.100,.0735,0]}){
   const LM=launcher?T.clone().multiply(back):new THREE.Matrix4(),lq=new THREE.Quaternion(),l1=new THREE.Vector3(),rq=new THREE.Quaternion();LM.decompose(l1,lq,new THREE.Vector3());rq.setFromRotationMatrix(R);const Ri=R.clone().invert();
   const grips={rifleQ:rq.toArray(),gripR:go(Ri,wrR),gripL:go(Ri,wrL)};
-  const J={...JOINTS,Weapon:JOINTS.RightHand,Launcher:launcher?l1.toArray():JOINTS.Chest,...(rifle.works?{works:rifle.works}:{}),...(tool?{tool:grips}:{}),...(bipod?{bipod:{q:rq.toArray(),hinge:go(R,legs.hinge),foot:go(R,legs.foot),way:legs.way,fold:legs.fold}}:{}),...(launcher?{launcher:{q:lq.toArray(),...grips,rest:go(T,fit.rest||[.0,.287,.160]),
+  const J={...JOINTS,Weapon:JOINTS.RightHand,Launcher:launcher?l1.toArray():JOINTS.Chest,...(rifle.works?{works:rifle.works}:{}),...(only?{only}:{}),...(tool?{tool:grips}:{}),...(bipod?{bipod:{q:rq.toArray(),hinge:go(R,legs.hinge),foot:go(R,legs.foot),way:legs.way,fold:legs.fold}}:{}),...(launcher?{launcher:{q:lq.toArray(),...grips,rest:go(T,fit.rest||[.0,.287,.160]),
     offR:fit.right||[.200,.018,0],offL:fit.left||[.070,-.012,0],leftAt:fit.leftAt,tripod:fit.tripod,controls:fit.controls,under:fit.under}}:{})};
   let made; // geometry, material and movements are built once and shared by the whole squad
   return()=>{
@@ -91,7 +93,7 @@ export function dress({meta,parts,head,rifle,magazine,bipod,legs,tripod,tool,mar
       // the patch sits on the right sleeve, bent round the arm
       const flag=patch(),{width:w,height:h}=flag.geometry.parameters,r=.071,g=new THREE.PlaneGeometry(w,h,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/r;p.setXYZ(i,Math.sin(a)*r,p.getY(i),Math.cos(a)*r-r)}g.computeVertexNormals();flag.geometry=g;
       const c=lerp(shR,elR,.36),m=limbFrame(shR,elR,[-.15,.2,1]),z=new THREE.Vector3().setFromMatrixColumn(m,2);m.setPosition(c[0]+z.x*r-shR[0],c[1]+z.y*r-shR[1],c[2]+z.z*r-shR[2]);flag.applyMatrix4(m);flag.name='flag';
-      made={mat:infantryMat(meta),flag,body:geo(parts),head:geo(head),rifle:geo([[rifle,'rigid']]),magazine:geo([[magazine,'rigid']]),bolt:rifle.works&&geo([[rifle.works.bolt.draw,'rigid']]),bipod:bipod&&geo([[bipod,'rigid']]),launcher:launcher&&geo([[b=>{b.push(LM);launcher(b);b.pop()},'rigid']]),tripod:tripod&&geo([[tripod,'rigid']]),tool:tool&&geo([[b=>{b.push(R);tool(b);b.pop()},'rigid']]),marks:marks.map(k=>k.make()),rocket:rocket&&geo([[b=>{b.push(LM);rocket(b);b.pop()},'rigid']]),clips:soldierClips(new Poser(J))}}
+      made={mat:infantryMat(meta),flag,body:geo(parts),head:geo(head),rifle:geo([[rifle,'rigid']]),magazine:geo([[magazine,'rigid']]),bolt:rifle.works&&geo([[rifle.works.bolt.draw,'rigid']]),bipod:bipod&&geo([[bipod,'rigid']]),launcher:launcher&&geo([[b=>{b.push(LM);launcher(b);b.pop()},'rigid']]),tripod:tripod&&geo([[tripod,'rigid']]),tool:tool&&geo([[b=>{b.push(R);tool(b);b.pop()},'rigid']]),marks:marks.map(k=>k.make()),rocket:rocket&&geo([[b=>{b.push(LM);rocket(b);b.pop()},'rigid']]),poser:new Poser(J)};made.clips=soldierClips(made.poser)}
     const root=new THREE.Group(),bones=skeleton(J),bone=n=>bones.find(b=>b.name===n),shade=o=>{o.castShadow=o.receiveShadow=true;return o};
     root.add(bones[0]);root.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
     const wear=(g,n)=>{const o=shade(new THREE.SkinnedMesh(g,made.mat));o.name=n;o.frustumCulled=false;root.add(o);o.bind(sk,new THREE.Matrix4());return o};
@@ -108,7 +110,7 @@ export function dress({meta,parts,head,rifle,magazine,bipod,legs,tripod,tool,mar
     muzzle.position.set(...go(R,mz));sight.position.set(...go(R,sg));for(const o of[muzzle,sight])o.rotation.set(...RD,'YXZ');weapon.add(muzzle,sight);
     marks.forEach((k,i)=>{const o=made.marks[i].clone(),m=k.at.clone(),e=new THREE.Vector3().setFromMatrixPosition(m);m.setPosition(e.x-J[k.bone][0],e.y-J[k.bone][1],e.z-J[k.bone][2]);o.applyMatrix4(m);o.name='badge_'+(i+1);bone(k.bone).add(o)});
     let hand;if(made.tool){hand=hang(shade(new THREE.Mesh(made.tool,made.mat)),'RightHand');hand.name='tool';hand.visible=false}
-    const man={root,head:H,weapon,eye,muzzle,sight,magazine:mg,tool:hand,bipod:pod,bolt,works:rifle.works,clips:made.clips};if(!made.launcher)return man;
+    const man={root,head:H,weapon,eye,muzzle,sight,magazine:mg,tool:hand,bipod:pod,bolt,works:rifle.works,poser:made.poser,clips:made.clips};if(!made.launcher)return man;
     // an upgrade launcher stays hidden until the squad has bought it; a missile team always shows theirs
     const tube=hang(new THREE.Group(),'Launcher'),tm=shade(new THREE.Mesh(made.launcher,made.mat)),rocketMuzzle=empty('rocket_muzzle'),rocketSight=empty('rocket_sight');tube.name='launcher';tm.name='launcher_mesh';tube.visible=meta.launcher==='always';
     for(const[o,p]of[[rocketMuzzle,fit.muzzle||[.49,0,0]],[rocketSight,fit.sight||[.02,.075,-.045]]]){o.position.set(...go(LM,p));o.quaternion.copy(lq)}tube.add(tm,rocketMuzzle,rocketSight);
