@@ -91,6 +91,7 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | **Done** |
 | Mobile command post | Both | vehicle | Made at the war factory. Unpacks once into a command centre | Supply trucks (cab, chassis) | Unit Decided, type Proposed | **Done** |
 | Medical Humvee, M997 | USA | vehicle | A healing point that moves. The healing is its own issue | Stryker SHORAD | Type Proposed | **Done** |
+| Ambulance, BMM-80 | Russia | vehicle | Treats and carries wounded soldiers. No weapon | Stryker SHORAD | Proposed | **Done** |
 | Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | **Done** |
 | Desert buggy, Chaborz M-3 | Russia | vehicle | Fast scout with a grenade launcher at the back | Stryker SHORAD | Decided | **Done** |
 | CH-47 Chinook | USA | aircraft | Carries supplies, and light vehicles slung underneath | Black Hawk | Decided | **Done** |
