@@ -25,6 +25,7 @@ const SENT = [
   { kind: 'drop', from: 1, index: 0 },
   { kind: 'drop', from: 1, index: -1 }, // "Cancel one" pressed again as the queue runs out
   { kind: 'sell', from: 1 },
+  { kind: 'rebuild', from: 1, slot: 2 },
   { kind: 'unpack', ids: [2], x: -10.5, z: 20, turn: -1.57 },
   { kind: 'build', type: 'barracks', x: 1, z: -2, turn: 0, ids: [] },
   { kind: 'rally', from: 1, x: 3, z: 4 },
