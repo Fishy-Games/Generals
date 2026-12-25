@@ -258,6 +258,26 @@ export function makeEffects({ scene, low, ground, overlay }) {
             wind: 1.4,
           });
       }
+    } else if (s.kind === 'grenade') {
+      // a small sharp crack: a flash, a few splinters, and earth thrown up to about head height
+      flash(p.x, p.y + 0.3, p.z, 3.2, { life: 0.1 });
+      for (let i = 0; i < (low ? 3 : 7); i++)
+        fire.add({
+          x: p.x,
+          y: p.y + 0.2,
+          z: p.z,
+          vx: R(-9, 9),
+          vy: R(2, 9),
+          vz: R(-9, 9),
+          r: 3,
+          g: 1.5,
+          b: 0.5,
+          a: 1,
+          size: R(0.15, 0.4),
+          life: R(0.15, 0.35),
+          drag: 3,
+        });
+      dust(p.x, p.z, low ? 3 : 6, 0.9);
     } else if (s.kind === 'burst') {
       flash(p.x, p.y, p.z, 1.3, { life: 0.07 });
       dust(p.x, p.z, s.hit ? 1 : 2, s.hit ? 0.7 : 1);
@@ -433,8 +453,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
       if (s.t < 0) continue;
       if (!s.lit) {
         s.lit = true;
-        if (s.kind === 'burst' || s.kind === 'bullet')
-          flash(s.from.x, s.from.y, s.from.z, s.kind === 'burst' ? 1.7 : 0.6, { life: 0.05 });
+        if (s.kind === 'burst' || s.kind === 'bullet' || s.kind === 'grenade')
+          flash(s.from.x, s.from.y, s.from.z, s.kind === 'burst' ? 1.7 : s.kind === 'bullet' ? 0.6 : 1, { life: 0.05 });
       }
       const k = s.t / s.time;
       if (k >= 1 && !s.live) {
@@ -469,6 +489,10 @@ export function makeEffects({ scene, low, ground, overlay }) {
           puff(A.x, A.y, A.z, { r: 0.74, g: 0.72, b: 0.69, a: 0.42, size: 0.8, life: R(1, 1.9), grow: 3.4, wind: 1 });
           fire.add({ x: A.x - D.x, y: A.y - D.y, z: A.z - D.z, r: 4, g: 2, b: 0.7, a: 1, size: 1.2, life: 0.06 });
         }
+      } else if (s.kind === 'grenade') {
+        // slow enough to follow with the eye
+        S.set(0.7, 0.09 * far, 0.09 * far);
+        C.setRGB(1.1, 0.75, 0.35);
       } else if (s.kind === 'shell') {
         S.set(7, 0.13 * far, 0.13 * far);
         C.setRGB(4, 2.6, 1.2);

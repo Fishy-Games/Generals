@@ -118,13 +118,14 @@ export class Crew{
   // left: seconds until the vehicle is ready.
   // quick: a short job. All three come out while the vehicle is still driving in, wait beside the lane, and step up when it stops.
   // They may stay until the end, because nobody who walks along the side of the lane is ever in the vehicle's way
-  begin(skin,L,engine=1,left=99,quick=false){const{plan,o}=this,[cx,lz,wz]=plan.lane,far=this.men[0],mid=this.men[1],near=this.men[2];
+  // wide: half the vehicle's width. A light buggy is an open frame: he works from beside it and never stands in it
+  begin(skin,L,engine=1,left=99,quick=false,wide=0){const{plan,o}=this,[cx,lz,wz]=plan.lane,far=this.men[0],mid=this.men[1],near=this.men[2];
     [far.role,near.role]=engine>0?['wrench','weld']:['weld','wrench'];this.gear();
     const send=(m,k)=>{const[tx,ty,tz]=o.tips[m.role];let best=null;
       // facing the vehicle he looks along -z, so his own right is +x
       // Where the side is hollow, as under the end of a track guard, he moves along until it is not
       const side=max(...[-.6,0,.6].flatMap(d=>[.9,1.25].map(y=>skin(cx+k*L+d,this.f+y)??-9)));for(const d of[0,.15,-.15,.3,-.3,-.5,-.7,-.9]){const x=cx+k*L+d,z=skin(x,this.f+ty);if(z!==null&&(!best||z>best[1]+.06))best=[x,z];if(best&&best[1]>side-.22)break}
-      best??=[cx+k*L,lz+1.4];m.goal=[best[0]-tz,best[1]+tx];m.contact=[best[0],this.f+ty,best[1]];
+      best??=[cx+k*L,lz+1.4];best[1]=max(best[1],lz+wide+.32-tx);m.goal=[best[0]-tz,best[1]+tx];m.contact=[best[0],this.f+ty,best[1]];
       const walk=[...plan.out,...m===mid?[]:[[m.goal[0]+.9,wz]]];m.stops=[];
       if(m===mid){const a=round([m.at,...plan.out,[plan.pump.stand[0]+.9,wz],plan.pump.stand]);m.P=[...a,...round([plan.pump.stand,[(plan.pump.stand[0]+m.goal[0])/2,wz],m.goal]).slice(1)];m.S=measure(m.P);m.stops=[m.S[a.length-1]]}
       else{m.P=round([m.at,...walk,m.goal]);m.S=measure(m.P)}
@@ -202,5 +203,5 @@ export async function visit(tk,meta){const{UNITS}=await import('../assets/index.
   // on: 'Repairing' is chosen. doors: how far they are open. Returns true while something moves
   return{crew:c,get out(){return c.out||abs(x)<far},step(dt,on,doors){const to=on||c.out?0:-far;if(x<=-far&&on)x=far;const gap=to-x,go=x<far||on;
       if(go&&abs(gap)>.01&&!(x>=far&&!on)){sp=min(sp+2*dt,4,sqrt(2.4*abs(gap))+.05);const d=min(abs(gap),sp*dt);x-=d;ran+=d;roll(v.running,ran,ran);stood=false}else sp=0;set();
-      const here=on&&abs(x)<.01;if(here&&!stood){stood=true;c.begin(feel([v.root],tk.root.matrixWorld,lz+3.2),U.meta.size.hull)}
+      const here=on&&abs(x)<.01;if(here&&!stood){stood=true;c.begin(feel([v.root],tk.root.matrixWorld,lz+3.2),U.meta.size.hull,1,99,false,U.meta.size.width/2)}
       const busy=c.update(dt,{on:here,doors});if(c.sparks)c.sparks.u.root.updateMatrixWorld(true);const torch=c.spark(tip);return fly.update(dt,torch&&tk.root.worldToLocal(torch),tk.crew.floor)||busy||sp>0}}}

@@ -358,6 +358,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Vehicles see wrecks ahead and steer round them,** in `core/game/steer.js`. Before, they drove at them and were pushed aside, up to a metre at once.
 - **Road speed comes and goes over 2 seconds.** Driving along the edge of a road used to switch it on and off twice a second.
 - **Hard attacks less often with more units:** 16 at first instead of 8. With the old waves it ran out of supplies before it could finish.
+- **Hard waits for its whole attack,** up to 9 minutes longer than planned, and then goes with what it has. Before, it sent 4 units after 8 minutes. They were lost, and nobody guarded its trucks. After 22 minutes 20 units are enough, and one fewer each minute down to 8. Before, 8 were enough from minute 22.
+- **Hard trains two anti-tank teams for every rifle squad.** Normal and Easy do the opposite. Between computer players a rifle squad destroys 0.1 to 0.3 of its price, a tank 1 to 3 times its price and an anti-tank team 2 to 5 times.
 
 ## The repair bay and its surface
 
@@ -430,8 +432,8 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, a base radar and its drone, an airfield and its planes, a research centre, mobile command posts, supply trucks that follow the army, soldiers in carriers, patrol, circle, guard, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** healing, pinning, upgrades for single units except the rockets of the rifle squads, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
+- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, medics and a field hospital, machine gun teams that pin soldiers, retreat, a base radar and its drone, an airfield and its planes, a research centre, mobile command posts, supply trucks that follow the army, soldiers in carriers, patrol, circle, guard, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is not:** upgrades for single units except the rockets of the rifle squads, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
@@ -466,7 +468,8 @@ In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/gam
 - **Proposed:** one pad for each heliport, first come first served. A helicopter on the pad counts as a light vehicle, so tanks can hit it.
 - **Proposed:** a standing vehicle turns its front to what it fights. Otherwise every fight would need the player to turn tanks by hand.
 - **Proposed:** the Javelin and the Kornet both come down on the roof. The real Kornet flies straight. With only the Javelin doing it, Russia's anti-tank team would do less than half the damage from the front. `top` in `data.js` turns it off.
-- **Not yet:** a hit on the tracks stopping a tank, and the half damage for pinned soldiers.
+- **Proposed:** engineers can repair a vehicle where it stands, at the bay's price but in 90 seconds against 40. The code is in `core/game/field.js`, and `tools/field.mjs` tests it.
+- **Decided:** a hit on the tracks stops a tank until it is repaired. It can still shoot. **Decided (25 December 2026):** a tank shell or a missile on the tracks stops the tank 1 time in 3. Every time made Hard unable to finish battles. **Proposed:** machine guns and cannons never throw a track. Engineers put it back in 15 seconds, free. The code is in `core/game/tracks.js`, and `tools/tracks.mjs` tests it.
 
 ## Rockets for rifle squads
 
@@ -484,7 +487,7 @@ In the battle since 2026-12-25. The code is in `core/game/kit.js`, and `tools/ro
 
 ## Planes, passengers and standing orders
 
-In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js` and `duty.js`. `tools/orders.mjs` tests it.
+In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`, `duty.js` and `lift.js`. `tools/orders.mjs` and `tools/lift.mjs` test it.
 
 - **Decided:** soldiers get in and out of vehicles, planes take off from and land at the airfield, and units can patrol between two points, circle an area or guard something.
 - **A plane rolls along lines** laid on the airfield's own plan, `core/base-airfield.js`, so it goes where the paint is. In the air it always moves forward and turns at the rate in `data.js`. It comes home along a circle that touches the line of the runway, which works from any direction.
@@ -493,6 +496,7 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **The airfield takes all of its ground at once,** 99 by 151 m, so an upgrade can never be blocked. Both bases have level ground for it.
 - **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
+- **Proposed:** the Black Hawk and the Mi-8 carry one squad each and have no weapons yet. They land only on flat, open ground. A squad inside one is lost when it is shot down in the air. The computer player doesn't build them yet.
 
 ## Climbing in and out
 

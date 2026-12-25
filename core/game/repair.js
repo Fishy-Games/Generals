@@ -4,6 +4,7 @@ import { spec, MEND, REARM, DT } from './rules.js';
 import { alive, give, facing } from './match.js';
 import { at, done, seek, clear } from './base.js';
 import { full, least } from './ammo.js';
+import { freed } from './tracks.js';
 const { hypot, min } = Math;
 const FRONT = 12.5,
   GAP = 11,
@@ -15,7 +16,7 @@ const lane = h => spec(h).lane[h.side];
 // who is on the way or waiting. Whoever reached the front first goes first
 const line = (m, h) =>
   m.units
-    .filter(u => alive(u) && u.order.kind === 'mend' && u.order.bay === h.id && !u.bay)
+    .filter(u => alive(u) && u.order.kind === 'mend' && u.order.bay === h.id && !u.bay && !u.lamed)
     .sort((a, b) => (a.order.here ?? 1e9) - (b.order.here ?? 1e9) || a.order.since - b.order.since || a.id - b.id);
 export const guest = (m, h) => {
   const u = m.byId.get(h.guest);
@@ -59,6 +60,7 @@ export function hearMend(m, o) {
     if ((u.order.kind === 'mend' && u.order.bay === h.id) || (u.bay === h.id && !u.legs?.out)) continue;
     give(m, u, { kind: 'mend', bay: h.id, since: m.t });
   }
+  if (hurt.every(u => u.lamed && !u.bay)) return no('The track is broken. Send engineers to repair it');
   return true;
 }
 // out at the back. A vehicle that was still on its way in backs out at the front
@@ -108,6 +110,7 @@ export function mend(m, u) {
     if (u.legs?.length) return;
     h.open = 1;
     u.legs = null;
+    if (u.lamed) freed(m, u); // the bay has a spare track on the wall
     if (worn(u)) {
       const part = min((DT / MEND.full) * (S.low ? 0.5 : 1), 1 - u.health / T.health),
         cost = T.cost * MEND.share * part;
@@ -128,7 +131,7 @@ export function mend(m, u) {
     leave(m, u, h);
     return;
   }
-  if (o.kind !== 'mend' || u.legs?.length) return;
+  if (o.kind !== 'mend' || u.legs?.length || u.lamed) return; // a stuck one waits for engineers first
   const h = m.byId.get(o.bay);
   if (!h || !alive(h) || !done(h) || !needs(u)) {
     give(m, u, { kind: 'idle' });

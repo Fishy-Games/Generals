@@ -3,6 +3,7 @@
 // On all of them a unit stops to fight what comes in range, and then carries on. Planes do the same in planes.js
 import { spec } from './rules.js';
 import { alive, give, best, visible } from './match.js';
+import { holds } from './sniper.js';
 const { PI, hypot, cos, sin, min, max, round, ceil } = Math;
 export const WATCH = ['patrol', 'circle', 'guard'];
 export const LEASH = 170; // metres from what it guards that a unit goes after an enemy
@@ -13,7 +14,7 @@ const POINTS = 12,
   fine = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 // the points a unit goes round, on ground it can stand on. off: metres to the side, so a group doesn't walk in one line
 const stops = (m, u, pts) =>
-  spec(u).move === 'air' ? pts : pts.map(p => m.nav.near(spec(u).move, p[0], p[1], u.x, u.z));
+  spec(u).move === 'air' ? pts : pts.map(p => m.nav.near(spec(u).move, p[0], p[1], u.x, u.z, u.side));
 // returns true when it was one of these orders
 export function watch(m, us, o) {
   if (!WATCH.includes(o.kind)) return false;
@@ -106,11 +107,13 @@ export function duty(m, u) {
   // an enemy near what it guards, which it can hurt but can't reach from here
   let foe = null,
     far = LEASH;
-  if (!u.target)
+  if (!u.target && !T.heals)
+    // medics stay with what they guard
     for (const t of m.units) {
       if (t.side === u.side || t.in || !alive(t) || !visible(m, t, u.side) || spec(t).house) continue;
       const d = hypot(t.x - o.cx, t.z - o.cz);
-      if (d < far && best(u, t)) {
+      const w = d < far && !holds(u, t) && best(u, t);
+      if (w && hypot(t.x - u.x, t.z - u.z) >= (w.least || 0)) {
         far = d;
         foe = t;
       }
@@ -119,10 +122,14 @@ export function duty(m, u) {
       ? [foe.x, foe.z]
       : T.move === 'air'
         ? post(o, of, T)
-        : m.nav.near(T.move, ...post(o, of, T), u.x, u.z),
+        : m.nav.near(T.move, ...post(o, of, T), u.x, u.z, u.side),
     d = hypot(x - u.x, z - u.z),
     moved = o.x === undefined ? 99 : hypot(x - o.x, z - o.z);
-  if (d > (foe ? 15 : T.move === 'air' ? 14 : 8) && ((!u.path && m.t - (u.asked ?? -9) > 1) || moved > 10))
+  // a medic stays close enough to heal
+  if (
+    d > (foe ? 15 : T.move === 'air' ? 14 : T.heals ? 4 : 8) &&
+    ((!u.path && m.t - (u.asked ?? -9) > 1) || moved > 10)
+  )
     seek(m, u, x, z);
   else if (d < 3) u.path = null;
 }
