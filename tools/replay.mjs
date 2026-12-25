@@ -80,6 +80,7 @@ const loaded = () =>
 
 // plays a loaded file to its end. seen(m) is called before each step
 export function play(f, seen) {
+  retune(undefined, f.quick);
   const m = riverMatch({ seed: f.seed }),
     think = makeEnemy(m, 1 - f.side, f.level),
     tape = watch(m, f);
@@ -239,6 +240,24 @@ export async function test() {
     show = watch(seen, await load(new Blob([await after.save()])));
   seen.over = { winner: 1, t: 0 };
   ok(show.step() === '', 'a won battle stops dead when it is watched');
+
+  // a Quick battle has numbers of its own: it is saved, opened from the menu and played back as one
+  retune(undefined, true);
+  const fast = riverMatch({ seed: 'quick' }),
+    taken = record(fast, { seed: 'quick', side: 0, level: 'hard' }),
+    foe = makeEnemy(fast, 1, 'hard');
+  for (let i = 0; i < 300; i++) {
+    taken.step();
+    foe();
+    step(fast);
+    fast.events.length = 0;
+  }
+  const text2 = await taken.save();
+  retune(undefined, false);
+  const opened = await load(new Blob([text2])).catch(e => ok(false, `a Quick battle: ${e.message}`));
+  ok(riverMatch({ seed: 'quick' }).limit === 0, 'opening a Quick battle changes the numbers of the next one');
+  if (opened) ok(state(play(opened).m) === state(fast), 'a Quick battle does not play back the same');
+  retune(undefined, false);
 
   tape.spoil('Test tools were used');
   await tape.save().then(

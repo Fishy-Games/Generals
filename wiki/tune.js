@@ -541,6 +541,9 @@ function gamePage() {
     'Money',
     K.filter(k => k.startsWith('money')),
   )}${part(
+    'Quick battle',
+    K.filter(k => k.startsWith('quick')),
+  )}${part(
     'Upgrades',
     K.filter(k => k.startsWith('upgrades')),
   )}${part(

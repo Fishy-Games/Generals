@@ -61,7 +61,7 @@ const kept = (() => {
       return {};
     }
   })(),
-  set = { graphics: 'auto', speed: '1', edge: 'on', side: 0, level: 'normal', ...kept },
+  set = { graphics: 'auto', speed: '1', edge: 'on', side: 0, level: 'normal', length: 'normal', ...kept },
   keep = () => {
     try {
       localStorage.setItem('generals', JSON.stringify(set));
@@ -265,6 +265,9 @@ const paint = () => {
   radio(all('.sides')[0], b => +b.dataset.side === set.side);
   radio($('levels'), b => b.dataset.level === set.level);
   $('lnote').textContent = LEVELS[set.level].note + '.';
+  $('qnote').hidden = set.length !== 'quick';
+  $('qnote').textContent =
+    `Quick: more money, faster. After ${DATA.game.quick.limit / 60} minutes the army and base worth more win.`;
   for (const p of all('[data-set]')) radio(p, b => b.dataset.v === set[p.dataset.set]);
 };
 paint();
@@ -362,6 +365,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null) 
   if (file) seed = file.seed;
   side = file ? file.side : set.side;
   const level = file ? file.level : set.level;
+  retune(undefined, file ? file.quick : set.length === 'quick');
   match = riverMatch({ seed });
   match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
@@ -411,11 +415,13 @@ function finish(stop = '') {
   for (const b of all('#end [data-save]')) b.hidden = !!shown;
   $('why').textContent = stop
     ? stop
-    : won
-      ? 'Every enemy building is destroyed.'
-      : lost
-        ? 'You have no buildings left.'
-        : 'Both sides fell at the same moment.';
+    : match.over.time
+      ? `Time is up. ${won ? 'You have more left standing.' : lost ? 'The enemy has more left standing.' : 'Both sides have the same left standing.'}`
+      : won
+        ? 'Every enemy building is destroyed.'
+        : lost
+          ? 'You have no buildings left.'
+          : 'Both sides fell at the same moment.';
   $('stats').innerHTML = [
     ['Time', clock(match.over?.t ?? match.t)],
     ['Enemies destroyed', match.lost[1 - side]],
@@ -485,7 +491,15 @@ const pause = on => {
 $('pause').onclick = () => pause(true);
 $('resume').onclick = () => pause(false);
 $('bug').onclick = () =>
-  openBugForm({ ...set, side, level: LEVELS[set.level].name, seed: match.seed, time: match.t, low: LOW });
+  openBugForm({
+    ...set,
+    side,
+    level: LEVELS[set.level].name,
+    quick: !!match.limit,
+    seed: match.seed,
+    time: match.t,
+    low: LOW,
+  });
 for (const b of all('[data-pause]'))
   b.onclick = () => {
     $('paused').hidden = true;
@@ -1915,7 +1929,12 @@ function frame(dt) {
       hud.small(stage.camera, dt, { match, side, chosen, corners, laying });
       if (count % 6 === 0) {
         cards();
-        $('clock').textContent = clock(match.t);
+        $('clock').textContent = match.limit ? `${clock(Math.max(0, match.limit - match.t))} left` : clock(match.t);
+        $('clock').classList.toggle('left', !!match.limit);
+        if (match.limit && !match.told && match.limit - match.t <= 120) {
+          match.told = true;
+          tell('2 minutes left. The army and base worth more win');
+        }
         const n = match.units.filter(u => u.side === side && alive(u) && spec(u).move && !spec(u).spy).length;
         const S = match.sides[side];
         $('money').textContent = '$' + Math.floor(S.money).toLocaleString('en');

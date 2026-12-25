@@ -3,8 +3,9 @@
 // makeMatch() sets it up. step(m) moves it on by DT. order(m, side, {...}) is the only way in, for a player and the computer alike.
 // The same start and the same orders always give the same battle: chance comes from one seeded list of numbers.
 import { round } from './steer.js';
-import { spec, DT, ROAD, REVEAL, MONEY } from './rules.js';
-import { lay, hear, run } from './base.js';
+import { spec, DT, ROAD, REVEAL, MONEY, LIMIT } from './rules.js';
+import { timeUp } from './quick.js';
+import { lay, hear, run, done } from './base.js';
 import { stock, has, spent, use, loaded, supply, fetch, full, pad, grounded } from './ammo.js';
 import { skin } from './zones.js';
 import { watch, duty, WATCH } from './duty.js';
@@ -129,6 +130,7 @@ export function makeMatch({
     inbox: [],
     waiting: [],
     over: null,
+    limit: LIMIT,
     obstacles: new Map(),
     lost: [0, 0],
     kills: [0, 0],
@@ -769,6 +771,7 @@ function judge(m) {
   // bunkers, nests and towers alone don't keep a side in the battle
   const out = [0, 1].map(s => !m.units.some(u => u.side === s && alive(u) && spec(u).house && !spec(u).garrison));
   if (out[0] || out[1]) m.over = { winner: out[0] && out[1] ? null : out[0] ? 1 : 0, t: m.t };
+  else timeUp(m, u => (alive(u) && done(u) && spec(u).cost) || 0); // a building site is worth nothing yet
 }
 export function step(m) {
   m.tick++;
