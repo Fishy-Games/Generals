@@ -3,9 +3,8 @@
 // with a ribbed steel roof and a ridge vent, a tall slow-running diesel generator, a guyed steel chimney, a two-cell cooling tower,
 // oil-cooled transformers under a concrete-pole gantry, standing fuel tanks in a walled tray and lagged pipes on trestles.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,STEEL as STEEL_SHEET,CLAY} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:26,look:4.6,soft:2.2},
   sources:['https://en.tech-expo.ru/dg72','https://radel.ru/upload/iblock/98b/3vzam04qfi386cr1trgxfyqbzixjujcq.pdf','https://gevernova.com/grid-solutions/products/brochures/Substation.pdf'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real power station. The diesel generator follows the published size of a DG-72 (6.36 x 1.96 x 3.39 m) and the transformers follow published sizes for 2,500 to 3,200 kVA units, with larger cooling fins. Everything else is our own estimate',
     'Only the engine hall behind the folding gates has an inside. The generator in it is still: only the cooling tower fans turn',
     'The small doors do not open',
@@ -25,8 +24,10 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,block,CONCRETE,CONCRETE_DARK,GALV,HAZARD,COPPER,SOOT}=K,{PI,cos,sin}=Math;
-const FRAME=mix(CONCRETE,GRN,.22,{r:.94,p:.45}),CAST=mix(GRN,CONCRETE,.13,{r:.92,p:.26}),LAG=shade(WHT,.36,{r:.72,m:.2,p:.4}),RUST=mix(STEEL,RED,.35,{r:.9,m:.1,p:.6}),WHITE=shade(WHT,.62,{r:.85,p:.5}),SIGNAL=mix(RED,DARK,.10,{r:.85,p:.5});
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,mix,onWall,block,GALV,HAZARD,COPPER,SOOT}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,cos,sin}=Math;
+const BRICK=on(K.BRICK,CLAY),MORTAR=shade(CONCRETE_DARK,.85),FRAME=mix(CONCRETE,GRN,.22,{r:.94,p:.45}),CAST=on(mix(GRN,CONCRETE,.13,{r:.92,p:.26}),CAST_SHEET),LAG=shade(WHT,.36,{r:.72,m:.2,p:.4}),RUST=on(mix(STEEL,RED,.35,{r:.9,m:.1,p:.6}),STEEL_SHEET),WHITE=shade(WHT,.62,{r:.85,p:.5}),SIGNAL=mix(RED,DARK,.10,{r:.85,p:.5});
 
 // ---------- the main sizes
 const S=.16;                                          // top of the slab
@@ -54,14 +55,14 @@ function hall(b){
   // side walls: brick between concrete columns, tall steel windows
   for(const f of['right','left']){const o=f==='right'?[X0,Z1]:[X1,Z0],mir=f==='right'?u=>u:u=>L-u;
     const holes=[...Array(bays).keys()].map(i=>{const c=(i+.5)*p;return[c-.78,c+.78,...win]});
-    onWall(b,f,o[0],0,o[1],b=>{K.brickwork(b,0,L,.62,EV-.32,{holes,seed:f==='right'?3:8});b.box(L/2,.38,-.06,L,.52,.36,.02,FRAME);
+    onWall(b,f,o[0],0,o[1],b=>{K.brickwork(b,0,L,.62,EV-.32,{holes,mat:BRICK,mortar:MORTAR,seed:f==='right'?3:8});b.box(L/2,.38,-.06,L,.52,.36,.02,FRAME);
       for(let i=0;i<=bays;i++){const u=Math.max(.17,Math.min(L-.17,i*p));b.box(u,(S+EV)/2,-.02,.34,EV-S,.40,.02,FRAME)}b.box(L/2,EV-.16,-.02,L+.02,.34,.44,.02,FRAME);b.box(L/2,win[0]-.05,.05,L-.4,.10,.18,.012,FRAME);
       for(const[a,c]of holes)windows(b,(a+c)/2,(win[0]+win[1])/2,c-a,win[1]-win[0]);
       for(const u of[p*1+.42,p*3+.42])K.line(b,[[u,EV+.02,.30],[u,EV-.35,.14],[u,S+.25,.14],[u+.1,S+.08,.30]],.055,RUST,8)})}
   // back wall
-  onWall(b,'back',X0,0,Z0,b=>{const holes=[[4.9,6.1,2.4,4.4],[.40,1.30,S-.02,S+2.08]];K.brickwork(b,0,W,.62,EV-.32,{holes:[...holes,[1.35,2.45,3.05,4.15]],seed:5});b.box((1.30+W)/2,.38,-.06,W-1.30,.52,.36,.02,FRAME);for(const u of[.17,W/2,W-.17])b.box(u,(S+EV)/2,-.02,.34,EV-S,.40,.02,FRAME);b.box(W/2,EV-.16,-.02,W+.02,.34,.44,.02,FRAME);windows(b,5.5,3.4,1.2,2.0);b.at(.85,S,.0);K.door(b,GRN,GRN2,{slit:false,w:.86});b.pop()});
+  onWall(b,'back',X0,0,Z0,b=>{const holes=[[4.9,6.1,2.4,4.4],[.40,1.30,S-.02,S+2.08]];K.brickwork(b,0,W,.62,EV-.32,{holes:[...holes,[1.35,2.45,3.05,4.15]],mat:BRICK,mortar:MORTAR,seed:5});b.box((1.30+W)/2,.38,-.06,W-1.30,.52,.36,.02,FRAME);for(const u of[.17,W/2,W-.17])b.box(u,(S+EV)/2,-.02,.34,EV-S,.40,.02,FRAME);b.box(W/2,EV-.16,-.02,W+.02,.34,.44,.02,FRAME);windows(b,5.5,3.4,1.2,2.0);b.at(.85,S,.0);K.door(b,GRN,GRN2,{slit:false,w:.86});b.pop()});
   // front wall round the gates
-  onWall(b,'front',X1,0,Z1,b=>{const a=Z1-DZ-DW/2,c=a+DW;K.brickwork(b,0,W,.62,EV-.32,{holes:[[a,c,0,DH]],seed:11});for(const[u0,u1]of[[0,a],[c,W]])b.box((u0+u1)/2,.38,-.06,u1-u0,.52,.36,.02,FRAME);
+  onWall(b,'front',X1,0,Z1,b=>{const a=Z1-DZ-DW/2,c=a+DW;K.brickwork(b,0,W,.62,EV-.32,{holes:[[a,c,0,DH]],mat:BRICK,mortar:MORTAR,seed:11});for(const[u0,u1]of[[0,a],[c,W]])b.box((u0+u1)/2,.38,-.06,u1-u0,.52,.36,.02,FRAME);
     for(const u of[.17,a-.16,c+.16,W-.17])b.box(u,(S+EV)/2,-.02,.34,EV-S,.40,.02,FRAME);b.box(W/2,EV-.16,-.02,W+.02,.34,.44,.02,FRAME);b.box(W/2,DH+.26,.02,DW+.66,.50,.44,.02,FRAME);
     for(const s of[-1,1]){const u=W/2+s*(DW/2+.50);b.box(u+s*.05,S+.45,.32,.30,.90,.30,.05,CONCRETE);for(let i=0;i<4;i++)b.box(u+s*.05,S+.14+i*.21,.475,.28,.10,.008,.002,i%2?WHT:DARK)}
     // steel canopy on ties
@@ -71,7 +72,9 @@ function hall(b){
   for(const[x,s]of[[X1-.10,1],[X0+.10,-1]]){b.at(x,0,0,0,PI/2,0).prism([[-Z0+.0,EV],[-Z1,EV],[-ZM,RG-.04]],-.08,.08,.01,GRN).pop();for(let i=1;i<22;i++){const z=Z0+i*W/22,h=(RG-EV)*(1-Math.abs(z-ZM)/(W/2))-.06;if(h>.1)block(b,x+s*.09,EV+h/2,z,.04,h,.09,GRN,.5)}
     b.at(x+s*.10,EV+.72,ZM,0,0,s>0?0:PI);b.lathe([[0,.42],[.07,.42],[.07,.34],[.02,.34]],24,GRN2).lathe([[.02,.34],[.021,0]],24,HOLE);for(let i=0;i<6;i++)block(b,.045,-.27+i*.108,0,.012,.055,.62,GRN2);b.pop()}
   // roof sheets, bargeboards, gutters and trusses showing at the eaves
-  const o=.42,k=(RG-EV)/(W/2),e=[X0-.35,X1+.45];for(const s of[-1,1]){const zz=ZM+s*(W/2+o),y=EV-o*k+.10;K.ribbedSheet(b,[e[0],RG+.10,ZM],[e[1],RG+.10,ZM],[e[1],y,zz],[e[0],y,zz],shade(GRN,.98),{n:34,h:.05});
+  const o=.42,k=(RG-EV)/(W/2),e=[X0-.35,X1+.45];for(const s of[-1,1]){const zz=ZM+s*(W/2+o),y=EV-o*k+.10;K.ribbedSheet(b,[e[0],RG+.10,ZM],[e[1],RG+.10,ZM],[e[1],y,zz],[e[0],y,zz],shade(GRN,.98),{n:34,h:.05,both:false});
+    // solid deck under the sheet: without it the lighter battle copy loses the roof
+    {const d=RG+.10-y,w=W/2+o;b.at((e[0]+e[1])/2,(RG+.10+y)/2-.028,ZM+s*w/2,s*Math.atan2(d,w),0,0).box(0,0,0,e[1]-e[0],.05,Math.hypot(d,w),.006,shade(GRN,.98)).pop()}
     for(const x of e)K.beam(b,[x,RG+.06,ZM],[x,y-.02,zz],.05,.20,GRN2,[0,1,0],.008);b.at(e[0],y-.05,zz+s*.07).cyl(0,e[1]-e[0],.07,RUST,10,.01).pop();for(let i=0;i<=8;i++)b.bar([X0+i*L/8,EV-.08,s>0?Z1:Z0],[X0+i*L/8,y-.02,zz],.028,GRN2,5)}
   // ridge vent: a raised louvred lantern
   const lx=[-3.9,3.0],lw=.72;for(const s of[-1,1])onWall(b,s>0?'right':'left',(lx[0]+lx[1])/2,RG+.22,ZM+s*lw,b=>{for(let i=0;i<5;i++){b.at(-2.76+i*1.38,0,0);K.grille(b,1.26,.52,DARK,GRN2,5);b.pop()}});
@@ -181,7 +184,7 @@ function leaf(c,s,inner){const b=new Builder(),w=LEAF-.016,y=(S+.03+DH-.02)/2,h=
   b.box(x+.04,S+.05,c,.05,.05,w,.008,RUB);block(b,x+.002,y,c,.01,.10,w-.1,GRN);return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['hall',hall],['chimney',chimney],['cooling_tower',tower],['engine_room',room],['switchyard',yard],['site',site]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
@@ -201,4 +204,4 @@ export function build(){
   const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put(text('ЭС-1',ink),.95,.29,X1+.2015,EV-.16,DZ,PI/2,3);SIGN.forEach((x,i)=>put(volt,.50,.46,x,1.46,8.4495,0,5+i));put(text('ОГНЕОПАСНО','#6e1f18'),1.40,.26,1.4695,S+.46,-6.0,PI/2,8);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(10.6,0,DZ);root.add(spawn);
-  return{root,spawn,moving,radars}}
+  return{root,sheets:surfacesReady(),bed:[MORTAR,BRICK],spawn,moving,radars}}

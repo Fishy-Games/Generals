@@ -3,9 +3,8 @@
 // its coolers and two tall silenced exhaust stacks on the roof, three containerised generator sets, a fenced yard with two oil-cooled
 // transformers under a steel gantry, a control shelter, a diesel tank and a folding fuel tank inside a lined bank.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,FELT,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -16,7 +15,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:26,look:4.1,soft:2.2},
   sources:['https://service.multiquip.com/pdfs/EGC1000DD_Data_Sheet.pdf','https://gevernova.com/grid-solutions/products/brochures/Substation.pdf','https://www.marcorsyscom.marines.mil/Portals/105/PfM/LCES/ES/Bulk%20Fuel%20and%20Water%20Systems/Bulk%20Fuel%20Systems/Info%20Sheets/TANKFUELFABRICCOLLAPSIBLE3000GALLONCAPACITY.pdf','https://www.mod-sales.com/stock/hesco-concertainer-mil-1'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real power station. The folding fuel tank (4.27 m square, 1.17 m high), the transformers (about 2.7 x 2.4 x 2.5 m), the containers (6.06 x 2.44 x 2.59 m) and the earth baskets follow published sizes. Everything else is our own estimate',
     'Only the engine hall behind the big doors has an inside. The generator in it is still: only the cooling fans turn',
     'The containers, the control shelter and the doors for people do not open',
@@ -26,7 +25,9 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,GALV,HAZARD,COPPER,SOOT}=K,{PI,cos,sin}=Math,ROOF=shade(WHT,.46,{r:.96,p:.6}),HOT=mix(GALV,STEEL,.45,{r:.6,p:.5});
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,mix,onWall,GALV,HAZARD,COPPER,SOOT}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,cos,sin}=Math,ROOF=on(shade(WHT,.46,{r:.96,p:.6}),FELT),HOT=mix(GALV,STEEL,.45,{r:.6,p:.5});
 
 // ---------- the main sizes
 const S=.16;                                    // top of the slab
@@ -149,7 +150,7 @@ function site(b){
   for(let i=0;i<5;i++)K.line(b,[[4.0-i*.1,y+.05,z-.17+i*.085],[-4.9,y+.05,z-.17+i*.085]],.030,i%2?RUB:STRAP,6);for(let i=0;i<4;i++)b.tube([[-4.9,y+.05,z-.12+i*.08],[-5.05,y+.02,z-.12+i*.08],[-5.10,2.4,z-.12+i*.08],[-5.10,S+.05,z-.12+i*.08]],.030,RUB,6,10);
   for(const x of PODS)for(let i=0;i<3;i++)b.tube([[x-.10+i*.10,y+.06,z],[x-.10+i*.10,y+.02,z+.22],[x-.10+i*.10,2.6,z+.27],[x-.10+i*.10,1.5,z+.33]],.030,RUB,6,10);
   // folding fuel tank inside its bank, with its pump and hose
-  b.at(7.05,S,5.45);K.fuelBladder(b,mix(OLV,CANV,.35,{r:.8}),shade(CAN2,.8));K.bund(b,2.48,2.48,shade(CAN2,.95));b.pop();
+  b.at(7.05,S,5.45);K.fuelBladder(b,on(mix(OLV,CANV,.35,{r:.8}),CANVAS),on(shade(CAN2,.8),CANVAS));K.bund(b,2.48,2.48,on(shade(CAN2,.95),CANVAS));b.pop();
   b.at(5.35,S,2.25);b.box(0,.07,0,1.0,.06,.55,.01,DARK);b.box(-.18,.34,0,.50,.44,.42,.03,OLV);b.at(.25,.34,0).cyl(-.12,.12,.19,shade(RED,1.1),18,.02).pop();b.post(-.2,.55,.08,.05,.2,DARK,10);b.pop();
   b.tube([[5.6,S+.35,2.35],[5.95,S+.42,2.55],[6.1,S+.45,2.9],[6.2,S+.40,3.25],[6.3,S+.25,3.5]],.055,RUB,9,16);b.tube([[5.0,S+.30,2.2],[4.75,S+.05,2.0],[4.5,S+.05,1.65],[3.5,S+.05,1.62],[-1.5,S+.05,1.60]],.050,RUB,8,24);
   // control shelter with its cooler and aerial
@@ -173,12 +174,12 @@ function leaf(s){const b=new Builder(),w=DW/2-.012,z=DZ+s*(w/2+.006),y=(S+.03+DH
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['hall',hall],['engine_room',room],['roof_kit',roof],['switchyard',yard],['site',site]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('container_set',shape(pod),PODS.map(x=>[x,S+.18,PZ,-PI/2]));
-  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-1.55,S,-8.02]]);
+  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2,lip:true})),[[-1.55,S,-8.02]]);
   copies('blast_wall',shape(b=>K.blastWall(b)),[...[2.1,3.61,5.12,6.63,8.14].map(x=>[x,S-.02,-7.98]),[TX-.78,S-.02,.85],[TX+.73,S-.02,.85]]);
   copies('fence',shape(b=>K.meshFence(b,2.76)),[...[0,1,2,3,4,5].map(i=>[-9.95,S,-6.9+i*2.76,-PI/2]),[-8.54,S,8.33],[-5.78,S,8.33],[-8.54,S,-8.33,PI],[-5.78,S,-8.33,PI]]);
   copies('floodlight',shape(b=>K.floodlight(b,4.6,TAN2)),[[5.0,S,-4.75,.4],[4.75,S,8.2,-.7],[-9.4,S,7.4,PI-.5]]);
@@ -192,4 +193,4 @@ export function build(){
   const put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put(text('PWR 1'),1.25,.42,X1+.0465,4.18,DZ,PI/2,3);put(volt,.52,.48,-9.9925,1.47,-5.5,-PI/2,5);put(volt,.52,.48,-9.9925,1.47,2.75,-PI/2,6);put(volt,.52,.48,-6.9,1.47,8.3825,0,7);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(10.6,0,DZ);root.add(spawn);
-  return{root,spawn,moving,radars}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars}}
