@@ -38,7 +38,7 @@ Both towers have the same health, price, time and sight, so neither side is ahea
 |---|---|---|
 | Room | The platform has space for 2 soldiers | Decided |
 | Who | A sniper team, or 2 men from another squad while the rest wait at the foot | Proposed |
-| What they gain | They see and shoot a quarter further | Proposed |
+| What they gain | They see and shoot a quarter further: a rifle squad sees 400 m and shoots 188 m from the top | Proposed |
 | Guns of its own | None. An empty tower can't shoot | Decided |
 | Way up | A steel stair to the landing over the guard room, then a ladder with a safety cage. It takes 8 seconds | Proposed |
 

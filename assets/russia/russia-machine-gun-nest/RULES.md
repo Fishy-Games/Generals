@@ -59,12 +59,12 @@ The same as the machine gun teams: see the [PKP Machine Gun Team](../pkp-team/RU
 |---|---|---|
 | Rate of fire | 650 rounds a minute | Proposed |
 | Belt | 50 rounds | Proposed |
-| Reload | 2.5 seconds | Proposed |
+| Reload | 3.7 seconds | Proposed |
 | Range | A quarter further than a machine gun team | Proposed |
 | Turns | 60 degrees to each side | Proposed |
 | Tips | 5 degrees down to 12 degrees up. Lower and it would hit its own wall, higher and its back end would hit the table | Proposed |
 
-The Kord fires faster but its belts are shorter, so over a minute both guns fire about the same number of rounds. The final numbers must be tested so neither side is ahead.
+The Kord fires faster but its belts are shorter, so over a minute both guns fire about the same number of rounds: 400 a minute in the game. The final numbers must be tested so neither side is ahead.
 
 ## Moving parts
 

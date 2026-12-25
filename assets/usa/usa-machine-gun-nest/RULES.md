@@ -64,7 +64,7 @@ The same as the machine gun teams: see the [M249 Machine Gun Team](../m249-team/
 | Turns | 60 degrees to each side | Proposed |
 | Tips | 5 degrees down to 12 degrees up. Lower and it would hit its own wall, higher and its back end would hit the table | Proposed |
 
-The M2 fires slower than the Russian Kord but its belts are longer, so over a minute both guns fire about the same number of rounds. The final numbers must be tested so neither side is ahead.
+The M2 fires slower than the Russian Kord but its belts are longer, so over a minute both guns fire about the same number of rounds: 400 a minute in the game. The final numbers must be tested so neither side is ahead.
 
 ## Moving parts
 
