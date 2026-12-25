@@ -3,7 +3,7 @@ import { sign, place as spotSign } from '../map/signs.js';
 import { SIZE, ROADS, PLOTS, RIVER, along, ahead, riverAt, pool } from '../map/river/land.js';
 import { TYPES, SPECS, REACH, spec } from './rules.js';
 import { alive, visible, men } from './match.js';
-import { hidden } from './sniper.js';
+import { hidden, unnoticed } from './sniper.js';
 import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
 import { least, has } from './ammo.js';
@@ -126,7 +126,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     // your own, while they are hidden: a broken ring
     g.setLineDash([4, 4]);
     for (const s of list)
-      if (s.u.side === side && hidden(match, s.u)) ring(C, s.u, s.l, s.T.radius * 1.5, '#e8f0d8', 1.6);
+      if (s.u.side === side && unnoticed(match, s.u)) ring(C, s.u, s.l, s.T.radius * 1.5, '#e8f0d8', 1.6);
     g.setLineDash([]);
     const t = match.byId.get(box?.over);
     if (t && alive(t) && t.side !== side) {
@@ -187,7 +187,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         g.stroke();
       }
       sign(g, s.T.sign, s.x, s.y - 10, k, foe ? 1 : 0, 1.6);
-      if (!foe && hidden(match, s.u)) {
+      if (!foe && unnoticed(match, s.u)) {
         g.setLineDash([3, 4]);
         g.beginPath();
         g.arc(s.x, s.y - 10, 19 * k, 0, 7);

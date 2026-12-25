@@ -630,7 +630,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     Y = new V(),
     Z = new V(),
     pos = new V();
-  // stands a vehicle on the slope under it
+  // stands a vehicle, or a soldier lying down, on the slope under it
   function stand(l, x, z, turn, half, wide) {
     const c = Math.cos(turn),
       s = Math.sin(turn),
@@ -984,7 +984,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
                 : T.spot && hidden(match, u)
                   ? LIE
                   : 0;
-          A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
+          // a new pose casts a new shadow
+          if (pose !== k.pose) moving = true;
+          k.pose = pose;
+          // lying, he follows the slope under him. Upright, he stands straight on any slope
+          if (pose === LIE) stand(A, k.x, k.z, k.turn, 1.2, 0.35);
+          else A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
           put(K.men[Math.min(i, K.men.length - 1)].poses[pose][lod], A, MARK);
         });
         continue;

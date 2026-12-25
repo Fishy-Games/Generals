@@ -29,7 +29,7 @@ import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { riverMatch, forces } from './river.js';
 import { step, order, alive, visible, men, spawn } from './match.js';
-import { hidden } from './sniper.js';
+import { hidden, unnoticed } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
@@ -717,9 +717,11 @@ const g1 = g => g.length === 1,
   };
 const doing = u =>
   spec(u).spot
-    ? hidden(match, u)
+    ? unnoticed(match, u)
       ? 'Hidden. Seen only from close up'
-      : 'Given away. Seen from far off'
+      : hidden(match, u)
+        ? 'The enemy can still see him'
+        : 'Given away. Seen from far off'
     : u.phase === 'rearm'
       ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
       : u.phase === 'air'

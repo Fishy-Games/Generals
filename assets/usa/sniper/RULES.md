@@ -48,9 +48,9 @@ Shared rules apply: the camera returns to the command view, and the unit is lost
 
 | Rule | Value | State |
 |---|---|---|
-| What happens | A machine gun team's fire forces the squad to take cover. It can't shoot back | Decided |
-| How it ends | 1 second after the machine gun fire stops landing on it, or by retreating to base | Decided |
-| What the player sees | If he is controlling the leader, the camera drops to the ground with him. He can look round but not shoot | Proposed |
+| What happens | A machine gun team's fire forces him to take cover, as it does a squad. He can't shoot back | Decided |
+| How it ends | 1 second after the machine gun fire stops landing on him, or by retreating to base | Decided |
+| What the player sees | If the player is controlling him, the camera drops to the ground with him. The player can look round but not shoot | Proposed |
 
 The full rules are in the machine gun team's own file: [PKP Machine Gun Team](../../russia/pkp-team/RULES.md).
 
@@ -62,7 +62,7 @@ All proposed. Walking, crouching, prone and jump are the same as the Army Ranger
 |---|---|
 | Weapon | M110, 7.62 mm, 20 rounds, silenced |
 | Fire rate | One aimed shot every 1.5 seconds |
-| After firing | Visible for 4 seconds, less because of the silencer |
+| After firing | Visible for 4 seconds |
 
 ## Movements
 

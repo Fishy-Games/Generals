@@ -4,9 +4,11 @@ import { riverMatch } from '../core/game/river.js';
 import { step, order, alive, spawn, visible, men } from '../core/game/match.js';
 import { spec, SPECS, LEVELS } from '../core/game/rules.js';
 import { makeEnemy } from '../core/game/enemy.js';
-import { hidden } from '../core/game/sniper.js';
+import { hidden, unnoticed } from '../core/game/sniper.js';
 import { at } from '../core/game/base.js';
+import { FIELDS } from '../core/game/numbers.js';
 import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 
 export function test(say = () => {}) {
   const er = [],
@@ -110,8 +112,11 @@ export function test(say = () => {}) {
     run(m, 1.5, e => (shots += e.kind === 'shot' && e.from === u.id));
     ok(shots === 1, `${id} fired ${shots} shots at a soldier 200 m away`);
     ok(!hidden(m, u) && visible(m, u, 1 - side), `${id} is not seen after a shot`);
+    // he lies down before the enemy loses him, and his owner is not told he is hidden until then
+    while (m.t < u.fired + spec(u).shown + 1) step(m);
+    ok(hidden(m, u) && visible(m, u, 1 - side) && !unnoticed(m, u), `${id} is called hidden while the enemy sees him`);
     run(m, spec(u).shown + 4);
-    ok(hidden(m, u) && !visible(m, u, 1 - side), `${id} stays visible long after a shot`);
+    ok(unnoticed(m, u) && !visible(m, u, 1 - side), `${id} stays visible long after a shot`);
   }
 
   // a spy drone looks straight down and finds him
@@ -196,14 +201,23 @@ export function test(say = () => {}) {
       ok(!alive(u), `${n} ${type} cannot find and kill a sniper`);
     }
 
-  // one man takes one seat, and comes out again
+  // one man takes one seat, and comes out again. He is not hidden on the ramp or inside
   {
     const m = field(),
       car = add(m, 0, 'carrier', 0),
       s = add(m, 0, 'squad', -12, 5),
       u = add(m, 0, 'sniper', -12, -5);
     order(m, 0, { kind: 'load', ids: [s.id, u.id, car.id], target: car.id });
-    run(m, 30);
+    let ramp = 0,
+      inside = 0,
+      lies = 0;
+    for (let i = 0; i < 300; i++) {
+      step(m);
+      if (!u.boarding && !u.in) continue;
+      u.boarding ? ramp++ : inside++;
+      if (hidden(m, u)) lies++;
+    }
+    ok(ramp > 0 && inside > 0 && !lies, `a sniper hides on the ramp or in a carrier (${lies / 10} s)`);
     ok(s.in === car.id && u.in === car.id, 'a squad and a sniper do not fit in one carrier');
     order(m, 0, { kind: 'unload', ids: [car.id] });
     run(m, 30);
@@ -258,6 +272,59 @@ export function test(say = () => {}) {
     ok(!orders, `${level}: the computer goes for a sniper it cannot see`);
     ok(wanted === level !== 'easy', `${level}: the computer ${wanted ? 'buys' : 'does not buy'} a sniper`);
   }
+  // and none of its orders comes from where he is: they are the same as when he is at the far end of the map
+  for (const level of ['easy', 'normal', 'hard']) {
+    const orders = place => {
+      const m = riverMatch({ seed: 'computer' }),
+        ai = makeEnemy(m, 1, level),
+        c = m.units.find(u => u.side === 1 && u.type === 'centre');
+      add(m, 1, 'barracks', ...at(c, 0, 60), c.turn);
+      add(m, 1, 'squad', ...at(c, 30, 0));
+      add(m, 1, 'squad', ...at(c, 30, 20));
+      const mine = harmless(add(m, 0, 'sniper', ...(place ? at(c, place, 0) : [3000, 3000]))),
+        list = [];
+      for (let i = 0; i < 1200 && mine.seen[1] < 0; i++) {
+        m.sides[1].money = 5000;
+        ai();
+        list.push(JSON.stringify(m.inbox));
+        step(m);
+        m.events.length = 0;
+      }
+      return list;
+    };
+    const near = orders(140),
+      gone = orders(0),
+      differ = near.findIndex((o, i) => o !== gone[i]);
+    ok(near.length > 100 && differ < 0, `${level}: the computer acts on a sniper it cannot see, after ${differ / 10} s`);
+  }
+  // shot at by a vehicle it can only scratch, its sniper stays where he is. Its rocket team moves up, as before
+  for (const [type, goes] of [
+    ['sniper', false],
+    ['rocket', true],
+  ]) {
+    const m = field(),
+      ai = makeEnemy(m, 1, 'normal'),
+      c = m.units.find(u => u.side === 1 && u.type === 'centre'),
+      u = add(m, 1, type, c.x - 100, c.z),
+      car = harmless(add(m, 0, 'carrier', c.x - 400, c.z));
+    m.over = null; // the computer only thinks while the battle is on
+    let sent = 0;
+    for (let i = 0; i < 100; i++) {
+      car.seen[1] = m.t;
+      u.hurt = m.t;
+      u.by = car.id;
+      u.target = 0;
+      ai();
+      sent += m.inbox.filter(o => o.kind === 'advance' && o.ids.includes(u.id) && Math.abs(o.x - car.x) < 20).length;
+      m.inbox.length = 0;
+      step(m);
+    }
+    ok(sent > 0 === goes, `the computer's ${type} ${sent ? 'walks' : 'does not walk'} at a carrier that shoots it`);
+  }
+  // the tuning page shows every number a unit can have, the sniper's two among them
+  const page = readFileSync(new URL('../wiki/tune.js', import.meta.url), 'utf8'),
+    listed = [...page.matchAll(/\b(?:basic|going|pay) = \[([^\]]*)\]/g)].flatMap(l => l[1].match(/\w+/g));
+  for (const k in FIELDS) ok(listed.includes(k), `wiki/tune.js: the page of a unit lists no '${k}'`);
   return er;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
