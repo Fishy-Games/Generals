@@ -5,7 +5,7 @@
 import { spec, SPECS, VETERANS } from './rules.js';
 
 // what gets better with a rank, besides the weapons
-const BETTER = ['health', 'speed', 'turn', 'turret', 'sight', 'radar'];
+const BETTER = ['health', 'speed', 'turn', 'turret', 'sight', 'radar', 'planeDamage'];
 const NAMES = {
   ground: [
     [
