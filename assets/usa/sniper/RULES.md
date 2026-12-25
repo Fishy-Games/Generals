@@ -17,7 +17,11 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Item | Value | State |
 |---|---|---|
-| Hiding | Hard to see when still and crouched or prone. Moving or firing gives him away | Proposed |
+| Hiding | Standing still, he is camouflaged and the enemy team can't see him | Decided |
+| Shooting | A shot gives him away. Then he is camouflaged again until the next shot | Decided |
+| Walking | Moving to another place shows him to the enemy | Decided |
+| How he hides | He needs no order for it. The enemy can't aim at him or see him on the small map. His own side always sees him | Proposed |
+| Found anyway | An enemy within 10 m sees him | Proposed |
 | Right click | Looks through the telescopic sight. Hold Shift to steady it for a few seconds | Proposed |
 | Damage | One shot kills most soldiers | Proposed |
 | Sees | Further than any other soldier | Proposed |
