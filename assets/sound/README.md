@@ -31,6 +31,29 @@ getting-in/switching-on sounds, true AGT1500 start, true V-92S2 diesel.
 Integration waits on #48 (first-person control) and #66 (command-view sound,
 including the check that every sound has a sources.json record).
 
+## Choosing between sounds
+
+People judge the sounds on the [soundboard](https://fishy-games.github.io/Generals/soundboard.html):
+"Suits" or "Doesn't suit" with a reason, an order where there are several, and
+the page of a better one if they found it. "Send my choices" opens a request on
+GitHub. Then, for Muse or Claude:
+
+1. `npm run sounds -- <number of the request>` puts the choices into
+   `sources.json`. It only takes requests from the team.
+2. `npm run sounds` lists what still has to be found, why, and which pages to try.
+3. Find up to three others for each. Check the licence on the page itself. The
+   true equipment comes first, then its nearest real relative.
+4. Add each as a file of its own, such as `m4-shot-2.ogg`, with its own entry in
+   `sources.json`: exactly the same `unit` and `event`, and the next `rank`
+   (the first one gets `"rank": 1`). Leave the flag on the old one.
+5. The soundboard then shows them side by side, and people put them in order.
+   Rank 1 is the one the game uses.
+6. Once one is chosen, delete the files and entries that lost. If a flag's
+   sound is replaced, its flag goes with it.
+
+A tool that can only push text sends a sound as `<name>.ogg.b64`; Claude turns it
+back and checks it.
+
 ## Before selling
 
 Owner instruction 2026-12-25: if the game is ever sold, note any audio with
@@ -61,7 +84,7 @@ LFS adds bandwidth/storage quotas and another moving part for contributors,
 and is only worth it for large binaries we do not have. Plain git, with caps
 enforced by the checker (`tools/sources.mjs`):
 
-- **Per file: 150 KB max. Per unit: 400 KB max. `assets/sound/` total: 25 MB max**
+- **Per file: 150 KB max. Per unit: 400 KB max, counting only the first choice of each sound. `assets/sound/` total: 25 MB max**
   (headroom for roughly 60+ units at the current ~170 KB average per unit).
 - Mono, 44.1 kHz, OGG Vorbis q5. Opus would be ~40% smaller but Safari/Web
   Audio Ogg-Opus support is unreliable, so Vorbis stays for playback safety.
