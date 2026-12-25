@@ -4,7 +4,8 @@ import { riverMatch } from '../core/game/river.js';
 import { step, order, alive, spawn, visible, men } from '../core/game/match.js';
 import { spec, SPECS, LEVELS } from '../core/game/rules.js';
 import { makeEnemy } from '../core/game/enemy.js';
-import { hidden, unnoticed } from '../core/game/sniper.js';
+import { hidden, unnoticed, stance } from '../core/game/sniper.js';
+import { makeHud } from '../core/game/hud.js';
 import { at } from '../core/game/base.js';
 import { FIELDS } from '../core/game/numbers.js';
 import { pathToFileURL } from 'node:url';
@@ -117,6 +118,69 @@ export function test(say = () => {}) {
     ok(hidden(m, u) && visible(m, u, 1 - side) && !unnoticed(m, u), `${id} is called hidden while the enemy sees him`);
     run(m, spec(u).shown + 4);
     ok(unnoticed(m, u) && !visible(m, u, 1 - side), `${id} stays visible long after a shot`);
+  }
+
+  // what his owner is shown. The card: a shot gives him away, walking does not. The broken ring: only when the enemy has
+  // lost him, round him near the camera and round his marker far off. hud.js draws on a canvas that only takes notes
+  {
+    const m = field(),
+      u = harmless(add(m, 0, 'sniper', 0));
+    let dash = 0,
+      rings = 0,
+      d = 0;
+    const pen = new Proxy(
+        { setLineDash: l => (dash = l.length), stroke: () => (rings += dash > 0) },
+        { get: (o, k) => (k in o ? o[k] : () => ({ width: 0, addColorStop() {} })) },
+      ),
+      sheet = { getContext: () => pen },
+      names = ['innerWidth', 'innerHeight', 'devicePixelRatio', 'document'],
+      had = names.map(k => [k, globalThis[k]]);
+    Object.assign(globalThis, {
+      innerWidth: 1000,
+      innerHeight: 800,
+      devicePixelRatio: 1,
+      document: { createElement: () => ({ getContext: () => pen }) },
+    });
+    const hud = makeHud({
+        sheet,
+        mini: sheet,
+        ground: () => 0,
+        army: { look: t => ({ X: t.x, y: 0, Z: t.z }) },
+        point: {
+          set() {
+            return this;
+          },
+          project() {
+            Object.assign(this, { x: 0, y: 0, z: 0 });
+          },
+        },
+      });
+    const shown = () => {
+      rings = 0;
+      const e = new Array(16).fill(0);
+      e[13] = d; // the camera is d metres above him
+      hud.draw({ fov: 40, matrixWorld: { elements: e } }, 0, { match: m, side: 0, chosen: new Set(), box: {} });
+      return rings > 0;
+    };
+    for (const [from, far] of [
+      ['near', 50],
+      ['far', 400],
+    ]) {
+      d = far;
+      u.seen[1] = -99;
+      ok(shown(), `${from}: no broken ring round a sniper the enemy has lost`);
+      u.seen[1] = m.t;
+      ok(!shown(), `${from}: a broken ring round a sniper the enemy can see`);
+    }
+    for (const [k, v] of had) v === undefined ? delete globalThis[k] : (globalThis[k] = v);
+    const card = () => stance(m, u).split('.')[0];
+    ok(card() === 'The enemy can still see him', `the card says '${card()}' while the enemy sees him lie`);
+    u.seen[1] = -99;
+    ok(card() === 'Hidden', `the card says '${card()}' while he is hidden`);
+    u.speed = spec(u).speed;
+    ok(card() === 'Moving', `the card says '${card()}' while he walks`);
+    u.fired = m.t;
+    ok(card() === 'Given away', `the card says '${card()}' after a shot`);
   }
 
   // a spy drone looks straight down and finds him

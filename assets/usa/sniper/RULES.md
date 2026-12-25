@@ -17,7 +17,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Item | Value | State |
 |---|---|---|
-| Hiding | Hard to see when still and crouched or prone. Moving or firing gives him away | Proposed |
+| Hiding | Hard to see when still and crouched or prone. While he moves, or after a shot, he can be seen from far off | Proposed |
 | Right click | Looks through the telescopic sight. Hold Shift to steady it for a few seconds | Proposed |
 | Damage | One shot kills most soldiers | Proposed |
 | Sees | Further than any other soldier | Proposed |
@@ -31,7 +31,7 @@ The battle uses the numbers in `core/game/data.js`. The code is `core/game/snipe
 |---|---|---|
 | Training | At a barracks, $500, 15 seconds | Proposed |
 | Hidden | Lying still, enemies see him only from 60 m | Proposed |
-| Given away | While he moves, and for 4 seconds after a shot. Then he is seen as far as any soldier | Proposed |
+| Seen from far off | While he moves, and for 4 seconds after a shot. Then he is seen as far as any soldier | Proposed |
 | Spy drone | Sees him like anyone else | Proposed |
 | Targets | By himself he fires only at soldiers. An order to attack makes him fire at anything | Proposed |
 | Oil wells | He can't take them. Rifle squads take them | Decided |

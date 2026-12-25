@@ -29,7 +29,7 @@ import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { riverMatch, forces } from './river.js';
 import { step, order, alive, visible, men, spawn } from './match.js';
-import { hidden, unnoticed } from './sniper.js';
+import { stance } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
@@ -717,11 +717,7 @@ const g1 = g => g.length === 1,
   };
 const doing = u =>
   spec(u).spot
-    ? unnoticed(match, u)
-      ? 'Hidden. Seen only from close up'
-      : hidden(match, u)
-        ? 'The enemy can still see him'
-        : 'Given away. Seen from far off'
+    ? stance(match, u)
     : u.phase === 'rearm'
       ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
       : u.phase === 'air'
@@ -1507,6 +1503,7 @@ function travel(dt) {
 let lag = 0,
   count = 0,
   lift = 0,
+  stale = false, // something moved since the shadows were last drawn
   corners = [];
 function frame(dt) {
   const { v, t } = stage;
@@ -1552,7 +1549,12 @@ function frame(dt) {
       think ? lag / DT : 1,
       think ? side : set.side,
     );
-    if (moved && (!LOW || count % 3 === 0)) stage.redraw();
+    // a phone redraws shadows on every third frame only, so a move is remembered until then
+    stale ||= moved;
+    if (stale && (!LOW || count % 3 === 0)) {
+      stage.redraw();
+      stale = false;
+    }
     if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height);
     count++;
     if (live) {
