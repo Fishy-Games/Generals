@@ -4,6 +4,7 @@
 // Only army.js, effects.js, hud.js and main.js draw. Nothing else in core/game/ uses three.js, so the match can run in any engine.
 import { DATA } from './data.js';
 import { apply, draft } from './numbers.js';
+import { ranked } from './veterans.js';
 const house = (name, id, sign, size) => ({
   name: [name, name],
   ids: ['usa-' + id, 'russia-' + id],
@@ -287,6 +288,7 @@ export const MONEY = {},
   HOSPITAL = {},
   SPY = {},
   PIN = {},
+  VETERANS = {},
   LEVELS = {},
   SPECS = [{}, {}];
 export let ROAD = 1,
@@ -296,7 +298,8 @@ export let ROAD = 1,
   // you. REACH: how far from the command centre a side can build. UNPACK: seconds a mobile command post takes to become
   // a command centre
   UNPACK = 1;
-export const spec = u => SPECS[u.side][u.type];
+// a unit whose crew has a rank is a little better: veterans.js
+export const spec = u => (u.vet?.rank ? ranked(SPECS[u.side][u.type], u.vet.rank) : SPECS[u.side][u.type]);
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
 export function retune(changes) {
   const D = original(),
@@ -312,6 +315,7 @@ export function retune(changes) {
     [HOSPITAL, G.hospital],
     [SPY, G.drone],
     [PIN, G.pin],
+    [VETERANS, G.veterans],
     [LEVELS, G.levels],
   ])
     Object.assign(a, b);

@@ -126,6 +126,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
   };
   const A = new V(),
     B = new V(),
+    B0 = new V(),
     C2 = new V(),
     seat = new V(); // where the camera is
   // e: a shot from the match. from: the muzzle. live: the missile itself, which is followed as it steers

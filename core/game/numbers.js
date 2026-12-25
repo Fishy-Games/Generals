@@ -103,6 +103,13 @@ export const GAME = {
   'pin/free': ['A pinned squad gets up this long after the fire stops', 's', 0.5, 30, 0.5],
   'pin/near': ['How close a machine gun shot has to land to count', 'm', 1, 50, 1],
   'pin/setup': ['A machine gun team stands still this long before it can pin', 's', 0, 30, 0.5],
+  'veterans/bonus': ['Veterans, better with each rank', '×', 0, 0.1, 0.005],
+  ...Object.fromEntries(
+    [0, 1, 2, 3, 4, 5].map(i => [
+      'veterans/ranks/' + i,
+      [`Rank ${i + 1}, destroyed for its own price`, '×', 0.5, 100, 0.5],
+    ]),
+  ),
 };
 export const LEVEL = {
   first: ['First attack', 's', 30, 3600, 10],
