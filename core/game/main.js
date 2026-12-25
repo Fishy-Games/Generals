@@ -1032,7 +1032,8 @@ let praised = -99;
 function promoted(u) {
   if (match.t - praised < 8 || (hush > 0 && $('say').classList.contains('bad'))) return;
   praised = match.t;
-  tell(`${spec(u).role} promoted to ${rankName(u)}`);
+  const T = spec(u);
+  tell(`${T.house ? T.name[u.side] : T.role} promoted to ${rankName(u)}`);
 }
 function news(e) {
   const u = match.byId.get(e.id),
