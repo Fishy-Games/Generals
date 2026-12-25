@@ -59,13 +59,15 @@ The shape and colours are our own code. The fine detail, such as chips, rust, pi
 Built, and playable from the movement menu in the viewer.
 
 - **Workshop doors:** the two doors of the front container swing out 105 degrees, each on its outer edge.
-- The cranes and hooks do not move yet.
+- **Bridge crane:** while a vehicle is repaired, the bridge slides up to 2.2 m along the bay, the trolley up to 3.2 m across it, and the hook comes down 1.1 m over the engine deck. It never comes down on high vehicles: anti-air and the mobile command post.
+- The pillar crane in the corner does not move.
+- **In the battle:** the doors swing open when a repair starts, and somebody welds on the vehicle until its health is full. When it is done the crane parks and the doors close. All of this is only for show and changes nothing in the match (Proposed).
 
-The exported `.json` lists every hinge, everything that turns, and the spawn point.
+The exported `.json` lists every hinge, every part that slides, everything that turns, and the spawn point.
 
 ## Still to do
 
 - Damaged, destroyed and half-built versions
-- Cranes that move, and welding sparks, while a vehicle is being repaired
+- Mechanics who walk round the vehicle
 - Lamps that light up at night
 - Sounds

@@ -11,7 +11,8 @@ const STILL=['aim','idle','crouch'];
 // Computers and versions of Node differ in the last digit of a sine, so the sums are compared with a little room. Moving a single corner by 5 mm still shows
 const SUMS=16;
 export function fingerprint(us,still=false){const h=crypto.createHash('sha256'),sum=new Float64Array(SUMS);let n=0;for(const f of LOOK)h.update(fs.readFileSync(f,'utf8').replace(/\r/g,''));
-  const add=a=>{for(let i=0;i<a.length;i++){sum[n%SUMS]+=a[i]*(.5+n*.6180339887498949%1);n++}};
+  // the part behind the point is taken with floor: %1 gives the same number, but took most of the time of the check of a unit
+  const add=a=>{for(let i=0;i<a.length;i++){const w=n*.6180339887498949;sum[n%SUMS]+=a[i]*(.5+(w-Math.floor(w)));n++}};
   for(const u of[us].flat()){u.root.updateMatrixWorld(true);u.root.traverse(o=>{h.update(o.name);add(o.matrix.elements);if(!o.isMesh)return;for(const k of['position','normal','color','aP','uv','skinIndex','skinWeight']){const a=o.geometry.attributes[k]?.array;if(a){h.update(k+a.length);add(a)}}});
   for(const c of u.clips||[])if(!still||STILL.includes(c.name))for(const t of c.tracks){h.update(t.name+t.values.length);add(t.values)}}
   if([us].flat().some(u=>u.sheets))for(const f of SHEETS())h.update(f.endsWith('.js')?fs.readFileSync(f,'utf8').replace(/\r/g,''):fs.readFileSync(f));

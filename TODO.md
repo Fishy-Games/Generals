@@ -91,6 +91,8 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 | Supply truck, HEMTT | USA | vehicle | Carries supplies to the supply centre | Pantsir (wheels, cab) | Truck Decided, type Proposed | **Done** |
 | Supply truck, KamAZ | Russia | vehicle | The same | Pantsir | Truck Decided, type Proposed | **Done** |
 | Mobile command post | Both | vehicle | Made at the war factory. Unpacks once into a command centre | Supply trucks (cab, chassis) | Unit Decided, type Proposed | **Done** |
+| Medical Humvee, M997 | USA | vehicle | A healing point that moves. The healing is its own issue | Stryker SHORAD | Type Proposed | **Done** |
+| Ambulance, BMM-80 | Russia | vehicle | Treats and carries wounded soldiers. No weapon | Stryker SHORAD | Proposed | **Done** |
 | Desert buggy, modern DPV | USA | vehicle | Fast scout with machine guns | Stryker SHORAD | Decided | **Done** |
 | Desert buggy, Chaborz M-3 | Russia | vehicle | Fast scout with a grenade launcher at the back | Stryker SHORAD | Decided | **Done** |
 | CH-47 Chinook | USA | aircraft | Carries supplies, and light vehicles slung underneath | Black Hawk | Decided | **Done** |
@@ -132,6 +134,8 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs` and `tools/orders.mjs`.
 
 **Changing a number** needs no code: use the [tuning panel](https://fishy-games.github.io/Generals/tune.html). Every unit and building must have its line in `core/game/data.js`, and `npm run check` fails without it.
+
+**The speed limit for big battles.** `npm run play` counts what the game has to draw (`tools/speed.mjs`). If it fails, the message names the kinds of unit over their limit, and says what to do. For a heavier distant copy that is `MOST` in `core/game/army.js`. The limit goes up only in a pull request that says why and by how much, and only when the reviewer agrees. It goes down whenever the game gets lighter.
 
 ## On the map, not in a base
 

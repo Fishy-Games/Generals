@@ -2,6 +2,7 @@
 // browser, a test or another engine.
 // makeMatch() sets it up. step(m) moves it on by DT. order(m, side, {...}) is the only way in, for a player and the computer alike.
 // The same start and the same orders always give the same battle: chance comes from one seeded list of numbers.
+import { through } from './research.js';
 import { round } from './steer.js';
 import { spec, DT, ROAD, HIT, REVEAL, MONEY } from './rules.js';
 import { lay, hear, run } from './base.js';
@@ -347,7 +348,7 @@ export function fire(m, u, t, i, wait = 0) {
     at: m.t + time,
     from: u.id,
     to: t.id,
-    hurt: hit ? w.damage[kind] * (w.kind === 'bullet' ? full : 1) * some * (z ? z.times : 1) : 0,
+    hurt: hit ? w.damage[kind] * (w.kind === 'bullet' ? full : 1) * some * (z ? z.times : 1) * through(m, t) : 0,
   });
   m.events.push({
     kind: 'shot',

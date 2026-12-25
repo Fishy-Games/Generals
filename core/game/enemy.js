@@ -7,6 +7,7 @@ import { room } from './cabin.js';
 import { based, slots } from './planes.js';
 import { worn } from './repair.js';
 import { unready, flying } from './drone.js';
+import { worthMost } from './research.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
   const L = LEVELS[level],
@@ -240,6 +241,8 @@ export function makeEnemy(m, side, level = 'normal') {
     else if (m.t > 200) working.push(...away.slice(0, L.roam));
     const bare = caches.find(s => near(s) && !served(s) && calm(s) && !of('supply').some(h => far(h, s) < 130));
     // buildings have to stand near a command centre, so a mobile command post goes to the next cache first
+    const [best, gain] = worthMost(m, side, army),
+      WORTH = 500;
     const next = caches.find(s => !near(s) && calm(s) && !mine.some(h => h.type === 'centre' && far(h, s) < REACH)),
       grown = n('centre') + posts.length + coming('post'),
       wide =
@@ -273,6 +276,7 @@ export function makeEnemy(m, side, level = 'normal') {
         ['heliport', spot, 46, !n('heliport') && m.t > 300 && !soft],
         ['factory', spot, 34, n('factory') < L.factories && trucks.length > 3 && S.money > 2600],
         ['radar', spot, 34, !n('radar') && m.t > 700 && !soft && S.money > 2200],
+        ['lab', spot, 34, !n('lab') && gain > WORTH * 2 && S.money > 2200],
         [
           'airfield',
           spot,
@@ -292,6 +296,8 @@ export function makeEnemy(m, side, level = 'normal') {
         if (p) give({ kind: 'build', type, ...p });
       }
     }
+    const lab = up('lab')[0],
+      better = lab && !lab.queue.length && gain > WORTH ? best : null;
     const short =
         working.length &&
         trucks.length + coming('truck') < Math.min(L.trucks * working.length, 4 * up('supply').length),
@@ -299,7 +305,8 @@ export function makeEnemy(m, side, level = 'normal') {
         (want && !building ? SPECS[side][want[0]].cost : 0) +
         (wide ? SPECS[side].post.cost : 0) +
         (short ? SPECS[side].truck.cost : 0) +
-        (up('barracks').length && !S.has.has('flags') && !coming('flags') ? UPGRADES.flags.cost : 0),
+        (up('barracks').length && !S.has.has('flags') && !coming('flags') ? UPGRADES.flags.cost : 0) +
+        (better ? UPGRADES[better].cost : 0),
       spare = S.money - keep - L.spare,
       centre = up('centre')[0];
     if (team.length + coming('engineer') < (level === 'easy' || m.t < 60 ? 1 : 2) && S.money >= 500)
@@ -371,6 +378,7 @@ export function makeEnemy(m, side, level = 'normal') {
       }
     }
     if (poor && S.money < fare * 3) return;
+    if (better && spare >= 0) train(lab, better);
     // the army: mostly tanks, with a share of everything else
     if (count(m, side) >= MOST - 4 || army.length >= L.army || (spare < 300 && !foes.some(f => far(f, spot) < 220)))
       return;

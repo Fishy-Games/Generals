@@ -3,9 +3,8 @@
 // with glazed steps, tall steel doors on hinges, rails in the floor, a gantry crane over the parts yard, a boiler house with a brick
 // chimney, and a soot-black welding corner.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET,CLAY} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:29,look:4.5,soft:2.2},
   sources:['https://bibl.nngasu.ru/electronicresources/uch-metod/architecture/877455.pdf','https://meganorm.ru/Data2/1/4294848/4294848043.htm'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real building. Russian teaching notes on factory buildings give spans of 6, 9 and 12 m, columns every 6 or 12 m and gates at least 4.5 m wide for road vehicles. This hall spans 11.2 m, but its columns stand closer together to save space on the map',
     'Bricks are 26 cm long and 8.8 cm high with the joint, slightly thicker than real ones, to save detail. The chimney is made of plain rings, not single bricks',
     'Only the hall has an inside. The boiler house is closed',
@@ -25,8 +24,8 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.36),GRN2=K.still(PAINT.russia.dark,.42),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,SAFETY}=K,{PI,abs,cos,sin,min,max}=Math;
-const BRICK=[.46,.56,.65,.74].map(t=>shade(mix(RED,CANV,t),.80,{r:.93,m:0,p:.36})),MORTAR=shade(CONCRETE_DARK,.80),CAST=mix(CONCRETE,GRN,.46,{r:.93,p:.42}),PLINTH=mix(GRN,CONCRETE,.12,{r:.92,p:.35}),ROOF=shade(GRN,1.12,{r:.918,p:.40}),SOOT=shade(DARK,.42,{r:.97,m:0});
+const {shade,mix,onWall,SAFETY}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,abs,cos,sin,min,max}=Math;
+const BRICK=[.46,.56,.65,.74].map(t=>on(shade(mix(RED,CANV,t),.80,{r:.93,m:0,p:.36}),CLAY)),MORTAR=shade(CONCRETE_DARK,.80),CAST=mix(CONCRETE,GRN,.46,{r:.93,p:.42}),PLINTH=on(mix(GRN,CONCRETE,.12,{r:.92,p:.35}),CAST_SHEET),ROOF=shade(GRN,1.12,{r:.918,p:.40}),SOOT=shade(DARK,.42,{r:.97,m:0});
 
 // ---------- the main sizes
 const S=.16;                                           // top of the slab
@@ -89,13 +88,13 @@ function fronts(b){
   onWall(b,'front',X1,S,Z1-1.095,b=>{K.door(b.at(0,0,.05),GRN,GRN2,{slit:false});b.pop()});onWall(b,'back',X0,S,Z0+1.475,b=>{K.door(b.at(0,0,.05),GRN,GRN2,{slit:false});b.pop()});
   for(const s of[-1,1]){// hinge posts, guard stones, bell lamps on brackets
     const z=DZ+s*(DW/2+.10);for(const y of[.85,3.1,5.35])b.box(X1+.26,y,DZ+s*(DW/2+.24),.14,.34,.30,.02,GRN2);b.at(X1+.75,S-.02,DZ+s*(DW/2+.62)).loft([[-.24,0,-.24],[.24,0,-.24],[.24,0,.24],[-.24,0,.24]],[[-.13,.72,-.13],[.13,.72,-.13],[.13,.72,.13],[-.13,.72,.13]],.04,CONCRETE).pop();
-    const L=DZ+s*3.95;b.tube([[X1+.02,6.7,L],[X1+.5,6.95,L],[X1+.85,6.85,L],[X1+.92,6.6,L]],.028,GRN2,7,14);b.at(X1+.92,6.25,L,0,0,PI/2).lathe([[.36,.05],[.26,.08],[.16,.12],[.0,.30],[-.02,.30]],20,GRN).lathe([[.0,.28],[.05,.0]],16,K.LAMP).pop()}
+    const L=DZ+s*3.95;b.tube([[X1+.02,6.7,L],[X1+.5,6.95,L],[X1+.85,6.85,L],[X1+.92,6.6,L]],.028,GRN2,7,14);b.at(X1+.92,6.25,L,0,0,PI/2).lathe([[-.02,.285],[-.02,.30],[.0,.30],[.16,.12],[.26,.08],[.36,.05],[.36,0]],20,GRN).lathe([[.14,.10],[-.02,.285]],20,shade(WHT,.7)).lathe([[.05,0],[.045,.06],[.08,.09]],16,K.LAMP).pop()}
   b.box(X1+.12,4.05,3.80,.10,.80,1.0,.015,GRN2); // board that carries the height limit
   // surrounds of the two wall fans
   for(const[y,z]of FANS){onWall(b,'front',X1,y,z,b=>{b.box(0,0,.04,1.16,1.16,.10,.02,GRN2);b.at(0,0,.095,0,-PI/2,0).cyl(-.01,0,.47,HOLE,28,.001).pop();K.torus(b,0,0,.12,.49,.045,GRN,0,0,0,28);for(let i=0;i<3;i++)K.torus(b,0,0,.24,.14+i*.14,.007,STEEL,0,0,0,20);for(let i=0;i<4;i++){const a=i*PI/4+.4;b.bar([cos(a)*.49,sin(a)*.49,.235],[-cos(a)*.49,-sin(a)*.49,.235],.009,STEEL,4)}for(let i=0;i<4;i++){const a=i*PI/2+.4;b.bar([cos(a)*.49,sin(a)*.49,.10],[cos(a)*.49,sin(a)*.49,.24],.012,STEEL,4)}})}
   // cables and boxes: front left pier, right wall. Heating pipe along the plinth
   onWall(b,'front',X1+.07,0,0,b=>{b.box(5.35,1.35,.10,.62,.95,.20,.02,GRN2);b.box(5.35,1.35,.205,.50,.80,.014,.006,GRN);for(const x of[5.2,5.5])K.line(b,[[x,1.8,.06],[x,3.95,.06]],.026,STEEL)});
-  K.line(b,[[-9.7,2.05,Z1+.34],[5.3,2.05,Z1+.34]],.075,shade(WHT,.42,{r:.9}),10);K.line(b,[[-9.7,2.25,Z1+.34],[5.3,2.25,Z1+.34]],.045,GRN2,8);for(const x of XB.slice(1,-1).concat(-9.5,5.1))b.box(x,2.12,Z1+.24,.06,.44,.32,.008,DARK);for(const x of[-9.7,5.3])K.line(b,[[x,2.05,Z1+.34],[x,S,Z1+.34]],.075,shade(WHT,.42,{r:.9}),10);
+  K.line(b,[[-9.7,2.05,Z1+.34],[5.3,2.05,Z1+.34]],.075,shade(WHT,.42,{r:.9}),10);K.line(b,[[-9.7,2.25,Z1+.34],[5.3,2.25,Z1+.34]],.045,GRN2,8);for(const x of[-9.7,5.3])for(const[y,r,m]of[[2.05,.075,shade(WHT,.42,{r:.9})],[2.25,.045,GRN2]])b.at(x,y,Z1+.34).geo(new THREE.SphereGeometry(r,10,8),m).pop();for(const x of XB.slice(1,-1).concat(-9.5,5.1))b.box(x,2.12,Z1+.24,.06,.44,.32,.008,DARK);for(const x of[-9.7,5.3])K.line(b,[[x,2.05,Z1+.34],[x,S,Z1+.34]],.075,shade(WHT,.42,{r:.9}),10);
 }
 const FANS=[[5.2,3.80],[5.2,-5.20]];
 
@@ -201,7 +200,7 @@ function leaf(s){const b=new Builder(),w=DW/2-.012,z=DZ+s*(DW/4),y0=S+.10,y1=DH-
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['hall',hall],['roof',roof],['annex',annex],['inside',inside],['fronts',fronts],['yard',yard]])root.add(mk(shape(f),n));
   // glass of the high windows and the roof: it casts no shadow, so the low sun reaches the floor
@@ -222,4 +221,4 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('ЦЕХ 1',2.0,.62,X1+.1415,7.16,DZ,PI/2,3);put('5,6 м',.80,.36,X1+.1715,4.05,3.80,PI/2,7);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(11.9,0,DZ);root.add(spawn);
-  return{root,spawn,moving,radars}}
+  return{root,sheets:surfacesReady(),bed:[MORTAR,shade(BRICK[1],.98)],spawn,moving,radars}}

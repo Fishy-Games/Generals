@@ -3,9 +3,8 @@
 // a fabric maintenance shelter on arched frames with folding doors, a glass control cabin on a 20-foot container, a pillow tank and
 // fabric fuel drums with their pump and hoses, missile and rocket trailers, and earth-filled wire baskets.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as H from '../../../core/base-heliport.js';
 
@@ -17,7 +16,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:53,look:2.6,soft:2.6,clear:{plants:40}},
   sources:['https://www.globalsecurity.org/military/library/policy/army/fm/1-111/j63-84.htm','https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168362/agm-114bkmn-hellfire-missile','https://apps.dtic.mil/sti/pdfs/ADA429168.pdf','https://www.marcorsyscom.marines.mil/Portals/105/PfM/LCES/ES/Bulk%20Fuel%20and%20Water%20Systems/Bulk%20Fuel%20Systems/Info%20Sheets/DRUMFABRICCOLLAPSIBLELIQUIDFUEL500GALLON.pdf','https://www.globalsecurity.org/military/systems/aircraft/uh-60a-specs.htm'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real heliport. The missiles (1.62 m long, 0.18 m thick), the metal planks of the pad (0.61 x 3.66 m, 38 mm thick), the fuel drums (2.03 m long) and the container shelter follow published sizes. Everything else is our own estimate, drawn round the Chinook and the Russian Mi-26, so both sides have the same pad',
     'Real forward refuelling points keep helicopters 30 m or more apart. Here one pad stands close to its stores, to save room on the map, with 1.5 m to spare round the rotors of the Mi-26',
     'The shelter is for parts and engines. A whole helicopter does not fit inside, so repairs happen on the pad',
@@ -28,8 +27,10 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),PANEL=PAINT.usa.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
-const {shade,mix,onWall,CONCRETE,CONCRETE_DARK,ROADPAINT,AMBER,SIGNRED}=K,{PI,sin,cos,abs,sign,max,min}=Math,NAVY=shade(GLASS,2.0,{r:.95,m:0}),STRIPE=shade(RED,1.25,{r:.95}),CLOTHWHITE=shade(WHT,.85,{r:.95});
-const FABRIC=mix(TAN,CANV,.35,{r:.9,p:.3}),FAB2=shade(FABRIC,.82),MATTING=mix(PAINT.usa.main,STEEL,.42,{r:.92,m:0,p:.7}),MISSILE=shade(OLV,.62,{r:.6});
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,mix,onWall,SIGNRED}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),ROADPAINT=on(K.ROADPAINT,CAST_SHEET),AMBER=on(K.AMBER,CAST_SHEET),{PI,sin,cos,abs,sign,max,min}=Math,NAVY=shade(GLASS,2.0,{r:.95,m:0}),STRIPE=shade(RED,1.25,{r:.95}),CLOTHWHITE=shade(WHT,.85,{r:.95});
+const FABRIC=on(mix(TAN,CANV,.35,{r:.9,p:.3}),CANVAS),FAB2=shade(FABRIC,.82),MATTING=mix(PAINT.usa.main,STEEL,.42,{r:.92,m:0,p:.7}),MISSILE=shade(OLV,.62,{r:.6});
 
 // ---------- the main sizes
 const S=.16;                              // top of the slab
@@ -70,6 +71,7 @@ function slab(b){const y=S+.012,WORN=shade(CONCRETE,.90),old=[shade(CONCRETE,.66
 // the pad: metal planks, then paint. Everything here lies flat
 // the pad: metal planks, then paint. Everything here lies flat
 function pad(b){const x=PX,z=PZ,y=PT+.012,cx=(P0[0]+P0[1])/2;
+  b.box(cx,S+.014,z,P0[1]-P0[0],.024,P1[1]-P1[0],.004,shade(MATTING,.9)); // plate under the planks, so that gaps in the far copy don't show dark
   K.planks(b,P0[0],P0[1],P1[0],P1[1],S,MATTING,{seed:4});
   for(const s of[-1,1]){b.box(cx,S+.03,z+s*11.06,22.24,.055,.12,.012,TAN2);b.box(cx+s*11.06,S+.03,z,.12,.055,22,.012,TAN2)}
   // large H and touchdown circle for the heavy helicopters, a yellow ring inside it for the small ones
@@ -86,7 +88,7 @@ function pad(b){const x=PX,z=PZ,y=PT+.012,cx=(P0[0]+P0[1])/2;
 function shelter(b){
   const n=7,L=FX-BX,step=L/n;
   // fabric skin, drawn tight over the frames so that it dips a little between them
-  for(let i=0;i<n;i++)K.surface(b,(u,v)=>{const[z,y]=archAt(1-v),k=1-.016*sin(PI*u)*sin(PI*v);return[BX+(i+u)*step,S+(y-S)*k,SZ+z*k]},4,NP*2,shade(FABRIC,.96+.05*(i%2)));
+  for(let i=0;i<n;i++)K.surface(b,(u,v)=>{const[z,y]=archAt(v),k=1-.016*sin(PI*u)*sin(PI*v);return[BX+(i+u)*step,S+(y-S)*k,SZ+z*k]},4,NP*2,shade(FABRIC,.96+.05*(i%2)));
   for(let i=0;i<=n;i++){const x=BX+i*step;b.tube(Array.from({length:25},(_,k)=>{const[z,y]=archAt(k/24);return[x,y+.01,SZ+z*1.003]}),i%n?.05:.075,FAB2,7,36)}
   // ends: above the door, beside it, and the closed back
   const zs=zAt(DH);gable(b,FX,.07,[[zs,DH],...RIGHT.filter(p=>p[1]>DH+.02),...RIGHT.slice(0,-1).reverse().filter(p=>p[1]>DH+.02).map(([z,y])=>[-z,y]),[-zs,DH]],FABRIC);
@@ -105,11 +107,11 @@ function shelter(b){
 
 // inside of the shelter: frames, lining, engine, blades, bench. Darker further in, where little daylight reaches
 function inside(b){const n=7,x0=BX+.08,x1=FX-.08,L=x1-x0,step=L/n,k=i=>.42+.085*i;
-  for(let i=0;i<n;i++){const q=k(i);K.surface(b,(u,v)=>{const[z,y]=archAt(v);return[x0+(i+u)*step,S+(y-S)*.985-.02,SZ+z*.982]},1,NP*2,shade(FABRIC,q*.95));b.box(x0+(i+.5)*step,S+.006,SZ,step-.01,.014,11.3,.002,shade(CONCRETE,q*.85));
-    const x=x0+i*step+.06;for(const r of[.965,.915])b.tube(Array.from({length:21},(_,j)=>{const[z,y]=archAt(j/20);return[x,S+(y-S)*r-.02,SZ+z*r]}),.028,shade(STEEL,q*1.3),5,20);
-    for(let j=1;j<20;j++){const p=(j,r)=>{const[z,y]=archAt(j/20);return[x,S+(y-S)*r-.02,SZ+z*r]};b.bar(p(j-.5,j%2?.965:.915),p(j+.5,j%2?.915:.965),.012,shade(STEEL,q*1.2),4)}}
+  for(let i=0;i<n;i++){const q=k(i);K.surface(b,(u,v)=>{const[z,y]=archAt(1-v);return[x0+(i+u)*step,S+(y-S)*.968-.02,SZ+z*.966]},1,NP*2,shade(FABRIC,q*.95));b.box(x0+(i+.5)*step,S+.006,SZ,step-.01,.014,11.3,.002,shade(CONCRETE,q*.85));
+    const x=x0+i*step+.06;for(const r of[.95,.90])b.tube(Array.from({length:21},(_,j)=>{const[z,y]=archAt(j/20);return[x,S+(y-S)*r-.02,SZ+z*r]}),.028,shade(STEEL,q*1.3),5,20);
+    for(let j=1;j<20;j++){const p=(j,r)=>{const[z,y]=archAt(j/20);return[x,S+(y-S)*r-.02,SZ+z*r]};b.bar(p(j-.5,j%2?.95:.90),p(j+.5,j%2?.90:.95),.012,shade(STEEL,q*1.2),4)}}
   for(const v of[.28,.5,.72]){const[z,y]=archAt(v);b.bar([x0,S+(y-S)*.94,SZ+z*.94],[x1,S+(y-S)*.94,SZ+z*.94],.022,shade(STEEL,.8),6)}
-  b.loft(ARCH.map(([z,y])=>[x0+.005,S+(y-S)*.985-.02,SZ+z*.98]),ARCH.map(([z,y])=>[x0+.03,S+(y-S)*.985-.02,SZ+z*.98]),.002,shade(FABRIC,.42));
+  b.loft(ARCH.map(([z,y])=>[x0+.005,S+(y-S)*.968-.02,SZ+z*.966]),ARCH.map(([z,y])=>[x0+.03,S+(y-S)*.968-.02,SZ+z*.966]),.002,shade(FABRIC,.42));
   const D=(m,q=.65)=>shade(m,q);
   // back wall: shelves and a board. Left: bench and tools. Right: spare blades
   for(const[z,w,s]of[[-3.7,2.2,4],[-1.3,2.2,9]])onWall(b,'front',x0+.05,S,SZ+z,b=>K.shelves(b,w,2.1,3,[D(OLV),D(CAN2),D(TAN2,.6),D(PANEL,.6)],{seed:s}));
@@ -192,12 +194,12 @@ function yard(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['pad',pad],['shelter',shelter],['control_cabin',cabin],['shelter_inside',inside],['fuel_point',fuel],['weapon_store',arms],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('container',shape(b=>K.shelter(b,TAN,TAN2)),[[CX,S+.14,CZ],[CX,S+.02,CZ-2.72]]);
-  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2})),[[-7.0,S,19.35],[12.6,S,19.35],[18.15,S,19.35],[-13.5,S,-19.35,PI],[-19.05,S,-19.35,PI],[-21.4,S,-15.3,PI/2]]);
+  copies('basket_wall',shape(b=>K.basketWall(b,5,{seed:2,lip:true})),[[-7.0,S,19.35],[12.6,S,19.35],[18.15,S,19.35],[-13.5,S,-19.35,PI],[-19.05,S,-19.35,PI],[-21.4,S,-15.3,PI/2]]);
   copies('fuel_drum',shape(b=>K.fabricDrum(b)),[[-4.75,S,16.6,.05],[-4.7,S,18.05,-.04],[-7.25,S,16.65,-.05],[-7.3,S,18.0,.03]]);
   copies('generator',shape(b=>K.generator(b,TAN,TAN2)),[[-8.75,S,-18.75,PI]]);
   copies('air_conditioner',shape(b=>K.acUnit(b,TAN,TAN2)),[[CX-2.9+.2,S+2.83,CZ-.7,-PI/2],[-17.4,S,4.15,PI]]);
@@ -216,4 +218,4 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('H-1',1.2,.66,FX+.0015,6.15,SZ+2.05,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(PAD[0],0,PAD[1]);root.add(spawn);
-  return{root,spawn,moving,radars:[{node:spin,name:'wind_gauge',axis:'y',speed:2.6}]}}
+  return{root,sheets:surfacesReady(),spawn,moving,radars:[{node:spin,name:'wind_gauge',axis:'y',speed:2.6}]}}

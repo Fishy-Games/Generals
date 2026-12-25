@@ -81,6 +81,19 @@ export const GAME = {
   'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
   hangars: ['Most planes at one airfield', '', 1, 12, 1],
 };
+// the research centre: three levels in each line. less: how much less damage those units take
+for (const [k, name] of Object.entries({
+  vehicles: 'Vehicle armour',
+  infantry: 'Infantry armour',
+  aircraft: 'Aircraft armour',
+  fences: 'Fences',
+}))
+  for (const n of [1, 2, 3]) {
+    const p = `upgrades/${k}${n}/`;
+    GAME[p + 'cost'] = [`${name} ${n}`, '$', 0, 1e5, 50];
+    GAME[p + 'time'] = [`${name} ${n}, time`, 's', 1, 600, 1];
+    if (k !== 'fences') GAME[p + 'less'] = [`${name} ${n}, less damage`, '×', 0, 0.9, 0.05];
+  }
 export const LEVEL = {
   first: ['First attack', 's', 30, 3600, 10],
   gap: ['Time between attacks', 's', 10, 3600, 10],
@@ -233,7 +246,7 @@ ${Object.entries(DATA.game)
   .map(
     ([k, v]) =>
       `  ${k}:${
-        k === 'levels'
+        ['levels', 'upgrades'].includes(k)
           ? `{\n${Object.entries(v)
               .map(([a, b]) => `    ${a}:${js(b)}`)
               .join(',\n')}}`

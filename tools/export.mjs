@@ -1,5 +1,6 @@
 // Exports a code-built unit to binary glTF (.glb) + meta JSON for the Godot test.
 // Run: npm run export -- m1a2-abrams   (default: first unit in assets/index.js)
+//      npm run export -- all           (every unit, side by side. all 2/3: the second of three shares of them)
 //
 // Why pure Node: the unit geometry is already plain arrays (position, normal,
 // colour, aP), so no browser or new dependency is needed. The only browser API
@@ -33,6 +34,7 @@ import zlib from 'zlib';
 import {UNITS} from '../assets/index.js';
 import {PUMP_HOW} from '../core/pump.js';
 import {SHEETS, FILES} from '../core/surface.js';
+import {share, sideBySide} from './side.mjs';
 
 // ---------- deterministic random ----------
 function seededRandom(seed) {
@@ -422,6 +424,10 @@ function meshPrimitive(glb, geo, kind, material) {
 }
 
 // ---------- main ----------
+if (process.argv[2] === 'all') {
+  const ids = Object.keys(UNITS), which = process.argv[3];
+  process.exit((await sideBySide('tools/export.mjs', which ? share(ids, which) : ids)).length ? 1 : 0);
+}
 const id = process.argv[2] || Object.keys(UNITS)[0], member = +process.argv[3] || 1; // member: which soldier of a mixed team
 // a generated prop is already a .glb, so it is copied as it is, with its record and where it stands on the map
 if (!UNITS[id] && fs.existsSync(`assets/props/${id}/prop.glb`)) {
@@ -571,8 +577,9 @@ const metaOut = {
     tool: 'tools/export.mjs',
     triangles: totalTris, meshes: meshCount, weldedVertices: totalVerts,
     ...(unit.clips ? {bones: skinned[0][1].bones.length, animations: Object.fromEntries(unit.clips.map(c => [c.name, {seconds: +c.duration.toFixed(3), ...c.userData.game}]))} : {}),
-    ...(unit.moving ? {moving: unit.moving.map(m => ({node: m.name, axis: m.axis, limits: m.limits, moves: m.moves})),
-      movingHow: 'Turn each node about axis by the right-hand rule, in degrees. moves: for each control, [setting, degrees] pairs with even change between them; add the controls up and stay within limits. gear, bays, canopy, doors, missiles, travel, jacks: 0 to 1. pitch, roll, yaw: -1 to 1'} : {}),
+    ...(unit.moving ? {moving: unit.moving.map(m => ({node: m.name, axis: m.axis, ...(m.slide ? {slide: true} : {}), limits: m.limits, moves: m.moves})),
+      movingHow: 'Turn each node about axis by the right-hand rule, in degrees. moves: for each control, [setting, degrees] pairs with even change between them; add the controls up and stay within limits. gear, bays, canopy, doors, missiles, travel, jacks: 0 to 1. pitch, roll, yaw: -1 to 1. slide: the node slides along axis, and limits and moves are in metres. along, across, hook: a crane, 0 to 1'} : {}),
+    ...(unit.job ? {job: unit.job, jobHow: 'The round of the crane. It goes from stop to stop, holds for the seconds given, and starts again. The hook is at carry while the crane travels. speed: how much of the way in a second. over: the hook comes down over the vehicle, so only for low ones'} : {}),
     ...(unit.rotors?.length ? {rotors: unit.rotors.map(r => ({node: r.name, axis: r.axis, diameter: r.diameter, speed: r.speed}))} : {}),
     ...(unit.hold ? {hold: {node: unit.hold.node.name, size: unit.hold.size, how: 'Clear space inside: length, width, height in metres. The node is at the middle of the floor'}} : {}),
     ...(unit.sling ? {sling: {node: unit.sling.name, how: 'The cargo hook. Loads hang below this node'}} : {}),

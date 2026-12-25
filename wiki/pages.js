@@ -16,6 +16,7 @@ import {
   SPY,
   UNPACK,
 } from '../core/game/rules.js';
+import { ALL as RESEARCH, LINES, lineOf, role } from '../core/game/research.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
 import { DOOR } from '../core/game/cabin.js';
 import { DATA } from '../core/game/data.js';
@@ -32,9 +33,11 @@ const $ = n => '$' + n.toLocaleString('en'),
 const table = (head, rows) =>
   `<div class="wide"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const makes = b =>
-  T[b].makes
-    .map(k => (k === 'grow' ? 'Its next hangar' : T[k] ? T[k].name[0] + ' / ' + T[k].name[1] : UPGRADES[k].name))
-    .join('<br>') || 'Nothing';
+  b === 'lab'
+    ? '[[upgrades|Armour and fence upgrades]]'
+    : T[b].makes
+        .map(k => (k === 'grow' ? 'Its next hangar' : T[k] ? T[k].name[0] + ' / ' + T[k].name[1] : UPGRADES[k].name))
+        .join('<br>') || 'Nothing';
 export const PAGES = [
   {
     id: 'tuning',
@@ -187,7 +190,15 @@ ${table(
     id: 'upgrades',
     title: 'Upgrades',
     about: 'Everything that can be bought once a unit or building exists',
-    body: `<p>${now}There is one upgrade today: <b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, bought once at the barracks for every rifle squad.</p><h2>Planned</h2><div data-fill="upgrades"></div>`,
+    body: `<p>${now}Upgrades are bought once and count for your whole side, also for units you make later.</p><h2>At the barracks</h2><p><b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, for every rifle squad.</p><h2>At the research centre</h2><p>Each line has three levels, bought one after another. A higher level takes the place of the one before.</p>${table(
+      ['Upgrade', 'What it does', 'Cost', 'Time'],
+      RESEARCH.map(k => [
+        UPGRADES[k].name,
+        role(k) + (LINES[lineOf(k)].waits ? '. <b class="plan">Waits until engineers can build fences</b>' : ''),
+        $(UPGRADES[k].cost),
+        UPGRADES[k].time + '&nbsp;s',
+      ]),
+    )}<h2>Planned</h2><div data-fill="upgrades"></div>`,
   },
   {
     id: 'sight',

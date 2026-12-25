@@ -3,9 +3,8 @@
 // platform down its whole side under a cast canopy, a travelling crane with one leg on a ground rail and the other end on the wall,
 // timber packing cases, steel drums, small railway containers, a fire board, and a marked square for a helicopter's hanging load.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CLAY,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 
 export const meta={
@@ -15,7 +14,7 @@ export const meta={
   shelter:[0,-5],               // no running gear to keep dark
   view:{close:29,look:3.2,soft:2.2},
   sources:['https://dnaop.com/html/44694_14.html','https://meganorm.ru/Data2/1/4294836/4294836697.htm','https://www.bluegiant.com/architects/planning-and-design/dock-height/','https://www.constructionequipmentguide.com/charts/forklifts/toyota/8fgu25/30682371'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, glass, cables and lamps have none',
     'An original design, not a real building. The loading platform (1.2 m high) and the height of the small railway containers (2.4 m) follow published sizes. Their other sizes, and everything else, are our own estimate',
     'Only the part of the store behind the two sliding doors has an inside',
     'Each door slides in a straight line. The file makes that slide out of three hinges, two of them with nothing to see on them',
@@ -26,8 +25,10 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const GRN=K.still(PAINT.russia.main,.40),GRN2=K.still(PAINT.russia.dark,.45),PAN=PAINT.russia.panel,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
-const {shade,mix,onWall,board,CONCRETE,CONCRETE_DARK}=K,{PI,sin,cos,abs,atan2,hypot}=Math;
-const BRICK=shade(mix(RED,CANV,.56),.92,{r:.95,m:0,p:.25}),MORTAR=mix(CONCRETE,CANV,.35,{r:.97}),CAST=mix(CONCRETE,GRN,.22,{r:.94,p:.4}),ROOF=mix(GRN,CONCRETE,.20,{r:.93,p:.5}),PAINTED=shade(WHT,1.10,{r:.92}),TAR=shade(CONCRETE,.42,{r:.92,p:.2}),AMBER=shade(mix(BRASS,WHT,.18),1.4,{r:.92,m:0}),
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
+const {shade,mix,onWall,board}=K,CONCRETE=on(K.CONCRETE,CAST_SHEET),CONCRETE_DARK=on(K.CONCRETE_DARK,CAST_SHEET),{PI,sin,cos,abs,atan2,hypot}=Math;
+const BRICK=on(shade(mix(RED,CANV,.56),.92,{r:.95,m:0,p:.25}),CLAY),MORTAR=mix(CONCRETE,CANV,.35,{r:.97}),CAST=mix(CONCRETE,GRN,.22,{r:.94,p:.4}),ROOF=mix(GRN,CONCRETE,.20,{r:.93,p:.5}),PAINTED=shade(WHT,1.10,{r:.92}),TAR=shade(CONCRETE,.42,{r:.92,p:.2}),AMBER=shade(mix(BRASS,WHT,.18),1.4,{r:.92,m:0}),
   WOOD=shade(CANV,1.5),RUST=mix(RED,GRN,.35,{r:.85,m:0,p:.8}),STEELGRN=shade(GRN,1.28);
 
 // ---------- the main sizes
@@ -83,7 +84,7 @@ function roof(b){
   const w=SL+.16,L=X1-X0-.70;for(const s of[1,-1]){const over=s>0?.12:.34,W=SL+over,z=ZR+s*cos(pitch)*W,y=RIDGE+.10-sin(pitch)*W;b.at(s>0?X0+.35:X1-.35,y,z,-(PI/2-pitch),s>0?0:PI,0);K.profiled(b,0,L,0,W,ROOF,{pitch:.30,depth:.05});b.box(L/2,W/2,-.05,L,W,.08,.01,GRN2);for(const v of[1.05,2.1])board(b,L/2,v,.050,L,.05,.02,shade(ROOF,.78));b.pop();b.box((X0+X1)/2,y-.02,z+s*.05,L,.13,.12,.02,GRN2)}
   b.box((X0+X1)/2,RIDGE+.15,ZR,L,.09,.44,.03,GRN2);
   // vents with round caps along the ridge, a brick flue, snow rail
-  for(const x of[-8.7,-4.6,-.5,3.6]){b.post(x,RIDGE-.05,ZR,.24,.62,GRN2,18,.01);b.at(x,RIDGE+.55,ZR,0,0,PI/2).lathe([[0,.24],[.10,.40],[.34,.40],[.44,.26],[.44,.0]],20,GRN).pop();b.at(x,RIDGE+1.03,ZR,0,0,PI/2).lathe([[0,.36],[.02,.36],[.16,.0]],20,GRN2).pop();for(let i=0;i<4;i++)b.bar([x+cos(i*PI/2)*.24,RIDGE+.95,ZR+sin(i*PI/2)*.24],[x+cos(i*PI/2)*.28,RIDGE+1.05,ZR+sin(i*PI/2)*.28],.012,STEEL,4)}
+  for(const x of[-8.7,-4.6,-.5,3.6]){b.post(x,RIDGE-.05,ZR,.24,.62,GRN2,18,.01);b.at(x,RIDGE+.55,ZR,0,0,PI/2).lathe([[0,.24],[.10,.40],[.34,.40],[.44,.26],[.44,.0]],20,GRN).pop();b.at(x,RIDGE+1.03,ZR,0,0,PI/2).lathe([[0,0],[0,.36],[.02,.36],[.16,.0]],20,GRN2).pop();for(let i=0;i<4;i++)b.bar([x+cos(i*PI/2)*.24,RIDGE+.95,ZR+sin(i*PI/2)*.24],[x+cos(i*PI/2)*.28,RIDGE+1.05,ZR+sin(i*PI/2)*.28],.012,STEEL,4)}
   const fx=1.6,fz=ZR-1.5,y0=6.4,y1=8.75;for(const[f,x,z]of[['front',fx+.35,fz+.35],['right',fx-.35,fz+.35],['back',fx-.35,fz-.35],['left',fx+.35,fz-.35]])onWall(b,f,x,0,z,b=>K.brickWall(b,.70,y0,y1,{mat:BRICK,mortar:MORTAR,t:.12,seed:50+x*3+z}));b.box(fx,y1+.05,fz,.90,.12,.90,.02,CAST);b.post(fx,y1+.1,fz,.17,.42,DARK,16,.01);
   for(let i=0;i<9;i++)b.bar([-9.6+i*1.8,EAVE+.32,Z0+.35],[-9.6+i*1.8,EAVE+.62,Z0+.28],.012,GRN2,4);for(const y of[.45,.60])b.bar([-9.8,EAVE+y,Z0+.31],[5.0,EAVE+y,Z0+.31],.014,GRN2,5);
 }
@@ -169,7 +170,7 @@ function leaf(x){const b=new Builder(),z=Z1+.17,w=DW+.20,h=DH-F+.10,y=F+.05+h/2;
   for(const s of[-1,1]){b.box(x+s*1.0,DH+.14,z,.12,.24,.035,.006,DARK);b.at(x+s*1.0,DH+.225,z-.02,0,PI/2,0).cyl(-.03,.03,.055,STEEL,12,.004).pop()}b.tube([[x+1.32,F+.95,z+.07],[x+1.32,F+.95,z+.14],[x+1.32,F+1.35,z+.14],[x+1.32,F+1.35,z+.07]],.014,STEEL,6);return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['store',store],['roof',roof],['platform',platform],['office',office],['crane',crane],['inside',inside],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)}),box={L:2.10,W:2.65,H:2.40,rods:1};
@@ -180,7 +181,7 @@ export function build(){
   const P=(n,k,o,l)=>copies('pallet_'+n,shape(b=>K.palletLoad(b,k,o)),l);
   P('drums','drums',{mats:[GRN,shade(GRN,1.3),RUST],seed:6},[[-1.2,S,7.35,.05],[.25,S,7.3,-.05],[1.7,S,7.4,.04],[-8.4,F,-2.5,.06]]);
   P('ammo','ammo',{mats:[OLV,GRN],seed:4},[[-5.55,S,7.35,-.04],[2.9,F,-2.55,.05]]);
-  P('sacks','sacks',{mats:[CANV,CAN2],seed:8},[[-8.35,S,7.35,.05]]);
+  P('sacks','sacks',{mats:[on(CANV,CANVAS),on(CAN2,CANVAS)],seed:8},[[-8.35,S,7.35,.05]]);
   copies('forklift',shape(b=>K.forkliftTruck(b,shade(STEELGRN,1.1),DARK,{lift:.09})),[[-4.55,S,5.0,.35]]);
   copies('floodlight',shape(b=>K.floodlight(b,5.6,GRN2)),[[3.5,S,9.3,.6],[10.9,S,-9.2,-.5]]);
   copies('fence_panel',shape(b=>K.fencePanel(b,{w:2.9,h:2.3})),[[-11.36,S,4.75,PI/2],[-11.36,S,7.66,PI/2]]);
@@ -191,4 +192,4 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('СКЛАД',2.3,.62,1.9,5.06,EDGE+.1365,0,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(11.9,0,BZ);root.add(spawn);
-  return{root,spawn,moving,radars:[]}}
+  return{root,sheets:surfacesReady(),bed:[MORTAR,shade(BRICK,.96)],spawn,moving,radars:[]}}

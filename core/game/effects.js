@@ -125,7 +125,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
       });
   };
   const A = new V(),
-    B = new V();
+    B = new V(),
+    B0 = new V();
   // e: a shot from the match. from, to: where it starts and ends
   function shot(e, from, to) {
     const n = e.shot === 'burst' ? 4 : e.shot === 'bullet' ? 3 : 1,
@@ -245,6 +246,47 @@ export function makeEffects({ scene, low, ground, overlay }) {
       });
     dust(p.x, p.z, low ? 5 : 12, 1.8 * big);
   }
+  // welding: a blue-white light that flickers, sparks that fall and a little smoke. nx, nz: away from the metal. Called
+  // for every frame it goes on
+  let arc = 0;
+  function weld(x, y, z, nx, nz, dt) {
+    if (B0.set(x, y, z).distanceTo(B) > 320) return;
+    arc += dt;
+    const every = low ? 0.07 : 0.035;
+    while (arc >= every) {
+      arc -= every;
+      const k = R(0.6, 1.3);
+      smoke.add({
+        x: x + nx * 0.05,
+        y,
+        z: z + nz * 0.05,
+        r: 2.6 * k,
+        g: 3.4 * k,
+        b: 5 * k,
+        a: 0.95,
+        size: R(0.7, 1.5),
+        life: 0.07,
+        grow: 1,
+      });
+      for (let i = 0; i < (low ? 1 : 3); i++)
+        fire.add({
+          x,
+          y,
+          z,
+          vx: nx * R(0.1, 1.1) + R(-1.1, 1.1),
+          vy: R(0.2, 2.4),
+          vz: nz * R(0.1, 1.1) + R(-1.1, 1.1),
+          rise: -9,
+          drag: 0.4,
+          a: 1,
+          size: R(0.1, 0.2),
+          life: R(0.35, 0.75),
+          grow: 0.5,
+        });
+      if (R() < 0.12)
+        puff(x, y + 0.2, z, { vy: R(0.5, 1), r: 0.5, g: 0.5, b: 0.52, a: 0.22, size: 0.5, life: R(1, 2), wind: 0.6 });
+    }
+  }
   const burn = (at, time = 45, big = 1) => burning.push({ at, left: time, next: 0, big });
   function update(dt, camera, h) {
     const eye = B.setFromMatrixPosition(camera.matrixWorld);
@@ -337,6 +379,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
     shot,
     explode,
     burn,
+    weld,
     dust,
     update,
     clear: () => {

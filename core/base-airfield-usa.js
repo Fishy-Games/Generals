@@ -6,7 +6,7 @@ import * as K from './base.js';
 import {TOP as S,DEEP,HALL} from './base-airfield.js';
 const {shade,mix,onWall,plain,flat,CONCRETE,CONCRETE_DARK,EARTH,LAMP}=K,{PI,cos,sin,abs,max,min,round}=Math;
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
-export const YELLOW=shade(BRASS,2.1,{r:.9,m:0,p:.6}),STRIPE=shade(RED,1.25,{r:.95});
+export const YELLOW={...shade(BRASS,2.1,{r:.9,m:0,p:.6}),sheet:3},STRIPE=shade(RED,1.25,{r:.95});
 const seq=n=>[...Array(n).keys()];
 
 // ---------- ground
@@ -14,7 +14,7 @@ const seq=n=>[...Array(n).keys()];
 export function ground(b,x0,x1,z0,z1,nx,nz,k=1){b.box((x0+x1)/2,(S+DEEP)/2,(z0+z1)/2,x1-x0,S-DEEP,z1-z0,.03,CONCRETE);const w=(x1-x0-.1)/nx,d=(z1-z0-.1)/nz;
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)K.block(b,x0+.05+(i+.5)*w,S+.003,z0+.05+(j+.5)*d,w-.035,.02,d-.035,shade(CONCRETE,k*(.88+((i*3+j*7)%6)*.035)))}
 // what shows of the side of the ground: coping, casting joints, drain holes, and soil splashed up from below. In a wall frame, L long
-export function edge(b,L){b.box(0,S-.13,.03,L-.02,.24,.10,.02,shade(CONCRETE,.92));plain(b,0,-1.85,.003,L,2.3,.008,mix(CONCRETE_DARK,EARTH,.75,{r:.98}));plain(b,0,-.60,.002,L,.30,.006,mix(CONCRETE_DARK,EARTH,.4,{r:.98}));
+export function edge(b,L){b.box(0,S-.13,.03,L-.02,.24,.10,.02,shade(CONCRETE,.92));plain(b,0,-1.85,.003,L,2.3,.008,mix(CONCRETE_DARK,EARTH,.75,{r:.98,sheet:3}));plain(b,0,-.60,.002,L,.30,.006,mix(CONCRETE_DARK,EARTH,.4,{r:.98,sheet:3}));
   const n=round(L/4.4);for(let i=0;i<n;i++){const u=-L/2+(i+.5)*L/n;plain(b,u-L/n/2+.02,-1.4,.006,.03,2.7,.008,DARK);b.box(u,-.42,.02,.16,.12,.05,.01,HOLE);plain(b,u,-.95,.0085,.10,.95,.006,shade(EARTH,.7))}}
 // painted line along points [x,z]
 export function ribbon(b,pts,w,y,mat){const N=pts.map((p,i)=>{const a=pts[max(0,i-1)],c=pts[min(pts.length-1,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1]);return[-(c[1]-a[1])/l*w/2,(c[0]-a[0])/l*w/2]});

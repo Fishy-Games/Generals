@@ -6,8 +6,10 @@ import * as THREE from 'three';
 import { UNITS } from '../../assets/index.js';
 import { gearMeshes, gearParts } from './gear.js';
 import { flatten, lighter, again, steady, join } from '../map/la/lighter.js';
+import { sheetOf } from '../surface.js';
 import { roll } from '../running.js';
 import { setMoving, angleOf } from '../jet.js';
+import { crane } from '../crane.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
@@ -93,7 +95,13 @@ const CABIN = [
   },
 ];
 // hinges that are drawn turning, for each kind of unit, by the lever that moves them. Everything else stays as it is built
-const LEVERS = { carrier: ['doors'], jet: ['gear', 'bays'], giant: ['gear', 'bays'], airfield: ['doors'] };
+const LEVERS = {
+  carrier: ['doors'],
+  jet: ['gear', 'bays'],
+  giant: ['gear', 'bays'],
+  airfield: ['doors'],
+  repair: ['doors', 'along', 'across', 'hook'],
+};
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
 function pieces(u, type) {
   const nodes = [];
@@ -110,8 +118,9 @@ function pieces(u, type) {
       });
   }
   // the aerial of a base radar turns as fast as the real one
-  if (type === 'radar')
-    for (const r of u.radars) nodes.push({ node: r.node, axis: UP, speed: r.speed, pace: 1, share: 0.2 });
+  if (type === 'radar' || type === 'lab')
+    for (const r of u.radars)
+      nodes.push({ node: r.node, axis: UP, speed: r.speed, pace: 1, share: type === 'lab' ? 0.02 : 0.2 });
   if (u.turret && type !== 'heli') nodes.push({ node: u.turret, turret: true, axis: UP });
   for (const r of u.rotors || [])
     nodes.push({
@@ -170,7 +179,7 @@ function pieces(u, type) {
         node: m.node,
         chain,
         slot,
-        share: type === 'airfield' ? 0.006 : type === 'carrier' ? 0.05 : 0.022,
+        share: type === 'repair' ? 0 : type === 'airfield' ? 0.006 : type === 'carrier' ? 0.05 : 0.022,
         ...(group ? { when: h => !u.states[STATES[h.size || 0]].includes(group) } : {}),
       });
     }
@@ -350,6 +359,29 @@ function poses(u, clips, most) {
   });
 }
 
+// A building with stripes that must not smear returns stripes: how much colour counts when corners are taken away.
+// Lighter copies leave out single bricks, which bares the mortar behind them. That bed takes the colour of the bricks.
+// bed: the paint of the mortar, then of the bricks
+function bricked(ps, bed) {
+  if (!bed) return;
+  const [from, to] = bed,
+    sheet = sheetOf(from),
+    paint = Math.min(1, to.p) + 2 * sheetOf(to);
+  for (const p of ps)
+    for (const { list } of p.parts) {
+      const C = list.color,
+        A = list.aP;
+      for (let i = 0; i < C.length / 3; i++)
+        if (
+          Math.round((A[i * 4 + 3] - Math.min(1, from.p)) / 2) === sheet &&
+          from.c.every((v, k) => Math.abs(C[i * 3 + k] - v) < 1e-4)
+        ) {
+          for (let k = 0; k < 3; k++) C[i * 3 + k] = to.c[k];
+          A[i * 4 + 1] = to.r;
+          A[i * 4 + 3] = paint;
+        }
+    }
+}
 export function makeArmy({ scene, low, ground, say = () => {} }) {
   const G = new THREE.Group(),
     kinds = new Map(),
@@ -411,20 +443,25 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     } else {
       const u = unit.build();
       calm(u);
-      const ps = pieces(u, type),
-        all = ps.reduce((n, p) => n + tris(p.parts), 0);
+      const ps = pieces(u, type);
+      bricked(ps, u.bed);
+      const all = ps.reduce((n, p) => n + tris(p.parts), 0);
       u.root.updateMatrixWorld(true);
       K.feet = T.move === 'vehicle' ? feet(u) : null;
       K.muzzle = u.muzzle ? new V().setFromMatrixPosition(u.muzzle.matrixWorld) : new V(0, 6, 0);
+      K.job = u.job;
       K.pieces = ps.map((p, k) => {
         let parts = p.parts;
-        const share = p.share || (p.speed ? 0.08 : k ? 0.36 : ps.some(q => q.turret) ? 0.64 : 0.8);
+        const share =
+          p.share === 0
+            ? tris(p.parts) / all
+            : p.share || (p.speed ? 0.08 : k ? 0.36 : ps.some(q => q.turret) ? 0.64 : 0.8);
         return {
           ...p,
           parts: null,
           levels: most.map((n, i) => {
             const gear = p.gear ? gearParts(u, i, low) : [],
-              made = lighter(parts, Math.max(p.wide ? 260 : 120, n * share));
+              made = lighter(parts, Math.max(p.wide ? 260 : 120, n * share), u.stripes || 0);
             parts = again(made);
             return copies(join(made, gear), T.house ? ROOM.house : ROOM.vehicle, i);
           }),
@@ -436,6 +473,13 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           m.geometry.computeBoundingBox();
           K.tall = Math.max(K.tall, m.geometry.boundingBox.max.y);
         }
+      } else {
+        const box = new THREE.Box3();
+        for (const m of K.pieces[0].levels[1]) {
+          m.geometry.computeBoundingBox();
+          box.union(m.geometry.boundingBox);
+        }
+        K.half = [Math.min(-box.min.x, box.max.x), Math.min(-box.min.z, box.max.z)];
       }
       // a turning rotor is mostly a blur
       for (const p of K.pieces)
@@ -496,6 +540,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       'heli',
       'repair',
       'radar',
+      'lab',
       'drone',
       'post',
       'airfield',
@@ -630,7 +675,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           ? { doors: u.door || 0 }
           : TYPES[u.type].plane
             ? { gear: l.gear || 0, bays: l.bays || 0 }
-            : NONE;
+            : l.job || NONE;
   // where a plane is and how it lies in the air. On and just above its airfield it follows the concrete, higher up the ground below
   function plane(u, l, x, z, turn, dt, part) {
     const T = spec(u),
@@ -716,10 +761,39 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
   function hung(base, chain, set) {
     HUNG.copy(base);
     for (const { h, pivot: p, axis } of chain)
-      HUNG.multiply(TURN.makeTranslation(p.x, p.y, p.z))
-        .multiply(TURN.makeRotationAxis(axis, (angleOf(h, set) * Math.PI) / 180))
-        .multiply(TURN.makeTranslation(-p.x, -p.y, -p.z));
+      if (h.slide) {
+        const d = angleOf(h, set);
+        HUNG.multiply(TURN.makeTranslation(axis.x * d, axis.y * d, axis.z * d));
+      } else
+        HUNG.multiply(TURN.makeTranslation(p.x, p.y, p.z))
+          .multiply(TURN.makeRotationAxis(axis, (angleOf(h, set) * Math.PI) / 180))
+          .multiply(TURN.makeTranslation(-p.x, -p.y, -p.z));
     return HUNG;
+  }
+  // a repair bay at work: its doors stand open, its crane goes round, and somebody welds on the vehicle inside. A hook
+  // never comes down on a high vehicle
+  const LOW = ['tank', 'carrier', 'truck'];
+  function mending(h, l, K, dt) {
+    const v = alive(h) && h.open > 0 ? match.byId.get(h.guest) : null,
+      s = (l.job ||= { doors: 0 });
+    const was = s.doors;
+    ease(s, 'doors', v ? 1 : 0, dt, 1.6);
+    const moved = crane(s, dt, K.job, !!v && (!K.job.over || LOW.includes(v.type))) || s.doors !== was;
+    if (v && dt && l.shown && v.health < spec(v).health) {
+      const q = looks.get(v.id),
+        V = kinds.get(v.type + v.side);
+      if (q?.shown && V?.half) {
+        const n = (time / 3.4) | 0,
+          side = n % 2 ? 1 : -1,
+          a = [0.3, -0.4, 0.05][n % 3] * V.half[0],
+          b = side * V.half[1] * 0.97,
+          c = Math.cos(q.turn),
+          t = Math.sin(q.turn);
+        if (time % 3.4 < 2.4)
+          api.weld?.(q.X + a * c + b * t, q.y + 0.75 + (n % 4) * 0.16, q.Z - a * t + b * c, side * t, side * c, dt);
+      }
+    }
+    return moved;
   }
   // one soldier on his way in or out, k from 0 on the ground to 1 on his seat, on the vehicle's own plan. Returns
   // [place, way he looks, what he does]
@@ -815,6 +889,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.first = 1;
         l.y = l.gy + l.up;
       }
+      const works = K?.ready && K.job && u.built !== 0 && !(u.built < 1) && mending(u, l, K, dt);
       l.seen = (u.side === side || (on ? visible(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
       if (!K?.ready || !l.seen || gone) {
         l.shown = false;
@@ -936,11 +1011,11 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       }
       if (on && (u.speed || (T.move === 'air' && !T.plane) || u.door > 0)) moving = true;
       l.run += u.speed * dt;
-      if (u.type !== 'radar') l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
+      if (u.type !== 'radar' && u.type !== 'lab') l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
       else if (on && u.built !== 0 && !(u.built < 1) && !match.sides[u.side].low) {
         l.spin += dt;
         if (!lod) moving = true;
-      } // no power, no radar
+      } // no power: the radar and the fans stand still
       if (T.plane) {
       } else if (T.move === 'air') {
         const lean = (u.speed / T.speed) * 0.16;
@@ -987,6 +1062,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           l.open = u.open > 0;
           moving = true;
         }
+        if (works && !lod) moving = true;
       }
       if (K.full && on && d < K.cd) {
         K.close = u;
@@ -1107,6 +1183,6 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       T = spec(u);
     return to.set(l.X ?? u.x, (l.y ?? ground(u.x, u.z)) + (T.house ? 5 : T.men ? 1 : T.height ? 2 : 1.4), l.Z ?? u.z);
   };
-  const api = { group: G, ready, bind, remember, update, muzzle, middle, look: lookOf, kinds, ghost: null };
+  const api = { group: G, ready, bind, remember, update, muzzle, middle, look: lookOf, kinds, ghost: null, weld: null };
   return api;
 }
