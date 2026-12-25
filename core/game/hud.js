@@ -179,16 +179,17 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         empty = own && low(u),
         fed = own && filling(u);
       // somebody is being healed here: a squad by a medic, or the squads in our hospital
-      if (match.t - u.healed < 0.6 || (!foe && u.type === 'hospital' && patients(match, u).length))
-        cross(g, s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 12, y + 1, 7);
+      const healed = match.t - u.healed < 0.6 || (!foe && u.type === 'hospital' && patients(match, u).length),
+        // left of the bar, from the bar outwards: the bought rocket, the healing cross, the stripes of a rank
+        left = s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - (own && armed(u) ? 16 : 0);
+      if (healed) cross(g, left - 12, y + 1, 7);
       if (empty || fed) round(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + 11, y, 1, fed);
       if (own && armed(u)) rocket(s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 12, y, 1);
       if (own && (s.sel || fed)) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
-      if (u.vet?.rank)
-        stripes(s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 9, y + 4, u.vet.rank, 1.25);
+      if (u.vet?.rank) stripes(left - (healed ? 26 : 9), y + 4, u.vet.rank, 1.25);
       const hp = u.health / T.health,
         aid = !foe && helping(match, u);
       if (u.pinned) say('Pinned', s.x, y - 5, 15, '#ffe3b0');
