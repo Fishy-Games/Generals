@@ -24,6 +24,7 @@ const open = {
   room: { vehicle: 2, soldier: 0.6 },
   near: (w, x, z) => [x, z],
   free: () => true,
+  pocket: () => false,
   solid: () => false,
   wall: () => false,
   onRoad: () => false,
@@ -45,6 +46,7 @@ export function made(id, n) {
   return {
     ...T,
     ...n,
+    ids: [id, id],
     weapons: (n.weapons || [])
       .filter(w => w.on !== false && w.kind !== 'flare')
       .map(w => (w.needs ? { ...w, needs: '' } : w)),
