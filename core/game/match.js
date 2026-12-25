@@ -182,8 +182,8 @@ function obey(m, o) {
     }
     if (us.every(u => spec(u).spy)) return; // a drone goes there to look
     if (!go.length) no(us.every(spent) ? 'No ammunition left' : "They can't hurt that");
-    else if (far) no(far === go.length ? 'Too far: the shots fall short' : `Too far for ${far} of ${go.length}`);
     else if (go.every(u => !spec(u).plane && !sightline(m, u, t))) no('No clear line of fire from here');
+    else if (far) no(far === go.length ? 'Too far: the shots fall short' : `Too far for ${far} of ${go.length}`);
     return;
   }
   if (!Number.isFinite(o.x) || !Number.isFinite(o.z) || (o.kind !== 'move' && o.kind !== 'advance')) return;
