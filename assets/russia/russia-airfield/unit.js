@@ -172,7 +172,7 @@ function block(b){
 // the far side of the strip: fuel, stores, flag, fence. Tall things stay behind the red line at z = 16.7
 function side(b){
   block(b);
-  const fx=-20.6,fz=18.6;b.post(fx,S-.05,fz,.20,.28,CONCRETE,14,.03);b.post(fx,S+.2,fz,.05,7.6,shade(WHT,.65,{r:.5}),10,.01);b.post(fx,S+7.8,fz,.08,.11,BRASS,10,.045);b.at(fx+.05,S+6.1,fz,0,PI-.35,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.3,1.45,(u,v)=>F[Math.floor(v*3)],16,12);b.pop();
+  const fx=-20.6,fz=18.6;b.post(fx,S-.05,fz,.20,.28,CONCRETE,14,.03);b.post(fx,S+.2,fz,.05,7.6,shade(WHT,.65,{r:.5}),10,.01);b.post(fx,S+7.8,fz,.08,.11,BRASS,10,.045);b.at(fx+.05,S+6.1,fz,0,PI-.35,0);const F=[shade(RED,1.25,{r:.95}),K.FLAGBLUE,shade(WHT,.85,{r:.95})];K.flag(b,2.3,1.45,(u,v)=>F[Math.floor(v*3)],16,12);b.pop();
   // fuel point: two tanks on saddles behind sandbags, joined by a pipe with valves
   b.at(-5.9,0,18.1,0,PI,0);b.box(0,S+.05,0,4.2,.10,3.0,.02,CONCRETE_DARK);
   for(const q of[-.72,.72]){b.at(-.15,S+1.02,q);b.lathe([[-1.55,0],[-1.52,.25],[-1.42,.50],[-1.28,.62],[1.28,.62],[1.42,.50],[1.52,.25],[1.55,0]],24,GRN);for(const u of[-.8,.8])b.cyl(u-.04,u+.04,.64,GRN2,24,.008);b.post(-.3,.60,0,.18,.12,GRN2,14,.02);b.post(.6,.60,0,.04,.30,DARK,8);b.pop();for(const u of[-.95,.65])b.box(u,S+.30,q,.30,.50,1.0,.03,CONCRETE);b.bar([1.38,S+1.02,q],[1.72,S+1.02,q],.05,GRN2,8);K.torus(b,1.62,S+1.24,q,.10,.014,shade(RED,1.5),PI/2,0,0,12);b.bar([1.62,S+1.02,q],[1.62,S+1.24,q],.015,STEEL,5)}

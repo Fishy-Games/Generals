@@ -142,7 +142,7 @@ function yard(b){
   onWall(b,'front',.0,0,4.05,b=>{for(const s of[-1,1])b.box(s*.42,S+.95,0,.07,1.9,.07,.008,WOOD);b.box(0,S+1.35,.03,1.0,.95,.035,.006,RED);b.bar([-.30,S+.98,.07],[-.30,S+1.72,.07],.015,CANV,6);b.box(-.30,S+1.02,.07,.20,.24,.012,.004,STEEL);b.bar([0,S+.98,.07],[0,S+1.74,.07],.014,CANV,6);b.box(.06,S+1.68,.07,.20,.09,.02,.004,STEEL);b.at(.30,S+1.22,.13,0,0,PI/2).lathe([[-.02,.145],[0,.15],[.28,.05],[.30,0]],16,shade(RED,1.2)).pop()});
   // flag pole and loudspeaker pole
   const fx=7.1,fz=-3.0;b.post(fx,S-.05,fz,.24,.32,CONCRETE,18,.03);b.post(fx,S+.2,fz,.055,8.3,shade(WHT,.65,{r:.5}),14,.01);b.post(fx,S+8.5,fz,.09,.12,MAT.brass,12,.05);b.bar([fx+.06,1.2,fz],[fx+.06,8.5,fz],.006,STRAP,4);
-  b.at(fx-.05,S+6.7,fz,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),shade(GLASS,2.6,{r:.95,m:0}),shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
+  b.at(fx-.05,S+6.7,fz,0,-.95,0);const F=[shade(RED,1.25,{r:.95}),K.FLAGBLUE,shade(WHT,.85,{r:.95})];K.flag(b,2.6,1.6,(u,v)=>F[Math.floor(v*3)],20,12);b.pop();
   b.at(1.75,S,-9.2);K.hornPole(b,6.6,WOOD);b.pop();for(const s of[-1,1])b.tube([[1.75+0,S+6.4,-9.2+s*.36],[.4,S+5.0,-8.9+s*.2],[-1.0,4.42,-Z-.05+s*.10]],.010,RUB,4,12);
 }
 

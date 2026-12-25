@@ -1,9 +1,8 @@
 // USA tank traps: a short staggered field of separate pieces. x forward, y up, z right, metres.
 // Our own layout. Welded I-beam hedgehogs in front, two rows of flat-topped concrete blocks behind, and short coils of wire on pickets.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced as Builder,on,CONCRETE as CAST_SHEET} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import * as W from '../../../core/base-walls.js';
 
@@ -15,13 +14,13 @@ export const meta={
   shelter:[0,-5],           // no running gear to keep dark
   view:{close:11.5,look:.7,soft:1.6},
   sources:['https://en.wikipedia.org/wiki/Czech_hedgehog','https://en.wikipedia.org/wiki/Anti-tank_obstacles','https://en.wikipedia.org/wiki/Dragon%27s_teeth_(fortification)'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'The hedgehogs are 1.8 m beams, the length of the original Czech ones, but cut from 201 by 165 mm I-beam instead of angle steel',
     'Every piece of one kind is the same shape, with the same stains. They are turned different ways to hide the repeat',
     'The wire has no barbs',
     'No damaged or broken versions yet']
 };
-const TAN=K.still(PAINT.usa.main,1),TAN2=K.still(PAINT.usa.dark,1),{shade,mix}=K,{PI}=Math,CAST=mix(K.CONCRETE,TAN,.30,{r:.95,p:.45}),D=W.DEEP;
+const TAN=K.still(PAINT.usa.main,1),TAN2=K.still(PAINT.usa.dark,1),{shade,mix}=K,{PI}=Math,CAST=on(mix(K.CONCRETE,TAN,.30,{r:.95,p:.45}),CAST_SHEET),D=W.DEEP;
 const sq=(k,y)=>[[-k,y,-k],[k,y,-k],[k,y,k],[-k,y,k]];
 const PIECES={
   hedgehog:[1.6,b=>W.hedgehog(b,{kind:'I',L:1.8,mat:TAN,end:TAN2})],
@@ -32,8 +31,8 @@ const PIECES={
 const FIELD=[...[-4.05,-1.35,1.35,4.05].map((z,i)=>['hedgehog',2.05,z,[.15,2.3,.9,3.4][i]]),...[-4.4,-2.2,0,2.2,4.4].map((z,i)=>['tooth',-.25,z,i%2*PI/2]),['wire_coil',-2.4,-3.3,0],['tooth',-2.4,-1.1,PI],['tooth',-2.4,1.1,PI/2],['wire_coil',-2.4,3.3,PI]];
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo={},pieces={},count={};
+  const mat=surfaceMat(meta),root=new THREE.Group(),geo={},pieces={},count={};
   for(const n in PIECES){const b=new Builder();PIECES[n][1](b);geo[n]=b.geometry()}
   for(const[n,x,z,r]of FIELD){const g=new THREE.Group(),i=count[n]=(count[n]||0)+1,m=new THREE.Mesh(geo[n],mat);g.name=i>1?`${n}_${i}`:n;m.name=g.name+'_mesh';m.castShadow=m.receiveShadow=true;g.position.set(x,0,z);g.rotation.y=r;g.add(m);root.add(g);pieces[n]??={node:g,length:PIECES[n][0]}}
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.6,0,0);root.add(spawn);
-  return{root,spawn,pieces}}
+  return{root,sheets:surfacesReady(),spawn,pieces}}

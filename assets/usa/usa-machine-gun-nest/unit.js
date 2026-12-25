@@ -2,9 +2,8 @@
 // Our own design round a real gun: the .50 calibre M2HB on its M3 tripod, set on a table of sandbags and planks so the man behind it
 // can stand, with a curved double sandbag wall in front and a net on poles over the way in.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {surfaceMat,surfacesReady,Surfaced,on,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
 import {bagRing,firingTable,duckboard,belt,cases,ammoCan,spade,TIMBER} from '../../../core/base-machine-gun-nest.js';
 
@@ -17,7 +16,7 @@ export const meta={
   view:{close:6.2,look:1.1,soft:1.1},
   gun:{length:1.654,barrel:1.143,turn:60,tip:[-5,12]}, // M2HB, published metres. turn and tip in degrees
   sources:['https://inetres.com/gp/military/infantry/mg/M2.html','https://en.wikipedia.org/wiki/M3_tripod','https://man.fas.org/dod-101/sys/land/m2-50cal.htm'],
-  known:[
+  known:['The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, earth, glass, cables and lamps have none',
     'The gun follows its published length (1.654 m) and barrel (1.143 m). Its smaller parts are drawn by eye',
     'The tripod stands with its legs pushed in, so it is smaller than its published size with the legs out (1.93 x 1.56 m)',
     'The screw that locks the gun to the bar between the back legs is left out: the gun is shown free to swing',
@@ -27,6 +26,9 @@ export const meta={
     'No damaged or half-built version yet']
 };
 const TAN=K.still(PAINT.usa.main),TAN2=K.still(PAINT.usa.dark,.6),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,gunmetal:GUN,headLight:WHT}=MAT;
+const BAGCLOTH=on(K.SANDBAG,CANVAS);
+// thicker bars and pipes get closed ends
+const Builder=K.capped(Surfaced);
 const {shade,EARTH}=K,{PI,cos,sin}=Math,GUN2=shade(GUN,1.45,{r:.52,m:.55}),GUN3=shade(GUN,.75,{r:.6}),CAN=shade(OLV,.95,{r:.7});
 
 // ---------- the main sizes
@@ -36,11 +38,11 @@ const ring=(r,y,n=28)=>[...Array(n).keys()].map(i=>{const a=i/n*2*PI;return[cos(
 function ground(b){b.loft(ring(2.78,-.6),ring(2.78,.02),.02,EARTH);b.loft(ring(2.78,.019),ring(2.60,S),.02,EARTH);
   b.at(-1.35,S-.01,0);duckboard(b,2.3,.95);b.pop();for(const s of[-1,1]){b.at(-.42,S-.01,s*.78,0,PI/2,0);duckboard(b,.60,.55);b.pop()}}
 function walls(b){
-  bagRing(b,{R:2.02,a0:-2.25,a1:2.25,rows:8,y:S-.02,seed:3});bagRing(b,{R:2.36,a0:-2.18,a1:2.18,rows:7,y:S-.02,seed:11,lean:.016});
+  bagRing(b,{R:2.02,a0:-2.25,a1:2.25,rows:8,y:S-.02,seed:3,mat:BAGCLOTH});bagRing(b,{R:2.36,a0:-2.18,a1:2.18,rows:7,y:S-.02,seed:11,lean:.016,mat:BAGCLOTH});
   // one more course at the sides, laid across both rows, and a footing in front
-  bagRing(b,{R:2.12,a0:.95,a1:2.0,rows:1,y:S+8*.128-.05,seed:21,across:true});bagRing(b,{R:2.12,a0:-2.0,a1:-.95,rows:1,y:S+8*.128-.05,seed:27,across:true})}
+  bagRing(b,{R:2.12,a0:.95,a1:2.0,rows:1,y:S+8*.128-.05,seed:21,across:true,mat:BAGCLOTH});bagRing(b,{R:2.12,a0:-2.0,a1:-.95,rows:1,y:S+8*.128-.05,seed:27,across:true,mat:BAGCLOTH})}
 function table(b){firingTable(b,PX-.95,PX+.78,.74,S-.01,TT-S+.01,{seed:5});
-  for(const[x,z,r]of[[PX+.55,.16,.3],[PX-.76,.62,1.2],[PX-.76,-.62,1.9]])b.at(x,TT+.055,z,0,r,0).bag(0,0,0,.40,.13,.24,shade(K.SANDBAG,.95),x*9,20).pop()}
+  for(const[x,z,r]of[[PX+.55,.16,.3],[PX-.76,.62,1.2],[PX-.76,-.62,1.9]])b.at(x,TT+.055,z,0,r,0).bag(0,0,0,.40,.13,.24,shade(BAGCLOTH,.95),x*9,20).pop()}
 function tripod(b){
   // head, front leg, two trail legs with their sleeves and shoes, and the traversing bar between them
   const h=[PX,TT+.17,0];b.post(PX,TT+.115,0,.042,.120,GUN2,20,.008);b.post(PX,TT+.10,0,.052,.035,GUN3,20,.006);b.box(PX-.01,TT+.155,0,.13,.055,.10,.012,GUN2);
@@ -103,10 +105,10 @@ function net(b){
 }
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['ground',ground],['sandbag_wall',walls],['table',table],['tripod',tripod],['net',net],['stores',stores]])root.add(mk(shape(f),n));
   const post=[PX,HEAD,0],turn=K.hinged(root,mk(shape(pintle),''),'gun_turn',post),gun=K.hinged(turn,mk(shape(m2),''),'gun',[PX,PY,0],post);
   const muzzle=new THREE.Object3D();muzzle.name='gun_muzzle';muzzle.position.set(1.12,B,0);gun.add(muzzle);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.1,0,0);root.add(spawn);
-  return{root,spawn,gunTurn:turn,gun,radars:[]}}
+  return{root,sheets:surfacesReady(),spawn,gunTurn:turn,gun,radars:[]}}

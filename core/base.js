@@ -9,6 +9,8 @@ const {PI,sin,cos,min,max,abs,hypot,ceil,round}=Math,V=(x,y,z)=>new THREE.Vector
 // ---------- colours made from the shared palette, and small helpers
 export const shade=(m,k,o={})=>({...m,...o,c:m.c.map(v=>v*k)});
 export const mix=(a,b,t,o={})=>({...a,...o,c:a.c.map((v,i)=>v+(b.c[i]-v)*t)});
+// the blue of the Russian flag. A darker or greener one turns green in the low sun
+export const FLAGBLUE={...WHT,c:[.017,.043,.165],r:.95,m:0};
 export const CONCRETE=shade(WHT,.40,{r:.95,p:.45}),CONCRETE_DARK=shade(WHT,.27,{r:.96,p:.45}),EARTH=mix(CANV,STEEL,.35,{r:.98,m:0}),SANDBAG=shade(CANV,1.12),
   LAMP=shade(WHT,2.2,{r:.95}),RADOME=shade(WHT,.80,{r:.62,p:.25});
 // paint on a building: walls stand still, so they carry fewer chips and streaks than a vehicle
@@ -664,7 +666,7 @@ export function tentEnd(b,x,top,w,mat,holes=[],step=.16){const z=[-w/2,w/2,...ho
   return b}
 // ribbed hose for warm or cold air along a list of points
 export function duct(b,pts,r,mat,{ribs,seg=14}={}){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'catmullrom',.5),L=c.getLength(),n=ribs||ceil(L/.11),k=n*2,F=c.computeFrenetFrames(k,false),P=[...Array(k+1).keys()].map(i=>c.getPointAt(i/k));
-  return surface(b,(u,v)=>{const i=round(u*k),a=-v*2*PI,R=r*(i%2?1.06:.94);return P[i].clone().addScaledVector(F.normals[i],cos(a)*R).addScaledVector(F.binormals[i],-sin(a)*R).toArray()},k,seg,mat)}
+  return surface(b,(u,v)=>{const i=round(u*k),a=v*2*PI,R=r*(i%2?1.06:.94);return P[i].clone().addScaledVector(F.normals[i],cos(a)*R).addScaledVector(F.binormals[i],-sin(a)*R).toArray()},k,seg,mat)}
 // white cross on green, the international first-aid sign, painted flat or laid over a curved sheet f(u,v). Never a red cross: that is protected by law
 export function crossPanel(w,h,{f,nu=1,nv=1,seed=1,px=384}={}){const d=decal((g,W,H)=>{g.fillStyle='#24513a';g.fillRect(0,0,W,H);g.fillStyle='#d2d0c0';const k=min(W,H);g.fillRect(W/2-k*.12,H/2-k*.36,k*.24,k*.72);g.fillRect(W/2-k*.36,H/2-k*.12,k*.72,k*.24)},w,h,px,seed);
   if(f){const g=new THREE.PlaneGeometry(1,1,nu,nv),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...f(p.getX(i)+.5,p.getY(i)+.5));g.computeVertexNormals();d.geometry=g}d.name='white_cross';return d}
