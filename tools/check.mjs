@@ -221,6 +221,14 @@ TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS[
     ok(u.moving.filter(m=>m.moves.doors).length===6,'two leaves on each side door and two rear doors');setMoving(u.moving,{doors:1});u.root.updateMatrixWorld(true);
     Object.entries(WAYS).forEach(([n,[a,d,deep]],i)=>{const open=into(a,d);ok(shut[i]<deep&&open>deep,`${n} must be a real opening: ${shut[i].toFixed(2)} m shut, ${open.toFixed(2)} m open`)})}
   console.log(`${er.length?'FAIL':'ok  '} BMM-80 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// the M997 ambulance: cab doors on front hinges that open a real way into the cab, and their glass is hidden with the windscreen
+TESTS['ambulance-m997']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS['m997-humvee'];
+  if(!load)er.push('there is no m997-humvee');else{const u=(await load()).build(),solid=[],ray=new THREE.Raycaster();u.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});solid.push(o)}});
+    const into=s=>{u.root.updateMatrixWorld(true);ray.set(new V(.2,1.2,s*4),new V(0,0,-s));return ray.intersectObjects(solid,false)[0]?.distance??99},doors=[['right',1],['left',-1]],shut=doors.map(([,s])=>into(s));
+    for(const[n]of doors){const m=u.moving.find(m=>m.name===`door_cab_${n}`);ok(m?.moves.doors,`the ${n} cab door must open with the other doors`);if(m)ok(m.node.position.x>=new THREE.Box3().setFromObject(m.node).max.x,`the ${n} cab door must hang on its front edge`)}
+    setMoving(u.moving,{doors:1});doors.forEach(([n,s],i)=>{const open=into(s);ok(shut[i]<3.1&&open>3.5,`the ${n} cab door must be a real opening: ${shut[i].toFixed(2)} m shut, ${open.toFixed(2)} m open`)});
+    u.glazing.visible=false;const glass=solid.filter(o=>o.name.startsWith('glazing'));ok(glass.length===3&&glass.every(o=>!o.visible),'the door windows must be hidden with the windscreen')}
+  console.log(`${er.length?'FAIL':'ok  '} M997 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);
