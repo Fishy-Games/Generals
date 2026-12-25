@@ -85,7 +85,7 @@ The exported `.json` lists every hinge, the ventilators, and the point in front 
 
 ## Damaged, destroyed and half-built
 
-Three more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". They are not in the battle yet.
+Three more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it is half-built while it goes up, looks damaged below half its health, and falls into the ruin when it is destroyed.
 
 | Version | What you see | State |
 |---|---|---|
@@ -95,7 +95,6 @@ Three more versions, made in `wreck.js`. The viewer shows them from the menu tha
 
 ## Still to do
 
-- Showing the damaged, destroyed and half-built versions in the battle
 - Cranes that move while a vehicle is being made
 - Lamps that light up at night, welding sparks
 - Sounds
