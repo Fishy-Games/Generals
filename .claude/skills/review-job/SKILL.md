@@ -40,7 +40,7 @@ For each point, choose the check that would show it is wrong, and run it yoursel
 For something players see, take the pictures yourself and open them: the battle with `play-test`, a unit like this. Without `OUT` the new pictures would land in the change itself:
 
     shots="$(mktemp -d)"; echo "$shots"
-    OUT="$shots" npm run shot -- t-90m
+    OUT="${shots:?}" npm run shot -- t-90m
 
 ## 3. Look for what the list doesn't say
 

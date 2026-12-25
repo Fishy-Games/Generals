@@ -34,7 +34,7 @@ Bring in the latest main first, as "Before you open a pull request" in AGENTS.md
 
     npm run check
     pictures="$(mktemp -d)"; echo "$pictures"
-    PICTURES="$pictures" npm run play
+    PICTURES="${pictures:?}" npm run play
 
 They take minutes, so run them at the end. If one fails, mend the work. Never change the check to get through. Then open every picture, at computer and phone size:
 
