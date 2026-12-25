@@ -5,10 +5,23 @@ on:
     branches: [main]
 permissions:
   contents: read
+# a new push to a pull request stops the run of the push before. Runs on main are never stopped
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
+  # every unit, test and export, dealt out over jobs that run at the same time. A new unit or test needs no change here.
+  # GitHub counts the jobs itself, so no share can be left out. If this gets slow, add one
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4]
+    env:
+      INDEX: ${{ strategy.job-index }}
+      TOTAL: ${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,12 +31,8 @@ jobs:
       - run: npm ci
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
-      - run: npm run check
-      - name: Export every unit
-        run: |
-          for id in $(node -e "import('./assets/index.js').then(m=>console.log(Object.keys(m.UNITS).join(' ')))"); do
-            npm run export -- "$id"
-          done
+      - run: npm run check -- $((INDEX + 1))/$TOTAL
+      - run: npm run export -- all $((INDEX + 1))/$TOTAL
   # the game itself, in a real browser
   play:
     runs-on: ubuntu-latest
@@ -35,7 +44,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # GitHub's computers already have the libraries a browser needs. --with-deps only added fonts, in 20 seconds
+      - run: npx playwright install --only-shell chromium
       - run: npm run play
         env:
           PICTURES: pictures
