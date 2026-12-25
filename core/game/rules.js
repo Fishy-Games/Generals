@@ -295,6 +295,7 @@ export const BUILDINGS = Object.keys(TYPES).filter(k => TYPES[k].house),
 // centre. wells: how many oil wells it goes for.
 // first and gap: seconds before its first attack, and between attacks. send: how many units go the first time, and how
 // many more each time after.
+// wait: when they are not all there yet, how many times the gap it waits for them before it goes with what it has
 // army: the most fighting units it keeps. spare: money it likes to hold back. It never cheats: it pays, builds, sees,
 // moves and shoots by the same rules
 const FIRST = JSON.stringify(DATA); // the numbers as they are in data.js, before any test numbers
