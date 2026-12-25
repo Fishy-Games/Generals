@@ -3,12 +3,14 @@
 import { draft } from './numbers.js';
 
 export const FORM = 'https://github.com/Fishy-Games/Generals/issues/new';
-export const LONGEST = 6000; // characters in the address. GitHub takes about 8000, and signing in makes it longer (Proposed)
-const KEPT = 3, // errors (Proposed)
+// the most characters of the address once it is encoded a second time, as GitHub's sign-in page does to it. A player
+// who is not signed in loses a longer report (Proposed)
+export const LONGEST = 6000;
+const KEPT = 3, // errors: the first, often the cause, and the last two (Proposed)
   SPEEDS = { 0.6: 'Slow', 1: 'Normal', 1.7: 'Fast' };
 
-// how many characters a text takes in an address, and the start of a text that takes no more than that
-const size = s => new URLSearchParams({ s }).toString().length - 2;
+// how many characters a text takes in an address that is encoded twice, and the start of a text that takes no more
+const size = s => encodeURIComponent(new URLSearchParams({ s }).toString().slice(2)).length;
 const short = (text, most) => {
   let out = '',
     n = 0;
@@ -20,24 +22,33 @@ const short = (text, most) => {
   return out;
 };
 
+// an address can carry a name or a key after ? or #, and the form is public: that part is cut from every address
+const bare = text =>
+  text.replace(/[^\s()<>]+/g, word => {
+    const i = word.search(/[?#]/);
+    return i >= 0 && (/[/.]/.test(word.slice(0, i)) || word.includes('=', i)) ? word.slice(0, i) : word;
+  });
+
 const errors = [];
 // home: the address of the game, left out so that the lines are short. A browser add-on's errors are not ours
 export function noteError(message, file, line, home) {
   if (/^[a-z-]*extension:/.test(file || '')) return;
   const clean = (s, most) =>
       short(
-        String(s ?? '')
+        bare(String(s ?? ''))
           .replaceAll(home, '')
-          .replace(/(\.(?:js|json|html|css|webp|jpg|glb))\?[^\s:)]*/g, '$1')
           .replace(/\s+/g, ' '),
         most,
       ),
-    e = { message: clean(message, 600), file: clean(file, 150), line, times: 1 },
+    e = { message: clean(message, 600), file: clean(file, 250), line, times: 1 },
     i = errors.findIndex(o => o.message === e.message && o.file === e.file && o.line === e.line);
-  // one that comes back every frame takes one place
-  if (i >= 0) e.times += errors.splice(i, 1)[0].times;
-  errors.push(e);
-  if (errors.length > KEPT) errors.shift();
+  // one that comes back every frame takes one place. The first stays first
+  if (i === 0) errors[0].times++;
+  else {
+    if (i > 0) e.times += errors.splice(i, 1)[0].times;
+    errors.push(e);
+    if (errors.length > KEPT) errors.splice(1, 1);
+  }
 }
 if (typeof window !== 'undefined') {
   const home = new URL('.', location.href).href;
@@ -87,7 +98,7 @@ export function bugAddress(f) {
       `Camera speed: ${SPEEDS[f.speed] || f.speed}. Screen edge moves the camera: ${f.edge}`,
       `Window: ${f.width} x ${f.height}, pixel ratio ${+(+f.ratio).toFixed(2)}${f.touch ? ', touch screen' : ''}`,
       `Browser: ${who}`,
-      errors.length ? 'Last errors:' : 'Errors: none',
+      errors.length ? 'Errors:' : 'Errors: none',
       ...errors.map(
         e => `- ${e.message}${e.file && ` (${e.file}, line ${e.line})`}${e.times > 1 ? `, ${e.times} times` : ''}`,
       ),
@@ -96,7 +107,7 @@ export function bugAddress(f) {
     ];
   const address = () => `${FORM}?${new URLSearchParams({ template: 'problem.yml', where, details: lines.join('\n') })}`;
   // the test numbers come last: they are what is cut when there are very many
-  let room = LONGEST - address().length - size('\n(cut)');
+  let room = LONGEST - encodeURIComponent(address()).length - size('\n(cut)');
   for (const [name, value] of tests) {
     const line = short(`${name} = ${value}`, 200);
     room -= size('\n' + line);

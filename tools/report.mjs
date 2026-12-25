@@ -1,8 +1,10 @@
 // Tests "Report a bug": the address the button in the pause menu opens. Nothing is opened or sent. npm run check runs it.
 // Alone: node tools/report.mjs
 import fs from 'fs';
-import { bugAddress, noteError, FORM, LONGEST } from '../core/game/report.js';
+import { bugAddress, noteError, FORM } from '../core/game/report.js';
 import { pathToFileURL } from 'node:url';
+// a second copy that has seen no errors yet, for the longest case
+const fresh = await import('../core/game/report.js?longest');
 
 export function test() {
   const er = [],
@@ -28,8 +30,8 @@ export function test() {
       agent,
       tests: { 'm1a2-abrams/health': 900, 'keys/battle/army': 'q' },
     },
-    read = facts => {
-      const address = bugAddress(facts),
+    read = (facts, build = bugAddress) => {
+      const address = build(facts),
         url = new URL(address);
       return { address, url, q: Object.fromEntries(url.searchParams) };
     };
@@ -86,41 +88,73 @@ export function test() {
     ok(q.details.includes(`Browser: ${is}\n`), `${is}: ${/Browser: .*/.exec(q.details)?.[0]}`);
   }
 
-  // errors of the page: the last three, one line for each, without the address of the site
-  const home = 'https://fishy-games.github.io/Generals/';
+  // errors of the page: the first, often the cause, and the last two. One line each, without the address of the site
+  const home = 'https://fishy-games.github.io/Generals/',
+    errors = () =>
+      read(battle)
+        .q.details.split('\n')
+        .filter(l => l.startsWith('- '));
   noteError('Error: the first', home + 'core/game/army.js', 1, home);
   noteError('TypeError: x is undefined', home + 'core/game/army.js?seed=1', 12, home);
   noteError('from an extension', 'chrome-extension://abcdef/content.js', 3, home);
   for (let i = 0; i < 500; i++) noteError('RangeError: every frame\nagain', home + 'core/game/main.js', 40, home);
   noteError(`Failed to fetch ${home}news/news.json?who=me`, '', 0, home);
+  noteError('Error: the first', home + 'core/game/army.js', 1, home);
   {
-    const { q } = read(battle),
-      got = q.details.split('\n').filter(l => l.startsWith('- '));
+    const got = errors();
     ok(
       JSON.stringify(got) ===
         JSON.stringify([
-          '- TypeError: x is undefined (core/game/army.js, line 12)',
+          '- Error: the first (core/game/army.js, line 1), 2 times',
           '- RangeError: every frame again (core/game/main.js, line 40), 500 times',
           '- Failed to fetch news/news.json',
         ]),
       `the errors are kept as:\n${got.join('\n')}`,
     );
-    ok(!/extension|abcdef|fishy-games\.github|who=me|seed=1\b/.test(q.details), `too much is kept:\n${q.details}`);
   }
 
-  // the longest it can get still opens: an address has a limit. The errors stay, the test numbers are cut first
+  // the form is public: nothing after ? or # in an address goes with it, whatever the address
+  for (const [said, is] of [
+    ['no https://api.example.com/v1?user=x&key=1 today', 'no https://api.example.com/v1 today'],
+    [`bad ${home}play.html?next=https://bank.example/u/x`, 'bad play.html'],
+    [
+      'at https://a.example/p#access_token=abc (https://b.example/q?t=1)',
+      'at https://a.example/p (https://b.example/q)',
+    ],
+    ['left over: ?key=1 and news.json#part', 'left over:  and news.json'],
+    // what is not an address stays as it was
+    ["why? x?.y is '#bug' here", "why? x?.y is '#bug' here"],
+  ]) {
+    noteError(said, '', 0, home);
+    const got = errors().at(-1);
+    ok(got === `- ${is.replace(/\s+/g, ' ')}`, `"${said}" is kept as "${got}"`);
+  }
+
+  // the longest it can get still opens. GitHub's sign-in page encodes the address a second time, and that is what has a
+  // limit. The longest errors and battle number fit whole. Only the test numbers are cut
   {
     const long = '戦'.repeat(20000),
       tests = Object.fromEntries(Array.from({ length: 2000 }, (_, i) => [`m1a2-abrams/weapons/${i}/reload`, 1.25]));
-    for (const c of ['a', '😀', '戦']) noteError(`Error ${c}: ${c.repeat(20000)}`, home + long + '.js', 999999, home);
-    const { address, q } = read({ ...battle, seed: long, tests });
-    ok(address.length <= LONGEST, `the longest address is ${address.length} characters`);
-    ok(LONGEST <= 7500, `an address of ${LONGEST} is too long for GitHub`);
     for (const c of ['a', '😀', '戦'])
-      ok(q.details.includes(`- Error ${c}: ${c}${c}`), `the error with ${c} is cut off altogether`);
-    ok(q.details.includes('Test numbers: 2000'), 'how many test numbers there are is lost');
-    ok(q.details.endsWith('(cut)'), 'it does not say that it was cut');
-    ok(q.details.includes('Battle number: 戦'), 'the battle number is lost');
+      for (let i = 0; i < 2; i++)
+        fresh.noteError(`Error ${c}: ${c.repeat(20000)}`, home + long + '.js', 999999, home);
+    ok(fresh.LONGEST <= 6000, `${fresh.LONGEST} characters are too many once encoded again`);
+    for (const some of [{}, tests]) {
+      const { address, q } = read({ ...battle, seed: long, tests: some }, fresh.bugAddress),
+        twice = encodeURIComponent(address).length,
+        lines = q.details.split('\n'),
+        number = lines.find(l => l.startsWith('Battle number: ')),
+        n = Object.keys(some).length;
+      ok(twice <= fresh.LONGEST, `the longest address is ${twice} characters once encoded again`);
+      for (const c of ['a', '😀', '戦'])
+        ok(
+          lines.some(l => l.startsWith(`- Error ${c}: ${c}${c}`) && l.endsWith(', line 999999), 2 times')),
+          `the error with ${c} does not fit whole`,
+        );
+      ok(/^Battle number: 戦{10,}$/.test(number), `the battle number is lost: ${number}`);
+      ok(lines.includes(`Test numbers: ${n || 'none'}`), 'how many test numbers there are is lost');
+      ok(q.details.endsWith('(cut)') === !!n, n ? 'it does not say that it was cut' : 'it is cut with nothing to cut');
+    }
   }
   return er;
 }
