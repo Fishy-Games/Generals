@@ -1606,7 +1606,7 @@ function frame(dt) {
       think ? side : set.side,
     );
     if (moved && (!LOW || count % 3 === 0)) stage.redraw();
-    if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height);
+    if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height, match, army);
     count++;
     if (live) {
       if (mouse.on && !mouse.box && count % 4 === 0) {

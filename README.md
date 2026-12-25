@@ -64,6 +64,8 @@ You see the enemy only where one of your units can. Each kind of unit is good ag
 
 [![Rangers walking up a ramp, jets taking off and landing, and the AC-130 and Tu-95](docs/flying.jpg)](https://fishy-games.github.io/Generals/play.html)
 
+![A jet takes off on full power, turns so hard that its wing tips draw white lines, and a helicopter drops flares](docs/engine-heat.jpg)
+
 Squads walk into a Bradley or BMP-3, sit down, and get out where you send them. Planes roll out of their hangars, take off, and land on the same runway.
 
 ## The airfield grows

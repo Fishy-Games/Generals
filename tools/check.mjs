@@ -94,6 +94,13 @@ async function checkUnit(id){
     // renders: all there, and taken of the unit as it is now
     const views=[...(house?HOUSE:VIEWS),...(meta.squad>1?['squad']:[]),...(man||u.moving||u.states?['movements']:[])],rec=fs.existsSync(dir+'/renders.json')?JSON.parse(fs.readFileSync(dir+'/renders.json')):{};
     const still=fingerprint(team,true),moving=fingerprint(team),missing=views.filter(v=>!fs.existsSync(`${dir}/${v}.jpg`)),old=views.filter(v=>!missing.includes(v)&&!same(rec[v],v==='movements'?moving:still));ok(!missing.length,`missing renders: ${missing.join(', ')} (npm run shot -- ${id})`);ok(!old.length,`out of date renders: ${old.join(', ')} (npm run shot -- ${id})`);
+    // damaged, destroyed and half-built: the same limits, the same result every time, standing on the ground and no wider than its plot
+    if(meta.versions||unit.versions){const V=await unit.versions?.();ok(V&&Array.isArray(meta.versions)&&Object.keys(V).join()===meta.versions.join(),'meta.versions must list the names in wreck.js, in the same order');
+      for(const n of Object.keys(V||{})){let v;try{v=noRandom(V[n])}catch(e){er.push(`${n}: ${e.message}`);continue}let k=0,bad=0;const S=new Set();v.root.updateMatrixWorld(true);v.root.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position;S.add(o.geometry.uuid);k+=(o.geometry.index?.count||a.count)/3;for(const q of a.array)if(!Number.isFinite(q))bad++});
+        ok(!bad,`${n}: ${bad} broken vertex values`);ok(k<=BUDGET[meta.kind],`${n}: ${k} triangles, budget ${BUDGET[meta.kind]}`);ok(S.size<=24,`${n}: ${S.size} different meshes, limit 24`);ok(fingerprint(noRandom(V[n]))===fingerprint(v),`${n}: two builds came out different`);
+        const b=measure(v.root),L=meta.contact.map(q=>q+(house?1:3));ok(b.min.y>(house?-1:-.3)&&b.max.y<box.max.y+.5,`${n}: goes from ${b.min.y.toFixed(2)} to ${b.max.y.toFixed(2)} m high`);ok(max4(b)<=0,`${n}: reaches too far from the middle`);function max4(b){return Math.max(-b.min.x-L[0],-b.min.z-L[1],b.max.z-L[1])}
+        if(house)ok(v.spawn?.isObject3D,`${n} must return spawn`)}
+      const now=fingerprint(Object.values(V||{}).map(f=>noRandom(f)));ok(fs.existsSync(dir+'/versions.jpg')&&same(rec.versions,now),`versions.jpg is missing or out of date (npm run shot -- ${id} versions)`)}
     console.log(`${er.length?'FAIL':'ok  '} ${id}: ${tris} triangles, ${shapes.size} different meshes in ${parts} parts, ${s.x.toFixed(2)} m long, ${hs.z.toFixed(2)} m wide`)}
   else console.log(`FAIL ${id}`);
   er.forEach(e=>console.log('     - '+e));bad+=er.length}
@@ -180,6 +187,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./ammo.mjs')).test()); // ammunition, rearming and weak zones
   er.push(...(await import('./trucks.mjs')).test()); // supply trucks that help the army
   er.push(...(await import('./shots.mjs')).test()); // shots in the air
+  er.push(...(await (await import('./heat.mjs')).test())); // flame, hot air, vapour and flares
   er.push(...(await import('./bases.mjs')).test()); // the build range, the mobile command post, the radar's drone
   er.push(...(await import('./research.mjs')).test()); // the research centre and its upgrades
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};

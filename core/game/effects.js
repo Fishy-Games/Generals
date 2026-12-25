@@ -1,6 +1,7 @@
 // Muzzle flashes, tracers, missiles, dust, explosions and smoke. Only for show: nothing here changes the match.
 import * as THREE from 'three';
 import { seeded } from '../map/river/land.js';
+import { makeHeat } from './heat.js';
 const V = THREE.Vector3,
   WIND = [0.9, 0.42];
 export function makeEffects({ scene, low, ground, overlay }) {
@@ -107,6 +108,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
   const puff = (x, y, z, o) =>
       smoke.add({ x, y, z, r: 0.42, g: 0.37, b: 0.31, a: 0.5, size: 2, grow: 3, life: 2, ...o }),
     flash = (x, y, z, size, o) => fire.add({ x, y, z, r: 4, g: 2.2, b: 0.8, a: 1, size, life: 0.09, ...o });
+  const heat = makeHeat({ group: G, soft, bend: soft?.userData.bend, low, ground, puff, R });
   const dust = (x, z, n, big) => {
     const y = ground(x, z);
     for (let i = 0; i < n; i++)
@@ -326,7 +328,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
     }
   }
   const burn = (at, time = 45, big = 1) => burning.push({ at, left: time, next: 0, big });
-  function update(dt, camera, h) {
+  // match and army: whose engines burn
+  function update(dt, camera, h, match, army) {
     const eye = seat.setFromMatrixPosition(camera.matrixWorld);
     mat.uniforms.uH.value = soft ? h / 2 : h;
     let n = 0;
@@ -421,6 +424,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
         });
     }
     burning = burning.filter(b => b.left > 0);
+    heat.update(match, army, dt, camera, h, eye);
     drift(dt, eye);
     return n > 0;
   }
@@ -433,7 +437,9 @@ export function makeEffects({ scene, low, ground, overlay }) {
     weld,
     dust,
     update,
+    heat,
     clear: () => {
+      heat.clear();
       shots = [];
       burning = [];
       live = [];

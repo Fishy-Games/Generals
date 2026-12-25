@@ -342,7 +342,7 @@ export const GLOSSARY = [
   ['Drum', 'A round magazine, such as the 30 grenades on the Chaborz', 'unit:chaborz-m3'],
   ['ERA', 'See reactive armour'],
   ['Fire and forget', 'A missile that finds the target by itself once fired, such as the Javelin', 'unit:javelin-team'],
-  ['Flares', 'Hot decoys that a helicopter drops to fool a missile'],
+  ['Flares', 'Hot decoys that an aircraft drops when a missile is close. For now they are only for show'],
   ['Fog of war', 'The part of the map none of your units can see', 'sight'],
   ['Guided by hand', 'A missile the gunner has to steer until it hits, such as the Kornet', 'unit:kornet-team'],
   ['Guard', 'An order to stay near a place or a unit and fight what comes close', 'watch'],
