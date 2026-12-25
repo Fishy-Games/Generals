@@ -3,9 +3,11 @@ import { TYPES, SPECS, spec, LEVELS, UPGRADES, MOST, REACH } from './rules.js';
 import { order, alive, visible, best } from './match.js';
 import { fits, at, done, count, lacks, hubs } from './base.js';
 import { has, full } from './ammo.js';
+import { locked, fittable } from './kit.js';
 import { room } from './cabin.js';
 import { based, slots } from './planes.js';
 import { worn } from './repair.js';
+import { escort, sick, recall } from './heal.js';
 import { unready, flying } from './drone.js';
 import { worthMost } from './research.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -126,7 +128,8 @@ export function makeEnemy(m, side, level = 'normal') {
     const dry = army.filter(
       u =>
         spec(u).move !== 'air' &&
-        !has(u, 0) &&
+        (!has(u, 0) ||
+          (far(u, spot) < 250 && spec(u).weapons.some((w, i) => w.needs && !locked(u, w) && !has(u, i)))) &&
         !u.target &&
         !full(u) &&
         ['idle', 'advance', 'hold'].includes(u.order.kind),
@@ -150,9 +153,19 @@ export function makeEnemy(m, side, level = 'normal') {
               .slice(0, 4 - line)
           : [];
     if (weak.length) give({ kind: 'mend', ids: weak.map(u => u.id) });
-    const away = u => ['rearm', 'mend'].includes(u.order.kind) || dry.includes(u) || weak.includes(u);
+    // a pinned squad that has lost half its men runs home. Easy leaves it lying
+    const run = level === 'easy' ? [] : army.filter(u => u.pinned && u.health < spec(u).health * 0.5);
+    if (run.length) give({ kind: 'retreat', ids: run.map(u => u.id) });
+    // hurt squads go to the field hospital, but not while the base is attacked. The medics go along with a squad
+    const ill = near.length ? [] : sick(m, mine, army, spot, S.money);
+    if (ill.length) give({ kind: 'treat', ids: ill.map(u => u.id) });
+    if (near.length) for (const o of recall(mine)) give(o);
+    const away = u =>
+      ['rearm', 'mend', 'treat', 'retreat'].includes(u.order.kind) || [dry, weak, ill].some(l => l.includes(u));
+    for (const o of escort(army.filter(u => !away(u)))) give(o);
+    const soldiers = army.filter(u => !spec(u).heals); // medics don't lead a charge
     // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
-    for (const u of army) {
+    for (const u of soldiers) {
       const by = m.t - u.hurt < 3 && !u.target && ['idle', 'hold'].includes(u.order.kind) && m.byId.get(u.by);
       if (by && alive(by) && visible(m, by, side) && best(u, by) && far(u, by) < 500) send([u], by);
     }
@@ -160,7 +173,7 @@ export function makeEnemy(m, side, level = 'normal') {
     if (near.length && m.t > guard) {
       guard = m.t + 12;
       send(
-        army.filter(u => !sent.has(u.id) && !u.target && u.order.kind !== 'capture' && !away(u)),
+        soldiers.filter(u => !sent.has(u.id) && !u.target && u.order.kind !== 'capture' && !away(u)),
         near[0],
       );
     }
@@ -201,7 +214,7 @@ export function makeEnemy(m, side, level = 'normal') {
     }
     for (let i = groups.length; i--;) if (groups[i].done) groups.splice(i, 1);
     if (m.t < next) return;
-    const rest = army.filter(u => !sent.has(u.id) && u.order.kind !== 'capture' && !away(u)),
+    const rest = soldiers.filter(u => !sent.has(u.id) && u.order.kind !== 'capture' && !away(u)),
       size = Math.min(40, L.send[0] + wave * L.send[1]),
       late = level === 'hard' && m.t > 1320;
     if (rest.length < (late ? 8 : size) && m.t < next + L.gap * 1.5) return;
@@ -278,6 +291,12 @@ export function makeEnemy(m, side, level = 'normal') {
         ['supply', bare, 26, bare && m.t > 200],
         ['supply', spot, 40, dock],
         ['repair', spot, 34, !n('repair') && m.t > 600 && !soft && cars > 2],
+        [
+          'hospital',
+          spot,
+          34,
+          !n('hospital') && m.t > 600 && !soft && army.filter(u => spec(u).move === 'soldier').length > 4,
+        ],
         ['heliport', spot, 46, !n('heliport') && m.t > 300 && !soft],
         ['factory', spot, 34, n('factory') < L.factories && trucks.length > 3 && S.money > 2600],
         ['radar', spot, 34, !n('radar') && m.t > 700 && !soft && S.money > 2200],
@@ -383,6 +402,16 @@ export function makeEnemy(m, side, level = 'normal') {
       }
     }
     if (poor && S.money < fare * 3) return;
+    // rockets for the rifle squads, once there are a few of them
+    if (camp && n('squad') >= 3 && !S.has.has('rockets') && !coming('rockets') && spare >= UPGRADES.rockets.cost)
+      give({ kind: 'train', from: camp.id, type: 'rockets' });
+    // then half of them get some, one at a time. The rest stay cheap
+    if (S.has.has('rockets') && spare >= UPGRADES.rockets.each) {
+      const squads = army.filter(u => fittable(u) || u.bought.has('rockets')),
+        next = squads.find(u => fittable(u) && !u.fitting);
+      if (next && squads.filter(u => u.fitting || !fittable(u)).length < squads.length / 2)
+        give({ kind: 'equip', ids: [next.id] });
+    }
     if (better && spare >= 0) train(lab, better);
     // the army: mostly tanks, with a share of everything else
     if (count(m, side) >= MOST - 4 || army.length >= L.army || (spare < 300 && !foes.some(f => far(f, spot) < 220)))
@@ -431,11 +460,21 @@ export function makeEnemy(m, side, level = 'normal') {
     for (const h of up('heliport')) if (fly && share('heli') < 4) buy(h, 'heli');
     if (up('factory').some(h => !h.queue.length) && S.oil >= SPECS[side].tank.oil && army.length > 5)
       money -= SPECS[side].tank.cost;
+    // on foot: mostly rifle squads, an anti-tank team for every two of them and, above Easy, a machine gun team for
+    // every three
     for (const h of up('barracks'))
-      if (
-        share('squad') + share('rocket') <
+      if (!soft && share('medic') < Math.min(2, Math.floor((share('squad') + share('rocket')) / 3))) buy(h, 'medic');
+      else if (
+        share('squad') + share('rocket') + share('mg') <
         (up('factory').length ? Math.max(6, (army.length + 4) * (S.oil < 600 ? 0.6 : 0.4)) : 5)
       )
-        buy(h, share('rocket') * 2 < share('squad') ? 'rocket' : 'squad');
+        buy(
+          h,
+          share('rocket') * 2 < share('squad')
+            ? 'rocket'
+            : level !== 'easy' && share('mg') * 3 < share('squad')
+              ? 'mg'
+              : 'squad',
+        );
   }
 }

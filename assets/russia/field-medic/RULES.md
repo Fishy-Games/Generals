@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this unit.
 
-**Status:** the model is approved. It uses the shared skeleton and movements. Player control isn't built yet.
+**Status:** the model is approved. It uses the shared skeleton and movements. In the battle they are made at the barracks and heal by themselves. Player control isn't built yet.
 
 ## Unit
 
@@ -21,6 +21,11 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Bring back | A soldier who has just fallen can be saved for a few seconds | Proposed |
 | Badge | White cross on green, the international first-aid sign. The red cross is protected by law and must not be used | Proposed |
 | Weak point | Lightly armed, and can't shoot while healing | Proposed |
+| When they heal | When the team and the hurt squad both stand still, at most 14 m apart. No order is needed | Proposed |
+| Who first | A squad with a man who has just fallen, then the squad they are busy with, then the worst hurt | Proposed |
+| Under fire | They go on healing | Proposed |
+| Own safety | They never walk off by themselves, also on a Guard order. They go where the guarded squad goes | Proposed |
+| Lost men | Only a hospital replaces a man who fell more than 10 seconds ago | Proposed |
 
 ## Controls
 

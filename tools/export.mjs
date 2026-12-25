@@ -1,5 +1,6 @@
 // Exports a code-built unit to binary glTF (.glb) + meta JSON for the Godot test.
 // Run: npm run export -- m1a2-abrams   (default: first unit in assets/index.js)
+//      npm run export -- m1a2-abrams Destroyed   (one version. Without a name you get the unit and all its versions)
 //      npm run export -- all           (every unit, side by side. all 2/3: the second of three shares of them)
 //
 // Why pure Node: the unit geometry is already plain arrays (position, normal,
@@ -428,7 +429,8 @@ if (process.argv[2] === 'all') {
   const ids = Object.keys(UNITS), which = process.argv[3];
   process.exit((await sideBySide('tools/export.mjs', which ? share(ids, which) : ids)).length ? 1 : 0);
 }
-const id = process.argv[2] || Object.keys(UNITS)[0], member = +process.argv[3] || 1; // member: which soldier of a mixed team
+const id = process.argv[2] || Object.keys(UNITS)[0], member = +process.argv[3] || 1, // member: which soldier of a mixed team
+  version = Number.isNaN(+process.argv[3]) ? process.argv[3] : ''; // or a damaged, destroyed or half-built version by its name
 // a generated prop is already a .glb, so it is copied as it is, with its record and where it stands on the map
 if (!UNITS[id] && fs.existsSync(`assets/props/${id}/prop.glb`)) {
   const {PROPS} = await import('../assets/props/index.js'), rec = JSON.parse(fs.readFileSync(`assets/props/${id}/prop.json`, 'utf8'));
@@ -446,8 +448,10 @@ const realRandom = Math.random;
 Math.random = seededRandom(0xF15E1);
 let meta, unit, sheeted = false;
 try {
-  ({meta, build: unit} = await UNITS[id]());
-  unit = member === 1 ? unit() : unit(member);
+  const module = await UNITS[id]();
+  ({meta, build: unit} = module);
+  if (version && !meta.versions?.includes(version)) throw new Error(`${id} has no version called ${version}`);
+  unit = version ? (await module.versions())[version]() : member === 1 ? unit() : unit(member);
   sheeted = !!unit.sheets;
 } finally {
   Math.random = realRandom;
@@ -456,6 +460,7 @@ try {
 const glb = new Glb();
 const vehicleMaterial = glb.json.materials.push({
   name: 'vehicle',
+  ...(version ? {doubleSided: true} : {}), // torn sheet is seen from both sides
   pbrMetallicRoughness: {baseColorFactor: [1, 1, 1, 1], metallicFactor: 1, roughnessFactor: 1},
   extras: {generals: 'vertex colour + TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint); see godot/vehicle.gdshader'},
 }) - 1;
@@ -568,11 +573,12 @@ for (const clip of unit.clips || []) {
 }
 
 fs.mkdirSync('godot/assets', {recursive: true});
-const role = member === 1 ? '' : '-' + meta.roles[member - 1], glbPath = `godot/assets/${id}${role}.glb`;
+const role = version ? '-' + version.toLowerCase() : member === 1 ? '' : '-' + meta.roles[member - 1], glbPath = `godot/assets/${id}${role}.glb`;
 const data = glb.finish();
 fs.writeFileSync(glbPath, data);
 const metaOut = {
   ...meta,
+  ...(version ? {version} : {}),
   export: {
     tool: 'tools/export.mjs',
     triangles: totalTris, meshes: meshCount, weldedVertices: totalVerts,
@@ -580,6 +586,7 @@ const metaOut = {
     ...(unit.moving ? {moving: unit.moving.map(m => ({node: m.name, axis: m.axis, ...(m.slide ? {slide: true} : {}), limits: m.limits, moves: m.moves})),
       movingHow: 'Turn each node about axis by the right-hand rule, in degrees. moves: for each control, [setting, degrees] pairs with even change between them; add the controls up and stay within limits. gear, bays, canopy, doors, missiles, travel, jacks: 0 to 1. pitch, roll, yaw: -1 to 1. slide: the node slides along axis, and limits and moves are in metres. along, across, hook: a crane, 0 to 1'} : {}),
     ...(unit.job ? {job: unit.job, jobHow: 'The round of the crane. It goes from stop to stop, holds for the seconds given, and starts again. The hook is at carry while the crane travels. speed: how much of the way in a second. over: the hook comes down over the vehicle, so only for low ones'} : {}),
+    ...(unit.crew ? {crew: unit.crew, crewHow: 'The mechanics, on the plan of the building in metres: x forward, z right. wait: where they stand inside. out: their way round the door. lane: x of the middle of the vehicle, z of the lane, z of the line they walk along. pump and weld: where the hose and the cable start. The people themselves are made in core/mechanics.js and are not in this file'} : {}),
     ...(unit.rotors?.length ? {rotors: unit.rotors.map(r => ({node: r.name, axis: r.axis, diameter: r.diameter, speed: r.speed}))} : {}),
     ...(unit.hold ? {hold: {node: unit.hold.node.name, size: unit.hold.size, how: 'Clear space inside: length, width, height in metres. The node is at the middle of the floor'}} : {}),
     ...(unit.sling ? {sling: {node: unit.sling.name, how: 'The cargo hook. Loads hang below this node'}} : {}),
@@ -605,6 +612,11 @@ console.log(`${glbPath}: ${(data.length / 1048576).toFixed(2)} MiB, ${totalTris}
   `${meshCount} meshes, ${totalVerts} welded vertices, ${decalCount} decal texture(s)` +
   (unit.clips ? `, ${skinned[0][1].bones.length} bones, ${unit.clips.length} animations` : ''));
 console.log(`godot/assets/${id}${role}.json: meta + export record`);
+// damaged, destroyed and half-built are files of their own
+if (!version && meta.versions) {
+  const {execFileSync} = await import('child_process');
+  for (const v of meta.versions) execFileSync(process.execPath, [process.argv[1], id, v], {stdio: 'inherit'});
+}
 // a mixed team is one file for each kind of soldier in it
 if (member === 1 && meta.roles) {
   const {execFileSync} = await import('child_process');

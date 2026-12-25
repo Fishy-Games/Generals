@@ -12,13 +12,15 @@ export const turn=(z=0,y=0,x=0)=>Q().setFromEuler(new THREE.Euler(x,y,z,'YZX'));
 export const BONES=[['Hips',null],['Spine','Hips'],['Chest','Spine'],['Neck','Chest'],['Head','Neck'],
   ...['Left','Right'].flatMap(s=>[[s+'Shoulder','Chest'],[s+'UpperArm',s+'Shoulder'],[s+'LowerArm',s+'UpperArm'],[s+'Hand',s+'LowerArm'],[s+'UpperLeg','Hips'],[s+'LowerLeg',s+'UpperLeg'],[s+'Foot',s+'LowerLeg']]),
   // carried weapons: the rifle rides in the right hand or hangs on its sling, the launcher rides on the back or the shoulder
-  ['Weapon','RightHand'],['Launcher','Chest']];
+  ['Weapon','RightHand'],['Launcher','Chest'],
+  // the left hand opens and closes: four fingers together, bent in two places, and the thumb. The right one has a trigger finger
+  ['LeftFingers','LeftHand'],['LeftFingertips','LeftFingers'],['LeftThumb','LeftHand'],['RightIndex','RightHand'],['RightIndexTip','RightIndex']];
 export const BONE=Object.fromEntries(BONES.map(([n],i)=>[n,i]));
 
 // ---------- skin: how strongly each bone pulls each vertex
 // parts: [[vertex count so far, tag], ...] from the unit; J: joint positions in the modelled pose
 export function skin(geo,parts,J){
-  const p=geo.attributes.position,n=p.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),j=Object.fromEntries(Object.entries(J).filter(([,a])=>Array.isArray(a)).map(([k,a])=>[k,v(a)])),P=V(),t=V(),d=V();
+  const p=geo.attributes.position,n=p.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),j=Object.fromEntries(Object.entries(J).filter(([,a])=>Array.isArray(a)).map(([k,a])=>[k,v(a)])),P=V(),t=V(),d=V(),rQ=J.unrifle?new THREE.Quaternion(...J.unrifle):null,rO=J.rifleAt?v(J.rifleAt):null;
   const near=(a,b)=>{d.copy(b).sub(a);const L=d.lengthSq(),u=max(0,min(1,t.copy(P).sub(a).dot(d)/L));return[t.copy(a).addScaledVector(d,u).distanceTo(P),u*Math.sqrt(L)]};
   const past=(k,a,c,w)=>{const A=k.clone().sub(a).normalize().add(c.clone().sub(k).normalize()).normalize();return ss(-w,w,t.copy(P).sub(k).dot(A))}; // 0 before the joint, 1 after it
   const leg=(s,o)=>{const h=j[s+'UpperLeg'],k=j[s+'LowerLeg'],a=j[s+'Foot'],w=past(k,h,a,.055);o[s+'UpperLeg']=1-w;o[s+'LowerLeg']=w;return o};
@@ -27,7 +29,14 @@ export function skin(geo,parts,J){
     boots(){const s=P.z<0?'Left':'Right',w=ss(.15,.225,P.y);return{[s+'Foot']:1-w,[s+'LowerLeg']:w}},
     legKit(){const s=P.z<0?'Left':'Right',k=j[s+'LowerLeg'];return k.distanceTo(P)<.11?{[s+'UpperLeg']:.5,[s+'LowerLeg']:.5}:leg(s,{})},
     holster:()=>({RightUpperLeg:1}),belt:()=>({Hips:1}),kit:()=>({Chest:1}),
-    hands(){const s=P.distanceTo(j.RightHand)<P.distanceTo(j.LeftHand)?'Right':'Left',h=j[s+'Hand'],e=j[s+'LowerArm'],w=ss(-.035,.012,t.copy(P).sub(h).dot(d.copy(h).sub(e).normalize()));return{[s+'Hand']:w,[s+'LowerArm']:1-w}},
+    hands(){// the right trigger finger reaches so far forward that it is nearer to the left wrist, so that one goes by its place on the rifle
+      const g=rQ&&P.clone().sub(rO).applyQuaternion(rQ),s=g&&g.z>.005&&g.x<.18||P.distanceTo(j.RightHand)<P.distanceTo(j.LeftHand)?'Right':'Left',h=j[s+'Hand'],e=j[s+'LowerArm'],w=ss(-.035,.012,t.copy(P).sub(h).dot(d.copy(h).sub(e).normalize()));
+      // fingers: worked out in the rifle's own frame, because the hands are modelled round it
+      if(J.unrifle&&w>.99){const f=g;
+        if(s==='Left'){const th=(1-ss(-.034,-.024,f.z))*ss(-.040,-.018,f.y)*ss(.246,.268,f.x);if(th>.01)return{LeftThumb:th,LeftHand:1-th};
+          const a=ss(-.004,.014,f.z)*ss(.235,.248,f.x),b2=a*ss(-.040,-.018,f.y)*ss(.020,.030,f.z);return{LeftHand:1-a,LeftFingers:a-b2,LeftFingertips:b2}}
+        const a=ss(-.004,.012,f.x)*ss(-.080,-.071,f.y),b2=a*ss(.034,.048,f.x);return{RightHand:1-a,RightIndex:a-b2,RightIndexTip:b2}}
+      return{[s+'Hand']:w,[s+'LowerArm']:1-w}},
     // the sling is sewn to the chest and pulled by the rifle at both ends
     sling(){const w=1-ss(.02,.26,min(P.distanceTo(j.sling0),P.distanceTo(j.sling1)));return{Weapon:w,Chest:1-w}},
     head(){const w=ss(-.075,.0,P.y-j.Head.y);return{Head:w,Neck:(1-w)*ss(-.15,-.09,P.y-j.Head.y),Chest:(1-w)*(1-ss(-.15,-.09,P.y-j.Head.y))}},
@@ -52,11 +61,12 @@ const bend=(a,c,l1,l2,pole)=>{const D=c.clone().sub(a),L=D.length(),d=min(L,(l1+
   return{mid:a.clone().addScaledVector(D,x).addScaledVector(o,h),end:a.clone().addScaledVector(D,d),miss:max(0,L-d)}};
 export class Poser{
   // J: joints of the modelled pose, plus butt (rifle stock), footYaw, magazine (centre of the magazine)
-  constructor(J){this.J=J;this.j=Object.fromEntries(Object.entries(J).filter(([,a])=>a.length===3).map(([k,a])=>[k,v(a)]));this.bones=BONES.map(([n])=>n);this.lim={};this.miss=0;const j=this.j;
+  constructor(J){this.J=J;this.j=Object.fromEntries(Object.entries(J).filter(([,a])=>a.length===3).map(([k,a])=>[k,v(a)]));this.Rq=J.unrifle?new THREE.Quaternion(...J.unrifle).invert():Q();this.bones=BONES.map(([n])=>n);this.lim={};this.miss=0;const j=this.j;
     for(const s of['Left','Right'])for(const[a,m,e]of[['UpperArm','LowerArm','Hand'],['UpperLeg','LowerLeg','Foot']]){const D=j[s+e].clone().sub(j[s+a]).normalize(),pole=j[s+m].clone().sub(j[s+a]);pole.addScaledVector(D,-pole.dot(D)).normalize();
       this.lim[s+a]={l1:j[s+a].distanceTo(j[s+m]),l2:j[s+m].distanceTo(j[s+e]),pole,f1:frame(j[s+m].clone().sub(j[s+a]),pole).invert(),f2:frame(j[s+e].clone().sub(j[s+m]),pole).invert()}}}
   // s: hips (position), hipsQ, spineQ, chestQ, neckQ, headQ, aimQ (rifle turn), butt (stock offset from its place in the shoulder),
   //    feet [{at,q,pole}], elbows [left,right], left {at,q} when that hand is off the rifle, mag {at} or null,
+  //    curl: how far the fingers are from their modelled grip, in radians {fingers, tips, thumb: opening the left hand, trigger: 0 to 1}, bolt: 0 closed, 1 all the way back
   //    right(w) {at,q} when that hand is off the rifle, launcher(w) {p,q} when it is off the back
   solve(s){const j=this.j,w={},put=(n,p,q)=>w[n]={p,q},from=(n,parent)=>j[n].clone().sub(j[parent]).applyQuaternion(w[parent].q).add(w[parent].p),I=Q();
     put('Hips',v(s.hips),s.hipsQ||I);put('Spine',from('Spine','Hips'),s.spineQ||I);put('Chest',from('Chest','Spine'),s.chestQ||I);put('Neck',from('Neck','Chest'),s.neckQ||I);put('Head',from('Head','Neck'),s.headQ||I);
@@ -70,9 +80,13 @@ export class Poser{
     w.Weapon=rh?{p:on(j.RightHand),q:A}:w.RightHand;if(j.Launcher)w.Launcher=s.launcher?.(w)||{p:from('Launcher','Chest'),q:C};else w.Launcher={p:w.Chest.p.clone(),q:C};
     const l=s.left?.(on,w,A);limb('Left','UpperArm','LowerArm','Hand',l?l.at:on(j.LeftHand),l?.q||A,pole('Left',0));
     ['Left','Right'].forEach((S,i)=>{const f=s.feet[i];put(S+'UpperLeg',from(S+'UpperLeg','Hips'),I);limb(S,'UpperLeg','LowerLeg','Foot',v(f.at),f.q,v(f.pole).normalize())});
+    // a finger turns about a line that belongs to the rifle's frame: a, in radians
+    const c={...s.curl,...l?.curl,...rh?.curl},R=this.Rq,bendAt=(n,p,a,x,y,z)=>put(n,from(n,p),w[p].q.clone().multiply(R).multiply(turn(z*a,y*a,x*a)).multiply(R.clone().invert()));
+    bendAt('LeftFingers','LeftHand',c.fingers||0,1,0,0);bendAt('LeftFingertips','LeftFingers',c.tips||0,1,0,0);bendAt('LeftThumb','LeftHand',c.thumb||0,0,1,0);bendAt('RightIndex','RightHand',(c.trigger||0)*.12,0,1,0);bendAt('RightIndexTip','RightIndex',(c.trigger||0)*1.05,0,1,0);
     this.w0=w.Weapon;const out={'Hips.position':w.Hips.p.toArray()};BONES.forEach(([n,p])=>out[n+'.quaternion']=(p?w[p].q.clone().invert().multiply(w[n].q):w[n].q.clone()).normalize().toArray());
     const local=(n,p)=>out[n+'.position']=w[n].p.clone().sub(w[p].p).applyQuaternion(w[p].q.clone().invert()).toArray();local('Weapon','RightHand');local('Launcher','Chest');
-    out['magazine.position']=l?.mag?l.mag.toArray():[0,0,0];out['magazine.scale']=l?.hide?[.001,.001,.001]:[1,1,1];const B=this.J.bipod;if(B){const a=(s.bipod||0)*this.legs(B),k=mix(B.fold||1,1,s.bipod||0),w=mix(.34,1,s.bipod||0);out['bipod.quaternion']=this.legTurn(B,a).toArray();out['bipod.scale']=[k,k,w]}
+    out['magazine.position']=l?.mag?l.mag.toArray():[0,0,0];if(this.J.works){out['magazine.quaternion']=(l?.magQ||I).toArray();const k=s.bolt||0,B=this.J.works.bolt;out['bolt.position']=v(B.at).add(V(-(B.slide||0)*k,0,0)).applyQuaternion(R).add(v(this.J.rifleAt)).toArray();out['bolt.scale']=[max(.02,1-(B.hide||0)*k),1,1]}
+    out['magazine.scale']=l?.hide?[.001,.001,.001]:[1,1,1];const B=this.J.bipod;if(B){const a=(s.bipod||0)*this.legs(B),k=mix(B.fold||1,1,s.bipod||0),w=mix(.34,1,s.bipod||0);out['bipod.quaternion']=this.legTurn(B,a).toArray();out['bipod.scale']=[k,k,w]}
     if(this.J.launcher?.tripod){const k=max(.001,s.tripod||0);out['tripod.scale']=[k,k,k]}this.w=w;return out}
   // a bipod swings on its hinge until its feet touch the ground. legs: how far that is in the pose just solved
   legTurn(B,a){const q=new THREE.Quaternion(...B.q);return q.clone().multiply(turn(a*B.way)).multiply(q.invert())}
@@ -101,9 +115,13 @@ export const CLIPS={aim:{loop:1},idle:{loop:1},
   // riding: ducked, with high steps, up a ramp and through a low door. Then sitting on the bench, rifle between the knees with its muzzle down
   board:{loop:1,speed:1.6},sit:{loop:1},
   // machine gunners: long bursts from the ground with the gun on its bipod
-  suppress:{loop:1}};
+  suppress:{loop:1},
+  // people who work in a building, such as the mechanics of a repair bay. Only for soldiers that name them in dress(): see core/mechanics.js.
+  // walking with a tool in both hands and with empty hands, standing with empty hands, a power wrench low on a wheel, a torch and a fuel nozzle at a vehicle's side
+  stroll:{loop:1,speed:1.6},walk_free:{loop:1,speed:1.6},rest:{loop:1},wrench:{loop:1},weld:{loop:1},refuel:{loop:1}};
+export const TRADES=['stroll','walk_free','rest','wrench','weld','refuel'];
 // the movements a soldier has: the rocket ones need a launcher, work needs a tool, suppress needs a bipod
-export const clipNames=u=>Object.keys(CLIPS).filter(n=>(u.launcher||!n.startsWith('rocket'))&&(u.tool||n!=='work')&&(u.bipod||n!=='suppress'));
+export const clipNames=u=>Object.keys(CLIPS).filter(n=>(u.launcher||!n.startsWith('rocket'))&&(u.tool||n!=='work')&&(u.bipod||n!=='suppress')&&!TRADES.includes(n));
 const DIR={forward:[1,0],back:[-1,0],left:[0,-1],right:[0,1]};
 export function soldierClips(P){
   const j=P.j,fy=P.J.footYaw,foot=(i,y=0,p=0)=>turn(p,y).multiply(turn(0,-fy[i])),stand=(i,dy=0)=>({at:[j[S[i]+'Foot'].x,j[S[i]+'Foot'].y+dy,j[S[i]+'Foot'].z],q:turn(0,0),pole:P.lim[S[i]+'UpperLeg'].pole.toArray()}),S=['Left','Right'];
@@ -133,7 +151,8 @@ export function soldierClips(P){
     return{hips:[-.455,.238,0],hipsQ:turn(-1.47),spineQ:turn(-1.47),chestQ:turn(-1.46+.008*b,.05),neckQ:turn(-1.50-.05*k),headQ:turn(-1.30-.07*k,.0,.16),aimQ:turn(-.02,-.12,1.25),buttQ:turn(-1.0),butt:[.02,-.115,.05],
       elbows:[[-.1,.15,-1],[-.3,.05,1]],left:(on,w)=>({at:v([-.030,.170-.012*k,-.070]).applyQuaternion(w.Head.q).add(w.Head.p),q:turn(-.35,-.75,1.15)}),
       feet:[0,1].map(i=>{const z=i?1:-1;return{at:[-1.30,.115,z*.20],q:foot(i,z*-.95,-1.45),pole:[.1,-.1,z]}})}};
-  const add=(n,dur,fn)=>out.push(Object.assign(P.bake(n,dur,!!CLIPS[n].loop,fn),{}));
+  // a unit that names its movements gets only those
+  const only=P.J.only,add=(n,dur,fn,fps)=>{if(only?only.includes(n):!TRADES.includes(n))out.push(P.bake(n,dur,!!CLIPS[n].loop,fn,fps))};
   add('aim',3.2,aim);add('idle',7,idle);
   for(const k in DIR){const d=DIR[k],side=!!d[1];
     let v0=CLIPS['walk_'+k].speed,o={L:side?1.02:1.10,duty:.60,max:.66,hip:.868,lean:.05};add('walk_'+k,o.L/v0,gait(d,v0,o));
@@ -151,7 +170,37 @@ export function soldierClips(P){
     tuck={...dip(.0,.8),hips:[0,H[1],0],butt:[0,-.01,0],feet:[{at:[.16,.33,-.12],q:foot(0,.05,-.18),pole:[1,.1,-.1]},{at:[-.16,.30,.13],q:foot(1,-.2,-.5),pole:[1,0,.25]}]},pre={...base,hips:[.0,H[1]-.01,0],feet:[{at:[.13,.12,-.13],q:foot(0,.05,.06),pole:[1,0,-.1]},{at:[-.12,.12,.14],q:foot(1,-.3,.0),pole:[1,0,.25]}]};
   const J=[[0,base],[.12,dip(.15,1)],[.2,off],[.44,tuck],[.78,pre],[.806,pre],[.90,dip(.17,1.1)],[1.2,base]];
   add('jump',1.2,t=>{t*=1.2;let i=0;while(i<J.length-2&&t>J[i+1][0])i++;return blend(J[i][1],J[i+1][1],ss(J[i][0],J[i+1][0],t))});
-  add('fire',.12,t=>{const k=t<.18?t/.18:(1-(t-.18)/.82)**2,a=aim(0);return{...a,chestQ:turn(.010*k),headQ:turn(.004*k),aimQ:turn(.013*k,-.004*k),butt:[-.013*k,.002*k,0]}});
+  add('fire',.12,t=>{const k=t<.18?t/.18:(1-(t-.18)/.82)**2,a=aim(0);return{...a,curl:{trigger:1},bolt:ss(0,.28,t)*(1-ss(.36,.72,t)),chestQ:turn(.010*k),headQ:turn(.004*k),aimQ:turn(.013*k,-.004*k),butt:[-.013*k,.002*k,0]}},100);
+  // a hand somewhere else on the weapon: the hand's own point c goes to point p, turned by q. All three in the rifle's frame
+  const Rq=P.Rq,R0=P.J.rifleAt&&v(P.J.rifleAt),spotOn=(hand,c,p,q)=>{const m=Rq.clone().multiply(q).multiply(Rq.clone().invert()),h=j[hand].clone().sub(R0).applyQuaternion(Rq.clone().invert()).sub(v(c)).applyQuaternion(q).add(v(p));return{at:h.applyQuaternion(Rq).add(R0),q:m}};
+  // positions along a time line: [[time, name], ...]. Gives the two it is between, and how far
+  const between=(S,t)=>{let i=0;while(i<S.length-2&&t>S[i+1][0])i++;return[S[i][1],S[i+1][1],ss(S[i][0],S[i+1][0],t)]};
+  const K=P.J.works;
+  if(K){
+    // reload after the last round, true to the weapon. The rifle comes up in front of the face, where the soldier can see the magazine well.
+    // catch: the bolt has stayed open, and the left hand slaps the catch on the left side to close it.
+    // handle: the magazine rocks in on its front edge, then the right hand pulls the charging handle on the right side and lets go
+    const pull=K.reload==='handle',D=pull?3.2:2.6,M=K.mag,side=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))),C=[.290,-.020,.002],
+      hold=(x,y,z,tip=0)=>spotOn('LeftHand',C,[M[0]+x,M[1]+y,M[2]+z],turn(tip).multiply(side)),
+      T=pull?{open:.09,grab:.13,rock:.18,out:.24,away:.31,back:.42,near:.50,seat:.56,lock:.60,home:.70}:{open:.10,grab:.15,rock:.17,out:.24,away:.32,back:.46,near:.56,seat:.63,lock:.65,home:.86};
+    const set={grip:{at:j.LeftHand,q:Q()},beside:hold(0,-.015,-.07),mag:hold(0,0,0),rocked:pull?hold(.045,.012,0,.42):hold(-.002,-.012,0),out:hold(pull?.05:-.02,-.13,-.03,pull?.35:-.10),low:hold(-.05,-.24,-.10,.1),
+      under:hold(pull?.05:-.012,-.10,-.015,pull?.35:-.06),catch:spotOn('LeftHand',[.290,-.036,.012],[.052,-.030,-.026],turn(.45).multiply(side)),near:spotOn('LeftHand',[.290,-.036,.012],[.060,-.040,-.075],turn(.40).multiply(side))};
+    const S=[[0,'grip'],[T.open,'beside'],[T.grab,'mag'],[T.rock,'rocked'],[T.out,'out'],[T.away,'low'],[T.away+.06,'pouch'],[T.back-.04,'pouch'],[T.near-.01,'low2'],[T.near+.03,'under'],[T.seat,'rocked'],[T.lock,'mag'],[T.lock+.03,'mag'],...pull?[[T.home-.02,'beside2'],[T.home,'grip'],[1,'grip']]:[[.725,'near'],[.755,'catch'],[.775,'catch'],[.80,'near2'],[T.home+.04,'grip'],[1,'grip']]];
+    // how open the hand is: 0 round the handguard, 1 flat. Round the magazine it is a little wider than round the handguard
+    const O=[[0,0],[.03,.75],[T.open,.8],[T.grab,.16],[T.away+.05,.16],[T.away+.08,.8],[T.back-.06,.7],[T.back-.02,.16],[T.lock+.02,.16],[T.lock+.045,.8],...pull?[[T.home-.03,.8],[T.home,0],[1,0]]:[[.735,.95],[.775,.95],[T.home,.7],[T.home+.04,0],[1,0]]],wide=t=>{const[a,b,k]=between(O,t);return mix(a,b,k)};
+    const H=K.handle&&spotOn('RightHand',[.004,-.108,-.024],K.handle,turn(.30,.10,-.62)),pulled=t=>pull?ss(.80,.855,t)*(1-ss(.865,.885,t)):1-ss(.752,.768,t);
+    const marks=pull?{magOut:T.rock,magIn:T.lock,bolt:.82}:{magOut:T.rock,magIn:T.seat,bolt:.755};
+    add('reload',D,t=>{const c=ss(0,.11,t)*(1-ss(.90,1,t)),hit=x=>Math.exp(-(((t-x)/.012)**2)),jolt=.035*hit(T.seat+.004)+(pull?-.03*hit(.86):.02*hit(.755)),a=aim(0),work=pull?ss(.70,.77,t)*(1-ss(.89,.97,t)):0;
+      return{...a,chestQ:turn(-.03*c),neckQ:turn(-.08*c),headQ:turn(-.26*c,-.04*c),aimQ:turn((.34-.04*work)*c+jolt,(.24+.12*work)*c,(.62-.72*work)*c),butt:[(.075-.045*work)*c,(.045-.060*work)*c,(.045-.045*work)*c],bolt:pulled(t),curl:{trigger:work},elbows:[c>.02?[.1-.5*c,-1,-.42-.5*c]:null,work>0?[-.5,-1,.7]:null],
+        right:work>0?(w,on,A)=>{const p=on(j.RightHand),h=H.at.clone().add(V(-K.bolt.slide*ss(.80,.855,t)-.03*ss(.86,.90,t),0,0).applyQuaternion(Rq)),k=work;return{at:p.lerp(on(h),k).add(V(0,.02*sin(k*PI),.075*sin(k*PI))),q:A.clone().multiply(Q().slerp(H.q,k))}}:null,
+        left:(on,w,A)=>{const e={at:V(),q:Q()},pouch={at:j.pouch.clone().sub(j.Chest).applyQuaternion(w.Chest.q).add(w.Chest.p),q:w.Chest.q.clone().multiply(Rq).multiply(turn(-.5,.5,.25)).multiply(side).multiply(Rq.clone().invert())};
+          const get=n=>{n=n.replace('2','');return n==='pouch'?pouch:{at:on(set[n].at),q:A.clone().multiply(set[n].q)}},[x,y,k]=between(S,t),p=get(x),q=get(y);e.at.copy(p.at).lerp(q.at,k);e.q.copy(p.q).slerp(q.q,k);
+          const u=wide(t),o={at:e.at,q:e.q,curl:{fingers:.62*u,tips:1.05*u,thumb:.55*u}};
+          // the magazine goes wherever the hand that holds it goes
+          if(t>T.grab&&t<T.lock){const Ai=A.clone().invert(),q1=Ai.clone().multiply(e.q),m=q1.clone().multiply(set.mag.q.clone().invert()),a1=e.at.clone().sub(on(V())).applyQuaternion(Ai);o.magQ=m;o.mag=a1.sub(set.mag.at.clone().applyQuaternion(m))}
+          o.hide=t>T.away+.055&&t<T.back-.035;return o}}});
+    out[out.length-1].userData.marks=marks}
+  else{
   // reload: rifle canted in, left hand strips the magazine, drops it, fetches a new one from the chest, seats it, slaps the bolt catch
   const well=j.magazine.clone().add(V(-.035,-.115,-.040)),bolt=j.magazine.clone().add(V(-.095,.115,-.075)),steps=[[0,'grip'],[.13,'well'],[.21,'well'],[.29,'low'],[.40,'pouch'],[.48,'pouch'],[.62,'under'],[.70,'well'],[.75,'well'],[.83,'bolt'],[.87,'bolt'],[1,'grip']];
   add('reload',2.2,t=>{const c=ss(0,.12,t)*(1-ss(.86,1,t)),slap=.03*Math.exp(-(((t-.71)/.02)**2)),a=aim(0);
@@ -160,7 +209,7 @@ export function soldierClips(P){
           pouch:()=>j.pouch.clone().sub(j.Chest).applyQuaternion(w.Chest.q).add(w.Chest.p)};
         let i=0;while(i<steps.length-2&&t>steps[i+1][0])i++;const k=ss(steps[i][0],steps[i+1][0],t),at=spot[steps[i][1]]().lerp(spot[steps[i+1][1]](),k);
         const palm=ss(.05,.13,t)*(1-ss(.90,1,t)),q=A.clone().multiply(turn(-.10*palm,.15*palm,.30*palm)),held=t>.19&&t<.72,mag=held?at.clone().sub(on(well)).applyQuaternion(A.clone().invert()):null;
-        return{at,q,mag,hide:t>.40&&t<.47}}}});
+        return{at,q,mag,hide:t>.40&&t<.47}}}});}
   // death: knees go, falls onto the back
   const down={hips:[-.36,.262,.03],hipsQ:turn(1.30,.10),spineQ:turn(1.18,.12),chestQ:turn(1.05,.16,.05),neckQ:turn(1.10,.30),headQ:turn(1.22,.55),aimQ:turn(-.13,.42,-.9),butt:[-.02,.05,-.05],feet:[{at:[.33,.115,-.24],q:foot(0,.35,1.15),pole:[.35,1,-.55]},{at:[.42,.125,.22],q:foot(1,-.45,1.25),pole:[.25,1,.8]}]},
     knees={hips:[-.12,.56,.02],hipsQ:turn(.16,.05),spineQ:turn(.10,.10),chestQ:turn(.02,.14,.06),neckQ:turn(-.15),headQ:turn(-.35,.1),aimQ:turn(-.35,.35),butt:[0,-.06,0],feet:[{at:[.24,.10,-.15],q:foot(0,.15,.0),pole:[1,.3,-.35]},{at:[-.14,.12,.17],q:foot(1,-.55,-.25),pole:[1,.2,.7]}]},
@@ -195,6 +244,22 @@ export function soldierClips(P){
   const ready=G.tripod?t=>crew({low:ss(0,.24,t),grab:ss(.06,.28,t),up:ss(.30,.76,t),kneel:ss(.38,.74,t),ctrl:ss(.72,.92,t),fore:ss(.70,.97,t)}):t=>rocket({low:ss(0,.34,t),grab:ss(.10,.40,t),up:ss(.42,.84,t),fore:ss(.46,.94,t)});
   const long=G.tripod?2.8:1.6,hold0=G.tripod?crew:rocket;add('rocket_ready',long,ready);add('rocket_aim',3.2,t=>hold0({b:breathe(t)}));
   add('rocket_fire',.7,t=>hold0({kick:t<.07?t/.07:(1-(t-.07)/.93)**3}));add('rocket_stow',long,t=>ready(1-t))}
+  if(only?.some(n=>TRADES.includes(n))){
+    // an arm that hangs beside the body: swing forward (radians), how far the elbow is bent. The hand turns with the forearm, its palm to the thigh
+    const hang1=(S,sw,b)=>w=>{const z=S==='Left'?-1:1,p=w[S+'UpperArm'].p,at=p.clone().add(V(.02+.50*sin(sw)+.05*b,-.50*cos(sw)+.09*b,z*.055)),fore=j[S+'Hand'].clone().sub(j[S+'LowerArm']).normalize(),dir=V(sin(sw)+.30+b,-cos(sw),-z*.06).normalize(),q=Q().setFromUnitVectors(fore,dir);
+      if(z<0)q.premultiply(Q().setFromAxisAngle(dir,1.15));return{at,q,curl:z<0?{fingers:.35,tips:.45,thumb:.3}:{}}};
+    const free=(p,sw,b)=>({...p,right:hang1('Right',-sw,b),left:(on,w)=>hang1('Left',sw,b)(w),elbows:[[-1,-.1,-.35],[-1,-.1,.35]],aimQ:LOW});
+    const o={L:1.16,duty:.60,max:.68,hip:.868,lean:.05,low:1},step=gait([1,0],1.6,o);
+    add('stroll',o.L/1.6,step);add('walk_free',o.L/1.6,t=>free(step(t),-.42*cos(t*TAU),.16));
+    add('rest',6,t=>{const b=breathe(t*2);return free({hips:[H[0]-.02,H[1]-.002+.002*b,H[2]+.010*breathe(t)],spineQ:turn(.05),chestQ:turn(.08+.006*b),neckQ:turn(.05,.08*breathe(t)),headQ:turn(-.03,.22*breathe(t)),feet:[stand(0),stand(1)]},.02*b,.10)});
+    // three wheel nuts, one after the other: set the wrench on, a burst that shakes it, off again
+    add('wrench',6,t=>{const n=3,k=fr(t*n),i=Math.floor(t*n)%n,a=crouch(0),spot=[[0,0],[.17,.06],[.05,.20]],go=ss(0,.24,k),p=[0,1].map(e=>mix(spot[(i+n-1)%n][e],spot[i][e],go)),off=.09*sin(go*PI),on=ss(.26,.32,k)*(1-ss(.84,.92,k)),q=on*sin(t*6*TAU*9);
+      return{...a,hips:[-.06,.52,.02],spineQ:turn(-.26,.03),chestQ:turn(-.36,.05+.10*p[0]),neckQ:turn(-.26),headQ:turn(-.24,.05),aimQ:turn(-.10+.004*q,.0),butt:[-.15-off,-.27+p[1]+.003*q,-.03-p[0]*.6],curl:{trigger:on},elbows:[[-.2,-1,-.6],[-.55,-.7,.8]]}});
+    // a slow bead along a seam, and a pause to look at it
+    add('weld',8,t=>{const back=ss(.80,.86,t)*(1-ss(.94,1,t)),x=t<.80?t/.8:1-ss(.84,.98,t),a=aim(0),s=sin(t*TAU*7);
+      return{...a,hips:[H[0]+.02,H[1]-.035,H[2]],hipsQ:turn(-.05),spineQ:turn(-.12),chestQ:turn(-.17+.03*back,.04-.10*x),neckQ:turn(-.12),headQ:turn(-.20+.06*back,.02,.05*back),aimQ:turn(-.12,.02),butt:[-.11-.08*back,-.13+.006*s,-.09+.14*x],elbows:[[-.1,-1,-.5],[-.45,-1,.7]],curl:{trigger:1-back}}});
+    // the coupling is on and the fuel runs: he holds it still, shifts his weight and looks round
+    add('refuel',7,t=>{const b=breathe(t*2),l=breathe(t),a=aim(0);return{...a,hips:[H[0],H[1]-.012,H[2]+.018*l],hipsQ:turn(-.02,0,.014*l),spineQ:turn(-.03),chestQ:turn(-.04+.005*b,.02*l),neckQ:turn(-.04,.10*l),headQ:turn(-.12+.05*breathe(t+.3),.34*breathe(t+.1)),aimQ:turn(-.03),butt:[-.06,-.245,-.03],elbows:[[-.1,-1,-.45],[-.6,-1,.6]],curl:{trigger:1}}})}
   if(P.J.tool){const Rq=new THREE.Quaternion(...P.J.tool.rifleQ).invert();add('work',4,t=>{const s=sin(t*TAU*2),c=sin(t*TAU),a=crouch(0),grip=(g,C,at,tq)=>({at:v(g).sub(C).applyQuaternion(tq).add(v(at)),q:tq.clone().multiply(Rq)});
     return{...a,hips:[-.05,.51,.02],spineQ:turn(-.30),chestQ:turn(-.42+.02*s,.05*c),neckQ:turn(-.42),headQ:turn(-.30+.03*c,.10*c),aimQ:flat,butt:hang,elbows:[[-.2,-1,-.6],[-.3,-1,.7]],
       right:()=>grip(P.J.tool.gripR,C1,[.52+.025*s,.60+.03*s,.10+.02*c],turn(-.55+.25*s,.25)),left:()=>grip(P.J.tool.gripL,C0,[.55,.50+.008*c,-.09],turn(-.35,-.55,-.5))}})}

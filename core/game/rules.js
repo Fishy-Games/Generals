@@ -75,6 +75,27 @@ export const TYPES = {
     good: 'Tanks and vehicles',
     weak: 'Rifle squads and carriers',
   },
+  // heals soldiers near it: the heals entry in its numbers, and heal.js
+  medic: {
+    name: ['Combat Medics', 'Field Medics'],
+    ids: ['combat-medic', 'field-medic'],
+    role: 'Medics',
+    sign: 'medic',
+    move: 'soldier',
+    radius: 2.6,
+    good: '',
+    weak: 'Everything that shoots',
+  },
+  mg: {
+    name: ['M249 Team', 'PKP Team'],
+    ids: ['m249-team', 'pkp-team'],
+    role: 'Machine gun team',
+    sign: 'mg',
+    move: 'soldier',
+    radius: 2.6,
+    good: 'Pinning soldiers down',
+    weak: 'Vehicles, and more than one squad',
+  },
   // planes. They live in the hangars of an airfield and never stop in the air: planes.js
   jet: {
     name: ['F-22 Raptor', 'Su-57'],
@@ -118,7 +139,7 @@ export const TYPES = {
     works: true,
     move: 'vehicle',
     radius: 4,
-    good: 'Bringing supplies home',
+    good: 'Bringing supplies home. With a load it can also follow the army, rearm it and repair vehicles',
     weak: "Everything. It can't fight",
   },
   // made at the war factory. becomes: the building it unpacks into, once
@@ -173,7 +194,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'flags'],
+    makes: ['squad', 'rocket', 'medic', 'mg', 'flags', 'rockets'],
     door: [
       [7, 0],
       [7, 0],
@@ -211,6 +232,18 @@ export const TYPES = {
     ],
     front: 20,
     back: 14,
+  },
+  // door: the doorway squads walk through, on the plan in unit.js
+  hospital: {
+    ...house('Field Hospital', 'hospital', 'hospital', [21, 19]),
+    role: 'Heals soldiers',
+    needs: ['barracks'],
+    makes: [],
+    one: true,
+    door: [
+      [6.7, -1.6],
+      [3.3, -1.6],
+    ],
   },
   // sends: what it sends up. one: a side can have only one
   radar: {
@@ -259,7 +292,10 @@ export const MONEY = {},
   HIT = {},
   REARM = {},
   MEND = {},
+  HOSPITAL = {},
+  AID = {},
   SPY = {},
+  PIN = {},
   LEVELS = {},
   SPECS = [{}, {}];
 export let ROAD = 1,
@@ -282,7 +318,10 @@ export function retune(changes) {
     [HIT, G.hit],
     [REARM, G.rearm],
     [MEND, G.repair],
+    [HOSPITAL, G.hospital],
+    [AID, G.aid],
     [SPY, G.drone],
+    [PIN, G.pin],
     [LEVELS, G.levels],
   ])
     Object.assign(a, b);

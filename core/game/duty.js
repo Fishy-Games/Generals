@@ -106,7 +106,8 @@ export function duty(m, u) {
   // an enemy near what it guards, which it can hurt but can't reach from here
   let foe = null,
     far = LEASH;
-  if (!u.target)
+  if (!u.target && !T.heals)
+    // medics stay with what they guard
     for (const t of m.units) {
       if (t.side === u.side || t.in || !alive(t) || !visible(m, t, u.side) || spec(t).house) continue;
       const d = hypot(t.x - o.cx, t.z - o.cz);
@@ -122,7 +123,11 @@ export function duty(m, u) {
         : m.nav.near(T.move, ...post(o, of, T), u.x, u.z),
     d = hypot(x - u.x, z - u.z),
     moved = o.x === undefined ? 99 : hypot(x - o.x, z - o.z);
-  if (d > (foe ? 15 : T.move === 'air' ? 14 : 8) && ((!u.path && m.t - (u.asked ?? -9) > 1) || moved > 10))
+  // a medic stays close enough to heal
+  if (
+    d > (foe ? 15 : T.move === 'air' ? 14 : T.heals ? 4 : 8) &&
+    ((!u.path && m.t - (u.asked ?? -9) > 1) || moved > 10)
+  )
     seek(m, u, x, z);
   else if (d < 3) u.path = null;
 }

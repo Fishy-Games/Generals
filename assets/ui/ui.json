@@ -366,7 +366,15 @@
       "ac-130.webp",
       "tu-95.webp",
       "usa-airfield.webp",
-      "russia-airfield.webp"
+      "russia-airfield.webp",
+      "combat-medic.webp",
+      "field-medic.webp",
+      "usa-hospital.webp",
+      "russia-hospital.webp",
+      "m249-team.webp",
+      "pkp-team.webp",
+      "rockets-usa.webp",
+      "rockets-russia.webp"
     ]
   }
 }
