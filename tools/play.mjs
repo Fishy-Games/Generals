@@ -2,7 +2,7 @@
 //   npm run play              all pages
 //   npm run play -- wiki      only pages whose name has this in it
 // PICTURES=folder keeps a picture of each. CHROME=/path uses that browser. SKIP=name leaves that one page out
-import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing} from './speed.mjs';
+import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';
 const only=process.argv[2]||'',out=process.env.PICTURES,TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg'};
 const srv=http.createServer((q,s)=>{const f='.'+path.posix.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/,'/index.html');if(f.includes('..')||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});s.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),home=`http://127.0.0.1:${srv.address().port}/`;let bad=0,visited=0;if(out)fs.mkdirSync(out,{recursive:true});
@@ -28,4 +28,4 @@ for(const[n,s]of[['phone',PHONE],['desk',DESK]]){
 // 100 units against 100: the count of triangles and draw calls must not get worse
 await visit('speed limit','play.html?high&still',{width:1440,height:900},speed,noDrawing);
 await visit('viewer','?still=1&unit=m1a2-abrams',DESK,async p=>{await p.waitForFunction(()=>window.ready);return''});
-await b.close();srv.close();if(!visited){bad++;console.log(`FAIL no page has "${only}" in its name`)}process.exit(bad?1:0);
+await b.close();srv.close();if(!visited){bad++;console.log(`FAIL no page has "${only}" in its name`)}last.forEach(l=>console.log(l));process.exit(bad?1:0);
