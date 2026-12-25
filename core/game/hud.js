@@ -11,6 +11,7 @@ import { locked } from './kit.js';
 import { riders } from './cabin.js';
 import { patients } from './heal.js';
 import { loaded } from './aid.js';
+import { crew } from './works.js';
 import { reach as range, away } from './ballistics.js';
 import { reaches } from './airsite.js';
 import { CLEAR, MONEY } from './rules.js';
@@ -766,8 +767,9 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     fg.globalCompositeOperation = 'destination-out';
     for (const u of match.units)
       if (u.side === side && alive(u) && !u.in) {
+        const eyes = (spec(u).garrison && crew(match, u)) || u; // a manned building sees as its soldiers do
         fg.beginPath();
-        fg.arc(on(u.x), on(u.z), (spec(u).sight / SIZE) * M, 0, 7);
+        fg.arc(on(u.x), on(u.z), ((spec(eyes).sight * (eyes.reach || 1)) / SIZE) * M, 0, 7);
         fg.fill();
       }
     mg.drawImage(fog, 0, 0);

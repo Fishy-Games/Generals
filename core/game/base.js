@@ -1,5 +1,6 @@
 // Money and bases: supply caches, oil wells, trucks, putting up buildings, power, and making units in them. Only numbers, no drawing.
 // match.js runs it. Orders come in through match.js too.
+import { empty } from './works.js';
 import { TYPES, SPECS, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK, DT } from './rules.js';
 import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
@@ -119,7 +120,7 @@ export function fits(m, side, type, x, z, turn) {
     back = T.back || 0,
     mine = plot(x, z, turn, T.house, front, back);
   for (const h of m.units) {
-    if (!spec(h).house || (!alive(h) && m.t - h.died > 30)) continue;
+    if (!spec(h).house || (!alive(h) && m.t - h.died > (spec(h).rubble ?? 30))) continue;
     const d = hypot(h.x - x, h.z - z);
     if (
       d < 60 + T.radius + spec(h).radius &&
@@ -155,7 +156,7 @@ export function fits(m, side, type, x, z, turn) {
           why = m.ground(...p);
         if (why) return why;
         if (!b && (!m.nav.free('vehicle', ...p) || m.nav.pocket('vehicle', ...p)))
-          return 'Vehicles need room to drive in and out';
+          return T.garrison ? 'Soldiers need room to get in behind it' : 'Vehicles need room to drive in and out';
       }
   if (hi - lo > (T.rough || 1.3)) return 'The ground is too uneven';
   for (const u of m.units)
@@ -242,16 +243,16 @@ export function hear(m, o) {
       return true;
     },
     pick = t =>
-      // whoever is inside a vehicle or a hospital takes no orders
+      // whoever is inside a vehicle or a building, or on the way in, takes no orders
       (o.ids || [])
         .map(i => m.byId.get(i))
-        .filter(u => u && u.side === o.side && alive(u) && !u.in && (!t || u.type === t));
+        .filter(u => u && u.side === o.side && alive(u) && !u.in && !u.boarding && (!t || u.type === t));
   if (o.kind === 'build') {
     const T = spec(o);
     if (!T?.house || ![o.x, o.z, o.turn].every(Number.isFinite)) return true;
     let us = pick('engineer');
     if (!us.length) {
-      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u) && !u.in),
+      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u) && !u.in && !u.boarding),
         free = all.filter(u => u.order.kind === 'idle');
       us = (free.length ? free : all)
         .sort((a, b) => hypot(a.x - o.x, a.z - o.z) - hypot(b.x - o.x, b.z - o.z) || a.id - b.id)
@@ -337,6 +338,7 @@ export function hear(m, o) {
       h.sold = true;
       h.order = { kind: 'dead' };
       m.nav.open(h.id);
+      if (spec(h).garrison) empty(m, h); // the soldiers inside are let out unhurt
       m.events.push({ kind: 'sold', id: h.id });
     }
     return true;
@@ -350,7 +352,7 @@ export function run(m) {
   for (const u of m.units)
     if (spec(u).house) {
       if (alive(u)) all[u.side].push(u);
-      else if (!u.sold && !u.gone && m.t - u.died > 30) {
+      else if (!u.sold && !u.gone && m.t - u.died > (spec(u).rubble ?? 30)) {
         u.gone = true;
         m.nav.open(u.id);
       }
@@ -665,5 +667,5 @@ function toil(m, u) {
   h.shift = m.tick;
   const k = first ? 1 : 0.5;
   if (!done(h)) rise(m, h, (DT * k) / T.time);
-  else h.health = min(T.health, h.health + (DT * k * T.health) / (T.health > 4500 ? 120 : 80));
+  else h.health = min(T.health, h.health + (DT * k * T.health) / (T.mend ?? (T.health > 4500 ? 120 : 80)));
 }

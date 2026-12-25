@@ -11,6 +11,7 @@ import { alive, out, men, wreck } from './match.js';
 import { part, skin } from './zones.js';
 import { through } from './research.js';
 import { pinning, suppress } from './pin.js';
+import { spill } from './works.js';
 const { hypot, cos, sin, min, max, floor, PI } = Math;
 const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
@@ -24,12 +25,19 @@ export const harm = (u, w, t) => {
 };
 export const guided = w => w.kind === 'missile';
 export const pull = w => (w.velocity ** 2 * sin((2 * (RAISE[w.kind] || 5) * PI) / 180)) / w.range;
-// metres from a unit to what it shoots at: the near side of a building
-export const away = (u, t) => max(0, hypot(t.x - u.x, t.z - u.z) - (spec(t).house ? spec(t).radius : 0));
+// metres from a unit to what it shoots at: the near side of a building. Soldiers in a building, and its gun, also measure
+// from its near wall (u.post: the building they are in), so whatever can shoot at them can be shot back at
+export const away = (u, t) => {
+  const a = u.post || u;
+  return max(
+    0,
+    hypot(t.x - a.x, t.z - a.z) - (spec(t).house ? spec(t).radius : 0) - (spec(a).garrison ? spec(a).radius : 0),
+  );
+};
 const air = u => spec(u).move === 'air',
   tallness = u => (spec(u).house ? 7 : air(u) ? 3 : spec(u).move === 'soldier' ? 1.8 : 2.8),
   foot = (m, u) => m.height(u.x, u.z) + (air(u) ? u.alt : 0),
-  muzzle = u => (spec(u).house ? 7 : air(u) ? 1 : spec(u).move === 'soldier' ? 1.5 : 2.2);
+  muzzle = u => u.up ?? spec(u).up ?? (spec(u).house ? 7 : air(u) ? 1 : spec(u).move === 'soldier' ? 1.5 : 2.2);
 // how likely a shot is to be aimed well. It falls off over the second half of the range
 export const aim = (w, t, d) =>
   spec(t).house
@@ -40,7 +48,7 @@ export const aim = (w, t, d) =>
 export function launch(m, u, t, i, some, wait) {
   const w = spec(u).weapons[i],
     d = away(u, t),
-    short = d > w.range,
+    short = d > w.range * (u.reach || 1),
     y0 = foot(m, u) + muzzle(u),
     well = m.random() < aim(w, t, d);
   // where the target will be when the shot gets there
@@ -74,7 +82,7 @@ export function launch(m, u, t, i, some, wait) {
   const D = hypot(x - u.x, z - u.z),
     T = wait || max(DT / 2, D / w.velocity),
     g = wait ? FALL : guided(w) ? 0 : pull(w),
-    full = w.kind === 'bullet' ? men(u) / (spec(u).men || 1) : 1;
+    full = w.kind === 'bullet' ? min(men(u), u.hands ?? Infinity) / (spec(u).men || 1) : 1;
   const f = {
     id: (m.shots = (m.shots || 0) + 1),
     from: u.id,
@@ -217,6 +225,7 @@ function land(m, f, a, b, k, t) {
     e.zone = z?.where;
     e.times = z?.times;
     m.events.push(e);
+    if (t.riders?.length && spec(t).garrison) spill(m, t, f);
     if (hurt) wreck(m, t, hurt, f.from);
   } else m.events.push(e);
   // a shot that ends high up, on a helicopter or a roof, is not fire on the soldiers below: the distance counts upwards too

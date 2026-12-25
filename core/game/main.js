@@ -27,7 +27,7 @@ import { DATA } from './data.js';
 import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
 import { siteWords } from './airsite.js';
-import { riders, carries } from './cabin.js';
+import { riders, carries, boarders } from './cabin.js';
 import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { says } from './aid.js';
@@ -183,7 +183,7 @@ const HOW = () => [
     `Right click it with soldiers selected, or press ${cap('load')}`,
     'Select soldiers, then Load',
   ],
-  ['Get out', cap('unload'), 'Select the carrier, then Unload'],
+  ['Get out', cap('unload'), 'Select the carrier or building, then Unload'],
   [
     'Planes',
     `Click the airfield, then a plane. It takes off when you give it an order. ${cap('home')} calls it back`,
@@ -796,7 +796,7 @@ function cards() {
                           ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
                           : t === 'lab'
                             ? '<p>Everything here is researched</p>'
-                            : `${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+                            : `${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.garrison ? 'one squad fits' : `${T.seats} seats`}</p>` : ''}`;
     const down = can.retreat
       ? "<p>Pinned down. It can't shoot or move</p>"
       : can.running
@@ -987,7 +987,10 @@ const A = new THREE.Vector3(),
   B = new THREE.Vector3();
 function hear() {
   for (const e of match.events.splice(0)) {
-    if (e.kind === 'shot') {
+    if (e.kind === 'warn' && e.side === side) {
+      hud.ping(e.x, e.z);
+      tell('Watch tower: enemy in sight', true);
+    } else if (e.kind === 'shot') {
       const u = match.byId.get(e.from),
         t = match.byId.get(e.to);
       if (visible(match, u, side) || visible(match, t, side))
@@ -1104,7 +1107,7 @@ function news(e) {
             ? match.units.some(h => h.side === side && h.type === 'heliport' && alive(h))
               ? `${T.role} out of ammunition. It lands at the heliport`
               : `${T.role} out of ammunition, and there is no heliport`
-            : `${T.role} out of ${{ missile: 'missiles', shell: 'shells', rocket: 'rockets' }[w.kind] || 'ammunition'}. Press Rearm`,
+            : `${T.role} out of ${{ missile: 'missiles', shell: 'shells', rocket: 'rockets' }[w.kind] || 'ammunition'}. ${u.in ? 'Unload them to rearm' : 'Press Rearm'}`,
           true,
         );
       }
@@ -1216,14 +1219,14 @@ function send(x, y, kind) {
       return;
     }
   }
-  // soldiers into a carrier, planes back to their airfield
+  // soldiers into a carrier, planes back to their airfield. Engineers repair or finish a building before anything
   const mate = kind === 'move' && hud.at(x, y, side);
-  if (mate && carries(mate) && us.some(u => spec(u).move === 'soldier' && u !== mate)) {
-    order(match, side, {
-      kind: 'load',
-      ids: us.filter(u => spec(u).move === 'soldier').map(u => u.id),
-      target: mate.id,
-    });
+  const own = ids('engineer').length && hud.at(x, y, side);
+  const work = own && spec(own).house && (!done(own) || own.health < spec(own).health);
+  if (work) order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
+  const going = boarders(us, mate);
+  if (going.length) {
+    order(match, side, { kind: 'load', ids: going.map(u => u.id), target: mate.id });
     hud.call(mate.x, mate.z);
     return;
   }
@@ -1239,9 +1242,7 @@ function send(x, y, kind) {
     hud.call(mate.x, mate.z);
     return;
   }
-  const own = ids('engineer').length && hud.at(x, y, side);
-  if (own && spec(own).house && (!done(own) || own.health < spec(own).health)) {
-    order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
+  if (work) {
     hud.call(own.x, own.z);
     return;
   }
@@ -1386,7 +1387,8 @@ const command = {
     give({ kind: 'load' });
   },
   unload() {
-    give({ kind: 'unload' });
+    // buildings have riders too, so this goes to everything that is selected
+    if (chosen.size) order(match, side, { kind: 'unload', ids: [...chosen] });
   },
   home() {
     give({ kind: 'home' });
@@ -1576,7 +1578,8 @@ function hands(cv) {
             (!done(near) || near.health < spec(near).health) &&
             mine().some(i => match.byId.get(i).type === 'engineer')) ||
           (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
-          (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men));
+          (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men)) ||
+          (near && spec(near).garrison && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'soldier'));
       if (b || (!near && hud.site(x, y, match))) {
         send(x, y, 'move');
         return;
