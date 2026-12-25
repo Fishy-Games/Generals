@@ -82,6 +82,9 @@ async function boot(){
   const most=house?.82:1;if(house)$('b2').hidden=true;
   if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   if(tk.states){const box=tk.running||tk.rotors||hinged?kit:clipBox;box.setAttribute('aria-label','Choose how it looks');for(const n in tk.states)box.add(new Option(n));box.hidden=false;box.onchange=()=>{showState(tk,box.value);settle(box.value);r.shadowMap.needsUpdate=true;shown=T;box.blur()}} // a truck has its movements in the other menu
+  // damaged, destroyed and half-built versions: made when first chosen, and shown in place of the unit
+  let instead=null;const made={},version=async name=>{const V=await unit.versions();if(name&&!made[name]){const v=made[name]=V[name]();await v.sheets;S.add(v.root)}for(const n in made)made[n].root.visible=n===name;tk.root.visible=!name;instead=name?made[name]:null;r.shadowMap.needsUpdate=true;shown=T;sT=0};
+  if(unit.versions){const box=$('version');box.add(new Option('As new',''));for(const n of meta.versions)box.add(new Option(n));box.hidden=false;box.onchange=()=>{version(box.value);box.blur()};const n=q.get('version');if(meta.versions.includes(n)){box.value=n;await version(n)}}
   if(tk.rotors?.length){for(const n of[...propPlane(tk)?['Engines off','Propellers turning']:['Rotors stopped','Rotors turning'],...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
@@ -107,6 +110,7 @@ async function boot(){
   function view(){
     // aircraft: the pilot looks round without turning the aircraft, and a gun that follows his head turns as far as it can
     const lim=meta.turnLimit?meta.turnLimit*.01745:9;if(looks){gaze.rotation.y=ty;if(tk.turret){tk.turret.rotation.y=Math.max(-lim,Math.min(lim,ty));tk.gun.rotation.z=gp}}else if(tk.turret){tk.turret.rotation.y=ty;tk.gun.rotation.z=gp}else if(!house)tk.root.rotation.y=ty-W.HEAD;tk.root.updateMatrixWorld(true);
+    if(instead){instead.root.position.copy(tk.root.position);instead.root.rotation.copy(tk.root.rotation);if(instead.turret&&!instead.still){instead.turret.rotation.y=ty;instead.gun.rotation.z=gp}}
     const o=Math.min(1,z/.84),port=Math.max(1,1.35/wide());
     const dist=Math.exp(mix(Math.log(Math.max(105,close*1.6)),Math.log(close),Math.pow(o,.92)))*port,ph=mix(.98,.055,ss(.0,.86,o))+pit,look=mix(.5,lookY,ss(.3,.9,o));
     A.set(Math.sin(yaw)*Math.cos(ph)*dist,look+Math.sin(ph)*dist,Math.cos(yaw)*Math.cos(ph)*dist).add(mid);A.y=Math.max(A.y,W.H(A.x,A.z)+.45);
@@ -130,7 +134,7 @@ async function boot(){
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
-  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
+  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.version=version;window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
 
   // props join once the map is up. The standard renders above stay without them: those show the unit alone
   addProps(S,unit.framing?[60,60]:house?meta.contact:room?.props||[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});

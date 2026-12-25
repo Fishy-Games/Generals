@@ -23,6 +23,16 @@ Speed, reload, machine guns, armour and damage still need the project owner's de
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit.
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". They are not in the battle yet.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and shoots. A rocket took two skirt panels on the right, the front mudguard is folded up, the kit rack is burnt | Proposed |
+| Destroyed | Burnt out where it stood. The turret stays on, jolted out of its ring, with its roof open where the ammunition burnt | Proposed |
+| The right track, when destroyed | Off its wheels and lying on the ground | Proposed |
+
 ## Wheels and tracks
 
 Built, and playable from the movement menu in the viewer. For each side, with `d` as the metres it has moved forward:

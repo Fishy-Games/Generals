@@ -83,9 +83,19 @@ These stand still: the overhead crane, the jib crane, the shutter at the back, t
 
 The exported `.json` lists every hinge, the ventilators, and the point in front of the door that vehicles drive to.
 
+## Damaged, destroyed and half-built
+
+Three more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". They are not in the battle yet.
+
+| Version | What you see | State |
+|---|---|---|
+| Damaged | Shell holes in the roof, the right wall, the front and the office. Broken windows, one door off its hinge | Proposed |
+| Destroyed | The roof lies in the hall. One corner still stands, the steel is bent and the fuel tank has burst | Proposed |
+| Half-built | Slab, block walls and the whole steel frame. The first cladding and roof sheets are on, with scaffolding round it | Proposed |
+
 ## Still to do
 
-- Damaged, destroyed and half-built versions
+- Showing the damaged, destroyed and half-built versions in the battle
 - Cranes that move while a vehicle is being made
 - Lamps that light up at night, welding sparks
 - Sounds
