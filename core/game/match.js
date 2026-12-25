@@ -2,18 +2,18 @@
 // browser, a test or another engine.
 // makeMatch() sets it up. step(m) moves it on by DT. order(m, side, {...}) is the only way in, for a player and the computer alike.
 // The same start and the same orders always give the same battle: chance comes from one seeded list of numbers.
-import { through } from './research.js';
 import { round } from './steer.js';
-import { spec, DT, ROAD, HIT, REVEAL, MONEY } from './rules.js';
+import { spec, DT, ROAD, REVEAL, MONEY } from './rules.js';
 import { lay, hear, run } from './base.js';
 import { stock, has, spent, use, loaded, supply, fetch, full, pad, grounded } from './ammo.js';
-import { part, skin } from './zones.js';
+import { skin } from './zones.js';
 import { watch, duty, WATCH } from './duty.js';
 import { cabin, board, doors, wrecked, carries } from './cabin.js';
 import { fly, hangars, fieldLost } from './planes.js';
 import { hearMend, mend } from './repair.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
+import { launch, flight, reach, away, harm } from './ballistics.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -121,8 +121,8 @@ export function makeMatch({
   return m;
 }
 
-// kinds: move, attack (needs target), advance (move, but stop to fight), stop, hold, and those in base.js: build, work,
-// gather, capture, train, drop, rally, sell
+// kinds: move, advance (move, but stop to fight), stop, hold, attack (needs target: fires at it from where it stands,
+// however far that is, but planes fly there), and those in base.js: build, work, gather, capture, train, drop, rally, sell
 // patrol, circle and guard are in duty.js, load and unload in cabin.js, home (a plane flies back) in planes.js, mend
 // (go to a repair bay) in repair.js
 // rearm (get more ammunition) is for units on the ground. A helicopter does it by itself. On the pad it first finishes,
@@ -172,20 +172,18 @@ function obey(m, o) {
   if (o.kind === 'attack') {
     const t = m.byId.get(o.target);
     if (!t || !alive(t) || t.side === o.side) return;
-    for (const u of us) {
-      if (spent(u)) {
-        if (us.length === 1) m.events.push({ kind: 'no', side: o.side, why: 'No ammunition left' });
-        continue;
-      }
-      if (best(u, t)) {
-        give(m, u, { kind: 'attack', target: t.id });
-        u.target = t.id;
-      } else if (spec(u).works) continue;
-      else {
-        give(m, u, { kind: 'advance', x: t.x, z: t.z });
-        m.waiting.push(u.id);
-      }
+    // they fire from where they stand, even when it is too far away. Only planes fly there
+    const no = why => m.events.push({ kind: 'no', side: o.side, why }),
+      go = us.filter(u => !spent(u) && best(u, t)),
+      far = go.filter(u => !spec(u).plane && gapTo(u, t) > reach(u, t)).length;
+    for (const u of go) {
+      give(m, u, { kind: 'attack', target: t.id });
+      u.target = t.id;
     }
+    if (us.every(u => spec(u).spy)) return; // a drone goes there to look
+    if (!go.length) no(us.every(spent) ? 'No ammunition left' : "They can't hurt that");
+    else if (go.every(u => !spec(u).plane && !sightline(m, u, t))) no('No clear line of fire from here');
+    else if (far) no(far === go.length ? 'Too far: the shots fall short' : `Too far for ${far} of ${go.length}`);
     return;
   }
   if (!Number.isFinite(o.x) || !Number.isFinite(o.z) || (o.kind !== 'move' && o.kind !== 'advance')) return;
@@ -221,9 +219,7 @@ function obey(m, o) {
   }
 }
 
-const gapTo = (u, t) => hypot(u.x - t.x, u.z - t.z) - (spec(t).house ? spec(t).radius : 0);
-// a spy drone flies too high for guns. Missiles reach it, and so do vehicles with a radar
-const harm = (u, w, t) => (spec(t).spy && w.kind !== 'missile' && !spec(u).radar ? 0 : w.damage[skin(t)] || 0);
+const gapTo = away;
 // the furthest weapon that hurts this target properly and has something left to fire
 export const best = (u, t) => {
   let b = null,
@@ -320,46 +316,25 @@ function choose(m, u) {
     }
   }
   u.target = top ? top.id : 0;
-  // hit by something it can't reach: go after it, unless told to hold
-  if (!top && o.kind === 'idle' && m.t - u.hurt < 1.5 && T.move) {
-    const t = m.byId.get(u.by);
-    if (t && alive(t) && visible(m, t, u.side) && best(u, t) && hypot(t.x - u.x, t.z - u.z) < 500) {
-      u.order = { kind: 'attack', target: t.id };
-      u.path = null;
-    }
-  }
 }
 
 // one shot of weapon i. wait: seconds a bomb falls, instead of the time a shot flies
 export function fire(m, u, t, i, wait = 0) {
-  const T = spec(u),
-    w = T.weapons[i],
-    kind = skin(t);
+  const w = spec(u).weapons[i];
   if (!loaded(u, i)) return;
-  const full = men(u) / (T.men || 1),
-    d = hypot(t.x - u.x, t.z - u.z),
-    time = wait || d / w.velocity,
-    hit = spec(t).house || m.random() < (t.speed > 1 ? HIT.moving : HIT.still);
   u.cool[i] = w.reload * (0.92 + m.random() * 0.16);
-  const some = use(m, u, i);
+  const f = launch(m, u, t, i, use(m, u, i), wait);
   u.seen[t.side] = m.t;
-  const z = hit ? part(t, u, w, m.random()) : null;
-  m.flying.push({
-    at: m.t + time,
-    from: u.id,
-    to: t.id,
-    hurt: hit ? w.damage[kind] * (w.kind === 'bullet' ? full : 1) * some * (z ? z.times : 1) * through(m, t) : 0,
-  });
   m.events.push({
     kind: 'shot',
+    id: f.id,
     from: u.id,
     to: t.id,
     weapon: i,
     shot: w.kind,
-    hit,
-    zone: z?.where,
-    times: z?.times,
-    time,
+    end: f.end,
+    g: f.g,
+    time: f.time,
   });
 }
 function shoot(m, u) {
@@ -372,30 +347,26 @@ function shoot(m, u) {
   if (!t || !alive(t)) return;
   const off = abs(wrap(want - (T.turret ? u.aim : u.turn)));
   if (off > 0.09) return;
-  const kind = skin(t);
+  // told to fire at something too far away, it uses only the weapon that reaches furthest
+  const d = gapTo(u, t),
+    far = reach(u, t),
+    told = d > far && u.order.kind === 'attack' && u.order.target === t.id;
   let line = null;
   T.weapons.forEach((w, i) => {
-    if (u.cool[i] > 0 || !harm(u, w, t) || gapTo(u, t) > w.range) return;
+    if (u.cool[i] > 0 || !harm(u, w, t) || (d > w.range && !(told && w.range === far))) return;
     if (T.move === 'soldier' && w.kind === 'missile' && u.speed > 0.2) return;
     line ??= sightline(m, u, t);
     if (!line || !loaded(u, i)) return;
     fire(m, u, t, i);
   });
 }
-function land(m) {
-  const now = m.flying.filter(f => f.at <= m.t);
-  if (!now.length) return;
-  m.flying = m.flying.filter(f => f.at > m.t);
-  for (const f of now) {
-    const t = m.byId.get(f.to),
-      u = m.byId.get(f.from);
-    if (!t || !out(t) || !f.hurt) continue;
-    t.health = max(0, t.health - f.hurt);
-    t.hurt = m.t;
-    t.by = f.from;
-    if (t.health > 0) continue;
-    kill(m, t, u);
-  }
+// takes hitpoints off a unit, and kills it when none are left. by: the id of who did it
+export function wreck(m, t, hurt, by = 0) {
+  if (!out(t)) return;
+  t.health = max(0, t.health - hurt);
+  t.hurt = m.t;
+  t.by = by;
+  if (!t.health) kill(m, t, m.byId.get(by));
 }
 function kill(m, t, by) {
   if (carries(t)) wrecked(m, t);
@@ -423,21 +394,9 @@ function plan(m, u) {
       u.path = null;
       return;
     }
-    const w = best(u, t),
-      d = gapTo(u, t);
-    if (!w) {
-      u.order = { kind: 'idle' };
-      u.path = null;
-      return;
-    }
-    if (w && visible(m, t, u.side) && d < w.range * 0.93 && (m.tick + u.id) % 5 === 0) u.ready = sightline(m, u, t);
-    if (w && d < w.range * 0.93 && u.ready && visible(m, t, u.side)) {
-      u.path = null;
-      return;
-    }
-    if (!u.path || m.t - (u.asked || -9) > 4) {
-      if (!m.waiting.includes(u.id)) m.waiting.push(u.id);
-    }
+    // it stays where it is. Without a weapon that hurts its target any more, it stops
+    if (!best(u, t)) u.order = { kind: 'idle' };
+    u.path = null;
     return;
   }
   if (o.kind === 'capture') {
@@ -467,14 +426,9 @@ function route(m) {
     if (!u || !alive(u)) continue;
     const o = u.order,
       T = spec(u);
-    let x = o.gx ?? o.x,
+    const x = o.gx ?? o.x,
       z = o.gz ?? o.z;
-    if (o.kind === 'attack') {
-      const t = m.byId.get(o.target);
-      if (!t) continue;
-      x = t.x;
-      z = t.z;
-    } else if (!Number.isFinite(x)) continue;
+    if (!Number.isFinite(x)) continue;
     u.asked = m.t;
     u.at = 0;
     u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, u.x, u.z, x, z);
@@ -787,6 +741,6 @@ export function step(m) {
     shoot(m, u);
   }
   apart(m);
-  land(m);
+  flight(m);
   judge(m);
 }

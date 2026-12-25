@@ -7,6 +7,7 @@ import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
 import { least, has } from './ammo.js';
 import { riders } from './cabin.js';
+import { reach as range, away } from './ballistics.js';
 import { CLEAR, MONEY } from './rules.js';
 const ss = (a, b, x) => {
   x = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -125,6 +126,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       const l = army.look(t);
       ring(C, t, l, spec(t).radius + 1, '#ff8d78', 2);
     }
+    const shown = aim(C, match, side, chosen, t);
     list.sort((a, b) => a.y - b.y);
     const k = Math.min(1.15, Math.max(0.95, w / 1200)),
       made = [];
@@ -217,6 +219,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         g.fill();
         say(String(n), x + 11, y + 2, 15, '#ffe3b0');
       }
+    if (shown) say(...shown);
     // money coming in
     for (let i = pays.length; i--;) {
       const p = pays[i];
@@ -382,6 +385,31 @@ export function makeHud({ sheet, mini, army, ground, point }) {
           1.5,
         );
     }
+  }
+  // how far away the enemy under the mouse is, or the one the selected units fire at, and the range of who is too far
+  function aim(C, match, side, chosen, over) {
+    const us = [...chosen]
+      .map(id => match.byId.get(id))
+      .filter(u => u && alive(u) && u.side === side && !u.in && spec(u).move && !spec(u).plane);
+    const t =
+      over || match.byId.get(us.find(u => u.order.kind === 'attack' && away(u, on(u)) > range(u, on(u)))?.order.target);
+    function on(u) {
+      return match.byId.get(u.order.target);
+    }
+    if (!t || !visible(match, t, side) || !alive(t) || t.side === side) return;
+    const can = us.filter(u => range(u, t)),
+      far = can.filter(u => away(u, t) > range(u, t));
+    if (!can.length) return;
+    // units that stand together share one line
+    const lines = [];
+    for (const u of far) if (!lines.some(o => Math.hypot(o.x - u.x, o.z - u.z) < 40)) lines.push(u);
+    for (const u of lines.slice(0, 4)) dash(C, around(u.x, u.z, range(u, t)), true, '#ff8d78b0', 1.5);
+    const l = army.look(t),
+      q = screen(C, l.X, l.y, l.Z),
+      d = Math.round(Math.min(...can.map(u => away(u, t))));
+    if (!q) return;
+    const text = `${d} m${!far.length ? '' : far.length === can.length ? ', too far' : `, too far for ${far.length} of ${can.length}`}`;
+    return [text, q[0], q[1] + 34, 16, far.length ? '#ffb3a3' : '#ffe3b0'];
   }
   // what lies on the ground: caches, wells, meeting points, and the plan of a building about to go up
   function grounds(C, match, side, chosen, laying, spying) {

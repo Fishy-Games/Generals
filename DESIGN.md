@@ -397,7 +397,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
-- **Strengths, ranges and speeds** are first guesses, all in `core/game/data.js`. Real ranges are far longer than a 2 km map allows.
+- **Strengths and speeds** are first guesses, all in `core/game/data.js`. For ranges see [Shots in the air](#shots-in-the-air).
 - **Ready for multiplayer:** the battle runs in steps of a tenth of a second from numbers alone, and the same orders always give the same result on one machine. Different browsers may still round some sums differently: test that before networking.
 - **The small map** is drawn from the real map data, not a generated picture, so it is always right.
 
@@ -441,6 +441,32 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **The airfield takes all of its ground at once,** 99 by 151 m, so an upgrade can never be blocked. Both bases have level ground for it.
 - **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
+
+## Shots in the air
+
+In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `tools/shots.mjs` tests it.
+
+- **Decided:** units can fire at a target that is out of range, and you see the shots drop short. Distances are partly realistic and suit the game. A player who only clicks an enemy no longer gets a unit that drives closer and fights by itself.
+- **An order to attack means "fire from here".** Only planes fly to their target. Attack-move still travels and stops to fight, and so do patrol, circle and guard. A unit without an order fires only at what is in range.
+- **A shot's velocity is close to the real one, but its drop is far stronger.** The game's ranges are shorter than real ones, so real gravity would show no curve at all. The pull is worked out from each weapon's range and velocity, so a new range in the tuning panel changes the curve by itself.
+- **Missiles** steer, and can fly 1.35 times their range after a target that moves off. **Bombs** fall with real gravity.
+- **Proposed:** at the end of its range a shot hits 85% as often as up close (`hit/far` in `data.js`).
+- **Proposed ranges,** the same for both sides:
+
+| Weapon | Real, published | In the game | Before |
+|---|---|---|---|
+| Rifle | 500 m, [M4](https://www.armystudyguide.com/content/army_board_study_guide_topics/m4/m4-carbine.shtml) | 150 m | 120 m |
+| Machine gun | 1,000 m, [M249](https://www.trngcmd.marines.mil/Portals/207/Docs/TBS/B3M4138%20M249%20Light%20Machine%20Gun.pdf) | 210 m | 180 to 200 m |
+| 25 and 30 mm cannon | 2,200 m, [M242, high explosive](https://en.wikipedia.org/wiki/M242_Bushmaster). 4,000 m, [2A72](https://www.army-technology.com/?p=12132) | 300 m | 250 m |
+| Tank gun | 3,000 m, [M256](https://inetres.com/gp/military/cv/weapon/M256.html) | 360 m | 350 m |
+| Missiles on the Bradley and BMP-3 | 3,750 m, [TOW](https://www.globalsecurity.org/military/library/policy/army/accp/in0543/ch4.htm) | 350 m | 320 m |
+| Javelin and Kornet teams | 2,500 m, [Javelin](https://www.mca-marines.org/wp-content/uploads/TDG-Weapons-Guide.pdf). 5,500 m, [Kornet](https://esp.fsvts.gov.ru/catalog/964.en.html) | 370 m | 360 m |
+| Helicopter missiles | 8,000 m, [Hellfire](https://www.scribd.com/document/466728120/MCCC-US-Wp3) | 420 m | 400 m |
+
+- **Sight goes as far as a unit's own weapons reach,** and no further than before. At 400 m, defenders saw attackers so early that battles between two computer players often didn't end.
+- **Longer ranges were tried and dropped.** With missiles at 390 to 480 m, whoever defended nearly always held, and battles between two computer players stopped ending. With these ranges Hard beats Normal in 8 of 10 battles and Normal beats Easy in 9 of 10. The rest were undecided after 40 minutes. Before, both won all 10.
+- **The computer player** moves up when it is hit from further away than it can reach, by giving an order as a person would.
+- **Not yet:** rockets that don't steer, blasts that hurt what stands beside the target, and firing at a place instead of a unit.
 
 ## One set of numbers
 

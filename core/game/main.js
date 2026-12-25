@@ -108,8 +108,12 @@ const HOW = () => [
     'Select it, then tap a repair bay, or Repair',
   ],
   ['Move', 'Right click the ground', 'Tap the ground'],
-  ['Attack an enemy', 'Right click it', 'Tap it'],
-  ['Move, but stop to fight', `${cap('attack')}, then click`, 'Attack, then tap'],
+  [
+    'Fire at an enemy',
+    'Right click it. They fire from where they stand. Too far away, the shots fall short, so move closer first',
+    'Tap it. They fire from where they stand. Too far away, the shots fall short, so move closer first',
+  ],
+  ['Move, but stop to fight', `${cap('attack')}, then click the ground or an enemy`, 'Attack, then tap'],
   [
     'Look at a place from above',
     'Click the base radar, then the drone, then a place on the map, big or small',
@@ -872,10 +876,18 @@ function hear() {
     if (e.kind === 'shot') {
       const u = match.byId.get(e.from),
         t = match.byId.get(e.to);
-      if (!u || !t) continue;
-      if (visible(match, u, side) || visible(match, t, side)) fx.shot(e, army.muzzle(u, A), army.middle(t, B));
-      if (e.times >= 1.3 && u.side === side && chosen.has(u.id) && t.side !== side)
-        hud.pay(t.x, t.z, `${e.zone} × ${e.times}`, e.time);
+      if (visible(match, u, side) || visible(match, t, side))
+        fx.shot(
+          e,
+          army.muzzle(u, A),
+          match.flying.find(f => f.id === e.id),
+        );
+    } else if (e.kind === 'land') {
+      fx.landed(e);
+      const u = match.byId.get(e.by),
+        t = e.hit && match.byId.get(e.hit);
+      if (!t) continue;
+      if (e.times >= 1.3 && u.side === side && chosen.has(u.id)) hud.pay(t.x, t.z, `${e.zone} × ${e.times}`);
       if (t.side === side && match.t - warned > 14) {
         const v = stage.v,
           far = Math.hypot(t.x - v.x, t.z - v.z) > reach(v.zoom) * 0.9;
@@ -1077,7 +1089,9 @@ function send(x, y, kind) {
   }
   const foe = hud.at(x, y, 1 - side);
   if (foe) {
-    if (give({ kind: 'attack', target: foe.id })) hud.call(foe.x, foe.z, true);
+    // Attack and a click on an enemy: go there and fight. Only a click: fire from here
+    if (give(kind === 'advance' ? { kind, x: foe.x, z: foe.z } : { kind: 'attack', target: foe.id }))
+      hud.call(foe.x, foe.z, true);
     return;
   }
   const p = under(x, y);

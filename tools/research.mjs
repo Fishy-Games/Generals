@@ -4,6 +4,7 @@ import {step, order, spawn, fire} from '../core/game/match.js';
 import {spec, SPECS, UPGRADES} from '../core/game/rules.js';
 import {at, lacks} from '../core/game/base.js';
 import {LINES, LEVELS, ALL, level, next, through} from '../core/game/research.js';
+import {flight} from '../core/game/ballistics.js';
 import {makeEnemy} from '../core/game/enemy.js';
 import {pathToFileURL} from 'node:url';
 
@@ -101,6 +102,21 @@ export function test() {
             m.sides[0].has.clear();
             const full = hit(m, foe, mine);
             ok(full > 0 && near(less, full * (1 - UPGRADES[line + n].less)), `a hit on a tank does ${less} instead of ${full}, at level ${n}`);
+            // and the same when the shot lands
+            m.sides[0].has.clear();
+            const land = () => {
+              const was = (mine.health = 1e6);
+              m.flying.length = 0;
+              fire(m, foe, mine, 0, 0.1);
+              for (let k = 0; k < 20; k++) flight(m);
+              return was - mine.health;
+            };
+            const bare = land();
+            for (let k = 1; k <= n; k++) m.sides[0].has.add(line + k);
+            const kept = land();
+            ok(bare > 0 && near(kept, bare * (1 - UPGRADES[line + n].less)), `a shell takes ${kept} instead of ${bare}, at level ${n}`);
+            m.sides[0].has.clear();
+            mine.health = foe.health = 0; // out of the way of the next shell
           }
         }
   }

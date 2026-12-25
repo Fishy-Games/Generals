@@ -1,6 +1,6 @@
 // The computer player. It sees only what its own units see, pays for everything, and gives the same kinds of orders as a person.
 import { TYPES, SPECS, spec, LEVELS, UPGRADES, MOST, REACH } from './rules.js';
-import { order, alive, visible } from './match.js';
+import { order, alive, visible, best } from './match.js';
 import { fits, at, done, count, lacks, hubs } from './base.js';
 import { has, full } from './ammo.js';
 import { room } from './cabin.js';
@@ -151,6 +151,11 @@ export function makeEnemy(m, side, level = 'normal') {
           : [];
     if (weak.length) give({ kind: 'mend', ids: weak.map(u => u.id) });
     const away = u => ['rearm', 'mend'].includes(u.order.kind) || dry.includes(u) || weak.includes(u);
+    // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
+    for (const u of army) {
+      const by = m.t - u.hurt < 3 && !u.target && ['idle', 'hold'].includes(u.order.kind) && m.byId.get(u.by);
+      if (by && alive(by) && visible(m, by, side) && best(u, by) && far(u, by) < 500) send([u], by);
+    }
     // someone is at the gates: everyone at home turns out
     if (near.length && m.t > guard) {
       guard = m.t + 12;
