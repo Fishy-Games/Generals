@@ -3,6 +3,7 @@
 // The rank belongs to the crew, not the vehicle: u.vet = {xp, rank}, so it can move on with them. xp is the price of
 // everything they destroyed, in times the price of their own unit
 import { spec, SPECS, VETERANS } from './rules.js';
+import { scaled } from './match.js';
 
 // what gets better with a rank, besides the weapons
 const BETTER = ['health', 'speed', 'turn', 'turret', 'sight', 'radar'];
@@ -58,8 +59,7 @@ export function earn(m, u, t) {
   const share = u.health / spec(u).health;
   vet.rank = rank;
   if (u.health <= 0) return;
-  // as whole as before. Kept a hair under, so that rounding never brings a soldier back
-  u.health = share < 1 ? share * spec(u).health * (1 - 1e-12) : spec(u).health;
+  u.health = scaled(u, share);
   m.events.push({ kind: 'rank', id: u.id, side: u.side });
 }
 

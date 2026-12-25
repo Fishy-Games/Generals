@@ -29,7 +29,7 @@ import { riders, carries } from './cabin.js';
 import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { riverMatch, forces } from './river.js';
-import { step, order, alive, visible, men, spawn } from './match.js';
+import { step, order, alive, visible, men, scaled, spawn } from './match.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
@@ -429,7 +429,7 @@ const tuned = () => {
   retune(d.on ? d.changes : {});
   if (match)
     for (const u of match.units) {
-      if (alive(u)) u.health *= spec(u).health / was.get(u).health;
+      if (alive(u)) u.health = scaled(u, u.health / was.get(u).health);
       restock(u, was.get(u).weapons);
     }
   cardKey = '';

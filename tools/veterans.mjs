@@ -1,7 +1,7 @@
 // Tests veterans: who is credited with a kill, when a rank is reached, what it makes better, and what it is called.
 // npm run check runs it. Alone: node tools/veterans.mjs
 import { riverMatch } from '../core/game/river.js';
-import { step, order, spawn, wreck, alive, men } from '../core/game/match.js';
+import { step, order, spawn, wreck, alive, men, scaled } from '../core/game/match.js';
 import { spec, SPECS, VETERANS, retune } from '../core/game/rules.js';
 import { rankName, rankMark } from '../core/game/veterans.js';
 import { pathToFileURL } from 'node:url';
@@ -170,6 +170,49 @@ export function test(say = () => {}) {
     ok(rankMark([a]) === null, 'a card shows a rank where there is none');
     ok(rankMark([b]).name === 'Sergeant' && rankMark([b]).words === 'Sergeant, 3% better', 'the card of a sergeant is wrong');
     ok(rankMark([a, b]).name === 'Up to Sergeant', `a group is shown as ${rankMark([a, b]).name}`);
+  }
+
+  // numbers changed during a battle: no squad gains or loses a man, whatever its rank
+  try {
+    const m = field(),
+      us = ['squad', 'rocket'].flatMap(type =>
+        [0, 1, 2, 3, 4, 5, 6].flatMap(rank =>
+          Array.from({ length: spec({ side: 0, type }).men }, (_, i) => {
+            const u = add(m, 0, type, rank * 20, i * 20);
+            u.vet = { xp: 0, rank };
+            u.health = (spec(u).health / spec(u).men) * (i + 1);
+            return u;
+          }),
+        ),
+      ),
+      had = us.map(men);
+    for (const bonus of [0.015, 0.03, 0.007, 0.01]) {
+      const was = us.map(u => spec(u).health);
+      retune({ 'game/veterans/bonus': bonus });
+      us.forEach((u, i) => (u.health = scaled(u, u.health / was[i])));
+      const wrong = us.filter((u, i) => men(u) !== had[i] || u.health > spec(u).health);
+      ok(!wrong.length, `bonus ${bonus}: ${wrong.length} squads have the wrong number of men or too much health`);
+    }
+  } finally {
+    retune({});
+  }
+
+  // planes that are lost with their airfield count too
+  {
+    const m = field(),
+      u = add(m, 0, 'tank', 0),
+      h = add(m, 1, 'airfield', 300),
+      jet = add(m, 1, 'jet', 300);
+    Object.assign(jet, { home: h.id, slot: 1, phase: 'ready' });
+    kill(m, u, h);
+    const worth = T => T.cost + (T.oil || 0),
+      [own, field_, plane] = [
+        [0, 'tank'],
+        [1, 'airfield'],
+        [1, 'jet'],
+      ].map(([side, type]) => worth(SPECS[side][type]));
+    ok(!alive(jet), 'a plane outlives its airfield');
+    ok(near(u.vet.xp, (field_ + plane) / own), `an airfield with one jet gave ${u.vet.xp}`);
   }
 
   // the tuning panel changes them
