@@ -5,6 +5,7 @@ export const UNITS={
   'stryker-shorad':()=>import('./usa/stryker-shorad/unit.js'),
   'dpv-buggy':()=>import('./usa/dpv-buggy/unit.js'),
   'hemtt':()=>import('./usa/hemtt/unit.js'),
+  'm997-humvee':()=>import('./usa/m997-humvee/unit.js'),
   'usa-command-post':()=>import('./usa/usa-command-post/unit.js'),
   'ah-64-apache':()=>import('./usa/ah-64-apache/unit.js'),
   'uh-60-black-hawk':()=>import('./usa/uh-60-black-hawk/unit.js'),
