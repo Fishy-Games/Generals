@@ -35,12 +35,13 @@ It carries no ammunition, so it never has to land to rearm.
 
 ## Getting in and out
 
-The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle it waits for flying ([#58](https://github.com/Fishy-Games/Generals/issues/58)).
+The owner asked for the animations, for loading as fast as the Little Bird, and suggested both doors. The rest is Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle it waits for flying ([#58](https://github.com/Fishy-Games/Generals/issues/58)).
 
 | What | How |
 |---|---|
-| Way in | The right side door, a boot on the sill and the left hand on the door frame. The cabin is only 1.2 m high, so they go bent double |
-| Order | One after the other, 1.15 seconds apart, the back row first. A squad of 5 is in after 12 seconds and out after 10. The Little Bird takes 5 and 3 |
+| Way in | Both side doors at once, at a jog: a boot on the sill and the left hand on the door frame. The cabin is only 1.2 m high, so they go bent double |
+| Order | 3 men through the right door and 2 through the left. The back row fills first |
+| Time | A squad of 5 is in after 5 seconds and out after 3, the same as the Little Bird. Two engineer squads take half a second longer |
 | Not real yet | The front row blocks the way to the back row, so the first men pass through its seats |
 
 ## When it is destroyed

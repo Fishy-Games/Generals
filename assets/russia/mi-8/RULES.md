@@ -87,7 +87,7 @@ The owner asked for the animations. Which way in, and the times, are Proposed. I
 | What | How |
 |---|---|
 | Way in | The left side door, up two rungs of its ladder with a hand on the door frame, past the door gun, then back along the middle of the cabin |
-| Order | One after the other, 1.15 seconds apart. The first goes furthest back. A squad of 5 is in or out after 14 seconds, 2 to 4 seconds slower than the Black Hawk |
+| Order | One after the other, 1.4 seconds apart in the door. The first goes furthest back. A squad of 5 is in or out after 13 seconds, 2 to 3 seconds slower than the Black Hawk |
 
 ## When it is destroyed
 

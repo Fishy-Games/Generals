@@ -6,6 +6,7 @@
 //                                              // t seconds: {x,y,z,yaw} in the vehicle's frame. The game puts him there
 import * as THREE from 'three';
 import {turn} from './soldier.js';
+import {sideOf,seatsFor} from './ways.js';
 const {sin,cos,PI,min,max,abs,hypot,ceil,atan2,sqrt}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,near=(a,b)=>a+atan2(sin(b-a),cos(b-a));
 const HIP=.87,ANKLE=.10,LEG=.832,HALF=.105; // standing hip height, ankle over the sole, longest leg, half the width between the feet
 const ahead=(y,d)=>[cos(y)*d,-sin(y)*d],aside=(y,d)=>[sin(y)*d,cos(y)*d]; // yaw turns from forward to the left; aside: to his right
@@ -13,9 +14,9 @@ const ahead=(y,d)=>[cos(y)*d,-sin(y)*d],aside=(y,d)=>[sin(y)*d,cos(y)*d]; // yaw
 // ---------- where the feet go
 // a state: feet [{x,y,z,yaw}], pelvis x, z, yaw, stoop 0 to 1, sit 0 to 1, lean, hold 0 to 1, seat height, t
 function plan(way,seat,out){
-  const S=[],door=way.kind==='door',s=door?way.side:Math.sign(seat[1]),IN=s*PI/2,OUT=-IN; // looking in through the door, looking out
+  const S=[],door=way.kind==='door',pace=(out&&way.paceOut)||way.pace||1,s=door?way.side:Math.sign(seat[1]),IN=s*PI/2,OUT=-IN; // looking in through the door, looking out
   const now={feet:[],yaw:0,stoop:0,sit:0,lean:0,hold:0,hip:null,x:0,z:0,t:0};
-  const put=(d,o={})=>{Object.assign(now,o);if(o.x===undefined){now.x=(now.feet[0].x+now.feet[1].x)/2;now.z=(now.feet[0].z+now.feet[1].z)/2}now.t+=d;S.push({...now,feet:now.feet.map(f=>({...f}))})};
+  const put=(d,o={})=>{Object.assign(now,o);if(o.x===undefined){now.x=(now.feet[0].x+now.feet[1].x)/2;now.z=(now.feet[0].z+now.feet[1].z)/2}now.t+=d/pace;S.push({...now,feet:now.feet.map(f=>({...f}))})};
   let f=1; // the foot that moves next: 0 left, 1 right
   const at=(x,y,z,yaw,i,wide=HALF)=>{const[a,b]=aside(yaw,i?wide:-wide);return{x:x+a,y,z:z+b,yaw}};
   const step=(x,y,z,yaw,d,o)=>{now.feet[f]=at(x,y,z,yaw,f,o?.wide);f=1-f;put(d,{yaw,...o})};
@@ -58,11 +59,11 @@ function plan(way,seat,out){
     f=1;step(X,F,sill+s*.03,OUT,.30,{...inn,hold:.6,lean:.1});
     const down=[...steps].reverse();for(const[z,y]of down)step(X,y,s*z,OUT,.44,{x:X,z:s*(z-.10),lean:-.05,stoop:bow*.6,hold:1});
     const gz=down.length?s*(down[down.length-1][0]+.42):E+s*.42;step(X,0,gz,OUT,.46,{x:X,z:gz-s*.12,stoop:.35,lean:0,hold:down.length?.4:.7});step(X,0,gz+s*.25,OUT,.40,{stoop:.15,hold:0});
-    walk(X,gz+s*.25,X,far+s*.8,0,.68,.32,{stoop:0,hold:0})}
+    walk(X,gz+s*.25,X+(way.drift||0),far+s*.8,0,.68,.32,{stoop:0,hold:0})}
   return S}
 
 // ---------- the body above the feet
-export function climb(man,way,n,{out=false}={}){
+export function climb(man,all,n,{out=false}={}){const way=all.side===0?{...all,side:sideOf(all,n),hold:sideOf(all,n)<0?all.holdLeft:all.hold}:all;
   const P=man.poser,j=P.j,Rq=P.Rq,Ri=Rq.clone().invert(),R0=V(...P.J.rifleAt),S=plan(way,way.seats[n],out),D=S[S.length-1].t,fy=P.J.footYaw,hold=way.hold&&V(way.hold[0],way.hold[1],way.side*way.hold[2]);
   const swing=(a,b,k)=>{const up=b.y-a.y,h=hypot(b.x-a.x,b.z-a.z),still=h<.01&&abs(up)<.01&&abs(b.yaw-a.yaw)<.05;if(still)return{...b,air:0};
     const e=max(0,min(1,(k-.06)/.86)),u=up>.05?ss(.18,1,e):up<-.05?ss(0,.72,e):ss(0,1,e)*.7+e*.3,v=up>.05?ss(0,.68,e):up<-.05?ss(.30,1,e):e;
@@ -94,11 +95,19 @@ export function climb(man,way,n,{out=false}={}){
 
 // ---------- a whole squad, one after the other. root: the vehicle they climb into. men: what build() of a soldier returns
 export class Boarding{
-  constructor(root,way,men){this.way=way;this.men=men.map((u,i)=>{root.add(u.root);return{u,i,mx:new THREE.AnimationMixer(u.root),clips:{}}});this.t=0;this.out=false;this.show(false)}
+  constructor(root,way,men){this.way=way;const seats=seatsFor(way,men.length);this.men=men.map((u,i)=>{root.add(u.root);return{u,i,seat:seats[i],mx:new THREE.AnimationMixer(u.root),clips:{}}});this.t=0;this.out=false;this.show(false)}
   show(on){for(const m of this.men)m.u.root.visible=on}
   // from the start, getting in or out
-  start(out){this.out=out;this.t=0;this.show(true);const n=this.men.length,far=this.way.kind==='door'?.85:.0;
-    for(const m of this.men){const q=out?n-1-m.i:m.i;m.late=q*(this.way.kind==='door'?1.15:.22);m.clip=m.clips[out]||=climb(m.u,{...this.way,wait:this.way.wait+far*(out?n-1-q:q)},m.i,{out});m.name=''}this.end=Math.max(...this.men.map(m=>m.late+m.clip.duration));this.update(0)}
+  start(out){this.out=out;this.t=0;this.show(true);const W=this.way,gate=W.kind==='door',far=gate?.85:0,gap=W.apart||(gate?1.4:.22),line=m=>gate&&W.side===0?this.men.filter(o=>sideOf(W,o.seat)===sideOf(W,m.seat)):this.men;
+    const passes=m=>{const p=m.clip.userData.place,D=m.clip.duration;let t=0;while(t<D&&(Math.abs(p(t).z)>W.edge)!==out)t+=.02;return t},make=(m,k,drift=0)=>climb(m.u,{...W,wait:W.wait+far*k,drift},m.seat,{out});
+    for(const m of this.men)m.name='';
+    if(!gate)for(const m of this.men){m.clip=m.clips[out]||=make(m,0);m.late=(out?this.men.length-1-m.i:m.i)*gap}
+    else for(const ids of new Set(this.men.map(m=>line(m).map(o=>o.i).join()))){const row=ids.split(',').map(i=>this.men[i]);
+      // out: whoever sits nearest the door goes first, walks furthest and a little to one side, so they end up spread out
+      if(out){for(const m of row){m.clip=m.clips[out]||make(m,0);m.pass=passes(m)}row.sort((a,b)=>a.pass-b.pass||b.i-a.i)}
+      // nobody is in the door together with the man before him
+      let last=-9;row.forEach((m,k)=>{m.clip=m.clips[out]||=out?make(m,row.length-1-k,(k%2?-1:1)*.8*(row.length>1)):make(m,k);m.pass=passes(m);m.late=Math.max(0,last+gap-m.pass);last=m.late+m.pass})}
+    this.end=Math.max(...this.men.map(m=>m.late+m.clip.duration));this.update(0)}
   play(m,name,clip,fade){if(m.name===name)return;const a=m.mx.clipAction(clip);a.reset();a.setLoop(name==='climb'?THREE.LoopOnce:THREE.LoopRepeat);a.clampWhenFinished=true;a.play();if(m.cur&&m.cur!==a&&m.name)m.cur.crossFadeTo(a,fade);else if(m.cur!==a)m.cur?.stop();m.cur=a;m.name=name}
   // returns true while anyone is still on his way
   update(dt){this.t+=dt;const own=(m,n)=>m.u.clips.find(c=>c.name===n);

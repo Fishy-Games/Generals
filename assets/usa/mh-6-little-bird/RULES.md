@@ -40,7 +40,7 @@ The owner asked for the animations. Which way in, and the times, are Proposed. I
 | What | How |
 |---|---|
 | Way in | They walk up on both sides, turn round, put a heel on the bar and push up onto the bench. The legs hang free |
-| Order | Both sides at once. A squad of 5 is on after 5 seconds and off after 3. That is its strength: the others take 10 to 14 |
+| Order | Both sides at once. A squad of 5 is on after 5 seconds and off after 3. The Ka-226T is as fast. The big ones take 10 to 13 |
 
 ## When it is destroyed
 

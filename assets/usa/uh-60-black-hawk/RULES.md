@@ -42,7 +42,7 @@ The owner asked for the animations. Which way in, and the times, are Proposed. I
 | What | How |
 |---|---|
 | Way in | The right side door. One knee up, a boot on the sill, the left hand on the door frame, then in with the head down |
-| Order | One after the other, 1.15 seconds apart. The first sits furthest from the door. A squad of 5 is in after 12 seconds and out after 10 |
+| Order | One after the other, 1.4 seconds apart in the door. The first sits furthest from it. A squad of 5 is in after 11 seconds and out after 10 |
 
 ## When it is destroyed
 

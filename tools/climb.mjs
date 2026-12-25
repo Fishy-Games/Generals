@@ -11,4 +11,7 @@ export async function climbs(id,faction,seats){const way=WAYS[id];if(!way)return
       if(was&&t-1/30>S[k].t)feet.forEach((f,i)=>{const a=S[k].feet[i],b=S[k+1].feet[i];if(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<.01&&Math.abs(a.yaw-b.yaw)<.05)slide=Math.max(slide,f.distanceTo(was[i]))});was=feet}
     if(slide>.045)bad(`a standing foot jumps ${cm(slide)}`);if(top>way.room+.03)bad(`his head goes ${cm(top-way.room)} through the roof`);if(c.userData.miss>.035)bad(`a hand is ${cm(c.userData.miss)} short`);if(c.userData.legMiss>.06)bad(`a foot is ${cm(c.userData.legMiss)} short`);
     const off=Math.hypot(man.at.x-seat[0],man.at.z-seat[1]);if(off>.12)bad(`he sits ${cm(off)} beside the seat`);mx.stopAllAction()});
+  // a whole squad: nobody walks into the man before him, outside or in the door
+  const {Boarding}=await import('../core/climb.js'),build=(await UNITS[SQUAD[faction]]()).build,squad=new Boarding(new THREE.Group(),way,Array.from({length:5},()=>build()));
+  for(const out of[false,true]){squad.start(out);let least=9;for(let t=0;t<squad.end;t+=.05){squad.update(.05);const P=squad.men.map(m=>m.u.root.position),edge=way.edge||0;P.forEach((a,i)=>P.forEach((b,j)=>{if(j>i&&Math.abs(a.z)>edge&&Math.abs(b.z)>edge)least=Math.min(least,a.distanceTo(b))}))}if(least<.55)er.push(`getting ${out?'out':'in'}: two men come within ${cm(least)} of each other outside`)}
   return er}

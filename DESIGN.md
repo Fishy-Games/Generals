@@ -486,6 +486,7 @@ In the unit viewer since 2026-12-26, for the four helicopters that carry soldier
 
 - **`core/ways.js` says where,** in plain numbers: the door, the rungs, the floor, the roof, the handhold and the seats. It has no drawing in it, so the battle can use the same places.
 - **`core/climb.js` works out the movement from that.** First where each foot goes, step by step, then the body above the feet, then every joint. So any soldier can climb into any vehicle that has a way in, and a new helicopter needs only one entry.
+- **Decided by the owner (2026-12-26):** the Ka-226T loads and unloads as fast as the Little Bird, so it uses both its doors.
 - **Two kinds so far:** a side door, and a bench outside. The ramps of the Bradley and the BMP-3 keep their own way in the battle, `core/game/cabin.js`.
 - **`npm run check` tests every seat, in and out:** feet that stand don't slide, hands and feet reach, heads stay under the roof, and he ends up on his seat.
 - **Not yet:** the battle, where the helicopters don't fly yet. And the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
