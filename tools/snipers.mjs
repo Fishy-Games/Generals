@@ -306,9 +306,9 @@ export function test(say = () => {}) {
     ok(w.side !== 1, 'a squad takes a well with an enemy sniper standing on it');
   }
 
-  // the computer: buys some at Normal and Hard, and knows no more than its own units see
+  // the computer: buys some at Hard only, and knows no more than its own units see
   for (const level of ['easy', 'normal', 'hard']) {
-    ok(level === 'easy' ? !LEVELS.easy.snipers : LEVELS[level].snipers > 0, `${level}: number of snipers`);
+    ok(LEVELS[level].snipers > 0 === (level === 'hard'), `${level}: number of snipers`);
     const m = riverMatch({ seed: 'computer' }),
       ai = makeEnemy(m, 1, level),
       c = m.units.find(u => u.side === 1 && u.type === 'centre'),
