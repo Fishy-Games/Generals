@@ -46,16 +46,16 @@ export function test(say = () => {}) {
   for (const side of [0, 1]) {
     const start = n => {
         const s = setup(side, 'hard');
-        return off(s, s.tanks(n), 1200);
+        return off(s, s.tanks(n), H.first + H.gap * H.wait + 60);
       },
       full = start(whole),
       few = start(whole / 2);
     say(`side ${side}: ${whole} tanks go at ${full.t.toFixed(0)} s, ${whole / 2} at ${few.t.toFixed(0)} s`);
     ok(full.go === whole && full.t < H.first + 10, `Hard sends ${full.go} of ${whole} tanks at ${full.t.toFixed(0)} s`);
     // the fault: Hard sent 4 units at 8 minutes instead of 16. They were lost, and nobody guarded its trucks
-    ok(few.t > H.first + 400, `Hard doesn't wait for its whole attack: it sends ${few.go} at ${few.t.toFixed(0)} s`);
+    ok(few.t > H.first + H.gap * 4, `Hard doesn't wait for its whole attack: it sends ${few.go} at ${few.t.toFixed(0)} s`);
     // and it never sits still for ever
-    ok(few.t < H.first + 600, `a poor Hard does not attack with what it has within ${few.t.toFixed(0)} s`);
+    ok(few.t < H.first + H.gap * H.wait + 10, `a poor Hard does not attack with what it has within ${few.t.toFixed(0)} s`);
     // late in a battle fewer are enough, so that a side that is ahead finishes it: 12 of them half an hour in
     const s = setup(side, 'hard');
     s.m.t = (s.m.tick = 14000) / 10;
