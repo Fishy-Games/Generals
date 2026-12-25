@@ -408,6 +408,10 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 - **The two look different on purpose.** The American one has a long gas gun that fires into a target tank, the Russian one a steel sphere for test blasts. The halls beside them have the same plan.
 - **Fence levels are shown but not sold** until engineers can build fences. `waits` in `core/game/research.js` is the switch.
 
+## Textures on units
+
+**Decided by the owner (2026-12-25):** units may have textures too, as buildings do, so that they catch the light nicely. Rule 5 in `AGENTS.md` says how. **Proposed:** the Abrams shows it first, and the others follow when the owner likes it. See [the job](https://github.com/Fishy-Games/Generals/issues/160).
+
 ## Damaged, destroyed and half-built
 
 **Decided by the owner (2026-12-25):** start with two examples, the Abrams and the American war factory. The others wait until the owner likes them.
