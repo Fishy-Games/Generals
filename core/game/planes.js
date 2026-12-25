@@ -15,7 +15,9 @@ const HOW = {
   jet: { fast: 62, slow: 58, rise: 24, arc: 9, taxi: 9, glide: 0.12 },
   giant: { fast: 50, slow: 46, rise: 10, arc: 14, taxi: 6, glide: 0.09 },
 };
-export const how = u => HOW[u.type] || HOW.jet;
+export const how = u => HOW[spec(u).sign] || HOW.jet;
+// asked by its sign, because in a test fight of the tuning panel every unit has the type 'test'
+const giant = u => spec(u).sign === 'giant';
 export const FOURTH = 4,
   BIG = 5; // the slot that goes when the hall is built, and the slot in the hall
 // a place on the airfield's own plan (core/base-airfield.js), on the map. The plan's origin isn't the middle of the ground it covers
@@ -261,9 +263,7 @@ const main = (u, t) => {
   const a = skin(t);
   return spec(u).weapons.some(
     (w, i) =>
-      has(u, i) &&
-      (u.type === 'giant' ? i === 0 || w.kind !== 'burst' : w.kind === 'missile' || a === 'air') &&
-      w.damage[a] > 0,
+      has(u, i) && (giant(u) ? i === 0 || w.kind !== 'burst' : w.kind === 'missile' || a === 'air') && w.damage[a] > 0,
   );
 };
 function choose(m, u, x, z, far) {
@@ -276,9 +276,7 @@ function choose(m, u, x, z, far) {
       e = hypot(t.x - x, t.z - z);
     if (e > far) continue;
     const n =
-      ((t === now ? 1.4 : 1) *
-        (spec(t).weapons?.length ? 1.3 : 1) *
-        (spec(t).house ? (u.type === 'giant' ? 1 : 0.3) : 1)) /
+      ((t === now ? 1.4 : 1) * (spec(t).weapons?.length ? 1.3 : 1) * (spec(t).house ? (giant(u) ? 1 : 0.3) : 1)) /
       (200 + d);
     if (n > s) {
       s = n;
@@ -303,12 +301,12 @@ function engage(m, u, t) {
     steer(u, u.turn, T.speed, T.height);
     return;
   }
-  const near = u.type === 'giant' ? 25 : 90;
+  const near = giant(u) ? 25 : 90;
   if (d < near || (d < r * 1.6 && abs(wrap(to - u.turn)) > 1.2)) {
-    u.past = u.type === 'giant' ? (r * 2) / T.speed : (r * 1.5) / T.speed;
+    u.past = giant(u) ? (r * 2) / T.speed : (r * 1.5) / T.speed;
     return;
   }
-  steer(u, to, u.type === 'giant' ? T.speed * 0.8 : skin(t) === 'air' ? T.speed : T.speed * 0.7, T.height);
+  steer(u, to, giant(u) ? T.speed * 0.8 : skin(t) === 'air' ? T.speed : T.speed * 0.7, T.height);
 }
 const spotOf = (m, u) => {
   const h = m.byId.get(u.home);
