@@ -13,7 +13,7 @@ const VIEWS={
 // measured on 25 December 2026
 const TODAY={
   command:{main:1647054,shadow:1133816,shade:1332916,calls:355},
-  worst:{main:3858640,shadow:3220021,shade:3290321,calls:643}};
+  worst:{main:3858632,shadow:3220013,shade:3290313,calls:643}};
 // Proposed. The same code gives the same numbers, but for about 10 triangles where the pumps happen to stand, so none of this is for chance.
 // It is room for a small honest addition. A tenth more detail on the tanks' lighter versions costs 1.2 to 2.2% and fails
 const MORE=.01;
