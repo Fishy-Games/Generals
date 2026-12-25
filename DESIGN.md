@@ -537,6 +537,15 @@ In the battle since 2026-12-25. The code is in `core/game/heat.js`, and `tools/h
 - **Cost:** flame and hot air are worked out new for each picture, so nothing piles up. With 12 jets and 28 helicopters in view it takes under 1 ms of a frame, and 5 draw calls at most, however many aircraft there are.
 - **A new aircraft** needs one line in `HOT`: where its exhausts are.
 
+## The lists in the unit viewer
+
+**Asked for by the owner (2026-12-26):** the viewer shows buildings too, and the new animations.
+
+- **Two buttons, Units and Buildings,** each with its own list. Before, all of them stood in one long list. Units are grouped by army and by soldiers, vehicles and aircraft.
+- **Names and kinds come from `LABELS` in `assets/index.js`,** which `npm run sources` writes. So the lists never need anybody to edit them.
+- **Choosing "Repairing" moves the camera** to the side where the mechanics work.
+- **A link can start an animation:** `index.html?unit=ka-226t&play=soldiers get in`. `play` is any choice from the menus, or `first person`.
+
 ## Hands in first person
 
 In the unit viewer since 2026-12-25. The owner asked for shooting, reloading and aiming down sights to be animated. How they look is Proposed.

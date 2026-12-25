@@ -28,5 +28,6 @@ for(const[n,s]of[['phone',PHONE],['desk',DESK]]){
     return document.querySelector('#version').innerText!==`Version ${newest.version}`?'the menu does not show the version':menu.scrollHeight>menu.clientHeight?'the menu does not fit':''})})}
 // 100 units against 100: the count of triangles and draw calls must not get worse
 await visit('speed limit','play.html?high&still',{width:1440,height:900},speed,noDrawing);
-await visit('viewer','?still=1&unit=m1a2-abrams',DESK,async p=>{await p.waitForFunction(()=>window.ready);return''});
+await visit('viewer','?still=1&unit=m1a2-abrams',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(()=>{const n=document.querySelectorAll('#pick option').length;return n>30?'':`only ${n} units in the list`})});
+await visit('viewer, a building','?still=1&unit=usa-repair-bay',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(()=>{const o=[...document.querySelectorAll('#pick option')].map(o=>o.value);return document.querySelector('#tab-buildings').getAttribute('aria-pressed')==='true'&&o.includes('russia-barracks')&&!o.includes('t-90m')?'':'the list of buildings is wrong'})});
 await b.close();srv.close();if(!visited){bad++;console.log(`FAIL no page has "${only}" in its name`)}last.forEach(l=>console.log(l));process.exit(bad?1:0);
