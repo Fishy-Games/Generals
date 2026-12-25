@@ -22,6 +22,7 @@ import {
   REARM,
   DT,
 } from './rules.js';
+import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
 import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
@@ -330,7 +331,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   tip = '';
   think = makeEnemy(match, 1 - side, set.level);
   army.bind(match);
-  dry = warned = held = -99;
+  dry = warned = held = praised = -99;
   fx.clear();
   hud.clear();
   chosen = new Set();
@@ -442,7 +443,7 @@ const tuned = () => {
   retune(d.on ? d.changes : {});
   if (match)
     for (const u of match.units) {
-      if (alive(u)) u.health *= spec(u).health / was.get(u).health;
+      if (alive(u)) u.health = scaled(u, u.health / was.get(u).health);
       restock(u, was.get(u).weapons);
     }
   cardKey = '';
@@ -537,6 +538,7 @@ function cards() {
     (inside ? inside.id : '') +
     JSON.stringify(can) +
     homes.map(u => u.id) +
+    us.concat(homes).map(u => u.vet?.rank || 0) +
     (one?.size ?? '') +
     (live.length === 1 && live[0].riders ? live[0].riders.length : '') +
     (one ? [one.id, one.queue.join(), done(one)].join() : '') +
@@ -567,11 +569,12 @@ function cards() {
   for (const t of types) {
     const T = SPECS[side][t],
       g = by[t],
-      hp = g.reduce((n, u) => n + u.health, 0) / g.length / T.health;
+      hp = g.reduce((n, u) => n + u.health / spec(u).health, 0) / g.length,
+      rank = rankMark(g);
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}<span>${T.name[side]}</span>`,
-      `${T.name[side]}, ${g.length} selected, health ${Math.round(hp * 100)} percent. Select only these`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}<span>${T.name[side]}</span>`,
+      `${T.name[side]}, ${g.length} selected, health ${Math.round(hp * 100)} percent.${rank ? ` ${rank.words}.` : ''} Select only these`,
       () => {
         chosen = new Set(g.map(u => u.id));
         cardKey = '';
@@ -625,10 +628,11 @@ function cards() {
   }
   // the planes that live here
   for (const u of homes) {
-    const T = spec(u);
+    const T = spec(u),
+      rank = rankMark([u]);
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt=""><u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}<u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
       `${T.name[side]}, ${doing(u)}. Select it`,
       () => {
         chosen = new Set([u.id]);
@@ -955,6 +959,13 @@ function hear() {
   }
 }
 const name = s => s.name[0].toLowerCase() + s.name.slice(1);
+// one promotion at a time, and never over a warning
+let praised = -99;
+function promoted(u) {
+  if (match.t - praised < 8 || (hush > 0 && $('say').classList.contains('bad'))) return;
+  praised = match.t;
+  tell(`${spec(u).role} promoted to ${rankName(u)}`);
+}
 function news(e) {
   const u = match.byId.get(e.id),
     s = match.sites[e.site],
@@ -1029,6 +1040,7 @@ function news(e) {
   else if (e.kind === 'made' && own && spec(u).plane) tell(`${spec(u).name[side]} ready in its hangar`);
   else if (e.kind === 'mended' && own) tell(`${spec(u).role} repaired`);
   else if (e.kind === 'treated' && own) tell(`${spec(u).name[side]} treated`);
+  else if (e.kind === 'rank' && own) promoted(u);
   else if (e.kind === 'sent' && own) tell('The drone is on its way');
   else if (e.kind === 'over' && own) tell(`The drone is there. It stays ${SPY.over} seconds`);
   else if (e.kind === 'home' && own) tell('The drone is flying home');
