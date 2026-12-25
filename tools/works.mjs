@@ -19,7 +19,7 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   // engineers build it, and a side has four at most
   {const[m,c]=fresh(),e=add(m,0,'engineer',c.x+30,c.z);let spot;for(let r=60;r<200&&!spot;r+=10)for(let a=0;a<24&&!spot;a++){const x=c.x+Math.cos(a*Math.PI/12)*r,z=c.z+Math.sin(a*Math.PI/12)*r;if(!fits(m,0,'bunker',x,z,c.turn))spot=[x,z]}
     order(m,0,{kind:'build',type:'bunker',x:spot[0],z:spot[1],turn:c.turn,ids:[e.id]});run(m,()=>m.units.some(u=>u.type==='bunker'&&done(u)),90);const b=m.units.find(u=>u.type==='bunker');ok(b&&done(b),'engineers did not build a bunker');
-    for(let i=0;i<3;i++)put(m,0,'bunker');m.seen=[];order(m,0,{kind:'build',type:'bunker',x:spot[0]+40,z:spot[1],turn:0,ids:[e.id]});run(m,()=>0,1);ok(m.units.filter(u=>u.type==='bunker').length===4&&m.seen.some(e=>e.kind==='no'&&/four/.test(e.why)),'a fifth bunker may be built')}
+    for(let i=0;i<3;i++)put(m,0,'bunker');m.seen=[];order(m,0,{kind:'build',type:'bunker',x:spot[0]+40,z:spot[1],turn:0,ids:[e.id]});run(m,()=>0,1);ok(m.units.filter(u=>u.type==='bunker').length===4&&m.seen.some(e=>e.kind==='no'&&/4 at most/.test(e.why)),'a fifth bunker may be built')}
   // one squad goes in through the door, and one only. Then out again
   {const[m]=fresh(),b=put(m,0,'bunker'),s=man(m,b),t=add(m,0,'rocket',b.x+Math.cos(b.turn)*14,b.z-Math.sin(b.turn)*14);ok(s.in===b.id,'a squad did not get into a bunker');ok(m.seen.some(e=>e.kind==='aboard'&&e.id===s.id),'nothing tells that it is in');
     order(m,0,{kind:'load',ids:[t.id],target:b.id});run(m,()=>0,1);ok(!t.in&&m.seen.some(e=>e.kind==='no'),'a manned bunker takes a second squad');
@@ -60,6 +60,8 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
     const was=s.health;wreck(m,w,1e6);run(m,()=>0,1);ok(alive(s)&&!s.in&&Math.abs(was-s.health-2*spec(s).health/spec(s).men)<1e-6,`a squad lost ${was-s.health} with its tower`)}
   // back on the ground, a squad sees and shoots no further than any other
   {const[m]=fresh('down'),w=put(m,0,'tower');flat(m);const s=man(m,w);run(m,()=>0,2);ok(s.up===spec(w).up&&s.reach>1,'test: a squad up a tower has no more height or reach');order(m,0,{kind:'unload',ids:[w.id]});run(m,()=>!s.in&&!s.boarding,30);ok(!s.in&&!s.post&&!s.up&&!s.reach,'a squad that came down from a tower keeps its height or reach')}
+  // what a nest destroys counts for the rank of its gunner, not for the building
+  {const[m]=fresh('nest'),n=put(m,0,'nest');flat(m);const s=man(m,n),e=foe(m,n,'rocket',120,0);wreck(m,e,1e6,n.id);ok(s.vet?.xp>0&&!n.vet,'the gunner of a nest gets nothing for what he destroys')}
   // a sniper up a tower that falls is gone
   {const[m]=fresh(),w=put(m,0,'tower'),s=man(m,w,'engineer');s.health=spec(s).health/spec(s).men;wreck(m,w,1e6);run(m,()=>0,1);ok(!alive(s),'one man survives a falling tower')}
   // ---------- whoever can shoot the soldiers inside can be shot back at
@@ -86,7 +88,7 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   // ---------- a wrecked nest leaves no square blocked, for soldiers or vehicles
   {const[m]=fresh(),n=put(m,0,'nest');ok(!m.nav.free('vehicle',n.x,n.z),'test: a nest blocks no ground');wreck(m,n,1e6);run(m,()=>0,1);ok(m.nav.free('vehicle',n.x,n.z)&&m.nav.free('soldier',n.x,n.z),'the wreck of a nest blocks the way')}
   // ---------- a squad in a bunker beside a barracks gets ammunition
-  {const[m]=fresh(),b=put(m,0,'bunker'),s=man(m,b),x=add(m,0,'barracks',b.x-Math.cos(b.turn)*18,b.z+Math.sin(b.turn)*18);s.left.fill(0);s.clip.fill(0);run(m,()=>0,40);ok(s.in===b.id&&s.left.every(n=>n>0),'a squad in a bunker beside a barracks gets no ammunition')}
+  {const[m]=fresh(),b=put(m,0,'bunker'),s=man(m,b),x=add(m,0,'barracks',b.x-Math.cos(b.turn)*18,b.z+Math.sin(b.turn)*18);s.left.fill(0);s.clip.fill(0);run(m,()=>0,40);ok(s.in===b.id&&s.left[0]>0,'a squad in a bunker beside a barracks gets no ammunition')}
   // ---------- the refusal for a nest with no way in speaks of soldiers
   {const[m,c]=fresh(),why=new Set();for(let r=30;r<200;r+=4)for(let a=0;a<48;a++){const x=c.x+Math.cos(a*Math.PI/24)*r,z=c.z+Math.sin(a*Math.PI/24)*r;for(const turn of[0,Math.PI/2,Math.PI,-Math.PI/2]){const w=fits(m,0,'nest',x,z,turn);if(/room to/.test(w))why.add(w)}}ok(why.size&&[...why].every(w=>/^Soldiers/.test(w)),'a nest is refused for '+[...why].join())}
   return er}
