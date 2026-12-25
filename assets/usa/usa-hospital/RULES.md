@@ -37,7 +37,7 @@ Both hospitals have the same health, prices and times, so neither side starts ah
 | Rally point | The player picks a spot and treated squads walk there by themselves | Proposed |
 | Calling a squad out early | It leaves at once with the healing it has had so far | Proposed |
 | Something in the way | Keep 8 m in front of the doors clear. Units standing there step aside. Not in the battle yet | Proposed |
-| Not enough money | Healing goes on, refilling waits | Proposed |
+| Not enough money | Healing goes on. A squad that can't pay for a new man leaves with the men it has | Proposed |
 | Compared with medics | The [Combat Medic](../combat-medic/RULES.md) heals in the field but can't replace lost men | Proposed |
 | Pinned squads | A squad under machine gun fire has to retreat to base before it can be treated | Proposed |
 
