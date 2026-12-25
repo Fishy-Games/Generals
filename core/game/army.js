@@ -10,6 +10,8 @@ import { sheetOf } from '../surface.js';
 import { roll } from '../running.js';
 import { setMoving, angleOf } from '../jet.js';
 import { crane } from '../crane.js';
+import { outfit, lighten, Crew, feel } from '../mechanics.js';
+import { ready as readyIn, soon, guest } from './repair.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { on as onField } from './planes.js';
@@ -495,6 +497,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       K.feet = T.move === 'vehicle' ? feet(u) : null;
       K.muzzle = u.muzzle ? new V().setFromMatrixPosition(u.muzzle.matrixWorld) : new V(0, 6, 0);
       K.job = u.job;
+      // its mechanics are made now, so that nothing stops when the first vehicle comes
+      if (u.crew) {
+        await new Promise(r => setTimeout(r));
+        lighten(outfit(side ? 'russia' : 'usa'), low ? [1900, 600] : [4200, 700]);
+        K.crew = u.crew;
+      }
       K.pieces = ps.map((p, k) => {
         let parts = p.parts;
         const share =
@@ -818,13 +826,78 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
   // a repair bay at work: its doors stand open, its crane goes round, and somebody welds on the vehicle inside. A hook
   // never comes down on a high vehicle
   const LOW = ['tank', 'carrier', 'truck'];
+  // its mechanics: three men who are drawn while a vehicle is in the bay and the camera is near. They are not in the match.
+  // Tanks have their engine at the back, which is the end near the workshop, and the others at the front
+  function mechanics(h, l, K, dt, guest) {
+    let c = l.crew;
+    if (!alive(h) || !(l.d < MID) || !l.shown || !(c || guest)) {
+      if (c) c.group.visible = false;
+      if (c && !(guest && alive(h))) {
+        G.remove(c.group);
+        c.free();
+        l.crew = null;
+      }
+      return false;
+    }
+    if (!c) {
+      c = l.crew = new Crew(K.crew, h.side ? 'russia' : 'usa', { light: true });
+      c.group.matrixAutoUpdate = false;
+      G.add(c.group);
+    }
+    c.group.matrix.copy(l.m);
+    c.group.updateMatrixWorld(true);
+    c.group.visible = true;
+    c.detail(l.d < 60 ? 0 : 1);
+    const left = readyIn(match, h),
+      due = left || soon(match, h),
+      short = !left && due > 0 && due < 24,
+      q = guest && looks.get(guest.id),
+      Q = guest && kinds.get(guest.type + guest.side);
+    // the camera came back in the middle of the work: everybody is where he would be by now
+    const away = match.t - (l.crewAt ?? -9) > 3;
+    l.crewAt = match.t;
+    if (away) c.home();
+    if ((left || short) && (c.guest !== guest.id || away) && !c.out && Q?.half && q?.m) {
+      c.guest = guest.id;
+      const seen = Q.pieces.map(p => p.levels[0]).flat();
+      // where it will stand, when it is still on its way
+      const place = left
+        ? q.m
+        : l.m
+            .clone()
+            .multiply(new M4().makeRotationY(Math.PI).setPosition(K.crew.lane[0], K.crew.floor, K.crew.lane[1]));
+      // whatever stands in for the vehicle, its shape is the lighter copy
+      const all = seen.map(m => {
+        const o = new THREE.Mesh(m.geometry, m.material);
+        o.matrixWorld.copy(place);
+        return o;
+      });
+      c.begin(feel(all, l.m, K.crew.lane[1] + 3.2), Q.half[0] * 2, guest.type === 'tank' ? 1 : -1, due, short);
+      if (away && left) c.jump(left);
+    }
+    if (!guest) c.guest = 0;
+    return c.update(dt, {
+      on: (left > 0 || (c.quick && due > 0)) && c.guest === guest?.id,
+      left: due,
+      here: left > 0,
+      doors: l.job.doors,
+    });
+  }
   function mending(h, l, K, dt) {
     const v = alive(h) && h.open > 0 ? match.byId.get(h.guest) : null,
+      near = alive(h) ? guest(match, h) : null,
       s = (l.job ||= { doors: 0 });
     const was = s.doors;
-    ease(s, 'doors', v ? 1 : 0, dt, 1.6);
-    const moved = crane(s, dt, K.job, !!v && (!K.job.over || LOW.includes(v.type))) || s.doors !== was;
-    if (v && dt && l.shown && v.health < spec(v).health) {
+    ease(s, 'doors', v || near || l.crew?.out ? 1 : 0, dt, 1.6);
+    const busy = K.crew && dt ? mechanics(h, l, K, dt, near) : false,
+      crew = l.crew?.group.visible ? l.crew : null,
+      moved = crane(s, dt, K.job, !!v && (!K.job.over || LOW.includes(v.type))) || s.doors !== was || busy;
+    // sparks come from the mechanic with the torch. From too far away to see him, they come by themselves
+    const torch = crew && l.lod === 0 ? crew.spark(X) : null;
+    if (torch && v && v.health < spec(v).health) {
+      const a = l.m.elements;
+      api.weld?.(torch.x, torch.y, torch.z, a[8], a[10], dt);
+    } else if (!crew && v && dt && l.shown && v.health < spec(v).health) {
       const q = looks.get(v.id),
         V = kinds.get(v.type + v.side);
       if (q?.shown && V?.half) {

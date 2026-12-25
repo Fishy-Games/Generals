@@ -6,7 +6,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import * as W from './world.js';
-import {UNITS} from '../assets/index.js';
+import {UNITS,LABELS} from '../assets/index.js';
 import {CLIPS,clipNames} from './soldier.js';
 import {roll} from './running.js';
 import {spin} from './airframe.js';
@@ -17,6 +17,8 @@ import {addProps} from './props.js';
 import './fog.js';
 import {calm} from './calm.js';
 import {FirstPerson} from './first-person.js';
+import {WAYS,SQUAD} from './ways.js';
+import {Boarding} from './climb.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
@@ -35,10 +37,14 @@ async function boot(){
   document.title=`Generals: ${meta.name}`;$('unit').textContent=meta.name;W.U.uFoot.value.set(meta.contact[0],meta.contact[1]);
   // framing: how near the close view gets, and the height it looks at. meta.view overrides the vehicle values
   let {close=6.6,look:lookY=1.42,soft=1.5}=meta.view||{};const mid=new THREE.Vector3();W.U.uSoft.value=soft; // mid: the ground the camera looks at
-  // the unit list, one group for each army. Names come from the ids, so no other unit has to load
-  const title=u=>u.replace(/^(usa|russia)-/,'').replace(/^([a-z]{1,2})-(\d+)/,'$1$2').split('-').map((w,i)=>/^ka\d/.test(w)?'Ka-'+w.slice(2):/\d/.test(w)||/^(pkp|svdm|bmp|shorad)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ').replace(/^(AH|UH|MQ|F|T)(\d)|^(BMP)\s/,(m,a,b,c)=>c?c+'-':a+'-'+b).replace(/^AC(\d)/,'AC-$1').replace(/^TU(\d)/,'Tu-$1');
-  const pick=$('pick');for(const side of['usa','russia','neutral']){const g=document.createElement('optgroup');g.label={usa:'USA',russia:'Russia',neutral:'On the map'}[side];for(const u in UNITS)if(String(UNITS[u]).includes(`/${side}/`))g.append(new Option(title(u),u,false,u===meta.id));if(g.children.length)pick.add(g)}pick.hidden=pick.options.length<2;pick.onchange=()=>{location.hash=pick.value};
-  addEventListener('hashchange',()=>location.reload());const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
+  // two lists, units and buildings, with a button for each. Names and kinds come from assets/index.js, so no other unit has to load
+  const pick=$('pick'),SIDES={usa:'USA',russia:'Russia',neutral:'On the map'},sideOf=u=>Object.keys(SIDES).find(s=>String(UNITS[u]).includes(`/${s}/`)),built=u=>LABELS[u][1]==='building',here=meta.kind==='building',
+    SORTS=here?[['',()=>true]]:[[': soldiers',k=>k==='infantry'],[': vehicles',k=>k==='tank'||k==='vehicle'],[': aircraft',k=>k==='aircraft'],[': ships',k=>k==='ship']];
+  for(const side in SIDES)for(const[name,fits]of SORTS){const g=document.createElement('optgroup');g.label=SIDES[side]+name;for(const u in UNITS)if(built(u)===here&&sideOf(u)===side&&fits(LABELS[u][1]))g.append(new Option(LABELS[u][0],u,false,u===meta.id));if(g.children.length)pick.add(g)}
+  pick.hidden=pick.options.length<2;pick.onchange=()=>{location.hash=pick.value};pick.setAttribute('aria-label',here?'Choose a building':'Choose a unit');
+  // the other list opens with the first one of the same army
+  for(const[b,house]of[['tab-units',false],['tab-buildings',true]]){$(b).setAttribute('aria-pressed',String(here===house));$(b).onclick=()=>{if(here===house)return;const of=side=>Object.keys(UNITS).find(u=>built(u)===house&&sideOf(u)===side);location.hash=of(meta.faction)||of('usa')}}
+  addEventListener('hashchange',()=>{if(!location.search)return location.reload();location.href=location.pathname+location.hash});const cv=$('c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
   r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
   await step('Mixing the paint');W.initNoise(512);
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.00062);
@@ -96,6 +102,15 @@ async function boot(){
   let instead=null;const made={},version=async name=>{const V=await unit.versions();if(name&&!made[name]){const v=made[name]=V[name]();await v.sheets;S.add(v.root)}for(const n in made)made[n].root.visible=n===name;tk.root.visible=!name;instead=name?made[name]:null;r.shadowMap.needsUpdate=true;shown=T;sT=0};
   if(unit.versions){const box=$('version');box.add(new Option('As new',''));for(const n of meta.versions)box.add(new Option(n));box.hidden=false;box.onchange=()=>{version(box.value);box.blur()};const n=q.get('version');if(meta.versions.includes(n)){box.value=n;await version(n)}}
   if(tk.rotors?.length){for(const n of[...propPlane(tk)?['Engines off','Propellers turning']:['Rotors stopped','Rotors turning'],...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n));clipBox.selectedIndex=1;clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
+  // soldiers climb in and out: the squad comes when it is first asked for
+  const way=WAYS[meta.id],CLIMBS={'Soldiers get in':false,'Soldiers get out':true};let crew=null,calling=null;
+  // the camera goes to the door while they climb, and back again
+  const far={close,look:lookY,mid:mid.clone()};let goal=null;const door=()=>{const x=way.x??1.27,z=(way.side||1)*(way.edge||1);return{close:way.kind==='door'?6.2:5.4,look:1.15,mid:tk.root.localToWorld(new THREE.Vector3(x,0,z)).setY(0)}};
+  const call=async()=>crew||(calling||=(async()=>{const m=await UNITS[SQUAD[meta.faction]]();return crew=new Boarding(tk.root,way,Array.from({length:m.meta.squad},(_,i)=>m.build(i+1)))})());
+  const board=async name=>{if(!(name in CLIMBS)){crew?.show(false);if(crew)goal=far;r.shadowMap.needsUpdate=true;shown=T;return}if(zt<=.9){const right=way.side!==-1;yt=right?-.75:2.25;pt=.06;zt=Math.max(zt,.80)}await call();if(clipBox.value===name)goal=door();if(clipBox.value===name||still)crew.start(CLIMBS[name]);shown=T};
+  if(way){for(const n in CLIMBS)clipBox.add(new Option(n));clipBox.addEventListener('change',()=>board(clipBox.value))}
+  // the same at a repair bay, where the mechanics are small beside the building
+  if(tk.crew&&house)clipBox.addEventListener('change',()=>{if(clipBox.value!=='Repairing'){if(goal||close<far.close)goal=far;return}const[x,,z]=tk.crew.lane;goal={close:9,look:1.3,mid:tk.root.localToWorld(new THREE.Vector3(x+2.2,0,z-.4)).setY(far.mid.y)};yt=1.14;pt=.19;zt=Math.max(zt,.80)});
   const pose=(a,name,t)=>{if(!a.u.clips.some(c=>c.name===name))name=STAND[name]||'crouch';a.mx.stopAllAction();a.name=name;a.cur=a.mx.clipAction(a.u.clips.find(c=>c.name===name)).reset().play();a.cur.time=t*a.cur.getClip().duration;if(a.u.tool)a.u.tool.visible=name==='work';if(a.u.rocket)a.u.rocket.visible=!(name==='rocket_fire'&&a.cur.time>.04);a.mx.update(0)};
 
   const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:SOFT?0:4}));comp.addPass(new RenderPass(S,C));
@@ -133,20 +148,25 @@ async function boot(){
     C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,hands?.03:.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6;const hs=Math.max(unit.framing?close*1.05:house?meta.contact[0]*2.2:Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
     document.body.classList.toggle('fp',f>.9);if(hands&&!still){if(f<=.9&&document.pointerLockElement===cv)document.exitPointerLock();$('sights').setAttribute('aria-pressed',String(hands.aiming));$('rounds').textContent=hands.busy==='reload'?'Reloading':hands.left+' / 30'}for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
-  r.shadowMap.autoUpdate=false;let seen='';
-  function frame(dt){step_=dt;T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
+  // a link can open with an animation already playing: ?unit=ka-226t&play=soldiers get in, or play=first person
+  const wish=q.get('play')?.toLowerCase();if(wish==='first person'&&!house)zt=1;else if(wish)for(const box of[clipBox,kit]){const i=[...box.options].findIndex(o=>o.text.toLowerCase()===wish);if(i>=0){box.selectedIndex=i;box.dispatchEvent(new Event('change'));break}}
+  r.shadowMap.autoUpdate=false;let seen='',bay=null;
+  function frame(dt){step_=dt;T+=dt;if(goal){const k=1-Math.exp(-dt*3);close+=(goal.close-close)*k;lookY+=(goal.look-lookY)*k;mid.lerp(goal.mid,k);shown=T;if(Math.abs(goal.close-close)<.002)goal=null}W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
     const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle')&&!hands?.active);if(live){move(dt,z>.9);shown=T}
     const drive=tk.running&&DRIVE[choice],aim=drive?.[2]||0,driving=drive&&(choice||Math.abs(lock)>.002);if(steers)lock+=(aim-lock)*(1-Math.exp(-dt*3));if(driving){went[0]+=drive[0]*dt;went[1]+=drive[1]*dt;roll(tk.running,...went,lock);shown=T}
     // search radars turn all the time, unless folded for the road
     if(tk.radars?.length&&!still&&!(levers.travel>.01)&&choice!=='Packed for travel'){for(const a of tk.radars)a.node.rotation[a.axis]+=a.speed*dt;r.shadowMap.needsUpdate=true;shown=T}else if(tk.radars)for(const a of tk.radars)a.node.rotation[a.axis]=0;
     if(tk.pump&&!still){runPump(tk.pump,nod+=tk.pump.speed*dt);r.shadowMap.needsUpdate=true;shown=T}
     // rotors run up to a watchable speed and down again; real speed would flicker on a screen
-    if(hinged&&!still&&runMoves(tk.moving,levers,clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
-    if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1||clipBox.value==='Gear up'?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
+    // a repair bay: its mechanics and a tank come when they are first asked for (core/mechanics.js)
+    if(tk.crew&&!still){if(clipBox.value==='Repairing')bay??=import('./mechanics.js').then(m=>m.visit(tk,meta)).then(v=>bay=v);if(bay?.step?.(dt,clipBox.value==='Repairing',levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
+    if(hinged&&!still&&runMoves(tk.moving,levers,bay?.out?'Repairing':clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
+    if(crew&&!still&&clipBox.value in CLIMBS){const busy=crew.update(dt);if(busy||!SOFT){r.shadowMap.needsUpdate=true;shown=T}}
+    if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1||clipBox.value==='Gear up'||clipBox.value in CLIMBS?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
-  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.hands=hands;window.inside=v=>{inside=v};window.fpose=(n,t,p=0)=>{hands.before();pose(actors[0],n,t);hands.after(.8*(p-.03))};window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.version=version;window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
+  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.hands=hands;window.board=async(out,t)=>{await call();crew.start(out);for(let i=0;i<t*30;i++)crew.update(1/30);return crew.end};window.inside=v=>{inside=v};window.fpose=(n,t,p=0)=>{hands.before();pose(actors[0],n,t);hands.after(.8*(p-.03))};window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.version=version;window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
 
   // props join once the map is up. The standard renders above stay without them: those show the unit alone
   addProps(S,unit.framing?[60,60]:house?meta.contact:room?.props||[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});
