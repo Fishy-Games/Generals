@@ -335,7 +335,7 @@ export function test(say = () => {}) {
     }
     ok(unseen > 100, `${level}: the sniper is not hidden from the computer (${unseen / 10} s)`);
     ok(!orders, `${level}: the computer goes for a sniper it cannot see`);
-    ok(wanted === level !== 'easy', `${level}: the computer ${wanted ? 'buys' : 'does not buy'} a sniper`);
+    ok(wanted === LEVELS[level].snipers > 0, `${level}: the computer ${wanted ? 'buys' : 'does not buy'} a sniper`);
   }
   // and none of its orders comes from where he is: they are the same as when he is at the far end of the map
   for (const level of ['easy', 'normal', 'hard']) {
