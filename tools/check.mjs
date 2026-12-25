@@ -198,6 +198,8 @@ TESTS.website=async()=>{const er=[],out=fs.readFileSync('_config.yml','utf8').sp
   console.log(`${er.length?'FAIL':'ok  '} website: ${mb} MB of at most 800`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the layout of the code several people work on
 TESTS.layout=async()=>{const list=await(await import('./tidy.mjs')).untidy();console.log(`${list.length?'FAIL':'ok  '} code layout`);list.forEach(f=>console.log(`     - ${f} is not tidy (npm run tidy)`));bad+=list.length};
+// veterans: who is credited with a kill, and what a rank does
+TESTS.veterans=async()=>{const er=(await import('./veterans.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} veterans`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);

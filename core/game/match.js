@@ -14,6 +14,7 @@ import { hearMend, mend } from './repair.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
+import { earn } from './veterans.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -379,6 +380,7 @@ function kill(m, t, by) {
   t.queue = [];
   m.lost[t.side]++;
   if (by) m.kills[by.side]++;
+  earn(m, by, t);
   m.events.push({ kind: 'death', id: t.id });
   if (t.type === 'airfield') fieldLost(m, t, q => kill(m, q, by));
 }

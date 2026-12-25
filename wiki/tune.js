@@ -514,6 +514,9 @@ function gamePage() {
   )}${part(
     'Upgrades',
     K.filter(k => k.startsWith('upgrades')),
+  )}${part(
+    'Veterans',
+    K.filter(k => k.startsWith('veterans')),
   )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}
   ${Object.entries(WAS.game.levels)
     .map(

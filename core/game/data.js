@@ -353,6 +353,7 @@ game:{
   reach:220,
   unpack:30,
   drone:{over:60,circle:70},
+  veterans:{bonus:0.01,ranks:[1,2.5,4.5,7,10,14]},
   repair:{full:40,share:0.2},
   hangars:4,
   levels:{

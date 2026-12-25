@@ -89,6 +89,13 @@ export const GAME = {
   'repair/full': ['Repair bay, from wrecked to full health', 's', 1, 600, 1],
   'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
   hangars: ['Most planes at one airfield', '', 1, 12, 1],
+  'veterans/bonus': ['Veterans, better with each rank', '×', 0, 0.1, 0.005],
+  ...Object.fromEntries(
+    [0, 1, 2, 3, 4, 5].map(i => [
+      'veterans/ranks/' + i,
+      [`Rank ${i + 1}, destroyed for its own price`, '×', 0.5, 100, 0.5],
+    ]),
+  ),
 };
 export const LEVEL = {
   first: ['First attack', 's', 30, 3600, 10],
