@@ -52,3 +52,28 @@ therefore carries `commercial` (`clear`, `credit-required`, or
   constructed-burst notes are authenticity, not licence issues. Freesound
   files came from HQ preview MP3s; re-download originals for quality if
   selling. US public-domain files: do not imply government endorsement.
+
+## Size budget (owner, 2026-12-25)
+
+Audio must not bloat the repo. Current set: 24 files, about 1.0 MB total -
+small next to the ~164 MB website, so **no Git LFS and no external hosting**:
+LFS adds bandwidth/storage quotas and another moving part for contributors,
+and is only worth it for large binaries we do not have. Plain git, with caps
+enforced by the checker (`tools/sources.mjs`):
+
+- **Per file: 150 KB max. Per unit: 400 KB max. `assets/sound/` total: 25 MB max**
+  (headroom for roughly 60+ units at the current ~170 KB average per unit).
+- Mono, 44.1 kHz, OGG Vorbis q5. Opus would be ~40% smaller but Safari/Web
+  Audio Ogg-Opus support is unreliable, so Vorbis stays for playback safety.
+  Tested 2026-12-25: Vorbis q3 saves only ~22% (~0.24 MB here) and
+  re-encoding lossy-to-lossy costs quality, so q5 stays; use q3 for long
+  engine loops if a file would break the cap.
+- Short loops (5-8 s) for engines/rotors; one-shots trimmed tight.
+- Variants in code, not files: pitch/rate/gain variation at runtime
+  (Web Audio playbackRate) instead of recording near-duplicates.
+- Share generic sounds (flares, clicks, impacts) between units/factions
+  where the real thing sounds the same; spend bytes only where the
+  equipment truly differs (turbine vs diesel, M4 vs AK).
+- Runtime (for #66 integration): lazy-load per unit/faction - fetch a unit's
+  sounds when it is built/selected or enters first person, not all audio
+  at page load.
