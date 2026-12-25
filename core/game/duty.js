@@ -1,34 +1,128 @@
-// Orders that go on until something else is ordered: patrol between two points, circle an area, guard a place or a unit. Only numbers, no drawing. match.js runs it.
+// Orders that go on until something else is ordered: patrol between two points, circle an area, guard a place or a
+// unit. Only numbers, no drawing. match.js runs it.
 // On all of them a unit stops to fight what comes in range, and then carries on. Planes do the same in planes.js
-import {spec} from './rules.js';
-import {alive,give,best,visible} from './match.js';
-const {PI,hypot,cos,sin,min,max,round,ceil}=Math;
-export const WATCH=['patrol','circle','guard'];
-export const LEASH=170;                // metres from what it guards that a unit goes after an enemy
-export const SMALL=15,LARGE=600;       // the smallest and the largest circle, in metres from its middle
-const POINTS=12,edge=v=>max(-985,min(985,v)),fine=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);
+import { spec } from './rules.js';
+import { alive, give, best, visible } from './match.js';
+const { PI, hypot, cos, sin, min, max, round, ceil } = Math;
+export const WATCH = ['patrol', 'circle', 'guard'];
+export const LEASH = 170; // metres from what it guards that a unit goes after an enemy
+export const SMALL = 15,
+  LARGE = 600; // the smallest and the largest circle, in metres from its middle
+const POINTS = 12,
+  edge = v => max(-985, min(985, v)),
+  fine = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 // the points a unit goes round, on ground it can stand on. off: metres to the side, so a group doesn't walk in one line
-const stops=(m,u,pts)=>spec(u).move==='air'?pts:pts.map(p=>m.nav.near(spec(u).move,p[0],p[1],u.x,u.z));
+const stops = (m, u, pts) =>
+  spec(u).move === 'air' ? pts : pts.map(p => m.nav.near(spec(u).move, p[0], p[1], u.x, u.z));
 // returns true when it was one of these orders
-export function watch(m,us,o){if(!WATCH.includes(o.kind))return false;us=us.filter(u=>spec(u).weapons.length&&(!u.in||spec(u).plane));const n=us.length;
-  if(!n){m.events.push({kind:'no',side:o.side,why:'Only units that can fight do that'});return true}
-  if(o.kind==='patrol'){if(!fine(o.a)||!fine(o.b))return true;const dx=o.b[0]-o.a[0],dz=o.b[1]-o.a[1],d=hypot(dx,dz)||1;
-    us.forEach((u,i)=>{const T=spec(u),off=T.plane?0:(i-(n-1)/2)*(T.move==='air'?24:T.move==='vehicle'?11:9),p=[o.a,o.b].map(([x,z])=>[edge(x-dz/d*off),edge(z+dx/d*off)]),go=stops(m,u,p),near=hypot(u.x-go[0][0],u.z-go[0][1])<hypot(u.x-go[1][0],u.z-go[1][1])?0:1;
-      give(m,u,{kind:'patrol',a:o.a,b:o.b,pts:go,i:near,x:go[near][0],z:go[near][1]})});return true}
-  if(o.kind==='circle'){if(!fine([o.x,o.z])||!Number.isFinite(o.r))return true;const r=max(SMALL,min(LARGE,o.r));
+export function watch(m, us, o) {
+  if (!WATCH.includes(o.kind)) return false;
+  us = us.filter(u => spec(u).weapons.length && (!u.in || spec(u).plane));
+  const n = us.length;
+  if (!n) {
+    m.events.push({ kind: 'no', side: o.side, why: 'Only units that can fight do that' });
+    return true;
+  }
+  if (o.kind === 'patrol') {
+    if (!fine(o.a) || !fine(o.b)) return true;
+    const dx = o.b[0] - o.a[0],
+      dz = o.b[1] - o.a[1],
+      d = hypot(dx, dz) || 1;
+    us.forEach((u, i) => {
+      const T = spec(u),
+        off = T.plane ? 0 : (i - (n - 1) / 2) * (T.move === 'air' ? 24 : T.move === 'vehicle' ? 11 : 9),
+        p = [o.a, o.b].map(([x, z]) => [edge(x - (dz / d) * off), edge(z + (dx / d) * off)]),
+        go = stops(m, u, p),
+        near = hypot(u.x - go[0][0], u.z - go[0][1]) < hypot(u.x - go[1][0], u.z - go[1][1]) ? 0 : 1;
+      give(m, u, { kind: 'patrol', a: o.a, b: o.b, pts: go, i: near, x: go[near][0], z: go[near][1] });
+    });
+    return true;
+  }
+  if (o.kind === 'circle') {
+    if (!fine([o.x, o.z]) || !Number.isFinite(o.r)) return true;
+    const r = max(SMALL, min(LARGE, o.r));
     // spread evenly round the circle, all the same way round
-    us.forEach((u,i)=>{const ring=Array.from({length:POINTS},(_,k)=>{const a=k/POINTS*2*PI;return[edge(o.x+cos(a)*r),edge(o.z-sin(a)*r)]}),pts=stops(m,u,ring).filter((p,k)=>hypot(p[0]-ring[k][0],p[1]-ring[k][1])<max(12,r*.5)),go=pts.length>1?pts:[ring[0]],k=round(i*go.length/n)%go.length;
-      give(m,u,{kind:'circle',cx:o.x,cz:o.z,r,pts:go,i:k,x:go[k][0],z:go[k][1]})});return true}
-  const of=m.byId.get(o.target);if(of?(!alive(of)||of.side!==o.side):!fine([o.x,o.z]))return true;
-  us.filter(u=>u!==of).forEach((u,i)=>give(m,u,{kind:'guard',of:of?.id,cx:of?of.x:o.x,cz:of?of.z:o.z,post:i,wide:n}));return true}
+    us.forEach((u, i) => {
+      const ring = Array.from({ length: POINTS }, (_, k) => {
+          const a = (k / POINTS) * 2 * PI;
+          return [edge(o.x + cos(a) * r), edge(o.z - sin(a) * r)];
+        }),
+        pts = stops(m, u, ring).filter((p, k) => hypot(p[0] - ring[k][0], p[1] - ring[k][1]) < max(12, r * 0.5)),
+        go = pts.length > 1 ? pts : [ring[0]],
+        k = round((i * go.length) / n) % go.length;
+      give(m, u, { kind: 'circle', cx: o.x, cz: o.z, r, pts: go, i: k, x: go[k][0], z: go[k][1] });
+    });
+    return true;
+  }
+  const of = m.byId.get(o.target);
+  if (of ? !alive(of) || of.side !== o.side : !fine([o.x, o.z])) return true;
+  us.filter(u => u !== of).forEach((u, i) =>
+    give(m, u, { kind: 'guard', of: of?.id, cx: of ? of.x : o.x, cz: of ? of.z : o.z, post: i, wide: n }),
+  );
+  return true;
+}
 // where a guard stands when nothing is wrong: in rings round it
-function post(o,of,T){const per=T.move==='air'?6:8,k=o.post%per,ring=(of?spec(of).radius:0)+(T.move==='air'?30:T.move==='vehicle'?10:7)+(o.post/per|0)*9,a=k/min(per,max(1,o.wide))*2*PI+.4;return[o.cx+cos(a)*ring,o.cz-sin(a)*ring]}
-const seek=(m,u,x,z)=>{u.order.x=x;u.order.z=z;if(!m.waiting.includes(u.id))m.waiting.push(u.id)};
-export function duty(m,u){const o=u.order,T=spec(u);
-  if(o.pts){const d=hypot(o.x-u.x,o.z-u.z),roll=o.kind==='circle'&&u.path&&u.at===u.path.length-1&&d<(T.move==='air'?30:13);if(u.path&&!roll||m.waiting.includes(u.id))return;
-    if(o.pts.length<2&&d<12)return;if(roll||d<14||m.t-(o.asked??-9)>3){o.i=(o.i+1)%o.pts.length;o.asked=m.t;seek(m,u,...o.pts[o.i])}else if(m.t-(o.asked??-9)>1.5){o.asked=m.t;seek(m,u,...o.pts[o.i])}return}
-  if((m.tick+u.id)%5)return;const of=o.of&&m.byId.get(o.of);if(o.of){if(!of||!alive(of)){give(m,u,{kind:'idle'});return}o.cx=of.x;o.cz=of.z}
+function post(o, of, T) {
+  const per = T.move === 'air' ? 6 : 8,
+    k = o.post % per,
+    ring =
+      (of ? spec(of).radius : 0) + (T.move === 'air' ? 30 : T.move === 'vehicle' ? 10 : 7) + ((o.post / per) | 0) * 9,
+    a = (k / min(per, max(1, o.wide))) * 2 * PI + 0.4;
+  return [o.cx + cos(a) * ring, o.cz - sin(a) * ring];
+}
+const seek = (m, u, x, z) => {
+  u.order.x = x;
+  u.order.z = z;
+  if (!m.waiting.includes(u.id)) m.waiting.push(u.id);
+};
+export function duty(m, u) {
+  const o = u.order,
+    T = spec(u);
+  if (o.pts) {
+    const d = hypot(o.x - u.x, o.z - u.z),
+      roll = o.kind === 'circle' && u.path && u.at === u.path.length - 1 && d < (T.move === 'air' ? 30 : 13);
+    if ((u.path && !roll) || m.waiting.includes(u.id)) return;
+    if (o.pts.length < 2 && d < 12) return;
+    if (roll || d < 14 || m.t - (o.asked ?? -9) > 3) {
+      o.i = (o.i + 1) % o.pts.length;
+      o.asked = m.t;
+      seek(m, u, ...o.pts[o.i]);
+    } else if (m.t - (o.asked ?? -9) > 1.5) {
+      o.asked = m.t;
+      seek(m, u, ...o.pts[o.i]);
+    }
+    return;
+  }
+  if ((m.tick + u.id) % 5) return;
+  const of = o.of && m.byId.get(o.of);
+  if (o.of) {
+    if (!of || !alive(of)) {
+      give(m, u, { kind: 'idle' });
+      return;
+    }
+    o.cx = of.x;
+    o.cz = of.z;
+  }
   // an enemy near what it guards, which it can hurt but can't reach from here
-  let foe=null,far=LEASH;if(!u.target)for(const t of m.units){if(t.side===u.side||t.in||!alive(t)||!visible(m,t,u.side)||spec(t).house)continue;const d=hypot(t.x-o.cx,t.z-o.cz);if(d<far&&best(u,t)){far=d;foe=t}}
-  const[x,z]=foe?[foe.x,foe.z]:T.move==='air'?post(o,of,T):m.nav.near(T.move,...post(o,of,T),u.x,u.z),d=hypot(x-u.x,z-u.z),moved=o.x===undefined?99:hypot(x-o.x,z-o.z);
-  if(d>(foe?15:T.move==='air'?14:8)&&(!u.path&&m.t-(u.asked??-9)>1||moved>10))seek(m,u,x,z);else if(d<3)u.path=null}
+  let foe = null,
+    far = LEASH;
+  if (!u.target)
+    for (const t of m.units) {
+      if (t.side === u.side || t.in || !alive(t) || !visible(m, t, u.side) || spec(t).house) continue;
+      const d = hypot(t.x - o.cx, t.z - o.cz);
+      if (d < far && best(u, t)) {
+        far = d;
+        foe = t;
+      }
+    }
+  const [x, z] = foe
+      ? [foe.x, foe.z]
+      : T.move === 'air'
+        ? post(o, of, T)
+        : m.nav.near(T.move, ...post(o, of, T), u.x, u.z),
+    d = hypot(x - u.x, z - u.z),
+    moved = o.x === undefined ? 99 : hypot(x - o.x, z - o.z);
+  if (d > (foe ? 15 : T.move === 'air' ? 14 : 8) && ((!u.path && m.t - (u.asked ?? -9) > 1) || moved > 10))
+    seek(m, u, x, z);
+  else if (d < 3) u.path = null;
+}

@@ -1,0 +1,10 @@
+# Only core/game and wiki are laid out by a tool (npm run tidy). Everything else is left as its maker wrote it
+*
+!core/
+!core/game/
+!core/game/*.js
+core/game/data.js
+!tools/
+!tools/tidy.mjs
+!wiki/
+!wiki/*.js

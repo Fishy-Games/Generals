@@ -1,52 +1,236 @@
-// What can be tuned: the limits of every number in data.js, how to apply changes to it, and how to write the file. Used by the battle, the tuning panel, the wiki and the checker.
-// A change is a path and a value, such as {'m1a2-abrams/weapons/0/reload': 8}. A unit's path starts with its id, the rest of the game's with 'game', keys with 'keys'.
-export const ARMOUR={heavy:'Tanks',light:'Other vehicles',foot:'Soldiers',air:'Aircraft',house:'Buildings'};
-export const KINDS={shell:'Shell',bullet:'Bullets',burst:'Cannon rounds',missile:'Missile or rocket',bomb:'Bombs',charge:'Charge, placed by hand',flare:'Flares'};
+// What can be tuned: the limits of every number in data.js, how to apply changes to it, and how to write the file. Used
+// by the battle, the tuning panel, the wiki and the checker.
+// A change is a path and a value, such as {'m1a2-abrams/weapons/0/reload': 8}. A unit's path starts with its id, the
+// rest of the game's with 'game', keys with 'keys'.
+export const ARMOUR = {
+  heavy: 'Tanks',
+  light: 'Other vehicles',
+  foot: 'Soldiers',
+  air: 'Aircraft',
+  house: 'Buildings',
+};
+export const KINDS = {
+  shell: 'Shell',
+  bullet: 'Bullets',
+  burst: 'Cannon rounds',
+  missile: 'Missile or rocket',
+  bomb: 'Bombs',
+  charge: 'Charge, placed by hand',
+  flare: 'Flares',
+};
 // field: [name, unit, least, most, step, what it does]
-export const FIELDS={
-  health:['Hitpoints','',1,20000,10,'How much damage it takes before it is destroyed'],armour:['Armour type','',ARMOUR,'','','Decides which damage number of a weapon counts'],
-  speed:['Speed','m/s',0,400,.1,'Across country. Vehicles are faster on roads'],accel:['Acceleration','m/s²',.1,60,.1,'How quickly it gets up to speed'],turn:['Turning','rad/s',.05,12,.05,'How fast the body turns. 3.14 is half a circle a second'],turret:['Turret turning','rad/s',.05,12,.05,'The same for the turret'],
-  sight:['Sight','m',10,2000,10,'How far it sees'],radar:['Radar','m',10,3000,10,'How far it finds aircraft'],height:['Flying height','m',5,400,1,'Above the ground'],fuel:['Time in the air','s',10,3600,10,'Then it flies home by itself'],seats:['Seats for soldiers','',1,40,1,'How many can ride in it'],men:['Soldiers','',1,12,1,'Men in the squad. Hitpoints are shared between them'],
-  cost:['Price in supplies','$',0,50000,50,'Paid when it is ordered'],oil:['Price in oil','oil',0,50000,50,'Paid when it is ordered, on top of the supplies'],time:['Time to make','s',1,600,1,'With enough power'],power:['Power','',-50,50,1,'Above 0 makes power, below 0 uses it']};
-export const WEAPON={
-  range:['Range','m',1,4000,5,'The furthest it can hit'],reload:['Reload between shots','s',.05,120,.05,'The wait after each shot. It varies by 8% either way'],velocity:['Projectile velocity','m/s',5,3000,5,'How fast the shot flies. Slow shots land later'],
-  carried:['Carried','',0,20000,1,'All the ammunition on board. For soldiers, what each man carries'],ready:['Ready to fire','',1,20000,1,'In the magazine, on the belt or on the rails'],rounds:['Rounds in each burst','',1,200,1,'What one shot takes from the ammunition'],change:['Changing magazine','s',0,300,.5,'When what is ready has been fired']};
-export const DAMAGE=['Damage','',0,20000,1,'What one hit takes off this kind of target'],TIMES=['Damage taken','×',0,10,.05,'1 is normal, 2 is double'],CHANCE=['Chance to be hit there','×',0,1,.01,'Of the hits that come from that side'],PRICE=['Price','$',0,50000,50,''];
-export const GAME={
-  'money/start':['Supplies at the start','$',0,1e6,500],'money/oil':['Oil at the start','oil',0,1e6,100],'money/home':['Supplies in the cache at home','$',0,1e6,500],'money/out':['Supplies in a cache further out','$',0,1e6,500],'money/truck':['One truck load','$',1,1e4,25],'money/loading':['Loading a truck','s',.5,120,.5],'money/unloading':['Unloading a truck','s',.5,120,.5],
-  'money/first':['Oil well, when it is taken','oil',0,1e5,50],'money/again':['Oil well, each payment','oil',0,1e5,25],'money/every':['Time between oil payments','s',1,600,1],'money/capture':['Taking an oil well','s',1,600,1],'money/sell':['Money back when selling','×',0,1,.05],
-  'upgrades/flags/cost':['Capture oil wells','$',0,1e5,50],'upgrades/flags/time':['Capture oil wells, time','s',1,600,1],
-  'hit/still':['Chance to hit, target standing still','×',.05,1,.01],'hit/moving':['Chance to hit, target moving','×',.05,1,.01],road:['Vehicles on a road','×',.2,5,.05],reveal:['A seen enemy stays visible','s',0,60,.5],
-  'rearm/plane':['Rearming a plane','s',1,3600,10],'rearm/helicopter':['Rearming a helicopter','s',1,3600,5],'rearm/vehicle':['Rearming a vehicle','s',1,600,1],'rearm/infantry':['Rearming soldiers','s',1,600,1],reach:['How far from the command centre you can build','m',50,3000,10],unpack:['Mobile command post, unpacking','s',1,600,1],'drone/over':['Spy drone, time over the place','s',5,600,5],'drone/circle':['Spy drone, from the middle of its circle to the edge','m',55,500,5],'repair/full':['Repair bay, from wrecked to full health','s',1,600,1],'repair/share':['Repair bay, price of a full repair','×',0,2,.05],hangars:['Most planes at one airfield','',1,12,1]};
+export const FIELDS = {
+  health: ['Hitpoints', '', 1, 20000, 10, 'How much damage it takes before it is destroyed'],
+  armour: ['Armour type', '', ARMOUR, '', '', 'Decides which damage number of a weapon counts'],
+  speed: ['Speed', 'm/s', 0, 400, 0.1, 'Across country. Vehicles are faster on roads'],
+  accel: ['Acceleration', 'm/s²', 0.1, 60, 0.1, 'How quickly it gets up to speed'],
+  turn: ['Turning', 'rad/s', 0.05, 12, 0.05, 'How fast the body turns. 3.14 is half a circle a second'],
+  turret: ['Turret turning', 'rad/s', 0.05, 12, 0.05, 'The same for the turret'],
+  sight: ['Sight', 'm', 10, 2000, 10, 'How far it sees'],
+  radar: ['Radar', 'm', 10, 3000, 10, 'How far it finds aircraft'],
+  height: ['Flying height', 'm', 5, 400, 1, 'Above the ground'],
+  fuel: ['Time in the air', 's', 10, 3600, 10, 'Then it flies home by itself'],
+  seats: ['Seats for soldiers', '', 1, 40, 1, 'How many can ride in it'],
+  men: ['Soldiers', '', 1, 12, 1, 'Men in the squad. Hitpoints are shared between them'],
+  cost: ['Price in supplies', '$', 0, 50000, 50, 'Paid when it is ordered'],
+  oil: ['Price in oil', 'oil', 0, 50000, 50, 'Paid when it is ordered, on top of the supplies'],
+  time: ['Time to make', 's', 1, 600, 1, 'With enough power'],
+  power: ['Power', '', -50, 50, 1, 'Above 0 makes power, below 0 uses it'],
+};
+export const WEAPON = {
+  range: ['Range', 'm', 1, 4000, 5, 'The furthest it can hit'],
+  reload: ['Reload between shots', 's', 0.05, 120, 0.05, 'The wait after each shot. It varies by 8% either way'],
+  velocity: ['Projectile velocity', 'm/s', 5, 3000, 5, 'How fast the shot flies. Slow shots land later'],
+  carried: ['Carried', '', 0, 20000, 1, 'All the ammunition on board. For soldiers, what each man carries'],
+  ready: ['Ready to fire', '', 1, 20000, 1, 'In the magazine, on the belt or on the rails'],
+  rounds: ['Rounds in each burst', '', 1, 200, 1, 'What one shot takes from the ammunition'],
+  change: ['Changing magazine', 's', 0, 300, 0.5, 'When what is ready has been fired'],
+};
+export const DAMAGE = ['Damage', '', 0, 20000, 1, 'What one hit takes off this kind of target'],
+  TIMES = ['Damage taken', '×', 0, 10, 0.05, '1 is normal, 2 is double'],
+  CHANCE = ['Chance to be hit there', '×', 0, 1, 0.01, 'Of the hits that come from that side'],
+  PRICE = ['Price', '$', 0, 50000, 50, ''];
+export const GAME = {
+  'money/start': ['Supplies at the start', '$', 0, 1e6, 500],
+  'money/oil': ['Oil at the start', 'oil', 0, 1e6, 100],
+  'money/home': ['Supplies in the cache at home', '$', 0, 1e6, 500],
+  'money/out': ['Supplies in a cache further out', '$', 0, 1e6, 500],
+  'money/truck': ['One truck load', '$', 1, 1e4, 25],
+  'money/loading': ['Loading a truck', 's', 0.5, 120, 0.5],
+  'money/unloading': ['Unloading a truck', 's', 0.5, 120, 0.5],
+  'money/first': ['Oil well, when it is taken', 'oil', 0, 1e5, 50],
+  'money/again': ['Oil well, each payment', 'oil', 0, 1e5, 25],
+  'money/every': ['Time between oil payments', 's', 1, 600, 1],
+  'money/capture': ['Taking an oil well', 's', 1, 600, 1],
+  'money/sell': ['Money back when selling', '×', 0, 1, 0.05],
+  'upgrades/flags/cost': ['Capture oil wells', '$', 0, 1e5, 50],
+  'upgrades/flags/time': ['Capture oil wells, time', 's', 1, 600, 1],
+  'hit/still': ['Chance to hit, target standing still', '×', 0.05, 1, 0.01],
+  'hit/moving': ['Chance to hit, target moving', '×', 0.05, 1, 0.01],
+  road: ['Vehicles on a road', '×', 0.2, 5, 0.05],
+  reveal: ['A seen enemy stays visible', 's', 0, 60, 0.5],
+  'rearm/plane': ['Rearming a plane', 's', 1, 3600, 10],
+  'rearm/helicopter': ['Rearming a helicopter', 's', 1, 3600, 5],
+  'rearm/vehicle': ['Rearming a vehicle', 's', 1, 600, 1],
+  'rearm/infantry': ['Rearming soldiers', 's', 1, 600, 1],
+  reach: ['How far from the command centre you can build', 'm', 50, 3000, 10],
+  unpack: ['Mobile command post, unpacking', 's', 1, 600, 1],
+  'drone/over': ['Spy drone, time over the place', 's', 5, 600, 5],
+  'drone/circle': ['Spy drone, from the middle of its circle to the edge', 'm', 55, 500, 5],
+  'repair/full': ['Repair bay, from wrecked to full health', 's', 1, 600, 1],
+  'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
+  hangars: ['Most planes at one airfield', '', 1, 12, 1],
+};
 // the research centre: three levels in each line. less: how much less damage those units take
-for(const[k,name]of Object.entries({vehicles:'Vehicle armour',infantry:'Infantry armour',aircraft:'Aircraft armour',fences:'Fences'}))for(const n of[1,2,3]){const p=`upgrades/${k}${n}/`;GAME[p+'cost']=[`${name} ${n}`,'$',0,1e5,50];GAME[p+'time']=[`${name} ${n}, time`,'s',1,600,1];if(k!=='fences')GAME[p+'less']=[`${name} ${n}, less damage`,'×',0,.9,.05]}
-export const LEVEL={first:['First attack','s',30,3600,10],gap:['Time between attacks','s',10,3600,10],army:['Most fighting units','',1,100,1],think:['Between decisions','s',.5,60,.5],trucks:['Trucks for each supply centre','',1,10,1],wells:['Oil wells it goes for','',0,6,1],spare:['Supplies it holds back','$',0,1e5,100]};
-export const KEYS={battle:'Command view',infantry:'Soldiers',vehicle:'Vehicles',helicopter:'Helicopters',plane:'Planes',drone:'Drones'};
+for (const [k, name] of Object.entries({
+  vehicles: 'Vehicle armour',
+  infantry: 'Infantry armour',
+  aircraft: 'Aircraft armour',
+  fences: 'Fences',
+}))
+  for (const n of [1, 2, 3]) {
+    const p = `upgrades/${k}${n}/`;
+    GAME[p + 'cost'] = [`${name} ${n}`, '$', 0, 1e5, 50];
+    GAME[p + 'time'] = [`${name} ${n}, time`, 's', 1, 600, 1];
+    if (k !== 'fences') GAME[p + 'less'] = [`${name} ${n}, less damage`, '×', 0, 0.9, 0.05];
+  }
+export const LEVEL = {
+  first: ['First attack', 's', 30, 3600, 10],
+  gap: ['Time between attacks', 's', 10, 3600, 10],
+  army: ['Most fighting units', '', 1, 100, 1],
+  think: ['Between decisions', 's', 0.5, 60, 0.5],
+  trucks: ['Trucks for each supply centre', '', 1, 10, 1],
+  wells: ['Oil wells it goes for', '', 0, 6, 1],
+  spare: ['Supplies it holds back', '$', 0, 1e5, 100],
+};
+export const KEYS = {
+  battle: 'Command view',
+  infantry: 'Soldiers',
+  vehicle: 'Vehicles',
+  helicopter: 'Helicopters',
+  plane: 'Planes',
+  drone: 'Drones',
+};
 // what something costs, in words: supplies in dollars, and oil
-export const price=T=>[T.cost||!T.oil?'$'+(T.cost||0).toLocaleString('en'):'',T.oil?T.oil.toLocaleString('en')+' oil':''].filter(Boolean).join(' + ');
-export const kindOf=(id,u)=>u.keys||'vehicle';
+export const price = T =>
+  [T.cost || !T.oil ? '$' + (T.cost || 0).toLocaleString('en') : '', T.oil ? T.oil.toLocaleString('en') + ' oil' : '']
+    .filter(Boolean)
+    .join(' + ');
+export const kindOf = (id, u) => u.keys || 'vehicle';
 
-export const get=(o,path)=>path.split('/').reduce((a,k)=>a?.[k],o);
+export const get = (o, path) => path.split('/').reduce((a, k) => a?.[k], o);
 // what a path may hold: the limits, or null when it can't be changed
-export function limits(DATA,path){const[top,...r]=path.split('/'),own=(o,k)=>o&&Object.hasOwn(o,k)?o[k]:null;if(get(DATA.units,path)===undefined&&top!=='game'&&top!=='keys')return null;
-  if(top==='game'){const k=r.join('/');if(get(DATA.game,k)===undefined)return null;return own(GAME,k)||(r[0]==='levels'&&r.length===3?own(LEVEL,r[2]):null)}
-  if(top==='keys')return r[0]==='units'?r.length===3&&own(DATA.units,r[1])&&own(DATA.keys[DATA.units[r[1]].keys],r[2])?['key']:null:r.length===2&&own(KEYS,r[0])&&own(DATA.keys[r[0]],r[1])?['key']:null;
-  if(r.length===1)return own(FIELDS,r[0]);if(r[0]==='weapons')return r.length===3?r[2]==='on'||r[2]==='top'?['on']:own(WEAPON,r[2]):r.length===4&&r[2]==='damage'?own(ARMOUR,r[3])&&DAMAGE:null;if(r[0]==='zones'&&r[2]==='times')return TIMES;if(r[0]==='zones'&&r[2]==='chance')return CHANCE;if(r[0]==='upgrades'&&r[2]==='price')return PRICE;return null}
+export function limits(DATA, path) {
+  const [top, ...r] = path.split('/'),
+    own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : null);
+  if (get(DATA.units, path) === undefined && top !== 'game' && top !== 'keys') return null;
+  if (top === 'game') {
+    const k = r.join('/');
+    if (get(DATA.game, k) === undefined) return null;
+    return own(GAME, k) || (r[0] === 'levels' && r.length === 3 ? own(LEVEL, r[2]) : null);
+  }
+  if (top === 'keys')
+    return r[0] === 'units'
+      ? r.length === 3 && own(DATA.units, r[1]) && own(DATA.keys[DATA.units[r[1]].keys], r[2])
+        ? ['key']
+        : null
+      : r.length === 2 && own(KEYS, r[0]) && own(DATA.keys[r[0]], r[1])
+        ? ['key']
+        : null;
+  if (r.length === 1) return own(FIELDS, r[0]);
+  if (r[0] === 'weapons')
+    return r.length === 3
+      ? r[2] === 'on' || r[2] === 'top'
+        ? ['on']
+        : own(WEAPON, r[2])
+      : r.length === 4 && r[2] === 'damage'
+        ? own(ARMOUR, r[3]) && DAMAGE
+        : null;
+  if (r[0] === 'zones' && r[2] === 'times') return TIMES;
+  if (r[0] === 'zones' && r[2] === 'chance') return CHANCE;
+  if (r[0] === 'upgrades' && r[2] === 'price') return PRICE;
+  return null;
+}
 // '' when the value is allowed there, otherwise why not
-export function wrong(DATA,path,v){const l=typeof path==='string'&&limits(DATA,path);if(!l)return`${path} can't be changed`;if(l[0]==='on')return typeof v==='boolean'?'':`${path} has to be on or off`;if(l[0]==='key')return typeof v==='string'&&/^([!-~]| |Arrow(Up|Down|Left|Right)|Shift|Control|Alt|Tab|Enter|Backspace|F\d{1,2}|Mouse(Left|Right|Middle)|)$/.test(v)?'':`${path} isn't a key`;
-  if(typeof l[2]==='object')return Object.hasOwn(l[2],v)?'':`${path} has to be one of ${Object.keys(l[2]).join(', ')}`;return typeof v==='number'&&Number.isFinite(v)&&v>=l[2]&&v<=l[3]?'':`${path} has to be between ${l[2]} and ${l[3]}`}
-export function put(DATA,path,v){const[top,...r]=path.split('/');let o=top==='game'?DATA.game:top==='keys'?DATA.keys:DATA.units[top];if(top==='keys'&&r[0]==='units')o.units[r[1]]||={};const last=r.pop();for(const k of r)o=o[k];o[last]=v}
-export const read=(DATA,path)=>{const[top,...r]=path.split('/');return top==='game'?get(DATA.game,r.join('/')):top==='keys'?r[0]==='units'?DATA.keys.units[r[1]]?.[r[2]]??DATA.keys[DATA.units[r[1]].keys][r[2]]:get(DATA.keys,r.join('/')):get(DATA.units,path)};
-export function apply(DATA,changes){const bad=[];for(const[p,v]of Object.entries(changes||{})){const w=wrong(DATA,p,v);if(w)bad.push(w);else put(DATA,p,v)}return bad}
+export function wrong(DATA, path, v) {
+  const l = typeof path === 'string' && limits(DATA, path);
+  if (!l) return `${path} can't be changed`;
+  if (l[0] === 'on') return typeof v === 'boolean' ? '' : `${path} has to be on or off`;
+  if (l[0] === 'key')
+    return typeof v === 'string' &&
+      /^([!-~]| |Arrow(Up|Down|Left|Right)|Shift|Control|Alt|Tab|Enter|Backspace|F\d{1,2}|Mouse(Left|Right|Middle)|)$/.test(
+        v,
+      )
+      ? ''
+      : `${path} isn't a key`;
+  if (typeof l[2] === 'object')
+    return Object.hasOwn(l[2], v) ? '' : `${path} has to be one of ${Object.keys(l[2]).join(', ')}`;
+  return typeof v === 'number' && Number.isFinite(v) && v >= l[2] && v <= l[3]
+    ? ''
+    : `${path} has to be between ${l[2]} and ${l[3]}`;
+}
+export function put(DATA, path, v) {
+  const [top, ...r] = path.split('/');
+  let o = top === 'game' ? DATA.game : top === 'keys' ? DATA.keys : DATA.units[top];
+  if (top === 'keys' && r[0] === 'units') o.units[r[1]] ||= {};
+  const last = r.pop();
+  for (const k of r) o = o[k];
+  o[last] = v;
+}
+export const read = (DATA, path) => {
+  const [top, ...r] = path.split('/');
+  return top === 'game'
+    ? get(DATA.game, r.join('/'))
+    : top === 'keys'
+      ? r[0] === 'units'
+        ? (DATA.keys.units[r[1]]?.[r[2]] ?? DATA.keys[DATA.units[r[1]].keys][r[2]])
+        : get(DATA.keys, r.join('/'))
+      : get(DATA.units, path);
+};
+export function apply(DATA, changes) {
+  const bad = [];
+  for (const [p, v] of Object.entries(changes || {})) {
+    const w = wrong(DATA, p, v);
+    if (w) bad.push(w);
+    else put(DATA, p, v);
+  }
+  return bad;
+}
 
 // ---------- the test numbers of this browser. They never leave it unless you share or save them
-export const PLACE='generals-tuning';
-export const draft=()=>{try{const d=JSON.parse(localStorage.getItem(PLACE)||'{}');return{on:d.on!==false,changes:d.changes&&typeof d.changes==='object'?d.changes:{}}}catch{return{on:false,changes:{}}}};
+export const PLACE = 'generals-tuning';
+export const draft = () => {
+  try {
+    const d = JSON.parse(localStorage.getItem(PLACE) || '{}');
+    return { on: d.on !== false, changes: d.changes && typeof d.changes === 'object' ? d.changes : {} };
+  } catch {
+    return { on: false, changes: {} };
+  }
+};
 
 // ---------- the file itself, one line for each weapon, so a change is easy to read on GitHub
-const js=v=>v===null?'null':Array.isArray(v)?`[${v.map(js).join(',')}]`:typeof v==='object'?`{${Object.entries(v).filter(([,x])=>x!==undefined).map(([k,x])=>(/^[a-z]\w*$/i.test(k)?k:JSON.stringify(k))+':'+js(x)).join(',')}}`:JSON.stringify(v);
-export function write(DATA){const lists=['weapons','zones','upgrades'],unit=u=>{const{refill,note,...rest}=u,flat=Object.fromEntries(Object.entries(rest).filter(([k])=>!lists.includes(k)));let s=js(flat).slice(0,-1);for(const k of lists)if(u[k]?.length)s+=`,\n    ${k}:[${u[k].map(js).join(',\n      ')}]`;for(const k of['refill','note'])if(u[k])s+=`,\n    ${k}:${js(u[k])}`;return s+'}'};
-  return`// Every number in the game, in one place. The battle, the wiki and the tuning panel (tune.html) all read this file, so they always agree.
+const js = v =>
+  v === null
+    ? 'null'
+    : Array.isArray(v)
+      ? `[${v.map(js).join(',')}]`
+      : typeof v === 'object'
+        ? `{${Object.entries(v)
+            .filter(([, x]) => x !== undefined)
+            .map(([k, x]) => (/^[a-z]\w*$/i.test(k) ? k : JSON.stringify(k)) + ':' + js(x))
+            .join(',')}}`
+        : JSON.stringify(v);
+export function write(DATA) {
+  const lists = ['weapons', 'zones', 'upgrades'],
+    unit = u => {
+      const { refill, note, ...rest } = u,
+        flat = Object.fromEntries(Object.entries(rest).filter(([k]) => !lists.includes(k)));
+      let s = js(flat).slice(0, -1);
+      for (const k of lists) if (u[k]?.length) s += `,\n    ${k}:[${u[k].map(js).join(',\n      ')}]`;
+      for (const k of ['refill', 'note']) if (u[k]) s += `,\n    ${k}:${js(u[k])}`;
+      return s + '}';
+    };
+  return `// Every number in the game, in one place. The battle, the wiki and the tuning panel (tune.html) all read this file, so they always agree.
 // Change it in the tuning panel, or by hand. Limits and meanings are in numbers.js. npm run check reads it all.
 // Each unit has its own numbers, so changing the Abrams doesn't change the T-90M. Unless something says Decided, a number is Proposed.
 // battle: true when the unit is in the battle. The numbers of the others wait for their turn, and so do hangars and upgrades of a single unit.
@@ -54,10 +238,26 @@ export function write(DATA){const lists=['weapons','zones','upgrades'],unit=u=>{
 // rounds: what one shot takes from them, 1 when it isn't there. change: seconds for a new magazine. top: comes down on the roof
 // zones: from is the side a hit has to come from: front, side, right, back, top, under, face (the front of the turret), ground (standing on it) or any. chance: how many of those hits land there. Without it, the rest do
 export const DATA={units:{
-${Object.entries(DATA.units).map(([id,u])=>`  ${js(id)}:${unit(u)}`).join(',\n')}},
+${Object.entries(DATA.units)
+  .map(([id, u]) => `  ${js(id)}:${unit(u)}`)
+  .join(',\n')}},
 game:{
-${Object.entries(DATA.game).map(([k,v])=>`  ${k}:${['levels','upgrades'].includes(k)?`{\n${Object.entries(v).map(([a,b])=>`    ${a}:${js(b)}`).join(',\n')}}`:js(v)}`).join(',\n')}},
+${Object.entries(DATA.game)
+  .map(
+    ([k, v]) =>
+      `  ${k}:${
+        ['levels', 'upgrades'].includes(k)
+          ? `{\n${Object.entries(v)
+              .map(([a, b]) => `    ${a}:${js(b)}`)
+              .join(',\n')}}`
+          : js(v)
+      }`,
+  )
+  .join(',\n')}},
 // Mouse buttons are MouseLeft and so on. battle works today. The others are for first person, and are used once that is in the battle. units: where one unit differs from its kind
 keys:{
-${Object.entries(DATA.keys).map(([k,v])=>`  ${k}:${js(v)}`).join(',\n')}}};
-`}
+${Object.entries(DATA.keys)
+  .map(([k, v]) => `  ${k}:${js(v)}`)
+  .join(',\n')}}};
+`;
+}

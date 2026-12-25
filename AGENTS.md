@@ -262,8 +262,9 @@ Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-G
 
 **Before you open a pull request**
 1. Bring in the latest main. Never merge `assets/index.js`, the tables in `README.md`, `ASSETS.md`, `CATALOGUE.md`, `wiki/units.json` or `core/map/river/grid.js` by hand: take main's copy, then run `npm run sources` and `npm run paths`.
-2. `npm run check` and `npm run play` must pass. The second one opens the game in a real browser and starts a battle.
-3. If players can see the change, play it for five minutes at computer and phone size, and put a picture in the pull request.
+2. `npm run tidy` lays out the code in `core/game/` and `wiki/`, so two people rarely change the same line. Don't lay it out by hand. If a merge clashes only over layout, run it on both sides first.
+3. `npm run check` and `npm run play` must pass. The second one opens the game in a real browser and starts a battle.
+4. If players can see the change, play it for five minutes at computer and phone size, and put a picture in the pull request.
 
 **Review and merge**
 - One issue, one pull request. It ends with one line for players, the release note, or "None".
