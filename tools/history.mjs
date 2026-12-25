@@ -143,6 +143,7 @@ export function test() {
     }
     ok(/Money brought in/.test(page) && /Army size/.test(page), 'a chart has no heading');
     ok(/From 10:00 to the end/.test(page), 'the deciding moment is not on the screen');
+    ok(charts.every(svg => />10:00<\/text><polyline/.test(svg)), 'the deciding moment is not marked on a chart');
     // a replay can stop before anyone has won, and a battle can have nothing noted
     for (const m of [{ history }, { over: { winner: 0, t: 0 } }])
       ok(!/NaN|undefined|Infinity/.test(story(m, 1)), 'a broken number with no winner or no notes');

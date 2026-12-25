@@ -4,10 +4,10 @@
 import { turning, clock } from './history.js';
 
 const W = 320, // near the width of a phone screen, so the words stay the size they are written
-  H = 164,
+  H = 172,
   L = 54, // room for the numbers up the side,
   R = 48, // for the names at the ends of the lines,
-  T = 10,
+  T = 18, // for the time of the deciding moment,
   B = 38; // and for the times underneath
 const LINES = [
   { name: 'You', colour: '#6fb7ee', dash: '' },
@@ -48,7 +48,10 @@ function chart(history, side, key, title, at) {
     ]
       .map(([t, a]) => `<text x="${x(t)}" y="${H - B + 17}" text-anchor="${a}">${clock(t)}</text>`)
       .join(''),
-    mark = at === null ? '' : `<path d="M${x(at)} ${T}V${H - B}" stroke="#fff" stroke-dasharray="2 3"/>`,
+    mark =
+      at === null
+        ? ''
+        : `<path d="M${x(at)} ${T - 3}V${H - B}" stroke="#fff" stroke-dasharray="2 3"/><text x="${Math.min(Math.max(x(at), L + 14), W - R - 14)}" y="${T - 6}" text-anchor="middle">${clock(at)}</text>`,
     lines = sides
       .map((s, i) => {
         const { name, colour, dash } = LINES[i],
