@@ -46,6 +46,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Move, but stop to fight | F, then click the ground or an enemy | **Attack**, then tap |
 | Get more ammunition | G, or **Rearm** | **Rearm** |
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
+| Send a supply truck with the army | Right click one of your units with the truck, or V | **Follow**, then tap a unit |
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
@@ -53,7 +54,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 
 ![Three tanks fire at an enemy 470 m away, and the shells land at the red line that shows their range](docs/shots.jpg)
 
-Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, vehicles at a supply point, your supply centre or a repair bay. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
+Ammunition runs out. Soldiers get more at a barracks, vehicles at a supply point, your supply centre or a repair bay, and both beside a supply truck with a load. A truck can follow your army: it hands out ammunition and slowly repairs vehicles until its load is used up. That load then earns you nothing. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
