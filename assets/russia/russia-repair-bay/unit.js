@@ -18,7 +18,7 @@ export const meta={
     'An original design, not a real building. The pit is 1.1 m wide, inside the 0.76 to 1.3 m of published truck pits. The crane lifts to 6.3 m, the lowest height in the Russian standard for gantry cranes, but its rails are 8.4 m apart where the standard starts at 10 m. Everything else is our own estimate',
     'Clear space inside: 12 m long, 6.6 m wide between the posts and 5.9 m high',
     'The inspection pit is covered by grating and has no real depth, because the ground lies just under the slab',
-    'The crane and its hook do not move',
+    'The gantry crane rolls only 0.6 m on its rails. It carries the spare engine from its stand to the vehicle and back, and never puts it in',
     'Only the front room of the workshop has an inside. The windows are dark glass',
     'Lamps are pale surfaces. They do not give off light',
     'The surface detail (chips, rust, pits, weave) comes from six AI-made sheets in assets/surfaces, shared by both sides. Timber, cables, tyres and lamps have none',
@@ -31,7 +31,7 @@ const CAST=on(mix(GRN,CONCRETE,.30,{r:.92,p:.3}),CAST_SHEET),CAP=on(mix(GRN2,CON
 // ---------- the main sizes
 const S=.16,BZ=-1.7,CW=3.62,CX=[-8.5,-4.75,-1,2.75],RY=6.75;     // slab top, middle of the lane, half width between posts, posts, underside of the roof slabs
 const W=[-8.2,1.6,2.75,7.6],WT=3.95,DZ=5.35,DW=2.5,DH=2.95;      // workshop: back, front, left, right, wall top; its door
-const GX=6.0,GY=7.75,RZ=[BZ-4.2,BZ+4.2],GEND=6.3;                // gantry crane: place on its rails, middle of the girder, rails, end of the arm
+const GX=6.0,GY=7.75,RZ=[BZ-4.2,BZ+4.2],GEND=6.3,EZ=4.55,DROP=3.1,LIFT=.75;                // gantry crane: place on its rails, middle of the girder, rails, end of the arm, the engine's place, length of the ropes, how far it lifts
 
 function slab(b){
   b.prism([[-9.5,-.7],[9.5,-.7],[9.5,.02],[8.9,S],[-8.9,S],[-9.5,.02]],-8.4,8.4,.03,CONCRETE);
@@ -104,20 +104,21 @@ function room(b){
   b.at(.9,S,z0+.28);R.gasCart(b);b.pop();for(const z of[4.3,6.2]){b.at(-1,h-.25,z);K.striplight(b,1.5);b.pop()}for(const y of[3.0,3.1])K.line(b,[[x0+.1,y,z1-.07],[x1-.1,y,z1-.07]],.016,DARK,5);
 }
 
-// gantry crane on rails in front of the canopy
+// gantry crane on rails in front of the canopy. The crane, its trolley and its hook each slide on their own
+const GH=.85,Y0=GY-GH/2;
+function rails(b){for(const z of RZ){b.box(6.0,S+.05,z,5.9,.10,.62,.012,CONCRETE_DARK);b.box(6.0,S+.12,z,5.8,.03,.14,.004,STEEL);b.box(6.0,S+.17,z,5.8,.08,.03,.004,STEEL);b.box(6.0,S+.215,z,5.8,.035,.075,.006,shade(STEEL,1.25));for(const x of[3.1,8.9])b.box(x,S+.32,z,.10,.42,.30,.02,R.YELLOW)}}
 function gantry(b){
-  const w=.95,H=.85,y0=GY-H/2;for(const z of RZ){b.box(6.0,S+.05,z,5.9,.10,.62,.012,CONCRETE_DARK);b.box(6.0,S+.12,z,5.8,.03,.14,.004,STEEL);b.box(6.0,S+.17,z,5.8,.08,.03,.004,STEEL);b.box(6.0,S+.215,z,5.8,.035,.075,.006,shade(STEEL,1.25));for(const x of[3.1,8.9])b.box(x,S+.32,z,.10,.42,.30,.02,R.YELLOW)}
+  const w=.95,H=GH,y0=Y0;
   R.latticeGirder(b.at(GX,0,0),RZ[0]-.9,GEND,GY,w,H,CRANE,12);b.pop();
-  // legs: two sloping posts each side, bogies with wheels below
-  for(const z of RZ){const out=z<BZ?-1:1,at=(s,t)=>[GX+s*(1.75-1.28*t),S+.52+(y0-S-.52)*t,z];for(const s of[-1,1]){K.beam(b,at(s,0),at(s,1),.24,.24,CRANE,[0,0,1],.015);b.box(GX+s*1.75,S+.42,z,.80,.26,.30,.03,CRANE);for(const u of[-.24,.24])b.at(GX+s*1.75+u,S+.35,z,0,PI/2,0).cyl(-.055,.055,.125,STEEL,18,.008).cyl(-.075,-.055,.15,STEEL,18,.004).pop();b.at(GX+s*1.75,S+.55,z+out*.28,0,PI/2,0).cyl(-.16,.16,.11,DARK,16,.02).pop()}
-    for(const t of[.02,.40,.72])K.beam(b,at(-1,t),at(1,t),.14,.12,CRANE,[0,0,1],.01);b.bar(at(-1,.02),at(1,.40),.035,CRANE,6);b.bar(at(1,.40),at(-1,.72),.030,CRANE,6);b.box(GX,y0-.10,z,1.30,.14,.40,.02,CRANE)
+  // legs: two sloping posts each side, bogies with wheels below. The right leg is an open gateway, so the engine can pass through
+  for(const z of RZ){const out=z<BZ?-1:1,at=(s,t)=>[GX+s*(1.75-(out>0?.80:1.28)*t),S+.52+(y0-S-.52)*t,z];for(const s of[-1,1]){K.beam(b,at(s,0),at(s,1),.24,.24,CRANE,[0,0,1],.015);b.box(GX+s*1.75,S+.42,z,.80,.26,.30,.03,CRANE);for(const u of[-.24,.24])b.at(GX+s*1.75+u,S+.35,z,0,PI/2,0).cyl(-.055,.055,.125,STEEL,18,.008).cyl(-.075,-.055,.15,STEEL,18,.004).pop();b.at(GX+s*1.75,S+.55,z+out*.28,0,PI/2,0).cyl(-.16,.16,.11,DARK,16,.02).pop()}
+    for(const t of out>0?[.02]:[.02,.40,.72])K.beam(b,at(-1,t),at(1,t),.14,.12,CRANE,[0,0,1],.01);if(out<0){b.bar(at(-1,.02),at(1,.40),.035,CRANE,6);b.bar(at(1,.40),at(-1,.72),.030,CRANE,6)}b.box(GX,y0-(out>0?.03:.10),z,out>0?2.2:1.30,.14,.40,.02,CRANE)
     for(let i=0;i<4;i++)b.box(GX+(i-1.5)*.86,S+.57,z,.40,.10,.17,.004,i%2?DARK:R.YELLOW)}
   // driver's cabin on the left leg, ladder up to it
   const cz=RZ[0]-.78;b.box(GX,4.0,cz,1.30,.10,1.15,.012,GRN2);b.box(GX,4.42,cz,1.26,.74,1.10,.03,GRN);b.box(GX,5.15,cz,1.16,.74,1.0,.01,GLASS);for(const u of[-1,1])for(const q of[-1,1])b.box(GX+u*.59,5.15,cz+q*.51,.09,.76,.09,.008,GRN2);for(const q of[-1,1])b.box(GX,5.15,cz+q*.51,.05,.76,.06,.006,GRN2);b.box(GX,5.58,cz,1.42,.12,1.26,.03,GRN);for(const x of[-.5,.5]){b.box(GX+x,4.0-.10,cz+.25,.10,.12,1.3,.008,GRN2);b.bar([GX+x,3.95,cz-.3],[GX+x,3.0,RZ[0]-.1],.03,GRN2,6);b.bar([GX+x,5.6,cz],[GX+x*.8,y0-.05,RZ[0]-.45],.03,GRN2,6)}
   onWall(b,'front',GX+.62,0,cz,b=>K.ladder(b,S+.35,5.5,GRN2,{w:.40}));
-  // trolley under the arm, ropes, hook, slings to the engine below
-  const z=4.55;for(const s of[-1,1])b.box(GX+s*.30,y0-.10,(RZ[0]+GEND)/2-.4,.14,.16,GEND-RZ[0]+.6,.01,CRANE);b.at(GX,y0-.26,z,0,PI/2,0);R.hoist(b,shade(GRN,1.1),DARK);b.at(0,-.45,0);R.hookBlock(b,3.1);b.pop();b.pop();
-  const hy=y0-.26-.45-3.1-.82;for(const[u,q]of[[-.52,.12],[-.52,-.12],[.5,.12],[.5,-.12]])K.line(b,[[GX,hy,z],[GX+u,S+1.58,z+q]],.010,STEEL,5);
+  // beams the trolley runs on, under the girder and the arm
+  for(const s of[-1,1])b.box(GX+s*.30,y0-.10,(RZ[0]+GEND)/2-.4,.14,.16,GEND-RZ[0]+.6,.01,CRANE);
   for(let i=0;i<8;i++){const a=RZ[0]+.4+i*1.18;b.tube([[GX+.58,y0-.02,a],[GX+.60,y0-.42,a+.59],[GX+.58,y0-.02,a+1.18]],.013,RUB,5,8)}
   // walkway with a railing along the top, lamps below the girder
   b.box(GX-.72,GY+H/2+.02,(RZ[0]+GEND)/2-.45,.46,.04,GEND-RZ[0]+.9,.006,DARK);K.railing(b,[[GX-.93,GY+H/2+.04,RZ[0]-.88],[GX-.93,GY+H/2+.04,GEND]],GRN2,{gap:1.7,kick:false});for(const q of[-4.6,1.4])b.at(GX+.62,y0+.05,q,0,0,-.9).box(0,0,0,.16,.32,.42,.02,DARK).box(.085,0,0,.012,.26,.36,.003,shade(WHT,1.2)).pop();
@@ -135,6 +136,12 @@ function yard(b){
   for(const s of[-1,1])for(const u of[0,.55])b.at(3.6+u,S+.02,BZ+s*3.0,0,u,0).prism([[-.18,0],[.18,0],[.18,.05],[-.12,.24],[-.18,.24]],-.13,.13,.012,R.YELLOW).pop();
 }
 
+// trolley with the upper part of the ropes. They stay where they are when the hook goes up, so there is never a gap
+function trolley(b){b.at(GX,Y0-.26,EZ,0,PI/2,0);R.hoist(b,shade(GRN,1.1),DARK);for(const s of[-1,1])b.bar([0,-.45,s*.10],[0,-.45-DROP+LIFT+.05,s*.10],.010,STEEL,5);b.pop()}
+// the hook with the spare engine hanging from it in slings
+function hook(b){b.at(GX,Y0-.71-LIFT-.05,EZ,0,PI/2,0);R.hookBlock(b,DROP-LIFT-.05);b.pop();
+  const hy=Y0-.71-DROP-.82;for(const[u,q]of[[-.52,.12],[-.52,-.12],[.5,.12],[.5,-.12]])K.line(b,[[GX,hy,EZ],[GX+u,S+1.58,EZ+q]],.010,STEEL,5);b.at(GX,S+.56,EZ);R.engine(b);b.pop()}
+
 // one steel door leaf, drawn shut. s: 1 for the right leaf, -1 for the left
 const HX=W[1]+.16,HZ=DW/2-.01;
 function leaf(b,s){const w=HZ-.02,z=DZ+s*(w/2+.012),y=(S+DH)/2+.01,h=DH-S-.05,x=W[1]+.10;b.box(x,y,z,.06,h,w,.010,GRN);
@@ -145,18 +152,23 @@ function leaf(b,s){const w=HZ-.02,z=DZ+s*(w/2+.012),y=(S+DH)/2+.01,h=DH-S-.05,x=
 export function build(){
   const mat=surfaceMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Surfaced();f(b);return b.geometry()};
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
-  for(const[n,f]of[['slab',slab],['canopy',canopy],['workshop',workshop],['gantry_crane',gantry],['room',room],['fittings',fittings],['yard',yard]])root.add(mk(shape(f),n));
+  for(const[n,f]of[['slab',b=>{slab(b);rails(b)}],['canopy',canopy],['workshop',workshop],['room',room],['fittings',fittings],['yard',yard]])root.add(mk(shape(f),n));
   const copies=(name,g,list)=>list.forEach(([x,y,z,r=0],i)=>{const m=mk(g,`${name}_${i+1}`);m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   copies('fence_panel',shape(b=>K.fencePanel(b)),[-7.4,-4.38,-1.36,1.66].map(x=>[x,S,-8.05]));
-  copies('engine_on_stand',shape(b=>R.engineStand(b,shade(GRN,1.35))),[[GX,S,4.55]]);
+  copies('engine_stand',shape(b=>R.engineStand(b,shade(GRN,1.35),true)),[[GX,S,4.55]]);
   copies('track_roll',shape(b=>R.trackRoll(b)),[[.9,S,-6.1],[-6.6,S,-6.05]]);
   copies('floodlight',shape(b=>K.floodlight(b,4.6,GRN2)),[[8.6,S,7.8,.6],[8.6,S,-6.7,-.4]]);
   copies('bollard',shape(b=>K.bollard(b,GRN2)),[[8.55,S-.04,BZ-3.3],[8.55,S-.04,BZ+3.3]]);
   const moving=[1,-1].map(s=>{const name=s>0?'door_right':'door_left';return{node:K.hinged(root,mk(shape(b=>leaf(b,s)),''),name,[HX,0,DZ+s*HZ]),name,axis:[0,1,0],limits:s>0?[-105,0]:[0,105],moves:{doors:[[0,0],[1,-105*s]]}}});
+  // the crane slides along its rails, the trolley across the bay, the hook with the engine up and down
+  const slide=(on,f,name,axis,limits,lever,m)=>{const node=K.hinged(on,mk(shape(f),''),name,[0,0,0]);moving.push({node,name,axis,slide:true,limits,moves:{[lever]:[[0,0],[1,m]]}});return node};
+  const whole=slide(root,gantry,'crane_gantry',[1,0,0],[-.6,0],'along',-.6);slide(slide(whole,trolley,'crane_trolley',[0,0,1],[BZ-EZ,0],'across',BZ-EZ),hook,'crane_hook',[0,1,0],[0,LIFT],'hook',LIFT);
+  // the engine goes to the vehicle, waits there, and comes back to its stand
+  const job={carry:1,over:false,speed:{along:.5,across:.25,hook:.6},stops:[{along:1,across:1,hook:.55,hold:7},{along:0,across:0,hook:0,hold:4}]};
   // sign on the crane girder: a spanner, so the job is clear from a distance
-  const sx=GX+.70,sy=GY+.02;root.add(mk(shape(b=>{b.box(sx+.02,sy,BZ,.06,.95,3.7,.015,GRN2);for(const z of[-1.4,1.4])for(const q of[-.38,.38])b.box(sx-.10,sy+q,BZ+z,.22,.07,.10,.008,DARK)}),'sign'));
-  const ink='#c9c4b2',put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
+  const sx=GX+.70,sy=GY+.02;whole.add(mk(shape(b=>{b.box(sx+.02,sy,BZ,.06,.95,3.7,.015,GRN2);for(const z of[-1.4,1.4])for(const q of[-.38,.38])b.box(sx-.10,sy+q,BZ+z,.22,.07,.10,.008,DARK)}),'sign'));
+  const ink='#c9c4b2',put=(f,w,h,x,y,z,r,seed)=>{const d=decal(f,w,h,512,seed);d.position.set(x,y,z);d.rotation.y=r;whole.add(d)};
   put((g,w,h)=>{g.fillStyle=ink;const y=h/2,q=h*.32,l=h*.40,r=w*.32;g.fillRect(l,y-h*.10,r-l,h*.20);for(const[x,s]of[[l,-1],[r,1]]){g.beginPath();g.arc(x,y,q,s>0?.55:PI+.55,(s>0?-.55:PI-.55)+2*PI);g.lineTo(x-s*q*.05,y-q*.35);g.lineTo(x-s*q*.05,y+q*.35);g.fill()}
     g.font=`700 ${h*.60}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('РЕМОНТ',w*.70,y+h*.03)},3.3,.76,sx+.0515,sy,BZ,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(9.9,0,BZ);root.add(spawn);
-  return{root,spawn,moving,radars:[],sheets:surfacesReady()}}
+  return{root,spawn,moving,job,radars:[],sheets:surfacesReady()}}

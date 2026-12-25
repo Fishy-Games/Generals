@@ -7,6 +7,7 @@ import {gearMeshes,gearParts} from './gear.js';
 import {flatten,lighter,again,steady,join} from '../map/la/lighter.js';
 import {roll} from '../running.js';
 import {setMoving,angleOf} from '../jet.js';
+import {crane} from '../crane.js';
 import {STATES,TOP} from '../base-airfield.js';
 import {EACH,WALK} from './cabin.js';
 import {on as onField} from './planes.js';
@@ -23,7 +24,7 @@ const CLIMB=RUN+2,SIT=CLIMB+BOARD,TOIL=SIT+1; // where these pictures start in t
 const CABIN=[{way:[[-9.5,0,0],[-4.6,.02,0],[-2.95,.57,0],[-1.7,.57,0]],seats:[[-1.24,.57,.62,Math.PI/2],[-1.24,.57,-.62,-Math.PI/2],[-1.84,.57,.62,Math.PI/2],[-1.84,.57,-.62,-Math.PI/2],[-2.44,.57,.62,Math.PI/2],[-2.44,.57,-.62,-Math.PI/2]]},
   {way:[[-9.5,0,0],[-4.3,0,0],[-3.35,1.10,0],[-2.12,1.10,0],[-1.75,.57,0]],seats:[[-1.22,.57,-.24,Math.PI],[-1.22,.57,.24,Math.PI],[-1.22,.57,-.72,Math.PI],[-1.22,.57,.72,Math.PI],[-1.77,.57,-.74,-Math.PI/2],[-1.77,.57,.74,Math.PI/2]]}];
 // hinges that are drawn turning, for each kind of unit, by the lever that moves them. Everything else stays as it is built
-const LEVERS={carrier:['doors'],jet:['gear','bays'],giant:['gear','bays'],airfield:['doors']};
+const LEVERS={carrier:['doors'],jet:['gear','bays'],giant:['gear','bays'],airfield:['doors'],repair:['doors','along','across','hook']};
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
 function pieces(u,type){const nodes=[];
   // a drone flies with its wheels folded away
@@ -36,7 +37,7 @@ function pieces(u,type){const nodes=[];
   // hinged parts, each with the hinges it hangs on, outermost first. An airfield's hangars come and go as it grows
   if(levers){const turns=u.moving.filter(m=>levers.some(c=>c in m.moves)),at=new Map(turns.map(m=>[m.node,m]));if(type==='airfield')for(const g of new Set(Object.values(u.states).flat()))nodes.push({node:u.root.getObjectByName(g),share:/hall/.test(g)?.2:/hangar/.test(g)?.11:.015,when:h=>!u.states[STATES[h.size||0]].includes(g)});
     for(const m of turns){const chain=[];let slot=0,group='';for(let q=m.node;q;q=q.parent){if(at.has(q)){const h=at.get(q),turn=q.parent.getWorldQuaternion(new THREE.Quaternion());chain.unshift({h,pivot:q.getWorldPosition(new V()),axis:new V(...h.axis).applyQuaternion(turn).normalize()})}if(/^hangar_\d$|^big_hall$/.test(q.name)){group=q.name;slot=group==='big_hall'?5:+group.slice(-1)}}
-      nodes.push({node:m.node,chain,slot,share:type==='airfield'?.006:type==='carrier'?.05:.022,...(group?{when:h=>!u.states[STATES[h.size||0]].includes(group)}:{})})}}
+      nodes.push({node:m.node,chain,slot,share:type==='repair'?0:type==='airfield'?.006:type==='carrier'?.05:.022,...(group?{when:h=>!u.states[STATES[h.size||0]].includes(group)}:{})})}}
   const gear=gearMeshes(u);for(const n of nodes)n.node.visible=false;for(const m of gear)m.visible=false;out.push({parts:flatten(u.root),gear:gear.length>0});for(const m of gear)m.visible=true;
   const take=n=>{n.node.visible=true;const m=inv.clone().multiply(n.node.matrixWorld),q=new THREE.Matrix3().getNormalMatrix(m),v=new V(),parts=flatten(n.node);for(const p of parts){const P=p.list.position,N=p.list.normal;for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]).applyMatrix4(m);P[i]=v.x;P[i+1]=v.y;P[i+2]=v.z;v.set(N[i],N[i+1],N[i+2]).applyMatrix3(q).normalize();N[i]=v.x;N[i+1]=v.y;N[i+2]=v.z}}
     n.node.visible=false;out.push({...n,parts,pivot:new V().setFromMatrixPosition(m)})};
@@ -68,8 +69,9 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
         const made=poses(u,list,most);K.men.push({poses:made.map(levels=>levels.map((l,i)=>copies(l,ROOM.men,i)))});await new Promise(r=>setTimeout(r))}
       K.muzzle=new V(.75,1.4,.1)}
     else{const u=unit.build();calm(u);const ps=pieces(u,type),all=ps.reduce((n,p)=>n+tris(p.parts),0);u.root.updateMatrixWorld(true);K.feet=T.move==='vehicle'?feet(u):null;K.muzzle=u.muzzle?new V().setFromMatrixPosition(u.muzzle.matrixWorld):new V(0,6,0);
-      K.pieces=ps.map((p,k)=>{let parts=p.parts;const share=p.share||(p.speed?.08:k?.36:ps.some(q=>q.turret)?.64:.8);return{...p,parts:null,levels:most.map((n,i)=>{const gear=p.gear?gearParts(u,i,low):[],made=lighter(parts,Math.max(p.wide?260:120,n*share));parts=again(made);return copies(join(made,gear),T.house?ROOM.house:ROOM.vehicle,i)})}});
+      K.job=u.job;K.pieces=ps.map((p,k)=>{let parts=p.parts;const share=p.share===0?tris(p.parts)/all:p.share||(p.speed?.08:k?.36:ps.some(q=>q.turret)?.64:.8);return{...p,parts:null,levels:most.map((n,i)=>{const gear=p.gear?gearParts(u,i,low):[],made=lighter(parts,Math.max(p.wide?260:120,n*share));parts=again(made);return copies(join(made,gear),T.house?ROOM.house:ROOM.vehicle,i)})}});
       if(T.house){K.tall=0;for(const m of K.pieces[0].levels[1]){m.geometry.computeBoundingBox();K.tall=Math.max(K.tall,m.geometry.boundingBox.max.y)}}
+      else{const box=new THREE.Box3();for(const m of K.pieces[0].levels[1]){m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox)}K.half=[Math.min(-box.min.x,box.max.x),Math.min(-box.min.z,box.max.z)]}
       // a turning rotor is mostly a blur
       for(const p of K.pieces)if(p.wide){const g=new THREE.CircleGeometry(p.wide/2,40);if(p.axis.y)g.rotateX(-Math.PI/2);if(p.axis.x)g.rotateY(Math.PI/2);g.translate(p.pivot.x,p.pivot.y,p.pivot.z);p.blur=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:'#2a2620',transparent:true,opacity:.17,fog:false,side:THREE.DoubleSide,depthWrite:false}),ROOM.vehicle);p.blur.count=0;p.blur.frustumCulled=false;p.blur.renderOrder=4;const all=p.blur;all.onBeforeRender=(r,s)=>{if(s.overrideMaterial)all.count=0};G.add(all)}
       // the real one, for whichever is closest to the camera. Phones keep the lighter copy
@@ -92,7 +94,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
   // stands a vehicle on the slope under it
   function stand(l,x,z,turn,half,wide){const c=Math.cos(turn),s=Math.sin(turn),f=ground(x+c*half,z-s*half),b=ground(x-c*half,z+s*half),r=ground(x+s*wide,z+c*wide),q=ground(x-s*wide,z-c*wide);X.set(c,(f-b)/(2*half),-s).normalize();Z.set(s,(r-q)/(2*wide),c).normalize();Y.crossVectors(Z,X).normalize();Z.crossVectors(X,Y);return l.makeBasis(X,Y,Z).setPosition(x,(f+b+r+q)/4,z)}
   // the levers of a unit. slot: which hangar a door belongs to
-  const NONE={},levers=(u,l,slot)=>u.type==='airfield'?{doors:u.doors?.[slot-1]||0}:u.type==='carrier'?{doors:u.door||0}:TYPES[u.type].plane?{gear:l.gear||0,bays:l.bays||0}:NONE;
+  const NONE={},levers=(u,l,slot)=>u.type==='airfield'?{doors:u.doors?.[slot-1]||0}:u.type==='carrier'?{doors:u.door||0}:TYPES[u.type].plane?{gear:l.gear||0,bays:l.bays||0}:l.job||NONE;
   // where a plane is and how it lies in the air. On and just above its airfield it follows the concrete, higher up the ground below
   function plane(u,l,x,z,turn,dt,part){const T=spec(u),on=alive(u),h=match.byId.get(u.home),alt=(u.palt??u.alt)+(u.alt-(u.palt??u.alt))*part,near=h?Math.max(0,1-alt/45):0;if(h&&near)l.gy+=(floorOf(h)+TOP+.02-l.gy)*near;l.up=alt;l.y=l.gy+alt;const down=['ready','open','shut','out','roll','brake','back','rearm','final'].includes(u.phase),v=Math.max(20,u.speed||0);
     if(on){ease(l,'gear',down||u.phase==='climb'&&alt<7?0:1,dt,2.6);const fires=!down&&T.weapons.some((w,i)=>w.kind!=='burst'&&w.kind!=='shell'&&u.cool[i]>Math.max(0,w.reload-2.2));ease(l,'bays',fires?1:0,dt,.7)}
@@ -108,7 +110,10 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
   const [MA,MB]=TYPES.airfield.mid,shiftField=new M4().makeTranslation(-MA,0,-MB);
   // how far each lever of a unit is pulled now, eased for the ones the match doesn't count
   const ease=(l,k,to,dt,time)=>l[k]=(l[k]??to)+Math.max(-dt/time,Math.min(dt/time,to-(l[k]??to)));
-  const HUNG=new M4(),TURN=new M4();function hung(base,chain,set){HUNG.copy(base);for(const{h,pivot:p,axis}of chain)HUNG.multiply(TURN.makeTranslation(p.x,p.y,p.z)).multiply(TURN.makeRotationAxis(axis,angleOf(h,set)*Math.PI/180)).multiply(TURN.makeTranslation(-p.x,-p.y,-p.z));return HUNG}
+  const HUNG=new M4(),TURN=new M4();function hung(base,chain,set){HUNG.copy(base);for(const{h,pivot:p,axis}of chain)if(h.slide){const d=angleOf(h,set);HUNG.multiply(TURN.makeTranslation(axis.x*d,axis.y*d,axis.z*d))}else HUNG.multiply(TURN.makeTranslation(p.x,p.y,p.z)).multiply(TURN.makeRotationAxis(axis,angleOf(h,set)*Math.PI/180)).multiply(TURN.makeTranslation(-p.x,-p.y,-p.z));return HUNG}
+  // a repair bay at work: its doors stand open, its crane goes round, and somebody welds on the vehicle inside. A hook never comes down on a high vehicle
+  const LOW=['tank','carrier','truck'];function mending(h,l,K,dt){const v=alive(h)&&h.open>0?match.byId.get(h.guest):null,s=l.job||={doors:0};const was=s.doors;ease(s,'doors',v?1:0,dt,1.6);const moved=crane(s,dt,K.job,!!v&&(!K.job.over||LOW.includes(v.type)))||s.doors!==was;
+    if(v&&dt&&l.shown&&v.health<spec(v).health){const q=looks.get(v.id),V=kinds.get(v.type+v.side);if(q?.shown&&V?.half){const n=time/3.4|0,side=n%2?1:-1,a=[.3,-.4,.05][n%3]*V.half[0],b=side*V.half[1]*.97,c=Math.cos(q.turn),t=Math.sin(q.turn);if(time%3.4<2.4)api.weld?.(q.X+a*c+b*t,q.y+.75+(n%4)*.16,q.Z-a*t+b*c,side*t,side*c,dt)}}return moved}
   // one soldier on his way in or out, k from 0 on the ground to 1 on his seat, on the vehicle's own plan. Returns [place, way he looks, what he does]
   function walkIn(side,i,k){const{way,seats}=CABIN[side],s=seats[i%6],P=[...way,[s[0],s[1],s[2]*.55]],L=P.slice(1).map((p,n)=>Math.hypot(p[0]-P[n][0],p[1]-P[n][1],p[2]-P[n][2])),all=L.reduce((a,b)=>a+b);if(k>=1)return[s.slice(0,3),s[3],'sit'];let d=k*all,n=0;while(n<L.length-1&&d>L[n])d-=L[n++];const t=Math.min(1,d/L[n]),p=P[n].map((v,q)=>v+(P[n+1][q]-v)*t);return[p,facing(P[n+1][0]-P[n][0],P[n+1][2]-P[n][2]),p[0]<-4.4?'walk':'climb',d]}
 
@@ -119,6 +124,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
       {const x=u.px+(u.x-u.px)*part,z=u.pz+(u.z-u.pz)*part,turn=u.pturn+wrap(u.turn-u.pturn)*part;if(T.house||T.men){l.X=x;l.Z=z;l.turn=turn}else trail(l,x,z,turn,dt)}const x=l.X,z=l.Z,turn=l.turn;l.aim=u.paim+wrap(u.aim-u.paim)*part;if(l.gy===undefined||x!==l.gx||z!==l.gz){l.gx=x;l.gz=z;l.gy=u.type==='airfield'?floorOf(u):ground(x,z)}
       if(T.plane){plane(u,l,x,z,turn,dt,part);if(on&&u.phase!=='ready')moving=true}else{
       const want=T.height?on?u.alt+Math.sin(time*.9+u.id)*.5*Math.min(1,u.alt/12)+Math.max(0,.3-u.alt):.6:0;l.up=l.first===undefined?T.height&&!T.spy&&match.t-u.born<2&&u.born>0?.3:want:on?l.up+(want-l.up)*Math.min(1,dt*4):Math.max(want,l.up-dt*(l.fall=(l.fall||4)+dt*22));l.first=1;l.y=l.gy+l.up}
+      const works=K?.ready&&K.job&&u.built!==0&&!(u.built<1)&&mending(u,l,K,dt);
       l.seen=(u.side===side||(on?visible(match,u,side):match.t-u.died<75))&&!(on&&u.in&&T.plane);if(!K?.ready||!l.seen||gone){l.shown=false;continue}
       const d=l.d=Math.hypot(x-eye.x,l.y-eye.y,z-eye.z);ball.center.set(x,l.y+2,z);ball.radius=T.house?u.type==='airfield'?100:26:T.men?9:14;l.shown=d<(T.house?1500:T.plane?900:GONE)&&view.intersectsSphere(ball);if(!l.shown){if(!T.men)continue}
       const lod=d<MID?0:1;
@@ -139,7 +145,7 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
       else if(K.feet){if(ride(l,K.feet,ground,dt))moving=true;l.y=l.h}
       else if(x!==l.x||z!==l.z||turn!==l.t){stand(l.m,x,z,turn,T.house?1:2.6,T.house?1:1.4);l.x=x;l.z=z;l.t=turn}
       if(T.house){// rises as it is built, sinks when it is sold or burnt out
-        const down=on?u.built<1?(1-u.built)*K.tall:0:Math.max(0,(match.t-u.died-(u.sold?0:30))/(u.sold?3:5))*K.tall;if(down||l.down)moving=true;l.down=down;l.m.makeRotationY(turn).setPosition(x,l.gy-down,z);if(u.type==='airfield'){l.m.multiply(shiftField);if(u.doors.some(v=>v>0&&v<1))moving=true}if(on&&u.built<1)scaffold(u,l,K);if((u.open>0)!==l.open){l.open=u.open>0;moving=true}}
+        const down=on?u.built<1?(1-u.built)*K.tall:0:Math.max(0,(match.t-u.died-(u.sold?0:30))/(u.sold?3:5))*K.tall;if(down||l.down)moving=true;l.down=down;l.m.makeRotationY(turn).setPosition(x,l.gy-down,z);if(u.type==='airfield'){l.m.multiply(shiftField);if(u.doors.some(v=>v>0&&v<1))moving=true}if(on&&u.built<1)scaffold(u,l,K);if((u.open>0)!==l.open){l.open=u.open>0;moving=true}if(works&&!lod)moving=true}
       if(K.full&&on&&d<K.cd){K.close=u;K.cd=d}l.lod=lod}
     for(const u of match.units){const T=spec(u),l=looks.get(u.id),K=kinds.get(u.type+u.side);if(T.men||!l.shown)continue;const on=alive(u),tint=on?MARK:BURNT;
       if(K.close===u){const f=K.full;f.root.matrix.copy(l.m);f.root.matrixWorldNeedsUpdate=true;if(u.type==='truck'){f.load??=f.root.getObjectByName('load');f.load.visible=u.load>0}if(f.turret&&T.turret)f.turret.rotation.y=wrap(l.aim-l.turn);if(f.moving&&LEVERS[u.type]){const t=levers(u,l,0);t.bank=l.bank||0;setMoving(f.moving,{...t,pitch:(l.pull||0),roll:Math.max(-1,Math.min(1,(l.roll||0))),yaw:0})}if(f.running?.wheels)roll(f.running,l.run,l.run);for(const r of f.rotors||[])r.node.rotation[r.axis]=(r.rest||0)+l.spin*r.speed*.35;for(const r of T.spy?f.radars:[])r.node.rotation[r.axis]=l.spin*r.speed*2.4;for(const p of K.pieces)if(p.blur)put([p.blur],l.m,MARK);continue}
@@ -155,4 +161,4 @@ export function makeArmy({scene,low,ground,say=()=>{}}){
   // where a unit's shot leaves from, and where its middle is
   const muzzle=(u,to)=>{const l=lookOf(u),K=kinds.get(u.type+u.side),q=(K?.muzzle||X.set(2,2,0)),T=spec(u),a=(T.turret?l.aim:l.turn)??u.turn;return to.set((l.X??u.x)+Math.cos(a)*q.x+Math.sin(a)*q.z,(l.y??ground(u.x,u.z))+q.y,(l.Z??u.z)-Math.sin(a)*q.x+Math.cos(a)*q.z)};
   const middle=(u,to)=>{const l=lookOf(u),T=spec(u);return to.set(l.X??u.x,(l.y??ground(u.x,u.z))+(T.house?5:T.men?1:T.height?2:1.4),l.Z??u.z)};
-  const api={group:G,ready,bind,remember,update,muzzle,middle,look:lookOf,kinds,ghost:null};return api}
+  const api={group:G,ready,bind,remember,update,muzzle,middle,look:lookOf,kinds,ghost:null,weld:null};return api}

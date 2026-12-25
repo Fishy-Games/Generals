@@ -367,6 +367,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Six grey sheets for both sides:** paint, steel, concrete, canvas, clay and roofing felt. The game's own colours tint them, so desert tan and olive green can't drift apart. They are laid on from three sides in metres, in `core/surface.js`.
 - **The colour picture came first,** and its height and roughness were made from it, so all three line up.
 - **Large soft stains** come from the same pictures, because grain finer than a pixel is lost from the command view.
+- **The bay moves while it works (the owner asked for it, 2026-12-25).** Doors open, the crane goes round and there are welding sparks. Parts can now slide as well as turn: `slide: true` in `moving`. The round of a crane is a list of stops, `job`, in the building's own file. `core/crane.js` plays it in the viewer and in the battle.
 - **Only the repair bays use them.** Other buildings can later, one at a time, by swapping two lines in their `unit.js`.
 - **Room to drive:** the bay keeps 20 m open in front and 14 m behind. Without that, the computer built one facing its own command centre and tanks waited there for ever.
 - **A unit walled in by a new building can always drive out.** Before, an engineer could get stuck beside a finished building, and the computer stopped building for the rest of the battle.
