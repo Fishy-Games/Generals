@@ -34,7 +34,7 @@ The battle uses the numbers in `core/game/data.js`. The code is `core/game/snipe
 | Item | Value | State |
 |---|---|---|
 | Training | At a barracks, $500, 15 seconds | Proposed |
-| Hidden | Lying still, enemies see him only from 60 m | Proposed |
+| Hidden | Lying still, enemies see him only from 10 m | Proposed |
 | Seen from far off | While he moves, and for 4 seconds after a shot. Then he is seen as far as any soldier | Proposed |
 | Spy drone | Sees him like anyone else | Proposed |
 | Targets | By himself he fires only at soldiers. An order to attack makes him fire at anything | Proposed |
