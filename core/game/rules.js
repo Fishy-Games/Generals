@@ -47,6 +47,20 @@ export const TYPES = {
     good: 'Helicopters',
     weak: 'Tanks and anti-tank teams',
   },
+  // open: the crew sit in an open frame, so rifles and grenades hurt it. buggy: it drives in bends and never turns on
+  // the spot
+  scout: {
+    name: ['Desert Patrol Vehicle', 'Chaborz M-3'],
+    ids: ['dpv-buggy', 'chaborz-m3'],
+    role: 'Scout buggy',
+    sign: 'scout',
+    move: 'vehicle',
+    open: true,
+    buggy: true,
+    radius: 2.4,
+    good: 'Finding the enemy, soldiers and supply trucks',
+    weak: 'Tanks, carriers and anti-tank teams',
+  },
   heli: {
     name: ['AH-64 Apache', 'Ka-52'],
     ids: ['ah-64-apache', 'ka-52'],
@@ -217,7 +231,7 @@ export const TYPES = {
     ...house('War Factory', 'war-factory', 'factory', [22.6, 19]),
     role: 'Makes vehicles',
     needs: ['barracks', 'power'],
-    makes: ['tank', 'carrier', 'air', 'post'],
+    makes: ['tank', 'carrier', 'air', 'scout', 'post'],
     door: [
       [-1.5, -0.7],
       [-1.5, -0.7],
@@ -308,7 +322,7 @@ export const TYPES = {
     blast: 0,
     rubble: 30,
   },
-  // gun: it fires its own weapon. open: no cover from behind. tip: how far up its gun goes, as height for distance.
+  // gun: it fires its own weapon. bareBack: no cover from behind. tip: how far up its gun goes, as height for distance.
   // posts: where the men stand who are drawn: along, across and up. back: ground kept open behind it
   nest: {
     ...house('Machine Gun Nest', 'machine-gun-nest', 'nest', [5.8, 5.8]),
@@ -317,7 +331,7 @@ export const TYPES = {
     makes: [],
     garrison: true,
     gun: true,
-    open: true,
+    bareBack: true,
     arc: [0, Math.PI / 3],
     tip: 0.21,
     up: 1.4,

@@ -1090,7 +1090,7 @@ function hear() {
       if (visible(match, u, side) || visible(match, t, side))
         fx.shot(
           e,
-          army.muzzle(u, A, e.shot === 'rocket' ? e.man : -1),
+          army.muzzle(u, A, e.shot === 'rocket' ? e.man : -1, e.weapon),
           match.flying.find(f => f.id === e.id),
         );
     } else if (e.kind === 'land') {

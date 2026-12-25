@@ -14,6 +14,7 @@ import { worthMost } from './research.js';
 import { cover } from './airsite.js';
 import { holds } from './sniper.js';
 import { ruins, rebuildPrice } from './hangars.js';
+import { makeScouting } from './scouting.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
   const L = LEVELS[level],
@@ -31,6 +32,7 @@ export function makeEnemy(m, side, level = 'normal') {
     flown = false, // it has seen an enemy aircraft that fights
     tried = {};
   const give = o => order(m, side, o),
+    scouting = makeScouting(m, side, L, give, spot, there),
     send = (us, to) => us.length && give({ kind: 'advance', ids: us.map(u => u.id), x: to.x, z: to.z });
   // where an attack gathers: on its own side, short of the river. Each attack may take another way across
   const ways = [0, 0.42, -0.42],
@@ -75,7 +77,7 @@ export function makeEnemy(m, side, level = 'normal') {
   return function think() {
     if (m.over || m.tick % 5) return;
     const mine = m.units.filter(u => u.side === side && alive(u)),
-      army = mine.filter(u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !u.in),
+      army = mine.filter(u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !spec(u).buggy && !u.in),
       seen = m.units.filter(u => u.side !== side && alive(u) && visible(m, u, side)),
       foes = seen.filter(u => spec(u).weapons.length);
     flown ||= foes.some(f => spec(f).move === 'air');
@@ -84,6 +86,11 @@ export function makeEnemy(m, side, level = 'normal') {
       sky(mine, seen);
     }
     if (m.tick % 20 === 0) fight(mine, army, seen, foes);
+    if (m.tick % 20 === 0)
+      scouting.drive(
+        mine.filter(u => spec(u).buggy),
+        foes,
+      );
     if (m.tick % Math.round(L.think * 10) === 0) grow(mine, army, foes);
   };
 
@@ -440,6 +447,7 @@ export function makeEnemy(m, side, level = 'normal') {
       }
     }
     if (poor && S.money < fare * 3) return;
+    scouting.buy(S, up('factory')[0]);
     // rockets for the rifle squads, once there are a few of them
     if (camp && n('squad') >= 3 && !S.has.has('rockets') && !coming('rockets') && spare >= UPGRADES.rockets.cost)
       give({ kind: 'train', from: camp.id, type: 'rockets' });
