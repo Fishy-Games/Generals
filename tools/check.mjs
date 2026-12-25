@@ -219,7 +219,9 @@ TESTS['ambulance-bmm']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS[
     const ray=new THREE.Raycaster(),into=(from,dir)=>{const solid=[];u.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});solid.push(o)}});ray.set(new V(...from),new V(...dir));return ray.intersectObjects(solid,false)[0]?.distance??99},
       WAYS={'the right side door':[[.07,1.55,4],[0,0,-1],2.9],'the left side door':[[.07,1.55,-4],[0,0,1],2.9],'the right step leaf':[[.07,1.05,4],[0,0,-1],2.9],'the left step leaf':[[.07,1.05,-4],[0,0,1],2.9],'the right rear door':[[-4.5,2.30,.3],[1,0,0],3.4],'the left rear door':[[-4.5,2.30,-.3],[1,0,0],3.4]},shut=Object.values(WAYS).map(([a,d])=>into(a,d));
     ok(u.moving.filter(m=>m.moves.doors).length===6,'two leaves on each side door and two rear doors');setMoving(u.moving,{doors:1});u.root.updateMatrixWorld(true);
-    Object.entries(WAYS).forEach(([n,[a,d,deep]],i)=>{const open=into(a,d);ok(shut[i]<deep&&open>deep,`${n} must be a real opening: ${shut[i].toFixed(2)} m shut, ${open.toFixed(2)} m open`)})}
+    Object.entries(WAYS).forEach(([n,[a,d,deep]],i)=>{const open=into(a,d);ok(shut[i]<deep&&open>deep,`${n} must be a real opening: ${shut[i].toFixed(2)} m shut, ${open.toFixed(2)} m open`)});
+    // nothing inside stands across a side doorway, from the sill to the top: people and stretchers get in
+    for(const[n,s]of[['right',1],['left',-1]]){const hit=[];for(let y=.90;y<1.80;y+=.05)for(const x of[-.18,.05,.27])if(into([x,y,s*4],[0,0,-s])<3.3)hit.push(y.toFixed(2));ok(!hit.length,`something stands across the ${n} doorway, at height ${[...new Set(hit)].join(', ')} m`)}}
   console.log(`${er.length?'FAIL':'ok  '} BMM-80 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
