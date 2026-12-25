@@ -27,6 +27,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
 | Send a supply truck with the army | Right click one of your units with the truck, or V | **Follow**, then tap a unit |
 | Give a rifle squad rockets, once unlocked | Click the squad, then the rocket card | Tap the squad, then the rocket card |
+| Get a pinned squad out. It runs home | T, or **Retreat** | **Retreat** |
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |

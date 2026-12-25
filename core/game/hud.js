@@ -147,6 +147,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
               !o.sel &&
               o.T === T &&
               o.u.side === u.side &&
+              !o.u.pinned === !u.pinned &&
               (foe || armed(o.u) === armed(u)) &&
               Math.hypot(o.x - s.x, o.y - s.y) < 24 * k,
           );
@@ -177,12 +178,13 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       }
       const hp = u.health / T.health,
         aid = !foe && helping(match, u);
+      if (u.pinned) say('Pinned', s.x, y - 5, 15, '#ffe3b0');
       if (aid) spanner(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + (empty || fed ? 27 : 13), y, 1);
       if (!foe && u.type === 'truck' && (s.sel || aid)) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
-      if (!s.sel && !fed && !aid && hp > 0.995 && (!foe || T.house)) continue;
+      if (!s.sel && !fed && !aid && !u.pinned && hp > 0.995 && (!foe || T.house)) continue;
       const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
       bar(s.x - b / 2, y, b, hp, T.men, men(u), foe);
     }
@@ -201,6 +203,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       }
       sign(g, s.T.sign, s.x, s.y - 10, k, foe ? 1 : 0, 1.6);
       if (match.t - s.u.healed < 0.6) cross(g, s.x + 15 * k, s.y - 20 * k, 6 * k);
+      if (s.u.pinned) say('Pinned', s.x, s.y - 10 - 17 * k, 14, '#ffe3b0');
       const up = s.T.house && !done(s.u),
         hp = up ? s.u.built : s.u.health / s.T.health;
       if (hp < 0.995 || s.sel) bar(s.x - 13 * k, s.y + (foe ? 7 : 3) * k, 26 * k, hp, 0, 0, foe);

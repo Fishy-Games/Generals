@@ -103,6 +103,7 @@ const waiting = (m, v) =>
       u.order.kind === 'board' &&
       u.order.target === v.id &&
       !u.in &&
+      !u.pinned &&
       !u.boarding &&
       hypot(behind(v)[0] - u.x, behind(v)[1] - u.z) < 4,
   );

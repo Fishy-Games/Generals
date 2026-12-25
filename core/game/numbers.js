@@ -112,6 +112,10 @@ export const GAME = {
   'aid/back': ['Supply truck, how far behind the army it drives', 'm', 15, 200, 1],
   'aid/quiet': ['Supply truck, wait after a shot or a hit', 's', 0, 60, 1],
   hangars: ['Most planes at one airfield', '', 1, 12, 1],
+  'pin/after': ['Steady machine gun fire that pins a squad', 's', 0.5, 30, 0.5],
+  'pin/free': ['A pinned squad gets up this long after the fire stops', 's', 0.5, 30, 0.5],
+  'pin/near': ['How close a machine gun shot has to land to count', 'm', 1, 50, 1],
+  'pin/setup': ['A machine gun team stands still this long before it can pin', 's', 0, 30, 0.5],
 };
 // the research centre: three levels in each line. less: how much less damage those units take
 for (const [k, name] of Object.entries({

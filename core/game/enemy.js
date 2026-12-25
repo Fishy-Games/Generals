@@ -153,11 +153,15 @@ export function makeEnemy(m, side, level = 'normal') {
               .slice(0, 4 - line)
           : [];
     if (weak.length) give({ kind: 'mend', ids: weak.map(u => u.id) });
+    // a pinned squad that has lost half its men runs home. Easy leaves it lying
+    const run = level === 'easy' ? [] : army.filter(u => u.pinned && u.health < spec(u).health * 0.5);
+    if (run.length) give({ kind: 'retreat', ids: run.map(u => u.id) });
     // hurt squads go to the field hospital, but not while the base is attacked. The medics go along with a squad
     const ill = near.length ? [] : sick(m, mine, army, spot, S.money);
     if (ill.length) give({ kind: 'treat', ids: ill.map(u => u.id) });
     if (near.length) for (const o of recall(mine)) give(o);
-    const away = u => ['rearm', 'mend', 'treat'].includes(u.order.kind) || [dry, weak, ill].some(l => l.includes(u));
+    const away = u =>
+      ['rearm', 'mend', 'treat', 'retreat'].includes(u.order.kind) || [dry, weak, ill].some(l => l.includes(u));
     for (const o of escort(army.filter(u => !away(u)))) give(o);
     const soldiers = army.filter(u => !spec(u).heals); // medics don't lead a charge
     // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
@@ -456,12 +460,21 @@ export function makeEnemy(m, side, level = 'normal') {
     for (const h of up('heliport')) if (fly && share('heli') < 4) buy(h, 'heli');
     if (up('factory').some(h => !h.queue.length) && S.oil >= SPECS[side].tank.oil && army.length > 5)
       money -= SPECS[side].tank.cost;
+    // on foot: mostly rifle squads, an anti-tank team for every two of them and, above Easy, a machine gun team for
+    // every three
     for (const h of up('barracks'))
       if (!soft && share('medic') < Math.min(2, Math.floor((share('squad') + share('rocket')) / 3))) buy(h, 'medic');
       else if (
-        share('squad') + share('rocket') <
+        share('squad') + share('rocket') + share('mg') <
         (up('factory').length ? Math.max(6, (army.length + 4) * (S.oil < 600 ? 0.6 : 0.4)) : 5)
       )
-        buy(h, share('rocket') * 2 < share('squad') ? 'rocket' : 'squad');
+        buy(
+          h,
+          share('rocket') * 2 < share('squad')
+            ? 'rocket'
+            : level !== 'easy' && share('mg') * 3 < share('squad')
+              ? 'mg'
+              : 'squad',
+        );
   }
 }

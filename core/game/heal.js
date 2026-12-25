@@ -24,7 +24,7 @@ function tend(m, u) {
   const H = spec(u).heals,
     was = u.healing;
   u.healing = 0;
-  if (!still(u) || u.in || u.boarding || u.order.kind === 'attack') return;
+  if (!still(u) || u.in || u.boarding || u.pinned || u.order.kind === 'attack') return;
   let best = null,
     score = Infinity;
   for (const p of m.units) {
@@ -89,7 +89,7 @@ export function hearHeal(m, o) {
 function visit(m, u) {
   const o = u.order,
     h = m.byId.get(o.bed);
-  if (u.legs?.length) return;
+  if (u.legs?.length || u.pinned) return;
   if (!h || !alive(h) || !done(h) || !wounded(u)) {
     give(m, u, { kind: 'idle' });
     return;
