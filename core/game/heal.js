@@ -110,7 +110,7 @@ function visit(m, u) {
     free = HOSPITAL.beds - going,
     [x, z] = k < free ? at(h, front, b) : at(h, front + 3, SIDE + (k - free) * GAP),
     // other buildings can close off the ground there: the nearest open ground this squad can get to
-    to = m.nav.near('soldier', x, z, u.x, u.z),
+    to = m.nav.near('soldier', x, z, u.x, u.z, u.side),
     d = hypot(to[0] - u.x, to[1] - u.z);
   if (d < 45) o.here ??= m.t;
   if (d > (k < free ? REACHED : 6)) {

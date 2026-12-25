@@ -56,6 +56,7 @@ const SENT = [
   { kind: 'patrol', ids: [2], a: [1, 2], b: [3, 4] },
   { kind: 'circle', ids: [2], x: 1, z: 2, r: 60 },
   { kind: 'spy', x: 1, z: 2 },
+  { kind: 'wall', type: 'gate', a: [1.5, 2], b: [3, -4], turn: 1.57, ids: [2] },
 ];
 // the kinds of order named in main.js, so that a new one can't be left out of the list above
 const named = () =>

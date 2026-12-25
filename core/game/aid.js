@@ -72,7 +72,7 @@ const needs = (m, t, q) =>
   (worn(q) || (q.left.length > 0 && !full(q))) &&
   calm(m, q);
 const seek = (m, u, x, z) => {
-  [x, z] = m.nav.near('vehicle', x, z, u.x, u.z);
+  [x, z] = m.nav.near('vehicle', x, z, u.x, u.z, u.side);
   const o = u.order,
     moved = o.x === undefined ? 99 : hypot(x - o.x, z - o.z);
   if (hypot(x - u.x, z - u.z) < 3) u.path = null;

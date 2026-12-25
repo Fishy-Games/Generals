@@ -14,6 +14,7 @@ import { pinning, suppress } from './pin.js';
 import { spill } from './works.js';
 import { open, burst } from './buggy.js';
 import { lame } from './tracks.js';
+import { strike, cover } from './walls.js';
 const { hypot, cos, sin, min, max, floor, PI } = Math;
 const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20, grenade: 17 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
@@ -22,11 +23,15 @@ const CLOSE = 12; // metres from where a shot starts and ends in which a house o
 // what one hit takes off a target. A spy drone flies too high for guns: missiles reach it, and so do vehicles with a radar
 export const harm = (u, w, t) => {
   if (spec(t).spy && w.kind !== 'missile' && !spec(u).radar) return 0;
+  if (spec(t).piece) return chip(w);
   // an air defence site destroys a helicopter outright, but takes only so much off a plane
   return skin(t) === 'air' && spec(t).plane && spec(u).planeDamage
     ? spec(u).planeDamage
     : open(w, spec(t)) || w.damage[skin(t)] || 0;
 };
+// a piece of wall: bullets hardly mark it, but anything that hurts soldiers takes something, so nobody is held up for
+// ever. Proposed
+const chip = w => (w.kind !== 'bullet' && w.damage.house) || (w.damage.foot ? 2 : 0);
 export const guided = w => w.kind === 'missile';
 export const pull = w => (w.velocity ** 2 * sin((2 * (RAISE[w.kind] || 5) * PI) / 180)) / w.range;
 // metres from a unit to what it shoots at: the near side of a building. Soldiers in a building, and its gun, also measure
@@ -39,7 +44,7 @@ export const away = (u, t) => {
   );
 };
 const air = u => spec(u).move === 'air',
-  tallness = u => (spec(u).house ? 7 : air(u) ? 3 : spec(u).move === 'soldier' ? 1.8 : 2.8),
+  tallness = u => spec(u).tall || (spec(u).house ? 7 : air(u) ? 3 : spec(u).move === 'soldier' ? 1.8 : 2.8),
   foot = (m, u) => m.height(u.x, u.z) + (air(u) ? u.alt : 0),
   muzzle = u => u.up ?? spec(u).up ?? (spec(u).house ? 7 : air(u) ? 1 : spec(u).move === 'soldier' ? 1.5 : 2.2);
 // how likely a shot is to be aimed well. It falls off over the second half of the range
@@ -214,9 +219,11 @@ export function flight(m) {
     f.y += f.vy * dt - (f.g * dt * dt) / 2;
     f.z += f.vz * dt;
     f.vy -= f.g * dt;
-    const b = [f.x, f.y, f.z],
-      [t, at] = struck(m, f, a, b),
-      wall = blocked(m, f, a, b),
+    const b = [f.x, f.y, f.z];
+    let [t, at] = struck(m, f, a, b);
+    const [piece, k] = m.walls.length ? strike(m, f, a, b, guided(f.w)) : [null, 2];
+    if (k < at) [t, at] = [piece, k];
+    const wall = blocked(m, f, a, b),
       age = m.t - f.born;
     if (t && at <= wall) land(m, f, a, b, at, t);
     else if (wall <= 1) land(m, f, a, b, wall, null);
@@ -232,7 +239,9 @@ function land(m, f, a, b, k, t) {
     e = { kind: 'land', id: f.id, shot: f.w.kind, by: f.from, x: at(0), y: at(1), z: at(2), short: f.short };
   if (t) {
     const z = part(t, f.by, f.w, m.random()),
-      hurt = harm(f.by, f.w, t) * f.load * (z ? z.times : 1) * through(m, t);
+      // your own wall stops your shot, and is none the worse for it
+      mine = spec(t).piece && t.side === f.side,
+      hurt = mine ? 0 : harm(f.by, f.w, t) * f.load * (z ? z.times : 1) * through(m, t) * cover(m, t, f.by);
     e.hit = t.id;
     e.hurt = hurt;
     e.zone = z?.where;

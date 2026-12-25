@@ -18,7 +18,7 @@ const hash = s => {
 };
 const mark = m =>
   hash(
-    m.units.map(u => [u.x, u.z, u.turn, u.aim, u.health].join()).join(';') +
+    [...m.units, ...m.walls].map(u => [u.x, u.z, u.turn, u.aim, u.health].join()).join(';') +
       m.sides.map(s => [s.money, s.oil]).join(';'),
   );
 // which numbers: data.js as it stands, with any test numbers from the tuning panel. Keys don't change a battle

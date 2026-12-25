@@ -58,7 +58,7 @@ export function hearRetreat(m, o, give) {
       m.events.push({ kind: 'no', side: o.side, why: 'There is no base to run to' });
       continue;
     }
-    const [x, z] = m.nav.near('soldier', home.x, home.z, u.x, u.z);
+    const [x, z] = m.nav.near('soldier', home.x, home.z, u.x, u.z, u.side);
     u.pinned = false;
     give(m, u, { kind: 'retreat', x, z });
     m.waiting.push(u.id);
