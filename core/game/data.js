@@ -357,8 +357,8 @@ game:{
   hangars:4,
   levels:{
     easy:{name:"Easy",think:8,trucks:2,wells:0,snipers:0,centres:1,roam:0,docks:1,factories:1,army:12,first:480,gap:200,send:[5,1],spare:800,note:"Builds slowly, stays small and attacks late"},
-    normal:{name:"Normal",think:4,trucks:3,wells:2,snipers:2,centres:2,roam:1,docks:2,factories:1,army:36,first:360,gap:150,send:[8,3],spare:300,note:"Builds steadily and goes for the oil"},
-    hard:{name:"Hard",think:1,trucks:4,wells:3,snipers:3,centres:3,roam:3,docks:4,factories:3,army:90,first:300,gap:90,send:[16,4],spare:0,note:"Builds fast, spreads over the map and attacks early"}}},
+    normal:{name:"Normal",think:4,trucks:3,wells:2,snipers:1,centres:2,roam:1,docks:2,factories:1,army:36,first:360,gap:150,send:[8,3],spare:300,note:"Builds steadily and goes for the oil"},
+    hard:{name:"Hard",think:1,trucks:4,wells:3,snipers:1,centres:3,roam:3,docks:4,factories:3,army:90,first:300,gap:90,send:[16,4],spare:0,note:"Builds fast, spreads over the map and attacks early"}}},
 // Mouse buttons are MouseLeft and so on. battle works today. The others are for first person, and are used once that is in the battle. units: where one unit differs from its kind
 keys:{
   battle:{up:"w",down:"s",left:"a",right:"d",turnLeft:"q",turnRight:"e",zoomIn:"+",zoomOut:"-",army:" ",build:"b",turn:"r",attack:"f",hold:"h",stop:"x",rearm:"g",patrol:"p",circle:"c",guard:"v",load:"l",unload:"u",home:"j",wiki:"i",tuning:"F2"},
