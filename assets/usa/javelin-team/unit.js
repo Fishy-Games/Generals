@@ -11,7 +11,7 @@ export const meta={
   squad:3,roles:['gunner','rifleman','rifleman'],launcher:'always',contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://en.wikipedia.org/wiki/FGM-148_Javelin', 'https://www.nzdf.mil.nz/nzdf/our-equipment/firepower/javelin-medium-range-anti-armour-weapon-mraaw/', 'https://en.wikipedia.org/wiki/M4_carbine'],
-  known:['Fingers do not move on their own; each hand moves as one piece', 'Kit is generic rather than exact brands', 'The launch tube is not thrown away after firing yet']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip', 'Kit is generic rather than exact brands', 'The launch tube is not thrown away after firing yet']
 };
 
 const head=[[K.face,'head'],[K.helmet({nvg:false}),'headKit']],body=[[uniform,'uniform'],[boots(),'boots'],[K.legKit,'legKit'],[K.belt,'holster'],[K.carrier,'kit'],[K.sling,'sling'],[gloves(),'hands']];

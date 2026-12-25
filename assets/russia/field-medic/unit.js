@@ -12,7 +12,7 @@ export const meta={
   squad:2,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://rostec.ru/en/directions/weapons/products-projects/ak-12-ak-15-ak-19-assault-rifles/', 'https://en.wikipedia.org/wiki/Ratnik_(program)'],
-  known:['Fingers do not move on their own; each hand moves as one piece', 'Kit is generic rather than exact brands', 'Medical badges are a white cross on green, because the red cross is protected by law', 'The stretcher is carried only']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip', 'Kit is generic rather than exact brands', 'Medical badges are a white cross on green, because the red cross is protected by law', 'The stretcher is carried only']
 };
 const {glove,boot,sole,hard}=CLOTH_RUSSIA;
 const flat=(x,y,z)=>new THREE.Matrix4().makeRotationY(-Math.PI/2).setPosition(x,y,z);

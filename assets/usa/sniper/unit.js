@@ -11,7 +11,7 @@ export const meta={
   squad:1,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://en.wikipedia.org/wiki/M110_Semi-Automatic_Sniper_System', 'https://snipercentral.com/u-s-army-m110-sass/'],
-  known:['Fingers do not move on their own; each hand moves as one piece', 'Kit is generic rather than exact brands', 'The bipod is folded and does not open yet', 'Camouflage strips do not swing']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip', 'Kit is generic rather than exact brands', 'The bipod is folded and does not open yet', 'Camouflage strips do not swing']
 };
 
 export const build=dress({meta,rifle:K.m110,magazine:K.m110Mag,muzzle:[.940,0,0],sight:[-.090,.072,0],patch:()=>flagPatch(.074,.044,true),

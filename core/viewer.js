@@ -16,12 +16,19 @@ import {showState} from './states.js';
 import {addProps} from './props.js';
 import './fog.js';
 import {calm} from './calm.js';
+import {FirstPerson} from './first-person.js';
 
 const $=i=>document.getElementById(i),step=t=>{$('load').firstElementChild.textContent=t;return new Promise(r=>setTimeout(r,20))};
 const touch=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search),still=q.has('still');
 // no graphics card: the browser draws on the processor, so use the lightest settings and only redraw when something moves
 const SOFT=!still&&(q.has('soft')||(()=>{try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info');return/swiftshader|basic render|llvmpipe|software/i.test(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER))}catch{return false}})()),LOW=touch&&!still||SOFT||q.has('low');
 const wide=()=>innerWidth/innerHeight;
+// plays a weapon's own sounds: the best recording of each step, chosen on the soundboard
+const listen=set=>{if(!set)return()=>{};const NAME={shot:'shot',magOut:'reload-mag-out',magIn:'reload-mag-in',bolt:'bolt'};let ctx,bufs={};
+  const load=async()=>{ctx=new AudioContext();const src=await(await fetch('assets/sound/sources.json')).json().catch(()=>({})),list=(Array.isArray(src)?src:[]).flatMap(o=>(o.files||[]).map(file=>({...o,file})));for(const k in NAME){const base=`${set}-${NAME[k]}`,all=list.filter(o=>new RegExp(`^${base}(-\\d+)?\\.ogg$`).test(o.file)).sort((a,b)=>(a.rank||1)-(b.rank||1));
+    if(all[0])fetch('assets/sound/'+all[0].file).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(b=>bufs[k]=b).catch(()=>{})}};
+  addEventListener('pointerdown',()=>{if(!ctx)load();else if(ctx.state==='suspended')ctx.resume()});
+  return k=>{if(!bufs[k])return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=bufs[k];g.gain.value=k==='shot'?.5:.8;s.connect(g).connect(ctx.destination);s.start()}};
 async function boot(){
   // choose a unit with #its-id; the first one in assets/index.js is the default
   const id=q.get('unit')||location.hash.slice(1),unit=await UNITS[UNITS[id]?id:Object.keys(UNITS)[0]](),meta=unit.meta;
@@ -61,10 +68,13 @@ async function boot(){
   for(const[x,z,a]of WEDGE.slice(0,count-1)){const u2=tk.clips?unit.build(mates.length+2):null,m=u2?u2.root:tk.root.clone(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),X=x*c-z*s,Z=x*s+z*c;m.position.set(X,W.H(X,Z)-.012,Z);m.rotation.y=-W.HEAD+a;squad.add(m);if(u2)mates.push(u2)}S.add(squad);
   // baked movements: each man runs slightly out of step with the others
   const actors=(tk.clips?[tk,...mates]:[]).map((u,i)=>({u,i,rocket:meta.launcher==='always'?!!u.launcher:i<2,mx:new THREE.AnimationMixer(u.root),y:u.root.position.y,off:(i*.381966)%1,rate:[1,.96,1.05,.93,1.02,.98,1.04,.95][i]})),STAND={rocket_ready:'crouch',rocket_aim:'crouch',rocket_fire:'crouch',rocket_stow:'crouch',suppress:'prone'},AUTO=['aim','idle','crouch','idle','aim','idle','crouch','idle'];
-  let choice='',shown='',changed=0,sT=9;
+  let choice='',shown='',changed=0,sT=9,step_=0;
   const act=(a,name,fade=.28)=>{if(a.name===name)return;const c=a.u.clips.find(c=>c.name===name),n=a.mx.clipAction(c);n.reset();n.time=CLIPS[name].loop?a.off*c.duration:0;n.setLoop(CLIPS[name].loop?THREE.LoopRepeat:THREE.LoopOnce);n.clampWhenFinished=true;n.timeScale=a.rate;n.play();if(a.cur&&fade)a.cur.crossFadeTo(n,fade);else a.cur?.stop();a.cur=n;a.name=name;a.wait=0;changed=T};
+  // the leader's hands in first person: shooting, reloading, aiming down sights
+  const ear=window.AudioContext&&!still?listen(tk.works?.sounds):()=>{},hands=tk.works?new FirstPerson(tk,S,{ground:W.H,hear:ear}):null;let inside=false;
   // the leader raises his rifle when the player is in first person; a movement picked from the menu plays on everyone
-  const move=(dt,fp)=>{for(const a of actors){// a man without the team's special weapon covers the one who has it
+  const move=(dt,fp)=>{const own=hands&&fp&&!choice;if(hands){hands.before();if(own)hands.update(dt);else if(inside)hands.stop();inside=own}for(const a of actors){if(own&&!a.i){if(hands.again)a.name='';act(a,hands.clip,hands.clip==='fire'?.02:hands.again?.10:.16);if(hands.clip==='fire')a.cur.timeScale=1;else if(hands.clip==='reload')a.cur.timeScale=1;a.mx.update(dt);a.u.root.position.y=a.y;if(a.u.tool)a.u.tool.visible=false;hands.after(.8*(gp-.03));continue}
+      // a man without the team's special weapon covers the one who has it
       const mine=choice&&(a.rocket||!/^rocket/.test(choice))&&a.u.clips.some(c=>c.name===choice),want=mine?choice:choice&&a.i&&meta.roles&&STAND[choice]||(a.i?AUTO[a.i]:fp?'aim':'idle');act(a,want);a.mx.update(dt);const c=CLIPS[a.name],D=a.cur.getClip().duration;
       if(a.u.tool)a.u.tool.visible=a.name==='work';
       if(a.u.rocket)a.u.rocket.visible=!(a.name==='rocket_fire'&&a.cur.time>.04);
@@ -115,15 +125,17 @@ async function boot(){
     const dist=Math.exp(mix(Math.log(Math.max(105,close*1.6)),Math.log(close),Math.pow(o,.92)))*port,ph=mix(.98,.055,ss(.0,.86,o))+pit,look=mix(.5,lookY,ss(.3,.9,o));
     A.set(Math.sin(yaw)*Math.cos(ph)*dist,look+Math.sin(ph)*dist,Math.cos(yaw)*Math.cos(ph)*dist).add(mid);A.y=Math.max(A.y,W.H(A.x,A.z)+.45);
     M4.lookAt(A,B.set(0,look,0).add(mid),up);Q.setFromRotationMatrix(M4);
-    const f=ss(.85,.98,z);let fov=mix(34,31,ss(.2,.8,o));
-    if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection((looks?gaze:tk.turret||tk.root).matrixWorld).add(eye);
-      M4.lookAt(eye,d,up);Q2.setFromRotationMatrix(M4);A.lerp(eye,f);A.y+=Math.sin(f*Math.PI)*1.6;Q.slerp(Q2,f);fov=mix(fov,wide()<1?72:52,f)}
-    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6;const hs=Math.max(unit.framing?close*1.05:house?meta.contact[0]*2.2:Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
+    const f=ss(.85,.98,z);let near=0,fov=mix(34,31,ss(.2,.8,o));
+    if(f>0){const eye=tk.eye.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(Math.cos(gp*.8),Math.sin(gp*.8)-.055,0).transformDirection((looks?gaze:tk.turret||tk.root).matrixWorld);
+      if(hands&&inside)near=hands.camera(eye,d,step_);d.add(eye);
+      M4.lookAt(eye,d,up);Q2.setFromRotationMatrix(M4);A.lerp(eye,f);A.y+=Math.sin(f*Math.PI)*1.6;Q.slerp(Q2,f);fov=mix(fov,mix(wide()<1?72:52,wide()<1?46:30,near),f)}
+    document.body.classList.toggle('sights',near>.4||!!(inside&&hands?.busy==='reload'));
+    C.position.copy(A);C.quaternion.copy(Q);C.fov=fov;C.near=mix(.6,hands?.03:.06,ss(.3,.9,z));C.updateProjectionMatrix();sky.position.copy(A);if(tk.head)tk.head.visible=f<.6;if(tk.glazing)tk.glazing.visible=f<.6;const hs=Math.max(unit.framing?close*1.05:house?meta.contact[0]*2.2:Math.min(15,squad.visible&&count>1?9:close*2.8),Math.min(80,dist*.72*(1-f)));if(Math.abs(hs/sc.right-1)>.06){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix();sun.shadow.normalBias=.0011*hs;r.shadowMap.needsUpdate=true}
     if(ao)ao.enabled=z>.28;
-    document.body.classList.toggle('fp',f>.9);for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
+    document.body.classList.toggle('fp',f>.9);if(hands&&!still){if(f<=.9&&document.pointerLockElement===cv)document.exitPointerLock();$('sights').setAttribute('aria-pressed',String(hands.aiming));$('rounds').textContent=hands.busy==='reload'?'Reloading':hands.left+' / 30'}for(const[b,v]of[['b0',0],['b1',.6],['b2',1]])$(b).setAttribute('aria-pressed',String(Math.abs(zt-v)<.13))}
   r.shadowMap.autoUpdate=false;let seen='';
-  function frame(dt){T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
-    const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle'));if(live){move(dt,z>.9);shown=T}
+  function frame(dt){step_=dt;T+=dt;W.U.uT.value=T;gr.uniforms.t.value=still?0:T;const k=1-Math.exp(-dt*5.5);z+=(zt-z)*k;yaw+=(yt-yaw)*k;pit+=(pt-pit)*k;const m=Math.abs(tt-ty)+Math.abs(gt-gp);ty+=(tt-ty)*Math.min(1,k*.7);gp+=(gt-gp)*k;
+    const live=actors.length&&!still&&!(SOFT&&!choice&&T-changed>.7&&actors[0].name===(z>.9?'aim':'idle')&&!hands?.active);if(live){move(dt,z>.9);shown=T}
     const drive=tk.running&&DRIVE[choice],aim=drive?.[2]||0,driving=drive&&(choice||Math.abs(lock)>.002);if(steers)lock+=(aim-lock)*(1-Math.exp(-dt*3));if(driving){went[0]+=drive[0]*dt;went[1]+=drive[1]*dt;roll(tk.running,...went,lock);shown=T}
     // search radars turn all the time, unless folded for the road
     if(tk.radars?.length&&!still&&!(levers.travel>.01)&&choice!=='Packed for travel'){for(const a of tk.radars)a.node.rotation[a.axis]+=a.speed*dt;r.shadowMap.needsUpdate=true;shown=T}else if(tk.radars)for(const a of tk.radars)a.node.rotation[a.axis]=0;
@@ -134,7 +146,7 @@ async function boot(){
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();
     const key=[z,yaw,pit,ty,gp].map(v=>v.toFixed(3))+dpr+innerWidth+shown;if(SOFT&&sT>4&&key===seen)return;seen=key;comp.render()}
   addEventListener('resize',size);size();sT=0;
-  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.version=version;window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
+  if(still){window.shot=(a,b,c,d=-.13,e=.03,g=1)=>{squad.visible=!!g;z=zt=a;yaw=yt=b;pit=pt=c;ty=tt=d;gp=gt=e;r.shadowMap.needsUpdate=true;T=4;frame(0);frame(0)};window.anim=(n,t,all)=>actors.forEach(a=>pose(a,a.i&&!all?AUTO[a.i]:n,a.i&&!all?a.off:t));if(actors.length)anim('aim',0);window.C=C;window.hands=hands;window.inside=v=>{inside=v};window.fpose=(n,t,p=0)=>{hands.before();pose(actors[0],n,t);hands.after(.8*(p-.03))};window.arm=arm;window.tk=tk;window.levers=s=>setMoving(tk.moving,s);window.show=s=>{showState(tk,s);settle(s)};window.version=version;window.pump=a=>runPump(tk.pump,a);window.roll=(l,r,t)=>roll(tk.running,l,r,t);window.ready=1;$('load').remove();return}
 
   // props join once the map is up. The standard renders above stay without them: those show the unit alone
   addProps(S,unit.framing?[60,60]:house?meta.contact:room?.props||[0,0],()=>{sT=0;seen='';r.shadowMap.needsUpdate=true});
@@ -143,7 +155,19 @@ async function boot(){
   const P=new Map();let pd=0;const drag=(dx,dy)=>{if(z>.9){tt-=dx*.0028;gt=Math.max((meta.gunLimits||[-20,20])[0]*.01745,Math.min((meta.gunLimits||[-20,20])[1]*.01745,gt-dy*.0018))}else{yt-=dx*.006;pt=Math.max(-.6,Math.min(.75,pt+dy*.004))}};
   const zoom=d=>{zt=Math.max(0,Math.min(most,zt+d));if(house)return;if(zt>.84&&zt<.99)zt=d>0?1:.82};
   cv.addEventListener('wheel',e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*Math.min(.07,Math.abs(e.deltaY)*.0009))},{passive:false});
-  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
+  // a soldier in first person. With a mouse the first click takes hold of it, then left shoots and right aims. Escape lets go
+  const armed=()=>hands&&z>.9&&!choice,free=()=>document.pointerLockElement!==cv;let locks=!!cv.requestPointerLock,fell=0;
+  if(hands){document.body.classList.add('armed');document.querySelector('.shoots').textContent=touch?'Drag to look':'Click to take control. Left click shoots, right click aims, R reloads, Escape lets go';cv.addEventListener('contextmenu',e=>armed()&&e.preventDefault());
+    addEventListener('mousemove',e=>{if(!free()&&armed())drag(-e.movementX*.62*(hands.aiming?.6:1),-e.movementY*.62*(hands.aiming?.6:1))});
+    addEventListener('mouseup',e=>{if(e.button===0)hands.trigger=false;if(e.button===2)hands.aiming=false});
+    addEventListener('blur',()=>{hands.trigger=hands.aiming=false});document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('held',!free());if(free())hands.trigger=hands.aiming=false});
+    addEventListener('keydown',e=>{if(armed()&&!e.repeat&&e.key.toLowerCase()==='r')hands.asked=true});
+    const hold=(id,on,off)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(armed())on(b)});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>off?.(b));
+      b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&armed()){e.preventDefault();on(b)}});b.addEventListener('keyup',()=>off?.(b));b.addEventListener('contextmenu',e=>e.preventDefault())};
+    hold('shoot',()=>hands.trigger=true,()=>hands.trigger=false);hold('sights',b=>{hands.aiming=!hands.aiming;b.setAttribute('aria-pressed',String(hands.aiming))});hold('reload',()=>hands.asked=true)}
+  // plain mouse events, because pointer events say nothing about a second button pressed while the first is held
+  cv.addEventListener('mousedown',e=>{if(!armed()||touch)return;if(e.button===2)hands.aiming=true;if(locks&&free()){cv.requestPointerLock()?.catch?.(()=>{locks=false})}else if(e.button===0)hands.trigger=true});
+  cv.addEventListener('pointerdown',e=>{if(!free())return;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
   cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
     if(P.size==1)drag(dx,dy);else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom((d-pd)*.0028);pd=d}});
   for(const e of['pointerup','pointercancel'])cv.addEventListener(e,x=>{P.delete(x.pointerId);pd=0});

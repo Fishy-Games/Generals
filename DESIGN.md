@@ -519,6 +519,18 @@ In the battle since 2026-12-25. The code is in `core/game/heat.js`, and `tools/h
 - **Cost:** flame and hot air are worked out new for each picture, so nothing piles up. With 12 jets and 28 helicopters in view it takes under 1 ms of a frame, and 5 draw calls at most, however many aircraft there are.
 - **A new aircraft** needs one line in `HOT`: where its exhausts are.
 
+## Hands in first person
+
+In the unit viewer since 2026-12-25. The owner asked for shooting, reloading and aiming down sights to be animated. How they look is Proposed.
+
+- **`core/soldier.js` has the movements, `core/first-person.js` uses them.** The second file picks the movement, moves the eye to the sights, and adds the flash, the empty cases and the kick. It knows no keys and no screen, so the battle can use it as it is.
+- **The hands have fingers now.** The left hand opens, closes round the magazine and closes round the handguard again. The right hand has a trigger finger. That added 5 bones to every soldier, 26 in all.
+- **How a weapon works is written beside its drawing:** `rifle.works` in `core/kit-usa.js` and `core/kit-russia.js`. It says how it is reloaded, where its magazine, bolt and handle are, what cases it throws and which sounds it has. A weapon without it keeps the older, simpler reload.
+- **The rifle comes up in front of the face to reload,** as soldiers are taught, and the view dips towards it. Otherwise the player would see nothing of it.
+- **It turns with the view:** the upper body leans, so the sights always point where the player looks.
+- **Sounds:** the viewer plays each weapon's own shot, magazine and bolt from the soundboard, at the right moment. The best one there is used.
+- **Not yet:** machine guns, sniper rifles and rockets, walking while doing it, and any of it in a battle.
+
 ## One set of numbers
 
 **Decided by the owner (2026-12-24):** a wiki to read beside the game and in it, a tuning panel for every unit's numbers and keys, and one shared source for all of them.

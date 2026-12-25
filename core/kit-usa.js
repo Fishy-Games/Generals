@@ -76,7 +76,7 @@ export function rifle(b){b.push(R);const by=(a,c,r,m,s=16)=>b.cyl(a,c,r,m,s,.001
   for(let i=0;i<8;i++)for(const a of[1.571,-1.571,2.36,-2.36])b.at(.232+i*.038,0,0,a,0,0).box(0,.0212,0,.026,.0045,.0075,.001,HOLE).pop();
   b.box(.262,.0265,0,.512,.006,.0150,.001,GUN);for(let i=0;i<23;i++)b.box(.014+i*.0222,.0315,0,.0120,.0055,.0205,.0008,GUN);
   // barrel, gas block, suppressor
-  by(.500,.585,.0092,GUN,14);b.at(.572,0,0).lathe([[0,.012],[.003,.0185],[.018,.0195],[.168,.0195],[.172,.0175],[.172,.0045],[.120,.0045],[.120,0]],20,EARTH,[,,,,,HOLE,HOLE]).pop();for(let i=0;i<3;i++)b.at(.592+i*.006,0,0).lathe([[0,.0195],[.001,.0205],[.003,.0205],[.004,.0195]],20,GUN).pop();
+  by(.500,.585,.0092,GUN,14);b.at(.572,0,0).lathe([[0,.012],[.003,.0185],[.018,.0195],[.168,.0195],[.172,.0175],[.172,.0045],[.120,.0045],[.120,0]],20,EARTH,[,,,,,HOLE,HOLE]).pop();for(let i=0;i<3;i++)b.at(.592+i*.006,0,0).lathe([[0,.0195],[.001,.0205],[.003,.0205],[.004,.0195]],16,GUN).pop();
   // holographic sight and flip magnifier
   b.box(.098,.040,0,.092,.014,.030,.003,GUN);b.box(.066,.054,0,.034,.020,.034,.004,GUN);
   for(const s of[-1,1])b.box(.118,.066,s*.0185,.042,.046,.004,.0015,GUN);b.box(.118,.090,0,.042,.004,.041,.0015,GUN);
@@ -88,6 +88,10 @@ export function rifle(b){b.push(R);const by=(a,c,r,m,s=16)=>b.cyl(a,c,r,m,s,.001
   b.box(.500,.038,0,.026,.008,.016,.002,GUN);b.box(.372,.0375,0,.034,.007,.020,.002,BLK);b.tube([[.390,.040,-.004],[.402,.044,-.012],[.420,.046,-.014]],.0022,BLK,5,6);
   b.box(.350,-.030,0,.018,.022,.018,.004,POLY);
   b.pop();}
+
+// M4A1: the bolt stays open after the last round. It is seen through the ejection port, where it slips back out of sight
+rifle.works={reload:'catch',mag:[.134,-.158,.003],bolt:{at:[.0625,.002,.0192],hide:.97,draw:b=>{b.push(R);b.box(.095,.002,.0184,.064,.019,.0022,0,MAT.steel);b.pop()}},
+  eject:[.090,.004,.024],case:'brass',flash:.45,rate:800,sounds:'m4',window:.215,ring:true};
 
 export function magazine(b){b.push(R); // a separate mesh, so the reload can take it out
   const mg=[[.088,-.070],[.090,-.110],[.096,-.150],[.106,-.190],[.121,-.232]];b.prism([...mg,...mg.map(([x,y],i)=>[x+.060,y+.002+i*.0035]).reverse()],-.0112,.0112,.0035,EARTH);for(const o of[.014,.030,.046])b.tube(mg.slice(1).map(([x,y],i)=>[x+o,y+.006,.0112]),.0016,EARTH,4,6);b.at(.153,-.232,0,0,0,.28).box(0,0,0,.068,.010,.027,.003,POLY).pop();b.pop()}

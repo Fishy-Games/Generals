@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Ranger squad.
 
-**Status:** the model is approved. The skeleton and movements are built and approved. Player control isn't built yet.
+**Status:** the model is approved. The skeleton and movements are built and approved. In the unit viewer you can shoot, aim and reload in first person. Control in a battle isn't built yet.
 
 ## Squad
 
@@ -74,7 +74,18 @@ All proposed:
 | Look up and down | 60 degrees each way |
 | Magazine | 30 rounds |
 | Rate of fire | 800 rounds a minute, held to keep firing |
-| Reload | 2.2 seconds |
+| Reload | 2.6 seconds |
+
+## First person: hands and weapon
+
+Works in the unit viewer since 2026-12-25. In a battle it waits for first-person control. The owner asked for the animations; how they look and the numbers are Proposed.
+
+| What | How |
+|---|---|
+| Shooting | Held to keep firing. The rifle kicks back and climbs, the bolt moves with every shot, and brass cases fly out to the right. The suppressor keeps the flash small |
+| Aiming | The eye moves behind the sight in about 0.2 seconds and the view narrows. A red ring with a dot shows where the shot goes |
+| Reloading | R, or by itself when the magazine is empty. The aim is lost until it is done |
+| M4A1 reload | The left hand pulls the magazine out, takes a new one from the vest, pushes it in, and slaps the catch on the left side to close the bolt, which stayed open after the last round. With rounds left, the bolt is already closed |
 
 ## Anti-tank upgrade
 
@@ -114,7 +125,7 @@ All proposed until the owner approves them. Pick them from the menu in the viewe
 | Jump | `jump` | The game adds the 0.45 m of height between 0.20 s and 0.81 s |
 | Pinned down | `pinned` | Can't shoot. Retreating uses `run_forward` |
 | Shot | `fire` | One shot, 0.12 s |
-| Reload | `reload` | 2.2 s |
+| Reload | `reload` | 2.6 s. The clip's marks say when the magazine leaves, when it is in, and when the bolt closes, for the sounds |
 | Launcher up | `rocket_ready` | 1.6 s. The rifle drops onto its sling |
 | Launcher on the shoulder | `rocket_aim` | |
 | Rocket fired | `rocket_fire` | 0.7 s |
