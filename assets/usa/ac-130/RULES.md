@@ -109,4 +109,4 @@ The exported `.json` lists every hinge with its axis, its limits in degrees, and
 - Gun flash, smoke, recoil and falling cases
 - A crew that loads the guns
 - A viewer menu for the gear, flaps and guns
-- Flares, engine haze, tyres and shock struts that squash
+- Flares that fool a missile (in the battle they are only for show), tyres and shock struts that squash

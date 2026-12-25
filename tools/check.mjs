@@ -186,6 +186,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./orders.mjs')).test()); // standing orders, passengers and planes
   er.push(...(await import('./ammo.mjs')).test()); // ammunition, rearming and weak zones
   er.push(...(await import('./shots.mjs')).test()); // shots in the air
+  er.push(...(await (await import('./heat.mjs')).test())); // flame, hot air, vapour and flares
   er.push(...(await import('./bases.mjs')).test()); // the build range, the mobile command post, the radar's drone
   er.push(...(await import('./research.mjs')).test()); // the research centre and its upgrades
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};

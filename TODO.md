@@ -123,6 +123,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `match.js` | Orders, moving, seeing, shooting |
 | `ammo.js`, `zones.js` | Ammunition and rearming, weak zones |
 | `ballistics.js` | Shots in the air: how far they get, what they hit |
+| `heat.js` | Engine flame, hot air, vapour and flares |
 | `duty.js` | Patrol, circle and guard |
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `planes.js` | Planes and their airfields |

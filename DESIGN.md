@@ -477,6 +477,18 @@ In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `t
 - **The computer player** moves up when it is hit from further away than it can reach, by giving an order as a person would.
 - **Not yet:** rockets that don't steer, blasts that hurt what stands beside the target, and firing at a place instead of a unit.
 
+## Flame, heat, vapour and flares
+
+In the battle since 2026-12-25. The code is in `core/game/heat.js`, and `tools/heat.mjs` tests it. All of it is Proposed, and all of it is only for show: it never changes a battle.
+
+- **Afterburner:** a jet burns at take-off, in the climb, and while it fights another aircraft. In quiet flight its nozzles only glow.
+- **Hot air** bends what is behind it, at every engine that runs, up to 100 m from the camera. The computer version only: a phone would have to draw the picture twice.
+- **Vapour:** white lines from a jet's wing tips and mist over its wings, in tight turns only. They are never thinner than about a pixel, so the command view shows them.
+- **The Tu-95 smokes** at take-off, as the real one does.
+- **Flares** go out once for each missile, about 1.3 seconds before it arrives. They don't draw it away: [a helicopter's rules](assets/russia/ka-52/RULES.md) propose that a flare fools one missile, and that would change the balance.
+- **Cost:** flame and hot air are worked out new for each picture, so nothing piles up. With 12 jets and 28 helicopters in view it takes under 1 ms of a frame, and 5 draw calls at most, however many aircraft there are.
+- **A new aircraft** needs one line in `HOT`: where its exhausts are.
+
 ## One set of numbers
 
 **Decided by the owner (2026-12-24):** a wiki to read beside the game and in it, a tuning panel for every unit's numbers and keys, and one shared source for all of them.
