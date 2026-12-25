@@ -222,6 +222,8 @@ TESTS.website=async()=>{const er=[],out=fs.readFileSync('_config.yml','utf8').sp
   console.log(`${er.length?'FAIL':'ok  '} website: ${mb} MB of at most 800`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the layout of the code several people work on
 TESTS.layout=async()=>{const list=await(await import('./tidy.mjs')).untidy();console.log(`${list.length?'FAIL':'ok  '} code layout`);list.forEach(f=>console.log(`     - ${f} is not tidy (npm run tidy)`));bad+=list.length};
+// a saved battle plays back exactly the same
+TESTS.replay=async()=>{const er=await(await import('./replay.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} replay: a saved battle plays back the same`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the nightly balance report: its sums, its words and its posting. No whole battle is played here
 TESTS.balance=async()=>{const er=await(await import('./balance.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} balance report: the limit, the battles, the warnings and the posting`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the test fights of the tuning panel: everything that fights and moves, against a tank of each side

@@ -44,6 +44,7 @@ import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
+import { record, watch, load as open, download, numbers } from './replay.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -77,7 +78,9 @@ let floor = stand,
   side = 0,
   chosen = new Set(),
   waiting = false,
-  ended = 0;
+  ended = 0,
+  tape = null, // saves this battle, or plays a saved one: replay.js
+  shown = null; // the saved battle that is being watched
 const setMode = m => (document.body.dataset.mode = mode = m);
 
 // ---------- the menu. Keys come from data.js, where the tuning panel changes them
@@ -221,6 +224,7 @@ function show(p) {
   }
   panel = p;
   document.body.dataset.panel = p;
+  $('refused').textContent = '';
   for (const s of all('#menu section')) s.hidden = s.id !== p;
   const first = $(p).querySelector('button,a');
   if (p !== 'home' || document.activeElement !== document.body) first?.focus({ preventScroll: true });
@@ -340,15 +344,20 @@ $('start').onclick = () => {
 let seeds = 0,
   haste = 1,
   asleep = false;
-function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
+// file: a saved battle to watch instead of playing one
+function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null) {
   waiting = false;
-  side = set.side;
+  shown = file;
+  tape = null;
+  if (file) seed = file.seed;
+  side = file ? file.side : set.side;
+  const level = file ? file.level : set.level;
   match = riverMatch({ seed });
   stage.map.parts.plants?.userData.mow?.();
   laying = null;
   place.hidden = true;
   tip = '';
-  think = makeEnemy(match, 1 - side, set.level);
+  think = makeEnemy(match, 1 - side, level);
   army.bind(match);
   dry = warned = held = praised = lockTold = -99;
   fx.clear();
@@ -361,6 +370,10 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   haste = 1;
   asleep = false;
   tuned();
+  tape = file ? watch(match, file) : record(match, { seed, side, level });
+  document.body.toggleAttribute('data-watch', !!file);
+  $('haste').textContent = 'Speed × 1';
+  for (const p of all('[data-saved]')) p.textContent = '';
   mouse.mode = '';
   const g = side ? -1 : 1,
     [x, z] = spot(0, -858 * g),
@@ -372,21 +385,28 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   setMode('play');
   document.activeElement?.blur();
   chosen = new Set(match.units.filter(u => u.side === side && u.type === 'centre').map(u => u.id));
-  tell('Build your base, then destroy theirs');
+  tell(file ? 'Watching a saved battle' : 'Build your base, then destroy theirs');
 }
-function finish() {
-  const won = match.over.winner === side,
-    lost = match.over.winner === 1 - side,
+// stop: why a replay ends before anyone has won
+function finish(stop = '') {
+  const won = !stop && match.over.winner === side,
+    lost = !stop && match.over.winner === 1 - side,
     e = $('end');
-  e.style.backgroundImage = `linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won ? 'victory' : 'defeat'}.webp)`;
-  $('eh').textContent = won ? 'Victory' : lost ? 'Defeat' : 'Draw';
-  $('why').textContent = won
-    ? 'Every enemy building is destroyed.'
-    : lost
-      ? 'You have no buildings left.'
-      : 'Both sides fell at the same moment.';
+  e.style.backgroundImage = stop
+    ? ''
+    : `linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won ? 'victory' : 'defeat'}.webp)`;
+  $('eh').textContent = stop ? 'Replay over' : won ? 'Victory' : lost ? 'Defeat' : 'Draw';
+  $('again').textContent = shown ? 'Watch again' : 'Play again';
+  for (const b of all('#end [data-save]')) b.hidden = !!shown;
+  $('why').textContent = stop
+    ? stop
+    : won
+      ? 'Every enemy building is destroyed.'
+      : lost
+        ? 'You have no buildings left.'
+        : 'Both sides fell at the same moment.';
   $('stats').innerHTML = [
-    ['Time', clock(match.over.t)],
+    ['Time', clock(match.over?.t ?? match.t)],
     ['Enemies destroyed', match.lost[1 - side]],
     ['Lost', match.lost[side]],
     ['Supplies brought in', '$' + Math.round(match.sides[side].earned - MONEY.start).toLocaleString('en')],
@@ -401,15 +421,49 @@ function finish() {
 const leave = () => {
   $('end').hidden = $('paused').hidden = true;
   from = 'menu';
+  tape = shown = null;
+  document.body.removeAttribute('data-watch');
   parade();
   setMode('menu');
   show('home');
   fast = 2.6;
 };
-$('again').onclick = () => begin();
+$('again').onclick = () => begin(undefined, shown);
+// saved battles: "Save this battle" and "Watch a battle"
+for (const b of all('[data-save]'))
+  b.onclick = async () => {
+    const note = b.closest('[role=dialog]').querySelector('[data-saved]');
+    try {
+      const when = new Date().toISOString().slice(0, 16).replace(/\W/g, '-');
+      download(await tape.save(), `generals-battle-${when}.json`);
+      note.textContent = 'Saved with your downloads. Watch it in this browser: others may not play it.';
+    } catch (e) {
+      note.textContent = e.message;
+    }
+  };
+$('watch').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const [f] = e.target.files;
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const file = await open(f);
+    if (stage) return begin(undefined, file);
+    waiting = file;
+    setMode('load');
+  } catch (err) {
+    $('refused').textContent = err.message;
+  }
+};
+$('haste').onclick = e => {
+  haste = haste < 8 ? haste * 2 : 1;
+  e.currentTarget.textContent = `Speed × ${haste}`;
+  e.currentTarget.blur();
+};
 $('tomenu').onclick = $('quit').onclick = leave;
 const pause = on => {
   if (mode !== 'play' || match.over) return;
+  for (const p of all('[data-saved]')) p.textContent = '';
   $('paused').hidden = !on;
   if (on) $('resume').focus();
 };
@@ -458,9 +512,11 @@ const about = () => {
 const tuned = () => {
   const d = draft(),
     n = d.on ? Object.keys(d.changes).length : 0,
-    was = match && new Map(match.units.map(u => [u, { health: spec(u).health, weapons: spec(u).weapons }]));
+    was = match && new Map(match.units.map(u => [u, { health: spec(u).health, weapons: spec(u).weapons }])),
+    before = numbers();
   retune(d.on ? d.changes : {});
-  if (match)
+  // a change of only a key leaves the battle alone: a saved one would play back differently otherwise
+  if (match && numbers() !== before)
     for (const u of match.units) {
       if (alive(u)) u.health = scaled(u, u.health / was.get(u).health);
       restock(u, was.get(u).weapons);
@@ -469,6 +525,7 @@ const tuned = () => {
   teach();
   $('testing').hidden = !n;
   $('testing').textContent = n === 1 ? '1 test number' : `${n} test numbers`;
+  tape?.tuned();
 };
 addEventListener('storage', e => {
   if (e.key === PLACE) tuned();
@@ -728,8 +785,12 @@ function cards() {
         col.append(b);
       };
     if (one.queue.length)
-      put('Cancel one', 'Cancel the last one and get the money back', () =>
-        order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
+      put(
+        'Cancel one',
+        'Cancel the last one and get the money back',
+        () =>
+          // the button stays a moment after the last one has gone
+          one.queue.length && order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
       );
     if (beds.length)
       put('Send out', 'Let the squads out now, with the healing they have had', () =>
@@ -860,30 +921,32 @@ function advise() {
     S = match.sides[side],
     s = match.over
       ? ''
-      : !own('engineer')
-        ? own('centre') && match.units.some(u => u.side === side && u.queue?.includes('engineer'))
-          ? 'Engineers are on their way. They put up your buildings'
-          : 'Next: engineers, made at the command centre'
-        : !own('supply')
-          ? 'Next: a supply centre beside your supplies. Its trucks bring them in'
-          : !own('barracks')
-            ? 'Next: a barracks. It makes soldiers, and they take the oil'
-            : !S.has.has('flags') && !making('flags')
-              ? 'Next: buy “Capture oil wells” at the barracks. Tanks and helicopters need oil'
-              : !own('squad') && !making('squad')
-                ? 'Next: a rifle squad, to take the oil well at your base'
-                : S.has.has('flags') &&
-                    own('squad') &&
-                    !match.sites.some(s => s.side === side || s.taking?.side === side) &&
-                    !match.units.some(u => u.side === side && alive(u) && u.order.kind === 'capture')
-                  ? 'Next: send your rifle squad to the oil well at your base'
-                  : !own('power')
-                    ? 'Next: a power plant'
-                    : !own('factory')
-                      ? 'Next: a war factory, to make tanks'
-                      : S.low
-                        ? 'Not enough power. Everything works at half speed'
-                        : '';
+      : shown
+        ? 'Watching a saved battle'
+        : !own('engineer')
+          ? own('centre') && match.units.some(u => u.side === side && u.queue?.includes('engineer'))
+            ? 'Engineers are on their way. They put up your buildings'
+            : 'Next: engineers, made at the command centre'
+          : !own('supply')
+            ? 'Next: a supply centre beside your supplies. Its trucks bring them in'
+            : !own('barracks')
+              ? 'Next: a barracks. It makes soldiers, and they take the oil'
+              : !S.has.has('flags') && !making('flags')
+                ? 'Next: buy “Capture oil wells” at the barracks. Tanks and helicopters need oil'
+                : !own('squad') && !making('squad')
+                  ? 'Next: a rifle squad, to take the oil well at your base'
+                  : S.has.has('flags') &&
+                      own('squad') &&
+                      !match.sites.some(s => s.side === side || s.taking?.side === side) &&
+                      !match.units.some(u => u.side === side && alive(u) && u.order.kind === 'capture')
+                    ? 'Next: send your rifle squad to the oil well at your base'
+                    : !own('power')
+                      ? 'Next: a power plant'
+                      : !own('factory')
+                        ? 'Next: a war factory, to make tanks'
+                        : S.low
+                          ? 'Not enough power. Everything works at half speed'
+                          : '';
   if (s !== tip) {
     tip = s;
     $('tip').textContent = s;
@@ -1172,7 +1235,8 @@ function under(x, y) {
   }
   return [eye.x + ray.x * b, eye.z + ray.z * b];
 }
-const mine = () => match.units.filter(u => chosen.has(u.id) && alive(u) && spec(u).move).map(u => u.id);
+// while a saved battle is watched there is nothing to give orders to
+const mine = () => (shown ? [] : match.units.filter(u => chosen.has(u.id) && alive(u) && spec(u).move).map(u => u.id));
 function give(o) {
   const ids = mine();
   if (!ids.length) return false;
@@ -1180,6 +1244,7 @@ function give(o) {
   return true;
 }
 function send(x, y, kind) {
+  if (shown) return;
   const one = [...chosen].map(i => match.byId.get(i)).find(u => spec(u).house),
     site = hud.site(x, y, match);
   // air defence sites were picked: an enemy aircraft that is clicked is the one they take first
@@ -1720,6 +1785,12 @@ function frame(dt) {
     while (lag >= DT) {
       lag -= DT;
       army.remember();
+      const stop = tape?.step();
+      if (stop) {
+        lag = 0;
+        if (!match.over && mode === 'play') finish(stop);
+        break;
+      }
       if (!asleep) think?.();
       step(match);
       hear();
@@ -1848,22 +1919,24 @@ async function boot() {
   army.ready.then(() => {
     clearInterval(every);
     up(1);
-    if (waiting) begin();
+    if (waiting) begin(undefined, waiting === true ? null : waiting);
     window.ready = 1;
   });
   // for tests, and for the tuning panel while it lies over a battle. who: 0 is the player's side, 1 the enemy
   const test = {
-    on: () => mode === 'play' && !match.over,
+    on: () => mode === 'play' && !match.over && !shown,
     speed(n) {
       haste = n;
       return `Speed × ${n}`;
     },
     money(who, n, oil = 0) {
+      tape.spoil('Test tools were used in this battle');
       const S = match.sides[who ? 1 - side : side];
       S.money += n;
       S.oil += oil;
     },
     sleep() {
+      tape.spoil('Test tools were used in this battle');
       asleep = !asleep;
       return asleep ? 'The enemy player does nothing now' : 'The enemy player is awake';
     },
@@ -1874,6 +1947,7 @@ async function boot() {
         a = s ? -Math.PI / 2 : Math.PI / 2;
       if (match.units.filter(u => u.side === s && alive(u) && spec(u).move).length + n > MOST)
         return `${MOST} units is the most`;
+      tape.spoil('Test tools were used in this battle');
       for (let i = 0; i < n; i++) {
         let x = t.x + (i - (n - 1) / 2) * (T.radius * 2 + 4),
           z = t.z + (who ? -1 : 1) * (side ? -1 : 1) * 70;
@@ -1901,6 +1975,9 @@ async function boot() {
     begin,
     get match() {
       return match;
+    },
+    get tape() {
+      return tape;
     },
     get mode() {
       return mode;
