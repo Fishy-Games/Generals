@@ -8,6 +8,7 @@ export const UNITS={
   'm997-humvee':()=>import('./usa/m997-humvee/unit.js'),
   'usa-command-post':()=>import('./usa/usa-command-post/unit.js'),
   'ah-64-apache':()=>import('./usa/ah-64-apache/unit.js'),
+  'mh-6-little-bird':()=>import('./usa/mh-6-little-bird/unit.js'),
   'uh-60-black-hawk':()=>import('./usa/uh-60-black-hawk/unit.js'),
   'ch-47-chinook':()=>import('./usa/ch-47-chinook/unit.js'),
   'f-22-raptor':()=>import('./usa/f-22-raptor/unit.js'),
