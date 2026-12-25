@@ -1,5 +1,6 @@
 // Exports a code-built unit to binary glTF (.glb) + meta JSON for the Godot test.
 // Run: npm run export -- m1a2-abrams   (default: first unit in assets/index.js)
+//      npm run export -- all           (every unit, side by side. all 2/3: the second of three shares of them)
 //
 // Why pure Node: the unit geometry is already plain arrays (position, normal,
 // colour, aP), so no browser or new dependency is needed. The only browser API
@@ -33,6 +34,7 @@ import zlib from 'zlib';
 import {UNITS} from '../assets/index.js';
 import {PUMP_HOW} from '../core/pump.js';
 import {SHEETS, FILES} from '../core/surface.js';
+import {share, sideBySide} from './side.mjs';
 
 // ---------- deterministic random ----------
 function seededRandom(seed) {
@@ -422,6 +424,10 @@ function meshPrimitive(glb, geo, kind, material) {
 }
 
 // ---------- main ----------
+if (process.argv[2] === 'all') {
+  const ids = Object.keys(UNITS), which = process.argv[3];
+  process.exit((await sideBySide('tools/export.mjs', which ? share(ids, which) : ids)).length ? 1 : 0);
+}
 const id = process.argv[2] || Object.keys(UNITS)[0], member = +process.argv[3] || 1; // member: which soldier of a mixed team
 // a generated prop is already a .glb, so it is copied as it is, with its record and where it stands on the map
 if (!UNITS[id] && fs.existsSync(`assets/props/${id}/prop.glb`)) {
