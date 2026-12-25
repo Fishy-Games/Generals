@@ -11,6 +11,7 @@ import { watch, duty, WATCH } from './duty.js';
 import { cabin, board, doors, wrecked, carries } from './cabin.js';
 import { fly, hangars, fieldLost } from './planes.js';
 import { hearMend, mend } from './repair.js';
+import { escort, follow, aid } from './aid.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
 import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
@@ -51,6 +52,7 @@ export function spawn(m, f) {
       target: 0,
       seen: [-99, -99],
       hurt: -99,
+      shot: -99,
       by: 0,
       stuck: 0,
       tries: 0,
@@ -126,7 +128,7 @@ export function makeMatch({
 // kinds: move, advance (move, but stop to fight), stop, hold, attack (needs target: fires at it from where it stands,
 // however far that is, but planes fly there), and those in base.js: build, work, gather, capture, train, drop, rally, sell
 // patrol, circle and guard are in duty.js, load and unload in cabin.js, home (a plane flies back) in planes.js, mend
-// (go to a repair bay) in repair.js
+// (go to a repair bay) in repair.js. Guard, given to a supply truck, makes it follow: aid.js
 // rearm (get more ammunition) is for units on the ground. A helicopter does it by itself. On the pad it first finishes,
 // then does what it was told
 export const give = (m, u, ord) => {
@@ -149,6 +151,7 @@ function obey(m, o) {
   if (!us.length) return;
   if (cabin(m, us, o)) return;
   us = us.filter(u => !u.in || spec(u).plane);
+  us = escort(m, us, o);
   if (!us.length || watch(m, us, o)) return;
   if (o.kind === 'home') {
     for (const u of us) if (spec(u).plane) give(m, u, { kind: 'home' });
@@ -166,8 +169,8 @@ function obey(m, o) {
         kind: 'no',
         side: o.side,
         why: need.some(u => spec(u).move === 'soldier')
-          ? 'Soldiers rearm at a barracks or beside a waiting supply truck'
-          : 'Vehicles rearm at a supply point, a supply centre or a repair bay',
+          ? 'Soldiers rearm at a barracks or beside a supply truck with a load'
+          : 'Vehicles rearm at a supply point, a supply centre, a repair bay or a supply truck with a load',
       });
     return;
   }
@@ -335,7 +338,7 @@ export function fire(m, u, t, i, wait = 0) {
     some = use(m, u, i);
   if (another(u, i)) u.cool[i] = w.pause || 0;
   const f = launch(m, u, t, i, some, wait);
-  u.seen[t.side] = m.t;
+  u.seen[t.side] = u.shot = m.t;
   m.events.push({
     kind: 'shot',
     id: f.id,
@@ -740,6 +743,10 @@ export function step(m) {
     if (u.type === 'post') {
       post(m, u);
       if (!alive(u)) continue;
+    }
+    if (u.type === 'truck') {
+      if (u.order.kind === 'follow') follow(m, u);
+      aid(m, u);
     }
     supply(m, u);
     if (u.order.kind === 'attack' && spent(u)) {

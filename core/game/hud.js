@@ -8,6 +8,7 @@ import { busy } from './drone.js';
 import { least, has } from './ammo.js';
 import { locked } from './kit.js';
 import { riders } from './cabin.js';
+import { loaded } from './aid.js';
 import { reach as range, away } from './ballistics.js';
 import { CLEAR, MONEY } from './rules.js';
 const ss = (a, b, x) => {
@@ -170,8 +171,14 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
-      const hp = u.health / T.health;
-      if (!s.sel && !fed && hp > 0.995 && (!foe || T.house)) continue;
+      const hp = u.health / T.health,
+        aid = !foe && helping(match, u);
+      if (aid) spanner(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + (empty || fed ? 27 : 13), y, 1);
+      if (!foe && u.type === 'truck' && (s.sel || aid)) {
+        const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
+        stores(s.x - b / 2, y, b, u);
+      }
+      if (!s.sel && !fed && !aid && hp > 0.995 && (!foe || T.house)) continue;
       const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
       bar(s.x - b / 2, y, b, hp, T.men, men(u), foe);
     }
@@ -198,6 +205,11 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         if (s.sel || fed) stores(s.x - 13 * k, s.y + 3 * k, 26 * k, u);
         if (fed || low(u)) round(s.x - 19 * k, s.y - 9 * k, k, fed);
         if (armed(u)) rocket(s.x + 20 * k, s.y + (s.n > 1 ? 12 : -9) * k, k);
+      }
+      if (!foe && !T.house) {
+        const aid = helping(match, s.u);
+        if (s.u.type === 'truck' && (s.sel || aid)) stores(s.x - 13 * k, s.y + 3 * k, 26 * k, s.u);
+        if (aid) spanner(s.x + 21 * k, s.y - 10 * k, k);
       }
       if (s.n > 1) {
         g.font = '600 16px "Barlow Condensed","Arial Narrow",sans-serif';
@@ -263,8 +275,32 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     g.fillStyle = '#14110dd0';
     g.fillRect(x - 1, y + 5, w + 2, 4);
     g.fillStyle = '#e9c48c';
-    g.fillRect(x, y + 5, w * least(u), 3);
+    g.fillRect(x, y + 5, w * (u.type === 'truck' ? loaded(u) : least(u)), 3);
   };
+  // a spanner: a truck that is helping, and the vehicle it repairs
+  const helping = (m, u) => m.t - Math.max(u.helped ?? -99, u.mended ?? -99) < 1;
+  function spanner(x, y, k) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(Math.PI / 4);
+    g.scale(k, k);
+    g.beginPath();
+    g.moveTo(-1.8, 9);
+    g.lineTo(-1.8, -1.5);
+    g.arc(0, -5, 4.6, 2.2, 4.1);
+    g.lineTo(-1.7, -4.5);
+    g.lineTo(1.7, -4.5);
+    g.arc(0, -5, 4.6, 5.3, 7.2);
+    g.lineTo(1.8, 9);
+    g.closePath();
+    g.lineJoin = 'round';
+    g.lineWidth = 3;
+    g.strokeStyle = '#14110de0';
+    g.stroke();
+    g.fillStyle = '#c8e08a';
+    g.fill();
+    g.restore();
+  }
   function round(x, y, k, full) {
     g.beginPath();
     g.moveTo(x - 3 * k, y + 7 * k);
@@ -410,8 +446,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     } else if (o.kind === 'circle') dash(C, around(o.cx, o.cz, o.r), true, c, 1.5);
     else if (o.kind === 'guard') {
       dash(C, around(o.cx, o.cz, 14), true, c, 1.5);
-    } else if (o.kind === 'board') {
-      const v = match.byId.get(o.target);
+    } else if (o.kind === 'board' || o.kind === 'follow') {
+      const v = match.byId.get(o.target ?? o.of);
       if (v)
         dash(
           C,

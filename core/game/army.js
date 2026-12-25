@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { UNITS } from '../../assets/index.js';
 import { gearMeshes, gearParts } from './gear.js';
-import { flatten, lighter, again, steady, join } from '../map/la/lighter.js';
+import { flatten, lighter, again, steady, join, turnOver } from '../map/la/lighter.js';
 import { sheetOf } from '../surface.js';
 import { roll } from '../running.js';
 import { setMoving, angleOf } from '../jet.js';
@@ -106,7 +106,7 @@ const LEVERS = {
   repair: ['doors', 'along', 'across', 'hook'],
 };
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
-function pieces(u, type) {
+export function pieces(u, type) {
   const nodes = [];
   // a drone flies with its wheels folded away
   if (TYPES[type].spy) {
@@ -199,6 +199,7 @@ function pieces(u, type) {
       v = new V(),
       parts = flatten(n.node);
     for (const p of parts) {
+      if (m.determinant() < 0) turnOver(p.list);
       const P = p.list.position,
         N = p.list.normal;
       for (let i = 0; i < P.length; i += 3) {

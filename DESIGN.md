@@ -21,9 +21,9 @@ changes, with the date and the evidence that changed it.
 - Realistic, not stylised. Units are built in code. Buildings are built
   in code or made from approved model files. The map may also use approved
   generated props and free CC0 textures and models (see
-  AGENTS.md); no other downloaded models, textures, photos or
-  sounds. Real vehicles from public reference, original
-  work only.
+  AGENTS.md); no other downloaded models, textures or photos. Free
+  sounds are allowed, true to the real equipment. Real vehicles from
+  public reference, original work only.
 - Current stage (2026-12-25): 34 units, 32 buildings and defences, two places
   on the map that belong to nobody, and three maps are built, and the owner has started gameplay: see
   [The first playable battle](#the-first-playable-battle). Money and base
@@ -375,6 +375,20 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Room to drive:** the bay keeps 20 m open in front and 14 m behind. Without that, the computer built one facing its own command centre and tanks waited there for ever.
 - **A unit walled in by a new building can always drive out.** Before, an engineer could get stuck beside a finished building, and the computer stopped building for the rest of the battle.
 
+## Supply trucks that help the army
+
+**The owner asked for it (2026-12-25), and still has to choose what a truck may give.** Everything here is **Proposed**:
+- **A truck gives ammunition and repairs, to soldiers and vehicles on the ground.** Aircraft rearm at their bases, as decided. Soldiers aren't healed by it.
+- **Both come out of the load it carries, $450.** A full load of ammunition takes 10% of the unit's price, a full repair 20%, the same share as in the repair bay. So one load is about seven tanks rearmed, or not quite four repaired. That money never reaches the supply centre: helping the army is a real choice.
+- **Slower than the repair bay:** 160 seconds for a full repair instead of 40, one vehicle at a time, so the bay stays worth its $1,000.
+- **Never in a fight:** not until 5 seconds after the last shot or hit. Otherwise a tank beside a truck would never run out or wear down.
+- **Before, a truck gave soldiers ammunition for free,** even an empty one, or one that was fetching supplies. Now it needs a load, and one that fetches supplies keeps all of it.
+- **Following uses the guard order.** It drives 28 m behind the unit, 48 m in a fight, looks after everyone within 60 m of it, and drives up to whoever needs something once it is quiet. If that unit is lost it goes on with the next.
+- **An empty truck stops helping and says so.** Told to follow again, it fetches a load first. It doesn't do that by itself, because the way back is often dangerous.
+- **The computer doesn't send trucks with its army.** Tried: one loaded truck behind each attack, and a new one bought to fetch supplies. In 12 battles of Normal against Normal the side that did it won none, lost 3 and drew 9. In 6 of Hard against Hard it won 1, lost 4 and drew 1. Its attacks rarely stand still, so the truck gave almost nothing and was usually lost. Its units do use a truck that happens to stand near them.
+
+In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehicles are [a job of their own](https://github.com/Fishy-Games/Generals/issues/91).
+
 ## The research centre
 
 **Decided by the owner (2026-12-25):** a building for research, with three fence upgrades and three armour upgrades each for vehicles, infantry and aircraft. Engineers will build fences. Watch towers get machine guns first, then rockets.
@@ -385,6 +399,15 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **It comes after the war factory,** so it doesn't change the first minutes of a battle. All prices are in supplies, because oil is needed for tanks.
 - **The two look different on purpose.** The American one has a long gas gun that fires into a target tank, the Russian one a steel sphere for test blasts. The halls beside them have the same plan.
 - **Fence levels are shown but not sold** until engineers can build fences. `waits` in `core/game/research.js` is the switch.
+
+## Damaged, destroyed and half-built
+
+**Decided by the owner (2026-12-25):** start with two examples, the Abrams and the American war factory. The others wait until the owner likes them.
+
+**Proposed**, everything else here:
+- **They are made from the finished unit.** `wreck.js` beside `unit.js` cuts holes, bends, burns and adds rubble with the tools in `core/wreck.js`. So a change to the unit also reaches its wreck.
+- **Within the limits of the unit itself:** the same number of triangles and meshes. `npm run check` measures them, `npm run export` writes each as its own file.
+- **Not in the battle yet.** Making one takes one to four seconds, so the battle has to prepare them before they are needed, with lighter copies. That comes after the looks are approved.
 
 ## The first playable battle
 
@@ -482,6 +505,18 @@ In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `t
 - **The computer player** moves up when it is hit from further away than it can reach, by giving an order as a person would.
 - **Rockets don't steer.** They fly and drop like a shell. Only rifle squads fire them so far. See [Rockets for rifle squads](#rockets-for-rifle-squads).
 - **Not yet:** blasts that hurt what stands beside the target, and firing at a place instead of a unit.
+
+## Flame, heat, vapour and flares
+
+In the battle since 2026-12-25. The code is in `core/game/heat.js`, and `tools/heat.mjs` tests it. All of it is Proposed, and all of it is only for show: it never changes a battle.
+
+- **Afterburner:** a jet burns at take-off, in the climb, and while it fights another aircraft. In quiet flight its nozzles only glow.
+- **Hot air** bends what is behind it, at every engine that runs, up to 100 m from the camera. The computer version only: a phone would have to draw the picture twice.
+- **Vapour:** white lines from a jet's wing tips and mist over its wings, in tight turns only. They are never thinner than about a pixel, so the command view shows them.
+- **The Tu-95 smokes** at take-off, as the real one does.
+- **Flares** go out once for each missile, about 1.3 seconds before it arrives. They don't draw it away: [a helicopter's rules](assets/russia/ka-52/RULES.md) propose that a flare fools one missile, and that would change the balance.
+- **Cost:** flame and hot air are worked out new for each picture, so nothing piles up. With 12 jets and 28 helicopters in view it takes under 1 ms of a frame, and 5 draw calls at most, however many aircraft there are.
+- **A new aircraft** needs one line in `HOT`: where its exhausts are.
 
 ## One set of numbers
 

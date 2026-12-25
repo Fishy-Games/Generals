@@ -21,7 +21,7 @@ button{font:inherit;color:#fff;background:none;border:0;border-radius:4px;min-he
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="c" aria-label="Interactive 3D view of a military unit on a coastal headland"></canvas>
-<header><h1>Generals</h1><p id="unit"></p><p id="soft" hidden>Reduced detail: this browser isn't using a graphics card</p><select id="pick" aria-label="Choose a unit" hidden></select><select id="kit" aria-label="Choose the squad's kit" hidden></select><select id="clip" aria-label="Choose a movement" hidden></select></header>
+<header><h1>Generals</h1><p id="unit"></p><p id="soft" hidden>Reduced detail: this browser isn't using a graphics card</p><select id="pick" aria-label="Choose a unit" hidden></select><select id="kit" aria-label="Choose the squad's kit" hidden></select><select id="version" aria-label="Choose how worn it is" hidden></select><select id="clip" aria-label="Choose a movement" hidden></select></header>
 <a id="go" href="play.html">Main menu</a><a id="stats" href="wiki.html">Stats</a><script>if(/^#[a-z0-9-]+$/.test(location.hash))document.getElementById('stats').href='wiki.html#/unit/'+location.hash.slice(1)</script>
 <svg id="ret" viewBox="-60 -60 120 120" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true"><path d="M-50 0H-14M14 0H50M0 14V50M-9 24H9M-6 34H6"/><circle r="1.6" fill="#fff"/></svg>
 <div id="hint"><span class="orb">Scroll or pinch to zoom, drag to look around</span><span class="aim">Drag to aim</span></div>

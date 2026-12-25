@@ -95,6 +95,12 @@ export const GAME = {
   'drone/circle': ['Spy drone, from the middle of its circle to the edge', 'm', 55, 500, 5],
   'repair/full': ['Repair bay, from wrecked to full health', 's', 1, 600, 1],
   'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
+  'aid/full': ['Supply truck, repairing a vehicle from wrecked to full health', 's', 1, 3600, 5],
+  'aid/share': ['Supply truck, a full repair takes this share of the price out of its load', '×', 0, 2, 0.05],
+  'aid/rearm': ['Supply truck, full ammunition takes this share of the price out of its load', '×', 0, 2, 0.01],
+  'aid/reach': ['Supply truck, how far it can hand things over', 'm', 8, 60, 1],
+  'aid/back': ['Supply truck, how far behind the army it drives', 'm', 15, 200, 1],
+  'aid/quiet': ['Supply truck, wait after a shot or a hit', 's', 0, 60, 1],
   hangars: ['Most planes at one airfield', '', 1, 12, 1],
 };
 // the research centre: three levels in each line. less: how much less damage those units take

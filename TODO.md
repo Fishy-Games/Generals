@@ -124,16 +124,18 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `ammo.js`, `zones.js` | Ammunition and rearming, weak zones |
 | `kit.js`, `research.js` | Weapons that have to be bought, the research centre |
 | `ballistics.js` | Shots in the air: how far they get, what they hit |
+| `heat.js` | Engine flame, hot air, vapour and flares |
 | `duty.js` | Patrol, circle and guard |
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `planes.js` | Planes and their airfields |
 | `repair.js` | The repair bay |
+| `aid.js` | Supply trucks that follow the army, rearm it and repair vehicles |
 | `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
 | `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
 | `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
 
-Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs`, `tools/orders.mjs` and `tools/shots.mjs`.
+Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs`, `tools/orders.mjs`, `tools/trucks.mjs` and `tools/shots.mjs`.
 
 **Changing a number** needs no code: use the [tuning panel](https://fishy-games.github.io/Generals/tune.html). Every unit and building must have its line in `core/game/data.js`, and `npm run check` fails without it.
 
@@ -178,7 +180,7 @@ Every unit and building has its own `RULES.md`, in plain words with no code. Cop
 - Change `core/parts.js` or `core/world.js` unless there is no other way. Any change there makes every unit's pictures out of date.
 - Change light, sky, camera or colours of the scene to flatter a unit.
 - Edit AGENTS.md, or another person's unit.
-- Use downloaded models, textures, photos or sounds, `Math.random`, or any new library. The exceptions are in AGENTS.md: "Buildings from model files", and for the map "Generated props" and "Free map assets".
+- Use downloaded models, textures or photos, `Math.random`, or any new library. Free sounds are allowed, see "Sound" in AGENTS.md. The exceptions for the rest are there too: "Buildings from model files", and for the map "Generated props" and "Free map assets".
 - Use names, logos, designs or sounds from any other game.
 - Put keys, tokens or passwords in the repo. It is public.
 
