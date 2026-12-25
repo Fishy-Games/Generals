@@ -249,7 +249,8 @@ export function test(say = () => {}) {
       say(`2 ${type}s past a sniper: ${(left * 100) | 0}% health left, sniper ${alive(u) ? 'alive' : 'killed'}`);
     }
 
-  // and he can be found and killed: by vehicles and helicopters that come close, and by three squads that reach him
+  // and he can be found and killed: by vehicles and helicopters that come within the 10 metres at which the owner lets an
+  // enemy find him, and by three squads that reach him
   for (const side of [0, 1])
     for (const [type, n, from] of [
       ['squad', 3, 180],
@@ -260,7 +261,7 @@ export function test(say = () => {}) {
       const m = field(),
         u = add(m, side, 'sniper', 0),
         foes = [0, 1, 2].slice(0, n).map(i => add(m, 1 - side, type, from, i * 20));
-      order(m, 1 - side, { kind: 'advance', ids: foes.map(f => f.id), x: 0, z: 20 });
+      order(m, 1 - side, { kind: 'advance', ids: foes.map(f => f.id), x: 0, z: 5 });
       run(m, 200);
       ok(!alive(u), `${n} ${type} cannot find and kill a sniper`);
     }
