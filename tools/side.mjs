@@ -9,7 +9,7 @@ export function share(list, which) {
   return list.filter((_, i) => i % n === k - 1);
 }
 // Runs node <file> <name> for every name, as many at a time as there are processors. What a job says is printed in one
-// piece when it is done. A job that stops halfway or says nothing has failed too. Gives back the names that failed
+// piece when it is done. A job that says FAIL, stops halfway or says nothing has failed. Gives back the names that failed
 export async function sideBySide(file, names) {
   const line = [...names],
     failed = [];
@@ -19,7 +19,7 @@ export async function sideBySide(file, names) {
         execFile(process.execPath, [file, name], { maxBuffer: 1e8 }, (...r) => yes(r)),
       );
       process.stdout.write(out + err);
-      if (!e && out) continue;
+      if (!e && out && !/^FAIL/m.test(out)) continue;
       failed.push(name);
       if (!/^FAIL/m.test(out)) console.log(`FAIL ${name} stopped before it was finished`);
     }

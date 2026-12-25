@@ -2,7 +2,7 @@
 //   npm run check                   everything, side by side
 //   npm run check -- t-90m battle   only these units and tests
 //   npm run check -- 2/3            the second of three shares. GitHub runs all the shares at the same time
-// A new test is one more TESTS.name=async()=>{...} below, in any place. It needs no other change: the full check and the shares find it there.
+// A new test is one more TESTS.name=async()=>{...} below, above TESTS.shares and with a name of its own. It needs no other change: the full check and the shares find it there.
 // A new test of the battle's rules can also be one more line beside orders.mjs and ammo.mjs
 import fs from 'fs';import {execFile} from 'node:child_process';import * as THREE from 'three';import {BONES,CLIPS,clipNames} from '../core/soldier.js';import {UNITS} from '../assets/index.js';import {fingerprint,same,fakeCanvas,members} from './fingerprint.mjs';import {movesOf,setMoving} from '../core/jet.js';import {pumpPose,runPump} from '../core/pump.js';import {showState} from '../core/states.js';import {PROPS} from '../assets/props/index.js';import {MAX,inspect,texFor,bytesFor} from './propfile.mjs';import {LANDMARKS as SPOTS,READY} from '../core/map/land.js';const LANDMARKS=SPOTS.filter(l=>READY.includes(l.id));import {collect,page} from './sources.mjs';import {share,sideBySide} from './side.mjs';
 const BUDGET={tank:200000,vehicle:160000,aircraft:180000,ship:260000,infantry:40000,building:220000},VIEWS=['hero','side','rear','command','first-person'],HOUSE=VIEWS.slice(0,4);
@@ -107,10 +107,8 @@ TESTS.props=()=>{const home='assets/props/',found=fs.readdirSync(home,{withFileT
     line=`${g.tris} triangles, ${(b.length/1e6).toFixed(2)} MB, ${s.x.toFixed(2)} x ${s.z.toFixed(2)} x ${s.y.toFixed(2)} m, ${[...PROPS,...LANDMARKS].filter(p=>p.id===id).length} placed`;for(const l of LANDMARKS.filter(l=>l.id===id))ok(l.id==='burnt-bus'||Math.hypot(s.x,s.z)/2<l.r+1,`needs ${(Math.hypot(s.x,s.z)/2).toFixed(1)} m of clear ground, core/map/land.js keeps ${l.r} m`)}catch(e){er.push(e.message)}
     console.log(`${er.length?'FAIL':'ok  '} prop ${id}: ${line}`);er.forEach(e=>console.log('     - '+e));bad+=er.length}
   const all=PROPS.reduce((n,p)=>n+(tris[p.id]||0),0);const kinds=used.filter(id=>!houses.has(id)).length;if(kinds>MAX.different){bad++;console.log(`FAIL ${kinds} different props on the map, limit ${MAX.different}, not counting buildings`)}const m=LANDMARKS.reduce((n,p)=>n+(tris[p.id]||0),0);if(m>MAX.map){bad++;console.log(`FAIL landmarks on the map page come to ${m} triangles, limit ${MAX.map}`)}if(all>MAX.total){bad++;console.log(`FAIL props on the map come to ${all} triangles, limit ${MAX.total}`)}};
-// all units one after another in one process, as in the game. Each has to look as it does alone, whatever was built before it
-TESTS.together=async()=>{const er=[];for(const id in UNITS){const unit=await UNITS[id](),f=`assets/${unit.meta.faction}/${id}/renders.json`,us=noRandom(()=>members(unit));
-    if(fs.existsSync(f)&&!same(JSON.parse(fs.readFileSync(f)).hero,fingerprint(us,true)))er.push(`${id} is not as in its renders. If nothing else is wrong with it, a unit built before it changed it`)}
-  console.log(`${er.length?'FAIL':'ok  '} together: every unit built after the others`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// every unit once more, one after another in one process, as in the game. A unit that changes something shared shows up here, in the units after it
+TESTS.together=async()=>{console.log('     together: every unit once more, in one process');for(const id in UNITS)await checkUnit(id)};
 // the Dry River map: the same for both sides, every place can be reached, and nothing stands in anything else
 TESTS.river=async()=>{const er=[],ok=(c,m)=>c||er.push(m),L=await import('../core/map/river/land.js'),D=await import('../core/map/river/dress.js'),W=await import('../core/map/river/paths.js');
   let uneven=0;for(let x=-990;x<1000;x+=13.7)for(let z=-990;z<1000;z+=17.3)uneven=Math.max(uneven,Math.abs(L.stand(x,z)-L.stand(-x,-z)));ok(uneven<.001,`the two halves differ by ${uneven.toFixed(3)} m`);
@@ -195,12 +193,14 @@ TESTS.website=async()=>{const er=[],out=fs.readFileSync('_config.yml','utf8').sp
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);
+  ok(fs.readFileSync('tools/check.mjs','utf8').match(/^TESTS[.[]/gm).length===Object.keys(TESTS).length,'tools/check.mjs: a test has the name of another one, or stands below the list');
   for(let n=1;n<9;n++){const all=Array.from({length:n},(_,i)=>share(LIST,`${i+1}/${n}`)).flat();ok(all.length===LIST.length&&LIST.every(x=>all.includes(x)),`${n} shares are not the whole list`)}
-  for(const l of['INDEX: ${{ strategy.job-index }}','TOTAL: ${{ strategy.job-total }}','run: npm run check -- $((INDEX + 1))/$TOTAL','run: npm run export -- all $((INDEX + 1))/$TOTAL'])ok(flow.includes(l+'\n'),`check.yml no longer has: ${l}`);
+  for(const l of['INDEX: ${{ strategy.job-index }}','TOTAL: ${{ strategy.job-total }}','run: npm run check -- $((INDEX + 1))/$TOTAL','run: npm run export -- all $((INDEX + 1))/$TOTAL'])ok(flow.includes((l.startsWith('run')?'\n      - ':'\n      ')+l+'\n'),`check.yml no longer has: ${l}`);
   console.log(`${er.length?'FAIL':'ok  '} shares: ${Object.keys(UNITS).length} units and ${Object.keys(TESTS).length} tests`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // one name or more: these, here. Otherwise the whole list or a share of it, each in a process of its own
 const LIST=[...Object.keys(TESTS),...Object.keys(UNITS)],asked=process.argv.slice(2);
 if(!asked.length)bad+=(await sideBySide('tools/check.mjs',LIST)).length;
 else if(asked[0].includes('/'))bad+=(await sideBySide('tools/check.mjs',share(LIST,asked.join(' ')))).length;
 else{const wrong=asked.filter(n=>!LIST.includes(n));if(wrong.length)throw new Error(`no unit or test is called ${wrong}. The tests are ${Object.keys(TESTS)}`);for(const n of asked)await(TESTS[n]?TESTS[n]():checkUnit(n))}
-process.exitCode=bad?1:0;
+// asked at the very end, so that a fault found late still counts
+process.on('exit',()=>{if(bad)process.exitCode=1});
