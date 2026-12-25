@@ -134,7 +134,7 @@ Put a new rule in its own file where you can, and add a test for it beside `tool
 
 **Changing a number** needs no code: use the [tuning panel](https://fishy-games.github.io/Generals/tune.html). Every unit and building must have its line in `core/game/data.js`, and `npm run check` fails without it.
 
-**The speed limit for big battles.** `npm run play` counts what the game has to draw (`tools/speed.mjs`). If it fails, the message names the kinds of unit that grew most. First make them lighter: for a distant copy that is `MOST` in `core/game/army.js`. The limit goes up only in a pull request that says why and by how much, and only when the reviewer agrees. It goes down whenever the game gets lighter.
+**The speed limit for big battles.** `npm run play` counts what the game has to draw (`tools/speed.mjs`). If it fails, the message names the kinds of unit over their limit, and says what to do. For a heavier distant copy that is `MOST` in `core/game/army.js`. The limit goes up only in a pull request that says why and by how much, and only when the reviewer agrees. It goes down whenever the game gets lighter.
 
 ## On the map, not in a base
 
