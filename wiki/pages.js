@@ -24,6 +24,7 @@ import { rankName } from '../core/game/veterans.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
 import { DOOR } from '../core/game/cabin.js';
 import { DATA } from '../core/game/data.js';
+import { WALLS, FIELDS as TRAPS, NEAR } from '../core/game/walls.js';
 import { FIELDS, WEAPON, price, ARMOUR as armour } from '../core/game/numbers.js';
 const REARM = DATA.game.rearm,
   AID = DATA.game.aid,
@@ -241,7 +242,7 @@ ${table(
 <p>${now}You start with a command centre and nothing else. It makes engineers, and engineers put up every other building.</p>${table(
       ['Building', 'Cost', 'Time', 'Power', 'Needs', 'Makes'],
       Object.values(T)
-        .filter(t => t.house)
+        .filter(t => t.house && !t.piece)
         .map(t => [
           t.name[0],
           $(t.cost),
@@ -251,6 +252,10 @@ ${table(
           `<span style="white-space:nowrap">${makes(Object.keys(T).find(k => T[k] === t))}</span>`,
         ]),
     )}
+<h2>Walls, gates, sandbags and tank traps</h2><p>${now}Engineers build them in a line: press, drag and let go. The price shows while you drag.</p>${table(
+      ['Piece', 'Cost', 'Time', 'Hitpoints'],
+      [T.wall, T.gate, T.sandbags, T.traps].map(t => [t.name[0], $(t.cost), t.time + ' s', t.health]),
+    )}<ul><li>Walls and gates stop vehicles and soldiers. Your own gate opens for you.</li><li>Soldiers can't shoot over a wall, not even their own. Missiles that climb first go over it.</li><li>Sandbags and tank traps stop vehicles and let soldiers through. A soldier behind sandbags takes half the damage from the front, and behind tank traps a quarter less.</li><li>Rifles hardly mark them.</li><li>Up to ${WALLS} pieces of wall, gate and sandbags and ${TRAPS} fields of tank traps, within ${NEAR} m of your own buildings.</li><li>A line that would shut your own units in is refused. A unit whose way is closed by the enemy shoots the piece in the way.</li></ul>
 <h2>Power</h2><p>Buildings with a minus use power, and the power plant makes it. When you use more than you make, everything except the command centre works at half speed. A power plant below half its hitpoints makes only half.</p>
 <h2>Bunkers, machine gun nests and watch towers</h2><p>Soldiers go into these, as into a carrier. Select them and right click the building. To get out, select the building and press <b>Unload</b>. A building holds one squad. Empty, it can't shoot. A side can have ${T.bunker.most} of each. A side with only these left has lost.</p><ul><li><b>[[unit:usa-bunker|Bunker]]:</b> the squad shoots out to the back and the sides, never past the door, and fires no missiles or rockets. ${Math.round(T.bunker.cover * 100)}% of rifle and machine gun damage reaches it (Proposed). If the bunker is lost, each man has an even chance to get out with half his health.</li><li><b>[[unit:usa-machine-gun-nest|Machine gun nest]]:</b> one man fires the heavy machine gun, forwards only. The wall stops ${Math.round((1 - T.nest.cover) * 100)}% from the front and nothing from behind (Proposed).</li><li><b>[[unit:usa-watch-tower|Watch tower]]:</b> sees ${T.tower.sight} m and warns you of enemies. 2 men shoot from the top, and they see and shoot ${Math.round((T.tower.further - 1) * 100)}% further (Proposed). Without power it sees half as far.</li></ul>
 <h2>Making units</h2><ul><li>Each building can have ${QUEUE} waiting at a time. You pay supplies and oil when you order, and get both back if you cancel.</li><li>You can have ${MOST} units at most. A squad counts as one.</li><li>You can have only one base radar and one research centre.</li></ul>

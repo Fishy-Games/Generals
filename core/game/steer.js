@@ -52,7 +52,7 @@ export function round(m, u, want, far) {
     const k =
       off +
       (u.pass === s ? -0.35 : 0) +
-      (m.nav.clear('vehicle', u.x, u.z, u.x + cos(way) * L, u.z - sin(way) * L) ? 0 : 2);
+      (m.nav.clear('vehicle', u.x, u.z, u.x + cos(way) * L, u.z - sin(way) * L, u.side) ? 0 : 2);
     if (k < cost) {
       cost = k;
       pick = way;

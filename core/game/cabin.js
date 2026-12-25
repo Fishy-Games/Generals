@@ -113,7 +113,7 @@ export function board(m, u) {
     (!u.path && !m.waiting.includes(u.id) && m.t - (u.asked ?? -9) > 0.8) ||
     (u.path && hypot(u.order.x - x, u.order.z - z) > 6 && m.t - (u.asked ?? -9) > 1.2)
   ) {
-    const [a, b] = m.nav.near('soldier', x, z, u.x, u.z);
+    const [a, b] = m.nav.near('soldier', x, z, u.x, u.z, u.side);
     u.order.x = x;
     u.order.z = z;
     u.order.gx = a;
@@ -201,7 +201,7 @@ export function doors(m, v) {
   if (b.out) {
     const n = v.riders.length % 2 ? 1 : -1,
       a = spec(v).stand?.[v.side][0],
-      [x, z] = m.nav.near('soldier', ...at(v, a ? a * 2 : -15, n * 5), u.x, u.z);
+      [x, z] = m.nav.near('soldier', ...at(v, a ? a * 2 : -15, n * 5), u.x, u.z, u.side);
     u.order = { kind: 'move', x, z, face: v.turn + (a > 0 ? 0 : Math.PI) };
     m.waiting.push(u.id);
   } else {
@@ -223,7 +223,7 @@ export function wrecked(m, v, die) {
     u.in = 0;
     u.health = max(1, u.health * 0.4);
     u.hurt = m.t;
-    [u.x, u.z] = m.nav.near('soldier', ...behind(v), v.x, v.z);
+    [u.x, u.z] = m.nav.near('soldier', ...behind(v), v.x, v.z, u.side);
     u.order = { kind: 'idle' };
     u.path = null;
   }

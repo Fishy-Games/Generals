@@ -5,21 +5,26 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
   const N = Math.round(size / step),
     H = size / 2,
     grid = { vehicle: open.vehicle.slice(), soldier: open.soldier.slice() },
-    label = {},
-    many = {},
+    // one set of each for each side, because a side's own gates are open to it
+    label = [{}, {}],
+    many = [{}, {}],
     all = N * N;
+  let fence = null; // the walls players build: walls.js
   const col = x => Math.max(0, Math.min(N - 1, Math.floor((x + H) / step))),
     at = (x, z) => col(z) * N + col(x),
     X = k => ((k % N) + 0.5) * step - H,
     Z = k => (((k / N) | 0) + 0.5) * step - H;
   const inside = (x, z) => Math.abs(x) < H - 3 && Math.abs(z) < H - 3,
     free = (who, x, z) => inside(x, z) && grid[who][at(x, z)] === 1;
+  // is a built wall between two squares next to each other?
+  const cut = (who, side, k, q) =>
+    fence !== null && fence.near[k] + fence.near[q] > 0 && fence.hit(who, side, X(k), Z(k), X(q), Z(q), room[who]);
   // squares that join up share a number, so nobody searches the whole map for a place that can't be reached
-  const join = who => {
+  const flood = (who, side) => {
     const g = grid[who],
-      L = (label[who] = new Int32Array(all)),
+      L = (label[side][who] = new Int32Array(all)),
       st = [],
-      sum = (many[who] = [0]);
+      sum = (many[side][who] = [0]);
     let n = 0;
     for (let s = 0; s < all; s++) {
       if (!g[s] || L[s]) continue;
@@ -31,15 +36,43 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
           i = k % N;
         sum[n]++;
         for (const q of [i ? k - 1 : -1, i < N - 1 ? k + 1 : -1, k - N, k + N])
-          if (q >= 0 && q < all && g[q] && !L[q]) {
+          if (q >= 0 && q < all && g[q] && !L[q] && !cut(who, side, k, q)) {
             L[q] = n;
             st.push(q);
           }
       }
     }
   };
+  // the two sides only see different ground once there is a gate
+  const join = who => {
+    flood(who, 0);
+    if (fence?.gates) flood(who, 1);
+    else [label[1][who], many[1][who]] = [label[0][who], many[0][who]];
+  };
   join('vehicle');
   join('soldier');
+  // after something was taken away: joins up what was apart, looking only at the squares within r of each [x, z, r]
+  const mend = places => {
+    for (const who of ['vehicle', 'soldier'])
+      for (let side = 0; side < 2; side++) {
+        const g = grid[who],
+          L = label[side][who],
+          sum = many[side][who];
+        if (side && L === label[0][who]) continue;
+        for (const [x, z, r] of places)
+          for (let j = col(z - r); j <= col(z + r); j++)
+            for (let i = col(x - r); i <= col(x + r); i++) {
+              const k = j * N + i;
+              for (const q of [k + 1, k + N]) {
+                if (q >= all || !g[k] || !g[q] || L[k] === L[q] || cut(who, side, k, q)) continue;
+                const [big, small] = sum[L[k]] >= sum[L[q]] ? [L[k], L[q]] : [L[q], L[k]];
+                for (let s = 0; s < all; s++) if (L[s] === small) L[s] = big;
+                sum[big] += sum[small];
+                sum[small] = 0;
+              }
+            }
+      }
+  };
   // closes the ground under a building, and open(id) gives it back when the building is gone. Two buildings may share a square
   const shutBy = new Map(),
     taken = new Uint8Array(all),
@@ -67,18 +100,18 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
   };
   // a few open squares shut in on all sides, such as between a new building and a supply yard
   const POCKET = 60,
-    pocket = (who, x, z) => {
+    pocket = (who, x, z, side = 0) => {
       const k = at(x, z);
-      return grid[who][k] === 1 && many[who][label[who][k]] < POCKET;
+      return grid[who][k] === 1 && many[side][who][label[side][who][k]] < POCKET;
     };
-  // the open square nearest to a point, that can be reached from `from`
-  function nearest(who, x, z, from, out) {
+  // the open square nearest to a point, that can be reached from `from`. ok and far: only such squares, and how many rings
+  function nearest(who, x, z, from, out, side = 0, ok, far = 60) {
     const g = grid[who],
-      L = label[who],
+      L = label[side][who],
       want = from === undefined ? 0 : L[from],
       ci = col(x),
       cj = col(z);
-    for (let r = 0; r < 60; r++) {
+    for (let r = 0; r < far; r++) {
       let best = -1,
         bd = 1e9;
       for (let j = cj - r; j <= cj + r; j++)
@@ -86,7 +119,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
           if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r || i < 1 || j < 1 || i >= N - 1 || j >= N - 1)
             continue;
           const k = j * N + i;
-          if (!g[k] || (want && L[k] !== want) || (out && many[who][L[k]] < POCKET)) continue;
+          if (!g[k] || (want && L[k] !== want) || (out && many[side][who][L[k]] < POCKET) || (ok && !ok(k))) continue;
           const d = Math.hypot(X(k) - x, Z(k) - z);
           if (d < bd) {
             bd = d;
@@ -97,8 +130,22 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
     }
     return -1;
   }
+  // the way out of a few shut-in squares to open ground near by, but never to the other side of a player's wall
+  const outside = (who, side, x, z) => {
+    // (only crossing its middle counts, as when a unit moves: one that stands in a trap field may walk out)
+    const free = k => fence === null || !fence.hit(who, side, x, z, X(k), Z(k), 0),
+      o = nearest(who, x, z, undefined, true, side);
+    return o < 0 || free(o) ? o : nearest(who, x, z, undefined, true, side, free, 6);
+  };
+  const shutIn = (who, side, k) => many[side][who][label[side][who][k]] < POCKET;
+  // vehicles go through the middle of their own gate
+  const gates = (who, side, x, z, path) =>
+    who === 'vehicle' && fence?.gates ? fence.through(side, [x, z], path) : path;
   // is the straight line open the whole way?
-  function clear(who, ax, az, bx, bz) {
+  // is a wall or fence, built or on the map, within r of the way from a to b?
+  const fenced = (who, side, ax, az, bx, bz, r) =>
+    barred(ax, az, bx, bz, r) || (fence !== null && fence.hit(who, side, ax, az, bx, bz, r));
+  function clear(who, ax, az, bx, bz, side = 0) {
     const d = Math.hypot(bx - ax, bz - az),
       n = Math.ceil(d / 2.2),
       g = grid[who];
@@ -108,7 +155,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
         z = az + (bz - az) * t;
       if (!g[at(x, z)] || (i && i < n && solid(who, x, z))) return false;
     }
-    return !barred(ax, az, bx, bz, room[who]);
+    return !fenced(who, side, ax, az, bx, bz, room[who]);
   }
   const G = new Float32Array(all),
     F = new Float32Array(all),
@@ -118,16 +165,16 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
     heap = new Int32Array(all * 4);
   let run = 0,
     looked = 0;
-  function find(who, ax, az, bx, bz) {
+  function find(who, ax, az, bx, bz, side = 0) {
     let s = at(ax, az);
-    if (!grid[who][s]) s = nearest(who, ax, az);
-    if (s >= 0 && many[who][label[who][s]] < POCKET) {
-      const o = nearest(who, ax, az, undefined, true);
+    if (!grid[who][s]) s = nearest(who, ax, az, undefined, false, side);
+    if (s >= 0 && shutIn(who, side, s)) {
+      const o = outside(who, side, ax, az);
       if (o >= 0 && at(bx, bz) !== s) s = o;
     }
     if (s < 0) return null;
     // a fence can run through the unit's own square: start from the nearest one on its side of the fence
-    if (barred(ax, az, X(s), Z(s), 0.05)) {
+    if (fenced(who, side, ax, az, X(s), Z(s), 0.05)) {
       let bd = 1e9;
       const ci = col(ax),
         cj = col(az);
@@ -136,18 +183,19 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
           if (i < 1 || j < 1 || i >= N - 1 || j >= N - 1) continue;
           const k = j * N + i,
             d = Math.hypot(X(k) - ax, Z(k) - az);
-          if (d < bd && grid[who][k] && !barred(ax, az, X(k), Z(k), 0.05) && !solid(who, X(k), Z(k))) {
+          if (d < bd && grid[who][k] && !fenced(who, side, ax, az, X(k), Z(k), 0.05) && !solid(who, X(k), Z(k))) {
             bd = d;
             s = k;
           }
         }
     }
-    const e = nearest(who, bx, bz, s);
+    const e = nearest(who, bx, bz, s, false, side);
     if (e < 0) return null;
     const ex = free(who, bx, bz) && at(bx, bz) === e && !solid(who, bx, bz) ? bx : X(e),
       ez = ex === bx ? bz : Z(e);
     looked = 0;
-    if (clear(who, ax, az, ex, ez) && Math.hypot(ex - ax, ez - az) < 60) return [[ex, ez]];
+    if (clear(who, ax, az, ex, ez, side) && Math.hypot(ex - ax, ez - az) < 60)
+      return gates(who, side, ax, az, [[ex, ez]]);
     const g = grid[who],
       car = who === 'vehicle',
       ei = e % N,
@@ -219,6 +267,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
           const c = G[k] + (a && b ? 1.414 : 1) * step * (car && road[q] ? 0.7 : 1);
           if ((mark[q] === run && c >= G[q]) || n >= heap.length) continue;
           if (barred(X(k), Z(k), X(q), Z(q), room[who]) || solid(who, (X(k) + X(q)) / 2, (Z(k) + Z(q)) / 2)) continue;
+          if (cut(who, side, k, q)) continue;
           mark[q] = run;
           G[q] = c;
           F[q] = c + guess(q);
@@ -238,7 +287,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
       let j = i + 1;
       for (let t = Math.min(way.length - 1, i + 14); t > i + 1; t--) {
         const same = !car || !road[at(...way[i])] || way.slice(i, t + 1).every(p => road[at(...p)]);
-        if (same && clear(who, ...way[i], ...way[t])) {
+        if (same && clear(who, ...way[i], ...way[t], side)) {
           j = t;
           break;
         }
@@ -246,19 +295,19 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
       out.push(way[j]);
       i = j;
     }
-    return out.length ? out : [[ex, ez]];
+    return gates(who, side, ax, az, out.length ? out : [[ex, ez]]);
   }
-  const start = (who, x, z, fx, fz) => {
+  const start = (who, x, z, fx, fz, side = 0) => {
     let s;
     if (fx !== undefined) {
       s = at(fx, fz);
-      if (!grid[who][s]) s = nearest(who, fx, fz);
-      if (s >= 0 && many[who][label[who][s]] < POCKET) {
-        const o = nearest(who, fx, fz, undefined, true);
+      if (!grid[who][s]) s = nearest(who, fx, fz, undefined, false, side);
+      if (s >= 0 && shutIn(who, side, s)) {
+        const o = outside(who, side, fx, fz);
         if (o >= 0) s = o;
       }
     }
-    const k = nearest(who, x, z, s);
+    const k = nearest(who, x, z, s, false, side);
     return k < 0 ? [x, z] : grid[who][at(x, z)] && at(x, z) === k && !solid(who, x, z) ? [x, z] : [X(k), Z(k)];
   };
   return {
@@ -271,7 +320,45 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
     near: start,
     onRoad: (x, z) => road[at(x, z)] === 1,
     solid,
-    wall: (ax, az, bx, bz, r) => barred(ax, az, bx, bz, r),
+    wall: (ax, az, bx, bz, r, who = 'vehicle', side = 0) => fenced(who, side, ax, az, bx, bz, r),
+    // how many squares a place joins up with. The same rule for a shut-in square as find() has
+    joined: (who, x, z, side = 0) => {
+      let k = nearest(who, x, z, undefined, false, side);
+      if (k >= 0 && shutIn(who, side, k)) {
+        const o = outside(who, side, x, z);
+        if (o >= 0) k = o;
+      }
+      return k < 0 ? 0 : many[side][who][label[side][who][k]];
+    },
+    // can one get from the first place to the second?
+    together: (who, ax, az, bx, bz, side = 0) => {
+      let a = nearest(who, ax, az, undefined, false, side);
+      if (a >= 0 && shutIn(who, side, a)) {
+        const o = outside(who, side, ax, az);
+        if (o >= 0) a = o;
+      }
+      const b = nearest(who, bx, bz, undefined, false, side);
+      return a >= 0 && b >= 0 && label[side][who][a] === label[side][who][b];
+    },
+    fenced: f => {
+      fence = f;
+    },
+    mend,
+    // after pieces were added. soft: they stop vehicles only, so the soldiers' ground is as it was
+    relabel: soft => {
+      join('vehicle');
+      if (!soft) join('soldier');
+    },
+    // the numbers as they are now, to put back without working them out again
+    keep: () => {
+      const L = label.map(s => ({ ...s })),
+        M = many.map(s => ({ ...s }));
+      return () =>
+        [0, 1].forEach(side => {
+          Object.assign(label[side], L[side]);
+          Object.assign(many[side], M[side]);
+        });
+    },
     room,
     N,
     step,

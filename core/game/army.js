@@ -984,6 +984,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       l = { m: new M4(), x: NaN, men: null, run: 0, spin: 0, up: 0 };
       looks.set(u.id, l);
     }
+    // a piece of wall is drawn by wallview.js, and never moves
+    if (u.piece) Object.assign(l, { X: u.x, y: ground(u.x, u.z), Z: u.z });
     return l;
   };
 
