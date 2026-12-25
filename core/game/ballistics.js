@@ -4,13 +4,14 @@
 // shot reaches the weapon's range and no further: aimed at something beyond that, it hits the ground short of it.
 // The pull is worked out for each weapon from its range and velocity. It is far stronger than real gravity, because
 // the ranges are shorter than real ones. That way a real velocity still gives a curve you can see
-// A missile steers itself to its target and burns out at the end of its range. A bomb just falls
+// A missile steers itself to its target and burns out at the end of its range. A rocket doesn't: it flies and drops like
+// a shell. A bomb just falls
 import { spec, HIT, DT } from './rules.js';
 import { alive, out, men, wreck } from './match.js';
 import { part, skin } from './zones.js';
 import { through } from './research.js';
 const { hypot, cos, sin, min, max, floor, PI } = Math;
-const RAISE = { shell: 5, burst: 4.5, bullet: 4, charge: 20 }; // the most a barrel is raised, in degrees
+const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
 const FALL = 9.8;
 const CLOSE = 12; // metres from where a shot starts and ends in which a house or a rise in the ground doesn't stop it
@@ -138,7 +139,7 @@ function struck(m, f, a, b) {
   for (const t of m.units) {
     if (t.side === f.side || !out(t)) continue;
     const mine = t.id === f.to;
-    if (!mine && (guided(f.w) || (spec(t).move === 'soldier' && f.w.kind === 'shell'))) continue;
+    if (!mine && (guided(f.w) || (spec(t).move === 'soldier' && ['shell', 'rocket'].includes(f.w.kind)))) continue;
     if (mine && !f.well && !f.short) continue; // aimed badly
     const T = spec(t),
       r = T.house ? (mine ? T.radius : min(...T.house) / 2) : T.radius * (mine ? 1 : 0.75);

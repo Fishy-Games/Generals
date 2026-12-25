@@ -122,6 +122,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 |---|---|
 | `match.js` | Orders, moving, seeing, shooting |
 | `ammo.js`, `zones.js` | Ammunition and rearming, weak zones |
+| `kit.js`, `research.js` | Weapons that have to be bought, the research centre |
 | `ballistics.js` | Shots in the air: how far they get, what they hit |
 | `heat.js` | Engine flame, hot air, vapour and flares |
 | `duty.js` | Patrol, circle and guard |

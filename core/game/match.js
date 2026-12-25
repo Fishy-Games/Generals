@@ -14,6 +14,7 @@ import { hearMend, mend } from './repair.js';
 import { escort, follow, aid } from './aid.js';
 import { hearDrone, drones, drone } from './drone.js';
 import { hearPost, post } from './post.js';
+import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
@@ -57,6 +58,7 @@ export function spawn(m, f) {
       tries: 0,
       nudge: 0,
       born: m.t,
+      bought: new Set(), // the upgrades this unit has paid for itself
     };
   stock(u);
   if (T.house) {
@@ -142,7 +144,7 @@ export const give = (m, u, ord) => {
 };
 export const order = (m, side, o) => m.inbox.push({ ...o, side });
 function obey(m, o) {
-  if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || !o.ids) return;
+  if (hear(m, o) || hearMend(m, o) || hearDrone(m, o) || hearPost(m, o, give) || hearEquip(m, o) || !o.ids) return;
   let us = o.ids
     .map(id => m.byId.get(id))
     .filter(u => u && u.side === o.side && alive(u) && spec(u).move && !spec(u).spy);
@@ -304,13 +306,19 @@ function choose(m, u) {
   }
   let top = null,
     score = 0;
+  // on a move order soldiers don't stop, so they can't fire rockets
+  const ready = !u.path || o.kind === 'advance' || WATCH.includes(o.kind);
   for (const t of m.units) {
     if (t.side === u.side || !out(t) || !visible(m, t, u.side)) continue;
     const d = gapTo(u, t);
     let s = 0;
+    // a loaded rocket comes first, then the rifles go on until the launchers are loaded again
     for (const [i, w] of T.weapons.entries())
       if (harm(u, w, t) && d <= w.range && has(u, i))
-        s = max(s, (min(harm(u, w, t), t.health) / w.reload / spec(t).health) * 100);
+        s = max(
+          s,
+          (min(harm(u, w, t), t.health) / (ready && primed(u, i) ? w.pause || 1 : w.reload) / spec(t).health) * 100,
+        );
     if (!s) continue;
     s *= (1.6 - d / 700) * (t.id === u.target ? 1.35 : 1) * (t.target === u.id ? 1.2 : 1) * (spec(t).house ? 0.35 : 1);
     if (s > score && sightline(m, u, t)) {
@@ -326,7 +334,10 @@ export function fire(m, u, t, i, wait = 0) {
   const w = spec(u).weapons[i];
   if (!loaded(u, i)) return;
   u.cool[i] = w.reload * (0.92 + m.random() * 0.16);
-  const f = launch(m, u, t, i, use(m, u, i), wait);
+  const man = w.by ? turnOf(u, i) : 0,
+    some = use(m, u, i);
+  if (another(u, i)) u.cool[i] = w.pause || 0;
+  const f = launch(m, u, t, i, some, wait);
   u.seen[t.side] = u.shot = m.t;
   m.events.push({
     kind: 'shot',
@@ -335,6 +346,7 @@ export function fire(m, u, t, i, wait = 0) {
     to: t.id,
     weapon: i,
     shot: w.kind,
+    man,
     end: f.end,
     g: f.g,
     time: f.time,
@@ -357,7 +369,7 @@ function shoot(m, u) {
   let line = null;
   T.weapons.forEach((w, i) => {
     if (u.cool[i] > 0 || !harm(u, w, t) || (d > w.range && !(told && w.range === far))) return;
-    if (T.move === 'soldier' && w.kind === 'missile' && u.speed > 0.2) return;
+    if (T.move === 'soldier' && ['missile', 'rocket'].includes(w.kind) && u.speed > 0.2) return;
     line ??= sightline(m, u, t);
     if (!line || !loaded(u, i)) return;
     fire(m, u, t, i);
@@ -698,6 +710,7 @@ export function step(m) {
   route(m);
   run(m);
   drones(m);
+  fitOut(m);
   for (const u of m.units) {
     const T = spec(u);
     if (T.plane) {

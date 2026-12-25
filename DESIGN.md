@@ -416,7 +416,7 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
 - **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, a base radar and its drone, mobile command posts, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** healing, pinning, upgrades for single units, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
+- **What is not:** healing, pinning, upgrades for single units except the rockets of the rifle squads, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
@@ -452,6 +452,20 @@ In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/gam
 - **Proposed:** a standing vehicle turns its front to what it fights. Otherwise every fight would need the player to turn tanks by hand.
 - **Proposed:** the Javelin and the Kornet both come down on the roof. The real Kornet flies straight. With only the Javelin doing it, Russia's anti-tank team would do less than half the damage from the front. `top` in `data.js` turns it off.
 - **Not yet:** a hit on the tracks stopping a tank, and the half damage for pinned soldiers.
+
+## Rockets for rifle squads
+
+In the battle since 2026-12-25. The code is in `core/game/kit.js`, and `tools/rockets.mjs` tests it.
+
+- **Decided by the owner:** the squad leader and one more man carry a launcher, once the player has paid for it. The Rangers use their light launcher, the Motor Riflemen the RPG-7.
+- **Decided by the owner: unlocked once at the barracks, then every squad needs its own upgrade.** Otherwise nobody would pick a Javelin team. A new squad always comes without rockets.
+- **Proposed: $400 and 20 seconds to unlock, then $250 and 10 seconds for each squad.** A rifle squad with rockets costs $550, a Javelin team $500, and the team hits harder and from more than twice as far away. The test fails if the squad ever becomes the cheaper one. A squad can buy them anywhere on the map, and goes on fighting while it waits.
+- **The computer player** gives rockets to about half of its squads.
+- **Proposed: two rockets for each launcher.** The numbers had one rocket and a reload of 20 seconds, but with one rocket there is nothing to reload.
+- **Proposed: never at soldiers.** The rifles do that better, and a squad has only four rockets.
+- **A launcher is never lost while two men live.** Whoever is left picks it up.
+- **Drawn only once it is bought:** the soldiers with a launcher are made while the barracks works on the upgrade, so a battle without it gets no heavier. A squad shows launchers only when it has its own.
+- **Next:** the other upgrades in the wiki, one at a time. A weapon in `data.js` with `needs` waits for the upgrade of that name.
 
 ## Planes, passengers and standing orders
 
@@ -489,7 +503,8 @@ In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `t
 - **Sight goes as far as a unit's own weapons reach,** and no further than before. At 400 m, defenders saw attackers so early that battles between two computer players often didn't end.
 - **Longer ranges were tried and dropped.** With missiles at 390 to 480 m, whoever defended nearly always held, and battles between two computer players stopped ending. With these ranges Hard beats Normal in 8 of 10 battles and Normal beats Easy in 9 of 10. The rest were undecided after 40 minutes. Before, both won all 10.
 - **The computer player** moves up when it is hit from further away than it can reach, by giving an order as a person would.
-- **Not yet:** rockets that don't steer, blasts that hurt what stands beside the target, and firing at a place instead of a unit.
+- **Rockets don't steer.** They fly and drop like a shell. Only rifle squads fire them so far. See [Rockets for rifle squads](#rockets-for-rifle-squads).
+- **Not yet:** blasts that hurt what stands beside the target, and firing at a place instead of a unit.
 
 ## Flame, heat, vapour and flares
 

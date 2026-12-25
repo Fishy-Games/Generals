@@ -3,6 +3,7 @@
 import { spec, REARM, AID, DT } from './rules.js';
 import { alive, give, wrap } from './match.js';
 import { at, edge, done } from './base.js';
+import { total, loads } from './kit.js';
 import { on, quiet, HELISPOT } from './planes.js';
 import { gives, ready as stocked, beside, charge } from './aid.js';
 const { hypot, floor, min, max, cos, sin, sign, abs } = Math;
@@ -10,12 +11,11 @@ const REACH = 20; // metres from a supply point or a building within which a uni
 const CLIMB = 7; // metres a second, up and down
 const WAIT = 36; // how far from the pad helicopters hover
 const air = u => spec(u).move === 'air',
-  all = w => w.carried ?? Infinity,
-  ready = (w, left) => min(w.ready ?? Infinity, floor(left));
+  ready = (w, left) => min(loads(w), floor(left));
 export function stock(u) {
   const W = spec(u).weapons;
-  u.left = W.map(all);
-  u.clip = W.map(w => ready(w, all(w)));
+  u.left = W.map(w => total(u, w));
+  u.clip = W.map(w => ready(w, total(u, w)));
   u.arms = W.map(w => w.name);
 }
 // the numbers were changed in the middle of a battle. Whoever was full stays full
@@ -24,7 +24,7 @@ export function restock(u, was) {
     at = W.map(w => u.arms.indexOf(w.name)),
     left = W.map((w, i) => {
       const k = at[i];
-      return k < 0 || u.left[k] >= (was[k]?.carried ?? Infinity) ? all(w) : min(all(w), u.left[k]);
+      return k < 0 || u.left[k] >= total(u, was[k] || {}) ? total(u, w) : min(total(u, w), u.left[k]);
     });
   u.clip = W.map((w, i) => (at[i] < 0 ? ready(w, left[i]) : min(ready(w, left[i]), max(u.clip[at[i]], 0))));
   u.cool = W.map((w, i) => (at[i] < 0 ? 0 : min(u.cool[at[i]], max(w.reload, w.change || 0))));
@@ -32,10 +32,11 @@ export function restock(u, was) {
   u.arms = W.map(w => w.name);
 }
 export const has = (u, i) => u.left[i] >= 1;
-export const full = u => spec(u).weapons.every((w, i) => u.left[i] >= all(w));
+export const full = u => spec(u).weapons.every((w, i) => u.left[i] >= total(u, w));
 export const spent = u => u.left.length > 0 && !u.left.some(n => n >= 1);
 // from 0 to 1, for the weapon that is closest to running out
-export const least = u => spec(u).weapons.reduce((n, w, i) => min(n, w.carried ? u.left[i] / w.carried : 1), 1);
+export const least = u =>
+  spec(u).weapons.reduce((n, w, i) => min(n, w.carried && total(u, w) ? u.left[i] / total(u, w) : 1), 1);
 // one shot, and a new magazine when that was the last of the old one. Returns how much of a full burst it was
 export function use(m, u, i) {
   const w = spec(u).weapons[i],
@@ -53,13 +54,14 @@ export function use(m, u, i) {
 export const loaded = (u, i) => u.clip[i] >= 1;
 // returns how much of a full load went in, from 0 to 1
 const fill = (u, time) => {
-  const W = spec(u).weapons.filter(w => w.carried).length;
+  const W = spec(u).weapons.filter(w => w.carried && total(u, w)).length;
   let part = 0;
   spec(u).weapons.forEach((w, i) => {
-    if (u.left[i] >= all(w)) return;
-    part += min(DT / time, 1 - u.left[i] / w.carried) / W;
-    u.left[i] = min(all(w), u.left[i] + (w.carried * DT) / time);
-    if (all(w) - u.left[i] < 1e-6) u.left[i] = all(w);
+    const all = total(u, w);
+    if (u.left[i] >= all) return;
+    part += min(DT / time, 1 - u.left[i] / all) / W;
+    u.left[i] = min(all, u.left[i] + (all * DT) / time);
+    if (all - u.left[i] < 1e-6) u.left[i] = all;
     if (u.clip[i] < 1) u.clip[i] = ready(w, u.left[i]);
   });
   return part;
@@ -257,7 +259,7 @@ export function pad(m, u) {
   o.t += DT;
   fill(u, REARM.helicopter);
   if (o.t < REARM.helicopter - 1e-6) return true;
-  u.left = T.weapons.map(all);
+  u.left = T.weapons.map(w => total(u, w));
   reloaded(u);
   m.events.push({ kind: 'full', id: u.id });
   if (strip) h.visitor = 0;
