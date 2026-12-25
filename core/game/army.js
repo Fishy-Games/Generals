@@ -14,7 +14,8 @@ import { EACH, WALK } from './cabin.js';
 import { at } from './base.js';
 import { on as onField } from './planes.js';
 import { TYPES, SPECS, spec } from './rules.js';
-import { alive, men, visible, wrap, facing } from './match.js';
+import { alive, men, wrap, facing } from './match.js';
+import { drawn } from './works.js';
 import { feet, trail, ride } from './ride.js';
 const NEAR = 46,
   MID = 140,
@@ -869,7 +870,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.y = l.gy + l.up;
       }
       const works = K?.ready && K.job && u.built !== 0 && !(u.built < 1) && mending(u, l, K, dt);
-      l.seen = (u.side === side || (on ? visible(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
+      l.seen = (u.side === side || (on ? drawn(match, u, side) : match.t - u.died < 75)) && !(on && u.in && T.plane);
       if (!K?.ready || !l.seen || gone) {
         l.shown = false;
         continue;
@@ -1185,7 +1186,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       a = (T.turret ? l.aim : l.turn) ?? u.turn;
     return to.set(
       (l.X ?? u.x) + Math.cos(a) * q.x + Math.sin(a) * q.z,
-      (l.y ?? ground(u.x, u.z)) + q.y,
+      (l.y ?? ground(u.x, u.z)) + (u.in && u.up ? u.up : q.y), // the men up a tower shoot from its top
       (l.Z ?? u.z) - Math.sin(a) * q.x + Math.cos(a) * q.z,
     );
   };

@@ -155,7 +155,7 @@ export function fits(m, side, type, x, z, turn) {
           why = m.ground(...p);
         if (why) return why;
         if (!b && (!m.nav.free('vehicle', ...p) || m.nav.pocket('vehicle', ...p)))
-          return 'Vehicles need room to drive in and out';
+          return T.garrison ? 'Soldiers need room to get in behind it' : 'Vehicles need room to drive in and out';
       }
   if (hi - lo > (T.rough || 1.3)) return 'The ground is too uneven';
   for (const u of m.units)
@@ -237,13 +237,15 @@ export function hear(m, o) {
       return true;
     },
     pick = t =>
-      (o.ids || []).map(i => m.byId.get(i)).filter(u => u && u.side === o.side && alive(u) && (!t || u.type === t));
+      (o.ids || [])
+        .map(i => m.byId.get(i))
+        .filter(u => u && u.side === o.side && alive(u) && !u.in && !u.boarding && (!t || u.type === t));
   if (o.kind === 'build') {
     const T = spec(o);
     if (!T?.house || ![o.x, o.z, o.turn].every(Number.isFinite)) return true;
     let us = pick('engineer');
     if (!us.length) {
-      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u)),
+      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u) && !u.in && !u.boarding),
         free = all.filter(u => u.order.kind === 'idle');
       us = (free.length ? free : all)
         .sort((a, b) => hypot(a.x - o.x, a.z - o.z) - hypot(b.x - o.x, b.z - o.z) || a.id - b.id)

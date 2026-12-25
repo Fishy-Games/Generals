@@ -240,8 +240,9 @@ export const best = (u, t) => {
 const eye = (m, u) =>
   spec(u).move === 'air'
     ? m.height(u.x, u.z) + max(u.alt, 2.4)
-    : m.height(u.x, u.z) + (u.up ?? (spec(u).house ? 8 : spec(u).move === 'soldier' ? 1.7 : 2.4));
-export function sightline(m, a, b) {
+    : m.height(u.x, u.z) + (u.up ?? spec(u).up ?? (spec(u).house ? 8 : spec(u).move === 'soldier' ? 1.7 : 2.4));
+export function sightline(m, from, b) {
+  const a = from.post || from; // soldiers in a building look from it, the same line as those who look at it
   const d = hypot(a.x - b.x, a.z - b.z),
     n = floor(d / 9),
     y0 = eye(m, a),

@@ -18,8 +18,15 @@ const CLOSE = 12; // metres from where a shot starts and ends in which a house o
 export const harm = (u, w, t) => (spec(t).spy && w.kind !== 'missile' && !spec(u).radar ? 0 : w.damage[skin(t)] || 0);
 export const guided = w => w.kind === 'missile';
 export const pull = w => (w.velocity ** 2 * sin((2 * (RAISE[w.kind] || 5) * PI) / 180)) / w.range;
-// metres from a unit to what it shoots at: the near side of a building
-export const away = (u, t) => max(0, hypot(t.x - u.x, t.z - u.z) - (spec(t).house ? spec(t).radius : 0));
+// metres from a unit to what it shoots at: the near side of a building. Soldiers in a building, and its gun, also measure
+// from its near wall (u.post: the building they are in), so whatever can shoot at them can be shot back at
+export const away = (u, t) => {
+  const a = u.post || u;
+  return max(
+    0,
+    hypot(t.x - a.x, t.z - a.z) - (spec(t).house ? spec(t).radius : 0) - (spec(a).garrison ? spec(a).radius : 0),
+  );
+};
 const air = u => spec(u).move === 'air',
   tallness = u => (spec(u).house ? 7 : air(u) ? 3 : spec(u).move === 'soldier' ? 1.8 : 2.8),
   foot = (m, u) => m.height(u.x, u.z) + (air(u) ? u.alt : 0),

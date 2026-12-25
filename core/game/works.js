@@ -5,6 +5,7 @@ import { spec, DT } from './rules.js';
 import { alive, out, visible, wrap, facing, fire, choose, sightline, wreck, men } from './match.js';
 import { at } from './base.js';
 import { doors, riders } from './cabin.js';
+import { supply } from './ammo.js';
 import { harm, away } from './ballistics.js';
 const { PI, abs, min, max, sign, cos, sin } = Math;
 const SLIT = { long: 4.3, wide: 3.8 }; // metres from the middle of a bunker to the outside of its slits
@@ -19,11 +20,14 @@ export function crew(m, v) {
   const r = riders(m, v)[0],
     T = spec(v);
   if (!r) return null;
+  r.post = v;
   r.up = T.up;
   r.reach = T.further;
   r.hands = T.hands;
   return r;
 }
+// whether side sees a unit, to draw it
+export const drawn = (m, u, side) => visible(m, (u.in && u.post) || u, side);
 // a tower calls out when an enemy comes into its sight, then is quiet for 20 seconds
 function warn(m, v) {
   const u = crew(m, v) || v,
@@ -47,6 +51,7 @@ export function garrison(m, v) {
     u = T.gun ? v : r; // who fires: the gun of the building, or the soldiers
   if (u) for (let i = 0; i < u.cool.length; i++) u.cool[i] = max(0, u.cool[i] - DT);
   if (!r) return;
+  supply(m, r); // a barracks or a truck beside the building fills them up as it would outside
   if (T.gun) {
     // a gunner who is hit is replaced by the next man, 2 seconds later
     if (men(r) < v.hand) v.cool[0] = max(v.cool[0], 2);
@@ -96,7 +101,7 @@ export function spill(m, v, f) {
 // puts a soldier from inside on the ground where squads line up
 function outside(m, v, r) {
   r.in = 0;
-  r.up = r.reach = r.hands = undefined;
+  r.post = r.up = r.reach = r.hands = undefined;
   r.order = { kind: 'idle' };
   r.path = null;
   [r.x, r.z] = m.nav.near('soldier', ...at(v, ...spec(v).stand[v.side]), v.x, v.z);
@@ -122,9 +127,9 @@ export function fallen(m, v) {
     const n = men(r);
     let kept = T.hands ? max(0, n - T.hands) : 0;
     if (!T.hands) for (let i = 0; i < n; i++) kept += m.random() < 0.5;
-    r.health *= (min(kept, n) / n) * (T.hands ? 1 : 0.5);
     r.hurt = m.t;
-    if (!kept) wreck(m, r, Infinity, v.by);
+    if (!kept) wreck(m, r, r.health, v.by, true);
+    else r.health *= (min(kept, n) / n) * (T.hands ? 1 : 0.5);
   }
   if (!T.rubble) m.nav.open(v.id); // nothing is left that blocks the way
 }

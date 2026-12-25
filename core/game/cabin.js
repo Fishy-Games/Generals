@@ -25,6 +25,13 @@ const taken = (m, v) =>
 // a building holds one squad, whatever its size
 export const room = (m, v) => (spec(v).house && taken(m, v) ? 0 : spec(v).seats - taken(m, v));
 const behind = v => at(v, ...(spec(v).stand?.[v.side] || [-OUT, 0])); // where soldiers line up
+// who goes in when the player clicks v with these selected
+// Engineers don't go into a building that needs work: they do the work
+export const boarders = (us, v) => {
+  if (!v || !carries(v)) return [];
+  const work = spec(v).house && (!done(v) || v.health < spec(v).health);
+  return us.filter(u => spec(u).move === 'soldier' && u !== v && !(work && u.type === 'engineer'));
+};
 // orders. Returns true when it was one of these
 export function cabin(m, us, o) {
   if (o.kind === 'unload') {
@@ -69,7 +76,11 @@ export function cabin(m, us, o) {
     m.events.push({
       kind: 'no',
       side: o.side,
-      why: to ? 'There is no room in it' : 'No carrier with room for them is near',
+      why: !to
+        ? 'No carrier with room for them is near'
+        : done(to)
+          ? 'There is no room in it'
+          : "It isn't finished yet",
     });
   return true;
 }
@@ -160,7 +171,7 @@ export function doors(m, v) {
     if (v.letOut) {
       v.riders = v.riders.filter(i => i !== u.id);
       u.in = 0;
-      u.up = u.reach = u.hands = undefined;
+      u.post = u.up = u.reach = u.hands = undefined;
       [u.x, u.z] = behind(v);
       u.turn = wrap(v.turn + Math.PI);
     }

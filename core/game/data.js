@@ -339,7 +339,7 @@ export const DATA={units:{
   "russia-bunker":{battle:true,health:1500,armour:"house",sight:60,cost:600,time:20,power:0,seats:5,enter:4,cover:0.1,mend:40,
     note:"One squad fires from inside and can't be pinned."},
   "russia-machine-gun-nest":{battle:true,health:500,armour:"house",sight:60,cost:300,time:12,power:0,turret:1.5,seats:5,enter:2,cover:0.25,mend:24,
-    weapons:[{name:"Heavy machine gun",kind:"bullet",on:true,range:280,reload:0.92,velocity:900,damage:{heavy:0,light:28,foot:45,air:14,house:5},ready:50,rounds:10,change:2.5,how:"New belt. Never runs out while a soldier is in the nest"}]},
+    weapons:[{name:"Heavy machine gun",kind:"bullet",on:true,range:280,reload:0.92,velocity:900,damage:{heavy:0,light:28,foot:45,air:14,house:5},ready:50,rounds:10,change:3.7,how:"New belt. Never runs out while a soldier is in the nest"}]},
   "russia-repair-bay":{battle:true,health:2000,armour:"house",sight:60,cost:1000,time:30,power:-2},
   "russia-tank-traps":{battle:false,health:400,armour:"house",sight:60,cost:200,time:5},
   "russia-base-radar":{battle:true,health:1500,armour:"house",sight:150,cost:1500,time:40,power:-3}},

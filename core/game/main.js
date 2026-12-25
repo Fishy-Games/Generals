@@ -24,7 +24,7 @@ import {
 import { DATA } from './data.js';
 import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
-import { riders, carries } from './cabin.js';
+import { riders, carries, boarders } from './cabin.js';
 import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { riverMatch, forces } from './river.js';
@@ -960,7 +960,7 @@ function news(e) {
             ? match.units.some(h => h.side === side && h.type === 'heliport' && alive(h))
               ? `${T.role} out of ammunition. It lands at the heliport`
               : `${T.role} out of ammunition, and there is no heliport`
-            : `${T.role} out of ${T.weapons[0].kind === 'missile' ? 'missiles' : T.weapons[0].kind === 'shell' ? 'shells' : 'ammunition'}. Press Rearm`,
+            : `${T.role} out of ${T.weapons[0].kind === 'missile' ? 'missiles' : T.weapons[0].kind === 'shell' ? 'shells' : 'ammunition'}. ${u.in ? 'Unload them to rearm' : 'Press Rearm'}`,
           true,
         );
       }
@@ -1046,14 +1046,14 @@ function send(x, y, kind) {
       return;
     }
   }
-  // soldiers into a carrier, planes back to their airfield
+  // soldiers into a carrier, planes back to their airfield. Engineers repair or finish a building before anything
   const mate = kind === 'move' && hud.at(x, y, side);
-  if (mate && carries(mate) && us.some(u => spec(u).move === 'soldier' && u !== mate)) {
-    order(match, side, {
-      kind: 'load',
-      ids: us.filter(u => spec(u).move === 'soldier').map(u => u.id),
-      target: mate.id,
-    });
+  const own = ids('engineer').length && hud.at(x, y, side);
+  const work = own && spec(own).house && (!done(own) || own.health < spec(own).health);
+  if (work) order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
+  const going = boarders(us, mate);
+  if (going.length) {
+    order(match, side, { kind: 'load', ids: going.map(u => u.id), target: mate.id });
     hud.call(mate.x, mate.z);
     return;
   }
@@ -1062,9 +1062,7 @@ function send(x, y, kind) {
     hud.call(mate.x, mate.z);
     return;
   }
-  const own = ids('engineer').length && hud.at(x, y, side);
-  if (own && spec(own).house && (!done(own) || own.health < spec(own).health)) {
-    order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
+  if (work) {
     hud.call(own.x, own.z);
     return;
   }
