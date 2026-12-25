@@ -21,10 +21,10 @@ changes, with the date and the evidence that changed it.
 - Realistic, not stylised. Units are built in code. Buildings are built
   in code or made from approved model files. The map may also use approved
   generated props and free CC0 textures and models (see
-  AGENTS.md); no other downloaded models, textures, photos or
-  sounds. Real vehicles from public reference, original
-  work only.
-- Current stage (2026-12-25): 34 units, 32 buildings and defences, two places
+  AGENTS.md); no other downloaded models, textures or photos. Free
+  sounds are allowed, true to the real equipment. Real vehicles from
+  public reference, original work only.
+- Current stage (2026-12-25): 40 units, 34 buildings and defences, two places
   on the map that belong to nobody, and three maps are built, and the owner has started gameplay: see
   [The first playable battle](#the-first-playable-battle). Money and base
   building came next, at the owner's request. No first-person control in a
@@ -256,8 +256,7 @@ Money rules are in [TODO.md](TODO.md), which is newer.
 - **Soldiers can't use that method as it is.** Godot's MultiMesh doesn't play skeletons. 100 squads is 500
   animated soldiers, so distant ones need their movements baked into a texture or played at a lower rate.
   This is untested and may matter more than the tanks.
-- **No licence.** The repo is public without one, so nobody else has clear rights to reuse or contribute.
-  The owner has to choose.
+- **Who owns which contribution.** [LICENSE.md](LICENSE.md) says all rights reserved since 2026-12-25. What the contributors agree between them is not written down yet, and should be before the game is sold.
 - **Scenery in the unit viewer** is about 3.9 million triangles with no lighter versions. The three maps have
   their own, lighter scenery.
 - **The viewer needs the internet:** three.js and the font load from outside.
@@ -329,9 +328,11 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 | 7 | Heliport | $2,000 | Power plant | Attack helicopter, $600 + 900 oil |
 | 8 | Repair bay | $1,000 | War factory | Nothing. It repairs and rearms vehicles |
 | 9 | Base radar | $1,500 | Barracks, power plant | A spy drone, $300 a flight |
-| 10 | Mobile command post | $2,500 + 500 oil | War factory | Unpacks once into a second command centre, with its own range to build in |
+| 10 | Airfield | $2,000 | War factory | Fighter jet, $1,000 + 1,500 oil. Heavy plane, $1,600 + 2,400 oil, once it has the big hall |
+| 11 | Research centre | $2,000 | War factory | Better armour for the whole side, $800 to $3,500 a level |
+| 12 | Mobile command post | $2,500 + 500 oil | War factory | Unpacks once into a second command centre, with its own range to build in |
 
-**What needs oil:** tanks, vehicles and helicopters. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
+**What needs oil:** tanks, vehicles, helicopters and planes. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
 
 **Amounts:** $5,000 of supplies and no oil at the start. A truck brings $450 a trip. The home cache holds $22,500 and the others $13,500. A well gives 500 oil when it is taken, then 200 every 20 seconds. The caches and truck loads were made half as big again because oil no longer pays in dollars.
 
@@ -341,7 +342,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **The Normal computer player** may now keep 36 fighting units instead of 26. With 26 it sat on supplies and oil it couldn't use and took over 40 minutes to finish off Easy.
 
-**Still to decide:** where the later buildings fit: airfield, hospital. The units that aren't in the battle yet have no oil price.
+**Still to decide:** where the hospital and the defences fit. The units that aren't in the battle yet have no oil price.
 
 ## Build range, mobile command post and radar
 
@@ -375,6 +376,20 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Room to drive:** the bay keeps 20 m open in front and 14 m behind. Without that, the computer built one facing its own command centre and tanks waited there for ever.
 - **A unit walled in by a new building can always drive out.** Before, an engineer could get stuck beside a finished building, and the computer stopped building for the rest of the battle.
 
+## Supply trucks that help the army
+
+**The owner asked for it (2026-12-25), and still has to choose what a truck may give.** Everything here is **Proposed**:
+- **A truck gives ammunition and repairs, to soldiers and vehicles on the ground.** Aircraft rearm at their bases, as decided. Soldiers aren't healed by it.
+- **Both come out of the load it carries, $450.** A full load of ammunition takes 10% of the unit's price, a full repair 20%, the same share as in the repair bay. So one load is about seven tanks rearmed, or not quite four repaired. That money never reaches the supply centre: helping the army is a real choice.
+- **Slower than the repair bay:** 160 seconds for a full repair instead of 40, one vehicle at a time, so the bay stays worth its $1,000.
+- **Never in a fight:** not until 5 seconds after the last shot or hit. Otherwise a tank beside a truck would never run out or wear down.
+- **Before, a truck gave soldiers ammunition for free,** even an empty one, or one that was fetching supplies. Now it needs a load, and one that fetches supplies keeps all of it.
+- **Following uses the guard order.** It drives 28 m behind the unit, 48 m in a fight, looks after everyone within 60 m of it, and drives up to whoever needs something once it is quiet. If that unit is lost it goes on with the next.
+- **An empty truck stops helping and says so.** Told to follow again, it fetches a load first. It doesn't do that by itself, because the way back is often dangerous.
+- **The computer doesn't send trucks with its army.** Tried: one loaded truck behind each attack, and a new one bought to fetch supplies. In 12 battles of Normal against Normal the side that did it won none, lost 3 and drew 9. In 6 of Hard against Hard it won 1, lost 4 and drew 1. Its attacks rarely stand still, so the truck gave almost nothing and was usually lost. Its units do use a truck that happens to stand near them.
+
+In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehicles are [a job of their own](https://github.com/Fishy-Games/Generals/issues/91).
+
 ## The research centre
 
 **Decided by the owner (2026-12-25):** a building for research, with three fence upgrades and three armour upgrades each for vehicles, infantry and aircraft. Engineers will build fences. Watch towers get machine guns first, then rockets.
@@ -401,8 +416,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, a base radar and its drone, mobile command posts, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** pinning, upgrades for single units, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
+- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, medics and a field hospital, a base radar and its drone, an airfield and its planes, a research centre, mobile command posts, supply trucks that follow the army, soldiers in carriers, patrol, circle, guard, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is not:** pinning, upgrades for single units except the rockets of the rifle squads, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
@@ -438,6 +453,20 @@ In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/gam
 - **Proposed:** a standing vehicle turns its front to what it fights. Otherwise every fight would need the player to turn tanks by hand.
 - **Proposed:** the Javelin and the Kornet both come down on the roof. The real Kornet flies straight. With only the Javelin doing it, Russia's anti-tank team would do less than half the damage from the front. `top` in `data.js` turns it off.
 - **Not yet:** a hit on the tracks stopping a tank, and the half damage for pinned soldiers.
+
+## Rockets for rifle squads
+
+In the battle since 2026-12-25. The code is in `core/game/kit.js`, and `tools/rockets.mjs` tests it.
+
+- **Decided by the owner:** the squad leader and one more man carry a launcher, once the player has paid for it. The Rangers use their light launcher, the Motor Riflemen the RPG-7.
+- **Decided by the owner: unlocked once at the barracks, then every squad needs its own upgrade.** Otherwise nobody would pick a Javelin team. A new squad always comes without rockets.
+- **Proposed: $400 and 20 seconds to unlock, then $250 and 10 seconds for each squad.** A rifle squad with rockets costs $550, a Javelin team $500, and the team hits harder and from more than twice as far away. The test fails if the squad ever becomes the cheaper one. A squad can buy them anywhere on the map, and goes on fighting while it waits.
+- **The computer player** gives rockets to about half of its squads.
+- **Proposed: two rockets for each launcher.** The numbers had one rocket and a reload of 20 seconds, but with one rocket there is nothing to reload.
+- **Proposed: never at soldiers.** The rifles do that better, and a squad has only four rockets.
+- **A launcher is never lost while two men live.** Whoever is left picks it up.
+- **Drawn only once it is bought:** the soldiers with a launcher are made while the barracks works on the upgrade, so a battle without it gets no heavier. A squad shows launchers only when it has its own.
+- **Next:** the other upgrades in the wiki, one at a time. A weapon in `data.js` with `needs` waits for the upgrade of that name.
 
 ## Planes, passengers and standing orders
 
@@ -475,7 +504,32 @@ In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `t
 - **Sight goes as far as a unit's own weapons reach,** and no further than before. At 400 m, defenders saw attackers so early that battles between two computer players often didn't end.
 - **Longer ranges were tried and dropped.** With missiles at 390 to 480 m, whoever defended nearly always held, and battles between two computer players stopped ending. With these ranges Hard beats Normal in 8 of 10 battles and Normal beats Easy in 9 of 10. The rest were undecided after 40 minutes. Before, both won all 10.
 - **The computer player** moves up when it is hit from further away than it can reach, by giving an order as a person would.
-- **Not yet:** rockets that don't steer, blasts that hurt what stands beside the target, and firing at a place instead of a unit.
+- **Rockets don't steer.** They fly and drop like a shell. Only rifle squads fire them so far. See [Rockets for rifle squads](#rockets-for-rifle-squads).
+- **Not yet:** blasts that hurt what stands beside the target, and firing at a place instead of a unit.
+
+## Flame, heat, vapour and flares
+
+In the battle since 2026-12-25. The code is in `core/game/heat.js`, and `tools/heat.mjs` tests it. All of it is Proposed, and all of it is only for show: it never changes a battle.
+
+- **Afterburner:** a jet burns at take-off, in the climb, and while it fights another aircraft. In quiet flight its nozzles only glow.
+- **Hot air** bends what is behind it, at every engine that runs, up to 100 m from the camera. The computer version only: a phone would have to draw the picture twice.
+- **Vapour:** white lines from a jet's wing tips and mist over its wings, in tight turns only. They are never thinner than about a pixel, so the command view shows them.
+- **The Tu-95 smokes** at take-off, as the real one does.
+- **Flares** go out once for each missile, about 1.3 seconds before it arrives. They don't draw it away: [a helicopter's rules](assets/russia/ka-52/RULES.md) propose that a flare fools one missile, and that would change the balance.
+- **Cost:** flame and hot air are worked out new for each picture, so nothing piles up. With 12 jets and 28 helicopters in view it takes under 1 ms of a frame, and 5 draw calls at most, however many aircraft there are.
+- **A new aircraft** needs one line in `HOT`: where its exhausts are.
+
+## Hands in first person
+
+In the unit viewer since 2026-12-25. The owner asked for shooting, reloading and aiming down sights to be animated. How they look is Proposed.
+
+- **`core/soldier.js` has the movements, `core/first-person.js` uses them.** The second file picks the movement, moves the eye to the sights, and adds the flash, the empty cases and the kick. It knows no keys and no screen, so the battle can use it as it is.
+- **The hands have fingers now.** The left hand opens, closes round the magazine and closes round the handguard again. The right hand has a trigger finger. That added 5 bones to every soldier, 26 in all.
+- **How a weapon works is written beside its drawing:** `rifle.works` in `core/kit-usa.js` and `core/kit-russia.js`. It says how it is reloaded, where its magazine, bolt and handle are, what cases it throws and which sounds it has. A weapon without it keeps the older, simpler reload.
+- **The rifle comes up in front of the face to reload,** as soldiers are taught, and the view dips towards it. Otherwise the player would see nothing of it.
+- **It turns with the view:** the upper body leans, so the sights always point where the player looks.
+- **Sounds:** the viewer plays each weapon's own shot, magazine and bolt from the soundboard, at the right moment. The best one there is used.
+- **Not yet:** machine guns, sniper rifles and rockets, walking while doing it, and any of it in a battle.
 
 ## One set of numbers
 

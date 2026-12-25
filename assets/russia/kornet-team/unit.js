@@ -11,7 +11,7 @@ export const meta={
   squad:3,roles:['gunner','rifleman','rifleman'],launcher:'always',contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://wikipedia.com/wiki/AT-14', 'https://esp.fsvts.gov.ru/catalog/973.en.html', 'https://rostec.ru/en/directions/weapons/products-projects/ak-12-ak-15-ak-19-assault-rifles/'],
-  known:['Fingers do not move on their own; each hand moves as one piece', 'Kit is generic rather than exact brands', 'The stand unfolds from nothing as the missile is set down; it is not shown folded on the back', 'The launch tube stays on the stand after firing']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip', 'Kit is generic rather than exact brands', 'The stand unfolds from nothing as the missile is set down; it is not shown folded on the back', 'The launch tube stays on the stand after firing']
 };
 const {glove,boot,sole,hard}=CLOTH_RUSSIA;
 const head=[[K.face,'head'],[K.helmet,'headKit']],body=[[uniform,'uniform'],[boots(boot,sole),'boots'],[K.legKit,'legKit'],[K.belt,'belt'],[K.vest,'kit'],[K.elbows,'uniform'],[K.sling,'sling'],[gloves(glove,hard),'hands']];

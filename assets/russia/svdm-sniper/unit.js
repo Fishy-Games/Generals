@@ -11,7 +11,7 @@ export const meta={
   squad:1,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://modernfirearms.net/en/sniper-rifles/russia-sniper-rifles/dragunov-svd-e/', 'https://www.globalmilitary.net/firearms/svd-dragunov'],
-  known:['Fingers do not move on their own; each hand moves as one piece', 'Kit is generic rather than exact brands', 'The bipod is folded and does not open yet', 'Camouflage strips do not swing']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip', 'Kit is generic rather than exact brands', 'The bipod is folded and does not open yet', 'Camouflage strips do not swing']
 };
 const {glove,boot,sole,hard}=CLOTH_RUSSIA;
 export const build=dress({meta,rifle:K.svdm,magazine:K.svdmMag,muzzle:[.910,0,0],sight:[-.120,.074,0],patch:()=>flagRussia(.074,.048),

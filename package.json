@@ -10,6 +10,7 @@
     "sources": "node tools/sources.mjs",
     "play": "node tools/play.mjs",
     "tune": "node tools/tune.mjs",
+    "sounds": "node tools/sounds.mjs",
     "tidy": "node tools/tidy.mjs",
     "pictures": "node tools/pictures.mjs",
     "shot": "node tools/screenshot.mjs",

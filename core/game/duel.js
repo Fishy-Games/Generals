@@ -8,7 +8,15 @@ export const fight = (w, target, by) => {
   const damage = (w.damage[target.armour] || 0) * headOn(w, by, target);
   if (!damage) return null;
   const shots = Math.ceil(target.health / damage);
-  const all = shots / (target.house ? 1 : HIT.still) - 1,
+  // several launchers fire one after another and then load together
+  const fired = shots / (target.house ? 1 : HIT.still);
+  if (w.by > 1)
+    return {
+      shots,
+      seconds: (Math.ceil(fired / w.by) - 1) * w.reload + (shots > 1 ? w.pause || 0 : 0),
+      dry: fired > w.by * w.carried, // it has too few on board
+    };
+  const all = fired - 1,
     clip = w.ready ? Math.ceil(w.ready / (w.rounds || 1)) : Infinity;
   return { shots, seconds: all * w.reload + Math.floor(all / clip) * Math.max(0, (w.change || 0) - w.reload) };
 };
@@ -34,7 +42,15 @@ export function made(id, n) {
     radius: n.keys === 'infantry' ? 2.6 : n.keys === 'vehicle' ? 3.4 : 9,
     house: n.keys ? null : [20, 18],
   };
-  return { ...T, ...n, ids: [id, id], weapons: (n.weapons || []).filter(w => w.on !== false && w.kind !== 'flare') };
+  // a weapon that has to be bought counts as bought
+  return {
+    ...T,
+    ...n,
+    ids: [id, id],
+    weapons: (n.weapons || [])
+      .filter(w => w.on !== false && w.kind !== 'flare')
+      .map(w => (w.needs ? { ...w, needs: '' } : w)),
+  };
 }
 const chance = seed => {
   let a = seed;

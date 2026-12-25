@@ -26,7 +26,7 @@ An RTS with one map, two factions (USA and Russia) and 1v1 multiplayer, up to **
 
 ## Hard rules
 
-1. **Units are built in code. Buildings are built in code or made from model files.** No other downloaded models, textures, photos or sounds, with five exceptions: textures on buildings (rule 5), [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
+1. **Units are built in code. Buildings are built in code or made from model files.** Sounds may be downloaded: see [Sound](#sound). No other downloaded models, textures or photos, with five exceptions: textures on buildings (rule 5), [Buildings from model files](#buildings-from-model-files), for the map only, [Generated props](#generated-props) and [Free map assets](#free-map-assets), and AI-made pictures for the menus and interface, with a record in `assets/ui/ui.json`.
 2. **Original work only.** Never copy models, names, logos, art, sounds or interface from Command & Conquer or any other game. Real vehicles are fine, built from public reference.
 3. **1 unit = 1 metre.** +x is forward, +y is up, +z is the unit's right. Ground units stand on y = 0, centred on the origin.
 4. **Real dimensions.** Put published sizes and at least two full source addresses in `meta`. Width, hull length and overall length must be within 3%, and a tank's turret roof within 0.1 m.
@@ -112,6 +112,20 @@ Ground, plants, walls and street clutter on the map may use free textures and mo
 - **No logos, brands or readable lettering.** Paint them out.
 - **Made for a browser.** Textures up to 2048 × 2048, or 4096 for a sheet many things share. Reduce models, give them lighter versions for distance, and supply a smaller set for phones.
 - **Same map for both players.** Placement uses a seeded generator, never `Math.random`, and heights come from `core/map/land.js`, `core/map/la/land.js` for Los Angeles, or `core/map/river/land.js` for Dry River.
+
+## Sound
+
+Decided by the owner on 2026-12-25. This is a starting point, to be refined.
+
+- **Any free sound may be used.** Free means that its licence lets us share the file in this public repo and use it in a game. Never a sound from another game, a film or a show, even if a website calls it free.
+- **Accurate and true to the real thing:** the equipment, the vehicle, the bullet and the ammunition. An Abrams has the whine of its turbine, a T-90M its diesel. An M4 doesn't sound like an AK-12. If there is no free recording of the real one, use its nearest real relative and say so in the unit's `RULES.md`.
+- **From the command view,** single units are quiet and stand out less.
+- **In first person the player hears everything his unit does.**
+  - Weapons: every shot, and every step of the reload, such as magazine out, magazine in, bolt, belt or shell.
+  - Vehicles: getting in, switching on, the engine starting, idling, speeding up and slowing down.
+  - Jets: the engines too, with a sound of its own for the afterburner and for the flares.
+- **Keep the record.** `assets/sound/sources.json` has the name, page address, author, licence and what was changed for each file. If a licence asks for credit, the game shows it.
+- **Credit-required licences are approved** (owner, 2026-12-25): audio that requires crediting the source, such as CC BY, may be used. The credit lives in `assets/sound/sources.json` and the game shows it. Non-commercial, share-alike and no-derivatives licences are not approved.
 
 ## Files
 
@@ -261,7 +275,7 @@ Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-G
     git worktree remove ../generals-123  # after the merge
 
 **Before you open a pull request**
-1. Bring in the latest main. Never merge `assets/index.js`, the tables in `README.md`, `ASSETS.md`, `CATALOGUE.md`, `wiki/units.json` or `core/map/river/grid.js` by hand: take main's copy, then run `npm run sources` and `npm run paths`.
+1. Bring in the latest main. Never merge `assets/index.js`, the tables in `UNITS.md`, `ASSETS.md`, `CATALOGUE.md`, `wiki/units.json` or `core/map/river/grid.js` by hand: take main's copy, then run `npm run sources` and `npm run paths`.
 2. `npm run tidy` lays out the code in `core/game/` and `wiki/`, so two people rarely change the same line. Don't lay it out by hand. If a merge clashes only over layout, run it on both sides first.
 3. `npm run check` and `npm run play` must pass. The second one opens the game in a real browser and starts a battle.
 4. If players can see the change, play it for five minutes at computer and phone size, and put a picture in the pull request.
@@ -277,7 +291,7 @@ Every idea and every job is its own [issue on GitHub](https://github.com/Fishy-G
 1. Branch: `unit/<unit-id>`.
 2. Collect published dimensions and reference for every side. Note where sources disagree.
 3. Build large to small: silhouette, main plates, running gear, weapons, optics, then fittings. Look at renders after each stage.
-4. Write `RULES.md` and add the unit's numbers to `core/game/data.js`. Give its `meta` a `what` and a `place`, or a `twin`, as explained in `tools/lists.mjs`. Then `npm run sources` adds it to the list of units and the README.
+4. Write `RULES.md` and add the unit's numbers to `core/game/data.js`. Give its `meta` a `what` and a `place`, or a `twin`, as explained in `tools/lists.mjs`. Then `npm run sources` adds it to the list of units and to `UNITS.md`.
 5. Run these. `npm install` and `npx playwright install chromium` are needed once.
    - `npm run shot -- <unit-id>` takes the standard renders
    - `npm run check` and `npm run play` must pass

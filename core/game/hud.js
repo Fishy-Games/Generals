@@ -6,8 +6,10 @@ import { alive, visible, men } from './match.js';
 import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
 import { least, has } from './ammo.js';
+import { locked } from './kit.js';
 import { riders } from './cabin.js';
 import { patients } from './heal.js';
+import { loaded } from './aid.js';
 import { reach as range, away } from './ballistics.js';
 import { CLEAR, MONEY } from './rules.js';
 const ss = (a, b, x) => {
@@ -140,7 +142,14 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         const near =
           !s.sel &&
           !T.house &&
-          made.find(o => !o.sel && o.T === T && o.u.side === u.side && Math.hypot(o.x - s.x, o.y - s.y) < 24 * k);
+          made.find(
+            o =>
+              !o.sel &&
+              o.T === T &&
+              o.u.side === u.side &&
+              (foe || armed(o.u) === armed(u)) &&
+              Math.hypot(o.x - s.x, o.y - s.y) < 24 * k,
+          );
         if (near) {
           near.n++;
           continue;
@@ -161,12 +170,19 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       if (match.t - u.healed < 0.6 || (!foe && u.type === 'hospital' && patients(match, u).length))
         cross(g, s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 12, y + 1, 7);
       if (empty || fed) round(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + 11, y, 1, fed);
+      if (own && armed(u)) rocket(s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 12, y, 1);
       if (own && (s.sel || fed)) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
-      const hp = u.health / T.health;
-      if (!s.sel && !fed && hp > 0.995 && (!foe || T.house)) continue;
+      const hp = u.health / T.health,
+        aid = !foe && helping(match, u);
+      if (aid) spanner(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + (empty || fed ? 27 : 13), y, 1);
+      if (!foe && u.type === 'truck' && (s.sel || aid)) {
+        const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
+        stores(s.x - b / 2, y, b, u);
+      }
+      if (!s.sel && !fed && !aid && hp > 0.995 && (!foe || T.house)) continue;
       const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
       bar(s.x - b / 2, y, b, hp, T.men, men(u), foe);
     }
@@ -193,6 +209,12 @@ export function makeHud({ sheet, mini, army, ground, point }) {
           fed = filling(u);
         if (s.sel || fed) stores(s.x - 13 * k, s.y + 3 * k, 26 * k, u);
         if (fed || low(u)) round(s.x - 19 * k, s.y - 9 * k, k, fed);
+        if (armed(u)) rocket(s.x + 20 * k, s.y + (s.n > 1 ? 12 : -9) * k, k);
+      }
+      if (!foe && !T.house) {
+        const aid = helping(match, s.u);
+        if (s.u.type === 'truck' && (s.sel || aid)) stores(s.x - 13 * k, s.y + 3 * k, 26 * k, s.u);
+        if (aid) spanner(s.x + 21 * k, s.y - 10 * k, k);
       }
       if (s.n > 1) {
         g.font = '600 16px "Barlow Condensed","Arial Narrow",sans-serif';
@@ -252,14 +274,38 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     }
   }
   // ammunition: a line under the health, and a round beside a unit that has an empty weapon
-  const low = u => spec(u).weapons.some((w, i) => !has(u, i)),
+  const low = u => spec(u).weapons.some((w, i) => !has(u, i) && !locked(u, w)),
     filling = u => u.fed || (u.order.kind === 'rearm' && u.order.phase === 'fill');
   const stores = (x, y, w, u) => {
     g.fillStyle = '#14110dd0';
     g.fillRect(x - 1, y + 5, w + 2, 4);
     g.fillStyle = '#e9c48c';
-    g.fillRect(x, y + 5, w * least(u), 3);
+    g.fillRect(x, y + 5, w * (u.type === 'truck' ? loaded(u) : least(u)), 3);
   };
+  // a spanner: a truck that is helping, and the vehicle it repairs
+  const helping = (m, u) => m.t - Math.max(u.helped ?? -99, u.mended ?? -99) < 1;
+  function spanner(x, y, k) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(Math.PI / 4);
+    g.scale(k, k);
+    g.beginPath();
+    g.moveTo(-1.8, 9);
+    g.lineTo(-1.8, -1.5);
+    g.arc(0, -5, 4.6, 2.2, 4.1);
+    g.lineTo(-1.7, -4.5);
+    g.lineTo(1.7, -4.5);
+    g.arc(0, -5, 4.6, 5.3, 7.2);
+    g.lineTo(1.8, 9);
+    g.closePath();
+    g.lineJoin = 'round';
+    g.lineWidth = 3;
+    g.strokeStyle = '#14110de0';
+    g.stroke();
+    g.fillStyle = '#c8e08a';
+    g.fill();
+    g.restore();
+  }
   function round(x, y, k, full) {
     g.beginPath();
     g.moveTo(x - 3 * k, y + 7 * k);
@@ -273,6 +319,35 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     g.stroke();
     g.fillStyle = full ? '#e9c48c' : '#ff8d78';
     g.fill();
+  }
+  // a squad with launchers of its own: a small rocket on the other side of its health, so it can be told from the rest
+  const armed = u => spec(u).weapons.some(w => w.needs && !locked(u, w));
+  function rocket(x, y, k) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(0.6);
+    g.beginPath();
+    for (const [a, b] of [
+      [0, -12],
+      [3, -7],
+      [3, -4],
+      [1.5, -2],
+      [1.5, 6],
+      [3.6, 10],
+      [-3.6, 10],
+      [-1.5, 6],
+      [-1.5, -2],
+      [-3, -4],
+      [-3, -7],
+    ])
+      g.lineTo(a * k, b * k);
+    g.closePath();
+    g.lineWidth = 3;
+    g.strokeStyle = '#14110de0';
+    g.stroke();
+    g.fillStyle = '#ffe3b0';
+    g.fill();
+    g.restore();
   }
   const say = (s, x, y, size, colour = '#fff') => {
     g.font = `600 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;
@@ -376,8 +451,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     } else if (o.kind === 'circle') dash(C, around(o.cx, o.cz, o.r), true, c, 1.5);
     else if (o.kind === 'guard') {
       dash(C, around(o.cx, o.cz, 14), true, c, 1.5);
-    } else if (o.kind === 'board') {
-      const v = match.byId.get(o.target);
+    } else if (o.kind === 'board' || o.kind === 'follow') {
+      const v = match.byId.get(o.target ?? o.of);
       if (v)
         dash(
           C,

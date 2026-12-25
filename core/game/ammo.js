@@ -1,21 +1,21 @@
 // Ammunition: what every unit has left, where it gets more, and helicopters landing to rearm. Only numbers, no drawing. match.js runs it.
 // left: all that is on board. clip: how much of that is ready to fire. One number for each weapon, for each man in a squad
-import { spec, REARM, DT } from './rules.js';
+import { spec, REARM, AID, DT } from './rules.js';
 import { alive, give, wrap } from './match.js';
 import { at, edge, done } from './base.js';
+import { total, loads } from './kit.js';
 import { on, quiet, HELISPOT } from './planes.js';
+import { gives, ready as stocked, beside, charge } from './aid.js';
 const { hypot, floor, min, max, cos, sin, sign, abs } = Math;
 const REACH = 20; // metres from a supply point or a building within which a unit gets ammunition
-const TRUCK = 14; // the same from a supply truck
 const CLIMB = 7; // metres a second, up and down
 const WAIT = 36; // how far from the pad helicopters hover
 const air = u => spec(u).move === 'air',
-  all = w => w.carried ?? Infinity,
-  ready = (w, left) => min(w.ready ?? Infinity, floor(left));
+  ready = (w, left) => min(loads(w), floor(left));
 export function stock(u) {
   const W = spec(u).weapons;
-  u.left = W.map(all);
-  u.clip = W.map(w => ready(w, all(w)));
+  u.left = W.map(w => total(u, w));
+  u.clip = W.map(w => ready(w, total(u, w)));
   u.arms = W.map(w => w.name);
 }
 // the numbers were changed in the middle of a battle. Whoever was full stays full
@@ -24,7 +24,7 @@ export function restock(u, was) {
     at = W.map(w => u.arms.indexOf(w.name)),
     left = W.map((w, i) => {
       const k = at[i];
-      return k < 0 || u.left[k] >= (was[k]?.carried ?? Infinity) ? all(w) : min(all(w), u.left[k]);
+      return k < 0 || u.left[k] >= total(u, was[k] || {}) ? total(u, w) : min(total(u, w), u.left[k]);
     });
   u.clip = W.map((w, i) => (at[i] < 0 ? ready(w, left[i]) : min(ready(w, left[i]), max(u.clip[at[i]], 0))));
   u.cool = W.map((w, i) => (at[i] < 0 ? 0 : min(u.cool[at[i]], max(w.reload, w.change || 0))));
@@ -32,10 +32,11 @@ export function restock(u, was) {
   u.arms = W.map(w => w.name);
 }
 export const has = (u, i) => u.left[i] >= 1;
-export const full = u => spec(u).weapons.every((w, i) => u.left[i] >= all(w));
+export const full = u => spec(u).weapons.every((w, i) => u.left[i] >= total(u, w));
 export const spent = u => u.left.length > 0 && !u.left.some(n => n >= 1);
 // from 0 to 1, for the weapon that is closest to running out
-export const least = u => spec(u).weapons.reduce((n, w, i) => min(n, w.carried ? u.left[i] / w.carried : 1), 1);
+export const least = u =>
+  spec(u).weapons.reduce((n, w, i) => min(n, w.carried && total(u, w) ? u.left[i] / total(u, w) : 1), 1);
 // one shot, and a new magazine when that was the last of the old one. Returns how much of a full burst it was
 export function use(m, u, i) {
   const w = spec(u).weapons[i],
@@ -51,20 +52,27 @@ export function use(m, u, i) {
   return n / want;
 }
 export const loaded = (u, i) => u.clip[i] >= 1;
+// returns how much of a full load went in, from 0 to 1
 const fill = (u, time) => {
+  const W = spec(u).weapons.filter(w => w.carried && total(u, w)).length;
+  let part = 0;
   spec(u).weapons.forEach((w, i) => {
-    if (u.left[i] >= all(w)) return;
-    u.left[i] = min(all(w), u.left[i] + (w.carried * DT) / time);
-    if (all(w) - u.left[i] < 1e-6) u.left[i] = all(w);
+    const all = total(u, w);
+    if (u.left[i] >= all) return;
+    part += min(DT / time, 1 - u.left[i] / all) / W;
+    u.left[i] = min(all, u.left[i] + (all * DT) / time);
+    if (all - u.left[i] < 1e-6) u.left[i] = all;
     if (u.clip[i] < 1) u.clip[i] = ready(w, u.left[i]);
   });
+  return part;
 };
 const reloaded = u => {
   u.clip = spec(u).weapons.map((w, i) => ready(w, u.left[i]));
 };
 
-// ---------- on the ground. Soldiers: a barracks, or a supply truck that isn't busy. Vehicles: any supply point, or a supply centre
-const near = (u, h) => (h.type === 'truck' ? hypot(h.x - u.x, h.z - u.z) < TRUCK : edge(h, u.x, u.z) < REACH);
+// ---------- on the ground. Soldiers: a barracks. Vehicles: any supply point, or a supply centre.
+// Both: a supply truck with a load that isn't fetching supplies (aid.js)
+const near = (u, h) => (h.type === 'truck' ? beside(h, u) : edge(h, u.x, u.z) < REACH);
 function places(m, u) {
   const foot = spec(u).move === 'soldier',
     own = m.units.filter(
@@ -72,25 +80,24 @@ function places(m, u) {
         h.side === u.side &&
         alive(h) &&
         done(h) &&
-        (foot ? h.type === 'barracks' || (h.type === 'truck' && h !== u) : h.type === 'supply' || h.type === 'repair'),
+        (foot ? h.type === 'barracks' : h.type === 'supply' || h.type === 'repair'),
     );
   return foot ? own : [...own, ...m.sites.filter(s => s.kind === 'cache')];
 }
-const from = (u, h) => hypot(h.x - u.x, h.z - u.z) + (h.type === 'truck' && h.order.kind === 'gather' ? 1e6 : 0);
+const trucks = (m, u) => m.units.filter(t => t !== u && t.side === u.side && stocked(t));
+const from = (u, h) => hypot(h.x - u.x, h.z - u.z);
 const place = (m, u) =>
-  places(m, u)
-    .filter(h => from(u, h) < 1e6)
-    .sort((a, b) => from(u, a) - from(u, b) || (a.id ?? a.i) - (b.id ?? b.i))[0];
+  [...places(m, u), ...trucks(m, u)].sort((a, b) => from(u, a) - from(u, b) || (a.id ?? a.i) - (b.id ?? b.i))[0];
 // the order to go and get more. Side by side at the back, clear of the lane and the doors
 export function fetch(m, u) {
   const was = u.order.keep || (['patrol', 'circle', 'guard'].includes(u.order.kind) ? u.order : undefined),
     h = place(m, u);
   if (!h) return false;
   const who = spec(u).move,
-    wide = { barracks: 19.6, supply: 19.2, repair: 16.8 }[h.type] || 15.1,
+    wide = { barracks: 19.6, supply: 19.2, repair: 16.8, truck: who === 'soldier' ? 14 : 20 }[h.type] || 15.1,
     [x, z] =
       h.type === 'truck'
-        ? [h.x - 7 * cos(h.turn + u.id), h.z + 7 * sin(h.turn + u.id)]
+        ? [h.x - (wide / 2) * cos(h.turn + u.id), h.z + (wide / 2) * sin(h.turn + u.id)]
         : at(h, ((u.id % 5) - 2) * 8, -(wide / 2 + 7 + (floor(u.id / 5) % 2) * 7));
   const [a, b] = m.nav.near(who, x, z, u.x, u.z);
   give(m, u, { kind: 'rearm', x: a, z: b, ...(was ? { keep: was } : {}) });
@@ -101,7 +108,11 @@ export function supply(m, u) {
   if (!u.left.length || air(u)) return;
   const o = u.order;
   if ((m.tick + u.id) % 10 === 0) {
-    u.fed = !full(u) && u.speed < 0.2 && places(m, u).some(h => near(u, h));
+    const wants = !full(u) && u.speed < 0.2,
+      free = wants && places(m, u).some(h => near(u, h));
+    // what a building gives is free. What a truck gives comes out of its load
+    u.giver = wants && !free ? trucks(m, u).find(t => gives(m, t, u))?.id || 0 : 0;
+    u.fed = free || !!u.giver;
     if (o.kind === 'rearm') {
       if (full(u)) {
         give(m, u, o.keep || { kind: 'idle' });
@@ -115,7 +126,13 @@ export function supply(m, u) {
       u.fed = false;
       return;
     }
-    fill(u, spec(u).move === 'soldier' ? REARM.infantry : REARM.vehicle);
+    const t = u.giver && m.byId.get(u.giver);
+    if (u.giver && !gives(m, t, u)) {
+      u.fed = false;
+      return;
+    }
+    const part = fill(u, spec(u).move === 'soldier' ? REARM.infantry : REARM.vehicle);
+    if (t) charge(m, t, spec(u).cost * AID.rearm * part);
     if (full(u)) reloaded(u);
   }
 }
@@ -242,7 +259,7 @@ export function pad(m, u) {
   o.t += DT;
   fill(u, REARM.helicopter);
   if (o.t < REARM.helicopter - 1e-6) return true;
-  u.left = T.weapons.map(all);
+  u.left = T.weapons.map(w => total(u, w));
   reloaded(u);
   m.events.push({ kind: 'full', id: u.id });
   if (strip) h.visitor = 0;

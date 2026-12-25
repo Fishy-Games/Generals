@@ -36,6 +36,8 @@ const ALL = Object.entries(U).map(([id, m]) => {
     };
   }),
   by = Object.fromEntries(ALL.map(u => [u.id, u]));
+// can this upgrade be bought in a battle today? Hangars belong to one airfield, so they aren't in UPGRADES
+const sold = (u, x) => Object.values(UPGRADES).some(b => b.name === x.name) || !!TYPES[u.key]?.makes?.includes('grow');
 const GROUP = u =>
     u.side === 'neutral'
       ? 'On the map'
@@ -120,13 +122,17 @@ function unitPage(u) {
   if (u.side !== 'neutral')
     h += `<dl class="big">${fact('Hitpoints', u.health?.toLocaleString('en'), s.men > 1 ? `${s.men} men, ${Math.round(s.health / s.men)} each` : own)}${fact('Armour', s.armour ? ARMOUR[s.armour].replace(/s$/, '') : '', 'Decides how much each weapon hurts it')}${fact('Speed', u.speed ? kmh(u.speed) : '', [ground ? `${kmh(u.speed * ROAD)} on a road` : own, find(/^(Top speed|Speed)$/) && `Its rules say: ${md(find(/^(Top speed|Speed)$/))}`].filter(Boolean).join('<br>'))}${fact('Sight', s.sight ? s.sight + ' m' : '', s.radar ? `Radar ${s.radar} m, for aircraft` : own)}${fact('Cost', u.cost ? price(u) : t ? 'Free' : '', own)}${fact('Time to make', u.time ? u.time + ' s' : '', own)}${t?.power ? fact('Power', (t.power > 0 ? '+' : '') + t.power, t.power > 0 ? 'Makes power' : 'Uses power') : ''}</dl>`;
   if (t?.good || t?.weak)
-    h += `<h2>Good and bad at</h2><p>${t.good ? `<b>Good against:</b> ${esc(t.good.toLowerCase())}. ` : ''}${t.weak ? `<b>Weak against:</b> ${esc(t.weak.replace(/^./, c => c.toLowerCase()))}.` : ''}</p>`;
+    h += `<h2>Good and bad at</h2><p>${t.good ? `<b>Good ${t.works ? 'at' : 'against'}:</b> ${esc(t.good.replace(/^./, c => c.toLowerCase()))}. ` : ''}${t.weak ? `<b>Weak against:</b> ${esc(t.weak.replace(/^./, c => c.toLowerCase()))}.` : ''}</p>`;
+  if (u.key === 'truck')
+    h += '<p><a href="#/trucks">How a truck follows your army, rearms it and repairs vehicles</a></p>';
   if (arms.length)
     h += `<h2>Weapons</h2><p>Damage is what one hit takes off each kind of target. A dash means it can't fire at it.</p>${table(
       ['Weapon', 'In the battle', 'Range', 'Reload', 'Shots a minute', 'Shot flies at', ...Object.values(ARMOUR)],
       arms.map(w => [
         `<b>${w.name}</b>`,
-        t && w.on !== false ? '<b class="now">Yes</b>' : '<b class="plan">Not yet</b>',
+        t && w.on !== false
+          ? `<b class="now">${w.needs ? `Once you buy “${UPGRADES[w.needs].name}”` : 'Yes'}</b>`
+          : '<b class="plan">Not yet</b>',
         w.range + ' m',
         w.reload + ' s',
         Math.round(600 / w.reload) / 10,
@@ -141,7 +147,7 @@ function unitPage(u) {
             ['Weapon', 'Carries', 'Ready to fire', 'In one burst', 'Reload', 'Changing magazine'],
             arms.map(w => [
               `<b>${w.name}</b>`,
-              w.carried?.toLocaleString('en') ?? 'No limit',
+              (w.carried?.toLocaleString('en') ?? 'No limit') + (w.by ? `, by ${w.by} of the squad` : ''),
               w.ready?.toLocaleString('en') ?? '–',
               w.rounds || 1,
               w.reload + ' s',
@@ -155,7 +161,7 @@ function unitPage(u) {
                 .join('')}</ul>`
             : '')
         : ''
-    }${s.refill ? `<p><b>Getting more:</b> ${esc(s.refill)}.</p>` : ''}`;
+    }${s.refill ? `<p>${/^Unarmed/.test(s.refill) ? '' : '<b>Getting more:</b> '}${esc(s.refill)}.</p>` : ''}`;
   if (s.heals || u.id.endsWith('-hospital'))
     h += `<h2>Healing</h2><p>${now(true)} ${s.heals ? `It heals a soldier squad within ${s.heals.reach} m while both stand still.` : 'It heals soldier squads and replaces their lost men.'} <a href="#/healing">How healing works</a></p>`;
   if (s.zones) {
@@ -182,7 +188,7 @@ function unitPage(u) {
               `<b>${n}</b>`,
               w,
               c ? money(c) : '–',
-              n === UPGRADES.flags.name
+              sold(u, { name: n })
                 ? '<b class="now">In the battle now</b>'
                 : d
                   ? '<b class="d">Decided</b>'
@@ -207,9 +213,11 @@ function unitPage(u) {
             b = best(x, t);
           return [
             esc(x.name[u.side === 'usa' ? 1 : 0]),
-            a ? `${a.f.shots === 1 ? 'The first hit' : `${secs(a.f.seconds)}, ${a.f.shots} hits`}` : "Can't hurt it",
-            a ? a.w.name : '–',
-            b ? (b.f.shots === 1 ? 'The first hit' : secs(b.f.seconds)) : "Can't hurt it",
+            a
+              ? `${a.f.dry ? `Not alone. It takes ${a.f.shots} hits, more than it carries` : a.f.shots === 1 ? 'The first hit' : `${secs(a.f.seconds)}, ${a.f.shots} hits`}`
+              : "Can't hurt it",
+            a ? a.w.name + (a.w.needs ? ', once bought' : '') : '–',
+            b ? (b.f.dry ? 'Not alone' : b.f.shots === 1 ? 'The first hit' : secs(b.f.seconds)) : "Can't hurt it",
           ];
         }),
     )}`;
@@ -241,7 +249,14 @@ function unitPage(u) {
     ]
       .filter(Boolean)
       .join(', ');
-  h += `<h2>The model</h2>${dims ? `<p>${dims}.</p>` : ''}${u.known.length ? `<p>What is simplified or missing:</p><ul>${u.known.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}${u.sources.length ? `<p>Sources: ${u.sources.map((x, i) => `<a href="${esc(x)}">${i + 1}</a>`).join(', ')}</p>` : ''}`;
+  h += `<h2>The model</h2>${dims ? `<p>${dims}.</p>` : ''}${
+    u.versions
+      ? `<p>The <a href="index.html#${u.id}">unit viewer</a> can also show it ${u.versions
+          .map(v => v.toLowerCase())
+          .join(', ')
+          .replace(/, ([^,]*)$/, ' and $1')}. Not in the battle yet.</p>`
+      : ''
+  }${u.known.length ? `<p>What is simplified or missing:</p><ul>${u.known.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}${u.sources.length ? `<p>Sources: ${u.sources.map((x, i) => `<a href="${esc(x)}">${i + 1}</a>`).join(', ')}</p>` : ''}`;
   return h;
 }
 const COLS = [
@@ -507,9 +522,7 @@ function route() {
       f.innerHTML = table(
         ['Upgrade', 'For', 'What it does', 'Price', 'State'],
         ALL.flatMap(u =>
-          (u.s.upgrades || [])
-            .filter(x => x.name !== UPGRADES.flags.name)
-            .map(x => [x.name, u, x.what, x.price, x.decided]),
+          (u.s.upgrades || []).filter(x => !sold(u, x)).map(x => [x.name, u, x.what, x.price, x.decided]),
         ).map(([n, u, w, c, d]) => [
           `<b>${n}</b>`,
           link(u),

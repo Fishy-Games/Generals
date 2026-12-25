@@ -360,6 +360,7 @@ const WHAT = {
   bullet: 'bullet',
   burst: 'round',
   missile: 'missile',
+  rocket: 'rocket',
   bomb: 'bomb',
   charge: 'charge',
   flare: 'flare',
@@ -404,7 +405,7 @@ function unitPage(id) {
       .map(([a, n]) => field(`${p}/damage/${a}`, [...DAMAGE.slice(0, 5), ''], n))
       .join('')}</div>
     <h4>Ammunition</h4><div class="grid">${
-      ['carried', 'ready', 'rounds', 'change']
+      ['by', 'pause', 'carried', 'ready', 'rounds', 'change']
         .filter(k => w[k] !== undefined)
         .map(k => field(`${p}/${k}`, WEAPON[k]))
         .join('') || '<p>No limit</p>'
@@ -413,7 +414,7 @@ function unitPage(id) {
           .join('')}`
       : ''
   }
-  ${u.weapons?.length ? `<div class="fight"><h2>Test a fight</h2><p>Runs 60 fights with the battle's own rules on an open field, starting 500 m apart.</p><div class="row"><label>${esc(INFO[id].name)}<input id="na" type="number" min="1" max="20" value="1"></label><label>Against<select id="foe">${group(side(id) === 'usa' ? 'russia' : 'usa')}${group(side(id))}</select></label><label>How many<input id="nb" type="number" min="1" max="20" value="1"></label><button class="main" id="go">Test</button><button id="every">Against everyone, for equal money</button></div><div id="out" class="res" aria-live="polite"></div></div>` : ''}
+  ${u.weapons?.length ? `<div class="fight"><h2>Test a fight</h2><p>Runs 60 fights with the battle's own rules on an open field, starting 500 m apart.${u.weapons.some(w => w.needs) ? ' Weapons that have to be bought count as bought.' : ''}</p><div class="row"><label>${esc(INFO[id].name)}<input id="na" type="number" min="1" max="20" value="1"></label><label>Against<select id="foe">${group(side(id) === 'usa' ? 'russia' : 'usa')}${group(side(id))}</select></label><label>How many<input id="nb" type="number" min="1" max="20" value="1"></label><button class="main" id="go">Test</button><button id="every">Against everyone, for equal money</button></div><div id="out" class="res" aria-live="polite"></div></div>` : ''}
   ${
     u.zones
       ? `<h2>Weak zones</h2><p>How many times the normal damage each part takes. A small part also has a chance to be hit. The big ones get the rest.</p><div class="grid">${u.zones

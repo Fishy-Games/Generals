@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the HEMTT, the USA's supply truck. Loading and unloading must agree with the [supply point](../../neutral/supply-point/RULES.md) and the [supply centre](../usa-supply-centre/RULES.md).
 
-**Status:** the model is waiting for approval. In the viewer the wheels roll and steer, the sides of the bed drop, and the load can be shown or taken away. It doesn't drive, carry or earn anything yet.
+**Status:** the model is waiting for approval. In the viewer the wheels roll and steer, the sides of the bed drop, and the load can be shown or taken away. In the battle it fetches supplies by itself and can follow the army. The player can't drive it yet.
 
 ## Unit
 
@@ -39,6 +39,24 @@ The numbers are the same for the Russian supply truck, so neither side earns fas
 | When the player drives | It loads and unloads the same way: stop in the right place and wait. It goes back to work by itself when the player zooms out | Proposed |
 | How it shows | The goods are on the bed when it is loaded, and the bed is bare when it isn't | Proposed |
 | Taken by the enemy | No. A load can't be stolen | Proposed |
+
+## Helping the army
+
+It can leave its round and go with the army instead. It works in the battle.
+
+| Rule | Value | State |
+|---|---|---|
+| How | Right click a friendly unit on the ground with the truck, or press Follow and pick one | Proposed |
+| Where it drives | 28 m behind that unit, 20 m further back while they fight. When it is quiet it drives up to whoever needs something within 60 m of the unit | Proposed |
+| When that unit is lost | It goes on with the nearest fighting unit within 150 m, or stops | Proposed |
+| Ammunition | For soldiers and ground vehicles within 14 m, as many as stand there. 10 seconds for soldiers, 40 for vehicles | Proposed |
+| Repairs | Ground vehicles within 14 m, one at a time, the worst first. 160 seconds for a full repair. The repair bay takes 40 | Proposed |
+| What it costs | It comes out of the load. A full load of ammunition takes 10 percent of the unit's price, a full repair 20 percent | Proposed |
+| In a fight | Nothing until 5 seconds after the last shot or hit. Truck and unit both stand still | Proposed |
+| When it is empty | It stops helping and the player is told. Told to follow again, it fetches a load first | Proposed |
+| Aircraft | Nothing. They rearm at their bases | Decided |
+| Healing soldiers | No | Proposed |
+| While it fetches supplies | It helps nobody, and brings the whole load home | Proposed |
 
 ## Weapons
 

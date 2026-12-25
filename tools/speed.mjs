@@ -23,7 +23,7 @@ const VIEWS={
 // measured on 25 December 2026. kinds: one unit of each side together, [its copy for the middle distance, its copy for far off, its draw calls]
 const TODAY={
   command:{main:1647054,shadow:1133816,shade:1332916,calls:355},
-  worst:{main:3858632,shadow:3220013,shade:3290313,calls:643},
+  worst:{main:3858632,shadow:3220013,shade:3290313,calls:644},
   kinds:{
     tank:[42289,9434,4],carrier:[44656,10121,10],air:[28208,7113,4],heli:[26847,6885,6],squad:[41945,6990,2],
     rocket:[25182,4198,4],jet:[31488,9335,32],giant:[50230,13489,42],engineer:[25176,4011,2],truck:[29555,7396,4],
