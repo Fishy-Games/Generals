@@ -3,6 +3,7 @@
 import { riverMatch } from '../core/game/river.js';
 import { step, spawn, alive } from '../core/game/match.js';
 import { LEVELS } from '../core/game/rules.js';
+import { at } from '../core/game/base.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { pathToFileURL } from 'node:url';
 
@@ -38,6 +39,21 @@ function off({ m, ai }, us, most) {
   return { t: Infinity, go: 0 };
 }
 
+// how many of each kind a computer player with a barracks and enough money trains in five minutes
+function trained(side, level) {
+  const { m, ai } = setup(side, level),
+    c = m.units.find(u => u.side === side && u.type === 'centre'),
+    n = t => m.units.filter(u => u.side === side && u.type === t).length;
+  spawn(m, { side, type: 'barracks', x: at(c, 0, 60)[0], z: at(c, 0, 60)[1], turn: c.turn });
+  while (m.t < 300) {
+    m.sides[side].money = 5000;
+    ai();
+    step(m);
+    m.events.length = 0;
+  }
+  return { squads: n('squad'), rockets: n('rocket') };
+}
+
 export function test(say = () => {}) {
   const er = [],
     ok = (c, m) => c || er.push(m),
@@ -63,6 +79,12 @@ export function test(say = () => {}) {
     const late = off(s, s.tanks(12), 900);
     say(`side ${side}: late in a battle 12 tanks go at ${(late.t / 60).toFixed(1)} minutes`);
     ok(late.go === 12 && Math.abs(late.t - 1800) < 30, `12 tanks go at ${(late.t / 60).toFixed(1)} minutes, not 30`);
+    // rifle squads do little against vehicles. Hard trains mostly anti-tank teams instead, the others mostly rifle squads
+    const hard = trained(side, 'hard'),
+      normal = trained(side, 'normal');
+    say(`side ${side}: Hard trains ${JSON.stringify(hard)}, Normal ${JSON.stringify(normal)}`);
+    ok(hard.squads && hard.rockets > hard.squads, `Hard trains ${JSON.stringify(hard)}`);
+    ok(normal.rockets && normal.squads > normal.rockets, `Normal trains ${JSON.stringify(normal)}`);
   }
   return er;
 }
