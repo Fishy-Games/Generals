@@ -33,6 +33,12 @@ export const boarders = (us, v) => {
   const work = spec(v).house ? !done(v) || v.health < spec(v).health : worn(v) || v.lamed;
   return us.filter(u => spec(u).move === 'soldier' && u !== v && !(work && u.type === 'engineer'));
 };
+// where they step out. A vehicle that has its back to a house puts them beside it, not inside. A building keeps the
+// ground at its own door open
+const foot = (m, v) => {
+  const p = behind(v);
+  return spec(v).house || m.nav.free('soldier', ...p) ? p : m.nav.near('soldier', ...p, v.x, v.z);
+};
 // orders. Returns true when it was one of these
 export function cabin(m, us, o) {
   if (o.kind === 'unload') {
@@ -174,7 +180,7 @@ export function doors(m, v) {
       v.riders = v.riders.filter(i => i !== u.id);
       u.in = 0;
       u.post = u.up = u.reach = u.hands = undefined;
-      [u.x, u.z] = behind(v);
+      [u.x, u.z] = foot(m, v);
       u.turn = wrap(v.turn + Math.PI);
     }
     return true;
@@ -186,7 +192,7 @@ export function doors(m, v) {
   }
   const b = u.boarding;
   b.t += DT;
-  [u.x, u.z] = behind(v);
+  [u.x, u.z] = foot(m, v);
   if (b.t < passing(u, v) - 1e-6) return true;
   u.boarding = null;
   v.passing = 0;

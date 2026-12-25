@@ -95,7 +95,7 @@ export function spill(m, v, f) {
     T = spec(v);
   if (!r) return;
   const small = f.w.kind === 'bullet' || f.w.kind === 'burst',
-    behind = T.open && abs(wrap(facing(f.by.x - v.x, f.by.z - v.z) - v.turn)) > (3 * PI) / 4,
+    behind = T.bareBack && abs(wrap(facing(f.by.x - v.x, f.by.z - v.z) - v.turn)) > (3 * PI) / 4,
     share = small ? (behind ? 1 : T.cover) : T.blast;
   wreck(m, r, (f.w.damage.foot || 0) * f.load * share * through(m, r), f.from, true);
 }

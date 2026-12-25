@@ -11,6 +11,7 @@ export const ARMOUR = {
 };
 export const KINDS = {
   shell: 'Shell',
+  grenade: 'Grenades',
   bullet: 'Bullets',
   burst: 'Cannon rounds',
   missile: 'Missile or rocket',
@@ -76,6 +77,12 @@ export const WEAPON = {
   ready: ['Ready to fire', '', 1, 20000, 1, 'In the magazine, on the belt or on the rails'],
   rounds: ['Rounds in each burst', '', 1, 200, 1, 'What one shot takes from the ammunition'],
   change: ['Changing magazine', 's', 0, 300, 0.5, 'When what is ready has been fired'],
+  least: ['Shortest range', 'm', 0, 4000, 5, 'Closer than this it is not fired'],
+  blast: ['Blast', 'm', 0, 50, 0.5, 'Also hurts enemy soldiers this close to where it lands'],
+  arc: ['Front gun, to each side', '°', 0, 180, 5, 'It fires by itself at soldiers this far from straight ahead'],
+  arcLeft: ['Front gun, to the left', '°', 0, 180, 5, 'When it turns less far to the left than to the right'],
+  shaky: ['Aims worse above', 'm/s', 0, 100, 1, 'Driving faster than this, it misses more'],
+  shake: ['Aim when driving fast', '×', 0.05, 1, 0.05, ''],
 };
 // for a unit that heals soldiers in the field: the heals entry in its numbers
 export const HEALS = {
@@ -168,6 +175,7 @@ export const LEVEL = {
   trucks: ['Trucks for each supply centre', '', 1, 10, 1],
   wells: ['Oil wells it goes for', '', 0, 6, 1],
   snipers: ['Snipers it keeps', '', 0, 20, 1],
+  scouts: ['Scout buggies it buys', '', 0, 6, 1],
   spare: ['Supplies it holds back', '$', 0, 1e5, 100],
 };
 export const KEYS = {

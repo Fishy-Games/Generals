@@ -24,6 +24,7 @@ import { earn } from './veterans.js';
 import { sites, hearSite } from './airsite.js';
 import { unseen, holds, hidden } from './sniper.js';
 import { note } from './history.js';
+import { frontGun } from './buggy.js';
 const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
@@ -215,13 +216,16 @@ function obey(m, o) {
     // they fire from where they stand, even when it is too far away. Only planes fly there
     const no = why => m.events.push({ kind: 'no', side: o.side, why }),
       go = us.filter(u => !spent(u) && best(u, t)),
-      far = go.filter(u => !spec(u).plane && gapTo(u, t) > reach(u, t)).length;
+      far = go.filter(u => !spec(u).plane && gapTo(u, t) > reach(u, t)).length,
+      close = go.filter(u => gapTo(u, t) < (best(u, t).least || 0)).length;
     for (const u of go) {
       give(m, u, { kind: 'attack', target: t.id });
       u.target = t.id;
     }
     if (us.every(u => spec(u).spy)) return; // a drone goes there to look
-    if (!go.length) no(us.every(spent) ? 'No ammunition left' : "They can't hurt that");
+    const dry = u => spent(u) || (spec(u).buggy && !has(u, 0)); // a front gun takes no orders
+    if (!go.length) no(us.every(dry) ? 'No ammunition left' : "They can't hurt that");
+    else if (close === go.length) no('Too close for grenades: move back');
     else if (go.every(u => !spec(u).plane && !sightline(m, u, t))) no('No clear line of fire from here');
     else if (far) no(far === go.length ? 'Too far: the shots fall short' : `Too far for ${far} of ${go.length}`);
     return;
@@ -268,7 +272,7 @@ export const best = (u, t) => {
   let b = null,
     s = 0;
   for (const [i, w] of spec(u).weapons.entries()) {
-    if (!has(u, i)) continue;
+    if (w.arc || !has(u, i)) continue; // a front gun takes no orders
     const d = harm(u, w, t) / w.reload;
     if (d > s * 1.0001 && d > 0) {
       if (!b || w.range >= b.range * 0.8 || d > s * 3) {
@@ -362,7 +366,8 @@ export function choose(m, u, may = () => true) {
     let s = 0;
     // a loaded rocket comes first, then the rifles go on until the launchers are loaded again
     for (const [i, w] of T.weapons.entries())
-      if (may(t, w) && harm(u, w, t) && d <= w.range * (u.reach || 1) && has(u, i))
+      // only what it can fire: not a front gun, which looks for its own soldiers, and not grenades from too close
+      if (!w.arc && d >= (w.least || 0) && may(t, w) && harm(u, w, t) && d <= w.range * (u.reach || 1) && has(u, i))
         s = max(
           s,
           (min(harm(u, w, t), t.health) / (ready && primed(u, i) ? w.pause || 1 : w.reload) / spec(t).health) * 100,
@@ -407,6 +412,7 @@ function shoot(m, u) {
   const want = t && alive(t) ? facing(t.x - u.x, t.z - u.z) : u.turn;
   if (T.turret) u.aim = ease(u.aim, want, T.turret * DT);
   else u.aim = u.turn;
+  if (T.buggy) frontGun(m, u);
   // whoever is healing somebody can't shoot
   if (!t || !alive(t) || u.healing || u.pinned || u.order.kind === 'retreat') return;
   const off = abs(wrap(want - (T.turret ? u.aim : u.turn)));
@@ -417,6 +423,7 @@ function shoot(m, u) {
     told = d > far && u.order.kind === 'attack' && u.order.target === t.id;
   let line = null;
   T.weapons.forEach((w, i) => {
+    if (w.arc || d < (w.least || 0)) return; // a front gun looks for its own soldiers
     if (u.cool[i] > 0 || !harm(u, w, t) || (d > w.range && !(told && w.range === far))) return;
     if (T.move === 'soldier' && ['missile', 'rocket'].includes(w.kind) && u.speed > 0.2) return;
     line ??= sightline(m, u, t);
@@ -587,7 +594,7 @@ function drive(m, u) {
       if (car) want = round(m, u, want, hypot(to[0] - u.x, to[1] - u.z));
       const off = abs(wrap(want - u.turn)); // the edge of a road isn't a line: the speed goes over from field to road in about 2 seconds
       if (car) u.firm = max(0, min(1, (u.firm || 0) + (m.nav.onRoad(u.x, u.z) ? DT : -DT) * 0.6));
-      go = T.speed * (car ? 1 + (ROAD - 1) * u.firm : 1) * (walk ? 1 : off > 1.1 ? 0 : max(0.15, cos(off)));
+      go = T.speed * (car ? 1 + (ROAD - 1) * u.firm : 1) * (walk ? 1 : off > 1.1 && !T.buggy ? 0 : max(0.15, cos(off)));
       if (last()) go = min(go, max(0.8, sqrt(2 * T.accel * 0.6 * d)));
       u.settle = undefined;
     }
@@ -603,8 +610,9 @@ function drive(m, u) {
     }
   }
   // standing still, a vehicle turns its front to what it is fighting: that is where its armour is
-  if (want === null && T.turret && t && alive(t) && u.settle === undefined) want = facing(t.x - u.x, t.z - u.z);
-  if (want === null && u.settle !== undefined) {
+  if (want === null && T.turret && !T.buggy && t && alive(t) && u.settle === undefined)
+    want = facing(t.x - u.x, t.z - u.z);
+  if (want === null && u.settle !== undefined && !T.buggy) {
     want = u.settle;
     if (abs(wrap(want - u.turn)) < 0.02) u.settle = undefined;
   }

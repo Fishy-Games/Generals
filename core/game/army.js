@@ -27,6 +27,7 @@ import { locked, carriers, primed } from './kit.js';
 import { harm } from './ballistics.js';
 import { load as loadLook } from './looks.js';
 import { gone as faded, dress } from './fade.js';
+import * as buggy from './buggy-view.js';
 const NEAR = 46,
   MID = 140,
   GONE = 420,
@@ -51,6 +52,7 @@ export const KINDS = [
   'mg',
   'carrier',
   'air',
+  'scout',
   'heliport',
   'heli',
   'repair',
@@ -73,6 +75,7 @@ export const MOST = {
   tank: [14000, 3600],
   carrier: [12000, 3200],
   air: [12000, 3200],
+  scout: [9000, 2600],
   heli: [14000, 3600],
   squad: [4200, 700],
   rocket: [4200, 700],
@@ -609,6 +612,10 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     } else {
       const u = unit.build();
       calm(u);
+      if (T.buggy) {
+        buggy.prepare(u);
+        Object.assign(K, buggy.parts(u));
+      }
       const ps = pieces(u, type);
       bricked(ps, u.bed);
       const all = ps.reduce((n, p) => n + tris(p.parts), 0);
@@ -1031,7 +1038,14 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         o.matrixWorld.copy(place);
         return o;
       });
-      c.begin(feel(all, l.m, K.crew.lane[1] + 3.2), Q.half[0] * 2, guest.type === 'tank' ? 1 : -1, due, short);
+      c.begin(
+        feel(all, l.m, K.crew.lane[1] + 3.2),
+        Q.half[0] * 2,
+        guest.type === 'tank' ? 1 : -1,
+        due,
+        short,
+        Q.half[1],
+      );
       if (away && left) c.jump(left);
     }
     if (!guest) c.guest = 0;
@@ -1502,7 +1516,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           t.bank = l.bank || 0;
           setMoving(f.moving, { ...t, pitch: l.pull || 0, roll: Math.max(-1, Math.min(1, l.roll || 0)), yaw: 0 });
         }
-        if (f.running?.wheels) roll(f.running, l.run, l.run);
+        if (T.buggy) buggy.pose(f, u, l, match, ground, dt);
+        else if (f.running?.wheels) roll(f.running, l.run, l.run);
         for (const r of f.rotors || []) r.node.rotation[r.axis] = (r.rest || 0) + l.spin * r.speed * 0.35;
         for (const r of T.spy ? f.radars : []) r.node.rotation[r.axis] = l.spin * r.speed * 2.4;
         for (const p of K.pieces) if (p.blur) put([p.blur], l.m, MARK);
@@ -1592,8 +1607,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     G.userData.count = count;
     return changed;
   }
-  // where a unit's shot leaves from, and where its middle is. man: which soldier fires a rocket, from his own shoulder
-  const muzzle = (u, to, man) => {
+  // where a unit's shot leaves from, and where its middle is. man: which soldier fires a rocket, from his own shoulder.
+  // weapon: which gun of a buggy fires
+  const muzzle = (u, to, man, weapon) => {
     const l = lookOf(u),
       K = kinds.get(u.type + u.side),
       k = l.men?.[man];
@@ -1607,6 +1623,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     const q = K?.men[0]?.low && lies(u) ? X.set(0.9, 0.35, 0.1) : K?.muzzle || X.set(2, 2, 0),
       T = spec(u),
       a = (T.turret ? l.aim : l.turn) ?? u.turn;
+    if (T.buggy && K?.muzzle) return buggy.muzzle(u, l, K, weapon, match, to);
     return to.set(
       (l.X ?? u.x) + Math.cos(a) * q.x + Math.sin(a) * q.z,
       (l.y ?? ground(u.x, u.z)) + (u.in && u.up ? u.up : q.y), // the men up a tower shoot from its top

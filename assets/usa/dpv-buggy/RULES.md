@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Desert Patrol Vehicle, the USA's desert buggy.
 
-**Status:** the model is waiting for approval. In the viewer the big gun can be aimed with its gunner, and the wheels roll and steer. It doesn't drive or fire yet.
+**Status:** the model is waiting for approval. The vehicle is in the battle: it is made at the war factory, drives and fires. First-person control in battle is not made yet.
 
 ## Unit
 
@@ -40,7 +40,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | M249 | Up to 250 m | Proposed |
 
 - Both guns fire while driving. The .50 calibre is less accurate above 60 km/h.
-- Machine gun fire suppresses soldiers, by the shared rules.
+- Not built yet: its machine gun fire suppresses soldiers. Suppression is being built for machine gun teams only (issue #47).
 
 ## Armour
 
@@ -49,8 +49,8 @@ There is none. Fire at the crew counts as fire at the vehicle.
 | Hit by | Result | State |
 |---|---|---|
 | Rifles | Destroyed after a few seconds of steady fire from a squad | Proposed |
-| Machine guns | Destroyed in about 2 seconds | Proposed |
-| 25 mm, 30 mm and grenades close by | Destroyed in 1 or 2 hits | Proposed |
+| Machine guns | A tank's machine gun destroys it in 6 to 10 seconds. Machine gun teams are not in the battle yet | Proposed |
+| 25 mm, 30 mm and grenades close by | Destroyed by 3 to 7 cannon bursts, or about 3 grenades | Proposed |
 | Tank gun, missile or rocket | Destroyed in 1 hit, but it is hard to hit at speed | Proposed |
 
 Machine gun fire doesn't suppress it.
@@ -60,7 +60,8 @@ Machine gun fire doesn't suppress it.
 | Against | Result | State |
 |---|---|---|
 | Soldiers in the open | Beats them if it keeps moving | Proposed |
-| Anti-tank teams and snipers caught in the open | Beats them | Proposed |
+| Anti-tank teams | Loses, also in the open | Proposed |
+| Snipers caught in the open | Beats them. Not built yet: snipers are not in the battle | Proposed |
 | Supply trucks | Beats them | Proposed |
 | Bunkers and machine gun nests | Loses | Proposed |
 | Troop carriers | Loses. It should drive away | Proposed |
@@ -68,6 +69,25 @@ Machine gun fire doesn't suppress it.
 | Helicopters | Loses. It can only outrun them behind cover | Proposed |
 
 **Against the Russian buggy:** the two should cost the same, drive at the same speed and be just as weak. This one hits further and straighter. The Russian one has a grenade launcher, which is better against groups and soldiers behind cover, and worse at long range.
+
+## In the battle
+
+The battle's map is small, so the reaches are shorter than in first person. `core/game/data.js` holds the numbers.
+
+| Rule | Value | State |
+|---|---|---|
+| Price | $400 and 200 oil, 12 seconds, the same for both sides | Proposed |
+| Speed | 22 m a second, faster on a road. It drives round in a bend and does not turn on the spot | Proposed |
+| Sight | 450 m. Everything it sees, the whole army sees | Proposed |
+| .50 calibre reach | 280 m. The M249 reaches 210 m | Proposed |
+| Aim when fast | The .50 calibre misses more above 61 km/h | Proposed |
+| Rocket tubes | Not used | Proposed |
+| Open frame | A bullet does to it what it does to a soldier. A grenade does twice that | Proposed |
+| Against tanks | No damage, and it does not fire at them | Proposed |
+| Time under rifle fire | About 5 seconds for one squad | Proposed |
+| Refill | At a supply point, a supply centre or a repair bay, standing still | Proposed |
+| Computer player | Normal buys one and Hard buys two, in the first 10 minutes. They are not replaced. Easy buys none. Each goes round one side, and drives off from an armed vehicle or anti-tank team within 300 m | Proposed |
+| Front gun | It takes no orders. It picks soldiers by itself | Proposed |
 
 ## When it is destroyed
 
@@ -78,11 +98,11 @@ Shared rules apply: the camera returns to the command view, and the player selec
 - **Wheels:** turn each wheel by the metres driven divided by its radius, 0.42 m. The front pair steers up to 23 degrees. The spare doesn't turn.
 - **Ring:** the .50 calibre gun, its seat and its gunner turn together about the centre of the ring, all the way round.
 - **.50 calibre gun:** tips on its hinge. The gunner's hands stay on the grips.
-- **Front gun:** `front_gun` turns on its pivot, 30 degrees to either side, and tips 8 degrees either way. The front gunner's hands stay on it. The game has to move it; the viewer doesn't.
+- **Front gun:** `front_gun` turns on its pivot, 30 degrees to either side, and tips 8 degrees either way. The front gunner's hands stay on it. The battle turns it to the soldier it fires at; it does not tip it yet. The viewer doesn't move it.
 
 ## Still to do
 
-- Wheels and springs that move over bumps
+- Springs and struts that stretch with the wheels. The wheels move over bumps, their springs do not
 - Hands that turn the steering wheel
-- Firing, spent cases, belts that move
+- Spent cases, belts that move
 - A crew that reacts when hit

@@ -5,6 +5,7 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   g.fillStyle=side?'#c8483c':'#3f83b8';g.fill();g.lineWidth=line;g.strokeStyle='#14110d';g.stroke();g.save();g.clip();g.strokeStyle=g.fillStyle='#fff';g.lineWidth=1.7*k;g.beginPath();const a=side?7.4*k:7.6*k,b=side?4.6*k:4.8*k;
   if(kind==='medic')cross(g,x,y,6*k);if(kind==='hospital'){cross(g,x,y+1.5*k,5*k);g.strokeStyle='#fff';g.lineWidth=1.7*k;g.moveTo(x-7*k,y-2*k);g.lineTo(x,y-7*k);g.lineTo(x+7*k,y-2*k);g.stroke();g.beginPath()}
   if(kind==='armour'||kind==='mech')g.ellipse(x,y,a,b,0,0,7);if(kind==='foot'||kind==='mech'){const u=side?8*k:w,v=side?8*k:h;g.moveTo(x-u,y-v);g.lineTo(x+u,y+v);g.moveTo(x-u,y+v);g.lineTo(x+u,y-v)}
+  if(kind==='scout'){const u=side?8*k:w,v=side?8*k:h;g.moveTo(x-u,y+v);g.lineTo(x+u,y-v)}
   if(kind==='air'){g.moveTo(x-a,y+b+1*k);g.quadraticCurveTo(x,y-b*2,x+a,y+b+1*k)}if(kind==='hq'){g.moveTo(x-a*.6,y+b);g.lineTo(x-a*.6,y-b);g.lineTo(x+a*.8,y-b*.35);g.lineTo(x-a*.6,y+b*.2)}g.stroke();
   if(kind==='mg'){g.beginPath();g.moveTo(x,y+b+1*k);g.lineTo(x,y-b-1*k);g.moveTo(x-3*k,y-b+2*k);g.lineTo(x,y-b-1*k);g.lineTo(x+3*k,y-b+2*k);g.moveTo(x-3.5*k,y+1*k);g.lineTo(x+3.5*k,y+1*k);g.moveTo(x-5*k,y+b);g.lineTo(x+5*k,y+b);g.stroke()}
   if(kind==='rocket'){g.beginPath();g.moveTo(x-a,y+b+1*k);g.lineTo(x,y-b-1*k);g.lineTo(x+a,y+b+1*k);g.stroke()}

@@ -12,9 +12,10 @@ import { part, skin } from './zones.js';
 import { through } from './research.js';
 import { pinning, suppress } from './pin.js';
 import { spill } from './works.js';
+import { open, burst } from './buggy.js';
 import { lame } from './tracks.js';
 const { hypot, cos, sin, min, max, floor, PI } = Math;
-const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20 }; // the most a barrel is raised, in degrees
+const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20, grenade: 17 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
 const FALL = 9.8;
 const CLOSE = 12; // metres from where a shot starts and ends in which a house or a rise in the ground doesn't stop it
@@ -22,7 +23,9 @@ const CLOSE = 12; // metres from where a shot starts and ends in which a house o
 export const harm = (u, w, t) => {
   if (spec(t).spy && w.kind !== 'missile' && !spec(u).radar) return 0;
   // an air defence site destroys a helicopter outright, but takes only so much off a plane
-  return skin(t) === 'air' && spec(t).plane && spec(u).planeDamage ? spec(u).planeDamage : w.damage[skin(t)] || 0;
+  return skin(t) === 'air' && spec(t).plane && spec(u).planeDamage
+    ? spec(u).planeDamage
+    : open(w, spec(t)) || w.damage[skin(t)] || 0;
 };
 export const guided = w => w.kind === 'missile';
 export const pull = w => (w.velocity ** 2 * sin((2 * (RAISE[w.kind] || 5) * PI) / 180)) / w.range;
@@ -51,7 +54,7 @@ export function launch(m, u, t, i, some, wait) {
     d = away(u, t),
     short = d > w.range * (u.reach || 1),
     y0 = foot(m, u) + muzzle(u),
-    well = m.random() < aim(w, t, d);
+    well = m.random() < aim(w, t, d) * (w.shaky && u.speed > w.shaky ? w.shake : 1);
   // where the target will be when the shot gets there
   const time = wait || max(DT / 2, d / w.velocity),
     // a plane keeps its list of taxi pieces in way (planes.js), and rolls some of them tail first
@@ -161,7 +164,8 @@ function struck(m, f, a, b) {
   for (const t of m.units) {
     if (t.side === f.side || !out(t)) continue;
     const mine = t.id === f.to;
-    if (!mine && (guided(f.w) || (spec(t).move === 'soldier' && ['shell', 'rocket'].includes(f.w.kind)))) continue;
+    if (!mine && (guided(f.w) || (spec(t).move === 'soldier' && (['shell', 'rocket'].includes(f.w.kind) || f.w.blast))))
+      continue;
     if (mine && !f.well && !f.short) continue; // aimed badly
     if (!mine && covers(m, t, f.to)) continue;
     const T = spec(t),
@@ -240,12 +244,13 @@ function land(m, f, a, b, k, t) {
   } else m.events.push(e);
   // a shot that ends high up, on a helicopter or a roof, is not fire on the soldiers below: the distance counts upwards too
   if (f.pins && e.y - m.height(e.x, e.z) < PIN.near) suppress(m, f.side, e.x, e.z, t);
+  burst(m, f, e.x, e.z, t);
 }
 // what a player should know before firing: is it in range of a weapon that can hurt it?
 export function reach(u, t) {
   let far = 0;
   spec(u).weapons.forEach((w, i) => {
-    if (harm(u, w, t) && u.left[i] >= 1) far = max(far, w.range);
+    if (!w.arc && harm(u, w, t) && u.left[i] >= 1) far = max(far, w.range);
   });
   return far;
 }
