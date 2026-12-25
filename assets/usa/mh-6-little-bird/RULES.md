@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Little Bird.
 
-**Status:** waiting for the project owner's approval. In the viewer the rotors turn and you can look round from the pilot's seat. It doesn't fly or carry soldiers yet.
+**Status:** waiting for the project owner's approval. In the viewer the rotors turn and you can look round from the pilot's seat. A squad gets on and off. It doesn't fly yet.
 
 ## Unit
 
@@ -33,6 +33,15 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 It carries no ammunition, so it never has to land to rearm.
 
+## Getting in and out
+
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle it waits for flying ([#58](https://github.com/Fishy-Games/Generals/issues/58)).
+
+| What | How |
+|---|---|
+| Way in | They walk up on both sides, turn round, put a heel on the bar and push up onto the bench. The legs hang free |
+| Order | Both sides at once. A squad of 5 is on after 5 seconds and off after 3. That is its strength: the others take 10 to 14 |
+
 ## When it is destroyed
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit. Proposed: soldiers aboard are lost if it is destroyed in the air.
@@ -49,5 +58,5 @@ Show the rotors slower than their real speed, or they flicker on a screen. The v
 
 ## Still to do
 
-- Soldiers sitting on the benches, with a sitting pose
+- Soldiers riding along in the battle
 - Blades that lift and flex as the rotor speeds up

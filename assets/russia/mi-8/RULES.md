@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Mi-8, built as the armed Mi-8AMTSh / Mi-17 type.
 
-**Status:** waiting for the project owner's approval. In the viewer the rotors turn, the rear doors open and you can look round from the pilot's seat. It doesn't fly, carry soldiers or fire yet.
+**Status:** waiting for the project owner's approval. In the viewer the rotors turn, the rear doors open and you can look round from the pilot's seat. A squad climbs in and out. It doesn't fly or fire yet.
 
 ## Unit
 
@@ -80,6 +80,15 @@ Price and build time wait for the economy. They should match the Black Hawk's.
 
 Suppression by machine guns doesn't affect it.
 
+## Getting in and out
+
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle it waits for flying ([#58](https://github.com/Fishy-Games/Generals/issues/58)).
+
+| What | How |
+|---|---|
+| Way in | The left side door, up two rungs of its ladder with a hand on the door frame, past the door gun, then back along the middle of the cabin |
+| Order | One after the other, 1.15 seconds apart. The first goes furthest back. A squad of 5 is in or out after 14 seconds, 2 to 4 seconds slower than the Black Hawk |
+
 ## When it is destroyed
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit. Proposed: soldiers aboard are lost if it is destroyed in the air.
@@ -102,5 +111,5 @@ Show the rotors slower than their real speed, or they flicker on a screen. The v
 ## Still to do
 
 - Rappel ropes, and a movement for soldiers on them
-- Soldiers sitting in the cabin
+- Soldiers riding along in the battle
 - Blades that lift and flex as the rotor speeds up

@@ -480,6 +480,16 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
 
+## Climbing in and out
+
+In the unit viewer since 2026-12-26, for the four helicopters that carry soldiers. The owner asked for it. How it looks, and the times, are Proposed.
+
+- **`core/ways.js` says where,** in plain numbers: the door, the rungs, the floor, the roof, the handhold and the seats. It has no drawing in it, so the battle can use the same places.
+- **`core/climb.js` works out the movement from that.** First where each foot goes, step by step, then the body above the feet, then every joint. So any soldier can climb into any vehicle that has a way in, and a new helicopter needs only one entry.
+- **Two kinds so far:** a side door, and a bench outside. The ramps of the Bradley and the BMP-3 keep their own way in the battle, `core/game/cabin.js`.
+- **`npm run check` tests every seat, in and out:** feet that stand don't slide, hands and feet reach, heads stay under the roof, and he ends up on his seat.
+- **Not yet:** the battle, where the helicopters don't fly yet. And the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
+
 ## Shots in the air
 
 In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `tools/shots.mjs` tests it.
