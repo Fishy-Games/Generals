@@ -22,15 +22,19 @@ import {
   REARM,
   DT,
 } from './rules.js';
+import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
 import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
-import { riders, carries } from './cabin.js';
-import { based, onGround } from './planes.js';
+import { ruins, rebuildPrice } from './hangars.js';
+import { siteWords } from './airsite.js';
+import { riders, carries, boarders } from './cabin.js';
+import { based, onGround, BIG } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
 import { step, order, alive, visible, men, spawn } from './match.js';
+import { stance } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
@@ -41,6 +45,7 @@ import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
+import { record, watch, load as open, download, numbers } from './replay.js';
 import { openBugForm } from './report.js';
 import { story } from './endchart.js';
 import { clock } from './history.js';
@@ -56,7 +61,7 @@ const kept = (() => {
       return {};
     }
   })(),
-  set = { graphics: 'auto', speed: '1', edge: 'on', side: 0, level: 'normal', ...kept },
+  set = { graphics: 'auto', speed: '1', edge: 'on', side: 0, level: 'normal', length: 'normal', ...kept },
   keep = () => {
     try {
       localStorage.setItem('generals', JSON.stringify(set));
@@ -77,7 +82,9 @@ let floor = stand,
   side = 0,
   chosen = new Set(),
   waiting = false,
-  ended = 0;
+  ended = 0,
+  tape = null, // saves this battle, or plays a saved one: replay.js
+  shown = null; // the saved battle that is being watched
 const setMode = m => (document.body.dataset.mode = mode = m);
 
 // ---------- the menu. Keys come from data.js, where the tuning panel changes them
@@ -124,6 +131,12 @@ const HOW = () => [
     'Build a research centre after the war factory. Tap it, then a picture. It counts for your whole side',
   ],
   ['Repair a building', 'Right click it with engineers', 'Tap it with engineers'],
+  [
+    'Repair a vehicle where it is',
+    'Right click it with engineers. A repair bay is quicker',
+    'Tap it with engineers. A repair bay is quicker',
+  ],
+  ['A stuck tank', 'Its track is broken. Right click it with engineers', 'Its track is broken. Tap it with engineers'],
   [
     'Repair a vehicle',
     'Select it, then right click a repair bay, or press Repair',
@@ -176,11 +189,11 @@ const HOW = () => [
     'Guard, then tap a place, a building or one of your units',
   ],
   [
-    'Get into a carrier',
+    'Get into a carrier or helicopter',
     `Right click it with soldiers selected, or press ${cap('load')}`,
     'Select soldiers, then Load',
   ],
-  ['Get out', cap('unload'), 'Select the carrier, then Unload'],
+  ['Get out', cap('unload'), 'Select the carrier, helicopter or building, then Unload'],
   [
     'Planes',
     `Click the airfield, then a plane. It takes off when you give it an order. ${cap('home')} calls it back`,
@@ -221,6 +234,7 @@ function show(p) {
   }
   panel = p;
   document.body.dataset.panel = p;
+  $('refused').textContent = '';
   for (const s of all('#menu section')) s.hidden = s.id !== p;
   const first = $(p).querySelector('button,a');
   if (p !== 'home' || document.activeElement !== document.body) first?.focus({ preventScroll: true });
@@ -251,6 +265,9 @@ const paint = () => {
   radio(all('.sides')[0], b => +b.dataset.side === set.side);
   radio($('levels'), b => b.dataset.level === set.level);
   $('lnote').textContent = LEVELS[set.level].note + '.';
+  $('qnote').hidden = set.length !== 'quick';
+  $('qnote').textContent =
+    `Quick: more money, faster. After ${DATA.game.quick.limit / 60} minutes the army and base worth more win.`;
   for (const p of all('[data-set]')) radio(p, b => b.dataset.v === set[p.dataset.set]);
 };
 paint();
@@ -340,18 +357,24 @@ $('start').onclick = () => {
 let seeds = 0,
   haste = 1,
   asleep = false;
-function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
+// file: a saved battle to watch instead of playing one
+function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null) {
   waiting = false;
-  side = set.side;
+  shown = file;
+  tape = null;
+  if (file) seed = file.seed;
+  side = file ? file.side : set.side;
+  const level = file ? file.level : set.level;
+  retune(undefined, file ? file.quick : set.length === 'quick');
   match = riverMatch({ seed });
   match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   laying = null;
   place.hidden = true;
   tip = '';
-  think = makeEnemy(match, 1 - side, set.level);
+  think = makeEnemy(match, 1 - side, level);
   army.bind(match);
-  dry = warned = held = -99;
+  dry = warned = held = praised = lockTold = -99;
   fx.clear();
   hud.clear();
   chosen = new Set();
@@ -362,6 +385,10 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   haste = 1;
   asleep = false;
   tuned();
+  tape = file ? watch(match, file) : record(match, { seed, side, level });
+  document.body.toggleAttribute('data-watch', !!file);
+  $('haste').textContent = 'Speed × 1';
+  for (const p of all('[data-saved]')) p.textContent = '';
   mouse.mode = '';
   const g = side ? -1 : 1,
     [x, z] = spot(0, -858 * g),
@@ -373,21 +400,30 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`) {
   setMode('play');
   document.activeElement?.blur();
   chosen = new Set(match.units.filter(u => u.side === side && u.type === 'centre').map(u => u.id));
-  tell('Build your base, then destroy theirs');
+  tell(file ? 'Watching a saved battle' : 'Build your base, then destroy theirs');
 }
-function finish() {
-  const won = match.over.winner === side,
-    lost = match.over.winner === 1 - side,
+// stop: why a replay ends before anyone has won
+function finish(stop = '') {
+  const won = !stop && match.over.winner === side,
+    lost = !stop && match.over.winner === 1 - side,
     e = $('end');
-  e.style.backgroundImage = `linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won ? 'victory' : 'defeat'}.webp)`;
-  $('eh').textContent = won ? 'Victory' : lost ? 'Defeat' : 'Draw';
-  $('why').textContent = won
-    ? 'Every enemy building is destroyed.'
-    : lost
-      ? 'You have no buildings left.'
-      : 'Both sides fell at the same moment.';
+  e.style.backgroundImage = stop
+    ? ''
+    : `linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won ? 'victory' : 'defeat'}.webp)`;
+  $('eh').textContent = stop ? 'Replay over' : won ? 'Victory' : lost ? 'Defeat' : 'Draw';
+  $('again').textContent = shown ? 'Watch again' : 'Play again';
+  for (const b of all('#end [data-save]')) b.hidden = !!shown;
+  $('why').textContent = stop
+    ? stop
+    : match.over.time
+      ? `Time is up. ${won ? 'You have more left standing.' : lost ? 'The enemy has more left standing.' : 'Both sides have the same left standing.'}`
+      : won
+        ? 'Every enemy building is destroyed.'
+        : lost
+          ? 'You have no buildings left.'
+          : 'Both sides fell at the same moment.';
   $('stats').innerHTML = [
-    ['Time', clock(match.over.t)],
+    ['Time', clock(match.over?.t ?? match.t)],
     ['Enemies destroyed', match.lost[1 - side]],
     ['Lost', match.lost[side]],
     ['Supplies brought in', '$' + Math.round(match.sides[side].earned - MONEY.start).toLocaleString('en')],
@@ -406,22 +442,64 @@ function finish() {
 const leave = () => {
   $('end').hidden = $('paused').hidden = true;
   from = 'menu';
+  tape = shown = null;
+  document.body.removeAttribute('data-watch');
   parade();
   setMode('menu');
   show('home');
   fast = 2.6;
 };
-$('again').onclick = () => begin();
+$('again').onclick = () => begin(undefined, shown);
+// saved battles: "Save this battle" and "Watch a battle"
+for (const b of all('[data-save]'))
+  b.onclick = async () => {
+    const note = b.closest('[role=dialog]').querySelector('[data-saved]');
+    try {
+      const when = new Date().toISOString().slice(0, 16).replace(/\W/g, '-');
+      download(await tape.save(), `generals-battle-${when}.json`);
+      note.textContent = 'Saved with your downloads. Watch it in this browser: others may not play it.';
+    } catch (e) {
+      note.textContent = e.message;
+    }
+  };
+$('watch').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const [f] = e.target.files;
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const file = await open(f);
+    if (stage) return begin(undefined, file);
+    waiting = file;
+    setMode('load');
+  } catch (err) {
+    $('refused').textContent = err.message;
+  }
+};
+$('haste').onclick = e => {
+  haste = haste < 8 ? haste * 2 : 1;
+  e.currentTarget.textContent = `Speed × ${haste}`;
+  e.currentTarget.blur();
+};
 $('tomenu').onclick = $('quit').onclick = leave;
 const pause = on => {
   if (mode !== 'play' || match.over) return;
+  for (const p of all('[data-saved]')) p.textContent = '';
   $('paused').hidden = !on;
   if (on) $('resume').focus();
 };
 $('pause').onclick = () => pause(true);
 $('resume').onclick = () => pause(false);
 $('bug').onclick = () =>
-  openBugForm({ ...set, side, level: LEVELS[set.level].name, seed: match.seed, time: match.t, low: LOW });
+  openBugForm({
+    ...set,
+    side,
+    level: LEVELS[set.level].name,
+    quick: !!match.limit,
+    seed: match.seed,
+    time: match.t,
+    low: LOW,
+  });
 for (const b of all('[data-pause]'))
   b.onclick = () => {
     $('paused').hidden = true;
@@ -465,17 +543,20 @@ const about = () => {
 const tuned = () => {
   const d = draft(),
     n = d.on ? Object.keys(d.changes).length : 0,
-    was = match && new Map(match.units.map(u => [u, { health: spec(u).health, weapons: spec(u).weapons }]));
+    was = match && new Map(match.units.map(u => [u, { health: spec(u).health, weapons: spec(u).weapons }])),
+    before = numbers();
   retune(d.on ? d.changes : {});
-  if (match)
+  // a change of only a key leaves the battle alone: a saved one would play back differently otherwise
+  if (match && numbers() !== before)
     for (const u of match.units) {
-      if (alive(u)) u.health *= spec(u).health / was.get(u).health;
+      if (alive(u)) u.health = scaled(u, u.health / was.get(u).health);
       restock(u, was.get(u).weapons);
     }
   cardKey = '';
   teach();
   $('testing').hidden = !n;
   $('testing').textContent = n === 1 ? '1 test number' : `${n} test numbers`;
+  tape?.tuned();
 };
 addEventListener('storage', e => {
   if (e.key === PLACE) tuned();
@@ -527,13 +608,16 @@ function cards() {
   const cargo = $('cards').querySelector('[data-load]');
   if (cargo && by.truck) cargo.textContent = load(by.truck);
   const words = $('cards').querySelector('[data-left]');
-  if (words && us[0]) words.textContent = TYPES[types[0]].spy ? hover() : left(by[types[0]]);
+  if (words && us[0])
+    words.textContent = TYPES[types[0]].spy
+      ? hover()
+      : (types[0] === 'sam' && siteWords(match, us[0])) || left(by[types[0]] || [us[0]]);
   const sent = one && done(one) && spec(one).sends,
     cant = sent ? unready(match, side) : '',
     out = sent ? busy(match, side) : null,
     ready = $('cards').querySelector('.ready');
   if (ready) ready.style.width = share(match, side) * 100 + '%';
-  const hungry = us.some(u => alive(u) && armed(u) && spec(u).move !== 'air' && !full(u));
+  const hungry = us.some(u => alive(u) && armed(u) && spec(u).move && spec(u).move !== 'air' && !full(u));
   const hurt =
       match.units.some(h => h.side === side && h.type === 'repair' && alive(h) && done(h)) &&
       us.some(u => alive(u) && worn(u) && !u.bay),
@@ -541,7 +625,9 @@ function cards() {
     sick =
       match.units.some(h => h.side === side && h.type === 'hospital' && alive(h) && done(h)) &&
       us.some(u => alive(u) && wounded(u) && u.order.kind !== 'treat'),
-    beds = one?.type === 'hospital' ? patients(match, one) : [];
+    beds = one?.type === 'hospital' ? patients(match, one) : [],
+    welded = us.some(u => alive(u) && match.t - u.patched < 1),
+    lamed = us.filter(u => alive(u) && u.lamed).length;
   const live = us.filter(u => alive(u) && !(u.in && !spec(u).plane)),
     can = {
       fight: live.some(u => spec(u).weapons.length && spec(u).move),
@@ -573,9 +659,17 @@ function cards() {
     sick +
     beds.map(u => u.id) +
     (inside ? inside.id : '') +
+    welded +
+    ':' +
+    lamed +
     JSON.stringify(can) +
     homes.map(u => u.id) +
+    us.concat(homes).map(u => u.vet?.rank || 0) +
     (one?.size ?? '') +
+    // hangars that are lost or being put up, and a runway that is shut
+    (one?.type === 'airfield'
+      ? [one.ruin, one.shut, ruins(one).filter(s => alive(match.byId.get(one.sheds[s])))].join()
+      : '') +
     (live.length === 1 && live[0].riders ? live[0].riders.length : '') +
     (one ? [one.id, one.queue.join(), done(one)].join() : '') +
     why.join() +
@@ -605,11 +699,14 @@ function cards() {
   for (const t of types) {
     const T = SPECS[side][t],
       g = by[t],
-      hp = g.reduce((n, u) => n + u.health, 0) / g.length / T.health;
+      hp = g.reduce((n, u) => n + u.health / spec(u).health, 0) / g.length,
+      rank = rankMark(g),
+      stuck = g.some(u => u.lamed),
+      name = g[0].shut ? 'Runway shut' : T.name[side];
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}${t === 'truck' ? `<strong data-load>${load(g)}</strong>` : ''}<span>${T.name[side]}</span>`,
-      `${T.name[side]}, ${g.length} selected, health ${Math.round(hp * 100)} percent. Select only these`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${stuck ? '<b>Stuck</b>' : rank ? `<b>${rank.name}</b>` : ''}${g.length > 1 ? `<em>${g.length}</em>` : ''}<u><b class="${hp > 0.5 ? '' : 'low'}" style="width:${hp * 100}%"></b></u>${armed(g[0]) ? `<u class="am"><b data-ammo="${t}" style="width:${Math.min(...g.map(least)) * 100}%"></b></u>` : ''}${t === 'truck' ? `<strong data-load>${load(g)}</strong>` : ''}<span>${name}</span>`,
+      `${name}, ${g.length} selected, health ${Math.round(hp * 100)} percent.${stuck ? ' Track broken.' : ''}${rank ? ` ${rank.words}.` : ''} Select only these`,
       () => {
         chosen = new Set(g.map(u => u.id));
         cardKey = '';
@@ -679,10 +776,11 @@ function cards() {
   }
   // the planes that live here
   for (const u of homes) {
-    const T = spec(u);
+    const T = spec(u),
+      rank = rankMark([u]);
     add(
       'card',
-      `<img src="assets/ui/${T.ids[side]}.webp" alt=""><u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
+      `<img src="assets/ui/${T.ids[side]}.webp" alt="">${rank ? `<b>${rank.name}</b>` : ''}<u><b style="width:${(u.health / T.health) * 100}%"></b></u><span>${T.name[side]}<br><small data-state="${u.id}">${brief(u)}</small></span>`,
       `${T.name[side]}, ${doing(u)}. Select it`,
       () => {
         chosen = new Set([u.id]);
@@ -712,7 +810,7 @@ function cards() {
   if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
   if (hurt) act('Repair', 'Send the damaged vehicles to a repair bay', 'mend');
   if (sick) act('Heal', 'Send the hurt soldiers to the field hospital', 'treat');
-  if (can.load) act('Load', 'Get into the nearest carrier', 'load');
+  if (can.load) act('Load', 'Get into the nearest carrier or transport helicopter', 'load');
   if (can.unload) act('Unload', 'Let the soldiers out', 'unload');
   if (can.home) act('Return', 'Fly home and land', 'home');
   if (one) {
@@ -728,13 +826,26 @@ function cards() {
         col.append(b);
       };
     if (one.queue.length)
-      put('Cancel one', 'Cancel the last one and get the money back', () =>
-        order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
+      put(
+        'Cancel one',
+        'Cancel the last one and get the money back',
+        () =>
+          // the button stays a moment after the last one has gone
+          one.queue.length && order(match, side, { kind: 'drop', from: one.id, index: one.queue.length - 1 }),
       );
     if (beds.length)
       put('Send out', 'Let the squads out now, with the healing they have had', () =>
         order(match, side, { kind: 'discharge', from: one.id }),
       );
+    // lost hangars that no one is putting up again yet
+    for (const s of one.type === 'airfield' ? ruins(one) : []) {
+      if (alive(match.byId.get(one.sheds[s]))) continue;
+      const what = s === BIG ? 'big hall' : 'hangar ' + s,
+        cost = '$' + rebuildPrice(one, s).toLocaleString('en');
+      put(`Rebuild ${what} ${cost}`, `Have engineers rebuild the ${what}. Costs ${cost}`, () =>
+        order(match, side, { kind: 'rebuild', from: one.id, slot: s }),
+      );
+    }
     if (meets(one) && done(one) && touch)
       put('Meet here', 'Choose where units go when they come out', () => arm('meet'));
     if (one.type !== 'centre') {
@@ -787,12 +898,16 @@ function cards() {
                           ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
                           : t === 'lab'
                             ? '<p>Everything here is researched</p>'
-                            : `${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.seats} seats</p>` : ''}`;
+                            : `${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.garrison ? 'one squad fits' : `${T.seats} seats`}</p>` : ''}`;
     const down = can.retreat
       ? "<p>Pinned down. It can't shoot or move</p>"
       : can.running
         ? '<p>Running home. It takes no orders on the way</p>'
-        : '';
+        : lamed
+          ? `<p>Track broken. It can shoot, but not drive or turn. ${welded ? 'Engineers are repairing it' : 'Send engineers to it'}</p>`
+          : welded
+            ? '<p>Engineers are repairing it</p>'
+            : '';
     i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${down}${text}`;
     box.append(i);
   }
@@ -827,11 +942,13 @@ const meets = h => spec(h).makes.some(t => TYPES[t]) || h.type === 'repair' || h
 const doing = u =>
   u.type === 'truck'
     ? `${says(match, u)}. ${u.load ? `Carrying $${Math.ceil(u.load)}` : 'Empty'}`
-    : u.phase === 'rearm'
-      ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
-      : u.phase === 'air'
-        ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
-        : HOME[u.phase] || '';
+    : spec(u).spot
+      ? stance(match, u)
+      : u.phase === 'rearm'
+        ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
+        : u.phase === 'air'
+          ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
+          : HOME[u.phase] || '';
 const brief = u =>
   u.phase === 'rearm'
     ? clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))
@@ -858,30 +975,32 @@ function advise() {
     S = match.sides[side],
     s = match.over
       ? ''
-      : !own('engineer')
-        ? own('centre') && match.units.some(u => u.side === side && u.queue?.includes('engineer'))
-          ? 'Engineers are on their way. They put up your buildings'
-          : 'Next: engineers, made at the command centre'
-        : !own('supply')
-          ? 'Next: a supply centre beside your supplies. Its trucks bring them in'
-          : !own('barracks')
-            ? 'Next: a barracks. It makes soldiers, and they take the oil'
-            : !S.has.has('flags') && !making('flags')
-              ? 'Next: buy “Capture oil wells” at the barracks. Tanks and helicopters need oil'
-              : !own('squad') && !making('squad')
-                ? 'Next: a rifle squad, to take the oil well at your base'
-                : S.has.has('flags') &&
-                    own('squad') &&
-                    !match.sites.some(s => s.side === side || s.taking?.side === side) &&
-                    !match.units.some(u => u.side === side && alive(u) && u.order.kind === 'capture')
-                  ? 'Next: send your rifle squad to the oil well at your base'
-                  : !own('power')
-                    ? 'Next: a power plant'
-                    : !own('factory')
-                      ? 'Next: a war factory, to make tanks'
-                      : S.low
-                        ? 'Not enough power. Everything works at half speed'
-                        : '';
+      : shown
+        ? 'Watching a saved battle'
+        : !own('engineer')
+          ? own('centre') && match.units.some(u => u.side === side && u.queue?.includes('engineer'))
+            ? 'Engineers are on their way. They put up your buildings'
+            : 'Next: engineers, made at the command centre'
+          : !own('supply')
+            ? 'Next: a supply centre beside your supplies. Its trucks bring them in'
+            : !own('barracks')
+              ? 'Next: a barracks. It makes soldiers, and they take the oil'
+              : !S.has.has('flags') && !making('flags')
+                ? 'Next: buy “Capture oil wells” at the barracks. Tanks and helicopters need oil'
+                : !own('squad') && !making('squad')
+                  ? 'Next: a rifle squad, to take the oil well at your base'
+                  : S.has.has('flags') &&
+                      own('squad') &&
+                      !match.sites.some(s => s.side === side || s.taking?.side === side) &&
+                      !match.units.some(u => u.side === side && alive(u) && u.order.kind === 'capture')
+                    ? 'Next: send your rifle squad to the oil well at your base'
+                    : !own('power')
+                      ? 'Next: a power plant'
+                      : !own('factory')
+                        ? 'Next: a war factory, to make tanks'
+                        : S.low
+                          ? 'Not enough power. Everything works at half speed'
+                          : '';
   if (s !== tip) {
     tip = s;
     $('tip').textContent = s;
@@ -970,18 +1089,22 @@ $('pno').onclick = stopLaying;
 // the enemy's losses and hits on your own units, as they happen
 let warned = -99,
   dry = -99,
-  held = -99;
+  held = -99,
+  lockTold = -99;
 const A = new THREE.Vector3(),
   B = new THREE.Vector3();
 function hear() {
   for (const e of match.events.splice(0)) {
-    if (e.kind === 'shot') {
+    if (e.kind === 'warn' && e.side === side) {
+      hud.ping(e.x, e.z);
+      tell('Watch tower: enemy in sight', true);
+    } else if (e.kind === 'shot') {
       const u = match.byId.get(e.from),
         t = match.byId.get(e.to);
       if (visible(match, u, side) || visible(match, t, side))
         fx.shot(
           e,
-          army.muzzle(u, A, e.shot === 'rocket' ? e.man : -1),
+          army.muzzle(u, A, e.shot === 'rocket' ? e.man : -1, e.weapon),
           match.flying.find(f => f.id === e.id),
         );
     } else if (e.kind === 'land') {
@@ -1009,7 +1132,12 @@ function hear() {
       if (!visible(match, u, side) && u.side !== side) continue;
       const l = army.look(u);
       fx.explode(army.middle(u, A).clone(), T.house ? 3 : T.move === 'air' ? 1 : 1.15);
-      fx.burn(to => (Number.isFinite(l.X) ? to.set(l.X, l.y + 1.2, l.Z) : null), T.house ? 34 : 60, T.house ? 2.4 : 1);
+      // a hangar that has been rebuilt stops burning
+      fx.burn(
+        to => (Number.isFinite(l.X) && !alive(u) ? to.set(l.X, l.y + 1.2, l.Z) : null),
+        T.house ? 34 : 60,
+        T.house ? 2.4 : 1,
+      );
       if (u.side === side) {
         hud.ping(u.x, u.z);
         tell(`${T.house ? T.name[side] : T.role} lost`, true);
@@ -1018,6 +1146,14 @@ function hear() {
   }
 }
 const name = s => s.name[0].toLowerCase() + s.name.slice(1);
+// one promotion at a time, and never over a warning
+let praised = -99;
+function promoted(u) {
+  if (match.t - praised < 8 || (hush > 0 && $('say').classList.contains('bad'))) return;
+  praised = match.t;
+  const T = spec(u);
+  tell(`${T.house ? T.name[u.side] : T.role} promoted to ${rankName(u)}`);
+}
 function news(e) {
   const u = match.byId.get(e.id),
     s = match.sites[e.site],
@@ -1073,7 +1209,10 @@ function news(e) {
   } else if (e.kind === 'out' && own && !spec(u).plane) {
     const T = spec(u);
     const w = T.weapons[e.weapon];
-    if (T.move === 'air' ? e.all : e.weapon === 0 || w.needs) {
+    if (!T.move) {
+      tell(`${T.name[side]} is out of missiles. Its crew is loading new ones`, true);
+      hud.ping(u.x, u.z);
+    } else if (T.move === 'air' ? e.all : e.weapon === 0 || w.needs) {
       if (match.t - dry > 8) {
         dry = match.t;
         tell(
@@ -1081,7 +1220,7 @@ function news(e) {
             ? match.units.some(h => h.side === side && h.type === 'heliport' && alive(h))
               ? `${T.role} out of ammunition. It lands at the heliport`
               : `${T.role} out of ammunition, and there is no heliport`
-            : `${T.role} out of ${{ missile: 'missiles', shell: 'shells', rocket: 'rockets' }[w.kind] || 'ammunition'}. Press Rearm`,
+            : `${T.role} out of ${{ missile: 'missiles', shell: 'shells', rocket: 'rockets' }[w.kind] || 'ammunition'}. ${u.in ? 'Unload them to rearm' : 'Press Rearm'}`,
           true,
         );
       }
@@ -1093,11 +1232,23 @@ function news(e) {
       held = match.t;
       tell(`${spec(u).role} pinned down. Press Retreat to get it out`, true);
     }
+  } else if (e.kind === 'lock' && own) {
+    // a moment to turn away
+    if (match.t - lockTold > 6) {
+      lockTold = match.t;
+      tell(`Air defence is locking on to your ${spec(u).name[side]}`, true);
+      hud.ping(u.x, u.z);
+    }
   } else if (e.kind === 'full' && own && spec(u).move === 'air')
     tell(`${spec(u).plane ? spec(u).name[side] : spec(u).role} rearmed`);
   else if (e.kind === 'made' && own && spec(u).plane) tell(`${spec(u).name[side]} ready in its hangar`);
   else if (e.kind === 'mended' && own) tell(`${spec(u).role} repaired`);
+  else if (e.kind === 'lamed' && own) {
+    hud.ping(u.x, u.z);
+    tell(`${spec(u).role} stuck: its track is broken. Engineers can repair it`, true);
+  } else if (e.kind === 'going' && own) tell(`${spec(u).role} can move again`);
   else if (e.kind === 'treated' && own) tell(`${spec(u).name[side]} treated`);
+  else if (e.kind === 'rank' && own) promoted(u);
   else if (e.kind === 'spent' && own) {
     hud.ping(u.x, u.z);
     tell('A supply truck is empty and has nothing left to give. Order it to follow again and it fetches more', true);
@@ -1148,16 +1299,30 @@ function under(x, y) {
   }
   return [eye.x + ray.x * b, eye.z + ray.z * b];
 }
-const mine = () => match.units.filter(u => chosen.has(u.id) && alive(u) && spec(u).move).map(u => u.id);
+// while a saved battle is watched there is nothing to give orders to
+const mine = () => (shown ? [] : match.units.filter(u => chosen.has(u.id) && alive(u) && spec(u).move).map(u => u.id));
 function give(o) {
   const ids = mine();
   if (!ids.length) return false;
   order(match, side, { ...o, ids });
   return true;
 }
+// a hangar of your own stands for its airfield, except to engineers when the hangar itself needs work
+const whole = u => (u?.field ? match.byId.get(u.field) : u),
+  needy = h => !!h && !!spec(h).house && (!done(h) || h.health < spec(h).health),
+  mending = u => (needy(u) ? u : whole(u));
 function send(x, y, kind) {
+  if (shown) return;
   const one = [...chosen].map(i => match.byId.get(i)).find(u => spec(u).house),
     site = hud.site(x, y, match);
+  // air defence sites were picked: an enemy aircraft that is clicked is the one they take first
+  const sams = [...chosen].filter(i => match.byId.get(i)?.type === 'sam'),
+    flier = sams.length && !mine().length && hud.at(x, y, 1 - side);
+  if (flier) {
+    order(match, side, { kind: 'attack', ids: sams, target: flier.id });
+    hud.call(flier.x, flier.z, true);
+    return;
+  }
   // a building was picked: this is where its new units meet
   if (one && !mine().length) {
     const p = site && one.type === 'supply' ? [site.x, site.z] : under(x, y);
@@ -1177,14 +1342,14 @@ function send(x, y, kind) {
       return;
     }
   }
-  // soldiers into a carrier, planes back to their airfield
-  const mate = kind === 'move' && hud.at(x, y, side);
-  if (mate && carries(mate) && us.some(u => spec(u).move === 'soldier' && u !== mate)) {
-    order(match, side, {
-      kind: 'load',
-      ids: us.filter(u => spec(u).move === 'soldier').map(u => u.id),
-      target: mate.id,
-    });
+  // soldiers into a carrier, planes back to their airfield. Engineers repair or finish what needs it before anything
+  const mate = kind === 'move' && whole(hud.at(x, y, side));
+  const own = ids('engineer').length && mending(hud.at(x, y, side));
+  const work = needy(own) || (kind === 'move' && !!own && (worn(own) || own.lamed));
+  if (work) order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
+  const going = boarders(us, mate);
+  if (going.length) {
+    order(match, side, { kind: 'load', ids: going.map(u => u.id), target: mate.id });
     hud.call(mate.x, mate.z);
     return;
   }
@@ -1200,9 +1365,7 @@ function send(x, y, kind) {
     hud.call(mate.x, mate.z);
     return;
   }
-  const own = ids('engineer').length && hud.at(x, y, side);
-  if (own && spec(own).house && (!done(own) || own.health < spec(own).health)) {
-    order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
+  if (work) {
     hud.call(own.x, own.z);
     return;
   }
@@ -1243,7 +1406,7 @@ function watchAt(x, y) {
   const p = under(x, y),
     kind = mouse.mode;
   if (kind === 'guard') {
-    const u = hud.at(x, y, side),
+    const u = whole(hud.at(x, y, side)),
       s = !u && hud.site(x, y, match);
     if (u || s || p) {
       const us = mine().map(i => match.byId.get(i));
@@ -1284,7 +1447,7 @@ const arm = m => {
 let lastTap = 0,
   lastType = '';
 function pick(x, y, add) {
-  const u = hud.at(x, y, side),
+  const u = whole(hud.at(x, y, side)),
     now = performance.now();
   if (!u) {
     return false;
@@ -1318,7 +1481,7 @@ const command = {
   all() {
     chosen = new Set(
       match.units
-        .filter(u => u.side === side && alive(u) && !u.in && !spec(u).plane && spec(u).weapons.length)
+        .filter(u => u.side === side && alive(u) && !u.in && spec(u).move && !spec(u).plane && spec(u).weapons.length)
         .map(u => u.id),
     );
   },
@@ -1347,7 +1510,8 @@ const command = {
     give({ kind: 'load' });
   },
   unload() {
-    give({ kind: 'unload' });
+    // buildings have riders too, so this goes to everything that is selected
+    if (chosen.size) order(match, side, { kind: 'unload', ids: [...chosen] });
   },
   home() {
     give({ kind: 'home' });
@@ -1530,14 +1694,13 @@ function hands(cv) {
     }
     // a finger has no right button: a tap on a cache, a well or a building that needs work gives the order
     if (finger && mine().length) {
-      const near = hud.at(x, y, side),
+      const near = whole(hud.at(x, y, side)),
         b =
-          (near &&
-            spec(near).house &&
-            (!done(near) || near.health < spec(near).health) &&
+          ((needy(mending(hud.at(x, y, side))) || (near && (worn(near) || near.lamed))) &&
             mine().some(i => match.byId.get(i).type === 'engineer')) ||
           (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
-          (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men));
+          (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men)) ||
+          (near && spec(near).garrison && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'soldier'));
       if (b || (!near && hud.site(x, y, match))) {
         send(x, y, 'move');
         return;
@@ -1672,6 +1835,7 @@ function travel(dt) {
 let lag = 0,
   count = 0,
   lift = 0,
+  stale = false, // something moved since the shadows were last drawn
   corners = [];
 function frame(dt) {
   const { v, t } = stage;
@@ -1687,6 +1851,12 @@ function frame(dt) {
     while (lag >= DT) {
       lag -= DT;
       army.remember();
+      const stop = tape?.step();
+      if (stop) {
+        lag = 0;
+        if (!match.over && mode === 'play') finish(stop);
+        break;
+      }
       if (!asleep) think?.();
       step(match);
       hear();
@@ -1717,7 +1887,12 @@ function frame(dt) {
       think ? lag / DT : 1,
       think ? side : set.side,
     );
-    if (moved && (!LOW || count % 3 === 0)) stage.redraw();
+    // a phone redraws shadows on every third frame only, so a move is remembered until then
+    stale ||= moved;
+    if (stale && (!LOW || count % 3 === 0)) {
+      stage.redraw();
+      stale = false;
+    }
     if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height, match, army);
     count++;
     if (live) {
@@ -1754,7 +1929,12 @@ function frame(dt) {
       hud.small(stage.camera, dt, { match, side, chosen, corners, laying });
       if (count % 6 === 0) {
         cards();
-        $('clock').textContent = clock(match.t);
+        $('clock').textContent = match.limit ? `${clock(Math.max(0, match.limit - match.t))} left` : clock(match.t);
+        $('clock').classList.toggle('left', !!match.limit);
+        if (match.limit && !match.told && match.limit - match.t <= 120) {
+          match.told = true;
+          tell('2 minutes left. The army and base worth more win');
+        }
         const n = match.units.filter(u => u.side === side && alive(u) && spec(u).move && !spec(u).spy).length;
         const S = match.sides[side];
         $('money').textContent = '$' + Math.floor(S.money).toLocaleString('en');
@@ -1810,22 +1990,24 @@ async function boot() {
   army.ready.then(() => {
     clearInterval(every);
     up(1);
-    if (waiting) begin();
+    if (waiting) begin(undefined, waiting === true ? null : waiting);
     window.ready = 1;
   });
   // for tests, and for the tuning panel while it lies over a battle. who: 0 is the player's side, 1 the enemy
   const test = {
-    on: () => mode === 'play' && !match.over,
+    on: () => mode === 'play' && !match.over && !shown,
     speed(n) {
       haste = n;
       return `Speed × ${n}`;
     },
     money(who, n, oil = 0) {
+      tape.spoil('Test tools were used in this battle');
       const S = match.sides[who ? 1 - side : side];
       S.money += n;
       S.oil += oil;
     },
     sleep() {
+      tape.spoil('Test tools were used in this battle');
       asleep = !asleep;
       return asleep ? 'The enemy player does nothing now' : 'The enemy player is awake';
     },
@@ -1836,6 +2018,7 @@ async function boot() {
         a = s ? -Math.PI / 2 : Math.PI / 2;
       if (match.units.filter(u => u.side === s && alive(u) && spec(u).move).length + n > MOST)
         return `${MOST} units is the most`;
+      tape.spoil('Test tools were used in this battle');
       for (let i = 0; i < n; i++) {
         let x = t.x + (i - (n - 1) / 2) * (T.radius * 2 + 4),
           z = t.z + (who ? -1 : 1) * (side ? -1 : 1) * 70;
@@ -1863,6 +2046,9 @@ async function boot() {
     begin,
     get match() {
       return match;
+    },
+    get tape() {
+      return tape;
     },
     get mode() {
       return mode;

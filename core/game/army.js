@@ -14,15 +14,20 @@ import { outfit, lighten, Crew, feel } from '../mechanics.js';
 import { ready as readyIn, soon, guest } from './repair.js';
 import { STATES, TOP } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
+import { at } from './base.js';
 import { on as onField } from './planes.js';
 import { TYPES, SPECS, spec } from './rules.js';
-import { alive, men, visible, wrap, facing } from './match.js';
+import { hidden } from './sniper.js';
+import { alive, men, wrap, facing } from './match.js';
 import { rested } from './pin.js';
+import { swing } from './airsite.js';
+import { drawn } from './works.js';
 import { feet, trail, ride } from './ride.js';
 import { locked, carriers, primed } from './kit.js';
 import { harm } from './ballistics.js';
 import { load as loadLook } from './looks.js';
 import { gone as faded, dress } from './fade.js';
+import * as buggy from './buggy-view.js';
 const NEAR = 46,
   MID = 140,
   GONE = 420,
@@ -42,21 +47,28 @@ export const KINDS = [
   'factory',
   'tank',
   'rocket',
+  'sniper',
   'medic',
   'mg',
   'carrier',
   'air',
+  'scout',
   'heliport',
   'heli',
+  'lift',
   'repair',
   'hospital',
   'radar',
   'lab',
   'drone',
   'post',
+  'sam',
   'airfield',
   'jet',
   'giant',
+  'bunker',
+  'nest',
+  'tower',
 ];
 // kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js
 export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'traps']);
@@ -64,16 +76,21 @@ export const MOST = {
   tank: [14000, 3600],
   carrier: [12000, 3200],
   air: [12000, 3200],
+  scout: [9000, 2600],
   heli: [14000, 3600],
+  lift: [14000, 3600],
   squad: [4200, 700],
   rocket: [4200, 700],
   medic: [4200, 700],
   mg: [4200, 700],
+  sniper: [4200, 700],
   engineer: [4200, 700],
   truck: [12000, 3200],
   post: [12000, 3200],
   drone: [9000, 2500],
   house: [52000, 9000],
+  // an air defence site is over the limit of tools/speed.mjs as a plain building
+  sam: [49500, 8000],
   jet: [14000, 3600],
   giant: [16000, 4000],
   airfield: [64000, 14000],
@@ -111,7 +128,8 @@ const CLIMB = RUN + 2,
   SIT = CLIMB + BOARD,
   TOIL = SIT + 1, // where these pictures start in the list of poses
   AIMED = SIT + 1, // a rifleman with his launcher on the shoulder. Riflemen don't build, so this is the same place
-  PINNED = AIMED + 1; // the same man flat on the ground, two pictures
+  PINNED = AIMED + 1, // the same man flat on the ground, two pictures
+  PRONE = TOIL; // one more for a unit that hides. It never works, so the two don't meet
 // the way in, on the vehicle's own plan: behind it, up the ramp or steps, along the inside. Then the seats: place, and
 // the way the soldier looks
 const CABIN = [
@@ -149,6 +167,39 @@ const CABIN = [
     ],
   },
 ];
+// the same for the transport helicopters: up to the side door on its left, and in
+const DOORWAY = [
+  {
+    way: [
+      [0, 0, -5],
+      [2.8, 0, -1.7],
+      [2.8, 0.545, -0.95],
+    ],
+    seats: [
+      [1.5, 0.545, -0.48, 0],
+      [1.5, 0.545, 0.48, 0],
+      [2.95, 0.545, -0.48, Math.PI],
+      [2.95, 0.545, 0.48, Math.PI],
+      [1.5, 0.545, 0, 0],
+      [2.95, 0.545, 0, Math.PI],
+    ],
+  },
+  {
+    way: [
+      [0, 0, -5],
+      [3.9, 0, -1.9],
+      [3.9, 0.94, -1],
+    ],
+    seats: [
+      [3.18, 0.94, -0.85, -Math.PI / 2],
+      [3.18, 0.94, 0.85, Math.PI / 2],
+      [2.68, 0.94, -0.85, -Math.PI / 2],
+      [2.68, 0.94, 0.85, Math.PI / 2],
+      [2.18, 0.94, -0.85, -Math.PI / 2],
+      [2.18, 0.94, 0.85, Math.PI / 2],
+    ],
+  },
+];
 // hinges that are drawn turning, for each kind of unit, by the lever that moves them. Everything else stays as it is built
 const LEVERS = {
   carrier: ['doors'],
@@ -156,6 +207,7 @@ const LEVERS = {
   giant: ['gear', 'bays'],
   airfield: ['doors'],
   repair: ['doors', 'along', 'across', 'hook'],
+  sam: ['doors'],
 };
 // the doors of a building are drawn shut or open
 const DOOR = {
@@ -177,11 +229,12 @@ export function pieces(u, type) {
         wide: new THREE.Box3().setFromObject(r.node).getSize(new V()).y,
       });
   }
-  // the aerial of a base radar turns as fast as the real one
-  if (type === 'radar' || type === 'lab')
+  // the aerial of a base radar turns as fast as the real one, and so does the search radar of an air defence site
+  if (['radar', 'sam', 'tower', 'lab'].includes(type))
     for (const r of u.radars)
       nodes.push({ node: r.node, axis: UP, speed: r.speed, pace: 1, share: type === 'lab' ? 0.02 : 0.2 });
-  if (u.turret && type !== 'heli') nodes.push({ node: u.turret, turret: true, axis: UP });
+  if (u.turret && !TYPES[type].helicopter) nodes.push({ node: u.turret, turret: true, axis: UP });
+  if (u.gunTurn) nodes.push({ node: u.gunTurn, turret: true, axis: UP });
   for (const r of u.rotors || [])
     nodes.push({
       node: r.node,
@@ -189,6 +242,8 @@ export function pieces(u, type) {
       speed: r.speed,
       wide: r.diameter,
     });
+  // a transport's side doors are built open. shut: how far forward they slide to close
+  if (type === 'lift') for (const n of u.doors) nodes.push({ node: n, share: 0.03, shut: -n.position.x });
   u.root.updateMatrixWorld(true);
   const inv = u.root.matrixWorld.clone().invert(),
     out = []; // what comes and goes: a truck's load, and doors, which are drawn shut or open
@@ -207,12 +262,28 @@ export function pieces(u, type) {
   for (const n of doors) nodes.push({ node: n, share: 0.04, ...DOOR.shut });
   // hinged parts, each with the hinges it hangs on, outermost first. An airfield's hangars come and go as it grows
   if (levers) {
-    const turns = u.moving.filter(m => levers.some(c => c in m.moves)),
+    const turns = u.moving
+        .filter(m => levers.some(c => c in m.moves))
+        // an air defence site turns these to what it aims at, not by the doors lever of the viewer
+        .map(m =>
+          type === 'sam' && /turntable|engagement_radar/.test(m.name)
+            ? {
+                ...m,
+                moves: {
+                  aim: [
+                    [-180, -180],
+                    [180, 180],
+                  ],
+                },
+              }
+            : m,
+        ),
       at = new Map(turns.map(m => [m.node, m]));
     if (type === 'airfield')
       for (const g of new Set(Object.values(u.states).flat()))
         nodes.push({
           node: u.root.getObjectByName(g),
+          bay: g === 'big_hall' ? 5 : +(/^hangar_(\d)$/.exec(g)?.[1] || 0),
           share: /hall/.test(g) ? 0.2 : /hangar/.test(g) ? 0.11 : 0.015,
           when: h => !u.states[STATES[h.size || 0]].includes(g),
         });
@@ -239,7 +310,8 @@ export function pieces(u, type) {
         node: m.node,
         chain,
         slot,
-        share: type === 'repair' ? 0 : type === 'airfield' ? 0.006 : type === 'carrier' ? 0.05 : 0.022,
+        share:
+          type === 'repair' || type === 'sam' ? 0 : type === 'airfield' ? 0.006 : type === 'carrier' ? 0.05 : 0.022,
         ...(group ? { when: h => !u.states[STATES[h.size || 0]].includes(group) } : {}),
       });
     }
@@ -454,6 +526,25 @@ function bricked(ps, bed) {
         }
     }
 }
+const AT = new V();
+// a lost hangar: the same shape brought down into a dark heap. Points in the same place move together, so it stays in one
+// piece. only: a box, when the hangar is part of a bigger shape
+function heap(g, only) {
+  const P = g.attributes.position,
+    C = g.attributes.color;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i),
+      y = P.getY(i),
+      z = P.getZ(i);
+    if (y < TOP + 0.3 || (only && !only.containsPoint(AT.set(x, y, z)))) continue;
+    const n = Math.sin(Math.round(x * 2) * 12.9898 + Math.round(z * 2) * 78.233) * 43758.5453,
+      r = n - Math.floor(n);
+    P.setXYZ(i, x + (r - 0.5) * 1.6, TOP + (y - TOP) * (0.08 + r * 0.4), z + (0.5 - r) * 1.6);
+    if (C) C.setXYZ(i, C.getX(i) * 0.3, C.getY(i) * 0.26, C.getZ(i) * 0.22);
+  }
+  g.computeVertexNormals();
+  return g;
+}
 export function makeArmy({ scene, low, ground, say = () => {} }) {
   const G = new THREE.Group(),
     kinds = new Map(),
@@ -510,6 +601,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             ...((T.works || T.heals) && names.includes('work')
               ? Array.from({ length: WORK }, (_, i) => ['work', i / WORK])
               : []),
+            ...(T.spot ? [['prone', 0]] : []),
           ];
         // pinned down, two pictures of it so he flinches. A machine gun team also lies down to fire: the gunner behind
         // his gun, the others beside him
@@ -557,12 +649,26 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     } else {
       const u = unit.build();
       calm(u);
+      if (T.buggy) {
+        buggy.prepare(u);
+        Object.assign(K, buggy.parts(u));
+      }
       const ps = pieces(u, type);
       bricked(ps, u.bed);
       const all = ps.reduce((n, p) => n + tris(p.parts), 0);
       u.root.updateMatrixWorld(true);
       K.feet = T.move === 'vehicle' ? feet(u) : null;
-      K.muzzle = u.muzzle ? new V().setFromMatrixPosition(u.muzzle.matrixWorld) : new V(0, 6, 0);
+      const mouth = u.muzzle || u.root.getObjectByName('gun_muzzle');
+      K.muzzle = mouth ? new V().setFromMatrixPosition(mouth.matrixWorld) : new V(0, 6, 0);
+      // missiles leave from the raised launcher
+      if (type === 'sam') {
+        setMoving(u.moving, { doors: 1 });
+        u.root.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(u.root.getObjectByName('launcher'));
+        K.muzzle.set((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2);
+        setMoving(u.moving, {});
+        u.root.updateMatrixWorld(true);
+      }
       K.job = u.job;
       // its mechanics are made now, so that nothing stops when the first vehicle comes
       if (u.crew) {
@@ -576,8 +682,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           p.share === 0
             ? tris(p.parts) / all
             : p.share || (p.speed ? 0.08 : k ? 0.36 : ps.some(q => q.turret) ? 0.64 : 0.8);
-        return {
+        // the first hangar is part of the airfield's own shape
+        const first = type === 'airfield' && !k && new THREE.Box3().setFromObject(u.root.getObjectByName('hangar_1')),
+          bay = first ? 1 : p.bay;
+        const made = {
           ...p,
+          bay,
           parts: null,
           levels: most.map((n, i) => {
             const gear = p.gear ? gearParts(u, i, low) : [],
@@ -586,6 +696,15 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             return copies(join(made, gear), T.house ? ROOM.house : ROOM.vehicle, i);
           }),
         };
+        if (bay)
+          made.wreck = made.levels.map((l, i) =>
+            copies(
+              l.map(m => ({ geometry: heap(m.geometry.clone(), first), material: m.material })),
+              ROOM.house,
+              i,
+            ),
+          );
+        return made;
       });
       if (T.house) {
         K.tall = 0;
@@ -699,7 +818,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     (async () => {
       for (;;) {
         const has = ([t, s]) => kinds.has(t + s),
-          u = match?.units.find(u => !kinds.has(u.type + u.side)),
+          // a hangar has no model of its own: its airfield draws it
+          u = match?.units.find(u => !u.field && !kinds.has(u.type + u.side)),
           next = u ? [u.type, u.side] : LIST.find(l => !has(l));
         if (!next) return;
         await load(...next);
@@ -786,7 +906,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     Y = new V(),
     Z = new V(),
     pos = new V();
-  // stands a vehicle on the slope under it
+  // stands a vehicle, or a soldier lying down, on the slope under it
   function stand(l, x, z, turn, half, wide) {
     const c = Math.cos(turn),
       s = Math.sin(turn),
@@ -809,7 +929,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           ? { doors: u.door || 0 }
           : TYPES[u.type].plane
             ? { gear: l.gear || 0, bays: l.bays || 0 }
-            : l.job || NONE;
+            : u.type === 'sam'
+              ? l.job || {}
+              : l.job || NONE;
   // where a plane is and how it lies in the air. On and just above its airfield it follows the concrete, higher up the ground below
   function plane(u, l, x, z, turn, dt, part) {
     const T = spec(u),
@@ -953,7 +1075,14 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         o.matrixWorld.copy(place);
         return o;
       });
-      c.begin(feel(all, l.m, K.crew.lane[1] + 3.2), Q.half[0] * 2, guest.type === 'tank' ? 1 : -1, due, short);
+      c.begin(
+        feel(all, l.m, K.crew.lane[1] + 3.2),
+        Q.half[0] * 2,
+        guest.type === 'tank' ? 1 : -1,
+        due,
+        short,
+        Q.half[1],
+      );
       if (away && left) c.jump(left);
     }
     if (!guest) c.guest = 0;
@@ -978,26 +1107,26 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     if (torch && v && v.health < spec(v).health) {
       const a = l.m.elements;
       api.weld?.(torch.x, torch.y, torch.z, a[8], a[10], dt);
-    } else if (!crew && v && dt && l.shown && v.health < spec(v).health) {
-      const q = looks.get(v.id),
-        V = kinds.get(v.type + v.side);
-      if (q?.shown && V?.half) {
-        const n = (time / 3.4) | 0,
-          side = n % 2 ? 1 : -1,
-          a = [0.3, -0.4, 0.05][n % 3] * V.half[0],
-          b = side * V.half[1] * 0.97,
-          c = Math.cos(q.turn),
-          t = Math.sin(q.turn);
-        if (time % 3.4 < 2.4)
-          api.weld?.(q.X + a * c + b * t, q.y + 0.75 + (n % 4) * 0.16, q.Z - a * t + b * c, side * t, side * c, dt);
-      }
-    }
+    } else if (!crew && v && dt && l.shown && v.health < spec(v).health) weld(v, dt);
     return moved;
+  }
+  // somebody welds on a vehicle. In a repair bay on one side, then on the other. Engineers in the field, on their side
+  function weld(v, dt, by) {
+    const q = looks.get(v.id),
+      V = kinds.get(v.type + v.side);
+    if (!q?.shown || !V?.half || time % 3.4 >= 2.4) return;
+    const n = (time / 3.4) | 0,
+      c = Math.cos(q.turn),
+      t = Math.sin(q.turn),
+      side = by ? Math.sign((by.x - v.x) * t + (by.z - v.z) * c) || 1 : n % 2 ? 1 : -1,
+      a = [0.3, -0.4, 0.05][n % 3] * V.half[0],
+      b = side * V.half[1] * (by ? 1.08 : 0.97); // in the open it has to be clear of the skirts to be seen
+    api.weld?.(q.X + a * c + b * t, q.y + 0.75 + (n % 4) * 0.16, q.Z - a * t + b * c, side * t, side * c, dt);
   }
   // one soldier on his way in or out, k from 0 on the ground to 1 on his seat, on the vehicle's own plan. Returns
   // [place, way he looks, what he does]
-  function walkIn(side, i, k) {
-    const { way, seats } = CABIN[side],
+  function walkIn(v, i, k) {
+    const { way, seats } = (v.type === 'lift' ? DOORWAY : CABIN)[v.side],
       s = seats[i % 6],
       P = [...way, [s[0], s[1], s[2] * 0.55]],
       L = P.slice(1).map((p, n) => Math.hypot(p[0] - P[n][0], p[1] - P[n][1], p[2] - P[n][2])),
@@ -1008,7 +1137,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     while (n < L.length - 1 && d > L[n]) d -= L[n++];
     const t = Math.min(1, d / L[n]),
       p = P[n].map((v, q) => v + (P[n + 1][q] - v) * t);
-    return [p, facing(P[n + 1][0] - P[n][0], P[n + 1][2] - P[n][2]), p[0] < -4.4 ? 'walk' : 'climb', d];
+    const outside = p[0] < -4.4 || p[2] < -1.6; // behind a ramp, or beside a helicopter
+    return [p, facing(P[n + 1][0] - P[n][0], P[n + 1][2] - P[n][2]), outside ? 'walk' : 'climb', d];
   }
 
   const buys = (s, what) =>
@@ -1041,6 +1171,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       if (!K.ready) continue;
       K.pieces?.forEach(p => {
         zero(p.levels);
+        if (p.wreck) zero(p.wreck);
         if (p.blur) p.blur.count = 0;
       });
       for (const n in K.looks) K.looks[n].forEach(p => zero(p.levels));
@@ -1076,7 +1207,10 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         on = alive(u),
         look = K?.ready ? lookNow(u, K) : null,
         // how far a wreck or a ruin has faded
-        fade = on || u.sold ? 0 : (match.t - Math.min(l.end ?? Infinity, u.died + (T.house ? RUIN : LIE))) / FADE,
+        fade =
+          on || u.sold
+            ? 0
+            : (match.t - Math.min(l.end ?? Infinity, u.died + (T.house ? (T.rubble ?? RUIN) : LIE))) / FADE,
         gone = !on && (u.sold ? match.t - u.died > 4 : fade >= 1);
       if ((l.fade = fade) > 0 && !gone) moving = true;
       if (u.px === undefined) {
@@ -1110,7 +1244,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       } else {
         const want = T.height
           ? on
-            ? u.alt + Math.sin(time * 0.9 + u.id) * 0.5 * Math.min(1, u.alt / 12) + Math.max(0, 0.3 - u.alt)
+            ? u.alt +
+              Math.sin(time * 0.9 + u.id) * 0.5 * Math.min(1, u.alt / 12) +
+              Math.max(0, (u.spot ? 0 : 0.3) - u.alt)
             : 0.6
           : 0;
         l.up =
@@ -1125,7 +1261,19 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         l.y = l.gy + l.up;
       }
       const works = K?.ready && K.job && u.built !== 0 && !(u.built < 1) && mending(u, l, K, dt);
-      l.seen = (u.side === side || (on ? visible(match, u, side) : !gone)) && !(on && u.in && T.plane);
+      if (dt && on && match.t - u.patched < 0.3) {
+        weld(u, dt, match.byId.get(u.patcher));
+        moving = true;
+      }
+      // the launcher of an air defence site stands up while it has something to shoot at
+      if (u.type === 'sam') {
+        const s = (l.job ||= { doors: 0 }),
+          was = [s.doors, s.aim];
+        ease(s, 'doors', on && u.target ? 1 : 0, dt, 2);
+        s.aim = swing(s.aim, l.aim - l.turn, dt);
+        if (s.doors !== was[0] || s.aim !== was[1] || u.target) moving = true;
+      }
+      l.seen = (u.side === side || (on ? drawn(match, u, side) : !gone)) && !(on && u.in && T.plane);
       if (K?.looks && !K.asked) bringLooks(K);
       if (!K?.ready || !l.seen || gone) {
         l.shown = false;
@@ -1155,6 +1303,37 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         if (u.in || u.boarding) {
           const v = match.byId.get(u.in || u.boarding.v),
             L = v && looks.get(v.id);
+          if (v && spec(v).garrison) {
+            // a building: in at the door on foot. Inside, only those with a post in the open are drawn
+            const posts = u.in && L?.shown ? spec(v).posts : null,
+              b = u.boarding,
+              [a, z2] = spec(v).stand[v.side],
+              door = at(v, a * 0.6, z2);
+            moving = true;
+            for (let i = 0; i < n; i++) {
+              const k = l.men[i];
+              let pose = 0;
+              if (posts) {
+                const p = posts[i];
+                if (!p) continue;
+                [k.x, k.z] = at(v, p[0], p[1]);
+                k.turn = i ? v.turn : (L.aim ?? v.turn);
+                A.makeRotationY(k.turn).setPosition(k.x, L.gy + p[2], k.z);
+              } else {
+                if (!b) continue;
+                const q = Math.max(0, Math.min(1, ((b.t + part * 0.1) / spec(v).enter) * n - i)),
+                  f = b.out ? 1 - q : q;
+                if (f >= 1) continue;
+                k.x = u.x + (door[0] - u.x) * f;
+                k.z = u.z + (door[1] - u.z) * f + (f ? 0 : (i - 2) * 0.8);
+                if (q > 0 && q < 1) pose = 1 + ((((time * 1.6 + i * 0.4) % 1) * RUN) | 0);
+                k.turn = facing(door[0] - u.x, door[1] - u.z) + (b.out ? Math.PI : 0);
+                A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
+              }
+              put(K.men[Math.min(i, K.men.length - 1)].poses[pose][lod], A, MARK);
+            }
+            continue;
+          }
           if (!L?.shown || (u.in && !(v.door > 0))) {
             l.men.forEach(k => {
               k.x = x;
@@ -1172,14 +1351,21 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
               k = b?.out ? 1 - q : q;
             if (b?.out && q >= 1) {
             } // out already: he waits behind the ramp
-            const [p, way, does] = walkIn(v.side, seat + i, k);
+            const [p, way, does] = walkIn(v, seat + i, k);
             pos.set(...p);
             if (k <= 0) {
-              pos.x -= i * 1.1;
-              pos.z = i % 2 ? 0.7 : -0.7;
+              // they wait in a file behind the ramp, or out from the side door
+              const side = i % 2 ? 0.7 : -0.7;
+              if (v.type === 'lift') {
+                pos.x += side;
+                pos.z -= i * 1.1;
+              } else {
+                pos.x -= i * 1.1;
+                pos.z = side;
+              }
             }
             pos.applyMatrix4(L.m);
-            const y = p[0] < -4.4 ? ground(pos.x, pos.z) - 0.01 : pos.y,
+            const y = does === 'walk' ? ground(pos.x, pos.z) - 0.01 : pos.y,
               face = v.turn + way + (b?.out && does !== 'sit' ? Math.PI : 0),
               go = time * 2.0 + i * 0.4,
               pose =
@@ -1272,15 +1458,23 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
                   ? TOIL + (((((time * 1.1 + i * 1.3) * WORK) / 2) | 0) % WORK)
                   : man.low && lies(u)
                     ? man.low
-                    : 0;
-          A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
+                    : T.spot && hidden(match, u)
+                      ? PRONE
+                      : 0;
+          // a new pose casts a new shadow
+          if (pose !== k.pose) moving = true;
+          k.pose = pose;
+          // whoever lies follows the slope under him. Upright, he stands straight on any slope
+          if (u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))))
+            stand(A, k.x, k.z, k.turn, 1.2, 0.35);
+          else A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
           put(set[from + pose][lod], A, MARK);
         });
         continue;
       }
       if (on && (u.speed || (T.move === 'air' && !T.plane) || u.door > 0)) moving = true;
       l.run += u.speed * dt;
-      if (u.type !== 'radar' && u.type !== 'lab') l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
+      if (!['radar', 'sam', 'tower', 'lab'].includes(u.type)) l.spin += dt * (on ? 1 : (0.25 * Math.max(0, l.up)) / 20);
       else if (on && u.built !== 0 && !(u.built < 1) && !match.sides[u.side].low) {
         l.spin += dt;
         if (!lod) moving = true;
@@ -1362,14 +1556,18 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           f.load ??= f.root.getObjectByName('load');
           f.load.visible = u.load > 0;
         }
-        if (f.turret && T.turret) f.turret.rotation.y = wrap(l.aim - l.turn);
+        const top = f.turret || f.gunTurn;
+        if (top && T.turret) top.rotation.y = wrap(l.aim - l.turn);
         if (f.moving && LEVERS[u.type]) {
           const t = levers(u, l, 0);
           t.bank = l.bank || 0;
           setMoving(f.moving, { ...t, pitch: l.pull || 0, roll: Math.max(-1, Math.min(1, l.roll || 0)), yaw: 0 });
         }
-        if (f.running?.wheels) roll(f.running, l.run, l.run);
+        if (T.buggy) buggy.pose(f, u, l, match, ground, dt);
+        else if (f.running?.wheels) roll(f.running, l.run, l.run);
         for (const r of f.rotors || []) r.node.rotation[r.axis] = (r.rest || 0) + l.spin * r.speed * 0.35;
+        if (u.type === 'lift')
+          for (const d of f.doors) d.position.x = (d.userData.open ??= d.position.x) * (u.door || 0);
         for (const r of T.spy ? f.radars : []) r.node.rotation[r.axis] = l.spin * r.speed * 2.4;
         for (const p of K.pieces) if (p.blur) put([p.blur], l.m, MARK);
         continue;
@@ -1383,8 +1581,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       }
       for (const p of look || K.pieces) {
         if (p.when && !p.when(u)) continue;
+        // a hangar that has been lost: a heap where it stood, and no doors
+        const lost = ((u.ruin || 0) >> (p.bay || p.slot || 0)) & 1;
+        if (lost && !p.wreck) continue;
         let m = l.m;
-        if (p.chain) m = hung(l.m, p.chain, levers(u, l, p.slot));
+        if (p.shut) m = C.copy(l.m).multiply(B.makeTranslation(p.shut * (1 - (u.door || 0)), 0, 0));
+        else if (p.chain) m = hung(l.m, p.chain, levers(u, l, p.slot));
         else if (p.axis) {
           const a = p.turret ? wrap(l.aim - l.turn) : l.spin * p.speed * (p.pace || 0.35);
           m = C.copy(l.m)
@@ -1392,7 +1594,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             .multiply(A.makeRotationAxis(p.axis, a))
             .multiply(B.makeTranslation(-p.pivot.x, -p.pivot.y, -p.pivot.z));
         }
-        put(p.levels[l.lod], m, tint, l.fade);
+        put((lost ? p.wreck : p.levels)[l.lod], m, tint, l.fade);
         if (p.blur && ((on && u.phase !== 'rearm') || l.up > 1)) put([p.blur], l.m, MARK);
       }
     }
@@ -1444,6 +1646,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       if (K.full) K.full.root.visible = !!K.close;
       K.pieces?.forEach(p => {
         p.levels.forEach(l => l.forEach(done));
+        p.wreck?.forEach(l => l.forEach(done));
         if (p.blur) done(p.blur);
       });
       for (const n in K.looks) K.looks[n].forEach(p => p.levels.forEach(l => l.forEach(done)));
@@ -1454,8 +1657,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     G.userData.count = count;
     return changed;
   }
-  // where a unit's shot leaves from, and where its middle is. man: which soldier fires a rocket, from his own shoulder
-  const muzzle = (u, to, man) => {
+  // where a unit's shot leaves from, and where its middle is. man: which soldier fires a rocket, from his own shoulder.
+  // weapon: which gun of a buggy fires
+  const muzzle = (u, to, man, weapon) => {
     const l = lookOf(u),
       K = kinds.get(u.type + u.side),
       k = l.men?.[man];
@@ -1469,9 +1673,10 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     const q = K?.men[0]?.low && lies(u) ? X.set(0.9, 0.35, 0.1) : K?.muzzle || X.set(2, 2, 0),
       T = spec(u),
       a = (T.turret ? l.aim : l.turn) ?? u.turn;
+    if (T.buggy && K?.muzzle) return buggy.muzzle(u, l, K, weapon, match, to);
     return to.set(
       (l.X ?? u.x) + Math.cos(a) * q.x + Math.sin(a) * q.z,
-      (l.y ?? ground(u.x, u.z)) + q.y,
+      (l.y ?? ground(u.x, u.z)) + (u.in && u.up ? u.up : q.y), // the men up a tower shoot from its top
       (l.Z ?? u.z) - Math.sin(a) * q.x + Math.cos(a) * q.z,
     );
   };

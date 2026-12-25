@@ -7,9 +7,14 @@ import { locked, fittable } from './kit.js';
 import { room } from './cabin.js';
 import { based, slots } from './planes.js';
 import { worn } from './repair.js';
+import { casualty } from './field.js';
 import { escort, sick, recall } from './heal.js';
 import { unready, flying } from './drone.js';
 import { worthMost } from './research.js';
+import { cover } from './airsite.js';
+import { holds } from './sniper.js';
+import { ruins, rebuildPrice } from './hangars.js';
+import { makeScouting } from './scouting.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
   const L = LEVELS[level],
@@ -24,8 +29,10 @@ export function makeEnemy(m, side, level = 'normal') {
     guard = 0,
     wave = 0,
     made = 0,
+    flown = false, // it has seen an enemy aircraft that fights
     tried = {};
   const give = o => order(m, side, o),
+    scouting = makeScouting(m, side, L, give, spot, there),
     send = (us, to) => us.length && give({ kind: 'advance', ids: us.map(u => u.id), x: to.x, z: to.z });
   // where an attack gathers: on its own side, short of the river. Each attack may take another way across
   const ways = [0, 0.42, -0.42],
@@ -70,14 +77,20 @@ export function makeEnemy(m, side, level = 'normal') {
   return function think() {
     if (m.over || m.tick % 5) return;
     const mine = m.units.filter(u => u.side === side && alive(u)),
-      army = mine.filter(u => spec(u).weapons.length && !spec(u).plane && !u.in),
+      army = mine.filter(u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !spec(u).buggy && !u.in),
       seen = m.units.filter(u => u.side !== side && alive(u) && visible(m, u, side)),
       foes = seen.filter(u => spec(u).weapons.length);
+    flown ||= foes.some(f => spec(f).move === 'air');
     if (m.tick % 20 === 0) {
       ride(mine, foes, seen);
       sky(mine, seen);
     }
     if (m.tick % 20 === 0) fight(mine, army, seen, foes);
+    if (m.tick % 20 === 0)
+      scouting.drive(
+        mine.filter(u => spec(u).buggy),
+        foes,
+      );
     if (m.tick % Math.round(L.think * 10) === 0) grow(mine, army, foes);
   };
 
@@ -102,21 +115,27 @@ export function makeEnemy(m, side, level = 'normal') {
         cars[i].goTo = to;
       }
   }
-  // planes: jets watch over the base, or go for an aircraft that was seen. The giant goes for the nearest building it knows
+  // planes: jets watch over the base, or go for an aircraft that was seen. The giant goes for the nearest building it knows.
+  // Neither goes where it knows an air defence site reaches
   function sky(mine, seen) {
+    const sams = seen.filter(t => t.type === 'sam'),
+      safe = t => !sams.some(h => far(h, t) <= cover(h));
     for (const u of mine) {
       if (!spec(u).plane || u.back) continue;
       const calm = ['idle', 'hold'].includes(u.order.kind);
       if (u.type === 'jet') {
-        const t = seen.filter(t => spec(t).move === 'air' && !t.in).sort((a, b) => far(a, spot) - far(b, spot))[0];
+        const t = seen
+          .filter(t => spec(t).move === 'air' && !t.in && safe(t))
+          .sort((a, b) => far(a, spot) - far(b, spot))[0];
         if (t && u.order.kind !== 'attack') give({ kind: 'attack', ids: [u.id], target: t.id });
         else if (!t && calm && u.phase !== 'rearm')
           give({ kind: 'circle', ids: [u.id], x: spot.x * 0.8, z: spot.z * 0.8, r: 260 });
       } else if (calm && u.phase !== 'rearm') {
         const t = seen
-          .filter(t => spec(t).house || spec(t).move === 'vehicle')
+          .filter(t => (spec(t).house || spec(t).move === 'vehicle') && safe(t))
           .sort((a, b) => far(a, spot) - far(b, spot))[0];
         if (t) give({ kind: 'attack', ids: [u.id], target: t.id });
+        else if (u.phase === 'air') give({ kind: 'home', ids: [u.id] });
       }
     }
   }
@@ -135,6 +154,12 @@ export function makeEnemy(m, side, level = 'normal') {
         ['idle', 'advance', 'hold'].includes(u.order.kind),
     );
     if (dry.length) give({ kind: 'rearm', ids: dry.map(u => u.id) }); // what is badly damaged and not too far away goes to the repair bay
+    // a tank with a thrown track drops out of its attack, so nobody waits for it. Engineers see to it
+    for (const u of army)
+      if (u.lamed) {
+        sent.delete(u.id);
+        for (const g of groups) g.ids.delete(u.id);
+      }
     const shop = mine.some(h => h.type === 'repair' && done(h)) && S.money > 60,
       line = mine.filter(u => u.order.kind === 'mend').length,
       weak =
@@ -143,6 +168,7 @@ export function makeEnemy(m, side, level = 'normal') {
               .filter(
                 u =>
                   worn(u) &&
+                  !u.lamed &&
                   !u.target &&
                   !dry.includes(u) &&
                   ['idle', 'advance', 'hold'].includes(u.order.kind) &&
@@ -161,13 +187,15 @@ export function makeEnemy(m, side, level = 'normal') {
     if (ill.length) give({ kind: 'treat', ids: ill.map(u => u.id) });
     if (near.length) for (const o of recall(mine)) give(o);
     const away = u =>
-      ['rearm', 'mend', 'treat', 'retreat'].includes(u.order.kind) || [dry, weak, ill].some(l => l.includes(u));
+      u.lamed ||
+      ['rearm', 'mend', 'treat', 'retreat'].includes(u.order.kind) ||
+      [dry, weak, ill].some(l => l.includes(u));
     for (const o of escort(army.filter(u => !away(u)))) give(o);
     const soldiers = army.filter(u => !spec(u).heals); // medics don't lead a charge
     // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
     for (const u of soldiers) {
       const by = m.t - u.hurt < 3 && !u.target && ['idle', 'hold'].includes(u.order.kind) && m.byId.get(u.by);
-      if (by && alive(by) && visible(m, by, side) && best(u, by) && far(u, by) < 500) send([u], by);
+      if (by && alive(by) && visible(m, by, side) && best(u, by) && !holds(u, by) && far(u, by) < 500) send([u], by);
     }
     // someone is at the gates: everyone at home turns out
     if (near.length && m.t > guard) {
@@ -183,7 +211,8 @@ export function makeEnemy(m, side, level = 'normal') {
     if (S.money > 1200 && !flying(m, side) && !unready(m, side)) {
       const u = army.find(u => groups.some(g => g.go && g.ids.has(u.id))),
         to = u ? aim.slice().sort((a, b) => far(a, u) - far(b, u))[0] : there;
-      if (!foes.some(f => f.type === 'air' && far(f, to) < 500)) give({ kind: 'spy', x: to.x, z: to.z });
+      if (!foes.some(f => (f.type === 'air' && far(f, to) < 500) || (f.type === 'sam' && far(f, to) < cover(f))))
+        give({ kind: 'spy', x: to.x, z: to.z });
     }
     for (const g of groups) {
       const us = army.filter(u => g.ids.has(u.id));
@@ -216,9 +245,12 @@ export function makeEnemy(m, side, level = 'normal') {
     if (m.t < next) return;
     const rest = soldiers.filter(u => !sent.has(u.id) && u.order.kind !== 'capture' && !away(u)),
       size = Math.min(40, L.send[0] + wave * L.send[1]),
-      late = level === 'hard' && m.t > 1320;
-    if (rest.length < (late ? 8 : size) && m.t < next + L.gap * 1.5) return;
-    // a few stay at home. Late in a battle Hard sends everyone it has, in smaller groups, instead of waiting for a big one
+      late = level === 'hard' && m.t > 1320,
+      // Proposed: after 22 minutes 20 are enough, and one fewer each minute down to 8, because the enemy gets weaker too
+      enough = late ? Math.min(size, Math.max(8, 20 - (m.t - 1320) / 60)) : size;
+    // Hard waits much longer for them than the others. A few units sent early are lost, and nobody guards the trucks
+    if (rest.length < enough && m.t < next + L.gap * L.wait) return;
+    // a few stay at home. Late in a battle Hard sends everyone it has
     const stay = wave && level !== 'easy' && !late ? 2 : 0,
       go = rest.sort((a, b) => far(a, there) - far(b, there) || a.id - b.id).slice(0, Math.max(1, rest.length - stay));
     if (!go.length || rest.length < 4) return;
@@ -288,6 +320,7 @@ export function makeEnemy(m, side, level = 'normal') {
         ['supply', spot, 40, dock && L.docks > 3 && n('supply') < 2],
         ['factory', spot, 34, !n('factory')],
         ['power', spot, 30, S.made - S.used < 3 && up('power').length === n('power')],
+        ['sam', spot, 40, flown && !soft && n('sam') < (level === 'hard' ? 2 : 1) && S.money > 1500],
         ['supply', bare, 26, bare && m.t > 200],
         ['supply', spot, 40, dock],
         ['repair', spot, 34, !n('repair') && m.t > 600 && !soft && cars > 2],
@@ -337,9 +370,21 @@ export function makeEnemy(m, side, level = 'normal') {
       train(centre, 'engineer');
     // mend what is damaged once it is quiet
     const hurt = mine.find(h => spec(h).house && h.health < spec(h).health * (done(h) ? 0.7 : 0));
+    // put a lost hangar up again when the money can be spared and it is quiet there
+    for (const h of up('airfield'))
+      for (const s of ruins(h))
+        if (
+          !alive(m.byId.get(h.sheds[s])) &&
+          team.length &&
+          spare >= rebuildPrice(h, s) &&
+          !foes.some(f => far(f, h) < 200)
+        )
+          give({ kind: 'rebuild', from: h.id, slot: s });
     for (const u of team)
       if (idle(u)) {
+        const car = casualty(m, mine, spot, foes);
         if (hurt && !foes.some(f => far(f, hurt) < 200)) give({ kind: 'work', target: hurt.id, ids: [u.id] });
+        else if (car && (car.lamed || S.money > 100)) give({ kind: 'work', target: car.id, ids: [u.id] });
         else if (!bases.some(h => far(u, h) < 160) && !building)
           give({ kind: 'move', ids: [u.id], x: spot.x + 30, z: spot.z + 10 });
       }
@@ -402,6 +447,7 @@ export function makeEnemy(m, side, level = 'normal') {
       }
     }
     if (poor && S.money < fare * 3) return;
+    scouting.buy(S, up('factory')[0]);
     // rockets for the rifle squads, once there are a few of them
     if (camp && n('squad') >= 3 && !S.has.has('rockets') && !coming('rockets') && spare >= UPGRADES.rockets.cost)
       give({ kind: 'train', from: camp.id, type: 'rockets' });
@@ -428,7 +474,7 @@ export function makeEnemy(m, side, level = 'normal') {
         made++;
       }
     };
-    const air = foes.some(f => f.type === 'heli'),
+    const air = foes.some(f => spec(f).helicopter), // air defence is for any of them
       share = t => n(t) + coming(t),
       fly = up('heliport').length > 0 && share('heli') < Math.min(4, army.length / 7);
     // planes come out of oil it can spare: tanks win the battle
@@ -460,8 +506,10 @@ export function makeEnemy(m, side, level = 'normal') {
     for (const h of up('heliport')) if (fly && share('heli') < 4) buy(h, 'heli');
     if (up('factory').some(h => !h.queue.length) && S.oil >= SPECS[side].tank.oil && army.length > 5)
       money -= SPECS[side].tank.cost;
+    // a few snipers, once it has riflemen
+    if (share('squad') > 1 && share('sniper') < L.snipers) buy(up('barracks')[0], 'sniper');
     // on foot: mostly rifle squads, an anti-tank team for every two of them and, above Easy, a machine gun team for
-    // every three
+    // every three. Proposed: Hard has two anti-tank teams for every rifle squad, because it fights mostly vehicles
     for (const h of up('barracks'))
       if (!soft && share('medic') < Math.min(2, Math.floor((share('squad') + share('rocket')) / 3))) buy(h, 'medic');
       else if (
@@ -470,7 +518,7 @@ export function makeEnemy(m, side, level = 'normal') {
       )
         buy(
           h,
-          share('rocket') * 2 < share('squad')
+          share('rocket') * (level === 'hard' ? 0.5 : 2) < share('squad')
             ? 'rocket'
             : level !== 'easy' && share('mg') * 3 < share('squad')
               ? 'mg'

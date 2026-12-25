@@ -371,7 +371,27 @@ const worth = u => u.cost + (u.oil || 0);
 function unitPage(id) {
   const u = WAS.units[id],
     o = INFO[id].twin,
-    basic = ['health', 'armour', 'men', 'sight', 'radar', 'seats'],
+    basic = [
+      'health',
+      'hangar',
+      'hall',
+      'armour',
+      'men',
+      'sight',
+      'radar',
+      'spot',
+      'shown',
+      'seats',
+      'enter',
+      'cover',
+      'further',
+      'mend',
+      'closest',
+      'lock',
+      'load',
+      'planeDamage',
+      'damagedRange',
+    ],
     going = ['speed', 'accel', 'turn', 'turret', 'fuel', 'height'],
     pay = ['cost', 'oil', 'time', 'power'],
     some = l =>
@@ -521,8 +541,14 @@ function gamePage() {
     'Money',
     K.filter(k => k.startsWith('money')),
   )}${part(
+    'Quick battle',
+    K.filter(k => k.startsWith('quick')),
+  )}${part(
     'Upgrades',
     K.filter(k => k.startsWith('upgrades')),
+  )}${part(
+    'Veterans',
+    K.filter(k => k.startsWith('veterans')),
   )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}${part(
     'Field hospital',
     K.filter(k => k.startsWith('hospital')),

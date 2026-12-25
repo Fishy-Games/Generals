@@ -3,6 +3,7 @@
 // On all of them a unit stops to fight what comes in range, and then carries on. Planes do the same in planes.js
 import { spec } from './rules.js';
 import { alive, give, best, visible } from './match.js';
+import { holds } from './sniper.js';
 const { PI, hypot, cos, sin, min, max, round, ceil } = Math;
 export const WATCH = ['patrol', 'circle', 'guard'];
 export const LEASH = 170; // metres from what it guards that a unit goes after an enemy
@@ -111,7 +112,8 @@ export function duty(m, u) {
     for (const t of m.units) {
       if (t.side === u.side || t.in || !alive(t) || !visible(m, t, u.side) || spec(t).house) continue;
       const d = hypot(t.x - o.cx, t.z - o.cz);
-      if (d < far && best(u, t)) {
+      const w = d < far && !holds(u, t) && best(u, t);
+      if (w && hypot(t.x - u.x, t.z - u.z) >= (w.least || 0)) {
         far = d;
         foe = t;
       }

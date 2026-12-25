@@ -5,9 +5,11 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   g.fillStyle=side?'#c8483c':'#3f83b8';g.fill();g.lineWidth=line;g.strokeStyle='#14110d';g.stroke();g.save();g.clip();g.strokeStyle=g.fillStyle='#fff';g.lineWidth=1.7*k;g.beginPath();const a=side?7.4*k:7.6*k,b=side?4.6*k:4.8*k;
   if(kind==='medic')cross(g,x,y,6*k);if(kind==='hospital'){cross(g,x,y+1.5*k,5*k);g.strokeStyle='#fff';g.lineWidth=1.7*k;g.moveTo(x-7*k,y-2*k);g.lineTo(x,y-7*k);g.lineTo(x+7*k,y-2*k);g.stroke();g.beginPath()}
   if(kind==='armour'||kind==='mech')g.ellipse(x,y,a,b,0,0,7);if(kind==='foot'||kind==='mech'){const u=side?8*k:w,v=side?8*k:h;g.moveTo(x-u,y-v);g.lineTo(x+u,y+v);g.moveTo(x-u,y+v);g.lineTo(x+u,y-v)}
+  if(kind==='scout'){const u=side?8*k:w,v=side?8*k:h;g.moveTo(x-u,y+v);g.lineTo(x+u,y-v)}
   if(kind==='air'){g.moveTo(x-a,y+b+1*k);g.quadraticCurveTo(x,y-b*2,x+a,y+b+1*k)}if(kind==='hq'){g.moveTo(x-a*.6,y+b);g.lineTo(x-a*.6,y-b);g.lineTo(x+a*.8,y-b*.35);g.lineTo(x-a*.6,y+b*.2)}g.stroke();
   if(kind==='mg'){g.beginPath();g.moveTo(x,y+b+1*k);g.lineTo(x,y-b-1*k);g.moveTo(x-3*k,y-b+2*k);g.lineTo(x,y-b-1*k);g.lineTo(x+3*k,y-b+2*k);g.moveTo(x-3.5*k,y+1*k);g.lineTo(x+3.5*k,y+1*k);g.moveTo(x-5*k,y+b);g.lineTo(x+5*k,y+b);g.stroke()}
   if(kind==='rocket'){g.beginPath();g.moveTo(x-a,y+b+1*k);g.lineTo(x,y-b-1*k);g.lineTo(x+a,y+b+1*k);g.stroke()}
+  if(kind==='sniper'){g.beginPath();g.arc(x,y,4.2*k,0,7);g.moveTo(x-a,y);g.lineTo(x+a,y);g.moveTo(x,y-6*k);g.lineTo(x,y+6*k);g.stroke()}
   if(kind==='heli'){g.beginPath();g.moveTo(x-a,y-b);g.lineTo(x,y);g.lineTo(x-a,y+b);g.closePath();g.moveTo(x+a,y-b);g.lineTo(x,y);g.lineTo(x+a,y+b);g.closePath();g.fill()}
   const box=(l,t,w,h)=>g.rect(x+l*k,y+t*k,w*k,h*k);g.beginPath();
   if(kind==='engineer'){g.lineWidth=2*k;g.moveTo(x-a,y+b);g.lineTo(x-a,y-b*.7);g.lineTo(x+a,y-b*.7);g.lineTo(x+a,y+b);g.moveTo(x,y-b*.7);g.lineTo(x,y+b*.7);g.stroke()}
@@ -22,8 +24,12 @@ export function sign(g,kind,x,y,k,side,line){const w=side?11*k:13*k,h=side?11*k:
   if(kind==='heliport'){g.lineWidth=2.2*k;g.moveTo(x-3.5*k,y-5*k);g.lineTo(x-3.5*k,y+5*k);g.moveTo(x+3.5*k,y-5*k);g.lineTo(x+3.5*k,y+5*k);g.moveTo(x-3.5*k,y);g.lineTo(x+3.5*k,y);g.stroke()}
   if(kind==='radar'){g.lineWidth=2*k;g.arc(x-1*k,y-1.5*k,5*k,.15*Math.PI,1.15*Math.PI);g.closePath();g.fill();g.beginPath();g.moveTo(x-1*k,y+2*k);g.lineTo(x-1*k,y+5.4*k);g.moveTo(x-4.4*k,y+5.2*k);g.lineTo(x+2.4*k,y+5.2*k);g.moveTo(x-.5*k,y-2*k);g.lineTo(x+4*k,y-5.6*k);g.stroke()}
   if(kind==='lab'){box(-2.9,-6.2,5.8,1.7);for(const[u,v]of[[-1.7,-5],[-1.7,-1.6],[-5.6,4.2],[-4.7,5.8],[4.7,5.8],[5.6,4.2],[1.7,-1.6],[1.7,-5]])g[u===-1.7&&v===-5?'moveTo':'lineTo'](x+u*k,y+v*k);g.closePath();g.fill()}
+  if(kind==='sam'){g.lineWidth=2*k;g.moveTo(x-a,y+b+1*k);g.quadraticCurveTo(x,y-b*2,x+a,y+b+1*k);g.moveTo(x,y+b+1*k);g.lineTo(x,y-b-1*k);g.moveTo(x-2.8*k,y-b+2*k);g.lineTo(x,y-b-1.2*k);g.lineTo(x+2.8*k,y-b+2*k);g.stroke()}
   if(kind==='drone'){for(const[u,v]of[[0,-5.6],[1.1,-1.8],[8,-.4],[8,.9],[1,1],[.8,3.6],[3,5.2],[-3,5.2],[-.8,3.6],[-1,1],[-8,.9],[-8,-.4],[-1.1,-1.8]])g.lineTo(x+u*k,y+v*k);g.closePath();g.fill()}
   if(kind==='post'){box(-7,-1.2,9,3.6);box(3,-.4,3.8,2.8);g.fill();g.beginPath();for(const w of[-4.5,4])g.arc(x+w*k,y+3.8*k,1.6*k,0,7);g.fill();g.beginPath();g.lineWidth=1.5*k;g.moveTo(x-4*k,y-1*k);g.lineTo(x-4*k,y-6.4*k);g.stroke();g.beginPath();g.moveTo(x-4*k,y-6.4*k);g.lineTo(x+1.4*k,y-4.8*k);g.lineTo(x-4*k,y-3.2*k);g.closePath();g.fill()}
+  if(kind==='bunker'){g.moveTo(x-6.5*k,y+4.5*k);g.lineTo(x-6.5*k,y-1*k);g.quadraticCurveTo(x,y-7*k,x+6.5*k,y-1*k);g.lineTo(x+6.5*k,y+4.5*k);g.closePath();g.fill()}
+  if(kind==='nest'){g.lineWidth=2.4*k;g.arc(x,y+1*k,5.5*k,-.75*Math.PI,.75*Math.PI);g.moveTo(x-3*k,y+1*k);g.lineTo(x+8*k,y+1*k);g.stroke()}
+  if(kind==='tower'){g.lineWidth=1.8*k;g.moveTo(x-5*k,y+5.5*k);g.lineTo(x-2*k,y-2*k);g.moveTo(x+5*k,y+5.5*k);g.lineTo(x+2*k,y-2*k);g.moveTo(x-3.5*k,y+2*k);g.lineTo(x+3.5*k,y+2*k);g.stroke();g.beginPath();g.rect(x-4*k,y-6*k,8*k,4*k);g.fill()}
   if(kind==='repair'){g.lineWidth=2.6*k;g.moveTo(x-3.2*k,y+3.2*k);g.lineTo(x+2.4*k,y-2.4*k);g.stroke();for(const[u,v,t]of[[3.6,-3.6,-Math.PI/4],[-4,4,Math.PI*.75]]){g.beginPath();g.arc(x+u*k,y+v*k,2.6*k,t+.75,t-.75+Math.PI*2);g.lineWidth=2*k;g.stroke()}}
   g.restore()}
 // a supply cache or an oil well: a round sign, sand coloured until a side holds it. share: how much is left, drawn as an arc round the edge
