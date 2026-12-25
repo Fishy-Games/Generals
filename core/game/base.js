@@ -579,7 +579,7 @@ function pump(m, s) {
   for (const u of m.units)
     if (alive(u) && !u.in && spec(u).move === 'soldier' && edge(s, u.x, u.z) < 9) {
       here[u.side] = true;
-      if (u.order.kind === 'capture' && u.order.site === s.i) on[u.side] = true;
+      if (u.order.kind === 'capture' && u.order.site === s.i && !u.pinned) on[u.side] = true;
     }
   if (s.taking && !on[s.taking.side]) s.taking = null;
   if (!s.taking) {
@@ -629,7 +629,7 @@ function toil(m, u) {
     }
     return;
   }
-  if (o.kind !== 'work') return;
+  if (o.kind !== 'work' || u.pinned) return;
   const h = m.byId.get(o.target),
     T = h && spec(h);
   if (!h || !alive(h) || (done(h) && h.health >= T.health) || (done(h) && o.then?.length)) {

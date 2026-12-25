@@ -22,7 +22,8 @@ import { DOOR } from '../core/game/cabin.js';
 import { DATA } from '../core/game/data.js';
 import { FIELDS, WEAPON, price, ARMOUR as armour } from '../core/game/numbers.js';
 const REARM = DATA.game.rearm,
-  HANGARS = DATA.game.hangars;
+  HANGARS = DATA.game.hangars,
+  PIN = DATA.game.pin;
 const $ = n => '$' + n.toLocaleString('en'),
   T = SPECS[0],
   both = Object.keys(TYPES).flatMap(k => [SPECS[0][k], ...(TYPES[k].house ? [] : [SPECS[1][k]])]),
@@ -228,7 +229,7 @@ ${table(
     id: 'suppression',
     title: 'Pinned down',
     about: 'How machine gun teams stop soldiers from fighting back',
-    body: `<p>${plan}Decided by the owner:</p><ul><li>A machine gun team, the [[unit:m249-team]] or [[unit:pkp-team]], pins enemy soldiers. They take cover and can't shoot back.</li><li>The squad is free <b>1 second</b> after the fire stops, whatever the reason: the gunners are killed, reload, or turn to someone else. Retreating also ends it.</li><li>The belt holds <b>200 rounds</b>. Changing it is the moment to act.</li></ul><p>Proposed: it takes about 2 seconds of steady fire to pin a squad, and anything with armour can't be pinned.</p>`,
+    body: `<p>${now}Decided by the owner:</p><ul><li>A machine gun team, the [[unit:m249-team]] or [[unit:pkp-team]], pins enemy soldiers. They take cover and can't shoot back.</li><li>The squad is free <b>1 second</b> after the fire stops, whatever the reason: the gunners are killed, reload, or turn to someone else. Retreating also ends it.</li><li>The belt holds <b>200 rounds</b>. Changing it is the moment to act.</li></ul><p>Also how it works now. The numbers are proposed:</p><ul><li>A team has to stand still for ${PIN.setup} seconds before it can pin. On the move it shoots, but pins nobody.</li><li>About ${PIN.after} seconds of fire pins a squad. A shot that lands within ${PIN.near} metres counts, even when it misses.</li><li>A pinned squad lies flat. It can't move, takes half damage and can't take an oil well or build.</li><li><b>Retreat</b>, the button or the ${DATA.keys.battle.retreat.toUpperCase()} key, sends it running to the nearest barracks or command centre. It takes no orders until it gets there.</li><li>Anything with armour can't be pinned, and nor can soldiers inside a vehicle.</li></ul>`,
   },
   {
     id: 'movement',

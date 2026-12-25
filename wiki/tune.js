@@ -56,6 +56,7 @@ const ACT = {
   guard: 'Guard',
   load: 'Get into a carrier',
   unload: 'Let soldiers out',
+  retreat: 'Retreat a pinned squad',
   home: 'Call a plane home',
   wiki: 'Wiki',
   tuning: 'Tuning panel',
@@ -524,7 +525,7 @@ function gamePage() {
   )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}${part(
     'Field hospital',
     K.filter(k => k.startsWith('hospital')),
-  )}
+  )}${part('Pinning', ['pin/after', 'pin/free', 'pin/near', 'pin/setup'])}
   ${Object.entries(WAS.game.levels)
     .map(
       ([k, l]) =>

@@ -46,6 +46,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Move, but stop to fight | F, then click the ground or an enemy | **Attack**, then tap |
 | Get more ammunition | G, or **Rearm** | **Rearm** |
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
+| Get a pinned squad out. It runs home | T, or **Retreat** | **Retreat** |
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
@@ -57,7 +58,7 @@ Ammunition runs out. Soldiers get more at a barracks or beside a supply truck, v
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 13 kinds of unit for each side, with planes and carriers that take soldiers, medics, 10 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** transport helicopters, scouts, snipers, machine gun teams and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 14 kinds of unit for each side, with planes and carriers that take soldiers, medics, 10 buildings, supplies, oil wells and a computer player. **Built, but not in the battle yet:** transport helicopters, scouts, snipers and the other buildings. Also still to come: first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## Soldiers ride, planes fly
 
