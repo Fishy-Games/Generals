@@ -54,6 +54,12 @@ export const WEAPON = {
   rounds: ['Rounds in each burst', '', 1, 200, 1, 'What one shot takes from the ammunition'],
   change: ['Changing magazine', 's', 0, 300, 0.5, 'When what is ready has been fired'],
 };
+// for a unit that heals soldiers in the field: the heals entry in its numbers
+export const HEALS = {
+  time: ['Healing a badly hurt soldier', 's', 0.5, 120, 0.5, 'One soldier of one squad at a time'],
+  back: ['Saves a fallen man for', 's', 0, 120, 1, 'How long after he fell he can still be brought back'],
+  reach: ['How near a squad has to be', 'm', 2, 200, 1, 'Both have to stand still'],
+};
 export const DAMAGE = ['Damage', '', 0, 20000, 1, 'What one hit takes off this kind of target'],
   TIMES = ['Damage taken', '×', 0, 10, 0.05, '1 is normal, 2 is double'],
   CHANCE = ['Chance to be hit there', '×', 0, 1, 0.01, 'Of the hits that come from that side'],
@@ -88,6 +94,10 @@ export const GAME = {
   'drone/circle': ['Spy drone, from the middle of its circle to the edge', 'm', 55, 500, 5],
   'repair/full': ['Repair bay, from wrecked to full health', 's', 1, 600, 1],
   'repair/share': ['Repair bay, price of a full repair', '×', 0, 2, 0.05],
+  'hospital/full': ['Hospital, healing a badly hurt squad', 's', 1, 600, 1],
+  'hospital/man': ['Hospital, replacing one lost man', 's', 1, 600, 1],
+  'hospital/share': ["Hospital, price of a new man, of his share of the squad's", '×', 0, 2, 0.05],
+  'hospital/beds': ['Hospital, squads treated at once', '', 1, 12, 1],
   hangars: ['Most planes at one airfield', '', 1, 12, 1],
 };
 export const LEVEL = {
@@ -134,6 +144,7 @@ export function limits(DATA, path) {
         ? ['key']
         : null;
   if (r.length === 1) return own(FIELDS, r[0]);
+  if (r[0] === 'heals' && r.length === 2) return own(HEALS, r[1]);
   if (r[0] === 'weapons')
     return r.length === 3
       ? r[2] === 'on' || r[2] === 'top'

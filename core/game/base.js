@@ -234,13 +234,16 @@ export function hear(m, o) {
       return true;
     },
     pick = t =>
-      (o.ids || []).map(i => m.byId.get(i)).filter(u => u && u.side === o.side && alive(u) && (!t || u.type === t));
+      // whoever is inside a vehicle or a hospital takes no orders
+      (o.ids || [])
+        .map(i => m.byId.get(i))
+        .filter(u => u && u.side === o.side && alive(u) && !u.in && (!t || u.type === t));
   if (o.kind === 'build') {
     const T = spec(o);
     if (!T?.house || ![o.x, o.z, o.turn].every(Number.isFinite)) return true;
     let us = pick('engineer');
     if (!us.length) {
-      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u)),
+      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u) && !u.in),
         free = all.filter(u => u.order.kind === 'idle');
       us = (free.length ? free : all)
         .sort((a, b) => hypot(a.x - o.x, a.z - o.z) - hypot(b.x - o.x, b.z - o.z) || a.id - b.id)
