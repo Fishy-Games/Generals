@@ -297,8 +297,9 @@ function interior(){const b=new Builder(),x0=BX0+.04,x1=BX1-.035;
   return b.geometry()}
 
 // ---------- three litters: two below, one on the upper rack
-function litter(){const b=new Builder();K.stretcher(b,shade(OLV,1.1),{h:0,legs:false});return b.geometry()}
+function litter(){const b=new Builder();K.stretcher(b,shade(OLV,1.1),{h:0,legs:false});return b.geometry().scale(.97,1,1)}
 function patientKit(){const b=new Builder(),x=(BX0+BX1)/2;
+  for(const s of[-1,1])b.box(SP[0],(FL+SP[1])/2,s*.335,.045,SP[1]-FL+.03,.016,.003,DARK);
   for(const z of[-.69,.69]){b.bag(x+.78,1.345,z,.30,.09,.40,shade(CREAM,1.0),3,18);}
   b.bag(x-.30,1.335,-.69,1.05,.085,.46,shade(OLV,.75),5,22);b.box(x-.30,1.382,-.69,.07,.012,.47,.003,STRAP);
   b.bag(x-.55,1.335,.69,.42,.09,.40,CAN2,7,16);
@@ -324,10 +325,10 @@ function rearDoor(s){const b=new Builder(),z=v=>s*v,x0=HX-.0025,x1=x0+DT;
   return b.geometry()}
 
 // ---------- the step: folds out from the floor and reaches down behind the vehicle. Stowed, it lies on the floor
-const SP=[BX0+.035,1.012],LEN=.90,DOWN=250;
+const SP=[BX0+.025,1.05],LEN=1.05,DOWN=235;
 function step(){const b=new Builder(),[x,y]=SP;
-  for(const s of[-1,1]){span(b,x-.012,x+LEN,y-.015,y+.015,s*.29-.014,s*.29+.014,.005,STEEL);across(b,x,y,s*.29-.03,s*.29+.03,.022,DARK,10)}
-  for(const t of[.23,.45,.67,.88]){b.at(x+t,y,0,0,0,-DOWN*PI/180);b.box(0,0,0,.115,.016,.57,.004,STEEL);for(let i=0;i<7;i++)b.box(0,.011,-.24+i*.08,.095,.008,.018,.002,DARK);b.pop()}
+  for(const s of[-1,1]){span(b,x-.012,x+LEN,y-.015,y+.015,s*.29-.014,s*.29+.014,.005,STEEL);across(b,x,y,s*.29-.045,s*.29+.045,.022,DARK,10)}
+  for(const t of[.28,.53,.78,1.02]){b.at(x+t,y,0,0,0,-DOWN*PI/180);b.box(0,0,0,.115,.016,.57,.004,STEEL);for(let i=0;i<7;i++)b.box(0,.011,-.24+i*.08,.095,.008,.018,.002,DARK);b.pop()}
   return b.geometry()}
 
 export function build(){
