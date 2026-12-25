@@ -95,7 +95,7 @@ export function makeEnemy(m, side, level = 'normal') {
         give({ kind: 'advance', ids: [v.id], x: v.goTo.x, z: v.goTo.z });
         v.goTo = null;
       }
-      if (v.riders?.length && !v.letOut && (m.t - v.hurt < 3 || seen.some(f => far(f, v) < 230)))
+      if (spec(v).move && v.riders?.length && !v.letOut && (m.t - v.hurt < 3 || seen.some(f => far(f, v) < 230)))
         give({ kind: 'unload', ids: [v.id] });
     }
   }

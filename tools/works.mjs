@@ -1,6 +1,6 @@
 // Tests the bunker, the machine gun nest and the watch tower: building them, getting in and out, fighting from inside and losing them.
 // npm run check runs it. Alone: node tools/works.mjs
-import {riverMatch} from '../core/game/river.js';import {step,order,alive,spawn,wreck,visible} from '../core/game/match.js';import {spec} from '../core/game/rules.js';import {fits,done} from '../core/game/base.js';import {pathToFileURL} from 'node:url';
+import {riverMatch} from '../core/game/river.js';import {step,order,alive,spawn,wreck,visible} from '../core/game/match.js';import {spec} from '../core/game/rules.js';import {fits,done} from '../core/game/base.js';import {makeEnemy} from '../core/game/enemy.js';import {pathToFileURL} from 'node:url';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   fresh=(seed='works')=>{const m=riverMatch({seed,money:50000});return[m,m.units[0]]},
@@ -37,6 +37,8 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   {const[m]=fresh('rubble'),all=[0,1,2,3,4,5,6,7].map(i=>{const b=put(m,0,'bunker');return[b,man(m,b)]});for(const[b]of all)wreck(m,b,1e6);run(m,()=>0,1);const left=all.map(([,s])=>s.health/spec(s).health);say('out of wrecked bunkers',left.map(v=>v.toFixed(2)).join(' '));ok(all.every(([b,s])=>!alive(b)&&!s.in&&s.health<=spec(s).health*.5+1e-6),'men come out of a wrecked bunker with more than half');const sum=left.reduce((a,v)=>a+v,0)/8;ok(sum>.1&&sum<.4,`squads kept ${(sum*100).toFixed(0)}% of their health`)}
   // selling a manned building lets the squad out, unhurt
   {const[m]=fresh(),b=put(m,0,'bunker'),s=man(m,b),was=s.health;order(m,0,{kind:'sell',from:b.id});run(m,()=>0,2);ok(!alive(b)&&!s.in&&s.health===was&&far(s,b)<10,'a squad is stuck in a sold bunker')}
+  // the computer player keeps its squad in when the enemy comes, which is what the bunker is for
+  {const[m]=fresh(),b=put(m,1,'bunker');flat(m);const s=man(m,b),think=makeEnemy(m,1,'hard');let left=0;foe(m,b,'squad',60,Math.PI);run(m,()=>0,12,()=>{think();if(s.in!==b.id)left++;});ok(!left,'the computer empties its bunker when the enemy is near')}
   // a side with only a bunker left has lost
   {const[m,c]=fresh();put(m,0,'bunker');wreck(m,c,1e9);run(m,()=>m.over,2);ok(m.over?.winner===1,'a bunker keeps a beaten side alive')}
   // ---------- machine gun nest
