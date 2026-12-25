@@ -4,7 +4,7 @@ import {headOn} from './zones.js';
 import {makeMatch,step,order,alive} from './match.js';
 // how long one weapon needs to destroy a target, on average, standing still and head on. by: what fires it. New magazines are counted
 export const fight=(w,target,by)=>{const damage=(w.damage[target.armour]||0)*headOn(w,by,target);if(!damage)return null;const shots=Math.ceil(target.health/damage);const all=shots/(target.house?1:HIT.still)-1,clip=w.ready?Math.ceil(w.ready/(w.rounds||1)):Infinity;return{shots,seconds:all*w.reload+Math.floor(all/clip)*Math.max(0,(w.change||0)-w.reload)}};
-const open={room:{vehicle:2,soldier:.6},near:(w,x,z)=>[x,z],free:()=>true,solid:()=>false,wall:()=>false,onRoad:()=>false,find:(w,a,b,x,z)=>[[x,z]],stats:()=>1,block(){},open(){}};
+const open={room:{vehicle:2,soldier:.6},near:(w,x,z)=>[x,z],free:()=>true,pocket:()=>false,solid:()=>false,wall:()=>false,onRoad:()=>false,find:(w,a,b,x,z)=>[[x,z]],stats:()=>1,block(){},open(){}};
 const move={infantry:'soldier',vehicle:'vehicle',helicopter:'air',plane:'air',drone:'air'};
 // a unit from data.js as the battle wants it
 export function made(id,n){const T=Object.values(TYPES).find(t=>t.ids.includes(id))||{role:id,move:move[n.keys]??null,radius:n.keys==='infantry'?2.6:n.keys==='vehicle'?3.4:9,house:n.keys?null:[20,18]};return{...T,...n,weapons:(n.weapons||[]).filter(w=>w.on!==false&&w.kind!=='flare')}}
