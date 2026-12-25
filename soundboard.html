@@ -21,7 +21,15 @@ h1{font-size:46px;line-height:1;margin:0 0 8px}
 input[type=search],select{min-height:48px;width:100%;font:inherit;font-size:16px;color:#fff;background:#0007;border:1px solid var(--line);border-radius:4px;padding:0 12px}
 #playall{min-height:48px;padding:0 18px;font-size:20px;font-weight:600;color:var(--ink);background:var(--sand);border:0;border-radius:4px;cursor:pointer;white-space:nowrap}
 #count{color:var(--soft);margin:0 0 6px}
-h2{font-size:30px;margin:36px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+#groups{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#groups .b[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:var(--ink)}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 6px}.bar #count{margin:0}#fold{flex:none}
+h2{font-size:30px;margin:30px 0 4px}
+.unit{border-bottom:1px solid var(--line)}
+.unit>summary{min-height:54px;gap:12px;color:#f3ece1;font:600 22px/1.2 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;list-style:none;padding:8px 0}
+.unit>summary::-webkit-details-marker{display:none}.unit>summary::before{content:"▸";color:var(--sand);width:14px;flex:none}.unit[open]>summary::before{content:"▾"}
+.unit>summary span{margin-left:auto;flex:none;color:var(--soft);font-size:17px;font-weight:400}.unit>summary span.want{color:var(--bad)}
+.unit>.grid{padding:4px 0 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .card.want{border-color:var(--bad)}
@@ -53,6 +61,7 @@ details summary{cursor:pointer;color:var(--sand);font-size:16px;min-height:32px;
 input[type=text],input[type=url]{min-height:46px;width:100%;font:inherit;font-size:16px;color:#fff;background:#0007;border:1px solid var(--line);border-radius:4px;padding:0 12px}
 #send{position:fixed;inset:auto 0 0;z-index:6;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px var(--r) calc(12px + env(safe-area-inset-bottom)) var(--l);background:#2b2318;border-top:1px solid var(--sand)}
 #send b{margin-right:auto;flex:1 1 auto}@media(max-width:480px){#send b{flex-basis:100%}#send .main{flex:1}}
+@media(max-width:480px){#groups{gap:6px}#groups .b{padding:0 11px;font-size:16px}}
 @media(max-width:860px){#controls{grid-template-columns:1fr 1fr}#controls input{grid-column:1/-1}#playall{grid-column:1/-1}h1{font-size:40px}.grid{grid-template-columns:1fr}}
 </style></head><body>
 <header><a class="logo" href="play.html">Generals</a><nav aria-label="Pages"><a href="play.html">Play</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html" aria-current="page">Soundboard</a></nav></header>
@@ -60,6 +69,7 @@ input[type=text],input[type=url]{min-height:46px;width:100%;font:inherit;font-si
 <h1>Soundboard</h1>
 <p class="lead">The sounds collected for the game so far. The battle itself is still silent. Say which ones suit and which don't, put them in order where there are several, then send your choices.</p>
 <p class="warn"><b>Volume warning:</b> tank guns and afterburners are loud. Start quiet, especially on headphones.</p>
+<div id="groups" role="group" aria-label="Show one kind"></div>
 <div id="controls">
 <input id="q" type="search" placeholder="Search sounds, units, authors…" autocomplete="off" aria-label="Search sounds">
 <select id="unit" aria-label="Filter by unit"><option value="">All units</option></select>
@@ -67,12 +77,12 @@ input[type=text],input[type=url]{min-height:46px;width:100%;font:inherit;font-si
 <select id="commercial" aria-label="Filter by selling flag"><option value="">All selling flags</option><option value="clear">Clear to sell</option><option value="credit-required">Credit required</option><option value="reverify-before-sale">Reverify before sale</option></select>
 <button id="playall" type="button">▶ Play all shown</button>
 </div>
-<p id="count" role="status">Loading sounds…</p>
+<div class="bar"><p id="count" role="status">Loading sounds…</p><button class="b" id="fold" type="button" hidden></button></div>
 <div id="board"></div>
 </main>
 <div id="send" hidden><b id="todo"></b><button class="b" id="undo" type="button">Clear</button><button class="b main" id="go" type="button">Send my choices</button></div>
 <script type="module">
-import {slotsOf,keyOf,WHY,body,title} from './wiki/sounds.js';
+import {slotsOf,WHY,GROUPS,groupOf,body,title} from './wiki/sounds.js';
 const $=id=>document.getElementById(id),REPO='https://github.com/Fishy-Games/Generals/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const secs=s=>s?Number(s).toFixed(s<2?2:1).replace(/\.0$/,'')+' s':'';
@@ -114,20 +124,27 @@ function card(s){
       <input type="url" data-link maxlength="300" placeholder="https://…" aria-label="Address of a better sound" value="${esc(mine.links[s.key]||'')}"></details>
   </article>`;
 }
-let all=[];
+// the list is long, so each unit folds. A search or a filter opens what it finds, unless that is still a lot
+let all=[],group='';
+const MANY=30,open=new Set();
+const tally=(u,L)=>{const w=L.filter(wanted).length,n=L.filter(s=>s.options.every(o=>mine.files[o.files[0]]||o.flag||o.suits)).length;return`<span${w?' class="want"':''}>${w?w+' to replace, ':''}${n?`${n} of ${L.length} judged`:L.length===1?'1 sound':L.length+' sounds'}</span>`};
+const folds=()=>[...document.querySelectorAll('.unit')];
+const foldText=()=>{const L=folds();$('fold').hidden=L.length<2;$('fold').textContent=L.every(d=>d.open)?'Close all':'Open all'};
 function render(){
   const q=$('q').value.trim().toLowerCase(),unit=$('unit').value,show=$('show').value,com=$('commercial').value;
-  const shown=all.filter(s=>(!unit||s.unit===unit)&&(!com||s.options.some(o=>o.commercial===com))&&
-    (!q||s.options.some(o=>[o.unit,o.event,o.files.join(' '),o.author,o.licence,o.sourceSite,o.name].join(' ').toLowerCase().includes(q)))&&
+  const shown=all.filter(s=>(!group||s.group===group)&&(!unit||s.unit===unit)&&(!com||s.options.some(o=>o.commercial===com))&&
+    (!q||s.options.some(o=>[s.group,o.unit,o.event,o.files.join(' '),o.author,o.licence,o.sourceSite,o.name].join(' ').toLowerCase().includes(q)))&&
     (!show||(show==='new'?s.options.some(o=>!mine.files[o.files[0]]&&!o.flag&&!o.suits):show==='want'?wanted(s):show==='many'?s.options.length>1:s.options.every(o=>!/^true/.test(o.trueOrRelative)))));
   stop();
-  $('board').innerHTML=[...new Set(shown.map(s=>s.unit))].map(u=>`<h2>${esc(u)}</h2><div class="grid">${shown.filter(s=>s.unit===u).map(card).join('')}</div>`).join('')||'<p>No sounds match. Clear the search or filters.</p>';
-  $('count').textContent=`${shown.length} of ${all.length} sounds shown. ${all.filter(wanted).length} still to replace`;
+  const narrow=(q||unit||show||com)&&shown.length<=MANY,first=shown[0]?.unit;
+  $('board').innerHTML=[...new Set(shown.map(s=>s.group))].map(g=>`<section><h2>${esc(g)}</h2>${[...new Set(shown.filter(s=>s.group===g).map(s=>s.unit))].map(u=>{const L=shown.filter(s=>s.unit===u);
+    return`<details class="unit" data-unit="${esc(u)}" ${narrow||open.has(u)||(!open.size&&u===first)?'open':''}><summary>${esc(u)}${tally(u,L)}</summary><div class="grid">${L.map(card).join('')}</div></details>`}).join('')}</section>`).join('')||'<p>No sounds match. Clear the search or filters.</p>';
+  $('count').textContent=`${shown.length} of ${all.length} sounds shown. ${all.filter(wanted).length} still to replace`;foldText();
 }
 // draw one card again, so the page doesn't jump
 function again(card_,focus){
   const s=all.find(s=>s.key===card_.dataset.slot),d=document.createElement('div');stop();d.innerHTML=card(s);const n=d.firstElementChild;
-  card_.replaceWith(n);if(focus)n.querySelector(focus)?.focus();
+  card_.replaceWith(n);const U=n.closest('.unit'),keys=[...U.querySelectorAll('.card')].map(c=>c.dataset.slot);U.querySelector('summary span').outerHTML=tally(s.unit,all.filter(s=>keys.includes(s.key)));if(focus)n.querySelector(focus)?.focus();
   $('count').textContent=$('count').textContent.replace(/\d+ still/,all.filter(wanted).length+' still');
 }
 $('board').addEventListener('click',e=>{
@@ -138,6 +155,11 @@ $('board').addEventListener('click',e=>{
   if('up' in b.dataset||'down' in b.dataset){const L=sorted(s).map(x=>x.files[0]),i=L.indexOf(f),j=i+('up' in b.dataset?-1:1);[L[i],L[j]]=[L[j],L[i]];
     if(L.join()===s.options.map(x=>x.files[0]).join())delete mine.order[k];else mine.order[k]=L;keep();again(c,`${at}audio`)}
 });
+// remember what is open. A search opens things by itself, and those are not remembered
+$('board').addEventListener('click',e=>{const d=e.target.closest('.unit>summary')?.parentElement;if(!d)return;if(!open.size)folds().forEach(x=>x.open&&open.add(x.dataset.unit));d.open?open.delete(d.dataset.unit):open.add(d.dataset.unit)});
+$('board').addEventListener('toggle',foldText,true);
+$('fold').onclick=()=>{const on=!folds().every(d=>d.open);for(const d of folds()){d.open=on;on?open.add(d.dataset.unit):open.delete(d.dataset.unit)}};
+$('groups').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;group=b.dataset.group;if($('unit').value&&group&&groupOf($('unit').value)!==group)$('unit').value='';$('groups').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('board').addEventListener('input',e=>{const c=e.target.closest('.card');
   if('note' in e.target.dataset)mine.files[e.target.closest('.opt').dataset.file].note=e.target.value;
   else if('link' in e.target.dataset){const v=e.target.value.trim();if(/^https:\/\/\S+\.\S+/.test(v))mine.links[c.dataset.slot]=v;else delete mine.links[c.dataset.slot]}else return;keep()});
@@ -150,7 +172,7 @@ let button=null;
 function stop(){run++;if(button){label(button,false);button=null}current?.pause();current=null}
 async function play(list,b){
   const mineNow=button===b;stop();if(mineNow||!list.length)return;const r=run;button=b;label(b,true);
-  for(const a of list){if(r!==run)return;a.scrollIntoView({block:'nearest',behavior:'smooth'});a.currentTime=0;
+  for(const a of list){if(r!==run)return;a.closest('.unit').open=true;a.scrollIntoView({block:'nearest',behavior:'smooth'});a.currentTime=0;
     try{await a.play()}catch{continue}
     await new Promise(done=>{const t=setInterval(()=>{if(r!==run||a.ended||a.paused||a.error){clearInterval(t);done()}},60)});if(r!==run)return;if(!a.ended&&!a.error)break}
   if(r===run)stop();
@@ -164,12 +186,14 @@ $('go').onclick=async()=>{
   window.open(url('Paste here'),'_blank','noopener');try{await navigator.clipboard.writeText(t);$('todo').textContent='Copied. Paste it into the request'}catch{$('todo').textContent='Too much for one request. Send fewer at a time'}
 };
 fetch('assets/sound/sources.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(data=>{
-  sounds=data;all=slotsOf(sounds);
+  sounds=data;const G=[...Object.keys(GROUPS),'Other'],at=s=>G.indexOf(s.group)*100+(GROUPS[s.group]?.indexOf(s.unit)||0);
+  all=slotsOf(sounds).map(s=>({...s,group:groupOf(s.unit)})).sort((a,b)=>at(a)-at(b));
+  $('groups').innerHTML=['',...G.filter(g=>all.some(s=>s.group===g))].map(g=>`<button class="b" type="button" data-group="${esc(g)}" aria-pressed="${!g}">${esc(g||'All')}</button>`).join('');
   // forget choices the team has taken over, and files that are gone
   const has=new Map(sounds.map(o=>[o.files[0],o]));for(const f in mine.files){const o=has.get(f),m=mine.files[f];if(!o||(m.suits?o.suits:o.flag&&o.flag.why.join()===m.why.join()&&o.flag.note===m.note.trim()))delete mine.files[f]}
   for(const k in mine.order){const s=all.find(s=>s.key===k),L=s?.options.map(o=>o.files[0]).join();if(!s||L===mine.order[k].join())delete mine.order[k]}
   for(const k in mine.links)if(!all.some(s=>s.key===k))delete mine.links[k];
-  for(const u of [...new Set(all.map(s=>s.unit))])$('unit').add(new Option(u));
+  for(const g of new Set(all.map(s=>s.group))){const o=document.createElement('optgroup');o.label=g;for(const u of new Set(all.filter(s=>s.group===g).map(s=>s.unit)))o.append(new Option(u));$('unit').append(o)}
   keep();render();
 }).catch(()=>{$('count').textContent='The list of sounds could not be loaded. Try again in a minute.'});
 </script>

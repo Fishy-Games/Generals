@@ -2,7 +2,7 @@
 
 Owner instruction 2026-12-26: look for sounds for all assets and potential
 actions in the project. This set extends the original 24 first-person sounds
-(PR #135) to **199 files, 7.27 MB total**, mono 44.1 kHz
+(PR #135) to **199 files, 7.25 MB total**, mono 44.1 kHz
 OGG Vorbis, normalised about -16 LUFS (UI/alerts/ambient quieter, noted per
 entry), peaks below -1 dB. Every registered asset (74) and every action we
 could see — weapons and reload steps, engines, rotors, missiles, explosions
@@ -15,12 +15,8 @@ classification. Credit-required audio (CC BY 4.0 and CC BY 3.0) is approved
 by the owner (2026-12-25) with the credit in the database; NC/SA/ND and
 anything from another game, film or show are excluded.
 
-**Delivery note:** new .ogg files arrive as `<name>.ogg.b64` text (the
-route the owner confirmed 2026-12-25). Claude: decode each to
-`assets/sound/<name>.ogg`, check size/duration against `sources.json`,
-commit the .ogg files, delete the .b64 files, run `npm run sources`
-(ASSETS.md) and `npm run check`, then merge. Nearest-relative notes should
-also go into each unit's RULES.md at integration (#66/#128).
+Nearest-relative notes also go into each unit's RULES.md when the sounds are
+put in the game (#66, #128).
 
 Music and spoken order answers remain a separate owner decision (#66);
 the only musical items are two CC0 win/lose jingles, easy to drop.
@@ -130,7 +126,7 @@ the only musical items are two CC0 win/lose jingles, easy to drop.
 - engine idle/taxi loop — `f22-engine-idle.ogg` (true, US public domain)
 - takeoff/afterburner pass — `f22-afterburner.ogg` (true, US public domain)
 - flare launch — `f22-flare.ogg` (relative, CC0)
-- M61 Vulcan cannon burst — `f22-m61-vulcan-burst.ogg` (true, CC0)
+- M61 Vulcan cannon burst — `f22-m61-vulcan-burst.ogg` (relative, CC0)
 - AIM-120/AIM-9 missile launch — `f22-missile-launch.ogg` (relative, CC0)
 ### Generic air
 - bomb whistle — `bomb-whistle.ogg` (relative, CC0)
@@ -216,7 +212,7 @@ the only musical items are two CC0 win/lose jingles, easy to drop.
 ### Mi-8
 - rotor loop — `mi8-rotor-loop.ogg` (true, CC BY 4.0)
 - door PKT/PKM burst — `mi8-pkt-burst.ogg` (true, CC BY 4.0)
-- sliding cabin door — `mi8-sliding-door.ogg` (relative, CC BY 4.0)
+- sliding cabin door — `mi8-sliding-door.ogg` (relative, CC BY 3.0)
 - takeoff/hover pass — `mi8-takeoff.ogg` (true, CC BY 4.0)
 ### Orion drone
 - piston-prop loop — `orion-piston-prop-loop.ogg` (relative, CC0)
@@ -299,19 +295,30 @@ the only musical items are two CC0 win/lose jingles, easy to drop.
 
 ## Before selling
 
-Owner instruction 2026-12-25: note any audio with issues so it can be
-replaced or fixed if the game is ever sold. Every `sources.json` entry
-carries `commercial` + `saleNote`; the checker requires them.
+Owner instruction 2026-12-25: note any audio with issues, so it can be replaced
+or fixed if the game is ever sold. Every entry in `sources.json` has `commercial`
+and a `saleNote`. The checker requires both.
 
-- **Credit-required (42, fine to sell with in-game credit):**
-  `t90m-gun-fire.ogg`, `t90m-engine-idle.ogg`, `t90m-drive.ogg`, `su57-engine-idle.ogg`, `su57-afterburner.ogg`, `bmp3-30mm-burst.ogg`, `bmp3-engine-idle.ogg`, `bmp3-drive.ogg`, `pantsir-30mm-burst.ogg`, `pantsir-missile-launch.ogg`, `pantsir-engine-idle.ogg`, `pantsir-drive.ogg`, `chaborz-pkm-burst.ogg`, `t90m-coax-pkt.ogg`, `ka52-rotor-loop.ogg`, `ka52-vikhr-launch.ogg`, `ka52-s8-salvo.ogg`, `ka52-flyby.ogg`, `uh60-sliding-door.ogg`, `mi8-rotor-loop.ogg`, `mi8-pkt-burst.ogg`, `mi8-sliding-door.ogg`, `mi8-takeoff.ogg`, `ch47-rotor-loop.ogg`, `ch47-flyby.ogg`, `mi26-rotor-loop.ogg`, `ka226-rotor-loop.ogg`, `heli-flare-pop.ogg`, `ac130-turboprop-flyby.ogg`, `tu95-nk12-turboprop-loop.ogg`, `jet-flyby-close.ogg`, `m249-burst.ogg`, `m249-reload-cover-open.ogg`, `m249-reload-belt-lay.ogg`, `m249-reload-charge.ogg`, `pkp-burst.ogg`, `pkp-reload-cover-open.ogg`, `pkp-reload-belt-lay.ogg`, `svdm-shot.ogg`, `svdm-bolt.ogg`, `svdm-reload.ogg`, `sapper-build-hammer.ogg`.
-  Build the credits screen from the `credit` fields; no endorsement implied.
-- **Re-verify before sale (5):** `m4-reload-mag-out.ogg`, `m4-reload-mag-in.ogg`, `m4-bolt.ogg`, `ak12-reload-mag-out.ogg`, `ak12-reload-mag-in.ogg`
-  (see per-entry saleNote: M4 reload CC0 via secondary listings; AK-12
-  clicks CC0 sample of a CC BY original).
-- **Clear:** the rest (CC0 / US public domain). Freesound files came from
-  HQ preview MP3s; re-download originals for quality if selling. US
-  public-domain files: do not imply government endorsement.
+- **Needs a credit (40, fine to sell with it):** `t90m-gun-fire.ogg`, `t90m-engine-idle.ogg`, `t90m-drive.ogg`, `su57-engine-idle.ogg`, `su57-afterburner.ogg`, `bmp3-30mm-burst.ogg`, `bmp3-engine-idle.ogg`, `bmp3-drive.ogg`, `pantsir-30mm-burst.ogg`, `pantsir-missile-launch.ogg`, `pantsir-engine-idle.ogg`, `pantsir-drive.ogg`, `chaborz-pkm-burst.ogg`, `t90m-coax-pkt.ogg`, `ka52-rotor-loop.ogg`, `ka52-vikhr-launch.ogg`, `ka52-s8-salvo.ogg`, `ka52-flyby.ogg`, `uh60-sliding-door.ogg`, `mi8-rotor-loop.ogg`, `mi8-pkt-burst.ogg`, `mi8-sliding-door.ogg`, `mi8-takeoff.ogg`, `ch47-rotor-loop.ogg`, `ch47-flyby.ogg`, `mi26-rotor-loop.ogg`, `ka226-rotor-loop.ogg`, `heli-flare-pop.ogg`, `ac130-turboprop-flyby.ogg`, `tu95-nk12-turboprop-loop.ogg`, `jet-flyby-close.ogg`, `m249-burst.ogg`, `m249-reload-cover-open.ogg`, `m249-reload-belt-lay.ogg`, `m249-reload-charge.ogg`, `pkp-burst.ogg`, `pkp-reload-cover-open.ogg`, `pkp-reload-belt-lay.ogg`, `svdm-shot.ogg`, `sapper-build-hammer.ogg`.
+  Build the credits screen from the `credit` fields of every CC BY entry. Don't
+  suggest that the author backs the game.
+- **Check again before selling (10):** `m4-reload-mag-out.ogg`, `m4-reload-mag-in.ogg`, `m4-bolt.ogg`, `ak12-reload-mag-out.ogg`, `ak12-reload-mag-in.ogg`, `f22-m61-vulcan-burst.ogg`, `svdm-bolt.ogg`, `svdm-reload.ogg`, `radar-ping.ogg`, `explosion-medium.ogg`.
+  The reason is in each `saleNote`.
+- **Clear (149):** the rest. Most Freesound files were made from its preview MP3s:
+  download the originals for better quality. Don't suggest that the US government
+  backs the game.
+
+## Checked on 2026-12-26
+
+- Every file is one mono 44.1 kHz Vorbis track and matches its record in size and
+  length. None is silent or clipped.
+- Twelve loops clicked or dipped where they repeat. Their ends were joined again.
+- The licence was read on the source page for all 25 Wikimedia and DVIDS films and
+  55 of the 116 Freesound pages, with every CC BY one among them. The other
+  Freesound pages still have to be read.
+- `bmp3-100mm-shot.ogg`, `explosion-large.ogg` and `impact-dirt.ogg` start about a
+  third of a second late. The game has to skip that, or they get trimmed.
+- Nobody has listened to them yet. That is what the soundboard is for.
 
 ## Choosing between sounds
 
@@ -336,31 +343,9 @@ GitHub. Then, for Muse or Claude:
 A tool that can only push text sends a sound as `<name>.ogg.b64`; Claude turns it
 back and checks it.
 
-## Before selling
-
-Owner instruction 2026-12-25: if the game is ever sold, note any audio with
-issues so it can be replaced or fixed then. Every entry in `sources.json`
-therefore carries `commercial` (`clear`, `credit-required`, or
-`reverify-before-sale`) and a `saleNote`. The checker requires the field.
-
-- **Credit-required (fine to sell with credit):** `su57-engine-idle.ogg`,
-  `su57-afterburner.ogg`, `t90m-gun-fire.ogg`, `t90m-engine-idle.ogg`,
-  `t90m-drive.ogg` (CC BY 4.0). Build the in-game credits screen from
-  the `credit` fields in `sources.json`; no endorsement implied.
-- **Re-verify before sale:** `m4-reload-mag-out.ogg`, `m4-reload-mag-in.ogg`,
-  `m4-bolt.ogg` (CC0 corroborated via secondary listings, source page was
-  truncated - confirm CC0 on Freesound 263513 or replace);
-  `ak12-reload-mag-out.ogg`, `ak12-reload-mag-in.ogg` (CC0 sample of a
-  CC BY original with stated permission - confirm the permission is
-  documented, else credit under CC BY or replace).
-- **Clear:** the other 14 (CC0 / US public domain). Nearest-relative and
-  constructed-burst notes are authenticity, not licence issues. Freesound
-  files came from HQ preview MP3s; re-download originals for quality if
-  selling. US public-domain files: do not imply government endorsement.
-
 ## Size budget (owner, 2026-12-25)
 
-Audio must not bloat the repo. Current set: 199 files, about 7.3 MB total -
+Audio must not bloat the repo. Current set: 199 files, about 7.2 MB total -
 small next to the ~164 MB website, so **no Git LFS and no external hosting**:
 LFS adds bandwidth/storage quotas and another moving part for contributors,
 and is only worth it for large binaries we do not have. Plain git, with caps
