@@ -204,6 +204,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./research.mjs')).test()); // the research centre and its upgrades
   er.push(...(await import('./pin.mjs')).test()); // machine gun teams pinning squads, and retreating
   er.push(...(await import('./rockets.mjs')).test()); // the rockets of the rifle squads
+  er.push(...(await import('./attacks.mjs')).test()); // when the computer player attacks
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // whole battles between two computer players, one for each seed. The harder one has to be better, and the same seed twice has to give the same battle
 async function fights(a,b,seeds){const er=[],ok=(c,m)=>c||er.push(m),one=seed=>new Promise((yes,no)=>execFile(process.execPath,['tools/battle.mjs',a.toLowerCase(),b.toLowerCase(),seed],{maxBuffer:1e8},(e,t)=>e?no(e):yes(JSON.parse(t)))),out=await Promise.all(seeds.map(one)),last=out.slice(-3);

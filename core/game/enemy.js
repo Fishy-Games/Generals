@@ -216,9 +216,12 @@ export function makeEnemy(m, side, level = 'normal') {
     if (m.t < next) return;
     const rest = soldiers.filter(u => !sent.has(u.id) && u.order.kind !== 'capture' && !away(u)),
       size = Math.min(40, L.send[0] + wave * L.send[1]),
-      late = level === 'hard' && m.t > 1320;
-    if (rest.length < (late ? 8 : size) && m.t < next + L.gap * 1.5) return;
-    // a few stay at home. Late in a battle Hard sends everyone it has, in smaller groups, instead of waiting for a big one
+      late = level === 'hard' && m.t > 1320,
+      // Proposed: after 22 minutes 20 are enough, and one fewer each minute down to 8, because the enemy gets weaker too
+      enough = late ? Math.min(size, Math.max(8, 20 - (m.t - 1320) / 60)) : size;
+    // Hard waits much longer for them than the others. A few units sent early are lost, and nobody guards the trucks
+    if (rest.length < enough && m.t < next + L.gap * L.wait) return;
+    // a few stay at home. Late in a battle Hard sends everyone it has
     const stay = wave && level !== 'easy' && !late ? 2 : 0,
       go = rest.sort((a, b) => far(a, there) - far(b, there) || a.id - b.id).slice(0, Math.max(1, rest.length - stay));
     if (!go.length || rest.length < 4) return;
