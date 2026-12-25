@@ -85,6 +85,7 @@ Only for show: they cost nothing, change no time, and can't be ordered, selected
 | Pace | They work in rounds with pauses, because rearming takes 5 minutes, and are out of the way about 10 seconds before the plane is ready | Proposed |
 | Rolling out | The one with the wands calls the plane forward and shows it the runway | Proposed |
 | When the airfield or the plane is hit | Whoever has empty hands and is not at the crank runs to the side, and comes back when it has been quiet for 8 seconds | Proposed |
+| Helicopter on the spot beside hangar 1 | Whoever waits outside that hangar runs back beside the shelter until it has gone | Proposed |
 | Running | Where time is short | Decided |
 
 ## Helicopters

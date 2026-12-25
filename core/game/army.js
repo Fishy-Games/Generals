@@ -932,6 +932,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             z: pos.z - mid,
             parked: u.phase === 'rearm',
             alarm: match.t - (q.hit ?? -99) < 8,
+            visitor: u.slot === 1 && !!h.visitor,
           },
         });
       }

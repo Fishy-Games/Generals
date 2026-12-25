@@ -132,17 +132,22 @@ export class Gang{
   // the way to the side from wherever he works, round the nose of the plane
   flight(m,to){const f=m===this.fuel;if(this.jet)return f?[[-6,-4.2],[1.4,-2.6],[7.3,1.5],[9.8,6.4],to]:[[min(-7,m.x+2.5),3.9],[2,3.9],[7.4,4.9],[8.1,7.6],to];return f?[[-7,20],to]:this.type==='ac-130'?[...m.z<this.cart.z?[[6.2,-6.1]]:[],[9.2,-3.4],[9.6,6],[6,20],to]:[[4.6,1.2],[6.3,6],[5.4,19],to]}
 
+  // waits beside the hangar until f is true. A helicopter that comes down on the spot next to hangar 1 has the place to itself: then they run
+  // back beside the shelter, away from its rotor and from every plane, and come again when it has gone
+  *standby(m,f,turn){while(!f()){if(this.now.visitor&&m.x>5){const here=[m.x,m.z],i=m===this.by(1)?0:m===this.by(-1)?1:m===this.fuel?2:3;yield*this.timed(m,.1+i*.6,'rest');yield go(m,[[here[0]-.6,10.4],[2,10.4],[-4,14.6],[-9.4+i*1.4,16.6]],'run');yield turnTo(m,PI/4);yield until(m,()=>!this.now.visitor,'rest');yield*this.timed(m,.1+(3-i)*.7,'rest');yield go(m,[[-4,14.6],[2,10.4],[here[0]-.6,10.4],here],'run');yield turnTo(m,turn)}
+      yield until(m,()=>f()||this.now.visitor&&m.x>5,'rest')}}
+
   // ---------- the one with the wands. He faces the plane the whole time
   *waver(){const m=this.wands,S=this.site,n=()=>this.now,at=()=>atan2(-((n().z??0)-m.z),n().x-m.x),see=(f,clip)=>until(m,dt=>{m.face(at(),dt);const c=typeof clip==='function'?clip():clip;if(m.clip!==c)m.stand(c);return f()});
     while(true){
       if(['brake','back'].includes(n().phase)){yield go(m,[S.wands]);yield see(()=>n().phase!=='back'&&n().phase!=='brake',()=>n().phase==='brake'?'rest':n().x-S.mid<2.4?'halt':'beckon');yield*this.timed(m,2.6,'halt');yield go(m,[S.home]);yield turnTo(m,PI)}
-      else if(['open','out'].includes(n().phase)){yield go(m,[S.wands]);yield see(()=>!['open','out'].includes(n().phase)||n().x>S.wands[0]-4,()=>n().phase==='out'?'beckon':'rest');yield see(()=>!['open','out'].includes(n().phase)||(n().gone=n().x>MIDWAY),'send');yield go(m,[S.home]);yield turnTo(m,PI);yield until(m,()=>!['open','out'].includes(n().phase),'rest')}
-      else yield until(m,()=>['brake','back','open','out'].includes(n().phase),'rest')}}
+      else if(n().phase==='out'||n().phase==='open'&&!n().visitor){yield go(m,[S.wands]);yield see(()=>!['open','out'].includes(n().phase)||n().x>S.wands[0]-4,()=>n().phase==='out'?'beckon':'rest');yield see(()=>!['open','out'].includes(n().phase)||(n().gone=n().x>MIDWAY),'send');yield go(m,[S.home]);yield turnTo(m,PI);yield until(m,()=>!['open','out'].includes(n().phase),'rest')}
+      else yield*this.standby(m,()=>['brake','back','out'].includes(n().phase)||n().phase==='open'&&!n().visitor,PI)}}
   *timed(m,secs,clip){let t=0;yield until(m,dt=>(t+=dt)>=secs,clip)}
 
   // ---------- the one with the fuel. The nozzle locks on to the plane, so he can let go of it
   *fueller(){const m=this.fuel,S=this.site,n=()=>this.now,h=S.hydrant,pump=this.jet?[h[0]+.1,h[1]+.80]:[h[0],h[1]-1.0],at=this.jet?PI/2:-PI/2;
-    while(true){yield until(m,()=>this.landing&&!this.absent,'rest');
+    while(true){yield*this.standby(m,()=>this.landing&&!this.absent,PI/2);
       if(this.jet&&!this.outside){yield until(m,()=>n().door>.62||n().parked);yield go(m,[...S.fuel.way,S.fuel.wait],'run');yield turnTo(m,PI/2)}
       yield until(m,()=>n().parked||!this.landing);if(!n().parked)continue;
       const[stand,face]=this.filler(),to=this.jet?[-7.5,-4.2]:[stand[0]-.3,stand[1]+5],step=this.jet?[stand[0]+.6,stand[1]-1.4]:[stand[0]-.6,stand[1]+1.6];
@@ -166,7 +171,7 @@ export class Gang{
   by(s){return(s>0)!==!!this.swap?this.b:this.a}
   roomy(){const c=this.cart,away=this.jet?(c.z>7?-1:1):c.z>15?-1:this.type==='ac-130'?-1:1;return away*(cos(c.turn)>=0?1:-1)}
   *loaders(){const n=()=>this.now,{a,b}=this,S=this.site,P=this.p,heavy=P.cart==='bombs',late=()=>n().left<LEAVE+this.far()||!n().parked;
-    while(true){yield[until(a,()=>this.landing&&!this.absent,'rest'),until(b,()=>this.landing&&!this.absent,'rest')];
+    while(true){yield[a,b].map(m=>this.standby(m,()=>this.landing&&!this.absent,this.cart.turn));
       if(this.jet&&!this.outside){yield until(a,()=>n().door>.25||n().parked);yield*this.shove(S.cart.slice(1),2.7);this.outside=true}
       yield until(a,()=>n().parked||!this.landing);if(!n().parked)continue;
       yield*this.timed(a,2.4,'rest');yield*this.shove(this.inWay,heavy?1.15:1.5);
