@@ -40,6 +40,8 @@ import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
 import { openBugForm } from './report.js';
+import { story } from './endchart.js';
+import { clock } from './history.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -380,9 +382,13 @@ function finish() {
   ]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
     .join('');
+  $('story').innerHTML = story(match, side);
   e.hidden = false;
   setMode('over');
-  $('again').focus();
+  // a phone screen is shorter than all of it, and must not jump past the top
+  $('again').focus({ preventScroll: true });
+  // both panels, or the last battle's scrolling hides the sentence
+  e.firstChild.scrollTop = $('story').scrollTop = 0;
 }
 const leave = () => {
   $('end').hidden = $('paused').hidden = true;
@@ -466,7 +472,6 @@ addEventListener('visibilitychange', () => {
 });
 
 // ---------- what the player is told
-const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 let hush = 0;
 function tell(s, bad) {
   const e = $('say');
