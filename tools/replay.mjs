@@ -104,7 +104,7 @@ export async function test() {
     think = makeEnemy(m, 1, 'hard'),
     mine = () => m.units.filter(u => u.side === 0 && alive(u) && u.type === 'squad' && !u.in).map(u => u.id);
   let early, then;
-  while (m.tick < 7200 && !m.over) {
+  while (m.tick < 8700 && !m.over) {
     hand();
     const extra = { 3000: 'patrol', 4000: 'hold', 4500: 'stop', 5000: 'circle' }[m.tick];
     if (extra)

@@ -305,6 +305,17 @@ export function test(say = () => {}) {
     run(m, 90);
     ok(w.side !== 1, 'a squad takes a well with an enemy sniper standing on it');
   }
+  // a well or a supply point tells its side about soldiers near it, but not about a hidden sniper
+  {
+    const m = field(),
+      w = m.sites.find(s => s.kind === 'well' && s.home === 0),
+      u = harmless(add(m, 0, 'sniper', w.x + 40, w.z)),
+      s = harmless(add(m, 0, 'squad', w.x + 40, w.z + 10));
+    w.side = 1;
+    run(m, 10);
+    ok(visible(m, s, 1), 'a well does not show an enemy squad beside it');
+    ok(!visible(m, u, 1), 'a well shows a hidden enemy sniper');
+  }
 
   // the computer: buys some at Hard only, and knows no more than its own units see
   for (const level of ['easy', 'normal', 'hard']) {

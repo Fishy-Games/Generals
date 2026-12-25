@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the battle it warns of enemies, and a squad can go up, where 2 of its men shoot. The other men do not wait at the foot: the whole squad goes in. The warning has no sound yet, and there are no hidden snipers yet.
+**Status:** the model is waiting for approval. In the battle it warns of enemies, and a squad can go up, where 2 of its men shoot. The other men do not wait at the foot: the whole squad goes in. The warning has no sound yet. It finds a hidden sniper within 10 m, like every unit: the 40 m below are not built yet.
 
 ## Building
 

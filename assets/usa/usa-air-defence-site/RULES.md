@@ -33,7 +33,7 @@ This site and the S-400 Site have the same health, price, range and damage, so n
 | Lock | 2 seconds before the first missile. The pilot is warned | Proposed |
 | Time between missiles | 3 seconds | Proposed |
 | Damage | Destroys a helicopter or drone. Takes 200 from a jet (two thirds of its health) or a heavy plane, more in the engines | Proposed |
-| Decoys | A missile flies at 250 m a second, so a plane that turns away early can outrun it. Flares are not built yet | Proposed |
+| Decoys | A missile flies at 250 m a second, so a plane that turns away early can outrun it. It drops flares when a missile is close. That is only for show so far: they do not fool the missile yet | Proposed |
 | Reload | The crew loads 4 new missiles in 40 seconds. No cost. It also does this when some are gone and nothing has been in range for 40 seconds | Proposed |
 | Choosing a target | Fires by itself at the nearest aircraft in the air. The player can pick another | Proposed |
 | Hold fire | The player can switch it off, so it stays hidden | Proposed |
@@ -73,7 +73,7 @@ The exported `.json` lists every hinge, the radar, and the point at the gate whe
 ## Still to do
 
 - Hold fire: a switch, so the site stays hidden
-- Flares
+- Flares that fool a missile
 - The demolition charge: Combat Engineers can't place one yet
 - Burning missiles when it is destroyed, and a wreck that blocks the way
 - Boxes that look empty after firing

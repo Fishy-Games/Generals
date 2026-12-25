@@ -46,6 +46,9 @@ import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
 import { record, watch, load as open, download, numbers } from './replay.js';
+import { openBugForm } from './report.js';
+import { story } from './endchart.js';
+import { clock } from './history.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -354,6 +357,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null) 
   side = file ? file.side : set.side;
   const level = file ? file.level : set.level;
   match = riverMatch({ seed });
+  match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   laying = null;
   place.hidden = true;
@@ -415,9 +419,13 @@ function finish(stop = '') {
   ]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
     .join('');
+  $('story').innerHTML = story(match, side);
   e.hidden = false;
   setMode('over');
-  $('again').focus();
+  // a phone screen is shorter than all of it, and must not jump past the top
+  $('again').focus({ preventScroll: true });
+  // both panels, or the last battle's scrolling hides the sentence
+  e.firstChild.scrollTop = $('story').scrollTop = 0;
 }
 const leave = () => {
   $('end').hidden = $('paused').hidden = true;
@@ -470,6 +478,8 @@ const pause = on => {
 };
 $('pause').onclick = () => pause(true);
 $('resume').onclick = () => pause(false);
+$('bug').onclick = () =>
+  openBugForm({ ...set, side, level: LEVELS[set.level].name, seed: match.seed, time: match.t, low: LOW });
 for (const b of all('[data-pause]'))
   b.onclick = () => {
     $('paused').hidden = true;
@@ -536,7 +546,6 @@ addEventListener('visibilitychange', () => {
 });
 
 // ---------- what the player is told
-const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 let hush = 0;
 function tell(s, bad) {
   const e = $('say');
@@ -1096,7 +1105,7 @@ function hear() {
       // a hangar that has been rebuilt stops burning
       fx.burn(
         to => (Number.isFinite(l.X) && !alive(u) ? to.set(l.X, l.y + 1.2, l.Z) : null),
-        T.house ? 400 : 60,
+        T.house ? 34 : 60,
         T.house ? 2.4 : 1,
       );
       if (u.side === side) {
@@ -1112,7 +1121,8 @@ let praised = -99;
 function promoted(u) {
   if (match.t - praised < 8 || (hush > 0 && $('say').classList.contains('bad'))) return;
   praised = match.t;
-  tell(`${spec(u).role} promoted to ${rankName(u)}`);
+  const T = spec(u);
+  tell(`${T.house ? T.name[u.side] : T.role} promoted to ${rankName(u)}`);
 }
 function news(e) {
   const u = match.byId.get(e.id),
