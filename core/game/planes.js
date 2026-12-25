@@ -10,7 +10,9 @@ import {RUNWAY,HALL,FIGHTER,HELI,hangarZ} from '../base-airfield.js';
 const {PI,hypot,cos,sin,abs,min,max,sign}=Math;
 // how each kind flies. fast: speed when the wheels leave the ground, slow: when they touch it. rise: metres a second up. arc: half the bend from the hangar to the runway. taxi: m/s on the ground
 const HOW={jet:{fast:62,slow:58,rise:24,arc:9,taxi:9,glide:.12},giant:{fast:50,slow:46,rise:10,arc:14,taxi:6,glide:.09}};
-export const how=u=>HOW[u.type]||HOW.jet;
+export const how=u=>HOW[spec(u).sign]||HOW.jet;
+// asked by its sign, because in a test fight of the tuning panel every unit has the type 'test'
+const giant=u=>spec(u).sign==='giant';
 export const FOURTH=4,BIG=5;           // the slot that goes when the hall is built, and the slot in the hall
 // a place on the airfield's own plan (core/base-airfield.js), on the map. The plan's origin isn't the middle of the ground it covers
 export const on=(h,a,b)=>{const[p,q]=TYPES.airfield.mid;return at(h,a-p,b-q)};
@@ -58,11 +60,11 @@ function shoot(m,u,t){const T=spec(u);T.weapons.forEach((w,i)=>{if(u.cool[i]>0)r
     if(!q||!has(u,i)||!w.damage[skin(q)])return;const d=max(0,hypot(q.x-u.x,q.z-u.z)-(spec(q).house?spec(q).radius:0)),[a,wide]=arc(u,i);if(d>w.range||abs(wrap(facing(q.x-u.x,q.z-u.z)-u.turn-a))>wide&&w.kind!=='bomb'||(w.kind==='missile'||w.kind==='bomb')&&coming(m,q)>=q.health||!sightline(m,u,q))return;
     fire(m,u,q,i,w.kind==='bomb'?Math.sqrt(u.alt/4.9):0)})}
 // what it goes after by itself: something its main weapons are made for, near where it is meant to be
-const main=(u,t)=>{const a=skin(t);return spec(u).weapons.some((w,i)=>has(u,i)&&(u.type==='giant'?i===0||w.kind!=='burst':w.kind==='missile'||a==='air')&&w.damage[a]>0)};
-function choose(m,u,x,z,far){const now=m.byId.get(u.target);let top=null,s=0;for(const t of m.units){if(t.side===u.side||t.in||!alive(t)||!visible(m,t,u.side)||!main(u,t))continue;const d=hypot(t.x-u.x,t.z-u.z),e=hypot(t.x-x,t.z-z);if(e>far)continue;const n=(t===now?1.4:1)*(spec(t).weapons?.length?1.3:1)*(spec(t).house?(u.type==='giant'?1:.3):1)/(200+d);if(n>s){s=n;top=t}}u.target=top?top.id:0;return top}
+const main=(u,t)=>{const a=skin(t);return spec(u).weapons.some((w,i)=>has(u,i)&&(giant(u)?i===0||w.kind!=='burst':w.kind==='missile'||a==='air')&&w.damage[a]>0)};
+function choose(m,u,x,z,far){const now=m.byId.get(u.target);let top=null,s=0;for(const t of m.units){if(t.side===u.side||t.in||!alive(t)||!visible(m,t,u.side)||!main(u,t))continue;const d=hypot(t.x-u.x,t.z-u.z),e=hypot(t.x-x,t.z-z);if(e>far)continue;const n=(t===now?1.4:1)*(spec(t).weapons?.length?1.3:1)*(spec(t).house?(giant(u)?1:.3):1)/(200+d);if(n>s){s=n;top=t}}u.target=top?top.id:0;return top}
 // flies at a target. Jets and bombers go straight over and come round again, the AC-130 circles it
 function engage(m,u,t){const T=spec(u),d=hypot(t.x-u.x,t.z-u.z),to=facing(t.x-u.x,t.z-u.z);if(T.ids[u.side]==='ac-130'){round(u,t.x,t.z,300);return}
-  const r=turnRadius(u);if(u.past>0){u.past-=DT;steer(u,u.turn,T.speed,T.height);return}const near=u.type==='giant'?25:90;if(d<near||d<r*1.6&&abs(wrap(to-u.turn))>1.2){u.past=u.type==='giant'?r*2/T.speed:r*1.5/T.speed;return}steer(u,to,u.type==='giant'?T.speed*.8:skin(t)==='air'?T.speed:T.speed*.7,T.height)}
+  const r=turnRadius(u);if(u.past>0){u.past-=DT;steer(u,u.turn,T.speed,T.height);return}const near=giant(u)?25:90;if(d<near||d<r*1.6&&abs(wrap(to-u.turn))>1.2){u.past=giant(u)?r*2/T.speed:r*1.5/T.speed;return}steer(u,to,giant(u)?T.speed*.8:skin(t)==='air'?T.speed:T.speed*.7,T.height)}
 const spotOf=(m,u)=>{const h=m.byId.get(u.home);return u.spot||(u.spot=h?[h.x,h.z]:[u.x,u.z])};
 function cruise(m,u){const o=u.order,T=spec(u),S=T.speed,r=turnRadius(u);if(o.kind==='attack'){const t=m.byId.get(o.target);if(!t||!alive(t)||t.in){u.spot=[u.x,u.z];u.order={kind:'idle'};return}u.target=visible(m,t,u.side)?t.id:0;engage(m,u,t);return}
   const of=o.of&&m.byId.get(o.of);if(o.of&&(!of||!alive(of))){u.spot=[o.cx,o.cz];u.order={kind:'idle'};return}if(of){o.cx=of.x;o.cz=of.z}

@@ -7,7 +7,7 @@ export const fight=(w,target,by)=>{const damage=(w.damage[target.armour]||0)*hea
 const open={room:{vehicle:2,soldier:.6},near:(w,x,z)=>[x,z],free:()=>true,pocket:()=>false,solid:()=>false,wall:()=>false,onRoad:()=>false,find:(w,a,b,x,z)=>[[x,z]],stats:()=>1,block(){},open(){}};
 const move={infantry:'soldier',vehicle:'vehicle',helicopter:'air',plane:'air',drone:'air'};
 // a unit from data.js as the battle wants it
-export function made(id,n){const T=Object.values(TYPES).find(t=>t.ids.includes(id))||{role:id,move:move[n.keys]??null,radius:n.keys==='infantry'?2.6:n.keys==='vehicle'?3.4:9,house:n.keys?null:[20,18]};return{...T,...n,weapons:(n.weapons||[]).filter(w=>w.on!==false&&w.kind!=='flare')}}
+export function made(id,n){const T=Object.values(TYPES).find(t=>t.ids.includes(id))||{role:id,move:move[n.keys]??null,radius:n.keys==='infantry'?2.6:n.keys==='vehicle'?3.4:9,house:n.keys?null:[20,18]};return{...T,...n,ids:[id,id],weapons:(n.weapons||[]).filter(w=>w.on!==false&&w.kind!=='flare')}}
 const chance=seed=>{let a=seed;return()=>{a|=0;a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 // a, b: {id, unit, count}. Both sides see each other from 500 m and advance. Returns who won, how long it took and what share of each side is left
 export function duel(a,b,seed=1,most=240){[a,b].forEach((f,i)=>SPECS[i].test=made(f.id,f.unit));const line=(f,side)=>Array.from({length:f.count},(_,i)=>({side,type:'test',x:(side?1:-1)*(250+Math.floor(i/6)*12),z:(i%6-(Math.min(6,f.count)-1)/2)*14,turn:side?Math.PI:0}));
