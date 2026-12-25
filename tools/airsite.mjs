@@ -6,7 +6,7 @@ import { spec, SPECS, TYPES, BUILDINGS } from '../core/game/rules.js';
 import { lacks, done } from '../core/game/base.js';
 import { aloft, onGround } from '../core/game/planes.js';
 import { fight } from '../core/game/duel.js';
-import { cover, swing } from '../core/game/airsite.js';
+import { cover, swing, sites } from '../core/game/airsite.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { pathToFileURL } from 'node:url';
 
@@ -33,6 +33,14 @@ const add = (m, side, type, x, z = 0, turn = side ? Math.PI : 0) => {
   const u = spawn(m, { side, type, x, z, turn });
   u.id = m.units.length;
   return u;
+};
+// it stands still and does not fire
+const idle = (...us) => {
+  for (const u of us) {
+    u.left.fill(0);
+    u.clip.fill(0);
+    u.order = { kind: 'hold' };
+  }
 };
 // a site with its own power plant behind it
 export function site(m, side = 0, x = 0, z = 0) {
@@ -145,6 +153,7 @@ export function test() {
     const near = add(m, 1, 'heli', T.closest - 30, 0),
       far = add(m, 1, 'heli', T.weapons[0].range + 60, 100),
       down = add(m, 1, 'heli', 300, -200);
+    idle(add(m, 0, 'heli', 350, 350)); // one of its own
     down.alt = 0;
     for (const u of m.units)
       if (u.side === 1) {
@@ -214,16 +223,61 @@ export function test() {
     ok(!s.n && u.seen[0] < 0, 'it works without power');
   }
 
-  // being built, it does nothing
+  // not without power, half built or through a hill, also when somebody else on its side sees the aircraft
+  for (const why of ['', 'without power', 'half built', 'through a hill']) {
+    const m = field(),
+      h = why === 'without power' ? add(m, 0, 'sam', 0, 0) : site(m),
+      u = add(m, 1, 'heli', 500, 0),
+      s = shots(m, h);
+    if (why === 'half built') h.built = 0.5;
+    if (why === 'through a hill') m.tall = x => (x > 240 && x < 270 ? 200 : 0);
+    idle(u, add(m, 0, 'tank', 500, 60));
+    run(m, 10, s.hear);
+    ok(!why === s.n > 0, why ? `it fires ${why}` : 'it does not fire with a friend next to the target');
+  }
+
+  // nor at an aircraft that nobody on its side has seen yet
+  {
+    const m = field(),
+      h = site(m);
+    add(m, 1, 'heli', 500, 0);
+    sites(m);
+    ok(!h.target, 'it takes an aircraft that nobody has seen');
+  }
+
+  // no second missile while the first will do. With nothing left to shoot at, it loads what it has fired
   {
     const m = field(),
       h = site(m),
-      u = add(m, 1, 'heli', 500, 0),
+      u = add(m, 1, 'heli', 850, 0),
       s = shots(m, h);
-    h.built = 0.5;
-    u.order = { kind: 'hold' };
-    run(m, 10, s.hear);
-    ok(!s.n, 'a half built site fires');
+    idle(u);
+    run(m, 20, s.hear);
+    ok(!alive(u) && s.n === 1, `${s.n} missiles for one helicopter`);
+    run(m, spec(h).load);
+    ok(h.left[0] === spec(h).weapons[0].carried, 'it does not load again when only some are gone');
+  }
+
+  // it takes the nearest, stays on it when another comes nearer, and locks on again before it fires at the next
+  {
+    const m = field(),
+      h = site(m),
+      far = add(m, 1, 'heli', 800, 0),
+      first = add(m, 1, 'heli', 500, 100),
+      locked = {};
+    let early = 0;
+    const hear = e => {
+      if (e.kind === 'lock') locked[e.id] = m.t;
+      if (e.kind === 'shot' && e.from === h.id && !(m.t - locked[e.to] > spec(h).lock - 0.15)) early++;
+    };
+    idle(far, first);
+    run(m, 1, hear);
+    ok(h.target === first.id, 'it does not take the nearest aircraft');
+    idle(add(m, 1, 'heli', 250, -100));
+    run(m, 0.6, hear);
+    ok(h.target === first.id, 'it leaves its target for a nearer one');
+    run(m, 20, hear);
+    ok(!early, `${early} missiles without a new lock and warning`);
   }
 
   // badly damaged, its radar reaches less far

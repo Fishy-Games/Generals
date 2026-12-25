@@ -44,7 +44,7 @@ This site and the Patriot Site have the same health, price, range and damage, so
 |---|---|---|
 | Health | 2,000, against 5,000 for the command centre and about 1,000 for a tank | Proposed |
 | Rifles and machine guns | Little damage | Proposed |
-| Tank guns and anti-tank missiles | Normal damage. Two tanks need about 45 seconds | Proposed |
+| Tank guns and anti-tank missiles | Normal damage. Two tanks need about 57 seconds | Proposed |
 | Demolition charge | Takes half its health | Proposed |
 | Below half health | The radar is damaged: range drops to 500 m until it is repaired | Proposed |
 | Repair | Engineers repair it. A team brings it from half to full health in about 40 seconds | Proposed |
@@ -75,6 +75,7 @@ The exported `.json` lists every hinge, the radar, and the point at the gate whe
 
 - Hold fire: a switch, so the site stays hidden
 - Flares
+- The demolition charge: Sappers can't place one yet
 - Burning missiles when it is destroyed, and a wreck that blocks the way
 - Tubes that look empty after firing
 - Damaged, destroyed and half-built versions
