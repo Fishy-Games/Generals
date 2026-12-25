@@ -2,12 +2,15 @@
 //   node tools/replay.mjs <a saved battle>
 // A battle saved in a browser can go out of step here: a browser and Node can round sin, atan2 and others differently.
 import fs from 'fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { riverMatch } from '../core/game/river.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { step, order, alive } from '../core/game/match.js';
 import { retune } from '../core/game/rules.js';
-import { record, watch, load } from '../core/game/replay.js';
+import * as replay from '../core/game/replay.js';
+const { record, watch, load, parts } = replay;
 
 // the whole battle as words: two battles with the same words are the same battle. Left out: the notes that the computer
 // player writes on its own units. The one that stands in for a person here leaves them too, and a person doesn't
@@ -16,6 +19,58 @@ const state = m =>
     if (this.side === 0 && (k === 'goTo' || k === 'taxi')) return undefined;
     return v instanceof Set ? [...v] : v;
   });
+// every order that main.js can send, shaped as it sends it. The file check has to take each one back
+const SENT = [
+  { kind: 'train', from: 1, type: 'engineer' },
+  { kind: 'drop', from: 1, index: 0 },
+  { kind: 'drop', from: 1, index: -1 }, // "Cancel one" pressed again as the queue runs out
+  { kind: 'sell', from: 1 },
+  { kind: 'unpack', ids: [2], x: -10.5, z: 20, turn: -1.57 },
+  { kind: 'build', type: 'barracks', x: 1, z: -2, turn: 0, ids: [] },
+  { kind: 'rally', from: 1, x: 3, z: 4 },
+  { kind: 'rally', from: 1, x: 3, z: 4, site: 0 },
+  { kind: 'gather', ids: [2], site: 0 },
+  { kind: 'capture', ids: [2], site: 5 },
+  { kind: 'load', ids: [2, 3], target: 4 },
+  { kind: 'load', ids: [2] },
+  { kind: 'home', ids: [2] },
+  { kind: 'work', ids: [2], target: 1 },
+  { kind: 'mend', ids: [2], target: 1 },
+  { kind: 'mend', ids: [2] },
+  { kind: 'attack', ids: [2], target: 7 },
+  { kind: 'move', ids: [2], x: -0, z: 700 },
+  { kind: 'advance', ids: [2], x: 1, z: 2 },
+  { kind: 'hold', ids: [2] },
+  { kind: 'stop', ids: [2] },
+  { kind: 'rearm', ids: [2] },
+  { kind: 'unload', ids: [2] },
+  { kind: 'guard', ids: [2], target: 1 },
+  { kind: 'guard', ids: [2], x: 1, z: 2 },
+  { kind: 'patrol', ids: [2], a: [1, 2], b: [3, 4] },
+  { kind: 'circle', ids: [2], x: 1, z: 2, r: 60 },
+  { kind: 'spy', x: 1, z: 2 },
+];
+// the kinds of order named in main.js, so that a new one can't be left out of the list above
+const named = () =>
+  [
+    ...fs
+      .readFileSync(new URL('../core/game/main.js', import.meta.url), 'utf8')
+      .matchAll(/\bkind: ([^,}\n]*)|\bsend\(x, y, ([^)]*)|\bDUTY = \[([^\]]*)/g),
+  ].flatMap(m => [...(m[1] || m[2] || m[3]).replace(/[=!]== '\w+'/g, '').matchAll(/'(\w+)'/g)].map(w => w[1]));
+// the game's own files that node really loads for a battle, numbers apart
+const loaded = () =>
+  JSON.parse(
+    execFileSync(process.execPath, [
+      '--input-type=module',
+      '-e',
+      `import { registerHooks } from 'node:module';
+       const seen = [];
+       registerHooks({ load: (url, context, next) => (seen.push(url), next(url, context)) });
+       for (const f of ['river.js', 'enemy.js']) await import(${JSON.stringify(new URL('../core/game/', import.meta.url).href)} + f);
+       console.log(JSON.stringify(seen));`,
+    ]),
+  ).filter(u => u.startsWith('file:') && !u.endsWith('/data.js'));
+
 // plays a loaded file to its end. seen(m) is called before each step
 export function play(f, seen) {
   const m = riverMatch({ seed: f.seed }),
@@ -112,6 +167,61 @@ export async function test() {
     ['an object in an order', { orders: [[1, { kind: 'stop', x: { y: 1 } }]] }],
   ])
     await no(what, change === null ? 'null' : change, bad);
+
+  // whatever the game sends, the file takes back
+  const all = riverMatch({ seed: 'all' }),
+    kept = record(all, { seed: 'all', side: 0, level: 'hard' });
+  for (const o of SENT) {
+    order(all, 0, o);
+    all.tick++;
+  }
+  await load(new Blob([await kept.save()])).catch(e => ok(false, `an order that the game sends: ${e.message}`));
+  const kinds = named();
+  ok(kinds.length > 20, `only ${kinds.length} kinds of order found in main.js`);
+  for (const k of kinds) ok(SENT.some(o => o.kind === k), `main.js can send "${k}", and no test sends it`);
+
+  // every file a battle is made of is in the version stamp
+  const stamped = await parts(), // by address
+    left = loaded().filter(u => !stamped.has(u));
+  ok(!left.length, `not in the version stamp: ${left.map(u => u.split('/core/')[1])}`);
+
+  // a file made by hand can't give so many orders in one step that the page stops
+  const many = n => ({ orders: Array(n).fill([1, { kind: 'stop' }]) });
+  await no('a flood of orders in one step', many(201), bad);
+  await load(new Blob([JSON.stringify({ ...saved, ...many(200) })])).catch(e => ok(false, `200 orders: ${e.message}`));
+  const flood = riverMatch({ seed: 'flood' }),
+    full = record(flood, { seed: 'flood', side: 0, level: 'hard' });
+  for (let i = 0; i < 201; i++) order(flood, 0, { kind: 'stop' });
+  await full.save().then(
+    () => ok(false, 'a file that would be refused was saved'),
+    e => ok(/can't be saved/.test(e.message), e.message),
+  );
+
+  // a long starting number from the address
+  const seed = 'long'.repeat(30),
+    wordy = record(riverMatch({ seed }), { seed, side: 0, level: 'hard' });
+  await load(new Blob([await wordy.save()])).catch(e => ok(false, `a long starting number: ${e.message}`));
+
+  // numbers changed after a file was opened, as with "Watch again"
+  retune({ 'm1a2-abrams/health': 900 });
+  const why = watch(riverMatch({ seed: saved.seed }), saved).step();
+  retune({});
+  ok(/other numbers/.test(why), `watched with other numbers: "${why}"`);
+
+  // the game's files can't be read once: the next try works, and the battle is not lost
+  const disk = createRequire(import.meta.url)('node:fs/promises'),
+    real = disk.readFile,
+    fresh = await import('../core/game/replay.js?again');
+  disk.readFile = () => Promise.reject(new TypeError('Failed to fetch'));
+  syncBuiltinESMExports();
+  const cut = fresh.record(riverMatch({ seed: 'cut' }), { seed: 'cut', side: 0, level: 'hard' });
+  await cut.save().then(
+    () => ok(false, 'saved without knowing the version'),
+    e => ok(/try again/i.test(e.message), `"${e.message}" does not say what to do`),
+  );
+  disk.readFile = real;
+  syncBuiltinESMExports();
+  await cut.save().catch(e => ok(false, `the second try to save: ${e.message}`));
 
   // once someone has won, the battle runs on for the end screen, as it did when it was played
   const win = riverMatch({ seed: 'won' }),

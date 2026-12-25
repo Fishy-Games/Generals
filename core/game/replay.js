@@ -7,7 +7,8 @@ import { LEVELS, DT } from './rules.js';
 import { DATA } from './data.js';
 
 const EVERY = 100, // steps between two marks
-  MOST = { bytes: 8e6, ticks: 216000, orders: 100000, list: 1000, word: 40 };
+  MOST = { bytes: 8e6, ticks: 216000, orders: 100000, step: 200, list: 1000, word: 40, seed: 1000 },
+  OTHER = 'That battle was saved with other numbers, so it would not play back the same. Look at the tuning panel.';
 
 // FNV-1a: small, and the same everywhere. Not for secrets
 const hash = s => {
@@ -21,28 +22,40 @@ const mark = m =>
       m.sides.map(s => [s.money, s.oil]).join(';'),
   );
 // which numbers: data.js as it stands, with any test numbers from the tuning panel. Keys don't change a battle
-const numbers = () => hash(JSON.stringify([DATA.units, DATA.game]));
+export const numbers = () => hash(JSON.stringify([DATA.units, DATA.game]));
 // which game: the text of every file the battle's rules are made of, found by following their imports
+export const parts = async () => {
+  const found = new Map(),
+    look = ['./river.js', './enemy.js'].map(f => new URL(f, import.meta.url).href);
+  while (look.length) {
+    const url = look.pop();
+    if (found.has(url) || url.endsWith('/data.js')) continue; // the numbers are told apart by themselves
+    const s = (await read(url)).replace(/\r/g, '');
+    found.set(url, s);
+    // from './x', import './x' and import('./x')
+    for (const [, path] of s.matchAll(/\b(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g))
+      look.push(new URL(path, url).href);
+  }
+  return found;
+};
 let game;
 const version = () =>
-  (game ||= (async () => {
-    const found = new Map(),
-      look = ['./river.js', './enemy.js'].map(f => new URL(f, import.meta.url).href);
-    while (look.length) {
-      const url = look.pop();
-      if (found.has(url) || url.endsWith('/data.js')) continue; // the numbers are told apart by themselves
-      const s = (await read(url)).replace(/\r/g, '');
-      found.set(url, s);
-      for (const [, path] of s.matchAll(/\bfrom\s*['"](\.[^'"]+)['"]/g)) look.push(new URL(path, url).href);
-    }
-    return hash([...found.values()].sort().join());
-  })());
+  (game ||= parts().then(
+    found => hash([...found.values()].sort().join()),
+    () => {
+      game = null; // ask again next time: a lost connection must not lose the battle
+      throw new Error("Couldn't read the game's files. Check your connection, then try again.");
+    },
+  ));
 const read = async url => {
   if (url.startsWith('file:')) return (await import('node:fs/promises')).readFile(new URL(url), 'utf8');
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`Could not read the game's version (${r.status}). Load the page again.`);
+  // the copy the page was loaded from, if the browser still has it, even when the game has changed on the server since
+  const r = await fetch(url, { cache: 'force-cache' });
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
   return r.text();
 };
+// read as the page loads, while the files are still the ones that are running
+if (globalThis.document) version().catch(() => {});
 
 // keeps the orders of the person on `side` from the first step on. Call step() before each step of the match
 export function record(m, { seed, side, level }) {
@@ -51,7 +64,7 @@ export function record(m, { seed, side, level }) {
     made = numbers();
   let spoilt = '',
     last = null;
-  version().catch(() => {}); // read now, while the files are the ones that are running. save() says if it failed
+  version().catch(() => {}); // if it couldn't be read before. save() says if it still can't
   m.tape = (by, o) => {
     if (by !== side || m.over) return m.inbox.push({ ...o, side: by });
     // what is played back is exactly what was played: both get the same copy
@@ -77,7 +90,11 @@ export function record(m, { seed, side, level }) {
       if (spoilt) throw new Error(spoilt);
       const file = { battle: 'generals', format: 1, numbers: made, seed, side, level, ...(last || now()) };
       Object.assign(file, { marks: marks.slice(), orders: orders.slice() });
-      return JSON.stringify({ ...file, game: await version() });
+      const text = JSON.stringify({ ...file, game: await version() });
+      // never hand out a file that load() would refuse
+      if (text.length > MOST.bytes || !isBattle(JSON.parse(text)))
+        throw new Error("This battle is too long or too busy for a file, so it can't be saved.");
+      return text;
     },
   };
 }
@@ -86,14 +103,15 @@ export function record(m, { seed, side, level }) {
 // to carry on, or why the replay stops here
 export function watch(m, file) {
   let next = 0,
-    stop = '';
+    // "Watch again" comes here too, and the numbers may have changed since the file was opened
+    stop = numbers() === file.numbers ? '' : OTHER;
   // the person's orders come from the file, and nobody else can give any for that side
   m.tape = (by, o) => {
     if (by !== file.side) m.inbox.push({ ...o, side: by });
   };
   const lost = () => {
     const s = Math.floor(m.tick * DT);
-    return `The replay went out of step at ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, so it stops here. Another browser or computer can do sums a little differently.`;
+    return `The replay went out of step at ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, so it stops here. Another browser, or a new version of this one, can do sums a little differently.`;
   };
   return {
     step() {
@@ -122,7 +140,8 @@ const whole = (v, most = 1e9) => Number.isInteger(v) && v >= 0 && v <= most,
   // what an order holds. A new kind of order may add names: plain values, numbers and lists of numbers are let through
   FORM = { kind: word, type: word, ids: numberList, a: numberList, b: numberList, from: whole, target: whole },
   other = v => plain(v) || (list(v) && v.every(x => Number.isFinite(x) || numberList(x)));
-FORM.index = FORM.site = whole;
+FORM.site = whole;
+FORM.index = v => v === -1 || whole(v); // -1: "Cancel one" on a queue that has just run out
 const isOrder = o =>
   !!o &&
   typeof o === 'object' &&
@@ -132,7 +151,9 @@ const isOrder = o =>
 const isBattle = f =>
   f?.battle === 'generals' &&
   f.format === 1 &&
-  [f.game, f.numbers, f.seed, f.end].every(word) &&
+  [f.game, f.numbers, f.end].every(word) &&
+  typeof f.seed === 'string' &&
+  f.seed.length <= MOST.seed &&
   (f.side === 0 || f.side === 1) &&
   Object.hasOwn(LEVELS, f.level) &&
   whole(f.ticks, MOST.ticks) &&
@@ -141,8 +162,14 @@ const isBattle = f =>
   f.marks.every(word) &&
   Array.isArray(f.orders) &&
   f.orders.length <= MOST.orders &&
+  // in order of time, and not so many at once that the page stops
   f.orders.every(
-    (e, i) => Array.isArray(e) && whole(e[0], f.ticks) && e[0] >= (i ? f.orders[i - 1][0] : 0) && isOrder(e[1]),
+    (e, i) =>
+      Array.isArray(e) &&
+      whole(e[0], f.ticks) &&
+      e[0] >= (i ? f.orders[i - 1][0] : 0) &&
+      f.orders[i - MOST.step]?.[0] !== e[0] &&
+      isOrder(e[1]),
   );
 // reads a saved battle from a File. Throws with words for the player when it can't be played back right
 export async function load(blob) {
@@ -156,10 +183,7 @@ export async function load(blob) {
   if (!isBattle(f)) throw new Error("That file isn't a saved battle.");
   if (f.game !== (await version()))
     throw new Error('That battle was saved by another version of the game, so it would not play back the same.');
-  if (f.numbers !== numbers())
-    throw new Error(
-      'That battle was saved with other numbers, so it would not play back the same. Look at the tuning panel.',
-    );
+  if (f.numbers !== numbers()) throw new Error(OTHER);
   return f;
 }
 
