@@ -13,6 +13,7 @@ import { battle } from './battle.mjs';
 const LEVELS = ['easy', 'normal', 'hard'];
 const PAIRS = [['normal', 'easy'], ['hard', 'normal'], ['hard', 'easy']]; // the harder level first
 const MINUTES = 90; // a battle not won by now counts as not over. Easy against Easy takes 60 to 70
+const LONGEST = 10 * 60e3; // ms of real time for one battle. One that never ends must not stop the whole report
 const TITLE = 'Balance report';
 
 // every battle of one report. usa and russia are levels, swap: each starts at the other's end of the map
@@ -101,15 +102,20 @@ export function report(results, version, date = new Date().toISOString().slice(0
       name = `${cap(strong)} against ${cap(weak)}`;
     if (t.wins[1] && t.wins[1] >= t.wins[0])
       warnings.push(`${name}: the easier level won ${t.wins[1]} battles and the harder one only ${t.wins[0]}.`);
+    if (!t.wins[0] && !t.wins[1]) notes.push(`${name}: no battle had a winner, so the levels can't be compared.`);
     levels.push([name, ...t.wins, t.draws, t.open, length(t.minutes)]);
   }
-  const failed = results.filter(r => r.failed || r.broken);
+  const failed = results.filter(r => r.failed);
   if (failed.length)
     warnings.push(`${failed.length} ${failed.length === 1 ? 'battle' : 'battles'} stopped with an error or broke. Somebody who writes code should look.`);
   const over = `Not over after ${MINUTES} min`;
   return [
     '## Balance report',
-    warnings.length ? warnings.map(w => `⚠️ **Warning: ${w}**`).join('\n\n') : '✅ **No warning.** Nobody wins more often than luck can explain.',
+    warnings.length
+      ? warnings.map(w => `⚠️ **Warning: ${w}**`).join('\n\n')
+      : notes.length
+        ? "❔ **Can't judge everything.** There is no warning, but not all is checked. See below."
+        : '✅ **No warning.** Nobody wins more often than luck can explain.',
     ...notes,
     `The computer played itself ${results.length} times on ${date}. Game version: ${version}`,
     '### USA against Russia, both at the same level',
@@ -128,6 +134,7 @@ export function report(results, version, date = new Date().toISOString().slice(0
     table(['Match', 'Harder level won', 'Easier level won', 'Draw', over, 'Battle length'], levels),
     '### How to read it',
     `Two equal sides are like a coin: with 24 battles that had a winner, luck alone gives one side or the other ${limit(24)} or more wins less than 1 time in 20, so that gets a warning. A side that is only a little stronger can pass without one.`,
+    'The two tables with a "Warning from" column have 8 rows in all, so even a fair game gets a warning in about 1 report in 6.',
     'Battle length is game time: the middle battle, then the shortest and the longest.',
   ].join('\n\n') + '\n';
 }
@@ -142,6 +149,14 @@ export function full(results) {
   )}\n`;
 }
 
+// what one battle gave, from what its process left behind
+export function outcome(job, error, out, err) {
+  if (error)
+    return { ...job, failed: error.killed ? 'it took more than 10 minutes' : (/^\w*Error.*$/m.exec(err)?.[0] || 'it stopped').replace(/\|/g, '/') };
+  const { winner, minutes, broken } = JSON.parse(out);
+  return broken ? { ...job, failed: `${broken} had a broken position` } : { ...job, winner, minutes };
+}
+
 // each battle in a process of its own, several at a time
 async function playAll(jobs, atOnce) {
   const file = fileURLToPath(new URL('./battle.mjs', import.meta.url)),
@@ -150,11 +165,9 @@ async function playAll(jobs, atOnce) {
     over = 0;
   const one = j =>
     new Promise(yes =>
-      execFile(process.execPath, [file, j.usa, j.russia, j.seed, MINUTES, j.swap ? 'swap' : ''], { maxBuffer: 1e8 }, (e, out, err) => {
-        if (e) return yes({ ...j, failed: (/^\w*Error.*$/m.exec(err)?.[0] || 'it stopped').replace(/\|/g, '/') });
-        const { winner, minutes, broken } = JSON.parse(out);
-        yes({ ...j, winner, minutes, broken });
-      }),
+      execFile(process.execPath, [file, j.usa, j.russia, j.seed, MINUTES, j.swap ? 'swap' : ''], { maxBuffer: 1e8, timeout: LONGEST }, (...r) =>
+        yes(outcome(j, ...r)),
+      ),
     );
   const work = async () => {
     while (next < jobs.length) {
@@ -227,6 +240,17 @@ export async function test() {
   const open = report(fake((j, i) => (j.usa === 'easy' && j.russia === 'easy' ? (i % 2 ? -1 : null) : better(j, i))), 'abc');
   ok(/\| Easy \| 0 \| 0 \| 12 \| 12 \|/.test(open) && /Easy: too few battles/.test(open), 'draws and battles that did not end are not shown');
   ok(/1 battle stopped with an error/.test(report(fake(better).map((r, i) => (i ? r : { ...r, winner: undefined, failed: 'x' })), 'abc')), 'a battle that failed is not shown');
+  // the warning starts exactly at the limit: 18 of 24
+  const russiaWins = n => {
+    let k = 0;
+    return report(fake((j, i) => (j.usa === 'hard' && j.russia === 'hard' ? +(k++ < n) : better(j, i))), 'abc');
+  };
+  ok(/on Hard: 18 of 24/.test(russiaWins(18)) && !/too often on Hard/.test(russiaWins(17)), 'the warning does not start at 18 of 24');
+  // no green tick for what can't be judged
+  const unsure = report(fake((j, i) => (j.usa === j.russia ? better(j, i) : -1)), 'abc');
+  ok(!open.includes('✅') && !unsure.includes('✅') && /Hard against Easy: no battle had a winner/.test(unsure), 'a green tick for battles that nobody won');
+  // a battle that broke or took too long counts as failed, never as not over
+  ok(outcome(jobs[0], null, '{"winner":-1,"minutes":3,"broken":"tank"}').failed && /10 minutes/.test(outcome(jobs[0], { killed: true }, '', '').failed), 'a broken or endless battle does not count as failed');
   // posting, with a stand-in for gh
   const stand = issues => {
     const said = [],
@@ -246,7 +270,9 @@ export async function test() {
   const flow = fs.readFileSync(new URL('../.github/workflows/balance.yml', import.meta.url), 'utf8').replace(/\r/g, '');
   ok(/cron: '[1-9]\d? /.test(flow) && flow.includes('workflow_dispatch:') && !flow.includes('pull_request'), 'balance.yml must run by the clock and by hand, not on the hour and never for pull requests');
   ok(flow.includes("if: github.repository == 'Fishy-Games/Generals'"), 'balance.yml must not run in copies of the project');
-  ok(flow.includes('\npermissions:\n  contents: read\n  issues: write\n'), 'balance.yml may read the code and write issues, nothing else');
+  ok(flow.split('permissions:').length === 2 && /\npermissions:\n  contents: read\n  issues: write\n(?! )/.test(flow), 'balance.yml may read the code and write issues, nothing else');
+  ok(flow.includes("- id: play\n        if: steps.due.outputs.run != 'false'\n"), 'balance.yml must play unless the game has not changed');
+  ok(flow.includes("steps.play.outcome != 'skipped' && github.ref == 'refs/heads/main' }}\n"), 'balance.yml may write the issue from main only');
   return er;
 }
 

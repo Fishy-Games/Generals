@@ -25,17 +25,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
+      # nothing is installed: a battle needs only this project's own code, so no outside package runs in a job that can write issues
       # by the clock, it only runs when the game has changed since the last report
       - id: due
         if: github.event_name == 'schedule'
         run: node tools/balance.mjs due >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
-      - if: steps.due.outputs.run != 'false'
-        run: npm ci
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
       - id: play
         if: steps.due.outputs.run != 'false'
         run: node tools/balance.mjs > report.md
