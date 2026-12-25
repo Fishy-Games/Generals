@@ -144,7 +144,7 @@ TESTS.la=async()=>{const er=[],ok=(c,m)=>c||er.push(m),L=await import('../core/m
 TESTS.together=async()=>{console.log('     together: every unit once more, in one process');await Promise.all(Object.values(UNITS).map(load=>load()));for(const id in UNITS)await checkUnit(id)};
 // the battle: money can be earned, a base can be built, and every village and every supply place can be reached
 TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=await import('../core/game/river.js'),M=await import('../core/game/match.js'),B=await import('../core/game/base.js'),{TYPES,SPECS,UPGRADES,BUILDINGS,MONEY,original}=await import('../core/game/rules.js'),{LINES,lineOf}=await import('../core/game/research.js'),L=await import('../core/map/river/land.js'),grid=(await import('./paths.mjs')).text();
-  ok(fs.readFileSync('core/map/river/grid.js','utf8').replace(/\r/g,'')===grid,'core/map/river/grid.js is out of date (npm run paths)');for(const f of['data','numbers','rules','nav','match','base','ammo','zones','duty','cabin','planes','enemy','river','repair','drone','post','steer','research'])ok(!/from\s*['"]three/.test(fs.readFileSync(`core/game/${f}.js`,'utf8')),`core/game/${f}.js may not use three.js`);
+  ok(fs.readFileSync('core/map/river/grid.js','utf8').replace(/\r/g,'')===grid,'core/map/river/grid.js is out of date (npm run paths)');for(const f of['data','numbers','rules','nav','match','base','ammo','zones','duty','cabin','planes','enemy','river','repair','drone','post','steer','research','aid'])ok(!/from\s*['"]three/.test(fs.readFileSync(`core/game/${f}.js`,'utf8')),`core/game/${f}.js may not use three.js`);
   for(const[k,T]of Object.entries(TYPES))for(const id of T.ids){ok(UNITS[id],`${k}: there is no unit called ${id}`);ok(fs.existsSync(`assets/ui/${id}.webp`),`${id} has no picture in assets/ui`)}
   // every number in data.js is there and within its limits
   {const D=original(),N=await import('../core/game/numbers.js'),walk=(o,p)=>{for(const[k,v]of Object.entries(o)){const q=p?p+'/'+k:k;if(v&&typeof v==='object')walk(v,q);else if(N.limits(D,q)){const w=N.wrong(D,q,v);if(w)er.push('data.js: '+w)}else if(typeof v==='number')er.push(`data.js: ${q} has no limits in numbers.js`)}};walk(D.units,'');
@@ -178,6 +178,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
     trips++;const late=us.filter(u=>!(Math.hypot(u.x-X,u.z-Z)<130));ok(!late.length,`${late.length} units sent to ${v.name} (${half>0?'west':'east'}) did not get there, such as a ${late[0]?.type} ${late[0]&&Math.round(Math.hypot(late[0].x-X,late[0].z-Z))} m away`);ok(!inside,`units on the way to ${v.name} stood inside a building ${inside} times`)}
   er.push(...(await import('./orders.mjs')).test()); // standing orders, passengers and planes
   er.push(...(await import('./ammo.mjs')).test()); // ammunition, rearming and weak zones
+  er.push(...(await import('./trucks.mjs')).test()); // supply trucks that help the army
   er.push(...(await import('./shots.mjs')).test()); // shots in the air
   er.push(...(await import('./bases.mjs')).test()); // the build range, the mobile command post, the radar's drone
   er.push(...(await import('./research.mjs')).test()); // the research centre and its upgrades

@@ -375,6 +375,20 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Room to drive:** the bay keeps 20 m open in front and 14 m behind. Without that, the computer built one facing its own command centre and tanks waited there for ever.
 - **A unit walled in by a new building can always drive out.** Before, an engineer could get stuck beside a finished building, and the computer stopped building for the rest of the battle.
 
+## Supply trucks that help the army
+
+**The owner asked for it (2026-12-25), and still has to choose what a truck may give.** Everything here is **Proposed**:
+- **A truck gives ammunition and repairs, to soldiers and vehicles on the ground.** Aircraft rearm at their bases, as decided. Soldiers aren't healed by it.
+- **Both come out of the load it carries, $450.** A full load of ammunition takes 10% of the unit's price, a full repair 20%, the same share as in the repair bay. So one load is about seven tanks rearmed, or not quite four repaired. That money never reaches the supply centre: helping the army is a real choice.
+- **Slower than the repair bay:** 160 seconds for a full repair instead of 40, one vehicle at a time, so the bay stays worth its $1,000.
+- **Never in a fight:** not until 5 seconds after the last shot or hit. Otherwise a tank beside a truck would never run out or wear down.
+- **Before, a truck gave soldiers ammunition for free,** even an empty one, or one that was fetching supplies. Now it needs a load, and one that fetches supplies keeps all of it.
+- **Following uses the guard order.** It drives 28 m behind the unit, 48 m in a fight, looks after everyone within 60 m of it, and drives up to whoever needs something once it is quiet. If that unit is lost it goes on with the next.
+- **An empty truck stops helping and says so.** Told to follow again, it fetches a load first. It doesn't do that by itself, because the way back is often dangerous.
+- **The computer doesn't send trucks with its army.** Tried: one loaded truck behind each attack, and a new one bought to fetch supplies. In 12 battles of Normal against Normal the side that did it won none, lost 3 and drew 9. Its attacks rarely stand still, so the truck gave almost nothing and was usually lost. Its units do use a truck that happens to stand near them.
+
+In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehicles are [a job of their own](https://github.com/Fishy-Games/Generals/issues/91).
+
 ## The research centre
 
 **Decided by the owner (2026-12-25):** a building for research, with three fence upgrades and three armour upgrades each for vehicles, infantry and aircraft. Engineers will build fences. Watch towers get machine guns first, then rockets.

@@ -22,6 +22,8 @@ import { DOOR } from '../core/game/cabin.js';
 import { DATA } from '../core/game/data.js';
 import { FIELDS, WEAPON, price, ARMOUR as armour } from '../core/game/numbers.js';
 const REARM = DATA.game.rearm,
+  AID = DATA.game.aid,
+  MEND = DATA.game.repair,
   HANGARS = DATA.game.hangars;
 const $ = n => '$' + n.toLocaleString('en'),
   T = SPECS[0],
@@ -108,10 +110,15 @@ ${table(
 <h2>Getting more</h2>${table(
       ['Who', 'Where', 'A full load takes', 'State'],
       [
-        ['Soldiers', 'Within 20 m of a barracks, or beside a supply truck', mins(REARM.infantry), 'In the battle now'],
+        [
+          'Soldiers',
+          'Within 20 m of a barracks, or beside a [[trucks|supply truck with a load]]',
+          mins(REARM.infantry),
+          'In the battle now',
+        ],
         [
           'Vehicles',
-          'Within 20 m of any supply point, or of your supply centre',
+          'Within 20 m of any supply point or of your supply centre, or beside a [[trucks|supply truck with a load]]',
           mins(REARM.vehicle),
           'In the battle now',
         ],
@@ -130,6 +137,32 @@ ${table(
       ],
     )}
 <p>Select units and press <b>Rearm</b>, or its key, to send them to the nearest place. Any soldier or vehicle that stands still near one gets ammunition without being told. Vehicles are also rearmed inside a [[unit:usa-repair-bay|repair bay]].</p>`,
+  },
+  {
+    id: 'trucks',
+    title: 'Supply trucks with the army',
+    about: 'A truck that follows your units, hands out ammunition and repairs vehicles',
+    body: `
+<p>${now}A supply truck fetches supplies by itself. You can also send it with your army. All of this is Proposed.</p>
+<h2>How</h2><ul><li>Select a truck and right click one of your units on the ground, or press <b>Follow</b> and pick the unit.</li><li>It drives ${AID.back} m behind that unit, and further back while there is a fight. When it is quiet it drives up to whoever needs something.</li><li>It looks after everyone near the unit it follows. If that unit is lost, it goes on with the next one.</li><li>To send it back to work, right click or tap a supply point.</li></ul>
+<h2>What it gives</h2>${table(
+      ['What', 'To whom', 'Takes', 'Comes out of its load'],
+      [
+        [
+          'Ammunition',
+          'Soldiers and vehicles, as many as stand beside it',
+          `${mins(REARM.infantry)} for soldiers, ${mins(REARM.vehicle)} for vehicles`,
+          `${Math.round(AID.rearm * 100)}% of the unit's price for a full load. A tank: ${$(T.tank.cost * AID.rearm)}`,
+        ],
+        [
+          'Repairs',
+          'Vehicles, one at a time, the worst first',
+          `${mins(AID.full)} for a full repair. The [[unit:usa-repair-bay|repair bay]] takes ${mins(MEND.full)}`,
+          `${Math.round(AID.share * 100)}% of the vehicle's price for a full repair. A tank: ${$(T.tank.cost * AID.share)}`,
+        ],
+      ],
+    )}
+<ul><li>A full load is worth ${$(MONEY.truck)}. What the army uses doesn't reach your supply centre.</li><li>Whoever gets something has to stand still within ${AID.reach} m of the truck, and so does the truck.</li><li>Nothing is handed out in a fight: only ${AID.quiet} seconds after the last shot or hit.</li><li>An empty truck stops helping and tells you. Order it to follow again and it fetches a new load first.</li><li>A truck that stands still with a load helps whoever is beside it. One that fetches supplies helps nobody.</li><li>Aircraft get nothing from a truck. They rearm at their bases.</li></ul><p>A green spanner shows the truck that is helping and the vehicle it repairs. The sand-coloured line below the truck is its load.</p>`,
   },
   {
     id: 'aircraft',
@@ -336,6 +369,7 @@ export const GLOSSARY = [
   ['Rearm', 'To get new ammunition at base', 'ammunition'],
   ['Reload', 'The wait between two shots of one weapon', 'ammunition'],
   ['Repair', 'Engineers bring a building back to full hitpoints', 'unit:combat-engineer'],
+  ['Repair by truck', 'A supply truck with a load slowly mends vehicles that stand beside it', 'trucks'],
   ['RPG', "A soldier's rocket launcher", 'unit:motor-rifleman'],
   ['Sight', 'How far a unit can see', 'sight'],
   ['Sling load', 'A vehicle or supplies carried under a helicopter', 'unit:ch-47-chinook'],

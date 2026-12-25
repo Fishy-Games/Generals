@@ -27,6 +27,7 @@ import { fits, lacks, done, item, GROWN } from './base.js';
 import { riders, carries } from './cabin.js';
 import { based, onGround } from './planes.js';
 import { SMALL, LARGE } from './duty.js';
+import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
 import { step, order, alive, visible, men, spawn } from './match.js';
 import { makeEnemy } from './enemy.js';
@@ -96,6 +97,11 @@ const HOW = () => [
   ['Make units', 'Click a building, then a picture', 'Tap a building, then a picture'],
   ['Meeting point for new units', 'Click a building, then right click the ground', 'Tap a building, then Meet here'],
   ['Fetch supplies', 'Trucks do it by themselves. Right click a cache to change it', 'Pick a truck, then tap a cache'],
+  [
+    'A truck for your army',
+    `Right click one of your units with a truck, or press ${cap('guard')}. It follows, hands out ammunition and repairs vehicles until its load is used up`,
+    'Pick a truck, then Follow, then tap a unit. It hands out ammunition and repairs vehicles until its load is used up',
+  ],
   [
     'Take an oil well',
     'Buy it at the barracks, then right click the well with a rifle squad',
@@ -503,6 +509,7 @@ function cards() {
       load: live.some(u => spec(u).move === 'soldier'),
       unload: live.some(u => u.riders?.length),
       home: live.some(u => spec(u).plane && !onGround(u)),
+      follow: live.length > 0 && live.every(u => u.type === 'truck'),
     },
     homes = one?.type === 'airfield' ? based(match, one) : [];
   for (const e of all('#cards [data-state]')) {
@@ -633,6 +640,7 @@ function cards() {
     act('Circle', 'Go round an area', 'circle', 1);
     act('Guard', 'Guard a place, a building or a unit', 'guard', 1);
   }
+  if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
   if (hurt) act('Repair', 'Send the damaged vehicles to a repair bay', 'mend');
   if (can.load) act('Load', 'Get into the nearest carrier', 'load');
   if (can.unload) act('Unload', 'Let the soldiers out', 'unload');
@@ -692,7 +700,7 @@ function cards() {
             : t === 'repair' && one && done(one)
               ? `<p>${inside ? `Repairing: ${spec(inside).name[side]}` : 'Empty'}</p><p>A full repair costs ${Math.round(MEND.share * 100)}% of the price in supplies</p>`
               : t === 'truck'
-                ? `<p>${us[0].load ? `Carrying $${us[0].load}` : 'Empty'}</p>`
+                ? `<p data-state="${by[t][0].id}">${doing(by[t][0])}</p>`
                 : T.spy
                   ? `<p data-left>${hover()}</p><p>Right click or tap a place to send it on. ${T.weak} can shoot it down</p>`
                   : t === 'post'
@@ -727,11 +735,13 @@ const g1 = g => g.length === 1,
     back: 'Rolling to its hangar',
   };
 const doing = u =>
-  u.phase === 'rearm'
-    ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
-    : u.phase === 'air'
-      ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
-      : HOME[u.phase] || '';
+  u.type === 'truck'
+    ? `${says(match, u)}. ${u.load ? `Carrying $${Math.ceil(u.load)}` : 'Empty'}`
+    : u.phase === 'rearm'
+      ? `Rearming, ${clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))} left`
+      : u.phase === 'air'
+        ? `In the air, fuel for ${clock(Math.max(0, u.fuel))}`
+        : HOME[u.phase] || '';
 const brief = u =>
   u.phase === 'rearm'
     ? clock((1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1))
@@ -983,7 +993,10 @@ function news(e) {
     tell(`${spec(u).plane ? spec(u).name[side] : spec(u).role} rearmed`);
   else if (e.kind === 'made' && own && spec(u).plane) tell(`${spec(u).name[side]} ready in its hangar`);
   else if (e.kind === 'mended' && own) tell(`${spec(u).role} repaired`);
-  else if (e.kind === 'sent' && own) tell('The drone is on its way');
+  else if (e.kind === 'spent' && own) {
+    hud.ping(u.x, u.z);
+    tell('A supply truck is empty and has nothing left to give. Order it to follow again and it fetches more', true);
+  } else if (e.kind === 'sent' && own) tell('The drone is on its way');
   else if (e.kind === 'over' && own) tell(`The drone is there. It stays ${SPY.over} seconds`);
   else if (e.kind === 'home' && own) tell('The drone is flying home');
   else if (e.kind === 'unpacked' && own) {
@@ -1070,6 +1083,12 @@ function send(x, y, kind) {
     hud.call(mate.x, mate.z);
     return;
   }
+  // a truck goes with the army
+  if (mate && us.length && us.every(u => u.type === 'truck') && follows(mate)) {
+    order(match, side, { kind: 'guard', ids: us.map(u => u.id), target: mate.id });
+    hud.call(mate.x, mate.z);
+    return;
+  }
   if (mate?.type === 'airfield' && us.some(u => spec(u).plane)) {
     order(match, side, { kind: 'home', ids: us.filter(u => spec(u).plane).map(u => u.id) });
     hud.call(mate.x, mate.z);
@@ -1098,6 +1117,7 @@ function send(x, y, kind) {
   if (p && Math.max(Math.abs(p[0]), Math.abs(p[1])) < SIZE / 2 + 20 && give({ kind, x: p[0], z: p[1] }))
     hud.call(p[0], p[1], kind === 'advance');
 }
+const follows = u => ['vehicle', 'soldier'].includes(spec(u).move) && u.type !== 'truck';
 // patrol wants two points, circle a middle and how far out, guard one place or unit
 let first = null;
 const DUTY = ['patrol', 'circle', 'guard'];
@@ -1215,7 +1235,15 @@ for (const k of DUTY)
     if (mine().length) {
       arm(k);
       if (mouse.mode)
-        tell(k === 'patrol' ? 'Pick the first point' : k === 'circle' ? 'Pick the middle' : 'Pick what to guard');
+        tell(
+          k === 'patrol'
+            ? 'Pick the first point'
+            : k === 'circle'
+              ? 'Pick the middle'
+              : mine().every(i => match.byId.get(i).type === 'truck')
+                ? 'Pick the unit to follow'
+                : 'Pick what to guard',
+        );
     }
   };
 for (const b of all('#orders button'))

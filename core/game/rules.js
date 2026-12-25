@@ -118,7 +118,7 @@ export const TYPES = {
     works: true,
     move: 'vehicle',
     radius: 4,
-    good: 'Bringing supplies home',
+    good: 'Bringing supplies home. With a load it can also follow the army, rearm it and repair vehicles',
     weak: "Everything. It can't fight",
   },
   // made at the war factory. becomes: the building it unpacks into, once
@@ -259,6 +259,7 @@ export const MONEY = {},
   HIT = {},
   REARM = {},
   MEND = {},
+  AID = {},
   SPY = {},
   LEVELS = {},
   SPECS = [{}, {}];
@@ -282,6 +283,7 @@ export function retune(changes) {
     [HIT, G.hit],
     [REARM, G.rearm],
     [MEND, G.repair],
+    [AID, G.aid],
     [SPY, G.drone],
     [LEVELS, G.levels],
   ])
