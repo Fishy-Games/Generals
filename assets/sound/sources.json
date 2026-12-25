@@ -372,7 +372,8 @@
   "relativeNote": "Su-35S (AL-41F1S) taxi/idle 11-20s, nearest relative to Su-57 AL-41F1; no true Su-57 licence-clean recording found (no free Su-57 footage on Commons; Freesound 'Su-57 Howl' CC0 rejected - no recording provenance, likely rip)",
   "durationSec": 8.0,
   "bytes": 70784,
-  "licenceNote": "NOT in repo approved list in tools/sources.mjs; needs owner approval + licence addition before integration. Attribution required."
+  "licenceNote": "Credit-required licence approved by the owner on 2026-12-25: audio that requires crediting the source may be used, with the credit kept in this record (assets/sound/sources.json) and shown in game. Attribution required; no endorsement implied.",
+  "credit": "\"Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)\" by Russian Ministry of Defence (Mil.ru), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://commons.wikimedia.org/wiki/File:Su-35S_multipurpose_fighter.webm Changes: Extracted audio from CC BY video (derivatives permitted with attribution), mono 44.1kHz, 8s loop 1s crossfade, loudnorm -16 LUFS, OGG Vorbis q5"
  },
  {
   "name": "Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)",
@@ -390,7 +391,8 @@
   "relativeNote": "Su-35S (AL-41F1S) takeoff 21-33s cockpit/wing views, nearest relative to Su-57 AL-41F1; afterburner not visually confirmed, full-power takeoff roar; no commentary/music detected in segment",
   "durationSec": 12.0,
   "bytes": 128645,
-  "licenceNote": "NOT in repo approved list in tools/sources.mjs; needs owner approval + licence addition before integration. Attribution required."
+  "licenceNote": "Credit-required licence approved by the owner on 2026-12-25: audio that requires crediting the source may be used, with the credit kept in this record (assets/sound/sources.json) and shown in game. Attribution required; no endorsement implied.",
+  "credit": "\"Su-35S multipurpose fighter.webm (Wikimedia Commons, Russian Ministry of Defence / Mil.ru)\" by Russian Ministry of Defence (Mil.ru), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://commons.wikimedia.org/wiki/File:Su-35S_multipurpose_fighter.webm Changes: Extracted audio from CC BY video (derivatives permitted with attribution), mono 44.1kHz, fades, loudnorm -16 LUFS, OGG Vorbis q5"
  },
  {
   "name": "flare fire into sky with tail.wav (Freesound)",
