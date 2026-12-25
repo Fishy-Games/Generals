@@ -4,6 +4,7 @@ import {step, order, spawn, fire} from '../core/game/match.js';
 import {spec, SPECS, UPGRADES} from '../core/game/rules.js';
 import {at, lacks} from '../core/game/base.js';
 import {LINES, LEVELS, ALL, level, next, through} from '../core/game/research.js';
+import {makeEnemy} from '../core/game/enemy.js';
 import {pathToFileURL} from 'node:url';
 
 export function test() {
@@ -102,6 +103,18 @@ export function test() {
             ok(full > 0 && near(less, full * (1 - UPGRADES[line + n].less)), `a hit on a tank does ${less} instead of ${full}, at level ${n}`);
           }
         }
+  }
+  // the computer player buys armour for what it has most of
+  for (const how of ['easy', 'normal', 'hard']) {
+    const [m, lab] = fresh(1);
+    m.sides[1].money = 2e4;
+    for (let i = 0; i < 20; i++) spawn(m, {side: 1, type: 'tank', x: lab.x + 60 + (i % 5) * 12, z: lab.z + 60 + Math.floor(i / 5) * 12, turn: 0});
+    const think = makeEnemy(m, 1, how);
+    for (let i = 0; i < 400 && !lab.queue.length; i++) {
+      think();
+      step(m);
+    }
+    ok(lab.queue[0] === 'vehicles1', `the computer on ${how} researches ${lab.queue[0] || 'nothing'}`);
   }
   // every level is better than the one before. Fences aren't sold while they would do nothing
   for (const l in LINES)
