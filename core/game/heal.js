@@ -4,10 +4,12 @@ import { spec, HOSPITAL, DT } from './rules.js';
 import { alive, out, men, give, facing } from './match.js';
 import { at, done, seek } from './base.js';
 import { stock } from './ammo.js';
-const { hypot, min } = Math;
+const { hypot, min, max, floor } = Math;
 const FRONT = 4, // metres from the walls to where a squad turns in at the door
   SIDE = 7, // the line waits this far to the side of the middle, so the way out stays clear
-  GAP = 8; // metres between two waiting
+  GAP = 8, // metres between two waiting
+  REACHED = 9, // metres from the door that are near enough to turn in: a vehicle may be parked in it
+  RESERVE = 300; // money the computer keeps when it pays for new men
 
 export const wounded = u => spec(u).men && u.health < spec(u).health - 0.5;
 export const patients = (m, h) => m.units.filter(u => alive(u) && u.in === h.id);
@@ -97,7 +99,7 @@ function visit(m, u) {
     u.in = h.id;
     [u.x, u.z] = at(h, a, b);
     u.path = null;
-    u.speed = u.target = u.broke = 0;
+    u.speed = u.target = 0;
     u.fell = [];
     u.fill = 0;
     return;
@@ -107,10 +109,12 @@ function visit(m, u) {
     k = line(m, h).indexOf(u),
     free = HOSPITAL.beds - going,
     [x, z] = k < free ? at(h, front, b) : at(h, front + 3, SIDE + (k - free) * GAP),
-    d = hypot(x - u.x, z - u.z);
+    // other buildings can close off the ground there: the nearest open ground this squad can get to
+    to = m.nav.near('soldier', x, z, u.x, u.z),
+    d = hypot(to[0] - u.x, to[1] - u.z);
   if (d < 45) o.here ??= m.t;
-  if (d > 6) {
-    seek(m, u, ...m.nav.near('soldier', x, z));
+  if (d > (k < free ? REACHED : 6)) {
+    seek(m, u, ...to);
     return;
   }
   u.path = null;
@@ -151,18 +155,19 @@ function treat(m, u, h) {
     return;
   }
   if (u.health < T.health - 0.5) {
+    const cost = (T.cost / T.men) * HOSPITAL.share;
+    // a squad that can't pay leaves with the men it has, and the bed is free for another
+    if (S.money < cost) {
+      m.events.push({ kind: 'no', side: u.side, why: 'Not enough supplies to replace lost men' });
+      leave(m, u, h);
+      return;
+    }
     u.healed = m.t;
     u.fill = min(HOSPITAL.man, u.fill + time);
     if (u.fill < HOSPITAL.man - 1e-6) return;
-    const cost = (T.cost / T.men) * HOSPITAL.share;
-    if (S.money < cost) {
-      if (!u.broke) m.events.push({ kind: 'no', side: u.side, why: 'Not enough supplies to replace lost men' });
-      u.broke = true;
-      return;
-    }
     S.money -= cost;
     u.health = min(T.health, (n + 1) * per);
-    u.fill = u.broke = 0;
+    u.fill = 0;
     return;
   }
   u.health = T.health;
@@ -171,17 +176,40 @@ function treat(m, u, h) {
 }
 
 // ---------- for the computer player
-// hurt squads that go to the hospital now: badly hurt ones from further away, others when they are close
-export function sick(m, mine, army, home) {
+// hurt squads that go to the hospital now: badly hurt ones from further away, others when they are close. A few at a
+// time, the worst first. New men only when there is money for them
+export function sick(m, mine, army, home, money) {
   if (!mine.some(h => h.type === 'hospital' && done(h))) return [];
-  const far = u => hypot(u.x - home.x, u.z - home.z);
-  return army.filter(
-    u =>
-      wounded(u) &&
-      !u.target &&
-      ['idle', 'advance', 'hold', 'guard'].includes(u.order.kind) &&
-      (u.health < spec(u).health * 0.5 ? far(u) < 500 : u.health < spec(u).health * 0.85 && far(u) < 250),
-  );
+  const far = u => hypot(u.x - home.x, u.z - home.z),
+    squads = mine.filter(u => spec(u).move === 'soldier' && !spec(u).heals).length,
+    room = min(2 * HOSPITAL.beds, max(1, floor(squads / 4))) - mine.filter(u => u.order.kind === 'treat').length,
+    worth = u => {
+      const T = spec(u);
+      return (
+        u.health < (men(u) * T.health) / T.men - 0.5 || // the men there are, healed for nothing
+        money >= ((T.men - men(u)) * T.cost * HOSPITAL.share) / T.men + RESERVE
+      );
+    };
+  return army
+    .filter(
+      u =>
+        wounded(u) &&
+        worth(u) &&
+        !u.target &&
+        ['idle', 'advance', 'hold', 'guard'].includes(u.order.kind) &&
+        (u.health < spec(u).health * 0.5 ? far(u) < 500 : u.health < spec(u).health * 0.85 && far(u) < 250),
+    )
+    .sort((a, b) => a.health / spec(a).health - b.health / spec(b).health || a.id - b.id)
+    .slice(0, max(0, room));
+}
+// the base is attacked: the squads in the hospital come out, and those waiting outside stop waiting
+export function recall(mine) {
+  const orders = mine
+      .filter(h => h.type === 'hospital' && mine.some(u => u.in === h.id))
+      .map(h => ({ kind: 'discharge', from: h.id })),
+    waiting = mine.filter(u => u.order.kind === 'treat' && !u.in && !u.order.going);
+  if (waiting.length) orders.push({ kind: 'stop', ids: waiting.map(u => u.id) });
+  return orders;
 }
 // a medic team with nothing to do guards the squad that has the fewest medics, so it goes where that squad goes
 export function escort(army) {

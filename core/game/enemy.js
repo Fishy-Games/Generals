@@ -6,7 +6,7 @@ import { has, full } from './ammo.js';
 import { room } from './cabin.js';
 import { based, slots } from './planes.js';
 import { worn } from './repair.js';
-import { escort, sick } from './heal.js';
+import { escort, sick, recall } from './heal.js';
 import { unready, flying } from './drone.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
@@ -150,9 +150,10 @@ export function makeEnemy(m, side, level = 'normal') {
               .slice(0, 4 - line)
           : [];
     if (weak.length) give({ kind: 'mend', ids: weak.map(u => u.id) });
-    // hurt squads go to the field hospital, and the medics go along with a squad
-    const ill = sick(m, mine, army, spot);
+    // hurt squads go to the field hospital, but not while the base is attacked. The medics go along with a squad
+    const ill = near.length ? [] : sick(m, mine, army, spot, S.money);
     if (ill.length) give({ kind: 'treat', ids: ill.map(u => u.id) });
+    if (near.length) for (const o of recall(mine)) give(o);
     const away = u => ['rearm', 'mend', 'treat'].includes(u.order.kind) || [dry, weak, ill].some(l => l.includes(u));
     for (const o of escort(army.filter(u => !away(u)))) give(o);
     const soldiers = army.filter(u => !spec(u).heals); // medics don't lead a charge

@@ -1184,7 +1184,7 @@ function pick(x, y, add) {
 }
 const command = {
   build() {
-    const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer'),
+    const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer' && !u.in),
       u = all.find(u => u.order.kind === 'idle') || all[0];
     if (laying) stopLaying();
     if (u) chosen = new Set([u.id]);
