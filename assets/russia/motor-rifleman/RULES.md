@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Russian motor rifle squad.
 
-**Status:** the model is approved. It uses the shared skeleton and movements. Player control isn't built yet.
+**Status:** the model is approved. It uses the shared skeleton and movements. In the unit viewer you can shoot, aim and reload in first person. Control in a battle isn't built yet.
 
 The squad behaves like the Army Ranger's. What differs is the weapon.
 
@@ -77,7 +77,18 @@ All proposed:
 | Weapon | AK-12, 5.45 mm |
 | Magazine | 30 rounds |
 | Rate of fire | 700 rounds a minute, held to keep firing |
-| Reload | 2.2 seconds |
+| Reload | 3.2 seconds |
+
+## First person: hands and weapon
+
+Works in the unit viewer since 2026-12-25. In a battle it waits for first-person control. The owner asked for the animations; how they look and the numbers are Proposed.
+
+| What | How |
+|---|---|
+| Shooting | Held to keep firing. The rifle kicks back and climbs, the bolt moves with every shot, and dark steel cases fly out to the right. No suppressor, so the flash is bright |
+| Aiming | The eye moves behind the sight in about 0.2 seconds and the view narrows. A red dot shows where the shot goes |
+| Reloading | R, or by itself when the magazine is empty. The aim is lost until it is done |
+| AK-12 reload | The left hand rocks the magazine out on its front edge and rocks the new one in. Then the right hand leaves the grip and pulls the charging handle on the right side, because the bolt doesn't stay open after the last round |
 
 ## Anti-tank upgrade
 
@@ -117,7 +128,7 @@ All proposed until the owner approves them. Pick them from the menu in the viewe
 | Jump | `jump` | The game adds the 0.45 m of height between 0.20 s and 0.81 s |
 | Pinned down | `pinned` | Can't shoot. Retreating uses `run_forward` |
 | Shot | `fire` | One shot, 0.12 s |
-| Reload | `reload` | 2.2 s |
+| Reload | `reload` | 3.2 s. The clip's marks say when the magazine leaves, when it is in, and when the bolt closes, for the sounds |
 | Launcher up | `rocket_ready` | 1.6 s. The rifle drops onto its sling |
 | Launcher on the shoulder | `rocket_aim` | |
 | Rocket fired | `rocket_fire` | 0.7 s. Hide the `rocket` part 0.04 s in, and show it again after reloading |

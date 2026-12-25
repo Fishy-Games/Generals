@@ -11,7 +11,7 @@ export const meta={
   squad:3,contact:[.16,.12],view:{close:2.25,look:.96,soft:.42},
   gunLimits:[-10,20],
   sources:['https://rostec.ru/en/directions/weapons/products-projects/ak-12-ak-15-ak-19-assault-rifles/', 'https://en.wikipedia.org/wiki/Ratnik_(program)'],
-  known:['Fingers do not move on their own; each hand moves as one piece', 'Kit is generic rather than exact brands', 'The mine detector is carried only; there is no sweeping movement yet']
+  known:['The left hand opens and closes and the trigger finger bends. The other fingers of the right hand keep their grip', 'Kit is generic rather than exact brands', 'The mine detector is carried only; there is no sweeping movement yet']
 };
 const {glove,boot,sole,hard}=CLOTH_RUSSIA;
 export const build=dress({meta,rifle:K.rifle,magazine:K.magazine,muzzle:[.650,0,0],tool:C.wrench,patch:()=>flagRussia(.074,.048),

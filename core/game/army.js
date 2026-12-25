@@ -436,6 +436,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           u = n === 1 ? unit.build() : unit.build(n),
           gun = type === 'rocket' && n === 1;
         for (const k of ['launcher', 'rocket', 'tool', 'tripod']) if (u[k]) u[k].visible = gun;
+        // the rifle's bolt is a few centimetres long: nobody sees it from the command view
+        if (u.bolt) u.bolt.visible = false;
         calm(u);
         const names = u.clips.map(c => c.name),
           aim = gun && names.includes('rocket_aim') ? 'rocket_aim' : 'aim',
@@ -463,6 +465,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             this.make = null;
             const u = unit.build();
             u.launcher.visible = true;
+            if (u.bolt) u.bolt.visible = false;
             calm(u);
             const list = [
                 ['aim', 0.3],
