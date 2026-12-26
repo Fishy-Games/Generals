@@ -99,7 +99,6 @@ export const GAME = {
   'quick/time': ['Quick battle, building and training time', '×', 0.05, 1, 0.05],
   'quick/house': ['Quick battle, hitpoints of buildings', '×', 0.05, 1, 0.05],
   'quick/attack': ['Quick battle, computer player waits between attacks', '×', 0.05, 1, 0.05],
-  'quick/limit': ['Quick battle, ends at the latest after', 's', 60, 3600, 30],
   'money/start': ['Supplies at the start', '$', 0, 1e6, 500],
   'money/oil': ['Oil at the start', 'oil', 0, 1e6, 100],
   'money/truck': ['One truck load', '$', 1, 1e4, 25],
@@ -190,6 +189,24 @@ export const KEYS = {
   plane: 'Planes',
   drone: 'Drones',
 };
+// The key that was pressed, as KEYS and data.js name it. A Russian keyboard gives a letter that is not Latin: then the
+// place of the key counts, as on an English one
+const SIGNS = {
+  Backquote: '`',
+  BracketLeft: '[',
+  BracketRight: ']',
+  Semicolon: ';',
+  Quote: "'",
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+};
+export const latin = e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (!/^[\p{L}\p{M}]$/u.test(k) || /\p{Script=Latin}/u.test(k)) return k;
+  return /^Key([A-Z])$/.exec(e.code)?.[1].toLowerCase() ?? SIGNS[e.code] ?? k;
+};
+
 // what something costs, in words: supplies in dollars, and oil
 export const price = T =>
   [T.cost || !T.oil ? '$' + (T.cost || 0).toLocaleString('en') : '', T.oil ? T.oil.toLocaleString('en') + ' oil' : '']

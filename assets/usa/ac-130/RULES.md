@@ -103,6 +103,16 @@ Left and right parts end in `_left` and `_right`.
 
 The exported `.json` lists every hinge with its axis, its limits in degrees, and how far it turns for each control.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| 105 mm howitzer | A larger howitzer, 155 mm, raised a little in pitch |
+| 30 mm cannon | A 25 mm GAU-12, a real aircraft gun with turning barrels |
+| Small bombs | A falling bomb made on a computer |
+
 ## Still to do
 
 - Flight, take-off, landing and the circle itself

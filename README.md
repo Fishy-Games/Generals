@@ -43,7 +43,7 @@ Every unit is built to be seen from high above and from its own seat. [Try it in
 
 ## Still being built
 
-You can play whole battles against the computer today. Still to come: sound, playing against another person, first person in battle, and more of the 40 units. The [news](https://fishy-games.github.io/Generals/news.html) tells what is new, and what isn't good enough yet.
+You can play whole battles today, against the computer or with friends: one or two people in each army, over the internet. Still to come: first person in battle, and more of the 40 units. The [news](https://fishy-games.github.io/Generals/news.html) tells what is new, and what isn't good enough yet.
 
 **You need** a browser from the last year or two. A graphics card helps a lot. Phones get lighter pictures.
 

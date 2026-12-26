@@ -13,6 +13,7 @@
 3. **Build it** on your own branch, `unit/<id>`. No write access to the repo? Fork it and open the pull request from your fork.
 4. **Check it** with the list under "Finished means".
 5. **Open one pull request** with the pictures in it and `Closes #<issue>` in its text. The owner approves the look and merges, or says who may. Grasshopper may merge his own (owner, 2026-12-24).
+   A comment with a **preview link** appears on it: it opens the game with your change, on a phone too. A request from a fork gets no comment. Its link is `https://fishy-games.github.io/Generals/preview/?pr=<number>`, and it works after somebody in the team has approved the newest commit.
 
 ### Paste this into your AI to start
 
@@ -135,6 +136,8 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
 | `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
+| `replay.js`, `save.js` | A battle as its orders: watched again, or continued after closing the page |
+| `noises.js`, `sound.js` | Which recording belongs to what, and playing it. A new weapon or vehicle needs a line in `noises.js` |
 | `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
 
 Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs`, `tools/orders.mjs`, `tools/trucks.mjs` and `tools/shots.mjs`.

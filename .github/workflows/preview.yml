@@ -1,0 +1,40 @@
+# Puts one comment with a preview link on every pull request. The link always opens the newest commit, so a new push needs no new comment.
+# Nothing is built or copied: preview/sw.js on the live website shows the change straight from GitHub.
+# Only for branches of this project. GitHub gives a request from a fork no right to write a comment, and blocks pull_request_target,
+# which would, on public projects. Don't bring that back. A fork's link still works by hand: preview/?pr=<number>, once it is approved
+name: Preview link
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+permissions:
+  pull-requests: write
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+jobs:
+  link:
+    # not in copies of the project, and not for a request from one
+    if: github.repository == 'Fishy-Games/Generals' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      N: ${{ github.event.pull_request.number }}
+      OVER: ${{ github.event.action == 'closed' }}
+    steps:
+      - run: |
+          mark='<!-- preview link -->'
+          site="https://fishy-games.github.io/Generals/preview/?pr=$N"
+          old=$(gh api --paginate "repos/$GH_REPO/issues/$N/comments?per_page=100" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$mark\"))) | .id" | head -n 1)
+          if [ "$OVER" = true ]; then
+            if [ -z "$old" ]; then exit 0; fi
+            text="The preview has ended, because this request is closed. [Play the live game](https://fishy-games.github.io/Generals/play.html)."
+          else
+            text="**[Play this change]($site)**, on a computer or a phone. Also: [units]($site&page=index.html%3Funit%3Dm1a2-abrams), [wiki]($site&page=wiki.html), [tuning]($site&page=tune.html), [map]($site&page=river.html)."
+            text="$text"$'\n\n'"The link always opens the newest commit. Your settings in the live game stay as they are."
+          fi
+          if [ -z "$old" ]; then
+            gh api "repos/$GH_REPO/issues/$N/comments" -f body="$mark"$'\n'"$text" --silent
+          else
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$old" -f body="$mark"$'\n'"$text" --silent
+          fi
