@@ -1,6 +1,6 @@
 // Play with friends: the two panels in the menu, the lobby before a battle, and what a player is told about the line
 // during one. DOM only. The line itself is online.js, the server is server/
-import { connect, address } from './online.js';
+import { connect } from './online.js';
 import { version, numbers } from './replay.js';
 import { retune } from './rules.js';
 import { draft } from './numbers.js';
@@ -76,8 +76,6 @@ export function makeLobby({ ready, show, choice, begin, match, finish, leave }) 
     const mine = turn;
     show('lobby');
     waiting('Connecting');
-    // online.js holds the server's address. Until there is a server, say so and don't blame the player's internet
-    if (address().endsWith('.invalid')) return fail('Playing with friends is not open yet. Try again later.');
     let word;
     try {
       await ready;

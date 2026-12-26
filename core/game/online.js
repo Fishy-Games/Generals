@@ -5,8 +5,8 @@
 import { mark, isOrder } from './replay.js';
 import { DT } from './rules.js';
 
-// Where the server is. A placeholder until it is put on Railway
-export const SERVER = 'wss://server-not-set-up.invalid';
+// Where the server is
+export const SERVER = 'wss://server-production-660c6769.up.railway.app';
 // A page on this computer may name a server on this computer: play.html?line=ws://localhost:8787
 export const address = (page = globalThis.location) => {
   const asked = ['localhost', '127.0.0.1'].includes(page?.hostname) && new URLSearchParams(page.search).get('line');
