@@ -378,7 +378,7 @@ export const DATA={units:{
   "russia-tank-traps":{battle:true,health:300,armour:"house",sight:60,cost:200,time:10},
   "russia-base-radar":{battle:true,health:1500,armour:"house",sight:150,cost:1500,time:40,power:-3}},
 game:{
-  quick:{money:15000,time:0.5,house:0.3,attack:0.6,limit:1080},
+  quick:{money:15000,time:0.5,house:0.3,attack:0.6},
   money:{start:5000,oil:0,truck:450,loading:5,unloading:5,again:200,every:20,first:500,capture:60,sell:0.5,selling:10},
   upgrades:{
     flags:{name:"Capture oil wells",role:"Lets rifle squads take oil wells",cost:500,time:20},

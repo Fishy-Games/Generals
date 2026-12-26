@@ -273,7 +273,7 @@ TESTS['ambulance-m997']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS
 TESTS.veterans=async()=>{const er=(await import('./veterans.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} veterans`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // "Report a bug" in the pause menu: the address it opens, and the errors it keeps
 TESTS.report=async()=>{const er=(await import('./report.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} report a bug`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
-// Quick battle: one whole battle on quick, and the normal numbers come back
+// Quick battle: its own numbers, the normal ones come back, and no battle ends because of the time
 TESTS.quick=async()=>{const er=(await import('./quick.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} quick battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // who can be fired at, how units get a clear line, and that selling takes time
 TESTS.queue=async()=>{const er=(await import('./queue.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} orders that wait, patrol routes and formations`);er.forEach(e=>console.log('     - '+e));bad+=er.length};

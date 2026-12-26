@@ -330,8 +330,7 @@ const paint = () => {
   radio($('levels'), b => b.dataset.level === set.level);
   $('lnote').textContent = LEVELS[set.level].note + '.';
   $('qnote').hidden = set.length !== 'quick';
-  $('qnote').textContent =
-    `Quick: more money, faster. After ${DATA.game.quick.limit / 60} minutes the army and base worth more win.`;
+  $('qnote').textContent = 'Quick: more money, faster building and weaker buildings.';
   for (const p of all('[data-set]')) radio(p, b => b.dataset.v === set[p.dataset.set]);
 };
 paint();
@@ -501,13 +500,11 @@ function finish(stop = '', head = '') {
       ? won
         ? 'The enemy left.'
         : 'You left.'
-      : match.over.time
-        ? `Time is up. ${won ? 'You have more left standing.' : lost ? 'The enemy has more left standing.' : 'Both sides have the same left standing.'}`
-        : won
-          ? 'Every enemy building is destroyed.'
-          : lost
-            ? 'You have no buildings left.'
-            : 'Both sides fell at the same moment.';
+      : won
+        ? 'Every enemy building is destroyed.'
+        : lost
+          ? 'You have no buildings left.'
+          : 'Both sides fell at the same moment.';
   $('stats').innerHTML = [
     ['Time', clock(match.over?.t ?? match.t)],
     ['Enemies destroyed', match.lost[1 - side]],
@@ -597,7 +594,7 @@ $('bug').onclick = () =>
     ...set,
     side,
     level: line ? 'none, played with friends' : LEVELS[set.level].name,
-    quick: !!match.limit,
+    quick: match.quick,
     seed: match.seed,
     time: match.t,
     low: LOW,
@@ -2000,6 +1997,7 @@ function hands(cv) {
       if (give({ kind: 'move', x: way.a[0], z: way.a[1], face: way.face })) hud.call(...way.a);
       return;
     }
+    if (was === 'face') s[3] = false; // the hand slipped a little: still a plain click
     if (laying && !s[3]) {
       if (s[2] === 2) stopLaying();
       else if (s[2] === 0) {
@@ -2308,12 +2306,7 @@ function frame(dt) {
       if (count % 6 === 0) {
         cards();
         showFacts();
-        $('clock').textContent = match.limit ? `${clock(Math.max(0, match.limit - match.t))} left` : clock(match.t);
-        $('clock').classList.toggle('left', !!match.limit);
-        if (match.limit && !match.told && match.limit - match.t <= 120) {
-          match.told = true;
-          tell('2 minutes left. The army and base worth more win');
-        }
+        $('clock').textContent = clock(match.t);
         const n = match.units.filter(u => u.side === side && alive(u) && spec(u).move && !spec(u).spy).length;
         const S = match.sides[side];
         $('money').textContent = '$' + Math.floor(S.money).toLocaleString('en');

@@ -2,7 +2,7 @@
 //   npm run play              all pages
 //   npm run play -- wiki      only pages whose name has this in it
 // PICTURES=folder keeps a picture of each. CHROME=/path uses that browser. SKIP=name leaves that one page out, SKIP=name,name more
-import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';import {friends} from './friends.mjs';
+import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';import {friends} from './friends.mjs';import {preview} from './preview.mjs';
 const only=process.argv[2]||'',out=process.env.PICTURES,TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg'};
 const srv=http.createServer((q,s)=>{const f='.'+path.posix.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/,'/index.html');if(f.includes('..')||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});s.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),home=`http://127.0.0.1:${srv.address().port}/`;let bad=0,visited=0;if(out)fs.mkdirSync(out,{recursive:true});
@@ -45,7 +45,9 @@ await visit('battle','play.html?low&still&only=ground,sites',DESK,async p=>{awai
     // the right button held down says which way units look. Without units selected it still turns the camera
     {const{spawn}=await import('/core/game/match.js'),u=spawn(m,{side:0,type:'tank',x:me.x+60,z:me.z+30,turn:0}),c=document.querySelector('#c'),ev=(n,x,y,o)=>c.dispatchEvent(new PointerEvent(n,{clientX:innerWidth*x,clientY:innerHeight*y,pointerId:1,pointerType:'mouse',bubbles:true,...o})),
         drag=(b,o={})=>{ev('pointerdown',.5,.35,{button:b,...o});ev('pointermove',.55,.35,o);ev('pointermove',.62,.35,o);run(1);ev('pointerup',.62,.35,{button:b,...o});run(6)};g.select([u.id]);run(6);let yaw=g.stage.t.yaw;drag(2);
-      if(u.order.kind!=='move'||!Number.isFinite(u.order.face)||g.stage.t.yaw!==yaw)return`the right button held and dragged gives ${JSON.stringify(u.order)}`;u.order={kind:'idle'};drag(2,{altKey:true});if(g.stage.t.yaw===yaw||u.order.kind!=='idle')return'Alt and the right button do not turn the camera';
+      if(u.order.kind!=='move'||!Number.isFinite(u.order.face)||g.stage.t.yaw!==yaw)return`the right button held and dragged gives ${JSON.stringify(u.order)}`;u.order={kind:'idle'};
+      // a hand that slips a few pixels still gives the order
+      const slip=6/innerWidth,near=g.stage.t.zoom;g.stage.t.zoom=g.stage.v.zoom=.66;run(2);ev('pointerdown',.5,.35,{button:2});ev('pointermove',.5+slip,.35);run(1);ev('pointerup',.5+slip,.35,{button:2});run(6);if(u.order.kind!=='move')return`a right click that slips 6 pixels gives ${JSON.stringify(u.order)}`;g.stage.t.zoom=g.stage.v.zoom=near;run(2);u.order={kind:'idle'};drag(2,{altKey:true});if(g.stage.t.yaw===yaw||u.order.kind!=='idle')return'Alt and the right button do not turn the camera';
       g.select([]);run(6);yaw=g.stage.t.yaw;drag(2);if(g.stage.t.yaw===yaw)return'the right button does not turn the camera any more';Object.assign(g.stage.t,{yaw:0});Object.assign(g.stage.v,g.stage.t);
       // the button for the stance
       g.select([u.id]);run(8);const mood=()=>[...document.querySelectorAll('#acts button')].find(b=>b.innerText.startsWith('Stance'));if(!/Defensive/.test(mood()?.innerText))return`the usual stance is ${mood()?.innerText}`;mood().click();run(8);if(u.stance!=='hold'||!/Hold ground/.test(mood()?.innerText))return`the stance after one press is ${u.stance}, and the button says ${mood()?.innerText}`;
@@ -80,6 +82,8 @@ for(const[n,s]of[['phone',PHONE],['desk',DESK]]){
     return document.querySelectorAll('#posts article').length!==posts.length?'not every post is shown':/undefined|NaN|Invalid Date|\[object/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':''})});
   await visit(`news in the menu, ${n}`,'play.html?low&still&only=ground,sites',s,async p=>{await p.waitForFunction(()=>document.querySelector('#version').textContent,null,{timeout:30000});return p.evaluate(async()=>{const[newest]=await fetch('news/news.json').then(r=>r.json()),menu=document.querySelector('#menu main');
     return document.querySelector('#version').innerText!==`Version ${newest.version}`?'the menu does not show the version':menu.scrollHeight>menu.clientHeight?'the menu does not fit':''})})}
+// a pull request shown by preview/, with a made-up GitHub
+await visit('preview',null,PHONE,p=>preview(p,home));
 // 100 units against 100: the count of triangles and draw calls must not get worse
 // a server on this computer, and two to four players: it has a job of its own on GitHub
 await visit('play with friends',null,DESK,(p,more)=>friends(p,more,home));

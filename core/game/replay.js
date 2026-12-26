@@ -4,7 +4,7 @@
 // orders again by itself. A battle between people keeps the orders of both sides (format 2). A file also says which
 // game and which numbers made it, and holds a short mark of the battle
 // every 10 seconds, so it is never played back wrong in silence
-import { LEVELS, DT, LIMIT, retune } from './rules.js';
+import { LEVELS, DT, QUICK, retune } from './rules.js';
 import { DATA } from './data.js';
 
 const EVERY = 100, // steps between two marks
@@ -64,7 +64,7 @@ if (globalThis.document) version().catch(() => {});
 export function record(m, { seed, side, level, both = false }) {
   const orders = [],
     marks = [],
-    quick = LIMIT > 0, // a Quick battle has numbers of its own, so it is played back as one
+    quick = !!QUICK, // a Quick battle has numbers of its own, so it is played back as one
     made = numbers();
   let spoilt = '',
     last = null;
@@ -229,7 +229,7 @@ export async function load(blob) {
   if (f.game !== (await version()))
     throw new Error('That battle was saved by another version of the game, so it would not play back the same.');
   // compared as the kind of battle it was. The one that is being played keeps its own numbers
-  const quick = LIMIT > 0;
+  const quick = !!QUICK;
   retune(undefined, f.quick);
   const same = f.numbers === numbers();
   retune(undefined, quick);

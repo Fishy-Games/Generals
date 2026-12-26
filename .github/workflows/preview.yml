@@ -1,0 +1,42 @@
+# Puts one comment with a preview link on every pull request. The link always opens the newest commit, so a new push needs no new comment.
+# Nothing is built or copied: preview/sw.js on the live website shows the change straight from GitHub.
+# pull_request_target can write comments on requests from forks too. That is only safe because this job never checks out or runs
+# anything from the request, and uses nothing from it but its number. Keep it that way
+name: Preview link
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+permissions:
+  pull-requests: write
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+jobs:
+  link:
+    # copies of the project don't run it
+    if: github.repository == 'Fishy-Games/Generals'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      N: ${{ github.event.pull_request.number }}
+      OVER: ${{ github.event.action == 'closed' }}
+      FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+    steps:
+      - run: |
+          mark='<!-- preview link -->'
+          site="https://fishy-games.github.io/Generals/preview/?pr=$N"
+          old=$(gh api --paginate "repos/$GH_REPO/issues/$N/comments?per_page=100" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$mark\"))) | .id" | head -n 1)
+          if [ "$OVER" = true ]; then
+            if [ -z "$old" ]; then exit 0; fi
+            text="The preview has ended, because this request is closed. [Play the live game](https://fishy-games.github.io/Generals/play.html)."
+          else
+            text="**[Play this change]($site)**, on a computer or a phone. Also: [units]($site&page=index.html%3Funit%3Dm1a2-abrams), [wiki]($site&page=wiki.html), [tuning]($site&page=tune.html), [map]($site&page=river.html)."
+            text="$text"$'\n\n'"The link always opens the newest commit. Your settings in the live game stay as they are."
+            if [ "$FORK" = true ]; then text="$text"$'\n\n'"This request comes from a fork. The link works after somebody in the team has read the newest commit and approved it. Every new push needs a new approval."; fi
+          fi
+          if [ -z "$old" ]; then
+            gh api "repos/$GH_REPO/issues/$N/comments" -f body="$mark"$'\n'"$text" --silent
+          else
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$old" -f body="$mark"$'\n'"$text" --silent
+          fi
