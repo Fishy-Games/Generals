@@ -56,7 +56,7 @@ async function fight({ base, seconds }) {
       at = k => [a.x + u * out - v * k, a.z + v * out + u * k];
     M.order(m, side, { kind: 'wall', type, a: at(across), b: at(across + 36), ids: [] });
   };
-  const WALLS = { 120: ['wall', 55, -25], 150: ['sandbags', 55, 10], 180: ['traps', 55, -60], 210: ['wire', 85, -10], 420: ['wall', 75, 20] };
+  const WALLS = { 120: ['wall', 55, -25], 150: ['sandbags', 55, 10], 180: ['traps', 55, -60], 210: ['wire', 85, -10], 240: ['trench', 85, 30], 420: ['wall', 75, 20] };
   // nor does it give orders that wait, or sell. So both sides do that too, once
   const mine = side => m.units.filter(u => u.side === side && M.alive(u));
   const queue = side => {

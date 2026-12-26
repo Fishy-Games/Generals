@@ -3,7 +3,7 @@
 import { sin, cos } from '../exact.js';
 import { spec } from './rules.js';
 import { facing } from './match.js';
-import { walledOff } from './walls.js';
+import { walledOff, digIn } from './walls.js';
 const { min, max, ceil, sqrt } = Math;
 export const SHAPES = { free: 'Free', line: 'Line', column: 'Column', wedge: 'Wedge' };
 const LINE = 12; // the most units side by side
@@ -56,5 +56,6 @@ export function places(m, us, to, { shape = 'free', from = us, face: look } = {}
       });
     }
   }
+  digIn(m, us[0].side, to, out);
   return out;
 }

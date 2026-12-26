@@ -57,6 +57,8 @@ const PIECES={
     for(const s of[-1,1])for(const y of Y){W.strand(b,[s*X,y,-2],[s*X,y,2],undefined,.011);for(let i=0;i<11;i++){const z=-1.85+i*.37;b.bar([s*X-.05,y-.03,z],[s*X+.05,y+.03,z+.03],.009,W.WIRE,3)}}
     for(let i=0;i<4;i++){const z=-2+i;for(const f of[0,1]){W.strand(b,[-X,Y[f?2:0],z],[X,Y[f?0:2],z+1],undefined,.011);W.strand(b,[X,1.1,z],[-X,1.1,z+1],undefined,.011)}}
     W.coil(b,-2,2,.44,.42,9,{n:12,t:.011});W.barbs(b,-2,2,.44,.42,9)}],
+  // a trench: banks of earth held up by logs, and boards to walk on
+  trench_straight:[4,b=>W.trench(b,{wood:WOOD,cloth:on(mix(K.SANDBAG,MAT.olive,.42),CANVAS),soil:W.dug(shade(K.EARTH,.68)),logs:true,seed:9})],
   gate:[8,b=>{for(const s of[-1,1]){
     b.box(0,(.34+D)/2,s*3.5,1.0,.34-D,1,.03,CAST2);b.box(0,1.70,s*3.5,.62,3.3,.94,.03,CAST);b.box(0,1.70,s*3.985,.30,3.28,.03,.002,CAST2);
     b.box(0,3.38,s*3.5,.78,.12,.996,.02,CAST2);b.loft([[-.36,3.435,s*3.04],[.36,3.435,s*3.04],[.36,3.435,s*3.96],[-.36,3.435,s*3.96]],[[-.06,3.66,s*3.38],[.06,3.66,s*3.38],[.06,3.66,s*3.62],[-.06,3.66,s*3.62]],.014,CAST);
@@ -90,7 +92,7 @@ export function build(){
   const put=(n,x,z,r=0)=>{const g=new THREE.Group(),i=count[n]=(count[n]||0)+1;g.name=i>1?`${n}_${i}`:n;g.position.set(x,0,z);g.rotation.y=r;g.add(mk(geo[n],g.name+'_mesh'));root.add(g);pieces[n]??={node:g,length:PIECES[n][0]};return g};
   put('wall_straight',F,6);put('strong_straight',F,-6);put('wall_corner',F,8.3);put('wall_end',F,-8.5);
   for(const i of[0,1]){put(['plain_straight','earth_straight'][i],F-2.3-i*4,8.3,-PI/2);put('sandbag_straight',F-2.32-i*4,-8.3,PI/2)}put('wall_end',F-8.8,8.3,PI/2);
-  put('wire_straight',-2.6,5.0,PI/2);{const b=new Builder();WIRE_FAR(b);pieces.wire_straight.far=mk(b.geometry(),'wire_far')}
+  put('wire_straight',-2.6,5.0,PI/2);put('trench_straight',-2.6,-4.6,-PI/2);{const b=new Builder();WIRE_FAR(b);pieces.wire_straight.far=mk(b.geometry(),'wire_far')}
   const gate=put('gate',F,0),moving=[1,-1].map(s=>{const name=s>0?'gate_right':'gate_left',node=K.hinged(gate,mk(leaf(s),''),name,[HX,0,s*HZ]);return{node,name,axis:[0,1,0],limits:s>0?[0,90]:[-90,0],moves:{doors:[[0,0],[1,s*90]]}}});
   const ink='#c9c5b4';for(const[t,s,seed]of[['1',1,3],['КПП',-1,5]]){const d=decal((g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.9}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)},.74,.36,256,seed);d.position.set(.3115,2.08,s*3.5);d.rotation.y=PI/2;gate.add(d)}
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(F+1.6,0,0);root.add(spawn);

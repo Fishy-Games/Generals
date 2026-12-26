@@ -493,6 +493,15 @@ export const TYPES = {
     barbed: true, // not `wire`: every piece of the walls has the numbers of the wire under that name
     part: 'wire',
   },
+  // dug: soldiers of either side fight from inside. Vehicles get across, wheels only slowly
+  trench: {
+    ...fence('Trench', 'walls', 4, 4, 1),
+    role: 'Soldiers fight from inside',
+    weak: 'Grenades that land in it, aircraft',
+    soft: true,
+    dug: true,
+    part: 'trench',
+  },
   traps: {
     ...fence('Tank Traps', 'tank-traps', 10, 5, 1.2),
     role: 'Stops vehicles, not soldiers',

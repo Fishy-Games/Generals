@@ -5,6 +5,7 @@ import { out, visible, sightline, fire, wrap, facing, wreck } from './match.js';
 import { away, harm } from './ballistics.js';
 import { loaded } from './ammo.js';
 import { through } from './research.js';
+import { shelter } from './walls.js';
 import { hypot } from '../exact.js';
 const { PI, max } = Math;
 
@@ -40,6 +41,6 @@ export function burst(m, f, x, z, hit) {
   for (const t of m.units) {
     if (t === hit || t.id === f.to || t.side === f.side || !out(t) || spec(t).move !== 'soldier') continue;
     if (hypot(t.x - x, t.z - z) <= f.w.blast + spec(t).radius)
-      wreck(m, t, harm(f.by, f.w, t) * f.load * through(m, t), f.from);
+      wreck(m, t, harm(f.by, f.w, t) * f.load * through(m, t) * shelter(m, t, x, z), f.from);
   }
 }
