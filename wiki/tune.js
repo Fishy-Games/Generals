@@ -46,6 +46,8 @@ const ACT = {
   stance: 'Change the stance',
   nightVision: 'Night vision, in a night battle',
   thermal: 'Thermal sight, in a night battle',
+  lights: 'Lights off or on, at night',
+  engine: 'Engine off or on, at night',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   army: 'Select the army',
