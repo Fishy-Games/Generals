@@ -11,6 +11,7 @@ import { watch, duty, WATCH } from './duty.js';
 import { cabin, board, doors, wrecked, carries } from './cabin.js';
 import { lift } from './lift.js';
 import { garrison, crew } from './works.js';
+import { crush, grub } from './woods.js';
 import { fly, hangars, fieldLost } from './planes.js';
 import { sheds, hearRebuild } from './hangars.js';
 import { hearMend, mend } from './repair.js';
@@ -140,6 +141,7 @@ export function makeMatch({
   ground = () => '',
   open = () => true, // is there room for a helicopter to set down? lift.js asks
   obstacles = [],
+  woods = null, // the trees: woods.js
   random,
 }) {
   const m = {
@@ -153,6 +155,7 @@ export function makeMatch({
     ground,
     open,
     random,
+    woods,
     flying: [],
     events: [],
     inbox: [],
@@ -169,7 +172,9 @@ export function makeMatch({
   const own = forces.map(f => spawn(m, f));
   for (const u of own) {
     const h = spec(u).house;
-    if (h) nav.block(u.x, u.z, h[0] + 3, h[1] + 3, u.turn, u.id);
+    if (!h) continue;
+    nav.block(u.x, u.z, h[0] + 3, h[1] + 3, u.turn, u.id);
+    grub(m, u);
   }
   for (const u of own) if (['vehicle', 'soldier'].includes(spec(u).move)) [u.x, u.z] = nav.near(spec(u).move, u.x, u.z);
   for (const o of obstacles) {
@@ -575,7 +580,7 @@ function route(m) {
     u.at = 0;
     // one that is still on its way out of a building starts from where it comes out, or its route leads back through it
     const [sx, sz] = (u.legs?.out && u.legs.at(-1)) || [u.x, u.z];
-    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, sx, sz, x, z, u.side, T.cuts ? 1 : 0);
+    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, sx, sz, x, z, u.side, able(T));
     work += m.nav.stats();
     breach(m, u);
     if (!u.path && !u.breach && ['move', 'advance', 'retreat'].includes(o.kind)) u.order = { kind: 'idle' };
@@ -592,6 +597,8 @@ function arrive(u) {
     if (o.face !== undefined) u.settle = o.face;
   }
 }
+// what it gets through: 1 the enemy's wire, 2 trees
+const able = T => (T.cuts ? 1 : 0) | (T.fells ? 2 : 0);
 const SWING = 1.8; // proposed
 function drive(m, u) {
   const T = spec(u),
@@ -641,7 +648,7 @@ function drive(m, u) {
         return (
           (u.x - w[0]) * (q[0] - w[0]) + (u.z - w[1]) * (q[1] - w[1]) > 0 &&
           d < 14 &&
-          m.nav.clear('vehicle', u.x, u.z, ...q, u.side)
+          m.nav.clear('vehicle', u.x, u.z, ...q, u.side, able(T))
         );
       };
     while (
@@ -663,7 +670,7 @@ function drive(m, u) {
           k = min(1, (7 + u.speed * 0.7 - d) / e);
         if (k > 0) {
           const p = [w[0] + (q[0] - w[0]) * k, w[1] + (q[1] - w[1]) * k];
-          if (m.nav.clear('vehicle', u.x, u.z, ...p, u.side)) to = p;
+          if (m.nav.clear('vehicle', u.x, u.z, ...p, u.side, able(T))) to = p;
         }
       }
       want = facing(to[0] - u.x, to[1] - u.z);
@@ -963,6 +970,7 @@ export function step(m) {
     shoot(m, u);
   }
   apart(m);
+  crush(m);
   flight(m);
   settle(m);
   judge(m);

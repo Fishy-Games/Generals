@@ -1673,6 +1673,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
           const [set, from, full] = manOf(K, u, i),
             man = K.men[Math.min(i, K.men.length - 1)],
             up = !u.pinned && raised(K, u, i, k, full);
+          // round a trunk or a bush, not through it
+          const [wx, wz] = api.plants?.skirt?.(k.x, k.z, k.turn) || [k.x, k.z];
           if (up !== k.up) {
             k.up = up;
             moving = true;
@@ -1696,8 +1698,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
           k.pose = pose;
           // whoever lies follows the slope under him. Upright, he stands straight on any slope
           if (u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))))
-            stand(A, k.x, k.z, k.turn, 1.2, 0.35);
-          else A.makeRotationY(k.turn).setPosition(k.x, ground(k.x, k.z) - 0.01, k.z);
+            stand(A, wx, wz, k.turn, 1.2, 0.35);
+          else A.makeRotationY(k.turn).setPosition(wx, ground(wx, wz) - 0.01, wz);
           put(set[from + pose][lod], A, MARK);
         });
         continue;
@@ -1729,6 +1731,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
         l.m.copy(A);
       } else if (K.feet) {
         if (ride(l, K.feet, ground, dt)) moving = true;
+        // bushes give way under it
+        if (l.shown && u.speed > 0.3) api.plants?.press?.(l.X, l.Z, turn, T.radius, T.radius * 0.45);
         l.y = l.h;
       } else if (x !== l.x || z !== l.z || turn !== l.t) {
         stand(l.m, x, z, turn, T.house ? 1 : 2.6, T.house ? 1 : 1.4);

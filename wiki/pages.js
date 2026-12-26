@@ -311,7 +311,7 @@ ${table(
     id: 'movement',
     title: 'Speed and roads',
     about: 'How fast units are, and what slows them',
-    body: `<p>${now}A unit's speed is for open country. Vehicles are <b>${ROAD} times</b> as fast on a road. Walls, fences and houses stop every ground unit, and the route-finder goes round them.</p>${table(
+    body: `<p>${now}A unit's speed is for open country. Vehicles are <b>${ROAD} times</b> as fast on a road. Walls, fences and houses stop every ground unit, and the route-finder goes round them. Tanks push trees over. Other vehicles drive round them.</p>${table(
       ['Unit', 'Across country', 'On a road'],
       both
         .filter(t => t.move)

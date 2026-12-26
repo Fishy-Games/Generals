@@ -501,7 +501,16 @@ The Abrams has them now (2026-12-26). How is Proposed:
 
 **When you change it:** run `npm run paths` after moving anything on Dry River, because the battle uses a saved map of where units can go. `npm run check` fails if it is out of date. It also fights test battles: the same orders must give the same result, nobody may stand inside a building, a base must build and pay for itself, an army must reach every village, trucks and soldiers must reach every cache and well, and a stronger computer must win more often. `node tools/battle.mjs hard normal a` runs one battle by itself.
 
-**Known gaps:** units pass through trees and bushes. Houses on the map can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
+**Trees and bushes** ([issue 69](https://github.com/Fishy-Games/Generals/issues/69)), in `core/game/woods.js`:
+
+- **Decided by the owner:** soldiers go round all of them. Vehicles drive through bushes. Tanks drive through trees.
+- **Proposed: every tree counts as big, every bush as small.** Only the Abrams and the T-90M push trees over. All other vehicles drive round them.
+- **A tree that fell is gone for good,** so a tank opens a way for the trucks behind it. A tank takes a small detour before it flattens a wood, up to 4 m for each tree.
+- **Trees never shut a place off.** Other vehicles go up to 40 m out of their way for each step between trees. If there is no other way they squeeze through, so nobody gets stuck.
+- **A phone has the same trees as a computer,** because they now change where vehicles go. It only has fewer bushes and weeds, which change nothing but the picture.
+- **A tree that falls out of sight gives nothing away.** It lies there when one of your units next comes by.
+
+**Known gaps:** houses on the map can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
 
 ## Challenges
 

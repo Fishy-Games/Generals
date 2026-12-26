@@ -1,6 +1,7 @@
 // Money and bases: supply caches, oil wells, trucks, putting up buildings, power, and making units in them. Only numbers, no drawing.
 // match.js runs it. Orders come in through match.js too.
 import { empty, staff } from './works.js';
+import { grub } from './woods.js';
 import { TYPES, SPECS, STRIKE, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK, DT } from './rules.js';
 import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
@@ -255,6 +256,7 @@ export function erect(m, side, type, x, z, turn, us = []) {
   h.built = 0;
   h.health = T.health * 0.1;
   m.nav.block(x, z, T.house[0] + 3, T.house[1] + 3, turn, h.id);
+  grub(m, h);
   m.events.push({ kind: 'placed', id: h.id });
   for (const u of m.units)
     if (

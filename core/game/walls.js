@@ -3,6 +3,7 @@
 // It looks enough like a building that selling, repairing and attacking it work the same way.
 import { TYPES, SPECS, spec, MONEY, DT } from './rules.js';
 import { alive, give, best, wreck } from './match.js';
+import { grub } from './woods.js';
 import { at, edge, done, doorway, roadway, dockside } from './base.js';
 import { sin, cos, atan2, hypot } from '../exact.js';
 
@@ -495,7 +496,10 @@ export function hearWall(m, o) {
     m.fence.mark(q, -1);
   }
   S.money -= P.price;
-  for (const p of made) m.events.push({ kind: 'placed', id: p.id });
+  for (const p of made) {
+    grub(m, p);
+    m.events.push({ kind: 'placed', id: p.id });
+  }
   // several teams start at different pieces of the line
   const ids = made.map(p => p.id);
   us.forEach((u, i) => {
