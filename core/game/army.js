@@ -85,7 +85,7 @@ export const MOST = {
   medic: [4200, 700],
   mg: [4200, 700],
   sniper: [4200, 700],
-  engineer: [4200, 700],
+  engineer: [4200, 660],
   truck: [12000, 3200],
   post: [12000, 3200],
   drone: [9000, 2500],
