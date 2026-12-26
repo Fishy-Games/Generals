@@ -31,6 +31,7 @@ jobs:
       - run: npm ci
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - run: npm ci --prefix server  # the online play server's own package, for TESTS.online
       - run: npm run check -- $((INDEX + 1))/$TOTAL
       - run: npm run export -- all $((INDEX + 1))/$TOTAL
   # the game itself, in a real browser
@@ -49,12 +50,27 @@ jobs:
       - run: npm run play
         env:
           PICTURES: pictures
-          SKIP: speed limit   # it has a job of its own, below
+          SKIP: speed limit,play with friends   # they have jobs of their own, below
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pictures
           path: pictures
+  # one battle, worked out in Node and in three browsers, has to come out the same to the last figure. People who play
+  # against each other depend on it
+  same:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Firefox and WebKit need libraries that GitHub's computers don't have yet, so --with-deps
+      - run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - run: npm run same
   # 100 units against 100: triangles and draw calls must not get worse. A job of its own, so that it adds nothing to the time of the run
   speed:
     runs-on: ubuntu-latest
@@ -68,3 +84,17 @@ jobs:
       - run: npm ci
       - run: npx playwright install --only-shell chromium
       - run: npm run play -- "speed limit"
+  # up to four pages playing against each other through the server on the same computer
+  friends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix server
+      - run: npx playwright install --only-shell chromium
+      - run: npm run play -- "play with friends"

@@ -9,7 +9,8 @@ import { at, done } from './base.js';
 import { worn } from './repair.js';
 import { fallen } from './works.js';
 import { LOW } from './zones.js';
-const { hypot, min, max, abs } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { min, max, abs } = Math;
 export const DOOR = 3; // seconds to open or shut
 export const EACH = 1,
   WALK = 2.8; // a soldier sets off every second, and takes this long from the ground to his seat
@@ -159,8 +160,8 @@ export function doors(m, v) {
     want = !!(P || v.letOut || w.length);
   if (want && v.speed > 0.05) {
     v.speed = max(0, v.speed - spec(v).accel * 2 * DT);
-    v.x += Math.cos(v.turn) * v.speed * DT * 0.5;
-    v.z -= Math.sin(v.turn) * v.speed * DT * 0.5;
+    v.x += cos(v.turn) * v.speed * DT * 0.5;
+    v.z -= sin(v.turn) * v.speed * DT * 0.5;
     return true;
   }
   const was = v.door;

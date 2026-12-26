@@ -1,7 +1,8 @@
 // Which part of a unit a hit lands on. A part has the sides it can be hit from, and how many times the normal damage it
 // takes. Only numbers, no drawing.
 import { spec } from './rules.js';
-const { PI, abs, atan2, min, max } = Math,
+import { atan2 } from '../exact.js';
+const { PI, abs, min, max } = Math,
   wrap = a => a - 2 * PI * Math.round(a / (2 * PI));
 const FRONT = 0.9,
   BACK = 2.25,

@@ -23,6 +23,7 @@ import { STEP, N, vehicle, soldier, road, trees } from '../map/river/grid.js';
 import { makeNav, unpack } from './nav.js';
 import { makeMatch } from './match.js';
 import { START } from './rules.js';
+import { sin, cos, hypot } from '../exact.js';
 const placed = (plan, side) =>
   Object.entries(plan).flatMap(([type, at]) =>
     at.map(([s, t]) => {
@@ -41,7 +42,7 @@ const obstacles = [...WRECKS, ...PROPS.filter(p => SIZES[p.id])].flatMap(w => {
     o = [];
   for (let i = 0; i <= n; i++) {
     const u = (i / n - 0.5) * (l - b);
-    o.push({ x: w.x + Math.cos(w.turn) * u, z: w.z - Math.sin(w.turn) * u, r: b * 0.55 });
+    o.push({ x: w.x + cos(w.turn) * u, z: w.z - sin(w.turn) * u, r: b * 0.55 });
   }
   return o;
 });
@@ -56,7 +57,7 @@ function open(x, z, r) {
     propGap(x, z) < r ||
     siteGap(x, z) < r ||
     barred(x, z, x, z, r) ||
-    obstacles.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r)
+    obstacles.some(o => hypot(o.x - x, o.z - z) < o.r + r)
   )
     return false;
   // a trunk can stand anywhere in its square, so up to 3.6 m from the middle of it
@@ -65,7 +66,7 @@ function open(x, z, r) {
     near = r + 3.6;
   for (let j = cell(z - near); j <= cell(z + near); j++)
     for (let i = cell(x - near); i <= cell(x + near); i++)
-      if (wood[j * N + i] && Math.hypot(mid(i) - x, mid(j) - z) < near) return false;
+      if (wood[j * N + i] && hypot(mid(i) - x, mid(j) - z) < near) return false;
   return true;
 }
 export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } = {}) {
@@ -83,7 +84,8 @@ export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } =
     T = new Float32Array(N * N).fill(NaN),
     lot = (i, j) => {
       const k = j * (N + 1) + i;
-      return Number.isNaN(H[k]) ? (H[k] = stand(i * STEP - SIZE / 2, j * STEP - SIZE / 2)) : H[k];
+      if (Number.isNaN(H[k])) H[k] = stand(i * STEP - SIZE / 2, j * STEP - SIZE / 2);
+      return H[k]; // as it is stored, also the first time: a page that looked first must not change a battle
     };
   const height = (x, z) => {
     const a = Math.max(0, Math.min(N - 1e-6, (x + SIZE / 2) / STEP)),
@@ -119,7 +121,7 @@ export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } =
             ? 'Not in the river'
             : barred(x, z, x, z, 1.5)
               ? 'A wall is in the way'
-              : obstacles.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 2)
+              : obstacles.some(o => hypot(o.x - x, o.z - z) < o.r + 2)
                 ? 'A wreck is in the way'
                 : '';
   return makeMatch({

@@ -1,9 +1,10 @@
 // Where each unit of a group goes when they are sent to one place. Only numbers, no drawing. match.js and queue.js ask it.
 // free: rows, each unit at its own speed. The others keep together: nobody goes faster than the slowest of them
+import { sin, cos } from '../exact.js';
 import { spec } from './rules.js';
 import { facing } from './match.js';
 import { walledOff } from './walls.js';
-const { cos, sin, min, max, ceil, sqrt } = Math;
+const { min, max, ceil, sqrt } = Math;
 export const SHAPES = { free: 'Free', line: 'Line', column: 'Column', wedge: 'Wedge' };
 const LINE = 12; // the most units side by side
 // how many units stand in row r of a group of n

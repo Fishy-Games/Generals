@@ -5,7 +5,8 @@ import { alive, facing } from './match.js';
 import { seek, done } from './base.js';
 import { worn } from './repair.js';
 import { refit } from './tracks.js';
-const { hypot, min } = Math;
+import { hypot } from '../exact.js';
+const { min } = Math;
 const REACH = 0.5; // metres between a team and the vehicle, on top of both their sizes
 const LEFT = 30; // once a team has got to it, further off than this and it has driven away
 export const TEAMS = 2; // that is all there is room for round one vehicle. The second helps half as much

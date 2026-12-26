@@ -4,7 +4,8 @@ import { spec, SPECS, SPY, DT } from './rules.js';
 import { alive, spawn, wrap, facing } from './match.js';
 import { owns } from './base.js';
 import { price } from './numbers.js';
-const { PI, hypot, cos, sin, min, max, abs, sign } = Math,
+import { sin, cos, hypot } from '../exact.js';
+const { PI, min, max, abs, sign } = Math,
   EDGE = 985,
   clamp = v => max(-960, min(960, v));
 // the drone a side has in the air, or null

@@ -7,13 +7,14 @@ import { apply, draft } from './numbers.js';
 import { ranked } from './veterans.js';
 import { FIGHTER, HALL, BAY } from '../base-airfield.js';
 import { quicken } from './quick.js';
+import { hypot } from '../exact.js';
 const house = (name, id, sign, size) => ({
   name: [name, name],
   ids: ['usa-' + id, 'russia-' + id],
   sign,
   move: null,
   house: size,
-  radius: Math.hypot(...size) * 0.42,
+  radius: hypot(...size) * 0.42,
   good: '',
   weak: 'Tanks and helicopters',
 });

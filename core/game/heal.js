@@ -4,7 +4,8 @@ import { spec, HOSPITAL, DT } from './rules.js';
 import { alive, out, men, give, facing } from './match.js';
 import { at, done, seek } from './base.js';
 import { stock } from './ammo.js';
-const { hypot, min, max, floor } = Math;
+import { hypot } from '../exact.js';
+const { min, max, floor } = Math;
 const FRONT = 4, // metres from the walls to where a squad turns in at the door
   SIDE = 7, // the line waits this far to the side of the middle, so the way out stays clear
   GAP = 8, // metres between two waiting
@@ -68,7 +69,7 @@ const line = (m, h) =>
 export function hearHeal(m, o) {
   if (o.kind === 'discharge') {
     const h = m.byId.get(o.from);
-    if (h && h.side === o.side) for (const u of patients(m, h)) leave(m, u, h);
+    if (h && h.side === o.side && h.type === 'hospital') for (const u of patients(m, h)) leave(m, u, h);
     return true;
   }
   if (o.kind !== 'treat') return false;

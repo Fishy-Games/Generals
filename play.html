@@ -9,13 +9,28 @@
 <div id="menu">
   <div id="art" aria-hidden="true"></div><div id="shade" aria-hidden="true"></div>
   <main>
-    <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button id="watch">Watch a battle</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units and buildings</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html">Soundboard</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><a href="tune.html">Tuning</a></nav><input type="file" id="file" accept=".json,application/json" hidden><p id="refused" role="alert"></p></section>
+    <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button data-go="friends">Play with friends</button><button id="watch">Watch a battle</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units and buildings</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html">Soundboard</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><a href="tune.html">Tuning</a></nav><input type="file" id="file" accept=".json,application/json" hidden><p id="refused" role="alert"></p></section>
     <section id="setup" hidden><h2>Choose your side</h2>
       <div class="sides" role="radiogroup" aria-label="Side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
       <div class="choices"><div><h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p></div>
       <div><h3 id="bl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="bl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div></div><p id="qnote" hidden></p>
       <p>Map: Dry River. Build a base, bring in supplies and oil, and destroy every enemy building to win.</p>
       <div class="row"><button class="main" id="start">Start battle</button><button data-go="home">Back</button></div></section>
+    <section id="friends" hidden><h2>Play with friends</h2>
+      <p>One or two people in each army. Choose your side, make a game and send your friends the link.</p>
+      <div class="sides" role="radiogroup" aria-label="Your side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
+      <h3 id="fb">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="fb" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div>
+      <p id="ftest" hidden>Your test numbers don't count when you play with friends.</p>
+      <div class="row"><button class="main" id="make">Make a game</button><button data-go="home">Back</button></div>
+      <form id="enter"><label for="code">Have a code?</label><input id="code" maxlength="6" size="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button>Join</button></form>
+      <p id="fwhy" role="alert"></p></section>
+    <section id="lobby" hidden><h2>Your game</h2><p id="lsay" role="status"></p>
+      <div id="invite"><p>Send your friends this link:</p><input id="link" readonly aria-label="The link to this game">
+        <div class="row"><button class="main" id="copy">Copy the link</button><button id="share">Share</button></div>
+        <p id="bycode">Or tell them the code <b id="lcode"></b></p></div>
+      <div id="places"><div role="group" aria-label="USA"><h3>USA</h3><button data-seat="0"></button><button data-seat="2"></button></div><div role="group" aria-label="Russia"><h3>Russia</h3><button data-seat="1"></button><button data-seat="3"></button></div></div>
+      <p id="lnext"></p>
+      <div class="row"><button class="main" id="go">Start battle</button><button id="lback">Leave</button></div></section>
     <section id="maps" hidden><h2>Maps</h2><p>Look round a map.</p>
       <div class="maps"><a href="river.html"><img src="docs/river-land.jpg" alt="" loading="lazy"><span>Dry River</span></a><a href="la.html"><img src="docs/la-far.jpg" alt="" loading="lazy"><span>Los Angeles</span></a><a href="map.html"><img src="docs/map-town.jpg" alt="" loading="lazy"><span>Town</span></a></div>
       <div class="row"><button data-go="home">Back</button></div></section>
@@ -34,13 +49,14 @@
   <p id="testing" hidden></p>
   <div id="facts" hidden role="group" aria-label="What you clicked"></div>
   <p id="say" role="status"></p>
+  <p id="hold" role="status" hidden></p>
   <canvas id="mini" aria-label="Map of the battlefield. Tap to go there"></canvas>
   <div id="picked"><div id="acts"></div><div id="cards" aria-label="Selected units"></div></div>
   <div id="place" hidden role="group" aria-label="Place the building"><p id="pwhy"></p><button id="pturn">Turn<kbd class="mouse">R</kbd></button><button id="pyes" class="main">Build here</button><button id="pno">Cancel</button></div>
   <div id="orders"><button data-o="build"><i style="--i:12"></i><span>Build</span></button><button data-o="all"><i style="--i:6"></i><span>Army</span></button><button data-o="box" class="touch" aria-pressed="false"><i style="--i:5"></i><span>Box</span></button><button data-o="advance" aria-pressed="false"><i style="--i:2"></i><span>Attack</span></button><button data-o="hold"><i style="--i:4"></i><span>Hold</span></button><button data-o="stop"><i style="--i:3"></i><span>Stop</span></button></div>
 </div>
 
-<div id="paused" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2><button class="main" id="resume">Carry on</button><button data-pause="how">How to play</button><button data-sheet="wiki">Wiki</button><button data-sheet="tune">Tuning</button><button data-pause="settings">Settings</button><button id="bug">Report a bug<small>Opens GitHub in a new tab. You see it before you send it</small></button><button data-save>Save this battle</button><button id="quit">Leave the battle</button><p data-saved role="status"></p></div></div>
+<div id="paused" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2><p id="psay" role="status" hidden></p><button class="main" id="resume">Carry on</button><button data-pause="how">How to play</button><button data-sheet="wiki">Wiki</button><button data-sheet="tune">Tuning</button><button data-pause="settings">Settings</button><button id="bug">Report a bug<small>Opens GitHub in a new tab. You see it before you send it</small></button><button data-save>Save this battle</button><button id="quit">Leave the battle</button><p id="sure" role="alert" hidden>Your side loses if nobody of it is left in the battle.</p><p data-saved role="status"></p></div></div>
 <div id="end" hidden role="dialog" aria-modal="true" aria-labelledby="eh"><div><h2 id="eh"></h2><p id="why"></p><dl id="stats"></dl><div id="story"></div><div class="row"><button class="main" id="again">Play again</button><button data-save>Save this battle</button><button id="tomenu">Main menu</button></div><p data-saved role="status"></p></div></div>
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Over the battle"><button aria-label="Close">×</button></div>
 <div id="load"><p>Loading the battlefield</p><div><b></b></div></div>

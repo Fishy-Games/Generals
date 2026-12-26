@@ -6,7 +6,8 @@ import { at, edge, done } from './base.js';
 import { total, loads } from './kit.js';
 import { on, quiet, HELISPOT } from './planes.js';
 import { gives, ready as stocked, beside, charge } from './aid.js';
-const { hypot, floor, min, max, cos, sin, sign, abs } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { floor, min, max, sign, abs } = Math;
 const REACH = 20; // metres from a supply point or a building within which a unit gets ammunition
 export const CLIMB = 7; // metres a second, up and down
 const WAIT = 36; // how far from the pad helicopters hover

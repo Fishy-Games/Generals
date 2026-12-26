@@ -5,12 +5,13 @@
 //   quiet  doesn't fire at all, until it is told to attack something
 // Medics and engineers with nothing to do go to whoever near them needs help, and back. The computer player moves its own
 // units, so none of this is for them. Only numbers, no drawing. match.js runs it.
+import { hypot } from '../exact.js';
 import { spec } from './rules.js';
 import { alive, out, best, visible } from './match.js';
 import { holds } from './sniper.js';
 import { worn } from './repair.js';
 import { curable } from './heal.js';
-const { hypot, max } = Math;
+const { max } = Math;
 export const STANCES = { chase: 'Aggressive', guard: 'Defensive', hold: 'Hold ground', quiet: 'Hold fire' };
 // all of these are proposed. In metres, except CALM and FUNDS
 export const NEAR = 60, // a defensive unit goes this much further than its weapons reach, measured from its place
