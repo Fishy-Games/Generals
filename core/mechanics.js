@@ -63,7 +63,7 @@ const PIVOT=V(-.004,.045,0).applyMatrix4(HD);
 
 // ---------- making them. Everything is built once for each side and shared
 const mesh=(g,m,name)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=o.receiveShadow=true;return o},shape=f=>{const b=new Builder();f(b);return b.geometry()};
-const made=new Map(),NEED=['stroll','walk_free','idle','rest','wrench','weld','refuel'];
+const made=new Map(),NEED=['stroll','walk_free','run_free','idle','rest','wrench','weld','refuel'];
 export function outfit(side){let o=made.get(side);if(o)return o;const S=SIDES[side],C=S.cloth,none=()=>{};
   const meta={id:side+'-mechanic',faction:side},man=dress({meta,only:NEED,rifle:none,magazine:none,patch:S.patch,head:[[S.face,'head'],[S.glasses,'headKit'],[cap(S.cap,C),'headKit'],[defenders,'headKit']],
     parts:[[overalls(S.suit),'uniform'],[trim(C),'kit'],[boots(...S.boots),'boots'],...S.pads?[[S.pads,'legKit']]:[],[toolBelt(C),'belt'],[gloves(...S.gloves),'hands']]});
