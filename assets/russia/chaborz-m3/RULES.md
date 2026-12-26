@@ -97,6 +97,17 @@ The battle's map is small, so the reaches are shorter than in first person. `cor
 | Front gun | It takes no orders. It picks soldiers by itself | Proposed |
 | Too close | An order to attack a target closer than 30 m gets the message: too close for grenades | Proposed |
 
+## Getting in and out
+
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Crew get in". The battle doesn't show it.
+
+| What | How |
+|---|---|
+| Who | The driver and the front gunner. The rear gunner stays where he is |
+| Way in | The sides are netted up to the waist rail. They hold the frame, put one leg over, duck under the roof, bring the other in and sit |
+| Way out | The same, backwards |
+| Time | About 7 seconds, both sides at once |
+
 ## When it is destroyed
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit. The crew are lost with it.

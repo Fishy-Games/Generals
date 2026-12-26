@@ -11,7 +11,7 @@
 // bench: a plank outside.  foot: the bar under it, [z outwards, y].  The seats say which side
 // routes: a way written out move by move, for a crew with both hands free (core/climb.js says what a move can name).
 //   One route and one seat for each man.  from: where he waits.  start: where he begins to climb, [x, z] and the way he faces
-//   late, lateOut: seconds before he sets off.  hide: figures the vehicle already draws.  open: the levers that open it
+//   under: [y, from x, to x, half width] of an open roof he stays below.  late, lateOut: seconds before he sets off.  hide: figures the vehicle already draws.  open: the levers that open it
 const L=Math.PI/2,R=-L;
 // who gets in, when nothing else is said
 export const SQUAD={usa:'army-ranger',russia:'motor-rifleman'};
@@ -40,7 +40,7 @@ export const WAYS={
         {d:.6,at:[.37,.98,-.64],bend:-.16,L:[1.13,.66,-.6,0,null],l:[.4,.88,-.56],tilt:-.14,turn:-.24,knee:[.35,.33],elbow:[-.75,.61]},
         {d:.55,at:[.3,1.07,-.63],bend:.64,L:[.33,.46,-.3,0,null],tilt:-.35,turn:-.16,knee:[-.18,-.06],elbow:[-.79,.52]},
         {d:.6,at:[.23,.95,-.48],bend:-.31,tilt:.37,turn:.24,knee:[-.02,-.22],elbow:[-.63,.17]},
-        {d:.7,L:[1,.42,-.49,0,.3],R:[.99,.42,-.28,0,.3],at:[.26,.6,-.36],sit:1,bend:-.04,look:[0,0],l:[.7,.98,-.53],r:[.7,.98,-.19]},
+        {d:.7,L:[1,.425,-.49,0,.3],R:[.99,.425,-.275,0,.3],at:[.26,.6,-.36],sit:1,bend:-.04,look:[0,0],l:[.7,.98,-.53],r:[.7,.98,-.19]},
         {d:.4}]},
       {name:'front gunner',from:[.5,2.32],start:{at:[.5,1.32],yaw:R},route:[
         {d:.55,bend:.31,at:[.65,.81,1.09],l:[.7,.8,.92],r:[.3,.82,.9],tilt:.37,turn:-.3,knee:[-.56,.02],elbow:[.56,-.23]},
@@ -52,8 +52,30 @@ export const WAYS={
         {d:.6,R:[.62,.76,.37,0],at:[.25,.97,.63],bend:-.36,r:[.4,.88,.56],tilt:.4,turn:.34,knee:[.62,.22],elbow:[-.5,-.79]},
         {d:.55,R:[.38,.44,.31,0],at:[.1,.98,.31],bend:.78,tilt:.25,turn:.02,knee:[.13,-.03],elbow:[-.71,-.8]},
         {d:.6,at:[.08,1.04,.34],bend:.65,tilt:.06,turn:.34,knee:[-.49,-.14],elbow:[-.23,-.8]},
-        {d:.7,L:[.99,.42,.23,0,.3],R:[.98,.42,.5,0,.3],at:[.26,.6,.36],sit:1,bend:.51,look:[0,0],l:[.86,1.11,.46],r:[.64,1.03,.46]},
-        {d:.4}]}]}};
+        {d:.7,L:[.99,.425,.235,0,.3],R:[.98,.425,.5,0,.3],at:[.26,.6,.36],sit:1,bend:.51,look:[0,0],l:[.86,1.11,.46],r:[.643,1.035,.46]},
+        {d:.4}]}]},
+  // the sides are netted up to the waist rail: he holds the roof and the hoop, swings the inner leg over, ducks in and sits
+  'chaborz-m3':{kind:'over',hide:['driver','front_gunner'],under:[1.50,-.27,.26,.44],
+    seats:[[.075,-.275,.46,0],[.075,.275,.46,0]],
+    routes:[
+      {name:'driver',from:[.04,-2.1],start:{at:[.04,-.98],yaw:0},route:[
+        {d:.55,bend:.17,at:[.09,.93,-.65],look:[-.5,-.3],knee:[-.28,-.08],elbow:[-.8,.41],tilt:-.14,turn:.29,l:[-.25,1.15,-.5],r:[.24,.99,-.51]},
+        {d:.6,at:[-.09,.96,-.79],bend:.01,knee:[.52,-.46],elbow:[-.67,.8],tilt:.16,turn:-.26,L:[.05,0,-.82,0],R:[.15,.6,-.68,0]},
+        {d:.6,at:[-.02,.96,-.63],bend:.91,tilt:-.23,over:.27,knee:[-.8,.26],elbow:[-.09,-.15],turn:.14,R:[.17,.42,-.15,0],r:0},
+        {d:.6,at:[.1,.95,-.52],bend:.48,tilt:.4,knee:[-.49,.72],elbow:[.21,-.74],turn:-.09},
+        {d:.6,at:[.1,1.08,-.45],bend:.73,knee:[-.69,.6],elbow:[.17,.41],tilt:-.09,turn:-.4,over:.65,L:[.16,.65,-.5,0],l:0},
+        {d:.6,at:[.12,.9,-.24],bend:.76,tilt:.04,look:[0,0],knee:[.6,.37],elbow:[-.77,-.47],turn:-.4,over:.25,L:[.67,.26,-.44,0],R:[.23,.33,-.25,0],r:0},
+        {d:.7,sit:1,at:[.075,.55,-.275],bend:-.19,knee:[0,0],elbow:[0,0],tilt:0,turn:0,L:[.8,.425,-.36,0,.3],R:[.8,.425,-.15,0,.3],l:[.476,.964,-.434],r:[.476,.964,-.116]},
+        {d:.4,tilt:0,turn:0}]},
+      {name:'front gunner',from:[.04,2.1],start:{at:[.04,.98],yaw:0},route:[
+        {d:.55,bend:.3,at:[-.22,.83,.87],look:[.5,-.3],knee:[-.62,.06],elbow:[-.56,.73],tilt:-.02,turn:-.3,l:[.24,.99,.51],r:[-.25,1.15,.5]},
+        {d:.6,at:[-.08,.97,.81],bend:-.86,knee:[-.37,.8],elbow:[-.28,-.2],tilt:-.19,turn:.01,L:[-.01,.65,.66,0],R:[-.06,0,.88,0]},
+        {d:.6,at:[-.1,.97,.63],bend:1.1,tilt:.28,over:.5,knee:[.23,.8],elbow:[-.13,-.1],turn:-.27,L:[.18,.32,.17,0],l:0},
+        {d:.6,at:[.13,.89,.47],bend:.47,tilt:-.4,knee:[.3,.28],elbow:[-.74,.46],turn:.01},
+        {d:.6,at:[.07,1.06,.44],bend:.56,knee:[.17,-.67],elbow:[.09,.05],tilt:.13,turn:.36,over:.57,R:[.04,.55,.57,0],r:0},
+        {d:.6,at:[.15,.88,.22],bend:.88,tilt:-.18,look:[0,0],knee:[.62,.31],elbow:[-.65,-.74],turn:.4,over:.1,L:[.12,.39,.35,0],R:[.21,.38,.22,0],l:0},
+        {d:.7,sit:1,at:[.075,.55,.275],bend:-.54,knee:[0,0],elbow:[0,0],tilt:0,turn:0,L:[.8,.425,.15,0,.3],R:[.8,.425,.36,0,.3],l:[.185,1.07,.348],r:[.292,.992,.35]},
+        {d:.4,tilt:0,turn:0}]}]}};
 
 // the door a man takes for a seat, and the order in which a squad fills the seats
 export const sideOf=(way,n)=>way.side||(way.seats[n][1]<-.1?-1:1);

@@ -24,6 +24,8 @@ const LIMBS=[['shin','LowerLeg','Foot',.06,.80],['thigh','UpperLeg','LowerLeg',.
 // the lines along his body that are looked at, at this moment. at: where a bone is
 export function limbs(at){const lines=[['body',at('Hips'),at('Chest')],['chest',at('Chest'),at('Neck')],['head',at('Neck'),at('Head').add(new THREE.Vector3(0,.13,0))]];
   for(const s of['Left','Right'])for(const[name,a,b,from,to]of LIMBS){const A=at(s+a),B=at(s+b);lines.push([s.toLowerCase()+' '+name,A.clone().lerp(B,from),A.clone().lerp(B,to)])}return lines}
+// a roof that is an open frame stops nothing by itself. under: [height of its top, from x, to x, half width]
+export const overRoof=([y,x0,x1,z],at)=>{const h=at('Head');return h.y+HELMET-.05>y&&h.x>x0&&h.x<x1&&Math.abs(h.z)<z};
 // every triangle of the vehicle as drawn, in boxes of 20 cm, to find quickly what a line could cross
 export function solid(root){const cells=new Map(),C=.2,key=(a,b,c)=>a+','+b+','+c;root.updateMatrixWorld(true);
   root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;for(let q=o;q;q=q.parent)if(!q.visible)return;const P=o.geometry.attributes.position,I=o.geometry.index,n=I?I.count:P.count;
@@ -53,10 +55,12 @@ async function written(id,faction,way){const er=[],build=(await UNITS[SQUAD[fact
     S.forEach((s,k)=>{if(k&&s.t-S[k-1].t>.05)s.feet.forEach((f,i)=>{const p=S[k-1].feet[i];if(f.y>.06&&Math.hypot(f.x-p.x,f.y-p.y,f.z-p.z)<.01&&!stands(through,f))bad(`the ${i?'right':'left'} foot stands on nothing at ${s.t.toFixed(1)} s (${[f.x,f.y,f.z].map(x=>x.toFixed(2))})`)})});
     if(foot[0]>.09)bad(`the ${foot[1]} is ${cm(foot[0])} from its place`);if(hand[0]>.15)bad(`the ${hand[1]} is ${cm(hand[0])} from what it holds`);
     // thirty times a second: a standing foot doesn't slide, and nothing goes through the vehicle
-    let was=null,slide=0,k=0;const crossed=new Map();
+    let was=null,slide=0,k=0,outTop=0;const crossed=new Map();
     for(let t=0;t<c.duration;t+=1/30){set(t);while(k<S.length-2&&t>S[k+1].t)k++;const feet=['Left','Right'].map(x=>at(x+'Foot'));
       if(was&&t-1/30>S[k].t)feet.forEach((f,i)=>{const a=S[k].feet[i],b=S[k+1].feet[i];if(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<.01&&Math.abs(a.yaw-b.yaw)<.05&&Math.abs(a.tip-b.tip)<.05)slide=Math.max(slide,f.distanceTo(was[i]))});was=feet;
+      if(way.under&&overRoof(way.under,at))outTop++;
       for(const[name,a,b]of limbs(at)){const h=through(a,b);if(h){const key=name+' through '+h[0];const e=crossed.get(key)||crossed.set(key,[0,t,h[1].clone()]).get(key);e[0]++}}}
+    if(outTop>2)bad(`his head goes out through the roof for ${outTop} frames`);
     if(slide>.045)bad(`a standing foot jumps ${cm(slide)}`);
     // a frame or two is a brush, more is going through
     for(const[key,[f,t,p]]of crossed)if(f>2)bad(`his ${key} for ${f} frames, first at ${t.toFixed(1)} s (${p.toArray().map(x=>x.toFixed(2))})`);

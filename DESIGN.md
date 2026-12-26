@@ -525,10 +525,12 @@ In the unit viewer since 2026-12-26, for the four helicopters that carry soldier
 - **`core/ways.js` says where,** in plain numbers: the door, the rungs, the floor, the roof, the handhold and the seats. It has no drawing in it, so the battle can use the same places.
 - **`core/climb.js` works out the movement from that.** First where each foot goes, step by step, then the body above the feet, then every joint. So any soldier can climb into any vehicle that has a way in, and a new helicopter needs only one entry.
 - **Decided by the owner (2026-12-26):** the Ka-226T loads and unloads as fast as the Little Bird, so it uses both its doors.
-- **Two kinds so far:** a side door, and a bench outside. The ramps of the Bradley and the BMP-3 keep their own way in the battle, `core/game/cabin.js`.
+- **A side door and a bench outside** are worked out from a few places. The ramps of the Bradley and the BMP-3 keep their own way in the battle, `core/game/cabin.js`.
+- **Anything harder is written out, move by move** (`way.routes`): where each foot goes, where the pelvis is, how he bends and what his hands hold. The two buggies are done this way. `tools/fit-climb.mjs` finds the numbers by trial and error from a rough start, because by hand a leg or an elbow nearly always ends up inside a tube.
+- **A written way is tested harder:** hands and feet on their holds, holds that are part of the vehicle, a foot that stays on something, no limb through the vehicle, and under the roof where the roof is an open frame (`way.under`).
 - **`npm run check` tests every seat, in and out:** feet that stand don't slide, hands and feet reach, heads stay under the roof, and he ends up on his seat.
 - **In the battle** the helicopters have shorter walks of their own (`core/game/army.js`), on the places in `core/ways.js`. The climbing movements are not used there yet.
-- **Not yet:** the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
+- **Not yet:** trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
 
 ## Bodies that move like bodies
 
