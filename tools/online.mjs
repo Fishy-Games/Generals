@@ -5,10 +5,11 @@
 import fs from 'fs';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { connect as netConnect } from 'node:net';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { makeHouse, LIMITS } from '../server/room.js';
 import { connect, address, SERVER } from '../core/game/online.js';
-import { riverMatch } from '../core/game/river.js';
+import { riverMatch, forces } from '../core/game/river.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { step, order } from '../core/game/match.js';
 import { mark } from '../core/game/replay.js';
@@ -528,6 +529,37 @@ export async function test() {
     for (const p of [a, b]) ok(p.line.state === 'over' && /too long/.test(p.line.error), p.line.error);
   });
 
+  scene('orders that would stop every page', () => {
+    const army = forces({ carrier: [[0, -820]], squad: [[8, -820]] }),
+      m = riverMatch({ seed: 'odd', army }),
+      [c, s] = ['carrier', 'squad'].map(t => m.units.find(u => u.side === 0 && u.type === t));
+    order(m, 0, { kind: 'load', ids: [s.id], target: c.id });
+    for (let i = 0; i < 900 && !s.in; i++) step(m);
+    ok(s.in === c.id, 'the squad did not get in');
+    // only a field hospital lets patients out
+    order(m, 0, { kind: 'discharge', from: c.id });
+    step(m);
+    ok(s.in === c.id, 'sent out of a carrier as out of a hospital');
+    // an id that is there 1000 times counts once
+    const [x, z] = [c.x + 20, c.z + 20];
+    order(m, 0, { kind: 'move', ids: Array(1000).fill(c.id), x, z });
+    step(m);
+    ok(Math.hypot(c.order.x - x, c.order.z - z) < 10, `sent to ${c.order.x}, ${c.order.z}, not to ${x}, ${z}`);
+  });
+
+  scene('a battle that is over is thrown away', () => {
+    const W = world({ limits: { battle: 20e3 } }),
+      one = W.raw('one', true),
+      two = W.raw('two', true);
+    one.say({ k: 'make', game: 'g', seat: 0, quick: false });
+    two.say({ k: 'join', code: one.last('room').code, game: 'g' });
+    one.say({ k: 'start' });
+    W.run(22e3);
+    ok(one.last('end') && W.house.count().rooms === 1, 'the battle is not over, or gone at once');
+    W.run(181e3);
+    ok(W.house.count().rooms === 0, 'it is kept while a line stays open');
+  });
+
   scene('bad input', () => {
     const W = world({ limits: { rooms: 6 } }),
       [a, b] = W.battle([0, 1], { hands: false });
@@ -598,6 +630,14 @@ export async function test() {
     ok(JSON.stringify(got) === '[[1,{"kind":"stop","ids":[1]}]]', `in the turns: ${JSON.stringify(got)}`);
     ok(!two.closed, 'the line was cut for that');
 
+    // an order that is too big to pass on is left out, and holds nothing up. As it is written here it fits one message
+    one.got.length = 0;
+    one.say(`{"k":"o","o":{"kind":"move","a":[${Array(3).fill(`[${Array(1000).fill('1e20')}]`)}]}}`);
+    one.say({ k: 'o', o: { kind: 'stop' } });
+    W.run(400);
+    const after = one.got.filter(m => m.k === 't').flatMap(m => m.o);
+    ok(JSON.stringify(after) === '[[0,{"kind":"stop"}]]', `after a huge order: ${JSON.stringify(after).slice(0, 80)}`);
+
     // many orders at once wait for the next turns
     one.got.length = 0;
     for (let i = 0; i < 70; i++) one.say({ k: 'o', o: { kind: 'stop', from: i } });
@@ -606,8 +646,8 @@ export async function test() {
     ok(String(turns) === '50,20', `70 orders came in turns of ${turns}`);
     // and big ones don't make a turn too big for one message
     one.got.length = 0;
-    const big = { kind: 'move', ids: Array(1000).fill(1234567) };
-    for (let i = 0; i < 12; i++) one.say({ k: 'o', o: big });
+    const big = { kind: 'move', ids: Array(400).fill(1234567) };
+    for (let i = 0; i < 20; i++) one.say({ k: 'o', o: big });
     W.run(1000);
     const sizes = one.got.filter(m => m.k === 't' && m.o.length).map(m => JSON.stringify(m).length);
     ok(sizes.length > 1 && sizes.every(n => n < 65536), `turns of ${sizes} bytes`);
@@ -619,7 +659,7 @@ export async function test() {
     const parts = back.got.filter(m => m.k === 'ts');
     ok(parts.length > 1 && parts.every(m => JSON.stringify(m).length < 65536), `parts of ${parts.length}`);
     ok(parts.every((m, i) => m.from === (i ? parts[i - 1].to : 0)) && parts.at(-1)?.to === back.last('go')?.to, 'gaps');
-    ok(parts.reduce((s, m) => s + m.o.length, 0) === 83, 'orders are missing for a page that comes back');
+    ok(parts.reduce((s, m) => s + m.o.length, 0) === 92, 'orders are missing for a page that comes back');
 
     // the limits for one address, and for the server
     const many = Array.from({ length: 13 }, () => W.raw('crowd'));
@@ -783,6 +823,18 @@ async function real(ok) {
     const code = big && new Promise(yes => big.on('close', yes));
     big?.send('x'.repeat(1e6));
     ok((await code) === 1009, 'a megabyte was not refused');
+
+    // and a page that is refused is cut off, also when it does not close its end
+    const rude = netConnect({ port: Number(port), host: 'localhost', allowHalfOpen: true });
+    let cut = false;
+    rude.on('error', () => (cut = true)).on('data', () => {});
+    rude.write(
+      'GET / HTTP/1.1\r\nHost: x\r\nOrigin: https://example.com\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n',
+    );
+    const poke = setInterval(() => rude.write('x'), 50);
+    ok(await until(() => cut, 2000), 'a refused connection stays open');
+    clearInterval(poke);
+    rude.destroy();
 
     run.kill('SIGTERM');
     ok(await until(() => a.line.state === 'failed' && b.line.state === 'failed'), 'the players were not told');

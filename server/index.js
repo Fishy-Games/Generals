@@ -30,7 +30,7 @@ export function serve({ port = 8787, local = false, railway = false } = {}) {
     const from = req.headers.origin || '';
     socket.on('error', () => socket.destroy());
     if (from !== SITE && !(local && HOME.test(from)))
-      return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+      return void socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n', () => socket.destroy());
     wss.handleUpgrade(req, socket, head, ws => meet(ws, address(req)));
   });
   function meet(ws, from) {
@@ -41,7 +41,10 @@ export function serve({ port = 8787, local = false, railway = false } = {}) {
           if (ws.bufferedAmount > BEHIND) return ws.terminate();
           ws.send(text);
         },
-        close: () => ws.close(1000),
+        close: () => {
+          ws.close(1000);
+          setTimeout(() => ws.terminate(), 1000).unref(); // one that does not answer is cut off
+        },
       },
       from,
     );

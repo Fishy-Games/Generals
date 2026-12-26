@@ -8,6 +8,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 export const TURN = 100; // ms
 export const LIMITS = {
   message: 16384, // bytes
+  order: 4000, // bytes of one order in a turn. A bigger one is left out
   rate: 40, // messages a second for each line, and twice that in one burst
   lines: 1000,
   rooms: 200,
@@ -18,6 +19,7 @@ export const LIMITS = {
   battle: 3 * 3600e3,
   empty: 90e3, // a room with no lines is thrown away
   away: 60e3, // a side with no lines has lost. In the lobby: a place with no line is free again
+  over: 3 * 60e3, // a room whose battle is over is thrown away
   orders: 100000, // in one battle
   bytes: 8e6, // of orders kept for one battle
   memory: 256e6, // of orders kept for all battles
@@ -364,8 +366,11 @@ export function makeHouse({ now, limits = LIMITS }) {
       const o = { ...m.o };
       delete o.side; // the side is the seat's, whatever the page says
       const side = at % 2;
+      // as it will be sent: a number like 1e20 is longer there than it was here. A big order would hold up the turns
+      const size = Buffer.byteLength(JSON.stringify([side, o]));
+      if (size > L.order) return;
       s.waiting++;
-      room.pending.push({ at, side, o, size: Buffer.byteLength(JSON.stringify([side, o])) });
+      room.pending.push({ at, side, o, size });
     } else if (m.k === 'at') {
       if (!Number.isInteger(m.n) || m.n < 0 || m.n > room.n || m.n % 10) return;
       if (m.n > s.at) Object.assign(s, { at: m.n, moved: now(), stalled: false });
@@ -450,6 +455,9 @@ export function makeHouse({ now, limits = LIMITS }) {
             vacate(room, i);
             tell(room);
           }
+        } else if (room.state === 'over') {
+          room.ended ??= t;
+          if (t - room.ended >= L.over) remove(room);
         } else if (room.state === 'play') {
           if (t - room.started >= L.battle) end(room, 'long');
           // a server that stood still for a while doesn't send all it missed at once

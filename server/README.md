@@ -61,33 +61,34 @@ There are four places, `seat` 0 to 3. The army is `seat % 2`: 0 is the USA, 1 is
 - A person who leaves gives up the place. When a side has nobody left, it has lost.
 - A side loses through the order `{kind:'resign'}`. Only the server can make it.
 - A slow page holds the clock until it has caught up.
+- An order of more than 4000 bytes is left out.
+- A room whose battle is over is thrown away after 3 minutes.
 - Each person can pause 3 times, for 60 seconds at most.
 - The limits are in `LIMITS` at the top of `room.js`. All the numbers are proposals.
 
 ## How it is put on Railway
 
-Make one service from this GitHub repository, with these settings:
+It is in the Railway project `generals-online`. A push to GitHub does not deploy it. To deploy:
+
+1. Copy this folder, as it is committed, to a new empty folder: `git archive HEAD:server | tar -x -C <folder>`.
+2. In that folder, run `railway link` and choose the project `generals-online`.
+3. Run `railway up`.
+
+The settings are on the service, not in a file:
 
 | Setting | Value |
 |---|---|
-| Root directory | `server` |
-| Start command | `node index.js` |
-| Healthcheck path | `/health` |
-| Restart policy | On failure |
+| Region | Singapore |
 | Replicas | **1. Never more.** The rooms are in the memory of one program |
-| Watch paths | `/server/**`, so that a change to the game does not restart the server |
+| Size | 1 GB of memory, 1 vCPU |
+| Healthcheck path | `/health` |
 | Draining time | 5 seconds, so that the players are told before it stops |
 | Variables | None. Railway sets `PORT`. Do not set `LOCAL` |
 
-Then give it a public domain, and put `wss://` and that domain in `SERVER` at the top of `core/game/online.js`.
-
-`railway.json` in this folder holds the same settings. **Railway has stopped that kind of file for new services, and stops
-reading old ones on 1 January 2027.** So set the values above by hand (or with Railway's `.railway/railway.ts`).
+Put `wss://` and the service's public domain in `SERVER` at the top of `core/game/online.js`.
 
 A new version of the server ends every battle that is running. The players are told.
 
-### Check after the first deploy
-
-- Open `https://<domain>/health`. It shows the number of rooms and people.
-- The server takes a visitor's address from Railway's `X-Real-IP` header, only to limit lines for one address.
-  Open 13 lines from one computer, each with a different made-up `X-Real-IP`. The 13th must be refused as `busy`.
+The server takes a visitor's address from Railway's `X-Real-IP` header, only to limit lines for one address.
+Checked on Railway: 14 lines from one computer, each with a made-up `X-Real-IP` and `X-Forwarded-For`, and 2 were
+refused. So a visitor cannot choose the address. Check it again if the host changes.

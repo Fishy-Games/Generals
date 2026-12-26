@@ -198,7 +198,7 @@ function obey(m, o) {
     m.over ||= { winner: 1 - o.side, t: m.t, left: true };
     return;
   }
-  if (o.ids) o = { ...o, ids: listening(m, o.ids) };
+  if (o.ids) o = { ...o, ids: listening(m, [...new Set(o.ids)]) }; // each one once
   if (hearLater(m, o)) return;
   if (
     hearWall(m, o) ||
