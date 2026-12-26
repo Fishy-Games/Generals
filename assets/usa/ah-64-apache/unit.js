@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
@@ -14,7 +14,7 @@ export const meta={
   contact:[3.2,.9],shelter:[0,0],dust:.08,view:{close:13.6,look:2.15,soft:2.2},
   gunLimits:[-60,11],turnLimit:86,   // the gun's lowest and highest angle, and how far it turns to each side
   sources:['https://aerospaceweb.org/aircraft/helicopter-m/ah64/','https://migflug.com/afterburner/aircraft/ah-64-apache/','https://www.globalsecurity.org/military/world/europe/wah-64d-specs.htm','https://www.boeing.com/defense/military-rotorcraft/ah-64-apache','https://apps.dtic.mil/sti/pdfs/ADA213030.pdf'],
-  known:['Sources disagree on the length without rotors (14.68 to 15.06 m); 14.68 is used','The Stinger launchers on the wing tips are simplified; they follow a US Army flight test of two at each tip','The sensor turret on the nose does not turn yet','Rotor blades are rigid: they droop but do not flap or change pitch','Panel, sensor and antenna positions are approximate; only the overall sizes are published','Windows are dark glass from outside, so the crew seats only show in first person','Painted black so it stands out on the desert map; the real aircraft is dark green']
+  known:['Sources disagree on the length without rotors (14.68 to 15.06 m); 14.68 is used','The Stinger launchers on the wing tips are simplified; they follow a US Army flight test of two at each tip','The sensor turret on the nose does not turn yet','Rotor blades are rigid: they droop but do not flap or change pitch','Panel, sensor and antenna positions are approximate; only the overall sizes are published','Windows are dark glass from outside, so the crew seats only show in first person','Painted black so it stands out on the desert map; the real aircraft is dark green','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usaAir,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs}=Math,H=PI/2,SHIFT=1.35;
@@ -227,7 +227,7 @@ function pod(b){b.at(...PODP);const r=.205;b.lathe([[-.80,r*.80],[-.79,r*.93],[-
   for(const x of[-.22,.22])b.box(x,r+.012,0,.07,.036,.05,.006,STEEL);for(let i=0;i<24;i++){const a=i/24*6.283;b.at(.70,cos(a)*r,sin(a)*r,a,0,0);b.pop()}b.pop()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),craft=new THREE.Group();craft.name='airframe';craft.position.x=SHIFT;root.add(craft);
+  const mat=skinMat(meta,Object.values(PAINT.usaAir)),root=new THREE.Group(),craft=new THREE.Group();craft.name='airframe';craft.position.x=SHIFT;root.add(craft);
   const geo=f=>{const b=new Builder();return(f(b)||b).geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
   // hang(geometry, name, pivot): a part that turns about its pivot but keeps ground-level coordinates for the paint
   const hang=(g,n,p,parent=craft,from=[0,0,0])=>{const G=new THREE.Group(),m=mesh(g,n+'_mesh');G.name=n;G.position.set(...p.map((v,i)=>v-from[i]));m.position.set(...p.map(v=>-v));G.add(m);parent.add(G);return G};
@@ -248,4 +248,4 @@ export function build(){
   const sg=new THREE.PlaneGeometry(.50,.105);for(const s of[1,-1]){const d=decal(text('09-07054'),.50,.105,256,5+s);d.geometry=sg;d.name='marking';d.position.set(-8.36,2.44,s*.1075);d.rotation.set(s*-.055,s>0?-.075:PI+.075,0);craft.add(d)}
   // anchors: the gunner's eye in the front seat, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(2.92,2.46,0);craft.add(eye);muzzle.position.set(1.57,0,0);G.add(muzzle);
-  return{root,body:hull,glazing:glass,rotors:[{node:R,name:'main_rotor',axis:'y',diameter:14.63,speed:30,rest:.62},{node:Q,name:'tail_rotor',axis:'z',diameter:2.79,speed:-147,rest:.35}],turret:T,gun:G,stabilator:stab,eye,muzzle}}
+  return{root,skin:true,body:hull,glazing:glass,rotors:[{node:R,name:'main_rotor',axis:'y',diameter:14.63,speed:30,rest:.62},{node:Q,name:'tail_rotor',axis:'z',diameter:2.79,speed:-147,rest:.35}],turret:T,gun:G,stabilator:stab,eye,muzzle}}

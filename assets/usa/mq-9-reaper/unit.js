@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,wing} from '../../../core/airframe.js';
 import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 
@@ -16,7 +16,7 @@ export const meta={
   sources:['https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104470/mq-9-reaper/','https://www.holloman.af.mil/About/Fact-Sheets/Display/Article/3730530/mq-9-reaper/','https://www.airandspaceforces.com/weapons-platforms/mq-9/','https://skybrary.aero/node/18098','https://commons.wikimedia.org/wiki/File:MQ-9_Reaper_taxis_-_070931-M-5827M-020.JPG','https://commons.wikimedia.org/wiki/File:174th_ATKW_MQ-9_Reaper.jpg'],
   known:['Sources disagree on the height (3.6 to 3.8 m); 3.8 is used','Only length, span and height are published. Everything else, such as the propeller, wheel track and tail angle, is measured from photographs',
     'It carries no weapons, because its job here is spying. The four pylons under the wings are empty','The first-person view sits just above the nose. The real pilot flies by camera from the ground','The propeller turns all the time in the viewer, at a watchable speed',
-    'The camera ball follows the steering levers in the viewer until it has controls of its own','How the main legs twist as they fold is worked out to fit the body, not taken from a drawing','Tyres and shock struts do not squash','The engine intake ends in darkness, and there is no exhaust haze yet']
+    'The camera ball follows the steering levers in the viewer until it has controls of its own','How the main legs twist as they fold is worked out to fit the body, not taken from a drawing','Tyres and shock struts do not squash','The engine intake ends in darkness, and there is no exhaust haze yet','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {light:GRY,main:GRY2,dark:CHIN,panel:PAN}=PAINT.usaJet,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs,sqrt,min,max}=Math,H=PI/2,X=d=>5.485-d,mix=(a,b,t)=>a+(b-a)*t,LINE={...PAN,p:.6},STUD={...DARK,r:.5},BLADE={...DARK,r:.55,m:.1},AMBER={...BRASS,r:.7,m:0},SPIN={...WHT,r:.30,m:.85};
@@ -188,7 +188,7 @@ function foldMain(){const p=V(...MG.p),v0=V(...MG.w).sub(p),L=v0.length(),v1=V(0
   const A=turn(z),B=turn(z.clone().negate());return A.angle<B.angle?A:B}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
+  const mat=skinMat(meta,Object.values(PAINT.usaJet)),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
   const hullMesh=mesh(geo(b=>{body(b);wings(b);tail(b);details(b)}),'airframe');root.add(hullMesh);
   // hinge(shape, name, pivot, axis, limits, moves): a right-hand part and its mirror image share one shape. Its vertices stay at their true height.
   // On the left the axis is turned over as well, so the same angle does the same job on both sides; moves can differ through a function of the side
@@ -222,4 +222,4 @@ export function build(){
   {const[p,n]=face(WING,1,7.2,5.30);mark(star,.86,.41,flip(p,-1),flip(n,-1),V(0,0,-1),41,.010,512)}
   // anchors: the view over the nose dome, and a point just ahead of it
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(2.98),2.52,0);muzzle.position.set(X(1.6),2.52,0);root.add(eye,muzzle);
-  setMoving(moving,{});return{root,body:hullMesh,glazing:glass,rotors:[],radars:[{node:P,name:'propeller',axis:'x',speed:-14}],moving,eye,muzzle}}
+  setMoving(moving,{});return{root,skin:true,body:hullMesh,glazing:glass,rotors:[],radars:[{node:P,name:'propeller',axis:'x',speed:-14}],moving,eye,muzzle}}
