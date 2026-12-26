@@ -279,6 +279,8 @@ TESTS.crews=async()=>{const er=(await import('./crews.mjs')).test();console.log(
 // "Report a bug" in the pause menu: the address it opens, and the errors it keeps
 TESTS.report=async()=>{const er=(await import('./report.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} report a bug`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // Quick battle: its own numbers, the normal ones come back, and no battle ends because of the time
+// tell us what you think (#100): the form, the server's rules and the real server. It needs: npm ci --prefix server
+TESTS.feedback=async()=>{const er=await(await import('./feedback.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} feedback`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.quick=async()=>{const er=(await import('./quick.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} quick battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // who can be fired at, how units get a clear line, and that selling takes time
 TESTS.queue=async()=>{const er=(await import('./queue.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} orders that wait, patrol routes and formations`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
