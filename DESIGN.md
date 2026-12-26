@@ -275,6 +275,10 @@ The units, buildings and features to make are
 [issues](https://github.com/Fishy-Games/Generals/issues). Weapon ranges will be set for each unit and kept
 shorter than real life. The ones on the LA map are only proposals. The decision gate above settles the last one.
 
+## Keyboards
+
+**Decided by the owner (2026-12-26):** US English keyboards only, for now. Keys go by the letter they type. A player can change them in the tuning panel.
+
 ## The Dry River map
 
 `river.html`, with its layout in `core/map/river/land.js` and what stands about in `core/map/river/dress.js`. Everything here is Proposed.
