@@ -12,6 +12,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Makes | Sappers | Decided |
 | Other structures | Built by engineers, not by this building | Decided |
 | Build range | Buildings can only go up within a range round a command centre | Decided |
+| Takes supplies | Yes, but only when no supply centre is closer to the truck (the owner, 2026-12-26). The truck unloads beside the door | Decided |
 | How far | 220 m from the middle of the command centre. It reaches the supplies and the oil well at home | Proposed |
 | If it is lost | What stands stays and keeps working. Nothing new can be built there until there is a command centre again | Proposed |
 | Each side | Has its own command centre | Decided |

@@ -22,6 +22,7 @@ export const done = h => h.built === undefined || h.built >= 1;
 const YARD = { cache: [17.2, 15.1], well: [12.2, 15.1] }; // the gravel yards, length and width
 const LANE = [15.5, -0.5]; // cache: how far from the middle a truck turns in and out, at either end, and where it loads
 const DOCK = [19, 5.9]; // supply centre: where a truck turns round, and where it backs up to
+const YARDSIDE = [17, 5.5]; // command centre: it has no dock, so a truck unloads beside its door
 // metres from a point to the walls of a building or the edge of a yard
 export const edge = (h, x, z) => {
   const [l, w] = h.kind ? YARD[h.kind] : TYPES[h.type].house,
@@ -73,16 +74,12 @@ export function lay(m, sites, money, oil) {
     z: s.z,
     turn: s.turn,
     busy: 0,
-    left: s.kind === 'cache' ? (/^home/.test(s.id) ? MONEY.home : MONEY.out) : 0,
     side: -1,
     since: 0,
     taking: null,
     flag: [-1, -1],
   }));
-  for (const s of m.sites) {
-    s.full = s.left;
-    m.nav.block(s.x, s.z, ...YARD[s.kind], s.turn, 'site' + s.i);
-  }
+  for (const s of m.sites) m.nav.block(s.x, s.z, ...YARD[s.kind], s.turn, 'site' + s.i);
 }
 // both kinds of money at once: supplies and oil
 const pay = (S, T, part = 1) => {
@@ -467,7 +464,7 @@ function come(m, h, type) {
     u.legs = [[...at(h, l / 2 + (T.move === 'vehicle' ? 9 : 5), D[1])]];
     u.legs.out = true;
   }
-  const fetch = type === 'truck' && (m.sites[h.fetch]?.left ? m.sites[h.fetch] : h.rally ? null : nearest(m, h));
+  const fetch = type === 'truck' && (m.sites[h.fetch] || (h.rally ? null : nearest(m, h)));
   if (fetch) u.order = { kind: 'gather', site: fetch.i, phase: 'go', to: 0 };
   else {
     const n = (h.sent = (h.sent || 0) + 1),
@@ -479,9 +476,9 @@ function come(m, h, type) {
   }
   return u;
 }
-const nearest = (m, h, far = 1e9) =>
+const nearest = (m, h) =>
   m.sites
-    .filter(s => s.kind === 'cache' && s.left > 0 && hypot(s.x - h.x, s.z - h.z) < far)
+    .filter(s => s.kind === 'cache')
     .sort((a, b) => hypot(a.x - h.x, a.z - h.z) - hypot(b.x - h.x, b.z - h.z) || a.i - b.i)[0];
 
 // ---------- trucks
@@ -517,18 +514,6 @@ function haul(m, u) {
   if (u.legs?.length) return;
   const s = m.sites[o.site];
   if (o.phase === 'go') {
-    if (!s.left) {
-      const next = nearest(m, s, 420);
-      if (next) {
-        o.site = next.i;
-        u.path = null;
-        return;
-      }
-      u.order = { kind: 'idle' };
-      u.path = null;
-      m.events.push({ kind: 'empty', id: u.id, site: s.i });
-      return;
-    }
     const e = local(s, u.x, u.z)[0] > 0 ? 1 : -1,
       [x, z] = at(s, e * LANE[0], 4.6),
       d = hypot(x - u.x, z - u.z),
@@ -538,7 +523,7 @@ function haul(m, u) {
       const open = c => m.nav.together('vehicle', u.x, u.z, ...m.nav.near('vehicle', ...dockside(c)), u.side);
       if (m.walls.length && !open(s)) {
         const far = c => hypot(c.x - u.x, c.z - u.z),
-          next = m.sites.filter(c => c.kind === 'cache' && c.left > 0 && open(c)).sort((a, b) => far(a) - far(b))[0];
+          next = m.sites.filter(c => c.kind === 'cache' && open(c)).sort((a, b) => far(a) - far(b))[0];
         if (next) {
           o.site = next.i;
           u.path = null;
@@ -558,11 +543,9 @@ function haul(m, u) {
   }
   if (o.phase === 'load') {
     if ((u.wait += DT) < MONEY.loading) return;
-    u.load = min(MONEY.truck, s.left);
-    s.left -= u.load;
+    u.load = MONEY.truck; // a cache never runs out
     u.legs = [at(s, -o.end * LANE[0], 4.6)];
     o.phase = 'leave';
-    if (!s.left) m.events.push({ kind: 'dry', site: s.i });
     return;
   }
   if (o.phase === 'leave') {
@@ -580,8 +563,8 @@ function haul(m, u) {
       u.path = null;
       return;
     }
-    const D = TYPES.supply.door[u.side],
-      [x, z] = at(c, DOCK[0], D[1]),
+    const hq = c.type === 'centre',
+      [x, z] = hq ? at(c, ...YARDSIDE) : at(c, DOCK[0], D2(c)),
       d = hypot(x - u.x, z - u.z);
     if (o.to !== c.id) {
       o.to = c.id;
@@ -593,10 +576,8 @@ function haul(m, u) {
     }
     u.path = null;
     if (!mine(m, c, u, 'dock')) return;
-    u.legs = [
-      [x, z],
-      [...at(c, DOCK[1], D[1]), true],
-    ];
+    u.legs = [[x, z]];
+    if (!hq) u.legs.push([...at(c, DOCK[1], D2(c)), true]);
     c.open = 4;
     o.phase = 'dock';
     u.wait = 0;
@@ -615,7 +596,7 @@ function haul(m, u) {
     earn(m, u.side, u.load);
     m.events.push({ kind: 'paid', side: u.side, sum: u.load, x: u.x, z: u.z });
     u.load = 0;
-    u.legs = [at(c, DOCK[0], D2(c))];
+    if (c.type !== 'centre') u.legs = [at(c, DOCK[0], D2(c))];
     o.phase = 'away';
     return;
   }
@@ -624,11 +605,16 @@ function haul(m, u) {
     o.phase = 'go';
   }
 }
-// the nearest supply centre, but one with trucks already on their way to it counts as further off
+// the nearest supply centre, but one with trucks already on their way to it counts as further off. A command centre takes
+// supplies too, but only when no supply centre is closer to the truck
 const dockFor = (m, u) => {
-  const cs = houses(m, u.side).filter(h => h.type === 'supply' && done(h));
+  const off = h => hypot(h.x - u.x, h.z - u.z),
+    ready = houses(m, u.side).filter(done),
+    own = ready.filter(h => h.type === 'supply'),
+    close = min(Infinity, ...own.map(off)),
+    cs = [...own, ...ready.filter(h => h.type === 'centre' && off(h) < close)];
   if (cs.length < 2) return cs[0];
-  const far = new Map(cs.map(h => [h, hypot(h.x - u.x, h.z - u.z) - (u.order.to === h.id ? 60 : 0)]));
+  const far = new Map(cs.map(h => [h, off(h) - (u.order.to === h.id ? 60 : 0)]));
   for (const t of m.units)
     if (t !== u && t.type === 'truck' && t.side === u.side && alive(t) && ['home', 'dock'].includes(t.order.phase))
       for (const h of cs) if (h.id === t.order.to) far.set(h, far.get(h) + 80);

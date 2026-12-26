@@ -1507,9 +1507,6 @@ function news(e) {
     tell('Unpacking the command centre');
     if (laying?.by === e.from) stopLaying();
     if (chosen.has(e.from)) chosen = new Set([e.id]);
-  } else if (e.kind === 'empty' && own) {
-    hud.ping(u.x, u.z);
-    tell('A supply truck has nothing left to fetch', true);
   }
 }
 
@@ -2247,7 +2244,7 @@ function frame(dt) {
   if (count % 8 === 0) for (const u of unmown) if (sighted(match, u, side)) (unmown.delete(u), mow(u));
   if (count % 8 === 0)
     stage.map.parts.sites?.userData.show(
-      match.sites.map(s => ({ left: s.left / (s.full || 1), flag: mode === 'menu' ? s.side : s.flag[side] })),
+      match.sites.map(s => ({ left: 1, flag: mode === 'menu' ? s.side : s.flag[side] })),
     );
   army.ghost = laying && !laying.line && live ? { ...laying, side } : null;
   if (laying && count % 6 === 0) check();

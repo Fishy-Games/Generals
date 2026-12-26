@@ -411,7 +411,7 @@ const anchors = (m, side) => [
     )
     .map(u => (spec(u).house ? ['vehicle', ...at(u, spec(u).house[0] / 2 + 6, 0)] : [spec(u).move, u.x, u.z])),
   // and your trucks' way into every supply place
-  ...m.sites.filter(s => s.kind === 'cache' && s.left > 0).map(s => ['vehicle', ...dockside(s)]),
+  ...m.sites.filter(s => s.kind === 'cache').map(s => ['vehicle', ...dockside(s)]),
 ];
 const open = (m, side, list) => list.map(([who, x, z]) => m.nav.joined(who, x, z, side) >= OPEN);
 

@@ -379,7 +379,7 @@ export const DATA={units:{
   "russia-base-radar":{battle:true,health:1500,armour:"house",sight:150,cost:1500,time:40,power:-3}},
 game:{
   quick:{money:15000,time:0.5,house:0.3,attack:0.6,limit:1080},
-  money:{start:5000,oil:0,home:22500,out:13500,truck:450,loading:5,unloading:5,again:200,every:20,first:500,capture:60,sell:0.5,selling:10},
+  money:{start:5000,oil:0,truck:450,loading:5,unloading:5,again:200,every:20,first:500,capture:60,sell:0.5,selling:10},
   upgrades:{
     flags:{name:"Capture oil wells",role:"Lets rifle squads take oil wells",cost:500,time:20},
     rockets:{name:"Anti-tank rockets",role:"Lets you give a rifle squad two rocket launchers. Every squad pays for its own",cost:400,time:20,each:250,fit:10},

@@ -217,7 +217,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./walls.mjs')).test()); // walls, gates, sandbags and tank traps
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // whole battles between two computer players, one for each seed. The harder one has to be better, and the same seed twice has to give the same battle
-async function fights(a,b,seeds){const er=[],ok=(c,m)=>c||er.push(m),one=seed=>new Promise((yes,no)=>execFile(process.execPath,['tools/battle.mjs',a.toLowerCase(),b.toLowerCase(),seed],{maxBuffer:1e8},(e,t)=>e?no(e):yes(JSON.parse(t)))),out=await Promise.all(seeds.map(one)),last=out.slice(-3);
+async function fights(a,b,seeds){const er=[],ok=(c,m)=>c||er.push(m),one=seed=>new Promise((yes,no)=>execFile(process.execPath,['tools/battle.mjs',a.toLowerCase(),b.toLowerCase(),seed,'60'],{maxBuffer:1e8},(e,t)=>e?no(e):yes(JSON.parse(t)))),out=await Promise.all(seeds.map(one)),last=out.slice(-3);
   out.forEach((f,i)=>ok(f.mark===out[seeds.indexOf(seeds[i])].mark,'the same battle came out differently the second time'));for(const f of out){ok(!f.broken,`${f.broken} has a broken position`);ok(!f.inside,`units stood inside a building ${f.inside} times`);ok(f.earned.every(n=>n>20000),`a computer player earned only $${Math.min(...f.earned)}`)}
   ok(last.filter(f=>f.winner===0).length>1,`${a} does not beat ${b} most of the time`);console.log(`${er.length?'FAIL':'ok  '} ${a} against ${b}: battles of ${last.map(f=>f.minutes).join(', ')} minutes`);er.forEach(e=>console.log('     - '+e));bad+=er.length}
 TESTS['normal-easy']=()=>fights('Normal','Easy',['a','a','b','c']);
