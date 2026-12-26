@@ -17,6 +17,7 @@ import { hearMend, mend } from './repair.js';
 import { hearHeal, care } from './heal.js';
 import { escort, follow, aid } from './aid.js';
 import { hearDrone, drones, drone } from './drone.js';
+import { hearStrike, strikes } from './barrage.js';
 import { hearPost, post } from './post.js';
 import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
@@ -218,6 +219,7 @@ function obey(m, o) {
     hearMend(m, o) ||
     hearHeal(m, o) ||
     hearDrone(m, o) ||
+    hearStrike(m, o) ||
     hearPost(m, o, give) ||
     hearEquip(m, o) ||
     hearSite(m, o) ||
@@ -900,6 +902,7 @@ export function step(m) {
   care(m);
   fences(m);
   drones(m);
+  strikes(m);
   fitOut(m);
   sites(m);
   sheds(m);

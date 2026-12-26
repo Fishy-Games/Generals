@@ -18,6 +18,7 @@ import {
   MOST,
   UNPACK,
   SPY,
+  STRIKE,
   REARM,
   DT,
 } from './rules.js';
@@ -47,6 +48,7 @@ import { worn, guest } from './repair.js';
 import { wounded, patients } from './heal.js';
 import { drawn as sighted } from './works.js';
 import { unready, busy, share } from './drone.js';
+import { unarmed, loadedShare } from './barrage.js';
 import { lineOf, next, role, armourLevel } from './research.js';
 import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
@@ -798,8 +800,10 @@ function cards() {
   const sent = one && done(one) && spec(one).sends,
     cant = sent ? unready(match, side) : '',
     out = sent ? busy(match, side) : null,
+    calls = one?.type === 'centre' && done(one), // it can call an artillery strike
+    refused = calls ? unarmed(match, side) : '',
     ready = $('cards').querySelector('.ready');
-  if (ready) ready.style.width = share(match, side) * 100 + '%';
+  if (ready) ready.style.width = (calls ? loadedShare : share)(match, side) * 100 + '%';
   const hungry = us.some(u => alive(u) && armed(u) && spec(u).move && spec(u).move !== 'air' && !full(u));
   const hurt =
       match.units.some(h => h.side === side && h.type === 'repair' && alive(h) && done(h)) &&
@@ -862,7 +866,7 @@ function cards() {
     (one ? [one.id, one.tier, one.queue.join(), done(one), Math.ceil(one.selling || 0)].join() : '') +
     why.join() +
     [...S.has].join() +
-    [sent, cant, out?.id, out?.order.there, bare.length, fitted.length, unfitted].join();
+    [sent, cant, calls, refused, out?.id, out?.order.there, bare.length, fitted.length, unfitted].join();
   if (one)
     for (const b of all('#cards .run'))
       b.style.width = one.queue.length ? (one.work / item(side, one.queue[0], one).time) * 100 + '%' : '0';
@@ -948,6 +952,19 @@ function cards() {
       },
     );
   });
+  // the artillery strike of the command centre: how nearly the guns are ready
+  if (calls)
+    add(
+      'card make' + (refused ? ' off' : ''),
+      `<img src="assets/ui/artillery-strike.webp" alt=""><strong>$${STRIKE.cost.toLocaleString('en')}${STRIKE.oil ? `<b>${STRIKE.oil} oil</b>` : ''}</strong><u><b class="ready" style="width:${loadedShare(match, side) * 100}%"></b></u><span>Artillery strike</span>`,
+      `Artillery strike. ${STRIKE.shells} shells on a place one of your units sees, after ${STRIKE.delay} seconds. They hurt your own units too. Costs ${price(STRIKE)} each time.${refused ? ' ' + refused + '.' : ''}`,
+      () => {
+        const no = unarmed(match, side);
+        if (no) return tell(no, true);
+        if (mouse.mode !== 'strike') arm('strike');
+        tell('Pick a place that one of your units sees. Shells hurt your own units too');
+      },
+    );
   into = box;
   if (grid.children.length) box.append(shop);
   // rockets for the chosen rifle squads: each pays for its own
@@ -1407,6 +1424,10 @@ function hear() {
           army.muzzle(u, A, e.shot === 'rocket' ? e.man : -1, e.weapon),
           match.flying.find(f => f.id === e.id),
         );
+    } else if (e.kind === 'shell') fx.explode(A.set(e.x, e.y + 0.5, e.z).clone(), 1.2);
+    else if (e.kind === 'incoming' && e.side === side) {
+      hud.ping(e.x, e.z);
+      tell('Artillery is coming down on you. Get out of the red circle', true);
     } else if (e.kind === 'land') {
       fx.landed(e);
       const u = match.byId.get(e.by),
@@ -1576,7 +1597,8 @@ function news(e) {
   else if (e.kind === 'spent' && own) {
     hud.ping(u.x, u.z);
     tell('A supply truck is empty and has nothing left to give. Order it to follow again and it fetches more', true);
-  } else if (e.kind === 'sent' && own) tell('The drone is on its way');
+  } else if (e.kind === 'strike' && e.side === side) tell(`The shells come down in ${STRIKE.delay} seconds`);
+  else if (e.kind === 'sent' && own) tell('The drone is on its way');
   else if (e.kind === 'over' && own) tell(`The drone is there. It stays ${SPY.over} seconds`);
   else if (e.kind === 'home' && own) tell('The drone is flying home');
   else if (e.kind === 'unpacked' && own) {
@@ -1587,6 +1609,7 @@ function news(e) {
 }
 
 // ---------- the player's hands
+const PICKS = ['spy', 'strike']; // one click on the ground or the small map says where
 const mouse = { x: 0, y: 0, on: false, mode: '', box: null, over: 0 },
   keys = new Set(),
   groups = [],
@@ -1790,8 +1813,9 @@ const planned = () => {
   const to = mouse.on ? under(mouse.x, mouse.y) : null;
   return { kind: mouse.mode, a: first, route, to, r: first && to ? reachOf(to) : 0 };
 };
+// picks the place for the drone or the shells
 const scout = (x, z) => {
-  order(match, side, { kind: 'spy', x, z });
+  order(match, side, { kind: mouse.mode, x, z });
   hud.call(x, z);
 };
 const arm = m => {
@@ -2131,10 +2155,10 @@ function hands(cv) {
       watchAt(x, y);
       return;
     }
-    if (mouse.mode === 'spy') {
+    if (PICKS.includes(mouse.mode)) {
       const p = under(x, y);
       if (p) scout(...p);
-      arm('spy');
+      arm(mouse.mode);
       return;
     }
     if (mouse.mode === 'meet') {
@@ -2190,9 +2214,9 @@ function hands(cv) {
   mini.addEventListener('pointerdown', e => {
     if (!running()) return;
     mini.setPointerCapture(e.pointerId);
-    if (mouse.mode === 'spy') {
+    if (PICKS.includes(mouse.mode)) {
       if (e.button !== 2) scout(...hud.place(e, side));
-      arm('spy');
+      arm(mouse.mode);
       return;
     }
     if (e.button === 2 || mouse.mode === 'advance') {
@@ -2390,7 +2414,7 @@ function frame(dt) {
         const u = hud.at(mouse.x, mouse.y);
         mouse.over = u && u.side !== side && chosen.size ? u.id : 0;
         stage.r.domElement.style.cursor =
-          ['advance', 'spy'].includes(mouse.mode) || mouse.over ? 'crosshair' : u ? 'pointer' : 'default';
+          ['advance', ...PICKS].includes(mouse.mode) || mouse.over ? 'crosshair' : u ? 'pointer' : 'default';
       }
       hud.draw(stage.camera, dt, {
         match,
@@ -2399,6 +2423,7 @@ function frame(dt) {
         eyed,
         laying,
         spying: mouse.mode === 'spy' && mouse.on && under(mouse.x, mouse.y),
+        aiming: mouse.mode === 'strike' && mouse.on && under(mouse.x, mouse.y),
         plan: planned(),
         toward,
         box: { ...(mouse.box || {}), over: mouse.over },

@@ -1,5 +1,5 @@
 // The computer player. It sees only what its own units see, pays for everything, and gives the same kinds of orders as a person.
-import { TYPES, SPECS, spec, LEVELS, UPGRADES, MOST, REACH } from './rules.js';
+import { TYPES, SPECS, spec, LEVELS, UPGRADES, STRIKE, MOST, REACH } from './rules.js';
 import { order, alive, mapped, best } from './match.js';
 import { fits, at, done, count, lacks, hubs } from './base.js';
 import { has, full } from './ammo.js';
@@ -10,6 +10,7 @@ import { worn } from './repair.js';
 import { casualty } from './field.js';
 import { escort, sick, recall } from './heal.js';
 import { unready, flying } from './drone.js';
+import { unarmed, worthStriking } from './barrage.js';
 import { worthMost } from './research.js';
 import { cover } from './airsite.js';
 import { holds } from './sniper.js';
@@ -220,6 +221,11 @@ export function makeEnemy(m, side, level = 'normal') {
         to = u ? aim.slice().sort((a, b) => far(a, u) - far(b, u))[0] : there;
       if (!foes.some(f => (f.type === 'air' && far(f, to) < 500) || (f.type === 'sam' && far(f, to) < cover(f))))
         give({ kind: 'spy', x: to.x, z: to.z });
+    }
+    // an artillery strike on whatever is worth most. The money for the army comes first
+    if (L.strikes && S.money > STRIKE.cost * 2.5 && !unarmed(m, side)) {
+      const to = worthStriking(m, side, foes);
+      if (to) give({ kind: 'strike', ...to });
     }
     for (const g of groups) {
       const us = army.filter(u => g.ids.has(u.id));

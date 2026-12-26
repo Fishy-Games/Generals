@@ -377,6 +377,16 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Hard waits for its whole attack,** up to 9 minutes longer than planned, and then goes with what it has. Before, it sent 4 units after 8 minutes. They were lost, and nobody guarded its trucks. After 22 minutes 24 units are enough. It used to fall to 8, but supplies never run out now, so small attacks were lost while the enemy built up again. With that, Hard beat Normal in 5 of 5 test battles, in 39 to 48 minutes (2026-12-26).
 - **Hard trains two anti-tank teams for every rifle squad.** Normal and Easy do the opposite. Between computer players a rifle squad destroys 0.1 to 0.3 of its price, a tank 1 to 3 times its price and an anti-tank team 2 to 5 times.
 
+## Artillery strike
+
+**The owner asked (2026-12-26)** for features that players of strategy games enjoy, where they suit this game. This is the first. Everything here is **proposed**.
+
+- **Why a strike:** a base behind walls and towers was hard to break, and matches should not last for hours (Decided). What a scout or the drone finds can now be hit.
+- **It is called from the command centre,** because the radar only sends up a drone (Decided). It needs a research centre, so it comes late.
+- **The warning makes it fair.** Whoever moves at once gets away. It is meant for what stands still: buildings, and units nobody looks after.
+- **The guns are off the map.** There is nothing to destroy except the research centre, which stops them.
+- The rules are in `core/game/barrage.js`, the numbers under `strike` in `data.js`, and `tools/barrage.mjs` tests it.
+
 ## The repair bay and its surface
 
 **Decided by the owner (2026-12-24):** the repair bay is next, with PBR textures made with Higgsfield, from a checked prompt and with the result reviewed for consistency.
