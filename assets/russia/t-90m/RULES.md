@@ -58,6 +58,16 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | 125 mm main gun | The same 125 mm gun on a T-90A |
 | Machine gun | A PKP or PKM machine gun of the infantry, from the same family |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and shoots. A rocket set off the armour blocks at the front of the right side, the mudguard is folded up, the kit at the back of the turret is burnt | Proposed |
+| Destroyed | Burnt out where it stood. The ammunition lies under the turret, so the turret is thrown off and lies on its roof beside the hull | Proposed |
+| The left track, when destroyed | Off its wheels | Proposed |
+
 ## Still to do
 
 - Wheels that rise and fall over bumps

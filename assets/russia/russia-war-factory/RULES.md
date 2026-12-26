@@ -83,9 +83,18 @@ These stand still: the overhead crane, the gantry crane, the small door in the b
 
 The exported `.json` lists every hinge, the wall fans, and the point in front of the door that vehicles drive to.
 
+## Damaged, destroyed and half-built
+
+Three more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it is half-built while it goes up, looks damaged below half its health, and falls into the ruin when it is destroyed.
+
+| Version | What you see | State |
+|---|---|---|
+| Damaged | Shell holes in the brick and the roof, broken windows, one door leaf off its hinge, the top of the chimney shot off | Proposed |
+| Destroyed | The saw-tooth roof lies in the hall and most of the brick has fallen out. The concrete columns, one corner and the broken chimney still stand | Proposed |
+| Half-built | Slab, concrete frame and roof beams. The brick climbs from the back, the first roof is on, and the chimney grows inside its scaffold | Proposed |
+
 ## Still to do
 
-- Damaged, destroyed and half-built versions
 - Cranes that move while a vehicle is being made
 - Lamps that light up at night, welding sparks
 - Sounds
