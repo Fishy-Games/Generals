@@ -20,7 +20,7 @@ export const meta={
     'The earth-filled baskets are 1.00 m a cell instead of 1.06 m, so that four of them make exactly one 4 m piece',
     'Every piece of one kind is the same shape, with the same stains. Turning a wall piece half way round hides the repeat',
     'The stretch shown here has one of each grade of wall side by side. In a battle a side has one grade at a time',
-    'The coiled wire has no barbs',
+    'The coiled wire on the walls has no barbs. The wire on the ground has them',
     'Lamps are pale surfaces. They do not give off light',
     'No damaged or broken versions yet']
 };
@@ -50,6 +50,9 @@ const PIECES={
   wall_end:[1,b=>{run(b,.5,-.5,CAST2,H,2.15);W.loop(b,0,2.58,0,.06,PI/2);pocket(b,0)}],
   earth_straight:[4,b=>W.earthWall(b,{cloth:on(shade(CANV,1.05),CANVAS),fill:shade(K.EARTH,1.1),seed:4})],
   sandbag_straight:[4,b=>W.sandbagLine(b,{seed:3,mat:on(shade(K.SANDBAG,1.05),CANVAS),soil:shade(K.EARTH,1.1)})],
+  // barbed wire: two coils side by side and a third on top, on steel pickets
+  wire_straight:[4,b=>{W.bed(b);for(const[x,y]of[[-.42,.42],[.42,.42],[0,1.02]]){W.coil(b,-2,2,y,.42,9,{x,n:12,t:.011});W.barbs(b,-2,2,y,.42,9,{x})}
+    for(const z of[-1.5,.5]){b.box(-.42,.42,z,.045,1.24,.045,.004,DARK);b.box(.42,.42,z+1,.045,1.24,.045,.004,DARK)}for(const x of[-.42,.42])W.strand(b,[x,.86,-2],[x,.86,2],undefined,.011)}],
   gate:[8,b=>{for(const s of[-1,1]){
     // concrete footing and pier, then the steel gate post
     b.box(0,(.6+D)/2,s*3.5,1.14,.6-D,1,.03,CAST2);b.box(0,1.85,s*3.755,.42,2.6,.49,.025,CAST);
@@ -60,6 +63,8 @@ const PIECES={
     for(const x of[.42,-.42])b.at(x,.60,s*3.02).loft([[-.10,-1.0,0],[.10,-1.0,0],[.10,-1.0,s*.2],[-.10,-1.0,s*.2]],[[-.10,.0,s*.02],[.10,.0,s*.02],[.10,.0,s*.2],[-.10,.0,s*.2]],.008,DARK).pop()}
     W.coil(b,3.52,4,3.38,.23,2);W.coil(b,-4,-3.52,3.38,.23,2)}]
 };
+// the wire as it is drawn from far off: fewer, thicker lines, or it would be lost from the command view
+const WIRE_FAR=b=>{W.bed(b,{mat:shade(K.EARTH,.28)});for(const[x,y]of [[-.42,.44],[.42,.44],[0,1.0]])W.coil(b,-2,2,y,.44,5,{x,n:5,t:.05,mat:shade(W.WIRE,.9)});for(const s of[-1,1])W.strand(b,[s*.42,.86,-2],[s*.42,.86,2],shade(W.WIRE,.9),.04)};
 // one leaf of the gate, drawn in the gate's own frame. s: +1 for the right side, -1 for the left
 const GX=-.19,HX=-.30,HZ=3.0;
 function leaf(s){const b=new Builder(),y0=.14,y1=2.85,z=v=>s*v,B=(x,y,zz,sx,sy,sz,m,e=.010)=>b.box(x,y,z(zz),sx,sy,sz,e,m);
@@ -83,6 +88,7 @@ export function build(){
   const put=(n,x,z,r=0)=>{const g=new THREE.Group(),i=count[n]=(count[n]||0)+1;g.name=i>1?`${n}_${i}`:n;g.position.set(x,0,z);g.rotation.y=r;g.add(mk(geo[n],g.name+'_mesh'));root.add(g);pieces[n]??={node:g,length:PIECES[n][0]};return g};
   put('wall_straight',F,6);put('strong_straight',F,-6);put('wall_corner',F,8.6);put('wall_end',F,-8.5);
   for(const i of[0,1]){put(['plain_straight','earth_straight'][i],F-2.6-i*4,8.6,-PI/2);put('sandbag_straight',F-2.32-i*4,-8.55,PI/2)}
+  put('wire_straight',-2.6,5.1,PI/2);{const b=new Builder();WIRE_FAR(b);pieces.wire_straight.far=mk(b.geometry(),'wire_far')}
   const gate=put('gate',F,0),moving=[1,-1].map(s=>{const name=s>0?'gate_right':'gate_left',node=K.hinged(gate,mk(leaf(s),''),name,[HX,0,s*HZ]);return{node,name,axis:[0,1,0],limits:s>0?[0,90]:[-90,0],moves:{doors:[[0,0],[1,s*90]]}}});
   const ink='#1c1b18';for(const[t,s,seed]of[['1',1,3],['A',-1,5]]){const d=decal((g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.9}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)},.36,.44,128,seed);d.position.set(.2115,2.3,s*3.755);d.rotation.y=PI/2;gate.add(d)}
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(F+1.6,0,0);root.add(spawn);

@@ -3,7 +3,7 @@
 // because of a wall. npm run check runs it. Alone: node tools/walls.mjs
 import { riverMatch } from '../core/game/river.js';
 import { step, order, spawn, alive } from '../core/game/match.js';
-import { plan, stand, ends, cover, WALLS } from '../core/game/walls.js';
+import { plan, stand, ends, cover, WALLS, COILS, WIRE } from '../core/game/walls.js';
 import { fits } from '../core/game/base.js';
 import { SPECS } from '../core/game/rules.js';
 import { makeEnemy } from '../core/game/enemy.js';
@@ -232,6 +232,56 @@ export function test(say = () => {}) {
       goesThrough(m.nav.find('vehicle', -100, -800, -100, -760, 0), [-100, -800], bags) === false,
       'vehicles drive through sandbags',
     );
+  }
+  // barbed wire: soldiers walk round a short piece and go through a long one slowly, enemy vehicles roll it flat, your
+  // own drive round it, and engineers cut the enemy's
+  for (const side of [0, 1]) {
+    const lay = (m, n) => [...Array(n).keys()].map(i => stand(m, side, 'wire', -100 + (i - (n - 1) / 2) * 4, -780, E)),
+      cross = (type, who, n) => {
+        const m = game(),
+          wire = lay(m, n),
+          u = add(m, who, type, -100, -800, -E);
+        order(m, who, { kind: 'move', ids: [u.id], x: -100, z: -760 });
+        const from = [u.x, u.z];
+        step(m);
+        const path = u.path,
+          t = run(m, 90, () => u.z > -764);
+        return { t, u, down: wire.filter(p => p.gone).length, over: goesThrough(path, from, wire) };
+      },
+      foe = 1 - side,
+      bare = cross('squad', foe, 0).t;
+    ok(!cross('squad', foe, 5).over, `side ${side}: soldiers don't walk round a short piece of wire`);
+    const long = cross('squad', foe, 40);
+    ok(long.over && !long.down, `side ${side}: soldiers don't go through a long line of wire, or it breaks under them`);
+    const lost = long.t - bare;
+    ok(lost > 2.5 && lost < 12, `side ${side}: wire holds soldiers up for ${lost.toFixed(1)} s`);
+    for (const type of ['tank', 'truck']) {
+      const flat = cross(type, foe, 40),
+        free = cross(type, foe, 0).t;
+      ok(flat.over && flat.down > 0 && flat.down < 4, `side ${side}: a ${type} rolls ${flat.down} pieces of enemy wire flat`);
+      ok(type !== 'tank' || flat.t - free < 1, `side ${side}: wire holds a tank up for ${(flat.t - free).toFixed(1)} s`);
+    }
+    const own = cross('tank', side, 5);
+    ok(!own.over && !own.down && own.t < 60, `side ${side}: a tank drives over its own wire, or never gets round it`);
+    const cut = cross('engineer', foe, 40),
+      walk = cross('engineer', foe, 0).t;
+    ok(cut.over && cut.down > 0 && cut.down < 3, `side ${side}: engineers cut ${cut.down} pieces of enemy wire on their way through`);
+    ok(cut.t - walk > WIRE.cut - 1 && cut.t - walk < WIRE.cut + 5, `side ${side}: cutting takes ${(cut.t - walk).toFixed(1)} s`);
+    // and it stops no shots
+    const m = game(),
+      squad = add(m, side, 'squad', -100, -784);
+    lay(m, 5);
+    ok(cover(m, squad, { x: -100, z: -700 }) === 1, `side ${side}: wire gives cover`);
+  }
+  // wire has a limit of its own, and a gate doesn't go into it
+  {
+    const m = game();
+    for (let i = 0; i < COILS; i++) stand(m, 0, 'wire', -300 + (i % 8) * 4, -700 + (i >> 3) * 5, E);
+    add(m, 0, 'power', -100, -830);
+    ok(plan(m, 0, 'wire', [-112, -780], [-88, -780]).why.includes('barbed wire'), 'a side can have more wire than the limit');
+    ok(plan(m, 0, 'wall', [-112, -780], [-88, -780]).n === 6, 'wire counts towards the limit of walls');
+    stand(m, 0, 'wire', -100, -780, E);
+    ok(!plan(m, 0, 'gate', [-100, -780]).replaced.length, 'a gate takes the place of wire');
   }
   // a base walled all round, gate and all, doesn't stop the computer's attack
   {

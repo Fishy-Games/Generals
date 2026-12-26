@@ -245,7 +245,7 @@ export function limits(DATA, path) {
         : null;
   if (r.length === 1) return own(FIELDS, r[0]);
   if (r[0] === 'heals' && r.length === 2) return own(HEALS, r[1]);
-  if (r[0] === 'gate' || r[0] === 'sandbags') return r.length === 2 ? own(FIELDS, r[1]) : null;
+  if (['gate', 'sandbags', 'wire'].includes(r[0])) return r.length === 2 ? own(FIELDS, r[1]) : null;
   if (r[0] === 'weapons')
     return r.length === 3
       ? r[2] === 'on' || r[2] === 'top'

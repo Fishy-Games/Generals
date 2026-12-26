@@ -3,12 +3,12 @@
 // Every line has three levels, bought one after another at a side's research centre. What a side has is in
 // m.sides[side].has, such as 'vehicles2'.
 import { UPGRADES, spec } from './rules.js';
-// armour: the kinds of armour a line makes stronger. Fences are for walls, gates, sandbags and tank traps: walls.js
+// armour: the kinds of armour a line makes stronger. Fences are for what walls.js builds
 export const LINES = {
   vehicles: { who: 'Tanks and vehicles', armour: ['heavy', 'light'] },
   infantry: { who: 'Soldiers', armour: ['foot'] },
   aircraft: { who: 'Helicopters and planes', armour: ['air'] },
-  fences: { who: 'Walls, gates, sandbags and tank traps', armour: [] },
+  fences: { who: 'Walls, gates, sandbags, wire and tank traps', armour: [] },
 };
 // what a wall is made of at each fence level, from none to all three, and which piece of the model that is. Walls that
 // stand already change with it, as armour counts at once for units that are there

@@ -439,6 +439,7 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 - **It comes after the war factory,** so it doesn't change the first minutes of a battle. All prices are in supplies, because oil is needed for tanks.
 - **The two look different on purpose.** The American one has a long gas gun that fires into a target tank, the Russian one a steel sphere for test blasts. The halls beside them have the same plan.
 - **Three fence levels, each a better fence that you can see (Decided by the owner, 2026-12-25).** Walls start as earth baskets, so nobody has to research anything to build one, and become concrete, concrete with razor wire, and thick walls with steel plates. Walls that stand already change too (Proposed). `FENCES` in `core/game/research.js` names the pieces.
+- **Barbed wire (Decided by the owner, 2026-12-26).** It holds soldiers up under fire and stops nothing else, so it never shuts anybody out for good: vehicles roll it flat, engineers cut it, and soldiers go through slowly (all Proposed). It has a coarser shape for the distance with thicker lines and a strip of dark earth, because real wire can't be seen from the command view.
 
 ## Textures on units
 

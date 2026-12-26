@@ -132,7 +132,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `duty.js`, `stance.js` | Patrol, circle and guard, and what a unit does by itself |
 | `queue.js`, `formation.js` | Orders that wait for their turn, and who stands where in a group |
 | `heal.js`, `field.js` | Medics and hospitals, and engineers who repair vehicles |
-| `walls.js`, `arcs.js` | Walls, gates, sandbags and tank traps, and the ground a building can shoot at |
+| `walls.js`, `arcs.js` | Walls, gates, sandbags, barbed wire and tank traps, and the ground a building can shoot at |
 | `loading.js` | How much of the map is in, for the bar in the menu |
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `crews.js` | Ranked crews that get out of a lost vehicle and take over another |
