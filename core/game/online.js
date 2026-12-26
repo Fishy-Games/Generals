@@ -198,6 +198,7 @@ export function connect({
     if (unheard++ >= SILENT) return gone();
     send({ k: 'ping', t: now() });
     beating = later(beat, BEAT);
+    unseen(); // with many turns in hand the server waits for this page, and no new turn comes to drive them
   }
   // the line has ended, and we did not end it
   function gone() {

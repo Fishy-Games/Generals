@@ -382,6 +382,26 @@ export async function test() {
     same([a, b], 380);
   });
 
+  // it was busy for four seconds, so the server waits for it and sends no more turns. No picture is drawn from then on
+  scene('a tab that is hidden with many turns waiting', () => {
+    const W = world(),
+      [a, b] = W.battle([0, 1]),
+      read = b.ws.onmessage,
+      waiting = [];
+    b.ws.onmessage = e => waiting.push(e);
+    b.hidden = true;
+    W.run(4000);
+    ok(holds(a, 'slow'), `the server does not wait: ${a.line.hold?.why}`);
+    b.line.advance(0.033, b.run); // its last picture
+    b.ws.onmessage = read;
+    waiting.forEach(read);
+    W.run(8000);
+    ok(!a.line.hold && b.m.tick > a.m.tick - 10 && a.m.tick > 60, `the hidden page is at ${b.m.tick} of ${a.m.tick}`);
+    b.hidden = false;
+    W.run(5000);
+    same([a, b], 100);
+  });
+
   scene('a page that does nothing', () => {
     const W = world(),
       [a, b] = W.battle([0, 1]);
