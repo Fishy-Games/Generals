@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the workshop doors open and close and the wind gauge turns. It doesn't make, rearm or repair helicopters or take damage yet.
+**Status:** the model is waiting for approval. In the viewer the workshop doors open and close, the wind gauge turns, and a ground crew loads a helicopter.
 
 ## Building
 
@@ -52,6 +52,22 @@ Both heliports have the same size, pad, health, prices and times, so neither sid
 | Own side only | Enemy helicopters can't use it | Proposed |
 | Without power | Works at half speed | Proposed |
 
+## Ground crew
+
+Three people, only for show. They can't be ordered, selected, hit or counted, and they change no time or price. All of it is **Proposed**.
+
+| When | What they do |
+|---|---|
+| A helicopter is about to land | Two push a trolley with six rockets out of the shelter and wait outside the reach of the blades. One walks to the fuel pump |
+| It stands on the pad | They push the trolley beside its right wing and take turns: lift a rocket, carry it upright, push it into the pod. The third brings the hose and fuels it on its right side |
+| It is almost ready | The hose goes back first, then the trolley. All of them are out from under the blades before it takes off |
+| The heliport is hit | They hurry back inside with the trolley and the hose, and don't come out again for that helicopter |
+| The stop is short | They still come out, and wait at the edge if there is no time to load even one rocket |
+
+- Under the blades they walk ducked. They never come near the tail rotor.
+- Helicopters that are built later need one line about their rocket pod and fuel cap before the crew comes for them. Today that is the Ka-52.
+- In the viewer: choose "Rearming".
+
 ## Damage
 
 | Rule | Value | State |
@@ -83,7 +99,7 @@ Both heliports have the same size, pad, health, prices and times, so neither sid
 
 ## Refuelling
 
-Two hose points, one on each side of the pad (Proposed). They are only for looks today.
+Two hose points, one on each side of the pad (Proposed). The ground crew uses the one on the right. The one on the left is only for looks.
 
 ## Moving parts
 
