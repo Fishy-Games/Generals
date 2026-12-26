@@ -17,6 +17,7 @@ import {
   UNPACK,
   HOSPITAL,
   VETERANS,
+  CREW,
 } from '../core/game/rules.js';
 import { ALL as RESEARCH, LINES, lineOf, role } from '../core/game/research.js';
 import { TEAMS } from '../core/game/field.js';
@@ -288,7 +289,7 @@ ${table(
         ...['tank', 'heli'].flatMap(type => [0, 1].map(side => rankName({ side, type, vet: { rank } }))),
         Math.round(rank * VETERANS.bonus * 1000) / 10 + '%',
       ]),
-    )}<p>In a battle, stripes beside the health bar show the rank: one to three, and from the fourth rank gold stripes over a bar. Select the unit to read its name. The ranks and their names are Proposed, earning them by destroying enemies is Decided. A crew that loses its vehicle loses its rank.</p>`,
+    )}<p>In a battle, stripes beside the health bar show the rank: one to three, and from the fourth rank gold stripes over a bar. Select the unit to read its name. The ranks and their names are Proposed, earning them by destroying enemies is Decided. A crew that dies with its vehicle takes its rank along.</p><h2>Crews that get out</h2><p>${now}When a vehicle or an aircraft with a ranked crew is destroyed, one man may get out. He can take over another one, which then gets his rank. That is Decided. The rest is Proposed:</p><ul><li>The chance is ${Math.round(CREW.chance * 100)}% from rank ${CREW.rank}, and ${Math.round(CREW.more * 100)}% more with each rank above it. A crew without a rank never gets out.</li><li>He has ${CREW.health} hitpoints and a pistol, and he counts as one of your ${MOST} units. He is easy to kill, so fetch him, or hunt the enemy's.</li><li><b>Crewmen take vehicles.</b> Select him and right click one of yours. He walks to it and gets in once it stands still.</li><li><b>Pilots take aircraft.</b> Right click one, or an airfield. He walks to the plane's own airfield, or to the nearest heliport for a helicopter, and the aircraft comes down there to change pilots.</li><li>The higher of the two ranks counts.</li><li>A carrier or a transport helicopter can pick him up: press <b>Load</b>. He doesn't man bunkers or other buildings.</li><li>A rifleman is drawn for him until he has a model of his own, and no parachute is drawn yet.</li></ul>`,
   },
   {
     id: 'sight',
@@ -381,6 +382,7 @@ export const GLOSSARY = [
   ['Capture', 'Taking an oil well by keeping a rifle squad beside it', 'money'],
   ['Command view', 'The view from above, where you give orders'],
   ['Counter', 'A unit that beats another kind well', 'combat'],
+  ['Crewman', 'One man who got out of a destroyed vehicle. He can take over another one', 'veterans'],
   ['Damage', "What one hit takes off a target's hitpoints", 'combat'],
   ['Damage a second', 'Damage divided by reload time. The fairest way to compare two guns', 'compare'],
   ['Decided', 'Chosen by the owner', 'states'],

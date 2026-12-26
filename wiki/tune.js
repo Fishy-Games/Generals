@@ -551,6 +551,9 @@ function gamePage() {
   )}${part(
     'Veterans',
     K.filter(k => k.startsWith('veterans')),
+  )}${part(
+    'Crews that get out',
+    K.filter(k => k.startsWith('crew')),
   )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}${part(
     'Field hospital',
     K.filter(k => k.startsWith('hospital')),

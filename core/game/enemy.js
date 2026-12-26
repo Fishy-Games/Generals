@@ -15,6 +15,7 @@ import { cover } from './airsite.js';
 import { holds } from './sniper.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { makeScouting } from './scouting.js';
+import { errands } from './crews.js';
 import { sin, cos, atan2, hypot } from '../exact.js';
 const far = (a, b) => hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
@@ -79,7 +80,9 @@ export function makeEnemy(m, side, level = 'normal') {
     if (m.over || m.tick % 5) return;
     // the attack groups of a challenge drive by themselves: challenges.js
     const mine = m.units.filter(u => u.side === side && alive(u) && !m.challenge?.raid.has(u.id)),
-      army = mine.filter(u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !spec(u).buggy && !u.in),
+      army = mine.filter(
+        u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !spec(u).buggy && !spec(u).takes && !u.in,
+      ),
       seen = m.units.filter(u => u.side !== side && alive(u) && visible(m, u, side)),
       foes = seen.filter(u => spec(u).weapons.length);
     flown ||= foes.some(f => spec(f).move === 'air');
@@ -87,6 +90,7 @@ export function makeEnemy(m, side, level = 'normal') {
       ride(mine, foes, seen);
       sky(mine, seen);
     }
+    if (m.tick % 20 === 0) for (const o of errands(m, mine, spot)) give(o);
     if (m.tick % 20 === 0) fight(mine, army, seen, foes);
     if (m.tick % 20 === 0)
       scouting.drive(
