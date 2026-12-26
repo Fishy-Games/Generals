@@ -39,6 +39,7 @@ import { makeEnemy } from './enemy.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
 import { wounded, patients } from './heal.js';
+import { drawn as sighted } from './works.js';
 import { unready, busy, share } from './drone.js';
 import { lineOf, next, role, armourLevel } from './research.js';
 import { locked, fittable, unfit } from './kit.js';
@@ -51,6 +52,7 @@ import { story } from './endchart.js';
 import { clock } from './history.js';
 import { plan } from './walls.js';
 import { makeWallView } from './wallview.js';
+import { makeLobby } from './lobby.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -82,6 +84,8 @@ let floor = stand,
   hud,
   match = null,
   think = null,
+  fighting = false, // a real battle. Not the tanks behind the menu
+  line = null, // a battle between people: online.js
   side = 0,
   chosen = new Set(),
   waiting = false,
@@ -267,7 +271,7 @@ $('levels').innerHTML = Object.entries(LEVELS)
   .map(([k, l]) => `<button role="radio" data-level="${k}">${l.name}</button>`)
   .join('');
 const paint = () => {
-  radio(all('.sides')[0], b => +b.dataset.side === set.side);
+  for (const s of all('.sides')) radio(s, b => +b.dataset.side === set.side);
   radio($('levels'), b => b.dataset.level === set.level);
   $('lnote').textContent = LEVELS[set.level].note + '.';
   $('qnote').hidden = set.length !== 'quick';
@@ -345,6 +349,8 @@ function parade() {
   match = riverMatch({ army: forces(PARADE) });
   stage?.map.parts.plants?.userData.mow?.();
   think = null;
+  fighting = false;
+  unmown.clear();
   side = set.side;
   army.bind(match);
   fx.clear();
@@ -362,22 +368,27 @@ $('start').onclick = () => {
 let seeds = 0,
   haste = 1,
   asleep = false;
-// file: a saved battle to watch instead of playing one
-function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null) {
+// file: a saved battle to watch instead of playing one. net: a battle between people, {line, side, quick}
+function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, net = null) {
   waiting = false;
+  if (line && !net) offline();
+  line = net?.line ?? null;
   shown = file;
   tape = null;
   if (file) seed = file.seed;
-  side = file ? file.side : set.side;
+  side = net ? net.side : file ? file.side : set.side;
   const level = file ? file.level : set.level;
-  retune(undefined, file ? file.quick : set.length === 'quick');
+  retune(line ? keysOnly() : undefined, net ? net.quick : file ? file.quick : set.length === 'quick');
   match = riverMatch({ seed });
   match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
+  unmown.clear();
   laying = null;
   place.hidden = true;
   tip = '';
-  think = makeEnemy(match, 1 - side, level);
+  // in a battle between people nobody is played by the computer
+  think = net || file?.both ? null : makeEnemy(match, 1 - side, level);
+  fighting = true;
   army.bind(match);
   dry = warned = held = praised = lockTold = -99;
   fx.clear();
@@ -390,7 +401,9 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null) 
   haste = 1;
   asleep = false;
   tuned();
-  tape = file ? watch(match, file) : record(match, { seed, side, level });
+  tape = file ? watch(match, file) : record(match, net ? { seed, side, both: true } : { seed, side, level });
+  // turns that arrive while the tab is hidden run the battle themselves
+  if (line) line.drive = runTurn;
   document.body.toggleAttribute('data-watch', !!file);
   $('haste').textContent = 'Speed × 1';
   for (const p of all('[data-saved]')) p.textContent = '';
@@ -407,26 +420,37 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null) 
   chosen = new Set(match.units.filter(u => u.side === side && u.type === 'centre').map(u => u.id));
   tell(file ? 'Watching a saved battle' : 'Build your base, then destroy theirs');
 }
-// stop: why a replay ends before anyone has won
-function finish(stop = '') {
+// stop: why a battle ends before anyone has won, and head: the large word over it
+function finish(stop = '', head = '') {
+  if (line) {
+    lobby.over();
+    $('paused').hidden = true;
+    sheet();
+    $('menu').style.cssText = '';
+    from = 'menu';
+  }
   const won = !stop && match.over.winner === side,
     lost = !stop && match.over.winner === 1 - side,
     e = $('end');
   e.style.backgroundImage = stop
     ? ''
     : `linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won ? 'victory' : 'defeat'}.webp)`;
-  $('eh').textContent = stop ? 'Replay over' : won ? 'Victory' : lost ? 'Defeat' : 'Draw';
+  $('eh').textContent = head || (stop ? 'Replay over' : won ? 'Victory' : lost ? 'Defeat' : 'Draw');
   $('again').textContent = shown ? 'Watch again' : 'Play again';
   for (const b of all('#end [data-save]')) b.hidden = !!shown;
   $('why').textContent = stop
     ? stop
-    : match.over.time
-      ? `Time is up. ${won ? 'You have more left standing.' : lost ? 'The enemy has more left standing.' : 'Both sides have the same left standing.'}`
-      : won
-        ? 'Every enemy building is destroyed.'
-        : lost
-          ? 'You have no buildings left.'
-          : 'Both sides fell at the same moment.';
+    : match.over.left
+      ? won
+        ? 'The enemy left.'
+        : 'You left.'
+      : match.over.time
+        ? `Time is up. ${won ? 'You have more left standing.' : lost ? 'The enemy has more left standing.' : 'Both sides have the same left standing.'}`
+        : won
+          ? 'Every enemy building is destroyed.'
+          : lost
+            ? 'You have no buildings left.'
+            : 'Both sides fell at the same moment.';
   $('stats').innerHTML = [
     ['Time', clock(match.over?.t ?? match.t)],
     ['Enemies destroyed', match.lost[1 - side]],
@@ -444,7 +468,14 @@ function finish(stop = '') {
   // both panels, or the last battle's scrolling hides the sentence
   e.firstChild.scrollTop = $('story').scrollTop = 0;
 }
+// the line to the other players is given up, and the test numbers of this browser count again
+function offline() {
+  lobby.drop();
+  line = null;
+  tuned();
+}
 const leave = () => {
+  if (line) offline();
   $('end').hidden = $('paused').hidden = true;
   from = 'menu';
   tape = shown = null;
@@ -454,7 +485,11 @@ const leave = () => {
   show('home');
   fast = 2.6;
 };
-$('again').onclick = () => begin(undefined, shown);
+$('again').onclick = () => {
+  if (!line) return begin(undefined, shown);
+  leave();
+  show('friends');
+};
 // saved battles: "Save this battle" and "Watch a battle"
 for (const b of all('[data-save]'))
   b.onclick = async () => {
@@ -486,11 +521,14 @@ $('haste').onclick = e => {
   e.currentTarget.textContent = `Speed × ${haste}`;
   e.currentTarget.blur();
 };
-$('tomenu').onclick = $('quit').onclick = leave;
+$('tomenu').onclick = leave;
+$('quit').onclick = () => (line ? lobby.quit() : leave());
 const pause = on => {
   if (mode !== 'play' || match.over) return;
   for (const p of all('[data-saved]')) p.textContent = '';
   $('paused').hidden = !on;
+  line?.pause(on); // for everybody
+  if (on) lobby.paused();
   if (on) $('resume').focus();
 };
 $('pause').onclick = () => pause(true);
@@ -499,7 +537,7 @@ $('bug').onclick = () =>
   openBugForm({
     ...set,
     side,
-    level: LEVELS[set.level].name,
+    level: line ? 'none, played with friends' : LEVELS[set.level].name,
     quick: !!match.limit,
     seed: match.seed,
     time: match.t,
@@ -546,13 +584,18 @@ const about = () => {
   const u = match && [...chosen].map(i => match.byId.get(i)).find(u => u && alive(u));
   return u ? '#/unit/' + spec(u).ids[side] : '';
 };
+// with friends only changed keys count: everybody has to fight with the same numbers
+function keysOnly() {
+  const d = draft();
+  return Object.fromEntries(Object.entries(d.on ? d.changes : {}).filter(([path]) => path.startsWith('keys/')));
+}
 // numbers changed in the panel reach the battle at once. Units keep the same share of their health
 const tuned = () => {
   const d = draft(),
-    n = d.on ? Object.keys(d.changes).length : 0,
+    n = d.on ? Object.keys(d.changes).length - (line ? Object.keys(keysOnly()).length : 0) : 0,
     was = match && new Map(match.units.map(u => [u, { health: spec(u).health, weapons: spec(u).weapons }])),
     before = numbers();
-  retune(d.on ? d.changes : {});
+  retune(line ? keysOnly() : d.on ? d.changes : {});
   // a change of only a key leaves the battle alone: a saved one would play back differently otherwise
   if (match && numbers() !== before)
     for (const u of match.units) {
@@ -562,13 +605,19 @@ const tuned = () => {
   cardKey = '';
   teach();
   $('testing').hidden = !n;
-  $('testing').textContent = n === 1 ? '1 test number' : `${n} test numbers`;
+  $('testing').textContent = line
+    ? "Test numbers don't count with friends"
+    : n === 1
+      ? '1 test number'
+      : `${n} test numbers`;
   tape?.tuned();
 };
 addEventListener('storage', e => {
   if (e.key === PLACE) tuned();
 });
 addEventListener('visibilitychange', () => {
+  // a battle between people goes on in a hidden tab. Coming back, the old shots and fires are not played all at once
+  if (line) return void (document.hidden || fx.clear());
   if (document.hidden && mode === 'play') pause(true);
 });
 
@@ -1203,6 +1252,17 @@ function promoted(u) {
   const T = spec(u);
   tell(`${T.house ? T.name[u.side] : T.role} promoted to ${rankName(u)}`);
 }
+// clears the grass where a building stands
+function mow(u) {
+  const c = Math.cos(u.turn),
+    q = Math.sin(u.turn),
+    [l, w] = spec(u).house;
+  stage.map.parts.plants?.userData.mow?.(
+    (x, z) =>
+      Math.abs((x - u.x) * c - (z - u.z) * q) < l / 2 + 3 && Math.abs((x - u.x) * q + (z - u.z) * c) < w / 2 + 3,
+  );
+}
+const unmown = new Set(); // the enemy's buildings that have not been seen yet
 function news(e) {
   const u = match.byId.get(e.id),
     s = match.sites[e.site],
@@ -1211,13 +1271,10 @@ function news(e) {
     if (e.side === side) tell(e.why, true);
   } else if (e.kind === 'placed') {
     const T = spec(u),
-      c = Math.cos(u.turn),
-      q = Math.sin(u.turn),
       [l, w] = T.house;
-    stage.map.parts.plants?.userData.mow?.(
-      (x, z) =>
-        Math.abs((x - u.x) * c - (z - u.z) * q) < l / 2 + 3 && Math.abs((x - u.x) * q + (z - u.z) * c) < w / 2 + 3,
-    );
+    // grass cut under a building that was never seen would give it away to the other player
+    if (line && !own && !visible(match, u, side)) unmown.add(u);
+    else mow(u);
     if (own || visible(match, u, side)) fx.dust(u.x, u.z, 22, l * 0.16);
   } else if (e.kind === 'built' && own && !u.piece) {
     tell(`${spec(u).name[side]} ready`);
@@ -1254,7 +1311,8 @@ function news(e) {
       fx.dust(u.x, u.z, LOW ? 6 : 14, 1.5);
     }
   } else if (e.kind === 'crash') {
-    if (own || visible(match, u, side) || true) fx.explode(army.middle(u, A).clone(), 1.5);
+    // between people a crash that can't be seen is not shown
+    if (!line || own || visible(match, u, side)) fx.explode(army.middle(u, A).clone(), 1.5);
   } else if (e.kind === 'out' && own && !spec(u).plane) {
     const T = spec(u);
     const w = T.weapons[e.weapon];
@@ -1895,6 +1953,13 @@ function travel(dt) {
 }
 
 // ---------- every picture
+// one step of a battle between people: the orders of this turn are already waiting in the match
+function runTurn() {
+  army.remember();
+  tape.step();
+  step(match);
+  hear();
+}
 let lag = 0,
   count = 0,
   lift = 0,
@@ -1902,14 +1967,18 @@ let lag = 0,
   corners = [];
 function frame(dt) {
   const { v, t } = stage;
-  if (mode === 'menu' || mode === 'load' || (mode === 'panel' && !think)) {
+  if (mode === 'menu' || mode === 'load' || (mode === 'panel' && !fighting)) {
     drift += dt;
     const p = pose();
     fast = Math.max(0, fast - dt);
     p.yaw = near(p.yaw, v.yaw);
     Object.assign(t, p);
   } else if (running()) travel(dt);
-  if (running() || mode === 'over' || (match.over && mode === 'play')) {
+  if (line) {
+    // it goes on behind the menus
+    lag = line.advance(dt, runTurn) * DT;
+    if (match.over && mode !== 'over' && (ended ||= 2.6) && (ended -= dt) <= 0) finish();
+  } else if (running() || mode === 'over' || (match.over && mode === 'play')) {
     lag = Math.min(0.35 * haste, lag + dt * haste);
     while (lag >= DT) {
       lag -= DT;
@@ -1928,6 +1997,7 @@ function frame(dt) {
     if (ended && mode === 'play' && (ended -= dt) <= 0) finish();
   }
   const live = mode === 'play' || mode === 'over';
+  if (count % 8 === 0) for (const u of unmown) if (sighted(match, u, side)) (unmown.delete(u), mow(u));
   if (count % 8 === 0)
     stage.map.parts.sites?.userData.show(
       match.sites.map(s => ({ left: s.left / (s.full || 1), flag: mode === 'menu' ? s.side : s.flag[side] })),
@@ -1946,18 +2016,18 @@ function frame(dt) {
     stage.camera.updateMatrixWorld();
     const moved = army.update(
       stage.camera,
-      running() || mode !== 'play' ? dt : 0,
-      think ? lag / DT : 1,
-      think ? side : set.side,
+      line || running() || mode !== 'play' ? dt : 0,
+      fighting ? lag / DT : 1,
+      fighting ? side : set.side,
     );
-    const walls = wallView(match, think ? side : set.side, laying && live ? laying.pieces : null, dt, stage.camera);
+    const walls = wallView(match, fighting ? side : set.side, laying && live ? laying.pieces : null, dt, stage.camera);
     // a phone redraws shadows on every third frame only, so a move is remembered until then
     stale ||= moved || walls;
     if (stale && (!LOW || count % 3 === 0)) {
       stage.redraw();
       stale = false;
     }
-    if ($('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height, match, army);
+    if (line || $('paused').hidden) fx.update(dt, stage.camera, stage.r.domElement.height, match, army);
     count++;
     if (live) {
       if (mouse.on && !mouse.box && count % 4 === 0) {
@@ -2016,6 +2086,21 @@ function frame(dt) {
   }
 }
 
+let loaded;
+const ready = new Promise(r => (loaded = r));
+const lobby = makeLobby({
+  ready,
+  show,
+  choice: () => ({ seat: set.side, quick: set.length === 'quick' }),
+  begin: net => {
+    begin(net.seed, null, net);
+    return match;
+  },
+  match: () => match,
+  finish,
+  leave,
+});
+
 async function boot() {
   let n = 0;
   const bar = $('load').querySelector('b'),
@@ -2057,27 +2142,35 @@ async function boot() {
     clearInterval(every);
     up(1);
     if (waiting) begin(undefined, waiting === true ? null : waiting);
+    loaded();
     window.ready = 1;
   });
   // for tests, and for the tuning panel while it lies over a battle. who: 0 is the player's side, 1 the enemy
+  // between people the testing tools do nothing, and the page hands out neither the match nor orders: the fog is only
+  // drawing. The play test on this computer may, with ?line=
+  const closed = () => !!line && !(['localhost', '127.0.0.1'].includes(location.hostname) && Q.has('line'));
   const test = {
-    on: () => mode === 'play' && !match.over && !shown,
+    on: () => mode === 'play' && !match.over && !shown && !line,
     speed(n) {
+      if (line) return 'Not in a battle with friends';
       haste = n;
       return `Speed × ${n}`;
     },
     money(who, n, oil = 0) {
+      if (line) return 'Not in a battle with friends';
       tape.spoil('Test tools were used in this battle');
       const S = match.sides[who ? 1 - side : side];
       S.money += n;
       S.oil += oil;
     },
     sleep() {
+      if (line) return 'Not in a battle with friends';
       tape.spoil('Test tools were used in this battle');
       asleep = !asleep;
       return asleep ? 'The enemy player does nothing now' : 'The enemy player is awake';
     },
     add(type, who, n) {
+      if (line) return 'Not in a battle with friends';
       const s = who ? 1 - side : side,
         t = stage.t,
         T = SPECS[s][type],
@@ -2111,10 +2204,10 @@ async function boot() {
     frame,
     begin,
     get match() {
-      return match;
+      return closed() ? null : match;
     },
     get tape() {
-      return tape;
+      return closed() ? null : tape;
     },
     get mode() {
       return mode;
@@ -2122,7 +2215,7 @@ async function boot() {
     select: ids => {
       chosen = new Set(ids);
     },
-    order: o => order(match, side, o),
+    order: o => closed() || order(match, side, o),
     chosen: () => [...chosen],
     project: u => {
       const l = army.look(u);
