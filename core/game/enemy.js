@@ -78,7 +78,8 @@ export function makeEnemy(m, side, level = 'normal') {
   };
   return function think() {
     if (m.over || m.tick % 5) return;
-    const mine = m.units.filter(u => u.side === side && alive(u)),
+    // the attack groups of a challenge drive by themselves: challenges.js
+    const mine = m.units.filter(u => u.side === side && alive(u) && !m.challenge?.raid.has(u.id)),
       army = mine.filter(
         u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !spec(u).buggy && !spec(u).takes && !u.in,
       ),
