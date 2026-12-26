@@ -113,3 +113,12 @@ dl{display:grid;grid-template-columns:auto auto;gap:4px 28px;justify-content:sta
 /* beside the heading where the height is short, so that the choice of side still fits */
 @media(max-height:840px) and (min-width:701px){#setup{position:relative}#setup h2{font-size:34px}#fresh{position:absolute;right:0;top:-8px;margin:0!important;white-space:nowrap;font-size:0;max-width:none}#fresh button{font-size:18px}}
 .two{display:flex;flex-wrap:wrap;column-gap:32px}
+/* the player's groups: above the small map, and on a phone in the gap beside it */
+#teams{position:absolute;left:var(--l);bottom:calc(var(--b) + 212px);width:200px;display:flex;flex-wrap:wrap-reverse;gap:5px}#teams[hidden]{display:none}
+#teams button{position:relative;width:63px;height:48px;border-radius:4px;overflow:hidden;background:var(--panel);touch-action:manipulation;-webkit-touch-callout:none;user-select:none;padding:0}#teams img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72;pointer-events:none}#teams button:hover img{opacity:1}
+#teams b,#teams span{position:absolute;top:0;padding:0 6px 1px;font-size:18px;font-weight:600;line-height:1.15;background:#17130ed9}#teams b{left:0;color:var(--sand);border-radius:0 0 4px 0}#teams span{right:0;font-size:15px;border-radius:0 0 0 4px}
+#teams u{position:absolute;left:0;right:0;bottom:0;height:4px;background:#17130e}#teams i{display:block;height:100%;background:#9ccb6b}#teams [aria-pressed=true]{box-shadow:0 0 0 2px var(--sand)}
+@media(max-width:1000px){#teams{bottom:calc(var(--b) + 168px);width:156px}#teams button{width:48px;height:44px}}
+@media(max-width:700px),(max-height:480px){#teams{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px;pointer-events:auto}#teams::-webkit-scrollbar{display:none}#teams button{flex:none}}
+@media(max-width:700px){#teams{left:calc(var(--l) + 130px);right:var(--r);width:auto;bottom:calc(var(--b) + 76px)}}
+body[data-watch] #teams{display:none}

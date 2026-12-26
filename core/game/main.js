@@ -32,6 +32,7 @@ import { siteWords } from './airsite.js';
 import { STANCES, stanceOf, stands } from './stance.js';
 import { riders, carries, boarders } from './cabin.js';
 import { enters, houseAt } from './houses.js';
+import { makeTeams, join, free, same } from './teams.js';
 import { choice } from './crews.js';
 import { based, onGround, BIG } from './planes.js';
 import { SMALL, LARGE, STOPS } from './duty.js';
@@ -298,7 +299,11 @@ const HOW = () => [
     `Click the airfield, then a plane. It takes off when you give it an order. ${cap('home')} calls it back`,
     'Tap the airfield, then a plane. It takes off when you give it an order. Return calls it back',
   ],
-  ['Save a group', 'Ctrl and 1 to 9. Press the number to get it back', ''],
+  [
+    'Groups',
+    'Ctrl and 1 to 9 saves what is selected. The number selects it again, and pressed twice goes there. Shift and the number adds to it',
+    'Select units and tap New group. Tap its button to select it again, and once more to go there. Hold it to save other units, or the same ones to remove the group',
+  ],
   ['Pause', 'Escape', 'The two bars, top left'],
   ['Look something up', `${cap('wiki')} opens the wiki over the battle`, 'Pause, then Wiki'],
 ];
@@ -832,10 +837,13 @@ function cards() {
     beds = one?.type === 'hospital' ? patients(match, one) : [],
     welded = us.some(u => alive(u) && match.t - u.patched < 1),
     lamed = us.filter(u => alive(u) && u.lamed).length;
+  showTeams();
   const live = us.filter(u => alive(u) && !(u.in && !spec(u).plane)),
+    team = mine(),
     can = {
       fight: live.some(u => spec(u).weapons.length && spec(u).move),
       load: live.some(u => spec(u).move === 'soldier'),
+      team: team.length > 1 && free(groups, living) > 0 && !groups.some(g => g && same(g.filter(living), team)),
       unload: live.some(u => u.riders?.length),
       home: live.some(u => spec(u).plane && !onGround(u)),
       retreat: live.some(u => u.pinned),
@@ -1067,6 +1075,7 @@ function cards() {
     );
   if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
   if (can.group) act(`Formation: ${SHAPES[shape]}`, 'Change how a group moves: free, line, column or wedge', 'shape');
+  if (can.team) act('New group', 'Give these units a button and a number of their own', 'group');
   if (can.group || can.go) {
     if (touch) {
       act('More orders', 'Orders wait for the one before them', 'more', 1);
@@ -1975,7 +1984,49 @@ const STANCE = {
 };
 // the stance asked for last. An order takes a moment to come back, so a second press counts on from here
 let mood = null;
+// ---------- groups: teams.js
+function store(n, ids = mine()) {
+  if (ids.length) groups[n] = ids;
+  tell(ids.length ? `Group ${n} saved` : 'Select the units for the group first', !ids.length);
+}
+function enlist(n) {
+  const ids = mine();
+  if (!ids.length) return tell('Select the units for the group first', true);
+  const more = join(groups, n, ids);
+  tell(more ? `${more} more in group ${n}` : `They are in group ${n} already`);
+}
+function recall(n) {
+  if (!groups[n]) return;
+  const all = groups[n].map(i => match.byId.get(i)).filter(alive),
+    us = all.filter(u => !u.in || spec(u).plane); // the others ride in something, or stand in a bunker
+  if (!us.length) return tell(all.length ? `Group ${n} is inside something` : `Nobody is left of group ${n}`, true);
+  if (us.length === chosen.size && us.every(u => chosen.has(u.id))) {
+    stage.t.x = us[0].x;
+    stage.t.z = us[0].z;
+  }
+  chosen = new Set(us.map(u => u.id));
+}
+const living = i => {
+  const u = match.byId.get(i);
+  return alive(u) && u.side === side ? u : null;
+};
+const showTeams = makeTeams($('teams'), groups, {
+  living,
+  face: u => ({ src: `assets/ui/${pic(spec(u))}.webp`, name: spec(u).name[side] }),
+  health: u => u.health / spec(u).health,
+  pick: recall,
+  store,
+  drop(n) {
+    groups[n] = undefined;
+    tell(`Group ${n} is gone`);
+  },
+  chosen: () => mine(),
+});
 const command = {
+  group() {
+    const n = free(groups, living);
+    if (n) store(n);
+  },
   build() {
     const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer' && !u.in),
       u = all.find(u => u.order.kind === 'idle') || all[0];
@@ -2368,26 +2419,17 @@ function hands(cv) {
     if (!$('sheet').hidden) return;
     if (!running() || e.altKey || e.metaKey) return;
     const k = keyOf(e);
+    // Shift and a number: these come to the group as well
+    if (e.shiftKey && /^Digit[1-9]$/.test(e.code)) {
+      e.preventDefault();
+      if (!e.repeat) enlist(+e.code[5]);
+      return;
+    }
     if (/^[1-9]$/.test(k)) {
       e.preventDefault();
       if (e.repeat) return;
-      if (e.ctrlKey) {
-        const ids = mine();
-        if (ids.length) groups[k] = ids;
-        tell(ids.length ? `Group ${k} saved` : 'Select the units for the group first', !ids.length);
-      } else if (groups[k]) {
-        const all = groups[k].map(i => match.byId.get(i)).filter(alive),
-          us = all.filter(u => !u.in || spec(u).plane); // the others ride in something, or stand in a bunker
-        if (!us.length) {
-          tell(all.length ? `Group ${k} is inside something` : `Nobody is left of group ${k}`, true);
-          return;
-        }
-        if (us.length === chosen.size && us.every(u => chosen.has(u.id))) {
-          T().x = us[0].x;
-          T().z = us[0].z;
-        }
-        chosen = new Set(us.map(u => u.id));
-      }
+      if (e.ctrlKey) store(k);
+      else recall(k);
       return;
     }
     if (e.ctrlKey) return;
