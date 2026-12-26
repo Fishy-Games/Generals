@@ -242,7 +242,7 @@ function land(m, f, a, b, k, t) {
     const z = part(t, f.by, f.w, m.random()),
       // your own wall stops your shot, and is none the worse for it
       mine = spec(t).piece && t.side === f.side,
-      hurt = mine ? 0 : harm(f.by, f.w, t) * f.load * (z ? z.times : 1) * through(m, t) * cover(m, t, f.by);
+      hurt = mine ? 0 : harm(f.by, f.w, t) * f.load * (z ? z.times : 1) * through(m, t) * cover(m, t, f.by, f.w);
     e.hit = t.id;
     e.hurt = hurt;
     e.zone = z?.where;

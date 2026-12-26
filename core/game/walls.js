@@ -1,4 +1,4 @@
-// Walls, gates, sandbags, barbed wire and tank traps: pieces drawn in a line, which stand in the way. Only numbers, no drawing.
+// Walls, gates, sandbags, barbed wire, trenches and tank traps: pieces drawn in a line, which stand in the way. Only numbers, no drawing.
 // A piece is light: it is in m.walls and m.byId but not in m.units, so no step looks through every piece for every unit.
 // It looks enough like a building that selling, repairing and attacking it work the same way.
 import { TYPES, SPECS, spec, MONEY, DT } from './rules.js';
@@ -13,6 +13,12 @@ export const COILS = 40; // the same for barbed wire. Proposed
 export const WIRE = { slow: 0.2, near: 1.5, cut: 6, round: 45 }; // Proposed. slow: how fast soldiers and wheels are in it,
 // as a share of their speed. near: metres from the wire that count as in it. cut: seconds one team of engineers needs.
 // round: metres soldiers walk further rather than go through
+export const DUGS = 20; // the same for trenches. Proposed
+// Proposed. near: metres from the middle of a trench that count as inside. cover: how much of a hit gets through to the
+// soldiers in it. pins: how many times longer a machine gun needs to pin them down. tracks: how fast tracked vehicles
+// cross, as a share of their speed. Wheels are as slow as in wire. snap: metres from a trench at which an order sends
+// soldiers into it
+export const DUG = { near: 1.8, cover: 0.4, pins: 2, tracks: 0.5, snap: 4 };
 export const NEAR = 60; // metres from one of your own buildings in which you can build them. Proposed
 const SNAP = 4; // metres: a line that starts or ends this near the end of one of your pieces joins on to it
 const OPEN = 8000; // squares: ground that joins up with this many others isn't shut in
@@ -22,10 +28,15 @@ const GIVE = 3.6; // metres of wall beside a gate that route-finding may cut int
 
 const standing = p => !p.gone && p.health > 0;
 const mine = (m, side) => m.walls.filter(p => p.side === side && standing(p));
-// tank traps and wire have limits of their own, and no gate goes into them
-const kind = type => (type === 'traps' || type === 'wire' ? type : 'wall'),
-  MOST = { wall: WALLS, traps: FIELDS, wire: COILS },
-  LIMIT = { wall: 'pieces of wall', traps: 'tank trap fields', wire: 'pieces of barbed wire' };
+// tank traps, wire and trenches have limits of their own, and no gate goes into them
+const kind = type => (['traps', 'wire', 'trench'].includes(type) ? type : 'wall'),
+  MOST = { wall: WALLS, traps: FIELDS, wire: COILS, trench: DUGS },
+  LIMIT = {
+    wall: 'pieces of wall',
+    traps: 'tank trap fields',
+    wire: 'pieces of barbed wire',
+    trench: 'pieces of trench',
+  };
 export const ends = p => {
   const dx = (sin(p.turn) * p.len) / 2,
     dz = (cos(p.turn) * p.len) / 2;
@@ -154,21 +165,26 @@ function fence(m) {
     },
     mark,
     gates: false,
-    wires: 0,
+    wires: 0, // how many pieces there are that slow somebody down: wire and trenches
     round: WIRE.round,
-    // is there wire on the way from a to b that these soldiers would rather walk round? cutter: engineers, who cut the enemy's
-    snags(side, ax, az, bx, bz, cutter) {
+    // is there something on the way from a to b that they would rather go round? Wire for soldiers, a trench for vehicles.
+    // cutter: engineers, who cut the enemy's wire
+    snags(who, side, ax, az, bx, bz, cutter) {
       const r = WIRE.near;
       for (let j = block(min(az, bz) - r); j <= block(max(az, bz) + r); j++)
         for (let i = block(min(ax, bx) - r); i <= block(max(ax, bx) + r); i++)
           for (const p of blocks.get(j * 1024 + i) || [])
-            if (spec(p).barbed && !(cutter && p.side !== side) && apart(ax, az, bx, bz, p.ends) < 0.3) return true;
+            if (
+              (who === 'soldier' ? spec(p).barbed && !(cutter && p.side !== side) : spec(p).dug) &&
+              apart(ax, az, bx, bz, p.ends) < 0.3
+            )
+              return true;
       return false;
     },
-    // the pieces of wire this place is in
-    caught(x, z) {
+    // the pieces of wire (what: 'barbed') or trench ('dug') this place is in
+    caught(x, z, what, r) {
       return (blocks.get(block(z) * 1024 + block(x)) || []).filter(
-        p => spec(p).barbed && standing(p) && done(p) && toSegment(x, z, ...p.ends) < WIRE.near,
+        p => spec(p)[what] && standing(p) && done(p) && toSegment(x, z, ...p.ends) < r,
       );
     },
     // is a piece within r of the way from a to b, for this kind of unit of this side?
@@ -189,7 +205,8 @@ function fence(m) {
 }
 function blocksWay(p, who, side, ax, az, bx, bz, r) {
   const T = spec(p);
-  if ((T.soft && who === 'soldier') || (T.door && p.side === side) || (T.barbed && p.side !== side)) return false;
+  if ((T.soft && who === 'soldier') || (T.door && p.side === side) || (T.barbed && p.side !== side) || T.dug)
+    return false;
   const R = r > 0 ? r + T.house[0] / 2 : 0,
     far = R + p.len / 2 + 0.1;
   if (p.x + far < min(ax, bx) || p.x - far > max(ax, bx) || p.z + far < min(az, bz) || p.z - far > max(az, bz))
@@ -216,7 +233,7 @@ export function fortify(m) {
 function settle(m, redo = () => m.nav.relabel()) {
   const gates = m.walls.filter(p => !p.gone && spec(p).door);
   m.fence.gates = gates.length > 0;
-  m.fence.wires = m.walls.filter(p => !p.gone && spec(p).barbed).length;
+  m.fence.wires = m.walls.filter(p => !p.gone && (spec(p).barbed || spec(p).dug)).length;
   for (const p of m.walls) {
     if (spec(p).door) continue;
     const at = (x, z) => gates.some(g => g.side === p.side && toSegment(x, z, ...g.ends) < 1.2);
@@ -510,7 +527,7 @@ export function fences(m) {
   if (broke.length) {
     // ground only opens up when a piece goes, so only the ground round it needs another look. Not so for a gate,
     // which also changes how the walls beside it stand
-    if (broke.some(p => spec(p).door || spec(p).barbed)) settle(m);
+    if (broke.some(p => spec(p).door || spec(p).barbed || spec(p).dug)) settle(m);
     else m.nav.mend(broke.map(p => [p.x, p.z, p.len / 2 + 6]));
     // whoever was held up at a wall looks for the way again, whichever piece it was
     for (const u of m.units) if (u.breach) again(m, u);
@@ -536,7 +553,9 @@ export function fences(m) {
 export function snag(m, u) {
   if (!m.fence.wires) return 1;
   const T = spec(u),
-    wires = m.fence.caught(u.x, u.z);
+    wires = m.fence.caught(u.x, u.z, 'barbed', WIRE.near);
+  if (T.move === 'vehicle' && m.fence.caught(u.x, u.z, 'dug', DUG.near).length)
+    return T.tracked ? DUG.tracks : WIRE.slow;
   if (!wires.length) return 1;
   if (T.move === 'vehicle') {
     for (const p of wires) if (p.side !== u.side) wreck(m, p, Infinity, u.id);
@@ -556,6 +575,32 @@ export function snag(m, u) {
   }
   return WIRE.slow;
 }
+// ---------- trenches. The piece a squad on foot is in, of whichever side
+export const trench = (m, u) =>
+  m.fence.wires && spec(u).move === 'soldier' && !u.in ? m.fence.caught(u.x, u.z, 'dug', DUG.near)[0] : undefined;
+// how much of a blast at x, z gets through to a squad: one that goes off in a trench hurts those inside in full
+export const shelter = (m, t, x, z) => (trench(m, t) && !m.fence.caught(x, z, 'dug', DUG.near).length ? DUG.cover : 1);
+// a squad that is sent to a trench goes into it, each to a piece of its own and looking out. list: what formation.js worked out
+export function digIn(m, side, to, list) {
+  if (!m.fence.wires) return;
+  const known = m.walls.filter(p => spec(p).dug && standing(p) && done(p) && (p.side === side || p.seen[side] > 0));
+  if (!known.some(p => toSegment(...to, ...p.ends) < DUG.snap)) return;
+  // squads push each other apart, so two of them need this many metres
+  const us = new Set(list.map(q => q.u)),
+    room = 5.5,
+    held = m.units.filter(u => !us.has(u) && alive(u) && !u.path && trench(m, u)).map(u => [u.x, u.z]),
+    near = known
+      .map(p => [p, hypot(p.x - to[0], p.z - to[1])])
+      .filter(q => q[1] < 40)
+      .sort((a, b) => a[1] - b[1] || a[0].id - b[0].id);
+  for (const q of list) {
+    if (spec(q.u).move !== 'soldier') continue;
+    const free = near.find(([p]) => !held.some(h => hypot(h[0] - p.x, h[1] - p.z) < room));
+    if (!free) return;
+    [q.x, q.z, q.face] = [free[0].x, free[0].z, free[0].turn];
+    held.push([q.x, q.z]);
+  }
+}
 // is there an enemy piece between the two places, that this kind of unit can't get past?
 const between = (m, side, who, [ax, az], [bx, bz], near = 3) =>
   m.walls.filter(
@@ -563,6 +608,7 @@ const between = (m, side, who, [ax, az], [bx, bz], near = 3) =>
       standing(p) &&
       p.side !== side &&
       !spec(p).barbed &&
+      !spec(p).dug &&
       !(spec(p).soft && who === 'soldier') &&
       apart(ax, az, bx, bz, p.ends) <= near,
   );
@@ -648,13 +694,16 @@ export function strike(m, f, a, b, guided) {
   }
   return [first, at];
 }
-// how much of a hit gets through to a soldier who has sandbags or a tank trap between him and the shooter
-export function cover(m, t, by) {
+// how much of a hit gets through to a soldier who has sandbags or a tank trap between him and the shooter, or who is in
+// a trench. That doesn't help against what comes from above
+export function cover(m, t, by, w) {
   if (!m.walls.length || spec(t).move !== 'soldier') return 1;
+  const low = !(by.type && spec(by).move === 'air') && !w?.top && w?.kind !== 'grenade' && w?.kind !== 'charge',
+    dug = low && trench(m, t) ? DUG.cover : 1;
   const d = hypot(by.x - t.x, by.z - t.z) || 1,
     x = t.x + ((by.x - t.x) / d) * 5,
     z = t.z + ((by.z - t.z) / d) * 5;
-  let k = 1;
+  let k = dug;
   for (const p of m.walls)
     if (standing(p) && spec(p).cover && apart(t.x, t.z, x, z, p.ends) === 0) k = min(k, spec(p).cover);
   return k;

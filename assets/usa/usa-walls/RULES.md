@@ -16,6 +16,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | `earth_straight` | 4 m | 2.75 m | Earth-filled wire baskets, two high. The same rules as a wall |
 | `sandbag_straight` | 4 m | 1.1 m | Sandbag line to shoot over |
 | `wire_straight` | 4 m | 1.4 m | Barbed wire on the ground, three coils on steel pickets |
+| `trench_straight` | 4 m | 1.3 m | Two banks of earth held up by planks, 1.5 m apart, with sandbags along the front and boards on the floor |
 | `gate` | 8 m | 3.5 m | Double steel gate with its posts |
 
 - Pieces are placed end to end on a line. Each is centred on its middle, runs along z and has its outside facing +x. The two ends touch the next piece exactly, with no gap.
@@ -45,6 +46,12 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Your own vehicles and wire | They drive round it, so leave a gap | Proposed |
 | Enemy engineers and wire | They stop and cut it in 6 seconds. That opens the way for everyone | Proposed |
 | Shots and wire | It stops none and gives no cover | Proposed |
+| Trenches | Engineers dig them in a line, and soldiers fight from inside | Decided |
+| How they look | Two banks of earth, because the ground of the map can't be dug into | Proposed |
+| Getting in | Send soldiers to a trench and each squad takes its own stretch, looking out. Any order gets them out again. Either side can use it | Proposed |
+| Soldiers in a trench | Fire from the ground does 40% of its damage, from any side. A machine gun needs twice as long to pin them down | Proposed |
+| What beats it | Aircraft, grenades and missiles that come down from above do full damage | Proposed |
+| Vehicles and trenches | They drive up to 45 m further to go round. Otherwise tracks cross at half speed and wheels at a fifth | Proposed |
 | Gate | Opens by itself for the owner's units within about 10 m, in 1.5 seconds, and closes behind them. It stays shut for the enemy. A vehicle lines up and drives through the middle | Proposed |
 | Width of the gate | 5.7 m when open, enough for any tank | Proposed |
 | How far a player can build | At most 40 pieces, only within 60 m of the player's own buildings | Proposed |
@@ -63,6 +70,7 @@ Both sides have the same health, prices and times.
 | Gate | 300 | 12 seconds | 600, 6 tank shots | Proposed |
 | Sandbags, 4 m | 50 | 4 seconds | 200 | Proposed |
 | Barbed wire, 4 m | 10 | 3 seconds | 60, at most 40 pieces a side | Proposed |
+| Trench, 4 m | 20 | 15 seconds | 400, at most 20 pieces a side | Proposed |
 
 | Rule | Value | State |
 |---|---|---|
