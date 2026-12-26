@@ -2,7 +2,22 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Black Hawk.
 
-**Status:** the model is approved. In the viewer the rotors turn and you can look round from the pilot's seat. A squad climbs in and out. It doesn't fly or fire yet.
+**Status:** the model is approved. In the battle it flies a squad. In the viewer the rotors turn and you can look round from the pilot's seat. A squad climbs in and out. It doesn't rappel or fire yet.
+
+## In the battle now
+
+The heliport makes it, and it carries a squad. The numbers are in `core/game/data.js`.
+
+| Rule | Value | State |
+|---|---|---|
+| Price and time | $600 and 600 oil, 35 seconds | Proposed |
+| Health, speed, height | 500, 33 m/s, 34 m | Proposed |
+| Seats | 5: one squad of 5. Every kind of soldier that goes into a carrier | Proposed |
+| Getting in and out | It lands, the squad walks in or out at the left door, and it takes off again | Proposed |
+| Ground it lands on | Flat and open for 9 m each way: no house, tree, wall, wreck, river bed or other unit. It looks up to 60 m around the place | Proposed |
+| Shot down in the air | Everyone inside is lost | Proposed |
+| Destroyed on the ground | The soldiers inside climb out badly hurt, as from a carrier | Proposed |
+| Weapons | None yet. The door guns do not fire in the battle | Proposed |
 
 ## Unit
 

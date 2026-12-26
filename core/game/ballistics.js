@@ -6,25 +6,47 @@
 // the ranges are shorter than real ones. That way a real velocity still gives a curve you can see
 // A missile steers itself to its target and burns out at the end of its range. A rocket doesn't: it flies and drops like
 // a shell. A bomb just falls
-import { spec, HIT, DT } from './rules.js';
+import { spec, HIT, DT, PIN } from './rules.js';
 import { alive, out, men, wreck } from './match.js';
 import { part, skin } from './zones.js';
 import { through } from './research.js';
+import { pinning, suppress } from './pin.js';
+import { spill } from './works.js';
+import { open, burst } from './buggy.js';
+import { lame } from './tracks.js';
+import { strike, cover } from './walls.js';
 const { hypot, cos, sin, min, max, floor, PI } = Math;
-const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20 }; // the most a barrel is raised, in degrees
+const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20, grenade: 17 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
 const FALL = 9.8;
 const CLOSE = 12; // metres from where a shot starts and ends in which a house or a rise in the ground doesn't stop it
 // what one hit takes off a target. A spy drone flies too high for guns: missiles reach it, and so do vehicles with a radar
-export const harm = (u, w, t) => (spec(t).spy && w.kind !== 'missile' && !spec(u).radar ? 0 : w.damage[skin(t)] || 0);
+export const harm = (u, w, t) => {
+  if (spec(t).spy && w.kind !== 'missile' && !spec(u).radar) return 0;
+  if (spec(t).piece) return chip(w);
+  // an air defence site destroys a helicopter outright, but takes only so much off a plane
+  return skin(t) === 'air' && spec(t).plane && spec(u).planeDamage
+    ? spec(u).planeDamage
+    : open(w, spec(t)) || w.damage[skin(t)] || 0;
+};
+// a piece of wall: bullets hardly mark it, but anything that hurts soldiers takes something, so nobody is held up for
+// ever. Proposed
+const chip = w => (w.kind !== 'bullet' && w.damage.house) || (w.damage.foot ? 2 : 0);
 export const guided = w => w.kind === 'missile';
 export const pull = w => (w.velocity ** 2 * sin((2 * (RAISE[w.kind] || 5) * PI) / 180)) / w.range;
-// metres from a unit to what it shoots at: the near side of a building
-export const away = (u, t) => max(0, hypot(t.x - u.x, t.z - u.z) - (spec(t).house ? spec(t).radius : 0));
+// metres from a unit to what it shoots at: the near side of a building. Soldiers in a building, and its gun, also measure
+// from its near wall (u.post: the building they are in), so whatever can shoot at them can be shot back at
+export const away = (u, t) => {
+  const a = u.post || u;
+  return max(
+    0,
+    hypot(t.x - a.x, t.z - a.z) - (spec(t).house ? spec(t).radius : 0) - (spec(a).garrison ? spec(a).radius : 0),
+  );
+};
 const air = u => spec(u).move === 'air',
-  tallness = u => (spec(u).house ? 7 : air(u) ? 3 : spec(u).move === 'soldier' ? 1.8 : 2.8),
+  tallness = u => spec(u).tall || (spec(u).house ? 7 : air(u) ? 3 : spec(u).move === 'soldier' ? 1.8 : 2.8),
   foot = (m, u) => m.height(u.x, u.z) + (air(u) ? u.alt : 0),
-  muzzle = u => (spec(u).house ? 7 : air(u) ? 1 : spec(u).move === 'soldier' ? 1.5 : 2.2);
+  muzzle = u => u.up ?? spec(u).up ?? (spec(u).house ? 7 : air(u) ? 1 : spec(u).move === 'soldier' ? 1.5 : 2.2);
 // how likely a shot is to be aimed well. It falls off over the second half of the range
 export const aim = (w, t, d) =>
   spec(t).house
@@ -35,9 +57,9 @@ export const aim = (w, t, d) =>
 export function launch(m, u, t, i, some, wait) {
   const w = spec(u).weapons[i],
     d = away(u, t),
-    short = d > w.range,
+    short = d > w.range * (u.reach || 1),
     y0 = foot(m, u) + muzzle(u),
-    well = m.random() < aim(w, t, d);
+    well = m.random() < aim(w, t, d) * (w.shaky && u.speed > w.shaky ? w.shake : 1);
   // where the target will be when the shot gets there
   const time = wait || max(DT / 2, d / w.velocity),
     // a plane keeps its list of taxi pieces in way (planes.js), and rolls some of them tail first
@@ -69,7 +91,7 @@ export function launch(m, u, t, i, some, wait) {
   const D = hypot(x - u.x, z - u.z),
     T = wait || max(DT / 2, D / w.velocity),
     g = wait ? FALL : guided(w) ? 0 : pull(w),
-    full = w.kind === 'bullet' ? men(u) / (spec(u).men || 1) : 1;
+    full = w.kind === 'bullet' ? min(men(u), u.hands ?? Infinity) / (spec(u).men || 1) : 1;
   const f = {
     id: (m.shots = (m.shots || 0) + 1),
     from: u.id,
@@ -78,6 +100,7 @@ export function launch(m, u, t, i, some, wait) {
     // the shooter as it was: it may have moved, or died, by the time the shot lands
     by: { side: u.side, type: u.type, x: u.x, z: u.z, alt: u.alt },
     w,
+    pins: pinning(u, w),
     load: full * some,
     hurt: well && !short ? harm(u, w, t) * full * some * through(m, t) : 0,
     born: m.t,
@@ -128,6 +151,13 @@ function steer(m, f) {
   }
   return d;
 }
+// an airfield covers much open ground. Neither it, for a shot at a hangar or a plane on it, nor a hangar, for a shot
+// at a plane based there, takes a shot that is meant for something else
+function covers(m, t, id) {
+  const v = m.byId.get(id),
+    home = v && (v.field || (spec(v).plane && v.home));
+  return !!home && (t.id === home || (t.field === home && !v.field));
+}
 // the first enemy that the piece of flight from a to b goes through. Soldiers don't stop a shell on its way to
 // something else, and a missile only goes for its own target
 function struck(m, f, a, b) {
@@ -139,8 +169,10 @@ function struck(m, f, a, b) {
   for (const t of m.units) {
     if (t.side === f.side || !out(t)) continue;
     const mine = t.id === f.to;
-    if (!mine && (guided(f.w) || (spec(t).move === 'soldier' && ['shell', 'rocket'].includes(f.w.kind)))) continue;
+    if (!mine && (guided(f.w) || (spec(t).move === 'soldier' && (['shell', 'rocket'].includes(f.w.kind) || f.w.blast))))
+      continue;
     if (mine && !f.well && !f.short) continue; // aimed badly
+    if (!mine && covers(m, t, f.to)) continue;
     const T = spec(t),
       r = T.house ? (mine ? T.radius : min(...T.house) / 2) : T.radius * (mine ? 1 : 0.75);
     if (
@@ -187,9 +219,11 @@ export function flight(m) {
     f.y += f.vy * dt - (f.g * dt * dt) / 2;
     f.z += f.vz * dt;
     f.vy -= f.g * dt;
-    const b = [f.x, f.y, f.z],
-      [t, at] = struck(m, f, a, b),
-      wall = blocked(m, f, a, b),
+    const b = [f.x, f.y, f.z];
+    let [t, at] = struck(m, f, a, b);
+    const [piece, k] = m.walls.length ? strike(m, f, a, b, guided(f.w)) : [null, 2];
+    if (k < at) [t, at] = [piece, k];
+    const wall = blocked(m, f, a, b),
       age = m.t - f.born;
     if (t && at <= wall) land(m, f, a, b, at, t);
     else if (wall <= 1) land(m, f, a, b, wall, null);
@@ -205,20 +239,27 @@ function land(m, f, a, b, k, t) {
     e = { kind: 'land', id: f.id, shot: f.w.kind, by: f.from, x: at(0), y: at(1), z: at(2), short: f.short };
   if (t) {
     const z = part(t, f.by, f.w, m.random()),
-      hurt = harm(f.by, f.w, t) * f.load * (z ? z.times : 1) * through(m, t);
+      // your own wall stops your shot, and is none the worse for it
+      mine = spec(t).piece && t.side === f.side,
+      hurt = mine ? 0 : harm(f.by, f.w, t) * f.load * (z ? z.times : 1) * through(m, t) * cover(m, t, f.by);
     e.hit = t.id;
     e.hurt = hurt;
     e.zone = z?.where;
     e.times = z?.times;
     m.events.push(e);
+    if (t.riders?.length && spec(t).garrison) spill(m, t, f);
     if (hurt) wreck(m, t, hurt, f.from);
+    if (z?.stops && hurt) lame(m, t, f.w);
   } else m.events.push(e);
+  // a shot that ends high up, on a helicopter or a roof, is not fire on the soldiers below: the distance counts upwards too
+  if (f.pins && e.y - m.height(e.x, e.z) < PIN.near) suppress(m, f.side, e.x, e.z, t);
+  burst(m, f, e.x, e.z, t);
 }
 // what a player should know before firing: is it in range of a weapon that can hurt it?
 export function reach(u, t) {
   let far = 0;
   spec(u).weapons.forEach((w, i) => {
-    if (harm(u, w, t) && u.left[i] >= 1) far = max(far, w.range);
+    if (!w.arc && harm(u, w, t) && u.left[i] >= 1) far = max(far, w.range);
   });
   return far;
 }

@@ -1,8 +1,8 @@
 // One battle between two computer players, without drawing it. Prints how it went.
-//   node tools/battle.mjs <level> <level> <seed> [most minutes] [swap]
-// swap: the USA starts where Russia usually does, and Russia where the USA does
-import {riverMatch,forces} from '../core/game/river.js';import {makeEnemy} from '../core/game/enemy.js';import * as M from '../core/game/match.js';import {TYPES} from '../core/game/rules.js';import {plotGap} from '../core/map/river/land.js';import {pathToFileURL} from 'node:url';
-export function battle(a,b,seed,minutes=40,swap=false){const m=riverMatch({seed,army:swap?forces().map(f=>({...f,side:1-f.side})).sort((x,y)=>x.side-y.side):undefined}),ai=[makeEnemy(m,0,a),makeEnemy(m,1,b)],made=[new Set(),new Set()];let inside=0,broken='',most=0;
+//   node tools/battle.mjs <level> <level> <seed> [most minutes] [swap] [quick]
+// quick: a Quick battle. swap: the USA starts where Russia usually does, and Russia where the USA does
+import {riverMatch,forces} from '../core/game/river.js';import {makeEnemy} from '../core/game/enemy.js';import * as M from '../core/game/match.js';import {TYPES,retune} from '../core/game/rules.js';import {plotGap} from '../core/map/river/land.js';import {pathToFileURL} from 'node:url';
+export function battle(a,b,seed,minutes=40,swap=false,quick=false){retune(undefined,quick);const m=riverMatch({seed,army:swap?forces().map(f=>({...f,side:1-f.side})).sort((x,y)=>x.side-y.side):undefined}),ai=[makeEnemy(m,0,a),makeEnemy(m,1,b)],made=[new Set(),new Set()];let inside=0,broken='',most=0;
   while(!m.over&&m.t<minutes*60){ai[0]();ai[1]();M.step(m);m.events.length=0;const n=[0,0];for(const u of m.units){if(!Number.isFinite(u.x+u.z+u.turn+u.health))broken=u.type;if(!M.alive(u))continue;made[u.side].add(u.type);if(!TYPES[u.type].house)n[u.side]++;if(['vehicle','soldier'].includes(TYPES[u.type].move)&&plotGap(u.x,u.z)===0)inside++}most=Math.max(most,...n);if(broken)break}
   return{winner:m.over?m.over.winner:-1,minutes:Math.round(m.t/6)/10,inside,broken,most,earned:m.sides.map(s=>Math.round(s.earned+s.pumped)),oil:m.sides.map(s=>s.pumped),made:made.map(s=>[...s]),mark:m.units.map(u=>[u.x,u.z,u.health].map(v=>v.toFixed(4))).join()+m.sides.map(s=>s.money.toFixed(3)+'/'+s.oil)}}
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const[a,b,seed='a',minutes,ends]=process.argv.slice(2);console.log(JSON.stringify(battle(a,b,seed,+minutes||40,ends==='swap')))}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const[a,b,seed='a',minutes,...how]=process.argv.slice(2);console.log(JSON.stringify(battle(a,b,seed,+minutes||40,how.includes('swap'),how.includes('quick'))))}

@@ -72,6 +72,7 @@ It burns and stays as a wreck. The camera returns to the command view. **Propose
 | Part | Movement |
 |---|---|
 | Four wheels | Turn. The front two steer up to 26 degrees |
+| Two cab doors | Swing out 70 degrees, on hinges at their front edges |
 | Two rear doors | Swing out 104 degrees |
 | Rear step | Folds out after the doors, down to 0.2 m above the ground |
 

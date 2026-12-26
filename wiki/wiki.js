@@ -120,7 +120,7 @@ function unitPage(u) {
     own = t ? '' : 'Proposed';
   let h = `<div class="top"><div><h1>${esc(u.label)}</h1><p><span class="tag ${u.side}">${SIDE[u.side]}</span>${t ? '<b class="now">In the battle now</b>' : u.side === 'neutral' ? '<b class="now">In the battle now</b>' : '<b class="plan">Not in the battle yet</b>'}</p><p class="lead">${esc(t?.role || find(/^(Role|In the game|Job)/) || '')}</p>${s.note ? `<p>${esc(s.note)}</p>` : ''}<p>${twin ? `The other side has ${link(twin)}. ` : ''}<a href="index.html#${u.id}">See it in 3D</a></p></div><img src="${pic(u, 'hero')}" alt="${esc(u.label)}" width="1280" height="720"></div>`;
   if (u.side !== 'neutral')
-    h += `<dl class="big">${fact('Hitpoints', u.health?.toLocaleString('en'), s.men > 1 ? `${s.men} men, ${Math.round(s.health / s.men)} each` : own)}${fact('Armour', s.armour ? ARMOUR[s.armour].replace(/s$/, '') : '', 'Decides how much each weapon hurts it')}${fact('Speed', u.speed ? kmh(u.speed) : '', [ground ? `${kmh(u.speed * ROAD)} on a road` : own, find(/^(Top speed|Speed)$/) && `Its rules say: ${md(find(/^(Top speed|Speed)$/))}`].filter(Boolean).join('<br>'))}${fact('Sight', s.sight ? s.sight + ' m' : '', s.radar ? `Radar ${s.radar} m, for aircraft` : own)}${fact('Cost', u.cost ? price(u) : t ? 'Free' : '', own)}${fact('Time to make', u.time ? u.time + ' s' : '', own)}${t?.power ? fact('Power', (t.power > 0 ? '+' : '') + t.power, t.power > 0 ? 'Makes power' : 'Uses power') : ''}</dl>`;
+    h += `<dl class="big">${fact('Hitpoints', u.health?.toLocaleString('en'), s.men > 1 ? `${s.men} men, ${Math.round(s.health / s.men)} each` : own)}${fact('Armour', s.armour ? ARMOUR[s.armour].replace(/s$/, '') : '', 'Decides how much each weapon hurts it')}${fact('Speed', u.speed ? kmh(u.speed) : '', [ground ? `${kmh(u.speed * ROAD)} on a road` : own, find(/^(Top speed|Speed)$/) && `Its rules say: ${md(find(/^(Top speed|Speed)$/))}`].filter(Boolean).join('<br>'))}${fact('Sight', s.sight ? s.sight + ' m' : '', s.radar ? `Radar ${s.radar} m, for aircraft` : own)}${s.spot ? fact('Hidden', `Seen from ${s.spot} m`, `While he lies still. A shot gives him away for ${s.shown} seconds. Proposed`) : ''}${fact('Cost', u.cost ? price(u) : t ? 'Free' : '', own)}${fact('Time to make', u.time ? u.time + ' s' : '', own)}${t?.power ? fact('Power', (t.power > 0 ? '+' : '') + t.power, t.power > 0 ? 'Makes power' : 'Uses power') : ''}</dl>`;
   if (t?.good || t?.weak)
     h += `<h2>Good and bad at</h2><p>${t.good ? `<b>Good ${t.works ? 'at' : 'against'}:</b> ${esc(t.good.replace(/^./, c => c.toLowerCase()))}. ` : ''}${t.weak ? `<b>Weak against:</b> ${esc(t.weak.replace(/^./, c => c.toLowerCase()))}.` : ''}</p>`;
   if (u.key === 'truck')
@@ -162,6 +162,8 @@ function unitPage(u) {
             : '')
         : ''
     }${s.refill ? `<p>${/^Unarmed/.test(s.refill) ? '' : '<b>Getting more:</b> '}${esc(s.refill)}.</p>` : ''}`;
+  if (s.heals || u.id.endsWith('-hospital'))
+    h += `<h2>Healing</h2><p>${now(true)} ${s.heals ? `It heals a soldier squad within ${s.heals.reach} m while both stand still.` : 'It heals soldier squads and replaces their lost men.'} <a href="#/healing">How healing works</a></p>`;
   if (s.zones) {
     const max = Math.max(...s.zones.map(z => z.times));
     h += `<h2>Weak zones</h2><p>${t ? now(true) : later} 1 is normal damage, 2 is double. <a href="#/combat">How a hit is worked out</a></p><div class="zones">${table(
@@ -171,7 +173,9 @@ function unitPage(u) {
         `× ${m}<span class="bar" style="--c:${colour(m)};--w:${Math.max(4, (m / max) * 100)}%"></span>`,
         f.length
           ? (c ? `${Math.round(c * 100)}% of hits, ` : '') + f.map(x => FROM[x]).join(', ')
-          : '<b class="plan">Planned</b>',
+          : /pinned/.test(n)
+            ? 'any side'
+            : '<b class="plan">Planned</b>',
         y || '–',
       ]),
     )}${plan(s.zones)}</div>`;

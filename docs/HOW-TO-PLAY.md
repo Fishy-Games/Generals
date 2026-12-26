@@ -27,6 +27,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
 | Send a supply truck with the army | Right click one of your units with the truck, or V | **Follow**, then tap a unit |
 | Give a rifle squad rockets, once unlocked | Click the squad, then the rocket card | Tap the squad, then the rocket card |
+| Get a pinned squad out. It runs home | T, or **Retreat** | **Retreat** |
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
@@ -38,7 +39,7 @@ Ammunition runs out. Soldiers get more at a barracks, vehicles at a supply point
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 12 kinds of unit for each side, with planes and carriers that take soldiers, 10 buildings, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** transport helicopters, scouts, ambulances, snipers, machine gun teams, medics and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 17 kinds of unit for each side, with planes, transport helicopters, scout buggies, carriers that take soldiers, medics and snipers, 15 buildings with bunkers and watch towers, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** ambulances and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## Soldiers ride, planes fly
 

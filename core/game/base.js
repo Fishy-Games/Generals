@@ -1,9 +1,13 @@
 // Money and bases: supply caches, oil wells, trucks, putting up buildings, power, and making units in them. Only numbers, no drawing.
 // match.js runs it. Orders come in through match.js too.
+import { empty } from './works.js';
 import { TYPES, SPECS, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK, DT } from './rules.js';
 import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
 import { padBusy } from './ammo.js';
+import { patch } from './field.js';
+import { worn } from './repair.js';
+import { inTheWay } from './walls.js';
 import { berth, freeSlot, slots, based, FOURTH } from './planes.js';
 import { lineOf, barred } from './research.js';
 const { PI, hypot, cos, sin, abs, min, max } = Math;
@@ -23,6 +27,23 @@ export const edge = (h, x, z) => {
     [a, b] = local(h, x, z);
   return hypot(max(abs(a) - l / 2, 0), max(abs(b) - w / 2, 0));
 };
+
+// the ground kept open in front of a building's door, which new units walk straight out over, and behind a repair bay
+const EXIT = 12; // metres: a new vehicle stops 9 m in front of its door
+export const doorway = (h, x, z) => {
+  const T = TYPES[h.type];
+  if (!T.door && !T.front) return false;
+  const [l, w] = T.house,
+    [a, b] = local(h, x, z);
+  return abs(b) < w / 2 && a > -l / 2 - (T.back || 0) && a < l / 2 + max(T.front || 0, EXIT);
+};
+// the lane that trucks take through a supply place, and where they turn into it
+export const roadway = (s, x, z) => {
+  if (s.kind !== 'cache') return false;
+  const [a, b] = local(s, x, z);
+  return abs(a) < YARD.cache[0] / 2 + 11 && abs(b) < YARD.cache[1] / 2;
+};
+export const dockside = s => at(s, LANE[0], 4.6);
 
 // ---------- setting out
 export function lay(m, sites, money, oil) {
@@ -119,7 +140,8 @@ export function fits(m, side, type, x, z, turn) {
     back = T.back || 0,
     mine = plot(x, z, turn, T.house, front, back);
   for (const h of m.units) {
-    if (!spec(h).house || (!alive(h) && m.t - h.died > 30)) continue;
+    // a hangar is inside its airfield's own ground
+    if (!spec(h).house || h.field || (!alive(h) && m.t - h.died > (spec(h).rubble ?? 30))) continue;
     const d = hypot(h.x - x, h.z - z);
     if (
       d < 60 + T.radius + spec(h).radius &&
@@ -155,18 +177,20 @@ export function fits(m, side, type, x, z, turn) {
           why = m.ground(...p);
         if (why) return why;
         if (!b && (!m.nav.free('vehicle', ...p) || m.nav.pocket('vehicle', ...p)))
-          return 'Vehicles need room to drive in and out';
+          return T.garrison ? 'Soldiers need room to get in behind it' : 'Vehicles need room to drive in and out';
       }
   if (hi - lo > (T.rough || 1.3)) return 'The ground is too uneven';
   for (const u of m.units)
     if (
-      u.side !== side &&
+      // a stuck tank of your own too (tracks.js): it can't drive out, and engineers could not get to it
+      (u.side !== side || u.lamed) &&
       alive(u) &&
       spec(u).move &&
       spec(u).move !== 'air' &&
       edge({ x, z, turn, type }, u.x, u.z) < 3
     )
-      return 'Enemy units are in the way';
+      return u.side === side ? 'Your stuck tank is in the way' : 'Enemy units are in the way';
+  if (inTheWay(m, { x, z, turn, type })) return 'There is a wall in the way';
   return '';
 }
 // what is in a queue: a unit, an upgrade for the whole side, or one more hangar for this airfield
@@ -195,11 +219,13 @@ export function lacks(m, side, type, h) {
   if (T.plane) {
     const n = slots(h, type).length,
       had = based(m, h).filter(u => u.type === type).length + h.queue.filter(q => q === type).length;
-    if (!n) return 'Needs the big hall';
+    if (!n) return type === 'giant' && h.size < 4 ? 'Needs the big hall' : 'Rebuild a hangar first';
     if (had >= n) return 'Every hangar has its plane';
   }
   if ((type === 'centre' || TYPES[type]?.one) && houses(m, side).some(h => h.type === type))
     return 'You already have one';
+  if (TYPES[type]?.most <= houses(m, side).filter(h => h.type === type).length)
+    return `You can have ${TYPES[type].most} at most`;
   for (const n of T.needs || []) if (!owns(m, side, n)) return `Build a ${TYPES[n].name[side].toLowerCase()} first`;
   const no = S.money < T.cost,
     dry = S.oil < (T.oil || 0);
@@ -240,13 +266,16 @@ export function hear(m, o) {
       return true;
     },
     pick = t =>
-      (o.ids || []).map(i => m.byId.get(i)).filter(u => u && u.side === o.side && alive(u) && (!t || u.type === t));
+      // whoever is inside a vehicle or a building, or on the way in, takes no orders
+      (o.ids || [])
+        .map(i => m.byId.get(i))
+        .filter(u => u && u.side === o.side && alive(u) && !u.in && !u.boarding && (!t || u.type === t));
   if (o.kind === 'build') {
     const T = spec(o);
-    if (!T?.house || ![o.x, o.z, o.turn].every(Number.isFinite)) return true;
+    if (!T?.house || T.shed || T.piece || ![o.x, o.z, o.turn].every(Number.isFinite)) return true;
     let us = pick('engineer');
     if (!us.length) {
-      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u)),
+      const all = m.units.filter(u => u.side === o.side && u.type === 'engineer' && alive(u) && !u.in && !u.boarding),
         free = all.filter(u => u.order.kind === 'idle');
       us = (free.length ? free : all)
         .sort((a, b) => hypot(a.x - o.x, a.z - o.z) - hypot(b.x - o.x, b.z - o.z) || a.id - b.id)
@@ -267,7 +296,7 @@ export function hear(m, o) {
   }
   if (o.kind === 'work') {
     const h = m.byId.get(o.target);
-    if (h && alive(h) && h.side === o.side && spec(h).house)
+    if (h && alive(h) && h.side === o.side && (spec(h).house || worn(h) || h.lamed))
       for (const u of pick('engineer')) give(m, u, { kind: 'work', target: h.id });
     return true;
   }
@@ -322,7 +351,7 @@ export function hear(m, o) {
   }
   // before it is finished all the money comes back, afterwards half. The command centre can't be sold
   if (o.kind === 'sell') {
-    if (h && h.side === o.side && alive(h) && spec(h).house && h.type !== 'centre') {
+    if (h && h.side === o.side && alive(h) && spec(h).house && h.type !== 'centre' && !h.field) {
       if (h.type === 'airfield' && based(m, h).length) return no('Planes still live here');
       pay(S, spec(h), done(h) ? -MONEY.sell : -1);
       for (const q of h.queue) pay(S, item(o.side, q, h), -1);
@@ -332,6 +361,7 @@ export function hear(m, o) {
       h.sold = true;
       h.order = { kind: 'dead' };
       m.nav.open(h.id);
+      if (spec(h).garrison) empty(m, h); // the soldiers inside are let out unhurt
       m.events.push({ kind: 'sold', id: h.id });
     }
     return true;
@@ -345,7 +375,7 @@ export function run(m) {
   for (const u of m.units)
     if (spec(u).house) {
       if (alive(u)) all[u.side].push(u);
-      else if (!u.sold && !u.gone && m.t - u.died > 30) {
+      else if (!u.sold && !u.gone && m.t - u.died > (spec(u).rubble ?? 30)) {
         u.gone = true;
         m.nav.open(u.id);
       }
@@ -452,8 +482,12 @@ const mine = (m, p, u, what) => {
   u.order.in = what;
   return true;
 };
+// a wall that a player put up, on the last straight stretch
+const walled = (m, u, x, z) =>
+  m.walls.length > 0 && m.fence.hit('vehicle', u.side, u.x, u.z, x, z, m.nav.room.vehicle / 2);
 // nothing solid on the last straight stretch. If there is, the truck keeps to its route a little longer
 export const clear = (m, u, x, z) => {
+  if (walled(m, u, x, z)) return false;
   const n = Math.ceil(hypot(x - u.x, z - u.z) / 2);
   for (let i = 1; i <= n; i++)
     if (m.nav.solid('vehicle', u.x + ((x - u.x) * i) / n, u.z + ((z - u.z) * i) / n)) return false;
@@ -480,7 +514,18 @@ function haul(m, u) {
       [x, z] = at(s, e * LANE[0], 4.6),
       d = hypot(x - u.x, z - u.z),
       by = m.nav.near('vehicle', x, z);
-    if (d > 16 || (hypot(by[0] - u.x, by[1] - u.z) > 3 && !clear(m, u, x, z))) {
+    if (d > 16 || walled(m, u, x, z) || (hypot(by[0] - u.x, by[1] - u.z) > 3 && !clear(m, u, x, z))) {
+      // the enemy has walled this supply place in: on to one that a truck can still get to
+      const open = c => m.nav.together('vehicle', u.x, u.z, ...m.nav.near('vehicle', ...dockside(c)), u.side);
+      if (m.walls.length && !open(s)) {
+        const far = c => hypot(c.x - u.x, c.z - u.z),
+          next = m.sites.filter(c => c.kind === 'cache' && c.left > 0 && open(c)).sort((a, b) => far(a) - far(b))[0];
+        if (next) {
+          o.site = next.i;
+          u.path = null;
+          return;
+        }
+      }
       seek(m, u, ...by);
       return;
     }
@@ -523,7 +568,7 @@ function haul(m, u) {
       o.to = c.id;
       u.path = null;
     }
-    if (d > 14) {
+    if (d > 14 || walled(m, u, x, z)) {
       seek(m, u, ...m.nav.near('vehicle', x, z));
       return;
     }
@@ -592,7 +637,7 @@ function pump(m, s) {
   for (const u of m.units)
     if (alive(u) && !u.in && spec(u).move === 'soldier' && edge(s, u.x, u.z) < 9) {
       here[u.side] = true;
-      if (u.order.kind === 'capture' && u.order.site === s.i) on[u.side] = true;
+      if (u.order.kind === 'capture' && u.order.site === s.i && !u.pinned) on[u.side] = true;
     }
   if (s.taking && !on[s.taking.side]) s.taking = null;
   if (!s.taking) {
@@ -636,21 +681,25 @@ function toil(m, u) {
   const o = u.order;
   if (o.kind === 'idle') {
     if ((m.tick + u.id) % 10) return;
-    const h = m.units.find(h => h.side === u.side && alive(h) && !done(h) && hypot(h.x - u.x, h.z - u.z) < 110);
+    const wants = h => h.side === u.side && alive(h) && !done(h) && hypot(h.x - u.x, h.z - u.z) < 110,
+      h = m.units.find(wants) || m.walls.find(wants);
     if (h) {
       give(m, u, { kind: 'work', target: h.id });
     }
     return;
   }
-  if (o.kind !== 'work') return;
+  if (o.kind !== 'work' || u.pinned) return;
   const h = m.byId.get(o.target),
-    T = h && spec(h);
-  if (!h || !alive(h) || (done(h) && h.health >= T.health) || (done(h) && o.then?.length)) {
+    T = h && spec(h),
+    car = T?.move === 'vehicle'; // field.js
+  if (!h || !alive(h) || (car ? !patch(m, u, h) : done(h) && (h.health >= T.health || o.then?.length))) {
     const then = (o.then || []).filter(i => alive(m.byId.get(i)));
     give(m, u, then.length ? { kind: 'work', target: then[0], then: then.slice(1) } : { kind: 'idle' });
     return;
   }
-  if (edge(h, u.x, u.z) > 11) {
+  if (car) return;
+  // a hangar is worked on from the edge of its airfield, where the ground is open
+  if (edge(h.field ? m.byId.get(h.field) : h, u.x, u.z) > 11) {
     seek(m, u, h.x, h.z);
     return;
   }
@@ -660,5 +709,10 @@ function toil(m, u) {
   h.shift = m.tick;
   const k = first ? 1 : 0.5;
   if (!done(h)) rise(m, h, (DT * k) / T.time);
-  else h.health = min(T.health, h.health + (DT * k * T.health) / (T.health > 4500 ? 120 : 80));
+  // a piece of wall: half to full in 10 s. A building: 40 s, a big one 60 s
+  else
+    h.health = min(
+      T.health,
+      h.health + (DT * k * T.health) / (T.piece ? 20 : (T.mend ?? (T.health > 4500 ? 120 : 80))),
+    );
 }

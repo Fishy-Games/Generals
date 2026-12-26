@@ -27,6 +27,63 @@ export function slotsOf(list) {
   for (const s of by.values()) s.options.sort((a, b) => (a.rank || 1) - (b.rank || 1));
   return [...by.values()];
 }
+// the parts of the soundboard, in this order. A unit that is in none of them comes last, under "Other"
+export const GROUPS = {
+  Soldiers: [
+    'M4 carbine (USA rifle squad)',
+    'AK-12 (Russia rifle squad)',
+    'M249 team',
+    'PKP team',
+    'Javelin team',
+    'Kornet team',
+    'USA sniper',
+    'SVDM sniper',
+    'Combat engineer',
+    'Sapper',
+    'Combat medic',
+    'Infantry (shared)',
+  ],
+  Vehicles: [
+    'M1A2 Abrams',
+    'T-90M',
+    'M1A2 Abrams / T-90M',
+    'M2 Bradley',
+    'BMP-3',
+    'Stryker SHORAD',
+    'Pantsir-S1',
+    'DPV buggy',
+    'Chaborz-M3 buggy',
+    'HEMTT truck',
+    'KamAZ-6350',
+    'M997 Humvee ambulance',
+    'BMM-80 ambulance',
+    'USA mobile command post',
+    'Russia mobile command post',
+  ],
+  Helicopters: [
+    'AH-64 Apache',
+    'Ka-52',
+    'UH-60 Black Hawk',
+    'Mi-8',
+    'CH-47 Chinook',
+    'Mi-26',
+    'MH-6 Little Bird',
+    'Ka-226T',
+    'Generic helicopter',
+  ],
+  Planes: ['F-22 Raptor', 'Su-57', 'AC-130', 'Tu-95', 'MQ-9 Reaper', 'Orion drone', 'Generic air'],
+  Buildings: [
+    'Buildings (shared)',
+    'Buildings (power/radar/research)',
+    'Buildings (support)',
+    'Air defence & MG nests',
+    'Economy',
+  ],
+  Explosions: ['Events (explosions)', 'Events (impacts)'],
+  Menus: ['UI', 'Alerts', 'Events (win/lose)', 'Ambient'],
+};
+export const groupOf = unit => Object.keys(GROUPS).find(g => GROUPS[g].includes(unit)) || 'Other';
+
 // what to type into a search: the name without the squad, and the sound in plain words
 const words = o =>
   `${o.unit.replace(/\s*\(.*?\)/g, '')} ${o.event.replace(/\s*\/\s*.*$/, '').replace(/\bloop\b|\bmain\b/g, '')}`

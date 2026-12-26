@@ -24,8 +24,9 @@ export const meta={
     'Wheelbase 4.40 m, track 2.41 m and 13.00-18 tyres are BTR-80 figures. Axle spacing (1.30, 1.80, 1.30 m), the shape of the hull and the raised body, and every fitting are judged by eye',
     'No source used here describes the doors of the ambulance. The two-leaf side doors and the engine in the back are from the BTR-80, its base',
     'The pair of hatches in the back of the raised body, over the engine deck, is our own choice for loading stretchers',
-    'The sources give seven places inside and two on the roof, with racks for four stretchers. Here are three stretchers and a bench inside, and two folded stretchers on the roof',
-    'No tent is set up, and no loading gear for the roof stretchers is modelled',
+    'The sources give seven places inside and two on the roof, with racks for four stretchers. Here are two stretchers above the doorways and a bench inside, and two folded stretchers on the roof: four racks. A third stretcher inside stood across a side door, so it is left out',
+    'The sources name a tent of 5.6 x 3.5 x 2 m at a side door. It is not set up: the size check measures hidden parts too, so a tent beside the vehicle breaks the published width. It is only shown rolled on the engine deck',
+    'The sources name a loading device for the roof stretchers but show none, so none is modelled',
     'The roof hatches, the trim vane and the armour flaps over the windows do not move. No water jet behind its cover',
     'Smoke grenade launchers are left off',
     'Wheels and suspension do not rise and fall over bumps yet']
@@ -248,13 +249,13 @@ function under(b){ // half axles, arms, torsion bars and shock struts
   for(const x of[1.60,-1.50])b.at(x,.50,0).cyl(-.30,.30,.07,DARK,14).pop();
 }
 
-function inside(b){ // three stretchers on racks, a bench, the cupboard and washbasin, lamps and drips
+function inside(b){ // two stretchers on racks above the doorways, a bench, the cupboard and washbasin, lamps and drips
   const X=-.20,rack=(z,h,cloth,cover)=>{b.at(X,0,z);stretcher(b,cloth,{h,legs:false});b.bag(.90,h+.055,0,.28,.10,.40,LIN,3,14);
     if(cover){b.box(-.15,h+.030,0,1.45,.060,.52,.028,cover);b.box(.56,h+.052,0,.14,.030,.54,.012,LIN)}b.pop()};
-  rack(-1.03,1.46,OLV,CAN2);rack(-.80,1.90,CAN2,OLV);rack(.80,1.90,OLV);
+  rack(-.80,1.90,CAN2,OLV);rack(.80,1.90,OLV);
   // the uprights and rails that carry them
   for(const x of[X-1.17,X+1.17])for(const z of[-.54,.54]){b.bar([x,.81,z],[x,TOP-.055,z],.018,STEEL,8);b.post(x,.81,z,.045,.016,STEEL,10,.004);b.post(x,TOP-.075,z,.045,.016,STEEL,10,.004)}
-  for(const x of[X-1.17,X+1.17]){for(const[h,o]of[[1.43,-1.27],[1.87,-1.04],[1.87,1.04]])b.box(x,h,(o+(o<0?-.54:.54))/2,.035,.035,Math.abs(o)-.54,.005,STEEL)}
+  for(const x of[X-1.17,X+1.17]){for(const[h,o]of[[1.87,-1.04],[1.87,1.04]])b.box(x,h,(o+(o<0?-.54:.54))/2,.035,.035,Math.abs(o)-.54,.005,STEEL)}
   // the bench on the right, in front of and behind the door
   for(const[x0,x1]of[[TAIL+.08,DX0-.06],[DX1+.06,CAB-.10]]){const x=(x0+x1)/2,w=x1-x0;b.box(x,YW+.045,.98,w,.065,.44,.026,OLV);b.at(x,1.60,1.28,-TILT).box(0,0,0,w,.30,.060,.026,OLV).pop();
     for(let q=x0+.20;q<x1;q+=.38)b.box(q,YW+.080,.98,.040,.008,.45,.002,STRAP),b.at(q,1.62,1.245,-TILT).box(0,0,0,.040,.34,.008,.002,STRAP).pop()}

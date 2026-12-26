@@ -4,7 +4,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 **Status:** the model is waiting for approval. In the viewer you can choose each of its five sizes, open and close all hangar doors, and see the radar turn. In the battle it makes planes, grows, opens each hangar's own doors and rearms planes.
 
-**In the battle now, simpler than the rules below:** the airfield has one health for everything, 4,000. Hangars can't be destroyed or rebuilt one by one, a badly damaged runway still works, nobody is knocked down by jet blast, and repair in the hangar is free. It covers all the ground it could ever need, 99 by 151 m, from the start.
+**In the battle now:** the runway, tower and stores share 4,000 health. Each hangar has its own, can be destroyed and can be rebuilt by engineers, and a badly damaged runway is shut. **Simpler than the rules below:** nobody is knocked down by jet blast, repair in the hangar is free and there is no demolition charge. It covers all the ground it could ever need, 99 by 151 m, from the start.
 
 ## Building
 
@@ -76,7 +76,7 @@ The owner asked for a runway long enough to take off and land on (**Decided**). 
 | Doors | Stay open while the plane is rearmed, so it can be seen and hit | Proposed |
 | Cost of rearming | Free | Proposed |
 | Repair | During the same 5 minutes, back to full health, for a quarter of the plane's price at most | Proposed |
-| Home hangar lost | The plane goes to a free hangar on another airfield of the same player. Without one it circles until it is shot down or a hangar is free | Proposed |
+| Home hangar lost | The plane goes to another free hangar of the same player. See "Nowhere to land" | Proposed |
 
 ## Ground crew
 
@@ -114,13 +114,20 @@ Only for show: they cost nothing, change no time, and can't be ordered, selected
 | Health of the big hall | 3,000 | Proposed |
 | Airfield destroyed | Everything is lost. Planes rearming or refuelling in it are destroyed too | Decided |
 | A hangar destroyed | The plane in it is lost. The rest of the airfield keeps working | Proposed |
-| Rebuilding a hangar | Engineers rebuild it for half its upgrade price ($500 for the first), in 30 seconds. The big hall takes 60 | Proposed |
+| Aiming | A click, a tap or a shot at a hangar damages that hangar. One at the runway, tower or stores damages the airfield's own health | Proposed |
+| Plane inside a lost hangar | Lost. A plane that has not yet rolled out through the doors counts as inside | Proposed |
+| Plane of a lost hangar that is out | It takes another free hangar, on any of the player's airfields. After landing it turns in to a free one beside it, or takes off again | Proposed |
+| Nowhere to land | With no free hangar, or a shut runway, a plane stays up for 5 minutes. Then it is lost | Proposed |
+| Plane being made | Waits, finished, until a hangar is free. Cancelling gives the money back | Proposed |
+| Hangar being rebuilt | Takes no plane until it is finished. It can be shot again, and the money is then lost | Proposed |
+| Rebuilding a hangar | Engineers rebuild it for half its upgrade price ($500 for the first, the same as the second), in 30 seconds. The big hall takes 60 | Proposed |
 | Plane with the doors open | Takes damage from anything that hits it through the opening | Proposed |
 | Plane with the doors shut | Safe until the hangar is destroyed | Proposed |
 | Rifles and machine guns | Almost no damage to the buildings. Normal damage to a plane through open doors | Proposed |
 | Tank guns and anti-tank missiles | Normal damage | Proposed |
 | Demolition charge | Takes a quarter of the airfield's health, or destroys one fighter hangar | Proposed |
 | Below a quarter of the airfield's health | The runway is cratered: no take-off or landing until engineers repair it | Proposed |
+| Shut runway | It stays shut until it is repaired to half health. Planes wait in their hangars or stop where they are taxiing. One already on its take-off run or on the last 60 m of its landing carries on | Proposed |
 | Repair | Engineers repair it. A team brings it from half to full health in about 60 seconds | Proposed |
 | Defence | It has no guns and can't be garrisoned. It needs units to guard it | Proposed |
 | Capture | It can't be captured, only destroyed | Proposed |

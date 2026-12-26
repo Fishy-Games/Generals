@@ -5,6 +5,7 @@ import { TYPES, SPECS, original, retune } from '../core/game/rules.js';
 import {
   ARMOUR,
   FIELDS,
+  HEALS,
   WEAPON,
   DAMAGE,
   TIMES,
@@ -55,6 +56,7 @@ const ACT = {
   guard: 'Guard',
   load: 'Get into a carrier',
   unload: 'Let soldiers out',
+  retreat: 'Retreat a pinned squad',
   home: 'Call a plane home',
   wiki: 'Wiki',
   tuning: 'Tuning panel',
@@ -369,7 +371,27 @@ const worth = u => u.cost + (u.oil || 0);
 function unitPage(id) {
   const u = WAS.units[id],
     o = INFO[id].twin,
-    basic = ['health', 'armour', 'men', 'sight', 'radar', 'seats'],
+    basic = [
+      'health',
+      'hangar',
+      'hall',
+      'armour',
+      'men',
+      'sight',
+      'radar',
+      'spot',
+      'shown',
+      'seats',
+      'enter',
+      'cover',
+      'further',
+      'mend',
+      'closest',
+      'lock',
+      'load',
+      'planeDamage',
+      'damagedRange',
+    ],
     going = ['speed', 'accel', 'turn', 'turret', 'fuel', 'height'],
     pay = ['cost', 'oil', 'time', 'power'],
     some = l =>
@@ -385,7 +407,13 @@ function unitPage(id) {
         .join('')}</optgroup>`;
   P.innerHTML = `<div class="head"><img src="assets/${side(id)}/${id}/thumb.jpg" alt="" width="480" height="270"><div><h1>${esc(name(id))}</h1><span class="tag ${side(id)}">${SIDE[side(id)]}</span>${u.battle ? '<b class="now">In the battle now</b>' : '<b class="plan">Not in the battle yet</b>'}</div></div>
   <div class="act">${o ? `<label class="sw"><input type="checkbox" id="both"${both() ? ' checked' : ''}>Change the ${esc(INFO[o].name)}${house(o) ? ` of ${SIDE[side(o)]}` : ''} too</label>` : ''}<button id="clear">Put this unit back</button><a class="btn" href="wiki.html${IN ? '?in' : ''}#/unit/${id}">Wiki page</a></div>${IN && u.battle ? `<div class="act test"></div>` : ''}
-  <h2>Toughness and sight</h2>${some(basic)}${going.some(k => u[k] !== undefined) && u.speed ? `<h2>Movement</h2>${some(going)}` : ''}<h2>Price</h2>${some(pay)}
+  <h2>Toughness and sight</h2>${some(basic)}${going.some(k => u[k] !== undefined) && u.speed ? `<h2>Movement</h2>${some(going)}` : ''}<h2>Price</h2>${some(pay)}${
+    u.heals
+      ? `<h2>Healing</h2><div class="grid">${Object.keys(HEALS)
+          .map(k => field(`${id}/heals/${k}`, HEALS[k]))
+          .join('')}</div>`
+      : ''
+  }
   ${
     u.weapons?.length
       ? `<h2>Weapons</h2>${u.weapons
@@ -513,9 +541,18 @@ function gamePage() {
     'Money',
     K.filter(k => k.startsWith('money')),
   )}${part(
+    'Quick battle',
+    K.filter(k => k.startsWith('quick')),
+  )}${part(
     'Upgrades',
     K.filter(k => k.startsWith('upgrades')),
-  )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}
+  )}${part(
+    'Veterans',
+    K.filter(k => k.startsWith('veterans')),
+  )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}${part(
+    'Field hospital',
+    K.filter(k => k.startsWith('hospital')),
+  )}${part('Pinning', ['pin/after', 'pin/free', 'pin/near', 'pin/setup'])}
   ${Object.entries(WAS.game.levels)
     .map(
       ([k, l]) =>
