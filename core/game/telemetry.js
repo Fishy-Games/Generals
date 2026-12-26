@@ -184,6 +184,8 @@ const num = v => (Number.isFinite(v) ? v : 0);
 const name = (type, side) => (Object.hasOwn(TYPES, type) && TYPES[type].name?.[side]) || type;
 const average = list => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0);
 
+// the same order in every browser
+const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 // Many records into the tables of a report. A battle between people that both players sent counts once. tested: also
 // the battles that used test tools or test numbers, which are left out otherwise
 export function report(records, { tested = false } = {}) {
@@ -274,7 +276,7 @@ export function report(records, { tested = false } = {}) {
         // the price of what it destroyed for each $1 of its own kind that was lost
         trade: lostValue ? +(U.destroyed / lostValue).toFixed(2) : null,
       }))
-      .sort((a, b) => a.side.localeCompare(b.side) || b.bought - a.bought || a.unit.localeCompare(b.unit)),
+      .sort((a, b) => order(a.side, b.side) || b.bought - a.bought || order(a.unit, b.unit)),
     economy: minutes.flatMap((pair, minute) =>
       pair.map((M, side) => ({
         minute,
