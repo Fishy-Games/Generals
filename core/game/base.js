@@ -4,7 +4,7 @@ import { empty, staff } from './works.js';
 import { TYPES, SPECS, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK, DT } from './rules.js';
 import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
-import { padBusy } from './ammo.js';
+import { padBusy, fit } from './ammo.js';
 import { patch } from './field.js';
 import { worn } from './repair.js';
 import { inTheWay } from './walls.js';
@@ -192,10 +192,17 @@ export function fits(m, side, type, x, z, turn) {
   if (inTheWay(m, { x, z, turn, type })) return 'There is a wall in the way';
   return '';
 }
-// what is in a queue: a unit, an upgrade for the whole side, or one more hangar for this airfield
+// what is in a queue: a unit, an upgrade for the whole side, or one for this building alone: one more hangar for an
+// airfield, the next weapon for a watch tower
 const HANGAR = ['Second hangar', 'Third hangar', 'Fourth hangar', 'Big hall'];
 export const GROWN = ['One hangar', 'Two hangars', 'Three hangars', 'Four hangars', 'Three hangars and the big hall'];
-export const item = (side, q, h) => (q === 'grow' ? { ...grown(h) } : SPECS[side][q] || UPGRADES[q]);
+export const alone = q => q === 'grow' || q === 'arm';
+export const item = (side, q, h) => (q === 'grow' ? grown(h) : q === 'arm' ? arming(h) : SPECS[side][q] || UPGRADES[q]);
+const arming = h => {
+  const n = h.tier || 0,
+    u = spec(h).upgrades?.[n];
+  return { name: u?.name || '', what: u?.what, cost: u?.price || 0, time: u?.time || 0, done: !u };
+};
 const grown = h => {
   const n = h.size || 0,
     u = spec(h).upgrades?.[n];
@@ -216,6 +223,10 @@ export function lacks(m, side, type, h) {
     if (h.queue.includes('grow')) return 'It is already growing';
     if (h.size === 3 && based(m, h).some(u => u.slot === FOURTH))
       return 'The plane in the fourth hangar has no other place to go';
+  }
+  if (type === 'arm') {
+    if (T.done) return 'This tower has all its weapons';
+    if (h.queue.includes('arm')) return 'It is already being fitted';
   }
   if (T.plane) {
     const n = slots(h, type).length,
@@ -422,6 +433,10 @@ export function run(m) {
       if (q === 'grow') {
         h.size++;
         m.events.push({ kind: 'grown', id: h.id });
+      } else if (q === 'arm') {
+        h.tier = (h.tier || 0) + 1;
+        fit(h);
+        m.events.push({ kind: 'armed', id: h.id });
       } else if (UPGRADES[q]) {
         S.has.add(q);
         m.events.push({ kind: 'learnt', side, what: q });

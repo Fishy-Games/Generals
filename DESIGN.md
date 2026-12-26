@@ -433,6 +433,8 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 
 **Decided by the owner (2026-12-25):** a building for research, with three fence upgrades and three armour upgrades each for vehicles, infantry and aircraft. Engineers will build fences. Watch towers get machine guns first, then rockets.
 
+**Watch tower weapons (proposed):** each tower buys its own, so it belongs to that tower and not to the whole side: `tier` on the building, and `arm` in its queue, like the hangars of an airfield. One turning mount takes the searchlight's place, with the machine gun first and four rocket tubes beside it later. Both fire only while a squad is in the tower, because no gun may work by itself and an empty tower can't shoot (both Decided). Without power they fire half as fast.
+
 **Proposed**, everything else here:
 - **An upgrade counts for the whole side,** also for units made later. Armour takes 10%, 20% or 30% off the damage. Vehicles means tanks and every other vehicle together.
 - **Research is a real choice, not a cheap extra.** The owner doesn't want it easy (2026-12-25), and between two people it can be worth something else than between two computer players. So battles of the computer against itself don't set these prices. It only researches when its army is large enough to make it worth the money.

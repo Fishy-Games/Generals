@@ -8,10 +8,12 @@ const USUAL = 'squad'; // whose range an empty bunker or tower shows: a rifle sq
 
 // from the middle of the building. A range counts from its wall, so its own size comes on top
 function far(T, side, type) {
-  const guns = (T.gun ? T : SPECS[side][type]).weapons.filter(
-    w => !w.arc && !(T.noMissile && ['missile', 'rocket'].includes(w.kind)),
-  );
-  return guns.length ? max(...guns.map(w => w.range)) * (T.further || 1) + T.radius : 0;
+  const guns = T.gun
+    ? []
+    : SPECS[side][type].weapons.filter(w => !w.arc && !(T.noMissile && ['missile', 'rocket'].includes(w.kind)));
+  // its own guns, and those of the soldiers inside, who reach further from up there
+  const reach = max(0, ...(T.arming ? [] : T.weapons.map(w => w.range)), ...guns.map(w => w.range * (T.further || 1)));
+  return reach && reach + T.radius;
 }
 // half: how far it turns to each side of the way it faces. A half circle to each side is all round
 const area = (T, side, at, type) => ({ x: at.x, z: at.z, turn: at.turn, half: T.arc[1], r: far(T, side, type) });

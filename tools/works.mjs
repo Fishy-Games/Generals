@@ -1,6 +1,6 @@
 // Tests the bunker, the machine gun nest and the watch tower: building them, getting in and out, fighting from inside and losing them.
 // npm run check runs it. Alone: node tools/works.mjs
-import {riverMatch} from '../core/game/river.js';import {step,order,alive,spawn,wreck,visible} from '../core/game/match.js';import {spec,SPECS,MOST,MONEY} from '../core/game/rules.js';import {fits,done,count} from '../core/game/base.js';import {boarders} from '../core/game/cabin.js';import {drawn,spill} from '../core/game/works.js';import {LINES,through} from '../core/game/research.js';import {arcs} from '../core/game/arcs.js';import {pathToFileURL} from 'node:url';
+import {riverMatch} from '../core/game/river.js';import {step,order,alive,spawn,wreck,visible} from '../core/game/match.js';import {spec,SPECS,MOST,MONEY} from '../core/game/rules.js';import {fits,done,count} from '../core/game/base.js';import {fit} from '../core/game/ammo.js';import {boarders} from '../core/game/cabin.js';import {drawn,spill} from '../core/game/works.js';import {LINES,through} from '../core/game/research.js';import {arcs} from '../core/game/arcs.js';import {pathToFileURL} from 'node:url';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   fresh=(seed='works')=>{const m=riverMatch({seed,money:50000});return[m,m.units[0]]},
@@ -115,5 +115,18 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
     order(m,side,{kind:'unload',ids:[n.id]});run(m,()=>!t.in&&!t.boarding,15);const w=foe(m,n,'tank',200,0);t0=m.t;run(m,()=>0,12);ok(!t.in&&!shots(m,n,t0),'an empty anti-tank post fires');
     return spec(n).weapons[0].damage.heavy/spec(n).weapons[0].reload});ok(hits[0]===hits[1],'the two anti-tank posts are not as strong')}
   {const[m]=fresh('sale'),T=SPECS[0].antitank;ok(T.cost*(1-MONEY.sell)>=SPECS[0].rocket.cost*.9,'an anti-tank post that is sold again is a cheap way to get its team')}
+  // ---------- a watch tower buys a machine gun, then rockets. Each tower pays for its own, and the weapons fire only with a squad inside
+  for(const side of[0,1]){const[m]=fresh('arms'),v=put(m,side,'tower'),other=put(m,side,'tower',130),S=m.sides[side],U=SPECS[side].tower.upgrades,buy=()=>order(m,side,{kind:'train',from:v.id,type:'arm'}),target=(type,d,a)=>{const e=foe(m,v,type,d,a),t=m.t,h=e.health;run(m,()=>!alive(e),16,()=>{e.left.fill(0);e.clip.fill(0)});const hurt=e.health<h,n=shots(m,v,t);e.health=0;e.died=m.t-99;run(m,()=>0,.5);return[hurt,n]};
+    flat(m);const c=m.units.find(u=>u.type==='centre'&&u.side!==side);c.x+=9e3;S.money=9e3;
+    ok(!spec(v).weapons.length&&!target('squad',120,1)[1],'a tower without weapons fires');ok(arcs(m,side,new Set([v.id]))[0].r>0,'test: no area');
+    for(const[i,secs]of U.map(u=>u.time).entries()){const had=S.money-S.earned;buy();buy();run(m,()=>v.tier===i+1,secs*2+5);ok(v.tier===i+1&&Math.abs(had-(S.money-S.earned)-U[i].price)<1,`step ${i+1} of a tower took ${had-(S.money-S.earned)}, and it has ${v.tier}`);ok(!other.tier&&!spec(other).weapons.length,'one tower pays and another gets the weapon');
+      ok(!target('squad',150,1)[1]&&!target('tank',150,1)[1],`an empty tower with ${i+1} weapons fires`);const r=man(m,v);ok(r.in===v.id,'nobody gets into an armed tower');
+      for(const a of[0,2,-2]){const[hurt,n]=target('squad',150,a);ok(hurt&&n,`the machine gun of a tower does nothing at bearing ${a}`)}
+      const[hurt]=target('tank',200,1);ok(hurt===(i===1),`a tower with ${i+1} weapons ${hurt?'hurts':'does not hurt'} a tank`);order(m,side,{kind:'unload',ids:[v.id]});run(m,()=>!r.in,20);ok(!r.in,'nobody gets out of an armed tower');r.health=0;r.died=m.t-99;run(m,()=>0,.5)}
+    m.seen=[];buy();run(m,()=>0,.3);ok(v.queue.length===0&&m.seen.some(e=>e.kind==='no'),'a third weapon can be bought for a tower');
+    // the area on the ground is what its longest weapon reaches
+    const r=arcs(m,side,new Set([v.id]))[0].r;ok(Math.abs(r-Math.max(SPECS[side].tower.weapons[1].range,SPECS[side].squad.weapons[0].range*spec(v).further)-spec(v).radius)<1,`a tower with rockets shows ${r} m`)}
+  // without power the weapons of a tower fire half as fast
+  {const n=[true,false].map(on=>{const[m]=fresh('dark'),v=put(m,0,'tower');for(const t of on?['power']:['factory','heliport','lab'])put(m,0,t,60);flat(m);v.tier=1;fit(v);man(m,v);const e=foe(m,v,'squad',150,0),t=m.t;run(m,()=>0,20,()=>{e.health=spec(e).health});return shots(m,v,t)});ok(n[0]>n[1]*1.3&&n[1]>3,`a tower fires ${n} times with and without power`)}
   return er}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const er=test((...a)=>console.log(...a));er.forEach(e=>console.log('- '+e));console.log(er.length?'FAIL':'ok');process.exit(er.length?1:0)}

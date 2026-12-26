@@ -61,6 +61,30 @@ function warn(m, v) {
   m.warned[v.side] = m.t;
   m.events.push({ kind: 'warn', side: v.side, x: fresh.x, z: fresh.z });
 }
+// turns the gun of a building. True when it points close enough to fire
+function swing(v, way) {
+  const off = wrap(way - v.aim),
+    most = spec(v).turret * DT;
+  v.aim = abs(off) <= most ? way : wrap(v.aim + sign(off) * most);
+  return abs(wrap(way - v.aim)) <= 0.09;
+}
+// the weapons on the roof of a tower. The squad inside works them: no gun here fires by itself (Decided). Without
+// power they fire half as fast
+function mount(m, v) {
+  const slow = m.sides[v.side].low ? 0.5 : 1;
+  for (let i = 0; i < v.cool.length; i++) v.cool[i] = max(0, v.cool[i] - DT * slow);
+  if ((m.tick + v.id) % 4 === 0) choose(m, v);
+  const t = m.byId.get(v.target);
+  if (!t || !alive(t) || !swing(v, facing(t.x - v.x, t.z - v.z))) return;
+  let line = null;
+  spec(v).weapons.forEach((w, i) => {
+    if (v.cool[i] > 0 || !harm(v, w, t) || away(v, t) > w.range) return;
+    line ??= sightline(m, v, t);
+    if (!line) return;
+    fire(m, v, t, i);
+    sees(m, v, t.side); // whoever is shot at finds the building
+  });
+}
 // every step, for a building that soldiers go into
 export function garrison(m, v) {
   doors(m, v);
@@ -70,6 +94,7 @@ export function garrison(m, v) {
     u = T.gun ? v : r; // who fires: the gun of the building, or the soldiers
   if (u) for (let i = 0; i < u.cool.length; i++) u.cool[i] = max(0, u.cool[i] - DT);
   if (!r) return;
+  if (v.tier) mount(m, v);
   supply(m, r); // a barracks or a truck beside the building fills them up as it would outside
   if (T.gun) {
     // a gunner who is hit is replaced by the next man, 2 seconds later
@@ -91,9 +116,7 @@ export function garrison(m, v) {
   }
   const way = facing(t.x - v.x, t.z - v.z);
   if (T.gun) {
-    const off = wrap(way - v.aim);
-    v.aim = abs(off) <= T.turret * DT ? way : wrap(v.aim + sign(off) * T.turret * DT);
-    if (abs(wrap(way - v.aim)) > 0.09) return;
+    if (!swing(v, way)) return;
   } else {
     r.turn = way;
     if (T.slits) [r.x, r.z] = place(v, bearing(t));

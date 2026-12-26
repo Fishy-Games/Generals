@@ -446,7 +446,8 @@ export const TYPES = {
     ...house('Watch Tower', 'watch-tower', 'tower', [6.8, 6.2]),
     role: 'Sees far and warns of attacks',
     good: 'Seeing the enemy early',
-    makes: [],
+    // it buys its weapons one after the other: spec() gives it those it has
+    makes: ['arm'],
     garrison: true,
     warns: true,
     arc: [0, Math.PI],
@@ -545,7 +546,12 @@ export let ROAD = 1,
   // a command centre
   UNPACK = 1;
 // a unit whose crew has a rank is a little better: veterans.js
-export const spec = u => (u.vet?.rank ? ranked(SPECS[u.side][u.type], u.vet.rank) : SPECS[u.side][u.type]);
+export const spec = u => {
+  const all = SPECS[u.side][u.type],
+    // a building that gets its weapons one by one has only the ones it has bought
+    S = all?.arming ? all.arming[u.tier || 0] : all;
+  return u.vet?.rank ? ranked(S, u.vet.rank) : S;
+};
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
 let CHANGES;
 export let QUICK = false;
@@ -581,6 +587,13 @@ export function retune(changes = CHANGES, quick = QUICK) {
         S = (SPECS[side][k] ||= {});
       Object.assign(S, T, n, { weapons: (n.weapons || []).filter(w => w.on) }, T.part && n[T.part]);
       S.bench = WAYS[T.ids[side]]?.kind === 'bench';
+      if (T.makes?.includes('arm'))
+        S.arming = [...S.weapons, null].map((_, i, all) => ({
+          ...S,
+          arming: null,
+          all: all.length - 1,
+          weapons: S.weapons.slice(0, i),
+        }));
     }
   // The hangars of an airfield are units of their own (hangars.js). Nobody builds or draws one by itself. So they are
   // found by name, but stay out of every list of kinds

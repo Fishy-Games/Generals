@@ -100,6 +100,8 @@ export const MOST = {
   house: [52000, 9000],
   // an air defence site is over the limit of tools/speed.mjs as a plain building
   sam: [49500, 8000],
+  // so is a watch tower with both its weapons
+  tower: [52000, 7800],
   jet: [14000, 3600],
   giant: [16000, 4000],
   airfield: [64000, 14000],
@@ -267,7 +269,17 @@ export function pieces(u, type) {
   // the aerial of a base radar turns as fast as the real one, and so does the search radar of an air defence site
   if (['radar', 'sam', 'tower', 'lab'].includes(type))
     for (const r of u.radars)
-      nodes.push({ node: r.node, axis: UP, speed: r.speed, pace: 1, share: type === 'lab' ? 0.02 : 0.2 });
+      nodes.push({
+        node: r.node,
+        axis: UP,
+        speed: r.speed,
+        pace: 1,
+        share: type === 'lab' ? 0.02 : 0.2,
+        ...(u.mount ? { when: h => !h.tier } : {}),
+      });
+  // the weapons a watch tower buys stand where its searchlight was
+  for (const [i, node] of (u.mount || []).entries())
+    nodes.push({ node, turret: true, axis: UP, share: 0.12, when: h => h.tier > i });
   if (u.turret && !TYPES[type].helicopter) nodes.push({ node: u.turret, turret: true, axis: UP });
   if (u.gunTurn) nodes.push({ node: u.gunTurn, turret: true, axis: UP });
   for (const r of u.rotors || [])
@@ -699,6 +711,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
       K.feet = T.move === 'vehicle' ? feet(u) : null;
       const mouth = u.muzzle || u.root.getObjectByName('gun_muzzle');
       K.muzzle = mouth ? new V().setFromMatrixPosition(mouth.matrixWorld) : new V(0, 6, 0);
+      const second = u.root.getObjectByName('rocket_muzzle');
+      K.second = second && new V().setFromMatrixPosition(second.matrixWorld);
       // missiles leave from the raised launcher
       if (type === 'sam') {
         setMoving(u.moving, { doors: 1 });
@@ -1907,7 +1921,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
       k.fired = match.t;
       return to.set(k.x + c * q.x + s * q.z, ground(k.x, k.z) + q.y, k.z - s * q.x + c * q.z);
     }
-    const q = K?.men[0]?.low && lies(u) ? X.set(0.9, 0.35, 0.1) : K?.muzzle || X.set(2, 2, 0),
+    const q =
+        K?.men[0]?.low && lies(u) ? X.set(0.9, 0.35, 0.1) : (weapon === 1 && K?.second) || K?.muzzle || X.set(2, 2, 0),
       T = spec(u),
       a = (T.turret ? l.aim : l.turn) ?? u.turn;
     if (T.buggy && K?.muzzle) return buggy.muzzle(u, l, K, weapon, match, to);

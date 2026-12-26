@@ -24,7 +24,7 @@ import {
 import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
 import { PLACE, draft, price } from './numbers.js';
-import { fits, lacks, done, item, GROWN } from './base.js';
+import { fits, lacks, done, item, alone, GROWN } from './base.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { siteWords } from './airsite.js';
 import { STANCES, stanceOf, stands } from './stance.js';
@@ -859,7 +859,7 @@ function cards() {
       ? [one.ruin, one.shut, ruins(one).filter(s => alive(match.byId.get(one.sheds[s])))].join()
       : '') +
     (live.length === 1 && live[0].riders ? live[0].riders.length : '') +
-    (one ? [one.id, one.queue.join(), done(one), Math.ceil(one.selling || 0)].join() : '') +
+    (one ? [one.id, one.tier, one.queue.join(), done(one), Math.ceil(one.selling || 0)].join() : '') +
     why.join() +
     [...S.has].join() +
     [sent, cant, out?.id, out?.order.there, bare.length, fitted.length, unfitted].join();
@@ -932,13 +932,13 @@ function cards() {
     if (choices === BUILDINGS && groupOf(t) !== group) return;
     const T = item(side, t, one),
       up = UPGRADES[t],
-      name = up || t === 'grow' ? T.name : T.name[side],
+      name = up || alone(t) ? T.name : T.name[side],
       n = one ? one.queue.filter(q => q === t).length : 0,
       had = up && S.has.has(t);
-    if (had || (t === 'grow' && T.done)) return;
+    if (had || (alone(t) && T.done)) return;
     add(
       'card make' + (why[i] ? ' off' : '') + (short(why[i]) ? ' shut' : ''),
-      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : pic(T)}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>${short(why[i]) ? `<small>${short(why[i])}</small>` : ''}`,
+      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : t === 'arm' ? `${spec(one).ids[side]}-${one.tier ? 'rockets' : 'gun'}` : pic(T)}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>${short(why[i]) ? `<small>${short(why[i])}</small>` : ''}`,
       `${name}. ${role(t) || T.role || T.what}. ${T.piece ? 'Drag to draw a line. Each piece costs' : 'Costs'} ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
       () => {
         const no = lacks(match, side, t, one);
@@ -1512,6 +1512,9 @@ function news(e) {
     cardKey = '';
   } else if (e.kind === 'grown' && own) {
     tell(`Airfield: ${GROWN[u.size].toLowerCase()}`);
+    cardKey = '';
+  } else if (e.kind === 'armed' && own) {
+    tell(`${spec(u).upgrades[u.tier - 1].name} ready`);
     cardKey = '';
   } else if (e.kind === 'escaped' && own) {
     hud.ping(u.x, u.z);
