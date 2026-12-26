@@ -146,7 +146,7 @@ export function makeWallView({ scene, low, ground }) {
         Math.hypot(x - camera.position.x, ground(x, z) - camera.position.y, z - camera.position.z) > MID ? 1 : 0;
     for (const K of kinds.values()) for (const p of every(K)) p.m.count = 0;
     let now = '';
-    const list = match.walls.filter(p => !p.sold && (p.side === side || p.seen[side] > 0));
+    const list = match.walls.filter(p => !p.sold && (match.unveiled || p.side === side || p.seen[side] > 0));
     // a corner: two pieces of one side that end in the same place and don't run the same way
     const ends = new Map(),
       corners = new Map(),

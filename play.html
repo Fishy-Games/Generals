@@ -9,7 +9,7 @@
 <div id="menu">
   <div id="art" aria-hidden="true"></div><div id="shade" aria-hidden="true"></div>
   <main>
-    <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button data-go="friends">Play with friends</button><button id="watch">Watch a battle</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units and buildings</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html">Soundboard</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><a href="tune.html">Tuning</a></nav><input type="file" id="file" accept=".json,application/json" hidden><p id="refused" role="alert"></p></section>
+    <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button data-go="friends">Play with friends</button><button id="watch" data-go="watching">Watch a battle</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units and buildings</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html">Soundboard</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><a href="tune.html">Tuning</a></nav><input type="file" id="file" accept=".json,application/json" hidden><p id="refused" role="alert"></p></section>
     <section id="setup" hidden><h2>Choose your side</h2>
       <p id="fresh">New here? <button id="learn">Play your first battle</button></p>
       <div class="sides" role="radiogroup" aria-label="Side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
@@ -20,6 +20,11 @@
       <div class="row"><button class="main" id="start">Start battle</button><button data-go="challenges">Challenges</button><button data-go="home">Back</button></div>
       <div id="coming"><p id="soon"></p><div><b data-loaded></b></div></div></section>
     <section id="challenges" hidden><h2>Challenges</h2><p>A battle with a goal of its own, for the side you chose. Pick one to start.</p><div id="trials"></div><div class="row"><button data-go="setup">Back</button></div></section>
+    <section id="watching" hidden><h2>Watch a battle</h2><p>Two computer players fight each other. You can look anywhere, with the fog of either side or without it.</p>
+      <div class="two"><div><h3 id="du">USA</h3><div class="pick" role="radiogroup" aria-labelledby="du" data-duel-side="0"></div></div>
+      <div><h3 id="dr">Russia</h3><div class="pick" role="radiogroup" aria-labelledby="dr" data-duel-side="1"></div></div>
+      <div><h3 id="dl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="dl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div></div>
+      <div class="row"><button class="main" id="duel">Watch them fight</button><button id="saved">Open a saved battle</button><button data-go="home">Back</button></div></section>
     <section id="friends" hidden><h2>Play with friends</h2>
       <p>One or two people in each army. Choose your side, make a game and send your friends the link.</p>
       <div class="sides" role="radiogroup" aria-label="Your side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
@@ -53,6 +58,7 @@
 <div id="hud">
   <div id="sights"><button id="nvg" aria-pressed="false">Night vision<kbd class="mouse">M</kbd></button><button id="thermal" aria-pressed="false" hidden>Thermal<kbd class="mouse">Y</kbd></button></div>
   <header><button id="pause" aria-label="Pause"><i style="--i:7"></i></button><div id="score"><b id="money">$0</b><b id="oil">0 oil</b><span id="power"></span><span id="count"></span><span id="clock">0:00</span></div><button id="haste">Speed × 1</button></header>
+  <div id="wbar" role="group" aria-label="Watching" hidden></div><div id="board" hidden></div><div id="feed" role="log" aria-label="Who destroyed what" hidden></div>
   <p id="goal" hidden></p>
   <p id="tip" hidden></p>
   <p id="testing" hidden></p>
