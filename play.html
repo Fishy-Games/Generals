@@ -15,7 +15,8 @@
       <div class="choices"><div><h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p></div>
       <div><h3 id="bl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="bl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div></div><p id="qnote" hidden></p>
       <p>Map: Dry River. Build a base, bring in supplies and oil, and destroy every enemy building to win.</p>
-      <div class="row"><button class="main" id="start">Start battle</button><button data-go="home">Back</button></div></section>
+      <div class="row"><button class="main" id="start">Start battle</button><button data-go="challenges">Challenges</button><button data-go="home">Back</button></div></section>
+    <section id="challenges" hidden><h2>Challenges</h2><p>A battle with a goal of its own, for the side you chose. Pick one to start.</p><div id="trials"></div><div class="row"><button data-go="setup">Back</button></div></section>
     <section id="friends" hidden><h2>Play with friends</h2>
       <p>One or two people in each army. Choose your side, make a game and send your friends the link.</p>
       <div class="sides" role="radiogroup" aria-label="Your side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
@@ -45,6 +46,7 @@
 
 <div id="hud">
   <header><button id="pause" aria-label="Pause"><i style="--i:7"></i></button><div id="score"><b id="money">$0</b><b id="oil">0 oil</b><span id="power"></span><span id="count"></span><span id="clock">0:00</span></div><button id="haste">Speed × 1</button></header>
+  <p id="goal" hidden></p>
   <p id="tip" hidden></p>
   <p id="testing" hidden></p>
   <div id="facts" hidden role="group" aria-label="What you clicked"></div>

@@ -6,6 +6,7 @@
 // every 10 seconds, so it is never played back wrong in silence
 import { LEVELS, DT, QUICK, retune } from './rules.js';
 import { DATA } from './data.js';
+import { CHALLENGES, take } from './challenges.js';
 
 const EVERY = 100, // steps between two marks
   MOST = { bytes: 8e6, ticks: 216000, orders: 100000, step: 200, list: 1000, word: 40, seed: 1000 },
@@ -92,6 +93,9 @@ export function record(m, { seed, side, level, both = false }) {
         });
       return '';
     },
+    get spoilt() {
+      return !!spoilt;
+    },
     spoil(why) {
       spoilt = `${why}, so it can't be saved.`;
     },
@@ -103,6 +107,7 @@ export function record(m, { seed, side, level, both = false }) {
       if (spoilt) throw new Error(spoilt);
       const who = both ? { format: 2, numbers: made, seed, side } : { format: 1, numbers: made, seed, side, level },
         file = { battle: 'generals', ...who, quick, ...(last || now()) };
+      if (m.challenge) file.challenge = m.challenge.id;
       Object.assign(file, { marks: marks.slice(), orders: orders.slice() });
       const text = JSON.stringify({ ...file, game: await version() });
       // never hand out a file that load() would refuse
@@ -120,6 +125,7 @@ export function watch(m, file) {
     // "Watch again" comes here too, and the numbers may have changed since the file was opened
     stop = numbers() === file.numbers ? '' : OTHER;
   const both = file.format === 2;
+  if (file.challenge) take(m, file.challenge, file.side);
   for (const n of both ? [0, 1] : [file.side]) m.sides[n].person = true;
   // the people's orders come from the file, and nobody else can give any for their sides
   m.tape = (by, o) => {
@@ -198,6 +204,7 @@ const isBattle = f =>
   (f.side === 0 || f.side === 1) &&
   (f.format === 2 ? f.level === undefined : Object.hasOwn(LEVELS, f.level)) &&
   typeof f.quick === 'boolean' &&
+  (f.challenge === undefined || (f.format === 1 && word(f.challenge) && Object.hasOwn(CHALLENGES, f.challenge))) &&
   whole(f.ticks, MOST.ticks) &&
   Array.isArray(f.marks) &&
   f.marks.length <= MOST.ticks / EVERY &&

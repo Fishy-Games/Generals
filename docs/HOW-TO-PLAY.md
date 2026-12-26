@@ -15,6 +15,8 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 5. You can only build near a command centre: the ring on the ground shows how far. More supply places bring money in faster, so make a **mobile command post** at the war factory, drive it to the next supplies and unpack it. It unpacks once.
 6. After the war factory: an **airfield** for planes, which grows from one hangar to four, and a **research centre**, which gives all your vehicles, soldiers or aircraft better armour in three levels each.
 
+**Challenges:** press **Play**, then **Challenges**, for a battle with a goal of its own: hold out for 10 minutes, take every oil well, or win without tanks. The goal and how far you are stand at the top of the screen.
+
 | | Computer | Phone |
 |---|---|---|
 | Put up a building | B, pick one, click the ground. R turns it | **Build**, pick one, tap the ground, **Build here** |

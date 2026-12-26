@@ -59,6 +59,8 @@ import { clock } from './history.js';
 import { plan } from './walls.js';
 import { makeWallView } from './wallview.js';
 import { makeLobby } from './lobby.js';
+import { CHALLENGES, take, progress } from './challenges.js';
+import { makeChallenges, ending } from './challenge-view.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -98,7 +100,8 @@ let floor = stand,
   waiting = false,
   ended = 0,
   tape = null, // saves this battle, or plays a saved one: replay.js
-  shown = null; // the saved battle that is being watched
+  shown = null, // the saved battle that is being watched
+  trial = ''; // the challenge that was picked: challenges.js
 // a gate and sandbags are parts of the model of the walls, so they have pictures of their own
 const pic = T => T.ids[side] + (T.part ? '-' + T.part : '');
 const setMode = m => (document.body.dataset.mode = mode = m);
@@ -412,14 +415,17 @@ function parade() {
   chosen.clear();
   eyed = null;
 }
-$('start').onclick = () => {
+$('start').onclick = () => startAs('');
+const listChallenges = makeChallenges($('trials'), startAs);
+function startAs(id) {
+  trial = id;
   if (!stage) {
     waiting = true;
     setMode('load');
     return;
   }
   begin();
-};
+}
 let seeds = 0,
   haste = 1,
   asleep = false;
@@ -432,9 +438,12 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   tape = null;
   if (file) seed = file.seed;
   side = net ? net.side : file ? file.side : set.side;
-  const level = file ? file.level : set.level;
-  retune(line ? keysOnly() : undefined, net ? net.quick : file ? file.quick : set.length === 'quick');
+  const goal = net ? '' : file ? file.challenge : trial,
+    level = file ? file.level : CHALLENGES[goal]?.level || set.level;
+  retune(line ? keysOnly() : undefined, net ? net.quick : file ? file.quick : !goal && set.length === 'quick');
   match = riverMatch({ seed });
+  if (goal) take(match, goal, side);
+  $('goal').hidden = !goal;
   match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   unmown.clear();
@@ -474,7 +483,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   setMode('play');
   document.activeElement?.blur();
   chosen = new Set(match.units.filter(u => u.side === side && u.type === 'centre').map(u => u.id));
-  tell(file ? 'Watching a saved battle' : 'Build your base, then destroy theirs');
+  tell(file ? 'Watching a saved battle' : CHALLENGES[goal]?.name || 'Build your base, then destroy theirs');
 }
 // stop: why a battle ends before anyone has won, and head: the large word over it
 function finish(stop = '', head = '') {
@@ -496,15 +505,17 @@ function finish(stop = '', head = '') {
   for (const b of all('#end [data-save]')) b.hidden = !!shown;
   $('why').textContent = stop
     ? stop
-    : match.over.left
-      ? won
-        ? 'The enemy left.'
-        : 'You left.'
-      : won
-        ? 'Every enemy building is destroyed.'
-        : lost
-          ? 'You have no buildings left.'
-          : 'Both sides fell at the same moment.';
+    : match.challenge
+      ? ending(match, tape.spoilt, !!shown)
+      : match.over.left
+        ? won
+          ? 'The enemy left.'
+          : 'You left.'
+        : won
+          ? 'Every enemy building is destroyed.'
+          : lost
+            ? 'You have no buildings left.'
+            : 'Both sides fell at the same moment.';
   $('stats').innerHTML = [
     ['Time', clock(match.over?.t ?? match.t)],
     ['Enemies destroyed', match.lost[1 - side]],
@@ -535,6 +546,7 @@ const leave = () => {
   tape = shown = null;
   document.body.removeAttribute('data-watch');
   parade();
+  listChallenges();
   setMode('menu');
   show('home');
   fast = 2.6;
@@ -593,7 +605,11 @@ $('bug').onclick = () =>
   openBugForm({
     ...set,
     side,
-    level: line ? 'none, played with friends' : LEVELS[set.level].name,
+    level: line
+      ? 'none, played with friends'
+      : match.challenge
+        ? `${LEVELS[CHALLENGES[match.challenge.id].level].name}, challenge: ${CHALLENGES[match.challenge.id].name}`
+        : LEVELS[set.level].name,
     quick: match.quick,
     seed: match.seed,
     time: match.t,
@@ -1190,7 +1206,7 @@ function advise() {
                     : !own('power')
                       ? 'Next: a power plant'
                       : !own('factory')
-                        ? 'Next: a war factory, to make tanks'
+                        ? 'Next: a war factory, to make vehicles'
                         : S.low
                           ? 'Not enough power. Everything works at half speed'
                           : '';
@@ -1429,6 +1445,7 @@ function news(e) {
           : `${UPGRADES[e.what].name}: ${role(e.what)[0].toLowerCase() + role(e.what).slice(1)}`,
     );
   else if (e.kind === 'paid' && e.side === side) hud.pay(e.x, e.z, e.oil ? `+${e.sum} oil` : '+$' + e.sum);
+  else if (e.kind === 'raid' && e.side === side) tell('An attack group has set off towards you', true);
   else if (e.kind === 'taking' && e.side === side) {
     hud.ping(s.x, s.z);
     tell(`The enemy is taking your ${name(s)}`, true);
@@ -2309,6 +2326,7 @@ function frame(dt) {
         cards();
         showFacts();
         $('clock').textContent = clock(match.t);
+        if (match.challenge) $('goal').textContent = progress(match);
         const n = match.units.filter(u => u.side === side && alive(u) && spec(u).move && !spec(u).spy).length;
         const S = match.sides[side];
         $('money').textContent = '$' + Math.floor(S.money).toLocaleString('en');
