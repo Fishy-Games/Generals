@@ -39,7 +39,7 @@ export function test(say = () => {}) {
       for (const [type, S] of Object.entries(SPECS[side])) {
         if (!S.weapons.length) continue;
         n++;
-        const T = spec({ side, type, vet: { rank: 6 } }),
+        const T = spec({ side, type, tier: S.arming && S.arming.length - 1, vet: { rank: 6 } }),
           k = 1 + 6 * VETERANS.bonus,
           id = S.ids[side];
         for (const f of ['health', 'speed', 'turn', 'turret', 'sight', 'radar'])

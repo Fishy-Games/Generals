@@ -100,6 +100,8 @@ export const MOST = {
   house: [52000, 9000],
   // an air defence site is over the limit of tools/speed.mjs as a plain building
   sam: [49500, 8000],
+  // so is a watch tower with both its weapons
+  tower: [52000, 7800],
   jet: [14000, 3600],
   giant: [16000, 4000],
   airfield: [64000, 14000],

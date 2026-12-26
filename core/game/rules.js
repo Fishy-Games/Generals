@@ -547,9 +547,10 @@ export let ROAD = 1,
   UNPACK = 1;
 // a unit whose crew has a rank is a little better: veterans.js
 export const spec = u => {
-  const S = SPECS[u.side][u.type];
-  // a building that gets its weapons one by one has only the ones it has bought
-  return S?.arming ? S.arming[u.tier || 0] : u.vet?.rank ? ranked(S, u.vet.rank) : S;
+  const all = SPECS[u.side][u.type],
+    // a building that gets its weapons one by one has only the ones it has bought
+    S = all?.arming ? all.arming[u.tier || 0] : all;
+  return u.vet?.rank ? ranked(S, u.vet.rank) : S;
 };
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
 let CHANGES;

@@ -68,7 +68,8 @@ function swing(v, way) {
   v.aim = abs(off) <= most ? way : wrap(v.aim + sign(off) * most);
   return abs(wrap(way - v.aim)) <= 0.09;
 }
-// the weapons on the roof of a tower. They need nobody inside. Without power they fire half as fast
+// the weapons on the roof of a tower. The squad inside works them: no gun here fires by itself (Decided). Without
+// power they fire half as fast
 function mount(m, v) {
   const slow = m.sides[v.side].low ? 0.5 : 1;
   for (let i = 0; i < v.cool.length; i++) v.cool[i] = max(0, v.cool[i] - DT * slow);
@@ -79,19 +80,21 @@ function mount(m, v) {
   spec(v).weapons.forEach((w, i) => {
     if (v.cool[i] > 0 || !harm(v, w, t) || away(v, t) > w.range) return;
     line ??= sightline(m, v, t);
-    if (line) fire(m, v, t, i);
+    if (!line) return;
+    fire(m, v, t, i);
+    sees(m, v, t.side); // whoever is shot at finds the building
   });
 }
 // every step, for a building that soldiers go into
 export function garrison(m, v) {
   doors(m, v);
   if (spec(v).warns && m.tick % 5 === 0) warn(m, v);
-  if (v.tier) mount(m, v);
   const T = spec(v),
     r = crew(m, v),
     u = T.gun ? v : r; // who fires: the gun of the building, or the soldiers
   if (u) for (let i = 0; i < u.cool.length; i++) u.cool[i] = max(0, u.cool[i] - DT);
   if (!r) return;
+  if (v.tier) mount(m, v);
   supply(m, r); // a barracks or a truck beside the building fills them up as it would outside
   if (T.gun) {
     // a gunner who is hit is replaced by the next man, 2 seconds later

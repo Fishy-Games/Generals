@@ -39,21 +39,20 @@ Both towers have the same health, price, time and sight, so neither side is ahea
 | Room | The platform has space for 2 soldiers | Decided |
 | Who | A sniper team, or 2 men from another squad while the rest wait at the foot | Proposed |
 | What they gain | They see and shoot a quarter further: a rifle squad sees 400 m and shoots 188 m from the top | Proposed |
-| Without upgrades | An empty tower can't shoot | Decided |
+| Guns of its own | Only what it has bought, and only with soldiers inside. An empty tower can't shoot | Decided |
 | Way up | Two flights of steel stairs, turning on a landing half way. It takes 8 seconds | Proposed |
 
 ## Weapons of its own
 
-Every tower buys these for itself, one after the other. They stand on the roof where the searchlight was, on a mount that turns all round, and shoot by themselves with nobody inside.
+Every tower buys these for itself, one after the other. They stand on the roof where the searchlight was, on a mount that turns all round, and fire at enemies while a squad is in the tower.
 
 | Rule | Value | State |
 |---|---|---|
 | Order | First a machine gun, then rockets. The gun stays | Decided |
 | Machine gun | 400 and 15 seconds. Reaches 220 m. Good against soldiers, weak against light vehicles and aircraft, nothing against tanks | Proposed |
 | Rockets | 700 and 25 seconds. Four tubes, one rocket every 6 seconds, 14 seconds to load four new ones. Reach 300 m. Only against vehicles and buildings | Proposed |
-| Seeing | An empty tower sees 220 m. Beyond that the rockets need a squad up there, or another unit that sees the target | Proposed |
 | Target | One at a time, for both weapons | Proposed |
-| Ammunition | Never runs out | Proposed |
+| Ammunition | Never runs out while a soldier is in the tower | Proposed |
 | Without power | They fire half as fast | Proposed |
 
 ## Damage
