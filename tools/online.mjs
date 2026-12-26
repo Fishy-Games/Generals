@@ -305,6 +305,9 @@ export async function test() {
     W.run(10e3);
     ok([a, b, d].every(p => !p.m.over && p.m.tick > 230 && !p.line.hold), 'the battle did not go on');
     ok(a.line.room.seats[2] === null && !c.kept, 'the place is not given up');
+    const gone = c.m.tick;
+    c.line.advance(1, c.run);
+    ok(c.m.tick === gone, 'a page that has left still steps a match');
     a.line.leave();
     a.shut = true;
     W.run(10e3);

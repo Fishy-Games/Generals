@@ -53,7 +53,7 @@ export function connect({
     key = null,
     beating = null, // cancels the next ping
     waiting = null, // cancels the next try, or the wait for the first answer
-    halted = false, // the server has stopped the battle
+    halted = false, // no more steps: the server has stopped the battle, or the player has left
     unheard = 0,
     lostAt = null,
     tries = 0,
@@ -109,6 +109,7 @@ export function connect({
     leave() {
       send({ k: 'bye' });
       keep.drop();
+      halted = true; // the page may show another match now
       stop();
       if (line.state !== 'failed') line.state = 'over';
       line.onchange();
@@ -258,7 +259,8 @@ export function connect({
       stop();
       line.onchange();
     } else if (m.k === 'no') {
-      if (m.why !== 'bad') keep.drop();
+      // "full": another page has taken this place, and may share what is kept
+      if (m.why !== 'bad' && m.why !== 'full') keep.drop();
       // a game that we were in is not there any more
       fail(m.why === 'unknown' && key ? WHY.gone : WHY[m.why] || WHY.bad);
     } else if (m.k === 'pong') {
