@@ -3,7 +3,10 @@
 const $ = i => document.getElementById(i);
 
 // megabytes of pictures and shapes that have to be in before a battle can start, on a computer and on a phone
-export const NEED = { high: 32.7, low: 17 };
+export const NEED = { high: 30, low: 14.3 };
+// what a battle waits for. A wreck or ruin close to the camera also gets its finer shape and pictures (mid.glb, prop.glb).
+// Those may come before or after the start, whichever is quicker, so they don't count
+const WAITED = /\/assets\/(map\/|props\/(?!.*\/(mid|prop)\.glb))/;
 // how much of the bar is for the download. The rest is for making the first units
 const LINE = 0.9;
 
@@ -21,7 +24,7 @@ export function loading(low) {
   };
   // the browser tells of each file when it is in, also when it comes from its own store
   const watch = new PerformanceObserver(list => {
-    for (const e of list.getEntries()) if (/\/assets\/(map|props)\//.test(e.name)) got += e.encodedBodySize / 1e6;
+    for (const e of list.getEntries()) if (WAITED.test(e.name)) got += e.encodedBodySize / 1e6;
     show();
   });
   watch.observe({ type: 'resource', buffered: true });
