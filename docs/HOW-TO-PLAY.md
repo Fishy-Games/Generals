@@ -4,7 +4,11 @@
 
 [![The main menu, over the live map](play-menu.jpg)](https://fishy-games.github.io/Generals/play.html)
 
-Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. You begin with a command centre, $5,000 of supplies, no oil and no units: make engineers first, and they put up the rest. Destroy every enemy building to win. Test battles between two computer players of the same strength mostly last between 40 minutes, on Hard, and over an hour, on Easy.
+Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **Play**, choose USA or Russia and how strong the computer is, and start. You begin with a command centre, $5,000 of supplies, no oil and no units: make engineers first, and they put up the rest. Destroy every enemy building to win.
+
+To play with other people, press **Play with friends**, choose your side, press **Make a game** and send them the link or the code. One or two people play in each army.
+
+Test battles between two computer players of the same strength mostly last between 40 minutes, on Hard, and over an hour, on Easy.
 
 [![A battle on Dry River](play-battle.jpg)](https://fishy-games.github.io/Generals/play.html)
 
@@ -24,6 +28,9 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Fire at an enemy | Right click it. Units fire from where they stand, and move first when something is in the way. A shot from too far away falls short. One of your units has to see a building before anyone can fire at it | Tap it |
 | Sell a building | Click it, then **Sell** twice. It takes 10 seconds. **Keep it** stops the sale | The same, with taps |
 | Several orders in a row | Hold Shift and right click. Each order waits until the one before it is finished | **More orders**, then tap one place after another |
+| Choose the way they face | Right click where they go, keep the button down and drag | Needs a mouse |
+| What units do by themselves | N, or **Stance**: aggressive, defensive, hold ground or hold fire | **Stance** |
+| Save a group | Ctrl and 1 to 9. Press the number to get it back | Needs a keyboard |
 | Move in formation | Z changes it: free, line, column or wedge | **Formation** |
 | Move, but stop to fight | F, then click the ground or an enemy | **Attack**, then tap |
 | Get more ammunition | G, or **Rearm** | **Rearm** |
@@ -34,7 +41,8 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
-| Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
+| Move the camera and zoom | W A S D, wheel | One finger, pinch |
+| Turn the camera | Q and E, or drag with the right button. With units selected, hold Alt as well | Turn two fingers |
 
 ![Three tanks fire at an enemy 470 m away, and the shells land at the red line that shows their range](shots.jpg)
 
@@ -42,7 +50,7 @@ Ammunition runs out. Soldiers get more at a barracks, vehicles at a supply point
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 17 kinds of unit for each side, with planes, transport helicopters, scout buggies, carriers that take soldiers, medics and snipers, 15 buildings with bunkers and watch towers, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** ambulances and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 17 kinds of unit for each side, with planes, transport helicopters, scout buggies, carriers that take soldiers, medics and snipers, 15 buildings with bunkers and watch towers, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** ambulances and the other buildings. Also still to come: sound and first-person control. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## Soldiers ride, planes fly
 

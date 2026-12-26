@@ -409,6 +409,7 @@ export function run(m) {
         continue;
       }
       if (h.self && !done(h)) rise(m, h, DT / UNPACK);
+      if (h.owed) deliver(m, h);
       if (!done(h) || !h.queue.length) continue;
       const q = h.queue[0],
         T = item(side, q, h);
@@ -669,6 +670,10 @@ function pump(m, s) {
     if (u.side === side && u.order.kind === 'capture' && u.order.site === s.i) u.order = { kind: 'idle' };
 }
 
+// the free truck of a new supply centre. A side that is full gets it as soon as there is room
+function deliver(m, h) {
+  if (count(m, h.side) < MOST && come(m, h, 'truck')) h.owed = false;
+}
 // a building goes up by a share. A new supply centre comes with a truck
 function rise(m, h, share) {
   const T = spec(h),
@@ -678,7 +683,11 @@ function rise(m, h, share) {
   if (h.built > 0.99999) {
     h.built = 1;
     m.events.push({ kind: 'built', id: h.id });
-    if (h.type === 'supply') come(m, h, 'truck');
+    if (h.type === 'supply') {
+      h.owed = true;
+      deliver(m, h);
+      if (h.owed) m.events.push({ kind: 'no', side: h.side, why: `You have ${MOST} units, so its truck comes later` });
+    }
     if (T.crew) staff(m, h);
   }
 }

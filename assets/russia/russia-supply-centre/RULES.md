@@ -17,7 +17,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Size on the map | About 23 by 19 metres. Units drive round it, not through it | Proposed |
 | Cost | 1,500 | Proposed |
 | Time to build | 30 seconds with one engineer team | Proposed |
-| Comes with | One supply truck, free, once it is finished | Proposed |
+| Comes with | One supply truck, free, once it is finished. With 100 units already, it comes as soon as there is room | Proposed |
 | How many | No limit. A second one near a far supply point makes the drive shorter | Proposed |
 | Power | Needs a little. Without power, unloading takes twice as long | Proposed |
 | Vision | Sees 80 m all round | Proposed |

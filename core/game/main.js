@@ -41,7 +41,7 @@ import { stance } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { foeFacts } from './foe.js';
 import { placeFacts } from './place.js';
-import { GROUPS, groupOf, short } from './shop.js';
+import { GROUPS, engineersNext, groupOf, short } from './shop.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
 import { wounded, patients } from './heal.js';
@@ -1174,9 +1174,7 @@ function advise() {
       : shown
         ? 'Watching a saved battle'
         : !own('engineer')
-          ? own('centre') && match.units.some(u => u.side === side && u.queue?.includes('engineer'))
-            ? 'Engineers are on their way. They put up your buildings'
-            : 'Next: engineers, made at the command centre'
+          ? engineersNext(match, side)
           : !own('supply')
             ? 'Next: a supply centre beside your supplies. Its trucks bring them in'
             : !own('barracks')
