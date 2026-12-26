@@ -130,6 +130,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | Standing | A real petrol car, of another make |
 | Driving | A real petrol car, of another make |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and shoots. A burst beside it tore the pack on the right, holed the can and bent the rack. In the battle its front wheels don't steer to be seen while it looks damaged | Proposed |
+| Destroyed | Burnt out where it stood. The crew has got away. The thin frame has buckled in the heat, the kit, seats and tyres have burnt away and the gun points at the ground | Proposed |
+
 ## Still to do
 
 - Springs and struts that stretch with the wheels. The wheels move over bumps, their springs do not

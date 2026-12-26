@@ -18,6 +18,7 @@ import {pose,body,head,follow,mount} from '../../../core/crew-dpv-buggy.js';
 export const meta={
   id:'dpv-buggy',name:'Desert Patrol Vehicle',faction:'usa',kind:'vehicle',
   what:'Fast scout',place:40,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size of the Advanced Light Strike Vehicle: 161 x 83 inches. No gun reaches past the nose, so overall equals the hull
   size:{hull:4.09,width:2.11,overall:4.09},
   contact:[1.75,.86],           // half length and half width of the shaded ground patch underneath
@@ -285,3 +286,5 @@ export function build(){
   const n=decal(num('P-07'),.26,.10,256,11);n.rotation.set(-PI/2,0,-PI/2,'YXZ');n.rotation.set(0,0,0);n.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,-1),new THREE.Vector3(-1,.25,0).normalize(),new THREE.Vector3(.25,1,0).normalize()));n.position.set(1.56,.822,-.10);root.add(n);
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(-.60,B+.200,0);A.add(eye);muzzle.position.set(1.12,B,0);A.add(muzzle);
   return{root,sheets:surfacesReady(),turret:T,gun:A,head:hd,eye,muzzle,running,frontGun:P}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

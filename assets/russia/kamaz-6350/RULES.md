@@ -107,6 +107,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | Standing | A real diesel van, of another make |
 | Driving | An idling engine played faster. Not a KamAZ |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and carries. The canvas caught fire on the right and has burnt back to its frame, and the side board under it is holed | Proposed |
+| Destroyed | Burnt out where it stood. The canvas and the plank floor are gone, so the bare bows stand over ash and burnt drums. The side boards hang down, the cab roof has sunk in and the tyres have burnt off | Proposed |
+
 ## Still to do
 
 - Wheels and springs that move over bumps

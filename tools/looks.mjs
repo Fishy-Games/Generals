@@ -9,12 +9,13 @@ import {gearParts} from '../core/game/gear.js';
 import {lighter,again,join} from '../core/map/la/lighter.js';
 import {pack,fileOf,DETAIL} from '../core/game/looks.js';
 import {TYPES} from '../core/game/rules.js';
+import {prepare} from '../core/game/buggy-view.js';
 // all versions of a unit, new each time
 export const all=V=>Object.values(V).map(f=>f());
 // a vehicle that isn't in the battle yet, such as an ambulance, is made ready like the troop carrier
 export const typeOf=id=>Object.keys(TYPES).find(t=>TYPES[t].ids?.includes(id));
 export async function make(id){const unit=await UNITS[id](),{meta}=unit,type=typeOf(id)||'carrier',V=await unit.versions(),look=fingerprint(all(V)),most=MOST[type]||MOST.house;
-  for(const name in V){const u=V[name](),ps=pieces({...u,moving:meta.kind==='building'?u.doors:u.moving},type),size=p=>p.parts.reduce((n,q)=>n+q.list.position.length/9,0),sum=ps.reduce((n,p)=>n+size(p),0),shapes=[];
+  for(const name in V){const u=V[name]();if(TYPES[type].buggy&&u.turret)prepare(u);const ps=pieces({...u,moving:meta.kind==='building'?u.doors:u.moving},type),size=p=>p.parts.reduce((n,q)=>n+q.list.position.length/9,0),sum=ps.reduce((n,p)=>n+size(p),0),shapes=[];
     ps.forEach((p,piece)=>DETAIL.forEach((k,level)=>{const far=level===2,n=most[far?1:0]*k*(p.share||size(p)/sum);
       // the far copy is made from the near one
       if(level===0)p.near=lighter(p.parts,Math.max(120,n));
