@@ -20,7 +20,7 @@ export const NEAR = 60, // a defensive unit goes this much further than its weap
 const CALM = 3, // seconds without an enemy before it goes back
   FUNDS = 100; // supplies an engineer leaves alone
 // these would give themselves away, or leave what they protect: they stay, unless they are told otherwise
-const STAYS = ['air', 'sniper', 'scout', 'mg'];
+const STAYS = ['air', 'sniper', 'scout', 'mg', 'crewman', 'pilot'];
 
 export const stanceOf = u => u.stance || (STAYS.includes(u.type) ? 'hold' : 'guard');
 export const stands = u => {

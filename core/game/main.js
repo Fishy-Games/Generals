@@ -23,12 +23,13 @@ import {
 } from './rules.js';
 import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
-import { PLACE, draft, latin, price } from './numbers.js';
+import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { siteWords } from './airsite.js';
 import { STANCES, stanceOf, stands } from './stance.js';
 import { riders, carries, boarders } from './cabin.js';
+import { choice } from './crews.js';
 import { based, onGround, BIG } from './planes.js';
 import { SMALL, LARGE, STOPS } from './duty.js';
 import { SHAPES } from './formation.js';
@@ -274,6 +275,11 @@ const HOW = () => [
     'Get into a carrier or helicopter',
     `Right click it with soldiers selected, or press ${cap('load')}`,
     'Select soldiers, then Load',
+  ],
+  [
+    'A crew that got out',
+    'Only crews with a rank can. Right click one of your vehicles with the man, or an aircraft with a pilot: it gets his rank. A carrier can fetch him',
+    'Only crews with a rank can. Pick the man, then tap one of your vehicles, or an aircraft for a pilot: it gets his rank. A carrier can fetch him',
   ],
   ['Get out', cap('unload'), 'Select the carrier, helicopter or building, then Unload'],
   [
@@ -732,7 +738,7 @@ function cards() {
   const us = both.filter(u => chosen.has(u.id)),
     by = {};
   for (const u of us) (by[u.type] ||= []).push(u);
-  const types = Object.keys(TYPES).filter(t => by[t]),
+  const types = [...Object.keys(TYPES), 'crewman', 'pilot'].filter(t => by[t]),
     key = types
       .map(t => t + by[t].length + ':' + Math.round(by[t].reduce((n, u) => n + u.health, 0) / by[t].length))
       .join();
@@ -1110,7 +1116,7 @@ function cards() {
                           ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
                           : t === 'lab'
                             ? '<p>Everything here is researched</p>'
-                            : `${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.garrison ? 'one squad fits' : `${T.seats} seats`}</p>` : ''}`;
+                            : `${T.takes ? `<p>${touch ? 'Tap' : 'Right click'} ${T.takes === 'air' ? 'an aircraft of yours or an airfield' : 'a vehicle of yours'}. He takes it over, and it gets his rank</p>` : ''}${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.garrison ? 'one squad fits' : `${T.seats} seats`}</p>` : ''}`;
     const down = can.retreat
       ? "<p>Pinned down. It can't shoot or move</p>"
       : can.running
@@ -1483,6 +1489,13 @@ function news(e) {
   } else if (e.kind === 'grown' && own) {
     tell(`Airfield: ${GROWN[u.size].toLowerCase()}`);
     cardKey = '';
+  } else if (e.kind === 'escaped' && own) {
+    hud.ping(u.x, u.z);
+    tell(`${rankName(u)} got out alive. Put him in another ${spec(u).takes === 'air' ? 'aircraft' : 'vehicle'}`);
+  } else if (e.kind === 'crewed' && own) {
+    tell(`${rankName(u)} in command: ${spec(u).name[side]}`);
+    if (chosen.delete(e.from)) chosen.add(u.id);
+    cardKey = '';
   } else if (e.kind === 'took-off' || e.kind === 'landed') {
     if (own || visible(match, u, side)) {
       fx.dust(u.x, u.z, LOW ? 6 : 14, 1.5);
@@ -1634,6 +1647,13 @@ function send(x, y, kind) {
   const own = ids('engineer').length && mending(hud.at(x, y, side));
   const work = needy(own) || (kind === 'move' && !!own && (worn(own) || own.lamed));
   if (work) ask({ kind: 'work', ids: ids('engineer'), target: own.id });
+  // a crewman or a pilot who lost his own takes this one over
+  const crew = us.filter(u => mate && choice(match, u, mate));
+  if (crew.length) {
+    ask({ kind: 'crew', ids: crew.map(u => u.id), target: mate.id });
+    hud.call(mate.x, mate.z);
+    return;
+  }
   const going = boarders(us, mate);
   if (going.length) {
     ask({ kind: 'load', ids: going.map(u => u.id), target: mate.id });
@@ -1800,7 +1820,16 @@ const command = {
   all() {
     chosen = new Set(
       match.units
-        .filter(u => u.side === side && alive(u) && !u.in && spec(u).move && !spec(u).plane && spec(u).weapons.length)
+        .filter(
+          u =>
+            u.side === side &&
+            alive(u) &&
+            !u.in &&
+            spec(u).move &&
+            !spec(u).plane &&
+            !spec(u).takes &&
+            spec(u).weapons.length,
+        )
         .map(u => u.id),
     );
   },
@@ -1911,10 +1940,7 @@ function aimAt(x, y) {
 }
 // the key that was pressed, as the list of keys names it
 function keyOf(e) {
-  // on a French keyboard the row of numbers gives signs. A sign the player chose for something himself stays that sign
-  const n = !e.shiftKey && /^Digit(\d)$/.exec(e.code)?.[1];
-  if (n && e.key.length === 1 && (e.ctrlKey || !Object.values(keysOnly()).includes(e.key))) return n;
-  return latin(e);
+  return e.key.length === 1 ? e.key.toLowerCase() : e.key;
 }
 function hands(cv) {
   const P = new Map();
@@ -2105,7 +2131,8 @@ function hands(cv) {
             mine().some(i => match.byId.get(i).type === 'engineer')) ||
           (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
           (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men)) ||
-          (near && spec(near).garrison && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'soldier'));
+          (near && spec(near).garrison && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'soldier')) ||
+          mine().every(i => near && choice(match, match.byId.get(i), near));
       const o = !near && hud.site(x, y, match);
       if (b || o) {
         eyed = o ? { site: o.i } : null;

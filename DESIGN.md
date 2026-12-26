@@ -275,6 +275,10 @@ The units, buildings and features to make are
 [issues](https://github.com/Fishy-Games/Generals/issues). Weapon ranges will be set for each unit and kept
 shorter than real life. The ones on the LA map are only proposals. The decision gate above settles the last one.
 
+## Keyboards
+
+**Decided by the owner (2026-12-26):** US English keyboards only, for now. Keys go by the letter they type. A player can change them in the tuning panel.
+
 ## The Dry River map
 
 `river.html`, with its layout in `core/map/river/land.js` and what stands about in `core/map/river/dress.js`. Everything here is Proposed.
@@ -524,6 +528,16 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
 - **Proposed:** the Black Hawk and the Mi-8 carry one squad each and have no weapons yet. They land only on flat, open ground. A squad inside one is lost when it is shot down in the air. The computer player doesn't build them yet.
+
+## Crews that get out
+
+Decided: a ranked driver or pilot can survive the loss of his vehicle, run back and take over another unit, which then gets his bonus. Everything else is proposed.
+
+- **Who:** a crew with at least rank 1. The chance is 50%, and 5% more with each rank above it. The match's own seeded dice decide, so both players and a replay see the same.
+- **The man:** one soldier with a pistol and 100 hitpoints. He takes the place of the lost vehicle among the 100 units, so nobody goes over the limit.
+- **Taking over:** crewmen take vehicles, pilots take aircraft. Aircraft change pilots on the ground, at an airfield or a heliport. The higher of the two ranks counts, and the hitpoints stay the same share.
+- **The computer player** sends him home, and into something there whose crew has a lower rank.
+- **Missing:** a rifleman is drawn for him, and a pilot appears on the ground without a parachute.
 
 ## Climbing in and out
 

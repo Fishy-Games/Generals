@@ -157,6 +157,18 @@ export const GAME = {
     ]),
   ),
 };
+// the man who gets out of a lost vehicle or aircraft: crews.js
+Object.assign(GAME, {
+  'crew/rank': ['Crew, lowest rank that can get out', '', 1, 6, 1],
+  'crew/chance': ['Crew, chance to get out at that rank', '×', 0, 1, 0.05],
+  'crew/more': ['Crew, more chance with each rank above it', '×', 0, 0.5, 0.01],
+  'crew/health': ['Crewman, hitpoints', '', 1, 2000, 10],
+  'crew/speed': ['Crewman, speed', 'm/s', 0.5, 20, 0.1],
+  'crew/sight': ['Crewman, sight', 'm', 10, 2000, 10],
+  'crew/range': ['Pistol, range', 'm', 1, 400, 5],
+  'crew/reload': ['Pistol, reload between shots', 's', 0.05, 60, 0.05],
+  'crew/damage': ['Pistol, damage to soldiers', '', 0, 500, 1],
+});
 // the research centre: three levels in each line. less: how much less damage those units take
 for (const [k, name] of Object.entries({
   vehicles: 'Vehicle armour',
@@ -189,24 +201,6 @@ export const KEYS = {
   plane: 'Planes',
   drone: 'Drones',
 };
-// The key that was pressed, as KEYS and data.js name it. A Russian keyboard gives a letter that is not Latin: then the
-// place of the key counts, as on an English one
-const SIGNS = {
-  Backquote: '`',
-  BracketLeft: '[',
-  BracketRight: ']',
-  Semicolon: ';',
-  Quote: "'",
-  Comma: ',',
-  Period: '.',
-  Slash: '/',
-};
-export const latin = e => {
-  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (!/^[\p{L}\p{M}]$/u.test(k) || /\p{Script=Latin}/u.test(k)) return k;
-  return /^Key([A-Z])$/.exec(e.code)?.[1].toLowerCase() ?? SIGNS[e.code] ?? k;
-};
-
 // what something costs, in words: supplies in dollars, and oil
 export const price = T =>
   [T.cost || !T.oil ? '$' + (T.cost || 0).toLocaleString('en') : '', T.oil ? T.oil.toLocaleString('en') + ' oil' : '']

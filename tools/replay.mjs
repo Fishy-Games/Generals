@@ -40,6 +40,7 @@ const SENT = [
   { kind: 'work', ids: [2], target: 1 },
   { kind: 'mend', ids: [2], target: 1 },
   { kind: 'mend', ids: [2] },
+  { kind: 'crew', ids: [2], target: 1 },
   { kind: 'treat', ids: [2], target: 1 },
   { kind: 'treat', ids: [2] },
   { kind: 'discharge', from: 1 },

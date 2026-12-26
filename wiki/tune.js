@@ -19,7 +19,6 @@ import {
   put,
   read,
   draft,
-  latin,
   get,
 } from '../core/game/numbers.js';
 import { duels } from '../core/game/duel.js';
@@ -552,6 +551,9 @@ function gamePage() {
   )}${part(
     'Veterans',
     K.filter(k => k.startsWith('veterans')),
+  )}${part(
+    'Crews that get out',
+    K.filter(k => k.startsWith('crew')),
   )}${part('Hitting, roads and sight', ['hit/still', 'hit/moving', 'road', 'reveal'])}${part('Rearming', ['rearm/helicopter', 'rearm/vehicle', 'rearm/infantry'])}${part('Planes', ['rearm/plane'])}${part(
     'Field hospital',
     K.filter(k => k.startsWith('hospital')),
@@ -677,7 +679,7 @@ addEventListener(
   'keydown',
   e => {
     if (pick && /^#\/keys/.test(location.hash) && !e.ctrlKey && !e.metaKey) {
-      const k = latin(e);
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (keysPage.press?.(k)) {
         e.preventDefault();
         e.stopImmediatePropagation();
