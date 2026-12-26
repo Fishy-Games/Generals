@@ -35,7 +35,9 @@ const BEAT = 2000, // ms between two pings
   SILENT = 5, // pings without any answer before the line is taken for dead
   GIVE_UP = 90e3, // ms of trying to get back. The server waits 60 seconds
   CATCH = 20, // turns behind, above which they are run as fast as the computer can
-  BUSY = 12; // ms of each picture that catching up may take
+  BUSY = 12, // ms of each picture that catching up may take
+  LEAST = 3, // steps of each picture while catching up, however long they take
+  HIDDEN = 1000; // ms without a picture, after which the turns drive the steps
 
 // keep: { get, set, drop } for { code, key }, so that a reloaded page can come back. later(f, ms) returns how to cancel
 export function connect({
@@ -116,12 +118,12 @@ export function connect({
     // run() steps the match once. Returns 0 to 1: how far the picture is between two steps
     advance(dt, run) {
       lastRun = run;
-      pictured = now();
       if (!match || halted || (line.state !== 'play' && line.state !== 'over')) return 0;
       if (turns.length - done > CATCH) {
-        const until = pictured + BUSY;
+        const until = now() + BUSY;
+        let ran = 0;
         do step(run);
-        while (done < turns.length && now() < until);
+        while (done < turns.length && (++ran < LEAST || now() < until));
         part = 0;
       } else {
         // turns in hand, less the part of the next step that has passed. Kept between `spare` and one more
@@ -136,6 +138,7 @@ export function connect({
         if (done >= turns.length) part = Math.min(part, DT);
       }
       catching();
+      pictured = now();
       return Math.min(1, part / DT);
     },
   };
@@ -229,7 +232,7 @@ export function connect({
     } else if (m.k === 'room') {
       const { code, seat, host, seats, quick } = m;
       key = m.key;
-      keep.set({ code, key });
+      if (line.state !== 'over') keep.set({ code, key });
       line.room = { code, seat, side: seat % 2, host, seats, quick };
       lostAt = null;
       tries = 0;
@@ -271,7 +274,8 @@ export function connect({
     match = line.onstart({ seed, quick, side });
     // nothing goes into the inbox directly: the own side's orders go to the server, and come back in a turn
     match.tape = (by, o) => {
-      if (by === side && !match.over && line.state === 'play') send({ k: 'o', o });
+      // none while catching up: the player sees an old battle then
+      if (by === side && !match.over && !joining && line.state === 'play') send({ k: 'o', o });
     };
     pictured = now();
   }
@@ -304,7 +308,7 @@ export function connect({
   // a hidden tab draws no pictures, so the turns that arrive drive the steps
   function unseen() {
     const run = line.drive || lastRun;
-    if (!match || halted || !run || now() - pictured <= 500) return;
+    if (!match || halted || !run || now() - pictured <= HIDDEN) return;
     part = 0;
     while (done < turns.length) step(run);
     catching();
