@@ -34,14 +34,14 @@ jobs:
       - run: npm ci --prefix server  # the online play server's own package, for TESTS.online
       - run: npm run check -- $((INDEX + 1))/$TOTAL
       - run: npm run export -- all $((INDEX + 1))/$TOTAL
-  # the game itself, in a real browser. Dealt out over two jobs in the same way as the units above
+  # the game itself, in a real browser. Dealt out over three jobs in the same way as the units above
   play:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        share: [1, 2]
+        share: [1, 2, 3]
     env:
       INDEX: ${{ strategy.job-index }}
       TOTAL: ${{ strategy.job-total }}

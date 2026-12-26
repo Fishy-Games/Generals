@@ -89,8 +89,8 @@ export function connect({
       return { why, seat, mine: seat === mine, left: seconds(left * 1000 - (now() - at)) };
     },
 
-    make({ seat = 0, quick = false } = {}) {
-      hello = { k: 'make', game, seat, quick };
+    make({ seat = 0, quick = false, night = false } = {}) {
+      hello = { k: 'make', game, seat, quick, night };
       open();
     },
     join(code) {
@@ -103,7 +103,7 @@ export function connect({
       open();
     },
     sit: seat => send({ k: 'sit', seat }),
-    set: ({ quick }) => send({ k: 'set', quick }),
+    set: ({ quick, night }) => send({ k: 'set', quick, night }),
     start: () => send({ k: 'start' }),
     pause: on => send({ k: 'pause', on }),
     leave() {
@@ -232,10 +232,10 @@ export function connect({
       catching();
       unseen();
     } else if (m.k === 'room') {
-      const { code, seat, host, seats, quick } = m;
+      const { code, seat, host, seats, quick, night } = m;
       key = m.key;
       if (line.state !== 'over') keep.set({ code, key });
-      line.room = { code, seat, side: seat % 2, host, seats, quick };
+      line.room = { code, seat, side: seat % 2, host, seats, quick, night };
       lostAt = null;
       tries = 0;
       if (m.state === 'lobby') line.state = 'lobby';
@@ -272,9 +272,9 @@ export function connect({
   }
 
   // ---------- the match
-  function start({ seed, quick }) {
+  function start({ seed, quick, night }) {
     const { side } = line.room;
-    match = line.onstart({ seed, quick, side });
+    match = line.onstart({ seed, quick, night: !!night, side });
     // nothing goes into the inbox directly: the own side's orders go to the server, and come back in a turn
     match.tape = (by, o) => {
       // none while catching up: the player sees an old battle then

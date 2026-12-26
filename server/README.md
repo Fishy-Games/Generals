@@ -35,18 +35,18 @@ There are four places, `seat` 0 to 3. The army is `seat % 2`: 0 is the USA, 1 is
 
 | Page to server | What it says |
 |---|---|
-| `make` `{game, seat, quick}` | A new room. `game` names the version of the rules and numbers |
+| `make` `{game, seat, quick, night}` | A new room. `game` names the version of the rules and numbers |
 | `join` `{code, game, key, from}` | Join. `key` is for a page that comes back, `from` the first turn it still needs |
 | `sit` `{seat}` | Take another free place, before the start |
-| `set` `{quick}`, `start` | The host only, before the start |
+| `set` `{quick, night}`, `start` | The host only, before the start |
 | `o` `{o}` | An order |
 | `at` `{n, mark}` | How many turns the page has run. A mark every 50 |
 | `pause` `{on}`, `bye`, `ping` `{t}` | |
 
 | Server to page | What it says |
 |---|---|
-| `room` `{code, key, seat, host, seats, quick, state}` | Sent after each change. `host` is the host's seat |
-| `go` `{seed, quick, to}` | The battle has started. `to` is the number of turns so far |
+| `room` `{code, key, seat, host, seats, quick, night, state}` | Sent after each change. `host` is the host's seat |
+| `go` `{seed, quick, night, to}` | The battle has started. `to` is the number of turns so far |
 | `t` `{n, o}` | Turn `n`, with its orders as `[army, order]` |
 | `ts` `{from, to, o}` | Many turns at once, for a page that comes back. Each order is `[n, army, order]` |
 | `hold` `{why, seat, left}`, `on` | The clock stands still (`line`, `pause` or `slow`), and goes on |

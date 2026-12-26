@@ -20,11 +20,13 @@ export function makeIrMarks() {
   return (match, army, side) => {
     const dots = [],
       beams = [];
+    // somebody who watches without fog is on neither side, so nobody is "his own"
+    const own = match.unveiled ? -1 : side;
     for (const u of match.units) {
       const T = spec(u),
         l = alive(u) && !T.house && !u.in && army.look(u);
       if (!l?.shown) continue;
-      const flash = u.side === side && (match.t + u.id * 0.37) % EVERY < FLASH;
+      const flash = u.side === own && (match.t + u.id * 0.37) % EVERY < FLASH;
       if (!T.men) {
         if (flash && l.X !== undefined)
           dots.push({ x: l.X, y: (l.y ?? l.gy) + 2.8, z: l.Z, size: 0.9, least: 7, glow: 1, near: 3 });
