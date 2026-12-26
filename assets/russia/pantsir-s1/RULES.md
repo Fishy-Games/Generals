@@ -87,6 +87,15 @@ Built, and playable from the movement menu in the viewer.
 
 The exported `.json` lists every wheel, which ones steer, the hinges of the radar mast and jacks, and the speed of the search radar.
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and shoots. A rocket blew a hole in the right side of the body, and the search radar has lost a corner but still turns | Proposed |
+| Destroyed | Burnt out where it stood. The shells under the turret blew the body open from inside. The turret lies tipped in the hole with its missile tubes sagging, the search radar has fallen beside the truck and the tyres have burnt off | Proposed |
+
 ## Still to do
 
 - Wheels that rise and fall over bumps, and a body that lifts on its jacks

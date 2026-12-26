@@ -88,6 +88,16 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 |---|---|
 | Missiles, through the 100 mm gun | A real anti-tank missile. Its page doesn't say which |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives, shoots and carries soldiers. One rocket dented the right side, another blew the armour blocks and smoke launchers off the right of the turret. The front mudguard is folded up | Proposed |
+| Destroyed | Burnt out where it stood. The shells lie in a ring under the turret, so the turret is thrown off and stands on its edge beside the hull. The hatches and doors at the back are blown open | Proposed |
+| The left track, when destroyed | Off its wheels, and two wheels are gone | Proposed |
+
 ## Still to do
 
 - Wheels that rise and fall over bumps

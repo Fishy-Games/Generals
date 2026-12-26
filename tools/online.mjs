@@ -119,9 +119,10 @@ function world({ limits } = {}) {
       keep: p.keep,
       later: W.later,
     }));
-    line.onstart = ({ seed, quick, side }) => {
+    line.onstart = ({ seed, quick, night, side }) => {
       p.seed = seed;
       p.quick = quick;
+      p.night = night;
       p.m = riverMatch({ seed });
       p.hands = hands ? makeEnemy(p.m, side, 'hard') : null; // stands in for the person
       return p.m;
@@ -469,10 +470,10 @@ export async function test() {
     W.until(() => b.line.room);
     ok(b.line.room.seat === 1 && b.line.room.side === 1 && b.line.room.host === 2, 'the friend gets the other army');
     b.line.start();
-    b.line.set({ quick: true });
+    b.line.set({ quick: true, night: true });
     b.line.sit(2);
     W.run(1000);
-    ok(b.line.state === 'lobby' && !b.line.room.quick && b.line.room.seat === 1, 'a guest did what only the host may');
+    ok(b.line.state === 'lobby' && !b.line.room.quick && b.line.room.night === false && b.line.room.seat === 1, 'a guest did what only the host may');
     b.line.sit(0);
     W.run(1000);
     ok(b.line.room.side === 0 && seats(a) === '+.+.', `switching sides: ${seats(a)}`);
@@ -480,7 +481,7 @@ export async function test() {
     W.run(1000);
     ok(a.line.state === 'lobby', 'started with nobody in one army');
     a.line.sit(3);
-    a.line.set({ quick: true });
+    a.line.set({ quick: true, night: true });
     W.run(1000);
     ok(a.line.room.host === 3 && a.line.room.seat === 3 && b.line.room.quick && b.line.room.host === 3, 'the host moved');
     const c = W.page(),
@@ -507,6 +508,7 @@ export async function test() {
     b.line.start();
     W.until(() => b.m && c.m && d.m, 3000);
     ok(b.line.state === 'play' && b.quick && c.quick, 'the new host could not start');
+    ok([b, c, d].every(p => p.night === true), 'not everybody got the night that the host chose');
     const late = W.page();
     late.line.join(code);
     W.run(1000);

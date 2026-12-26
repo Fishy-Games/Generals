@@ -107,7 +107,7 @@ export function record(m, { seed, side, level, both = false, from = null }) {
     async save() {
       if (spoilt) throw new Error(spoilt);
       const who = both ? { format: 2, numbers: made, seed, side } : { format: 1, numbers: made, seed, side, level },
-        file = { battle: 'generals', ...who, quick, ...(last || now()) };
+        file = { battle: 'generals', ...who, quick, night: !!m.night, ...(last || now()) };
       if (m.challenge) file.challenge = m.challenge.id;
       Object.assign(file, { marks: marks.slice(), orders: orders.slice() });
       const text = JSON.stringify({ ...file, game: await version() });
@@ -206,6 +206,7 @@ const isBattle = f =>
   (f.side === 0 || f.side === 1) &&
   (f.format === 2 ? f.level === undefined : Object.hasOwn(LEVELS, f.level)) &&
   typeof f.quick === 'boolean' &&
+  (f.night === undefined || typeof f.night === 'boolean') && // battles saved before there was a night are by day
   (f.challenge === undefined || (f.format === 1 && word(f.challenge) && Object.hasOwn(CHALLENGES, f.challenge))) &&
   whole(f.ticks, MOST.ticks) &&
   Array.isArray(f.marks) &&

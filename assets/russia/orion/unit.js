@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,wing} from '../../../core/airframe.js';
 import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 
@@ -16,7 +16,7 @@ export const meta={
   sources:['https://www.globalsecurity.org/military/world/russia/orion.htm','https://en.wikipedia.org/wiki/Kronshtadt_Orion','https://armyrecognition.com/focus-analysis-conflicts/air/aviation-defence-industry-technology/orion-drones-delivered-to-russian-armed-forces-part-1','https://commons.wikimedia.org/wiki/File:Kronstadt_Orion_left_side_ARMY-2022.jpg','https://commons.wikimedia.org/wiki/File:Kronstadt_Orion-E_front_right_ARMY-2022.jpg','https://commons.wikimedia.org/wiki/File:Orion_UAV_Army-2022_2022-08-20_2417.jpg','https://commons.wikimedia.org/wiki/File:Orion_UAV_Army-2022_2022-08-20_2418.jpg'],
   known:['Sources disagree a little: the span is given as 16 or 16.2 m and the height as 3 or 3.1 m. 16.2 and 3.1 are used','Only length, span and height are published. Everything else, such as the propeller, wheel track, body depth and tail angle, is measured from photographs',
     'The real one is grey with a white nose. Here it is olive green with a darker nose, because Russia is olive green','It carries no weapons, because its job here is spying','The first-person view sits just above the nose. The real pilot flies by camera from the ground','The propeller turns all the time in the viewer, at a watchable speed',
-    'The camera ball follows the steering levers in the viewer until it has controls of its own','No drawing of the folding legs is published, so which way they swing and the shape of the wheel bays are worked out to fit the body','The bay for a radar or extra cameras under the wing is shown shut','Tyres and shock struts do not squash','The engine intake ends in darkness, and there is no exhaust haze yet']
+    'The camera ball follows the steering levers in the viewer until it has controls of its own','No drawing of the folding legs is published, so which way they swing and the shape of the wheel bays are worked out to fit the body','The bay for a radar or extra cameras under the wing is shown shut','Tyres and shock struts do not squash','The engine intake ends in darkness, and there is no exhaust haze yet','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:GRY,dark:GRY2,panel:PAN}=PAINT.russia,DOME=GRY2,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs,sqrt,min,max}=Math,H=PI/2,X=d=>4-d,mix=(a,b,t)=>a+(b-a)*t,LINE={...PAN,p:.6},STUD={...DARK,r:.5},BLADE={...DARK,r:.6,m:.1},AMBER={...BRASS,r:.7,m:0},pale={...WHT,r:.62};
@@ -205,7 +205,7 @@ function foldMain(){const p=V(...MG.p),v0=V(MG.w[0],MG.w[1],MG.w[2]-KN).sub(p),L
   const t=2*Math.acos(min(1,q.w)),s=sin(t/2);return{axis:[q.x/s,q.y/s,q.z/s],angle:t*180/PI,turn:z.clone().cross(square(a)).normalize().toArray(),by:z.angleTo(square(a))*180/PI}}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
+  const mat=skinMat(meta,Object.values(PAINT.russia)),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
   const hullMesh=mesh(geo(b=>{body(b);wings(b);tail(b);details(b)}),'airframe');root.add(hullMesh);
   // hinge(shape, name, pivot, axis, limits, moves): a right-hand part and its mirror image share one shape. Its vertices stay at their true height.
   // On the left the axis is turned over as well, so the same angle does the same job on both sides; moves can differ through a function of the side
@@ -239,4 +239,4 @@ export function build(){
     ;[p,n]=face(WING,-1,6.7,4.50);mark(star,.30,.30,flip(p,s),flip(n,s),V(0,0,1),51+s)}
   // anchors: the view over the nose, and a point just ahead of it
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(2.30),1.76,0);muzzle.position.set(X(.9),1.76,0);root.add(eye,muzzle);
-  setMoving(moving,{});return{root,body:hullMesh,glazing:glass,rotors:[],radars:[{node:P,name:'propeller',axis:'x',speed:-14}],moving,eye,muzzle}}
+  setMoving(moving,{});return{root,skin:true,body:hullMesh,glazing:glass,rotors:[],radars:[{node:P,name:'propeller',axis:'x',speed:-14}],moving,eye,muzzle}}

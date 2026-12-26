@@ -8,6 +8,7 @@ import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 export const meta={
   id:'bmp-3',name:'BMP-3',faction:'russia',kind:'vehicle',carries:6,
   twin:'m2-bradley',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres: hull length, width, height to the turret roof, length with the gun forward
   size:{hull:6.72,width:3.15,roof:2.30,overall:7.14},
   contact:[2.9,1.35],           // half length and half width of the shaded ground patch underneath
@@ -46,7 +47,7 @@ function sprocket(b){const r=SPROCKET[2];b.at(0,SPROCKET[1],ZC,0,-PI/2,0);
   for(const o of[-.175,.130]){b.lathe([[o,0],[o,r*.9],[o+.045,r*.9],[o+.045,0]],33,STEEL);for(let i=0;i<TEETH;i++)b.at(o+.022,0,0,i/TEETH*6.283,0,0).box(0,r*.97,0,.045,.10,.065,.012,STEEL).pop()}
   b.lathe([[-.17,r*.66],[.17,r*.66],[.18,r*.6],[.12,r*.5],[.12,r*.34],[.185,r*.30],[.195,0]],26,GRN2);for(let i=0;i<10;i++){const a=i/10*6.283;b.at(.125,Math.cos(a)*r*.42,Math.sin(a)*r*.42).cyl(0,.018,.011,STEEL,6,.004).pop()}b.pop()}
 function roller(b){b.at(0,RY,ZC,0,-PI/2,0);for(const o of[-.15,.045])b.lathe([[o,0],[o,RR-.006],[o+.006,RR],[o+.095,RR],[o+.10,RR-.006],[o+.10,0]],16,RUB);b.cyl(-.08,.17,.035,GRN2,10).pop()}
-const link=b=>{ // cast link with two ground bars, sprocket windows at the ends and one guide horn
+export const link=b=>{ // cast link with two ground bars, sprocket windows at the ends and one guide horn
   b.box(0,0,0,.112,.036,.372,.008,TRK);b.box(.028,-.031,0,.026,.030,.360,.007,TRK);b.box(-.034,-.028,0,.020,.024,.300,.006,TRK);
   for(const s of[-1,1])b.box(.070,0,s*.150,.070,.034,.040,.008,TRK);b.at(.070,0,-.20,0,-PI/2,0).lathe([[0,0],[0,.013],[.40,.013],[.40,0]],5,STEEL).pop();
   b.loft([[-.045,.014,-.026],[.045,.014,-.026],[.045,.014,.026],[-.045,.014,.026]],[[-.014,.092,-.010],[.014,.092,-.010],[.014,.092,.010],[-.014,.092,.010]],.005,TRK)};
@@ -289,3 +290,5 @@ export function build(){
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D(),exit=new THREE.Object3D();eye.position.set(-.95,2.86,.10);T.add(eye);muzzle.position.set(MUZZLE+.01,0,0);G.add(muzzle);
   exit.position.set(BACK-1.15,0,0);exit.rotation.y=PI;exit.name='exit';root.add(exit);
   return{root,sheets:surfacesReady(),turret:T,gun:G,eye,muzzle,running,moving,exit}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

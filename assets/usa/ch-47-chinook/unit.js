@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,CLOTH,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 import {panel,seam,sheet,steps} from '../../../core/jet.js';
 
@@ -16,7 +16,7 @@ export const meta={
   hold:[7.6,1.3,1.85],
   view:{close:13.5,look:2.5,soft:1.9,doors:[['Ramp open',{doors:1},[.84,4.14,-.12,0,0,0]],['Ramp open, from the side',{doors:1},[.78,3.75,.0,0,0,0]],['Ramp half way',{doors:.5},[.80,4.45,-.06,0,0,0]],['From above',{},[.62,.95,.72,0,0,0]]]},
   sources:['https://www.boeing.com/defense/ch-47-chinook/index.page','https://en.wikipedia.org/wiki/Boeing_CH-47_Chinook','https://man.fas.org/dod-101/sys/ac/h-47.htm'],
-  known:['Painted black so it stands out on the desert map; the real aircraft is dark olive','Sources give the fuselage as 15.47 m or 15.60 m long and the height as 5.69 m or 5.77 m. The newer Boeing figures are used','Windows are dark from outside and clear from the pilot\'s seat. The round cabin windows are not see-through','Rotor blades hang as if parked; they do not flex or change pitch yet','The two window guns do not turn separately yet','Landing gear legs do not bend, and the hooks do not swing','Shapes between the published sizes are judged by eye']
+  known:['Painted black so it stands out on the desert map; the real aircraft is dark olive','Sources give the fuselage as 15.47 m or 15.60 m long and the height as 5.69 m or 5.77 m. The newer Boeing figures are used','Windows are dark from outside and clear from the pilot\'s seat. The round cabin windows are not see-through','Rotor blades hang as if parked; they do not flex or change pitch yet','The two window guns do not turn separately yet','Landing gear legs do not bend, and the hooks do not swing','Shapes between the published sizes are judged by eye','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usaAir,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT,{black:BLK}=CLOTH;
 const {PI,sin,cos,abs,sign}=Math,mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s)),bolts=(b,l,m=TAN2)=>rawBolts(b,l,m);
@@ -239,7 +239,7 @@ function marking(text,xc,yc,w,h,side,seed){
 function number(text,xc,yc,w,h,side,seed){const d=marking(text,0,2,w,h,side,seed),g=new THREE.PlaneGeometry(w,h,10,2),p=g.attributes.position,n=g.attributes.normal,f=(x,y)=>V(x,y,side*(PZ(x,y)+.007));for(let i=0;i<p.count;i++){const x=xc+side*p.getX(i),y=yc+p.getY(i),q=f(x,y),m=f(x+.01,y).sub(f(x-.01,y)).cross(f(x,y+.01).sub(f(x,y-.01))).normalize();if(m.z*side<0)m.negate();p.setXYZ(i,q.x,q.y,q.z);n.setXYZ(i,m.x,m.y,m.z)}d.geometry=g;return d}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),shape=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
+  const mat=skinMat(meta,Object.values(PAINT.usaAir)),root=new THREE.Group(),shape=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
   const body=mesh(shape(outer),'body'),cabin=mesh(shape(inside),'interior'),glass=mesh(shape(glazing),'glazing'),legs=mesh(shape(gear),'landing_gear');root.add(body,cabin,glass,legs);
   // hang a shape drawn at its true height from a pivot
   const hang=(p,g,n,y)=>{const m=mesh(g,n);m.position.y=-y;p.add(m);return m};
@@ -255,4 +255,4 @@ export function build(){
   for(const s of[1,-1])root.add(marking('UNITED STATES ARMY',-.05,2.61,2.5,.21,s,s+2),number('08776',-6.72,4.33,.46,.13,s,s+5));
   // where a load hangs from the middle hook, and the clear space inside
   const sling=new THREE.Object3D(),hold=new THREE.Object3D(),eye=new THREE.Object3D();sling.name='sling';sling.position.set(HOOKX[1],.27,0);hold.name='hold';hold.position.set(.1,FLOOR+.05,0);eye.position.set(6.02,2.34,.52);root.add(sling,hold,eye);
-  return{root,body,glazing:glass,moving,wheels,rotors,sling,hold:{node:hold,size:meta.hold},eye,muzzle}}
+  return{root,skin:true,body,glazing:glass,moving,wheels,rotors,sling,hold:{node:hold,size:meta.hold},eye,muzzle}}

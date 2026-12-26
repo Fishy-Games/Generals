@@ -89,6 +89,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 |---|---|
 | 30 mm cannon | The 30 mm XM813 of a Stryker Dragoon, from the same family |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and shoots. A rocket tore away the back of the long rack on the right with the kit in it. The armour behind it is scorched and dented but held | Proposed |
+| Destroyed | Burnt out where it stood. The missiles outside the turret burnt, so both launchers are torn open. The turret has dropped into the roof, the driver's hatch is open and the tyres have burnt off | Proposed |
+
 ## Still to do
 
 - Wheels that rise and fall over bumps
