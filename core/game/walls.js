@@ -4,6 +4,7 @@
 import { TYPES, SPECS, spec, MONEY, DT } from './rules.js';
 import { alive, give, best, wreck } from './match.js';
 import { grub } from './woods.js';
+import { walls as behind } from './houses.js';
 import { at, edge, done, doorway, roadway, dockside } from './base.js';
 import { sin, cos, atan2, hypot } from '../exact.js';
 
@@ -583,7 +584,8 @@ export function snag(m, u) {
 export const trench = (m, u) =>
   m.fence.wires && spec(u).move === 'soldier' && !u.in ? m.fence.caught(u.x, u.z, 'dug', DUG.near)[0] : undefined;
 // how much of a blast at x, z gets through to a squad: one that goes off in a trench hurts those inside in full
-export const shelter = (m, t, x, z) => (trench(m, t) && !m.fence.caught(x, z, 'dug', DUG.near).length ? DUG.cover : 1);
+export const shelter = (m, t, x, z) =>
+  t.house ? behind() : trench(m, t) && !m.fence.caught(x, z, 'dug', DUG.near).length ? DUG.cover : 1;
 // a squad that is sent to a trench goes into it, each to a piece of its own and looking out. list: what formation.js worked out
 export function digIn(m, side, to, list) {
   if (!m.fence.wires) return;
@@ -701,6 +703,7 @@ export function strike(m, f, a, b, guided) {
 // how much of a hit gets through to a soldier who has sandbags or a tank trap between him and the shooter, or who is in
 // a trench. That doesn't help against what comes from above
 export function cover(m, t, by, w) {
+  if (t.house) return behind(w);
   if (!m.walls.length || spec(t).move !== 'soldier') return 1;
   const low = !(by.type && spec(by).move === 'air') && !w?.top && w?.kind !== 'grenade' && w?.kind !== 'charge',
     dug = low && trench(m, t) ? DUG.cover : 1;

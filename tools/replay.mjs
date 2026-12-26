@@ -56,6 +56,8 @@ const SENT = [
   { kind: 'stop', ids: [2] },
   { kind: 'rearm', ids: [2] },
   { kind: 'unload', ids: [2] },
+  { kind: 'unload', ids: [2], house: 3 },
+  { kind: 'enter', ids: [2], house: 3 },
   { kind: 'guard', ids: [2], target: 1 },
   { kind: 'guard', ids: [2], x: 1, z: 2 },
   {

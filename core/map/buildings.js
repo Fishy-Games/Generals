@@ -65,14 +65,17 @@ function materials(tex){
 function geometry(P,isMark){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(P.n),4,true));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.uv),2));g.setAttribute('tint',new THREE.BufferAttribute(new Uint8ClampedArray(P.c),4,true));
   g.setAttribute('info',isMark?new THREE.BufferAttribute(new Float32Array(P.q),4):new THREE.BufferAttribute(new Uint8ClampedArray(P.q),4,true));g.setIndex(P.count>65535?new THREE.BufferAttribute(new Uint32Array(P.i),1):new THREE.BufferAttribute(new Uint16Array(P.i),1));g.computeBoundingSphere();g.computeBoundingBox();return g}
 
+// where a soldier can stand inside to fire out of a window or a door: in the building's own space, [x, y, z, the way he looks x, z]
+const stands=k=>{const at=l=>k.faces.flatMap(f=>(f.holes||[]).filter(h=>l.includes(h.k)&&h.y1-h.floor>1.8).map(h=>[...k.place(f,(h.s0+h.s1)/2,h.floor,-.4),f.N[0],f.N[2]])).filter(p=>!k.bites.length||k.solid([p[0],p[1]+.2,p[2]])>.2),w=at('wWbo');return w.length<5?[...w,...at('dDrgB')]:w}; // a closed door only where there are too few windows
+
 export async function add(ctx){
   const{low=false,base='assets/map/',plots=PLOTS,later=false}=ctx,tex=await(later?farOff(base):textures(base,low)),{solid,marks,uniforms}=materials(tex),group=new THREE.Group(),all=[];group.name='buildings';
   const stats={triangles:0,trianglesFar:0,drawCalls:0,textureMB:Math.round(tex.mb),each:{}};
   const shapes=new Map(); // plots with the same id, kind and size are the same building: build it once
   for(const p of plots){const b=new THREE.Group();b.name='building:'+(p.name||p.id);b.position.set(p.x,p.y,p.z);b.rotation.y=p.turn+(p.face<0?Math.PI:0);
-    const version=(fine)=>{const key=[p.id,p.kind,p.state,p.long,p.wide,fine].join();let K=shapes.get(key);if(!K){const k=make(p,fine);shapes.set(key,K={a:geometry(k.pile),m:geometry(k.marks,1),pile:{triangles:k.pile.triangles},marks:{triangles:k.marks.triangles}})}const v=new THREE.Group(),a=new THREE.Mesh(K.a,solid),m=new THREE.Mesh(K.m,marks);a.castShadow=a.receiveShadow=true;m.receiveShadow=true;m.renderOrder=2;v.add(a,m);v.userData.triangles=K.pile.triangles+K.marks.triangles;b.add(v);return v};
+    const version=(fine)=>{const key=[p.id,p.kind,p.state,p.long,p.wide,fine].join();let K=shapes.get(key);if(!K){const k=make(p,fine);shapes.set(key,K={a:geometry(k.pile),m:geometry(k.marks,1),pile:{triangles:k.pile.triangles},marks:{triangles:k.marks.triangles},posts:stands(k)})}b.userData.posts=K.posts;const v=new THREE.Group(),a=new THREE.Mesh(K.a,solid),m=new THREE.Mesh(K.m,marks);a.castShadow=a.receiveShadow=true;m.receiveShadow=true;m.renderOrder=2;v.add(a,m);v.userData.triangles=K.pile.triangles+K.marks.triangles;b.add(v);return v};
     const light=version(false),close=low?null:version(true);light.name='light';if(close){close.name='close';close.visible=false}
-    b.updateMatrixWorld(true);const box=new THREE.Box3().copy((close||light).children[0].geometry.boundingBox).applyMatrix4(b.matrixWorld);b.userData={kind:p.kind,state:p.state,box};
+    b.updateMatrixWorld(true);const box=new THREE.Box3().copy((close||light).children[0].geometry.boundingBox).applyMatrix4(b.matrixWorld);b.userData={...b.userData,kind:p.kind,state:p.state,box};
     stats.trianglesFar+=light.userData.triangles;stats.triangles+=(close||light).userData.triangles;stats.each[p.id]=[(close||light).userData.triangles,light.userData.triangles];stats.drawCalls+=2;group.add(b);all.push({box,light,close});await new Promise(r=>setTimeout(r))}
   const eye=new THREE.Vector3();
   // later: the full pictures are asked for when the camera comes near a building
