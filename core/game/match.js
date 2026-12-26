@@ -189,7 +189,7 @@ export const order = (m, side, o) => (m.tape ? m.tape(side, o) : m.inbox.push({ 
 function obey(m, o) {
   // a side that has left a battle between people. Only the server makes this order (server/room.js)
   if (o.kind === 'resign') return void (m.over ||= { winner: 1 - o.side, t: m.t, left: true });
-  if (o.ids) o = { ...o, ids: listening(m, o.ids) };
+  if (o.ids) o = { ...o, ids: listening(m, [...new Set(o.ids)]) }; // each one once
   if (
     hearWall(m, o) ||
     hearRetreat(m, o, give) ||
