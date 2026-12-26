@@ -2015,6 +2015,23 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
     muzzle,
     middle,
     look: lookOf,
+    // puts everything on the layer that says how warm thermal sights see it (../map/river/vision.js)
+    warm() {
+      for (const K of kinds.values()) {
+        if (!K.ready) continue;
+        const layer = SPECS[K.side][K.type].house ? 2 : 1, // buildings are cooler than people and vehicles
+          on = m => m.layers.enable(layer);
+        K.pieces?.forEach(p => {
+          p.levels.forEach(l => l.forEach(on));
+          p.wreck?.forEach(l => l.forEach(on));
+          if (p.blur) on(p.blur);
+        });
+        for (const n in K.looks) K.looks[n].forEach(p => p.levels.forEach(l => l.forEach(on)));
+        K.men.forEach(k => k.poses.forEach(ls => ls.forEach(l => l.forEach(on))));
+        K.tube?.poses?.forEach(ls => ls.forEach(l => l.forEach(on)));
+        K.full?.root.traverse(on);
+      }
+    },
     kinds,
     ghost: null,
     weld: null,
