@@ -7,6 +7,7 @@
   "turn": 0,
   "madeByAI": true,
   "picture": {
+    "saved": "As WebP on 2026-12-26 to save space. The AI-origin record was copied over whole. Its signature belongs to the PNG, which is in the history of the repo",
     "generator": "GPT Image 2.6 through Higgsfield",
     "date": "2026-12-24",
     "prompt": "Single small 1950s Californian roadside coffee shop, war damaged and abandoned: a dramatic thin roof sweeping upwards to one side with a deep overhang, floor to ceiling slanted front windows broken with a few jagged panes left, a low rough stone wall section, a row of worn stools and a counter just visible inside, a tall plain sign pylon standing through the roof carrying one completely blank faded panel, faded orange and cream paint, roof edge bent and pitted by shrapnel, a few cracked tiles, dusty, original invented design, dusty worn realistic materials, no logos, no badges, no lettering, no numbers, no signs, no flags, no statues, no people, no cars, no trees, no plants, no street, photorealistic architectural scale model of one single complete building standing on a clean thin flat rectangular base, whole building in frame with space around it, front three-quarter view from slightly above, soft even overcast light, no cast shadow, plain light grey background"
@@ -14,7 +15,7 @@
   "model": {
     "generator": "Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield",
     "date": "2026-12-24",
-    "from": "source.png",
+    "from": "source.webp",
     "settings": "Gen-2.5-High, 20K Triangle, PBR",
     "job": "4ae6823e-9e34-4d2e-b3a5-7814e5ab94cf"
   },
@@ -26,7 +27,7 @@
       "https://hyper3d.ai/legal/terms"
     ],
     "termsDate": "Higgsfield: 16 December 2026. Hyper3D: undated",
-    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.png. Outputs may not be unique",
+    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.webp. Outputs may not be unique",
     "note": "Our reading of the terms, not legal advice"
   },
   "known": [

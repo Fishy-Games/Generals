@@ -6,6 +6,7 @@
   "turn": 0,
   "madeByAI": true,
   "picture": {
+    "saved": "As WebP on 2026-12-26 to save space. The AI-origin record was copied over whole. Its signature belongs to the PNG, which is in the history of the repo",
     "generator": "GPT Image 2.6 through Higgsfield",
     "date": "2026-12-24",
     "prompt": "Single small abandoned roadside petrol station in a dry Mediterranean town, war damaged: a flat rusted steel canopy held up on two thick square concrete columns, joined to a small single storey concrete kiosk with broken windows and an open doorway, two plain old battered fuel pumps on a raised concrete island under the canopy, all standing on one cracked concrete slab, canopy edge bent and pitted by shrapnel, one kiosk corner blown open showing blockwork and bent reinforcing bars, dusty faded cream and pale blue paint, worn realistic materials, no logos, no badges, no lettering, no numbers, no signs, no people, no cars, no plants, photorealistic, one single object, whole object in frame with space around it, three-quarter view from slightly above, soft even overcast light, no cast shadow, plain light grey background"
@@ -13,7 +14,7 @@
   "model": {
     "generator": "Hyper3D Rodin Gen-2.5, picture to 3D, through Higgsfield",
     "date": "2026-12-24",
-    "from": "source.png",
+    "from": "source.webp",
     "settings": "Gen-2.5-High, 20K Triangle, PBR",
     "job": "4d85a11c-bf36-4fe7-921a-c6644985dcee"
   },
@@ -25,7 +26,7 @@
       "https://hyper3d.ai/legal/terms"
     ],
     "termsDate": "Higgsfield: 16 December 2026. Hyper3D: undated",
-    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.png. Outputs may not be unique",
+    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.webp. Outputs may not be unique",
     "note": "Our reading of the terms, not legal advice"
   },
   "known": [
