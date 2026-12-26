@@ -200,6 +200,7 @@ await visit('night','play.html?low&still&only=ground,sites',DESK,async p=>{await
   const net=night=>({line:{pause(){},leave(){},room:{side:0}},side:0,quick:false,night});g.begin('check',null,net(true));if(!s.night.on)e.push('a friend who chose day gets no night');pick('night');g.begin('check',null,net(false));if(s.night.on)e.push('a friend who chose night gets no day');
   pick('day');fight();const again=look();
   if(!(night.mid<day.mid*.7))e.push(`night is not dark: ${night.mid} against ${day.mid}`);if(!(night.top>night.mid*1.5))e.push(`no lamp shines at the base: ${night.top} against ${night.mid}`);if(Math.abs(again.all-day.all)>day.all*.05)e.push(`day is not the same after a night: ${again.all|0} against ${day.all|0}`);// night vision and thermal sights draw without a shader failing
+  const box=()=>getComputedStyle(document.querySelector('#sights')).display;s.night.set(false);if(box()!=='none')e.push('the night sight buttons show by day');
   s.night.set(true);const see=async m=>{s.vision.set(m);await s.vision.ready;look();const a=d.getImageData(16,16,1,1).data;return[a[0],a[1],a[2]]},green=await see('night'),grey=await see('thermal');s.vision.set('');s.night.set(false);
   if(!(green[1]>green[0]&&green[1]>green[2]))e.push(`night vision is not green: ${green}`);if(Math.abs(grey[0]-grey[1])>12)e.push(`thermal is not grey: ${grey}`);// what night vision alone shows: strobes on your own side only, a chem lite on each soldier in sight
   fight();const m=g.match,h=m.units.find(u=>u.side===0&&u.type==='centre');
