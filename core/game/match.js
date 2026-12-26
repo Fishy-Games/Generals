@@ -370,7 +370,7 @@ export const visible = (m, t, side) => t.side === side || (!t.in && m.t - t.seen
 // on a side's small map, and known to its computer player. A unit with radarDelay only that long after it is picked up,
 // and again each time it has been lost (Decided: 5 seconds. Proposed: again each time)
 export const mapped = (m, t, side) =>
-  visible(m, t, side) && (t.side === side || !(spec(t).radarDelay > m.t - t.first[side] + 1e-6));
+  visible(m, t, side) && (t.side === side || !spec(t).radarDelay || m.t - t.first[side] + 1e-6 >= spec(t).radarDelay);
 // drawn for a side: at once when somebody has it within his own sight, and on radar only when it is mapped
 export const shows = (m, t, side) => visible(m, t, side) && (mapped(m, t, side) || m.t - t.eyed[side] < REVEAL);
 

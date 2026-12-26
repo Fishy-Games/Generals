@@ -7,6 +7,7 @@ import { spec, TYPES } from '../core/game/rules.js';
 import { drawn } from '../core/game/works.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { spot } from '../core/map/river/land.js';
+import { stand } from '../core/game/walls.js';
 import { WAYS } from '../core/ways.js';
 
 const { hypot, abs } = Math;
@@ -247,6 +248,20 @@ export function test(say = () => {}) {
     const after = told - from;
     say('the computer lets its squad out', after.toFixed(1), 's after a', type, 'appears');
     ok(told && after >= least && after <= most, `the computer knows of a ${type} after ${after.toFixed(1)} s`);
+  }
+
+  // a wall is on the small map and drawn as well, though it is no unit and has none of the delay's fields
+  {
+    const m = fresh(),
+      p = place(0, -60, 200),
+      w = stand(m, 1, 'wall', p.x, p.z);
+    w.seen = [Infinity, Infinity];
+    try {
+      for (const side of [0, 1])
+        ok(mapped(m, w, side) && shows(m, w, side), 'a wall that was found is not on the map');
+    } catch (e) {
+      er.push(`asking whether a wall is on the map fails: ${e.message}`);
+    }
   }
 
   // those on the Little Bird's benches are outside, so whoever sees it sees them. Those in the Ka-226T's cabin are not seen
