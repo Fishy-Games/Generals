@@ -5,7 +5,8 @@ import { out, visible, sightline, fire, wrap, facing, wreck } from './match.js';
 import { away, harm } from './ballistics.js';
 import { loaded } from './ammo.js';
 import { through } from './research.js';
-const { PI, hypot, max } = Math;
+import { hypot } from '../exact.js';
+const { PI, max } = Math;
 
 // the crew sit in the open: a bullet does to them what it does to soldiers, when that is more, and a grenade twice that
 export const open = (w, T) => {
