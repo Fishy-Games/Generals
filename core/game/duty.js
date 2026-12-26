@@ -1,4 +1,4 @@
-// Orders that go on until something else is ordered: patrol between two points, circle an area, guard a place or a
+// Orders that go on until something else is ordered: patrol between two points or round a route of more, circle an area, guard a place or a
 // unit. Only numbers, no drawing. match.js runs it.
 // On all of them a unit stops to fight what comes in range, and then carries on. Planes do the same in planes.js
 import { spec } from './rules.js';
@@ -10,6 +10,7 @@ export const WATCH = ['patrol', 'circle', 'guard'];
 export const LEASH = 170; // metres from what it guards that a unit goes after an enemy
 export const SMALL = 15,
   LARGE = 600; // the smallest and the largest circle, in metres from its middle
+export const STOPS = 12; // the most stops on a patrol route
 const POINTS = 12,
   edge = v => max(-985, min(985, v)),
   fine = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
@@ -25,18 +26,25 @@ export function watch(m, us, o) {
     m.events.push({ kind: 'no', side: o.side, why: 'Only units that can fight do that' });
     return true;
   }
+  // one that waited on a list comes alone, and among says which of how many it was
+  const [one, all] = o.among || [0, n];
   if (o.kind === 'patrol') {
-    if (!fine(o.a) || !fine(o.b)) return true;
-    const dx = o.b[0] - o.a[0],
-      dz = o.b[1] - o.a[1],
-      d = hypot(dx, dz) || 1;
+    const route = (o.route || [o.a, o.b]).slice(0, STOPS);
+    if (route.length < 2 || !route.every(fine)) return true;
     us.forEach((u, i) => {
       const T = spec(u),
-        off = T.plane ? 0 : (i - (n - 1) / 2) * (T.move === 'air' ? 24 : T.move === 'vehicle' ? 11 : 9),
-        p = [o.a, o.b].map(([x, z]) => [edge(x - (dz / d) * off), edge(z + (dx / d) * off)]),
+        off = T.plane ? 0 : (i + one - (all - 1) / 2) * (T.move === 'air' ? 24 : T.move === 'vehicle' ? 11 : 9),
+        p = route.map(([x, z], k) => {
+          const [ax, az] = route[max(0, k - 1)],
+            [bx, bz] = route[min(route.length - 1, k + 1)],
+            d = hypot(bx - ax, bz - az) || 1;
+          return [edge(x - ((bz - az) / d) * off), edge(z + ((bx - ax) / d) * off)];
+        }),
         go = stops(m, u, p),
-        near = hypot(u.x - go[0][0], u.z - go[0][1]) < hypot(u.x - go[1][0], u.z - go[1][1]) ? 0 : 1;
-      give(m, u, { kind: 'patrol', a: o.a, b: o.b, pts: go, i: near, x: go[near][0], z: go[near][1] });
+        far = go.map(p => hypot(u.x - p[0], u.z - p[1])),
+        // a route starts at its first stop. A unit on the ground goes to the one after i, a plane to i itself
+        near = o.next || go.length > 2 ? (T.plane ? 0 : go.length - 1) : far[0] < far[1] ? 0 : 1;
+      give(m, u, { kind: 'patrol', route, pts: go, i: near, x: go[near][0], z: go[near][1] });
     });
     return true;
   }
@@ -51,7 +59,7 @@ export function watch(m, us, o) {
         }),
         pts = stops(m, u, ring).filter((p, k) => hypot(p[0] - ring[k][0], p[1] - ring[k][1]) < max(12, r * 0.5)),
         go = pts.length > 1 ? pts : [ring[0]],
-        k = round((i * go.length) / n) % go.length;
+        k = round(((i + one) * go.length) / all) % go.length;
       give(m, u, { kind: 'circle', cx: o.x, cz: o.z, r, pts: go, i: k, x: go[k][0], z: go[k][1] });
     });
     return true;
@@ -59,7 +67,7 @@ export function watch(m, us, o) {
   const of = m.byId.get(o.target);
   if (of ? !alive(of) || of.side !== o.side : !fine([o.x, o.z])) return true;
   us.filter(u => u !== of).forEach((u, i) =>
-    give(m, u, { kind: 'guard', of: of?.id, cx: of ? of.x : o.x, cz: of ? of.z : o.z, post: i, wide: n }),
+    give(m, u, { kind: 'guard', of: of?.id, cx: of ? of.x : o.x, cz: of ? of.z : o.z, post: i + one, wide: all }),
   );
   return true;
 }

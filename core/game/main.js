@@ -30,12 +30,17 @@ import { ruins, rebuildPrice } from './hangars.js';
 import { siteWords } from './airsite.js';
 import { riders, carries, boarders } from './cabin.js';
 import { based, onGround, BIG } from './planes.js';
-import { SMALL, LARGE } from './duty.js';
+import { SMALL, LARGE, STOPS } from './duty.js';
+import { SHAPES } from './formation.js';
+import { QUEUES } from './queue.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
 import { step, order, alive, visible, men, spawn } from './match.js';
 import { stance } from './sniper.js';
 import { makeEnemy } from './enemy.js';
+import { foeFacts } from './foe.js';
+import { placeFacts } from './place.js';
+import { GROUPS, groupOf, short } from './shop.js';
 import { least, full, restock } from './ammo.js';
 import { worn, guest } from './repair.js';
 import { wounded, patients } from './heal.js';
@@ -84,6 +89,7 @@ let floor = stand,
   think = null,
   side = 0,
   chosen = new Set(),
+  eyed = null, // whose panel is open: {unit: an enemy's id} or {site: the number of a cache or well}
   waiting = false,
   ended = 0,
   tape = null, // saves this battle, or plays a saved one: replay.js
@@ -104,13 +110,18 @@ const HOW = () => [
   ],
   ['Zoom', 'Mouse wheel', 'Pinch'],
   ['Select a unit', 'Click it. Hold Shift to add more', 'Tap it'],
+  [
+    'Look at an enemy, a cache or an oil well',
+    'Click it. A panel at the top right tells you about it',
+    'Tap it. Units you have selected also fire at an enemy',
+  ],
   ['Select a group', 'Drag a box round it', 'Tap Box, then drag'],
   ['All of one kind', 'Double click one', 'Double tap one'],
   ['Your whole army', cap('army'), 'Army'],
   [
     'Build',
-    `${cap('build')}, then pick a building and click the ground. ${cap('turn')} turns it`,
-    'Build, pick a building, tap the ground, then Build here',
+    `${cap('build')}, then pick a group and a building, and click the ground. ${cap('turn')} turns it`,
+    'Build, pick a group and a building, tap the ground, then Build here',
   ],
   ['Make units', 'Click a building, then a picture', 'Tap a building, then a picture'],
   ['Meeting point for new units', 'Click a building, then right click the ground', 'Tap a building, then Meet here'],
@@ -155,8 +166,18 @@ const HOW = () => [
   ['Move', 'Right click the ground', 'Tap the ground'],
   [
     'Fire at an enemy',
-    'Right click it. They fire from where they stand. Too far away, the shots fall short, so move closer first',
-    'Tap it. They fire from where they stand. Too far away, the shots fall short, so move closer first',
+    'Right click it. They fire from where they stand, or move until nothing is in the way. Too far away, the shots fall short',
+    'Tap it. They fire from where they stand, or move until nothing is in the way. Too far away, the shots fall short',
+  ],
+  [
+    'Fire at a building',
+    'One of your units has to see it at that moment: the one that fires, a scout, a watch tower or a spy drone',
+    'One of your units has to see it at that moment: the one that fires, a scout, a watch tower or a spy drone',
+  ],
+  [
+    'Sell a building',
+    `Click it, then Sell, twice. It takes ${MONEY.selling} seconds and pays part of the price. Keep it stops the sale`,
+    `Tap it, then Sell, twice. It takes ${MONEY.selling} seconds and pays part of the price. Keep it stops the sale`,
   ],
   ['Move, but stop to fight', `${cap('attack')}, then click the ground or an enemy`, 'Attack, then tap'],
   [
@@ -182,7 +203,21 @@ const HOW = () => [
     `${cap('rearm')} sends the selected units to the nearest place. Helicopters land by themselves when they are empty`,
     'Rearm. Helicopters land by themselves when they are empty',
   ],
-  ['Patrol', `${cap('patrol')}, then click two points`, 'Patrol, then tap two points'],
+  [
+    'Give several orders in a row',
+    'Hold Shift and right click. Each order waits until the one before it is finished',
+    'More orders, then tap one place after another. Each order waits until the one before it is finished',
+  ],
+  [
+    'Move in formation',
+    `${cap('shape')} changes it: free, line, column or wedge. They keep together, at the speed of the slowest`,
+    'Formation changes it: free, line, column or wedge. They keep together, at the speed of the slowest',
+  ],
+  [
+    'Patrol',
+    `${cap('patrol')}, then click two points. Hold Shift to add more stops, and let go to start`,
+    'Patrol, then tap two points. With More orders on, tap as many as you like and press Patrol again',
+  ],
   [
     'Circle an area',
     `${cap('circle')}, click the middle, then click how far out`,
@@ -350,6 +385,7 @@ function parade() {
   fx.clear();
   hud.clear();
   chosen.clear();
+  eyed = null;
 }
 $('start').onclick = () => {
   if (!stage) {
@@ -383,6 +419,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null) 
   fx.clear();
   hud.clear();
   chosen = new Set();
+  eyed = null;
   cardKey = '';
   groups.length = 0;
   ended = 0;
@@ -573,6 +610,7 @@ addEventListener('visibilitychange', () => {
 });
 
 // ---------- what the player is told
+let group = GROUPS[0].id; // which buildings the picker shows
 let hush = 0;
 function tell(s, bad) {
   const e = $('say');
@@ -593,7 +631,7 @@ function cards() {
   const S = match.sides[side],
     one = us.length === 1 && spec(us[0]).house ? us[0] : null,
     choices = one
-      ? done(one)
+      ? done(one) && !one.selling
         ? spec(one).makes.filter(t => {
             const l = lineOf(t);
             return !l || next(match, side, l) === t;
@@ -643,6 +681,8 @@ function cards() {
       unload: live.some(u => u.riders?.length),
       home: live.some(u => spec(u).plane && !onGround(u)),
       retreat: live.some(u => u.pinned),
+      go: live.some(u => spec(u).move),
+      group: live.filter(u => spec(u).move && !spec(u).plane).length > 1,
       running: live.some(u => u.order.kind === 'retreat'),
       follow: live.length > 0 && live.every(u => u.type === 'truck'),
     },
@@ -662,6 +702,7 @@ function cards() {
   }
   const list =
     key +
+    group +
     hungry +
     hurt +
     sick +
@@ -679,7 +720,7 @@ function cards() {
       ? [one.ruin, one.shut, ruins(one).filter(s => alive(match.byId.get(one.sheds[s])))].join()
       : '') +
     (live.length === 1 && live[0].riders ? live[0].riders.length : '') +
-    (one ? [one.id, one.queue.join(), done(one)].join() : '') +
+    (one ? [one.id, one.queue.join(), done(one), Math.ceil(one.selling || 0)].join() : '') +
     why.join() +
     [...S.has].join() +
     [sent, cant, out?.id, out?.order.there, bare.length, fitted.length, unfitted].join();
@@ -691,6 +732,7 @@ function cards() {
   const box = $('cards'),
     kept = box.scrollLeft;
   box.textContent = $('acts').textContent = '';
+  let into = box;
   const add = (cls, html, label, click) => {
     const b = document.createElement('button');
     b.className = cls;
@@ -701,7 +743,7 @@ function cards() {
       click();
       b.blur();
     };
-    box.append(b);
+    into.append(b);
     return b;
   };
   for (const t of types) {
@@ -721,8 +763,34 @@ function cards() {
       },
     );
   }
-  // what can be made here, or put up by these engineers
+  // what can be made here, or put up by these engineers: large cards in a panel. Buildings are sorted into groups
+  const shop = document.createElement('div'),
+    grid = document.createElement('div');
+  shop.className = 'shop';
+  grid.className = 'goods';
+  if (choices === BUILDINGS) {
+    const bar = document.createElement('div');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Kinds of buildings');
+    for (const g of GROUPS) {
+      const b = document.createElement('button');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(g.id === group));
+      b.dataset.has = g.has.join(' ');
+      b.innerHTML = `<i style="--i:${g.icon}"></i>${g.name}`;
+      b.onclick = () => {
+        group = g.id;
+        cardKey = '';
+        cards();
+      };
+      bar.append(b);
+    }
+    shop.append(bar);
+  }
+  shop.append(grid);
+  into = grid;
   choices.forEach((t, i) => {
+    if (choices === BUILDINGS && groupOf(t) !== group) return;
     const T = item(side, t, one),
       up = UPGRADES[t],
       name = up || t === 'grow' ? T.name : T.name[side],
@@ -730,8 +798,8 @@ function cards() {
       had = up && S.has.has(t);
     if (had || (t === 'grow' && T.done)) return;
     add(
-      'card make' + (why[i] ? ' off' : ''),
-      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : pic(T)}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>`,
+      'card make' + (why[i] ? ' off' : '') + (short(why[i]) ? ' shut' : ''),
+      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : pic(T)}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>${short(why[i]) ? `<small>${short(why[i])}</small>` : ''}`,
       `${name}. ${role(t) || T.role || T.what}. ${T.piece ? 'Drag to draw a line. Each piece costs' : 'Costs'} ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
       () => {
         const no = lacks(match, side, t, one);
@@ -741,6 +809,8 @@ function cards() {
       },
     );
   });
+  into = box;
+  if (grid.children.length) box.append(shop);
   // rockets for the chosen rifle squads: each pays for its own
   if (bare.length || fitted.length) {
     const what = fittable(bare[0] || fitted[0]),
@@ -811,11 +881,18 @@ function cards() {
   if (can.retreat) act('Retreat', 'Run home to the barracks or command centre', 'retreat');
   if (hungry) act('Rearm', 'Send these to the nearest place with ammunition', 'rearm');
   if (can.fight) {
-    act('Patrol', 'Go to and fro between two points', 'patrol', 1);
+    act('Patrol', 'Go to and fro between two points, or round more of them', 'patrol', 1);
     act('Circle', 'Go round an area', 'circle', 1);
     act('Guard', 'Guard a place, a building or a unit', 'guard', 1);
   }
   if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
+  if (can.group) act(`Formation: ${SHAPES[shape]}`, 'Change how a group moves: free, line, column or wedge', 'shape');
+  if (can.group || can.go) {
+    if (touch) {
+      act('More orders', 'Orders wait for the one before them', 'more', 1);
+      $('acts').lastChild.setAttribute('aria-pressed', String(adding));
+    }
+  } else adding = false;
   if (hurt) act('Repair', 'Send the damaged vehicles to a repair bay', 'mend');
   if (sick) act('Heal', 'Send the hurt soldiers to the field hospital', 'treat');
   if (can.load) act('Load', 'Get into the nearest carrier or transport helicopter', 'load');
@@ -859,12 +936,23 @@ function cards() {
     if (one.type !== 'centre') {
       const back = done(one) ? spec(one).cost * MONEY.sell : spec(one).cost;
       put(
-        sure === one.id ? 'Tap again to sell' : (done(one) ? 'Sell' : 'Cancel') + ' for $' + back.toLocaleString('en'),
-        'Sell this building',
+        one.selling
+          ? `Keep it, ${Math.ceil(one.selling)} s`
+          : sure === one.id
+            ? 'Tap again to sell'
+            : (done(one) ? 'Sell' : 'Cancel') + ' for $' + back.toLocaleString('en'),
+        one.selling
+          ? 'Stop the sale'
+          : one.piece
+            ? 'Sell this piece'
+            : `Sell this building. It takes ${MONEY.selling} seconds`,
         () => {
-          if (sure === one.id || !done(one)) {
+          if (one.selling) {
             order(match, side, { kind: 'sell', from: one.id });
-            chosen.clear();
+            sure = 0;
+          } else if (sure === one.id || !done(one)) {
+            order(match, side, { kind: 'sell', from: one.id });
+            if (!done(one)) chosen.clear();
             sure = 0;
           } else {
             sure = one.id;
@@ -916,10 +1004,31 @@ function cards() {
           : welded
             ? '<p>Engineers are repairing it</p>'
             : '';
-    i.innerHTML = `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${down}${text}`;
+    i.innerHTML = one?.selling
+      ? `<strong>Being sold</strong><p>${Math.ceil(one.selling)} seconds left. Then you get $${(spec(one).cost * MONEY.sell).toLocaleString('en')}</p>`
+      : `<strong>${one && !done(one) ? 'Being built' : T.role}</strong>${down}${text}`;
     box.append(i);
   }
   box.scrollLeft = kept;
+}
+// what was clicked that isn't yours: an enemy, a cache or a well. It closes when that is gone or out of sight
+let factKey = '';
+function showFacts() {
+  const f = !eyed
+      ? null
+      : eyed.unit
+        ? foeFacts(match, eyed.unit, side)
+        : placeFacts(match, match.sites[eyed.site], side),
+    key = f ? JSON.stringify(f) : '';
+  if (!f) eyed = null;
+  if (key === factKey) return;
+  factKey = key;
+  const box = $('facts'),
+    line = s => (s ? `<p>${s}</p>` : '');
+  box.hidden = !f;
+  if (!f) return;
+  box.className = f.foe ? 'foe' : '';
+  box.innerHTML = `<img src="${f.pic}" alt=""><div><small>${f.tag}</small><strong>${f.name}</strong>${line(f.role)}</div>${f.share === null ? '' : `<u><b class="${f.low ? 'low' : ''}" style="width:${f.share * 100}%"></b></u>`}<section>${f.lines.map(line).join('')}</section>`;
 }
 // what the chosen trucks carry together. On a phone there is no room for more words than this
 const load = g => {
@@ -1350,10 +1459,16 @@ function under(x, y) {
 }
 // while a saved battle is watched there is nothing to give orders to
 const mine = () => (shown ? [] : match.units.filter(u => chosen.has(u.id) && alive(u) && spec(u).move).map(u => u.id));
+// Shift, or the button More orders on a touch screen: an order waits until the one before it is finished
+let shifted = false,
+  adding = false,
+  shape = 'free'; // the formation of the next move
+const later = () => shifted || adding;
+const ask = o => order(match, side, later() && QUEUES.includes(o.kind) ? { ...o, queued: true } : o);
 function give(o) {
   const ids = mine();
   if (!ids.length) return false;
-  order(match, side, { ...o, ids });
+  ask({ ...o, ids, ...(shape !== 'free' && ['move', 'advance'].includes(o.kind) ? { shape } : {}) });
   return true;
 }
 // a hangar of your own stands for its airfield, except to engineers when the hangar itself needs work
@@ -1386,7 +1501,7 @@ function send(x, y, kind) {
   if (site && kind === 'move') {
     const go = site.kind === 'cache' ? ids('truck') : site.side === side ? [] : ids('squad');
     if (go.length) {
-      order(match, side, { kind: site.kind === 'cache' ? 'gather' : 'capture', ids: go, site: site.i });
+      ask({ kind: site.kind === 'cache' ? 'gather' : 'capture', ids: go, site: site.i });
       hud.call(site.x, site.z);
       return;
     }
@@ -1395,22 +1510,22 @@ function send(x, y, kind) {
   const mate = kind === 'move' && whole(hud.at(x, y, side));
   const own = ids('engineer').length && mending(hud.at(x, y, side));
   const work = needy(own) || (kind === 'move' && !!own && (worn(own) || own.lamed));
-  if (work) order(match, side, { kind: 'work', ids: ids('engineer'), target: own.id });
+  if (work) ask({ kind: 'work', ids: ids('engineer'), target: own.id });
   const going = boarders(us, mate);
   if (going.length) {
-    order(match, side, { kind: 'load', ids: going.map(u => u.id), target: mate.id });
+    ask({ kind: 'load', ids: going.map(u => u.id), target: mate.id });
     hud.call(mate.x, mate.z);
     return;
   }
   // a truck goes with the army
   if (mate && us.length && us.every(u => u.type === 'truck') && follows(mate)) {
-    order(match, side, { kind: 'guard', ids: us.map(u => u.id), target: mate.id });
+    ask({ kind: 'guard', ids: us.map(u => u.id), target: mate.id });
     hud.call(mate.x, mate.z);
     goes(us, mate);
     return;
   }
   if (mate?.type === 'airfield' && us.some(u => spec(u).plane)) {
-    order(match, side, { kind: 'home', ids: us.filter(u => spec(u).plane).map(u => u.id) });
+    ask({ kind: 'home', ids: us.filter(u => spec(u).plane).map(u => u.id) });
     hud.call(mate.x, mate.z);
     return;
   }
@@ -1420,13 +1535,13 @@ function send(x, y, kind) {
   }
   const bay = us.some(u => spec(u).move === 'vehicle') && hud.at(x, y, side);
   if (bay && bay.type === 'repair' && done(bay) && kind === 'move') {
-    order(match, side, { kind: 'mend', ids: us.map(u => u.id), target: bay.id });
+    ask({ kind: 'mend', ids: us.map(u => u.id), target: bay.id });
     hud.call(bay.x, bay.z);
     return;
   }
   const ward = us.some(u => spec(u).men) && hud.at(x, y, side);
   if (ward && ward.type === 'hospital' && done(ward) && kind === 'move') {
-    order(match, side, { kind: 'treat', ids: us.filter(u => spec(u).men).map(u => u.id), target: ward.id });
+    ask({ kind: 'treat', ids: us.filter(u => spec(u).men).map(u => u.id), target: ward.id });
     hud.call(ward.x, ward.z);
     return;
   }
@@ -1449,7 +1564,8 @@ const goes = (us, to) =>
   );
 const follows = u => ['vehicle', 'soldier'].includes(spec(u).move) && u.type !== 'truck';
 // patrol wants two points, circle a middle and how far out, guard one place or unit
-let first = null;
+let first = null,
+  route = []; // the stops of a patrol so far
 const DUTY = ['patrol', 'circle', 'guard'];
 function watchAt(x, y) {
   const p = under(x, y),
@@ -1467,21 +1583,42 @@ function watchAt(x, y) {
     return;
   }
   if (!p) return;
-  if (!first) {
-    first = p;
-    tell(kind === 'patrol' ? 'Now the second point' : 'Now how far out');
+  if (kind === 'patrol') {
+    // the first click says whether it waits for the orders before it. Shift, or More orders, adds another stop
+    if (!first) behind = later();
+    first ||= p;
+    route.push(p);
+    hud.call(...p);
+    if (route.length < 2 || (later() && route.length < STOPS))
+      tell(
+        route.length < 2
+          ? `Now the second point${touch ? '' : '. Hold Shift to add more'}`
+          : `${route.length} stops. ${touch ? 'Press Patrol again to start' : 'Let go of Shift to start'}`,
+      );
+    else setOff();
     return;
   }
-  if (kind === 'patrol') give({ kind, a: first, b: p });
-  else give({ kind, x: first[0], z: first[1], r: reachOf(p) });
+  if (!first) {
+    first = p;
+    tell('Now how far out');
+    return;
+  }
+  give({ kind, x: first[0], z: first[1], r: reachOf(p) });
   hud.call(...p);
   arm(kind);
+}
+let behind = false;
+function setOff() {
+  const ids = mine();
+  if (ids.length) order(match, side, { kind: 'patrol', route, ids, ...(behind ? { queued: true } : {}) });
+  tell(route.length > 2 ? 'Patrol round the stops' : 'Patrol to and fro');
+  arm('patrol');
 }
 const reachOf = p => Math.max(SMALL, Math.min(LARGE, Math.hypot(p[0] - first[0], p[1] - first[1])));
 const planned = () => {
   if (!DUTY.includes(mouse.mode)) return null;
   const to = mouse.on ? under(mouse.x, mouse.y) : null;
-  return { kind: mouse.mode, a: first, to, r: first && to ? reachOf(to) : 0 };
+  return { kind: mouse.mode, a: first, route, to, r: first && to ? reachOf(to) : 0 };
 };
 const scout = (x, z) => {
   order(match, side, { kind: 'spy', x, z });
@@ -1490,7 +1627,9 @@ const scout = (x, z) => {
 const arm = m => {
   mouse.mode = mouse.mode === m ? '' : m;
   first = null;
-  for (const b of all('#acts [aria-pressed]')) b.setAttribute('aria-pressed', String(b.dataset.a === mouse.mode));
+  route = [];
+  for (const b of all('#acts [aria-pressed]:not([data-a=more])'))
+    b.setAttribute('aria-pressed', String(b.dataset.a === mouse.mode));
   for (const b of all('#orders [aria-pressed]')) b.setAttribute('aria-pressed', String(b.dataset.o === mouse.mode));
 };
 let lastTap = 0,
@@ -1568,9 +1707,26 @@ const command = {
   retreat() {
     give({ kind: 'retreat' });
   },
+  shape() {
+    if (mine().length < 2) return;
+    const all = Object.keys(SHAPES);
+    shape = all[(all.indexOf(shape) + 1) % all.length];
+    cardKey = '';
+    tell(
+      shape === 'free'
+        ? 'No formation: each goes at its own speed'
+        : `${SHAPES[shape]}: from the next move they keep together, at the speed of the slowest`,
+    );
+  },
+  more() {
+    adding = !adding;
+    cardKey = '';
+    if (adding) tell('Tap one place after another. Press More orders again when you are done');
+  },
 };
 for (const k of DUTY)
   command[k] = () => {
+    if (k === 'patrol' && mouse.mode === k && route.length > 1) return setOff();
     if (mine().length) {
       arm(k);
       if (mouse.mode)
@@ -1701,6 +1857,7 @@ function hands(cv) {
     mouse.box = null;
     how = '';
     if (lost || !s || !running()) return;
+    shifted = e.shiftKey;
     const x = e.clientX,
       y = e.clientY,
       finger = e.pointerType === 'touch';
@@ -1721,6 +1878,7 @@ function hands(cv) {
     if (s[3]) {
       if (b) {
         const got = hud.inside(b, side).map(u => u.id);
+        if (got.length) eyed = null;
         if (got.length || !e.shiftKey) chosen = new Set([...(e.shiftKey ? chosen : []), ...got]);
         if (mouse.mode === 'box') arm('box');
       }
@@ -1749,7 +1907,7 @@ function hands(cv) {
     }
     if (mouse.mode === 'advance') {
       send(x, y, 'advance');
-      arm('advance');
+      if (!later()) arm('advance');
       return;
     }
     if (mouse.mode === 'box') {
@@ -1764,23 +1922,21 @@ function hands(cv) {
           (near?.type === 'repair' && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'vehicle')) ||
           (near?.type === 'hospital' && done(near) && mine().some(i => spec(match.byId.get(i)).men)) ||
           (near && spec(near).garrison && done(near) && mine().some(i => spec(match.byId.get(i)).move === 'soldier'));
-      if (b || (!near && hud.site(x, y, match))) {
+      const o = !near && hud.site(x, y, match);
+      if (b || o) {
+        eyed = o ? { site: o.i } : null;
         send(x, y, 'move');
         return;
       }
     }
-    if (pick(x, y, e.shiftKey)) return;
+    // one of your own, or open ground, closes the panel. A look at something else leaves your selection alone
+    const own = pick(x, y, e.shiftKey);
+    const foe = !own && hud.at(x, y, 1 - side),
+      o = !own && !foe && hud.site(x, y, match);
+    eyed = foe ? { unit: foe.id } : o ? { site: o.i } : null;
+    if (own) return;
     if (finger && mine().length) send(x, y, 'move');
-    else {
-      const o = hud.site(x, y, match);
-      if (o)
-        tell(
-          o.kind === 'cache'
-            ? `${o.name}: ${o.left ? '$' + o.left.toLocaleString('en') + ' left' : 'empty'}`
-            : `${o.name}: ${o.flag[side] < 0 ? 'nobody holds it' : o.flag[side] === side ? 'yours' : 'held by the enemy'}`,
-        );
-      if (!e.shiftKey) chosen.clear();
-    }
+    else if (!eyed && !e.shiftKey) chosen.clear();
   };
   cv.addEventListener('pointerup', e => up(e));
   cv.addEventListener('pointercancel', e => up(e, true));
@@ -1804,8 +1960,9 @@ function hands(cv) {
     if (e.button === 2 || mouse.mode === 'advance') {
       const [x, z] = hud.place(e, side),
         k = mouse.mode === 'advance' ? 'advance' : 'move';
+      shifted = e.shiftKey;
       if (give({ kind: k, x, z })) hud.call(x, z, k === 'advance');
-      if (mouse.mode) arm(mouse.mode);
+      if (mouse.mode && !later()) arm(mouse.mode);
       return;
     }
     held = true;
@@ -1864,13 +2021,21 @@ function hands(cv) {
     else if (is('unload')) command.unload();
     else if (is('home')) command.home();
     else if (is('retreat')) command.retreat();
+    else if (is('shape')) command.shape();
     else if (is('wiki')) sheet('wiki', about());
     else if (is('tuning')) sheet('tune', about());
     else if (is('zoomIn') || (KEY('zoomIn') === '+' && k === '=')) T().zoom = Math.min(0.8, T().zoom + 0.05);
     else if (is('zoomOut')) T().zoom = Math.max(0.12, T().zoom - 0.05);
     else keys.add(k);
   });
-  addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
+  addEventListener('keyup', e => {
+    keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    if (e.key !== 'Shift') return;
+    // Attack stays on while Shift is held. After that a plain click would throw the waiting orders away
+    if (mouse.mode === 'advance' && shifted) arm('advance');
+    shifted = false;
+    if (mouse.mode === 'patrol' && route.length > 1) setOff();
+  });
   addEventListener('blur', () => {
     keys.clear();
     mouse.on = false;
@@ -1970,6 +2135,7 @@ function frame(dt) {
         match,
         side,
         chosen,
+        eyed,
         laying,
         spying: mouse.mode === 'spy' && mouse.on && under(mouse.x, mouse.y),
         plan: planned(),
@@ -1993,6 +2159,7 @@ function frame(dt) {
       hud.small(stage.camera, dt, { match, side, chosen, corners, laying });
       if (count % 6 === 0) {
         cards();
+        showFacts();
         $('clock').textContent = match.limit ? `${clock(Math.max(0, match.limit - match.t))} left` : clock(match.t);
         $('clock').classList.toggle('left', !!match.limit);
         if (match.limit && !match.told && match.limit - match.t <= 120) {

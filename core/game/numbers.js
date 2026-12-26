@@ -112,6 +112,7 @@ export const GAME = {
   'money/every': ['Time between oil payments', 's', 1, 600, 1],
   'money/capture': ['Taking an oil well', 's', 1, 600, 1],
   'money/sell': ['Money back when selling', '×', 0, 1, 0.05],
+  'money/selling': ['Selling a building', 's', 0.5, 120, 0.5],
   'upgrades/flags/cost': ['Capture oil wells', '$', 0, 1e5, 50],
   'upgrades/flags/time': ['Capture oil wells, time', 's', 1, 600, 1],
   'upgrades/rockets/cost': ['Anti-tank rockets', '$', 0, 1e5, 50],
