@@ -34,10 +34,17 @@ jobs:
       - run: npm ci --prefix server  # the online play server's own package, for TESTS.online
       - run: npm run check -- $((INDEX + 1))/$TOTAL
       - run: npm run export -- all $((INDEX + 1))/$TOTAL
-  # the game itself, in a real browser
+  # the game itself, in a real browser. Dealt out over two jobs in the same way as the units above
   play:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2]
+    env:
+      INDEX: ${{ strategy.job-index }}
+      TOTAL: ${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,14 +54,14 @@ jobs:
       - run: npm ci
       # GitHub's computers already have the libraries a browser needs. --with-deps only added fonts, in 20 seconds
       - run: npx playwright install --only-shell chromium
-      - run: npm run play
+      - run: npm run play -- $((INDEX + 1))/$TOTAL
         env:
           PICTURES: pictures
           SKIP: speed limit,play with friends   # they have jobs of their own, below
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pictures
+          name: pictures-${{ matrix.share }}
           path: pictures
   # one battle, worked out in Node and in three browsers, has to come out the same to the last figure. People who play
   # against each other depend on it
