@@ -1359,6 +1359,39 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
     return [q.poses, full ? 0 : q.gone, full];
   }
   // a launcher comes up when its rocket can hurt what the squad is firing at, and stays up a moment after the shot
+  // who stands where in a house: at the windows that look at the enemy first, and spread out when there is none
+  function posted(l, u, posts, foe) {
+    const key = u.house + ' ' + (foe?.id || 0);
+    if (l.postKey === key) return l.post;
+    l.postKey = key;
+    const w = foe && Math.hypot(foe.x - u.x, foe.z - u.z),
+      used = [];
+    l.post = [];
+    for (let i = 0; i < Math.min(posts.length, spec(u).men); i++) {
+      let best = null,
+        top = -1e9;
+      posts.forEach((p, n) => {
+        if (used.includes(p)) return;
+        const near = Math.min(9, ...used.map(q => Math.hypot(p.x - q.x, p.z - q.z) + Math.abs(p.y - q.y))),
+          s =
+            near * 0.12 +
+            (foe ? 2 * (((foe.x - u.x) * p.dx + (foe.z - u.z) * p.dz) / w) : 0) -
+            ((n * 7 + u.id) % 5) * 0.01;
+        if (s > top) {
+          top = s;
+          best = p;
+        }
+      });
+      used.push(best);
+      l.post.push(best);
+    }
+    // fewer openings than men: the others stand beside them
+    for (let i = 0; l.post.length < spec(u).men; i++) {
+      const p = l.post[i];
+      l.post.push({ ...p, x: p.x - p.dz * 0.8, z: p.z + p.dx * 0.8 });
+    }
+    return l.post;
+  }
   const raised = (K, u, i, k, full) => {
     const t = K.tube?.poses && !u.speed && k.go < 0.3 && match.byId.get(u.target),
       w = t && spec(u).weapons[K.tube.gun];
@@ -1615,6 +1648,9 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
           }
           continue;
         }
+        // in a house on the map each has a window or a door of his own
+        const posts = u.house && api.house?.(u.house - 1),
+          post = posts?.length && posted(l, u, posts, match.byId.get(u.target));
         // in a trench they stand in a row along it
         const dug = u.speed < 0.3 && trench(match, u);
         l.men.forEach((k, i) => {
@@ -1641,13 +1677,28 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
             dead = dead.filter(d => d.who !== u.id || d.i !== i || match.t - d.t > 15);
           }
           const [a, b] = MEN[i],
+            own = post && post[i % post.length],
             on = (i - (n - 1) / 2) * 0.78,
-            gx = dug ? dug.x + Math.sin(dug.turn) * on : x + a * c + b * s,
-            gz = dug ? dug.z + Math.cos(dug.turn) * on : z - a * s + b * c,
+            // first to the way in, then to his window. On the way out he comes down before he goes
+            // step: 0 to the door, 1 through it, 2 up to his place
+            step = own && k.home === u.house && u.gate ? k.step : own && u.gate ? 0 : 2,
+            deep = step === 1 ? 4.4 / Math.max(4.4, Math.hypot(u.x - u.gate[0], u.z - u.gate[1])) : 0,
+            gate = step < 2 && [u.gate[0] + (u.x - u.gate[0]) * deep, u.gate[1] + (u.z - u.gate[1]) * deep],
+            down = !own && k.up2 > 0.15 && !u.boarding,
+            gx = down ? k.x : gate ? gate[0] : own ? own.x : dug ? dug.x + Math.sin(dug.turn) * on : x + a * c + b * s,
+            gz = down ? k.z : gate ? gate[1] : own ? own.z : dug ? dug.z + Math.cos(dug.turn) * on : z - a * s + b * c,
             dx = gx - k.x,
             dz = gz - k.z,
             far = Math.hypot(dx, dz),
             most = T.speed * 1.45 * dt;
+          if (!own) k.home = 0;
+          else {
+            k.home = u.house;
+            k.step = far > 40 ? 2 : step + (step < 2 && far < 0.8 ? 1 : 0);
+          }
+          const to = own && !gate ? own.y : 0; // up the stairs, or down a rope
+          k.up2 = (k.up2 || 0) + (to - (k.up2 || 0)) * (far > 40 ? 1 : Math.min(1, dt * (own ? 2.5 : 5)));
+          if (Math.abs(to - k.up2) > 0.02) moving = true;
           if (far > 40) {
             k.x = gx;
             k.z = gz;
@@ -1661,7 +1712,14 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
             k.run += (v * dt) / 2.35;
           } else k.go *= 1 - Math.min(1, dt * 9);
           if (k.go < 0.5)
-            k.turn += wrap((u.target ? turn : turn + [0, 0.5, -0.5, 0.9, -0.8][i]) - k.turn) * Math.min(1, dt * 5);
+            k.turn +=
+              wrap(
+                (own
+                  ? own.turn + (u.fray ? Math.sin(time * 2 + i * 2) * 1.2 : 0)
+                  : u.target
+                    ? turn
+                    : turn + [0, 0.5, -0.5, 0.9, -0.8][i]) - k.turn,
+              ) * Math.min(1, dt * 5);
           if (!l.shown) return;
           if (k.go > 0.1 || u.speed) moving = true;
           // at work: engineers on a building, medics kneeling beside whoever they heal
@@ -1674,7 +1732,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
             man = K.men[Math.min(i, K.men.length - 1)],
             up = !u.pinned && raised(K, u, i, k, full);
           // round a trunk or a bush, not through it
-          const [wx, wz] = api.plants?.skirt?.(k.x, k.z, k.turn) || [k.x, k.z];
+          const [wx, wz] = (!u.house && api.plants?.skirt?.(k.x, k.z, k.turn)) || [k.x, k.z],
+            hi = own && !gate ? own.base : ground(wx, wz);
           if (up !== k.up) {
             k.up = up;
             moving = true;
@@ -1699,7 +1758,7 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
           // whoever lies follows the slope under him. Upright, he stands straight on any slope
           if (u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))))
             stand(A, wx, wz, k.turn, 1.2, 0.35);
-          else A.makeRotationY(k.turn).setPosition(wx, ground(wx, wz) - 0.01, wz);
+          else A.makeRotationY(k.turn).setPosition(wx, hi + (Math.abs(k.up2) > 0.02 ? k.up2 : 0) - 0.01, wz);
           put(set[from + pose][lod], A, MARK);
         });
         continue;
@@ -1914,16 +1973,22 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
   }
   // where a unit's shot leaves from, and where its middle is. man: which soldier fires a rocket, from his own shoulder.
   // weapon: which gun of a buggy fires
+  let turnOf = 0;
+  let turns = 0; // which window the next shot comes from
   const muzzle = (u, to, man, weapon) => {
     const l = lookOf(u),
       K = kinds.get(kindOf(u)),
       k = l.men?.[man];
+    if (u.house && l.men && !(k && K?.tube?.muzzle)) {
+      const q = l.men[turns++ % Math.max(1, men(u))];
+      return to.set(q.x + Math.cos(q.turn) * 0.9, ground(u.x, u.z) + (q.up2 || 0) + 1.4, q.z - Math.sin(q.turn) * 0.9);
+    }
     if (k && K?.tube?.muzzle) {
       const q = K.tube.muzzle,
         c = Math.cos(k.turn),
         s = Math.sin(k.turn);
       k.fired = match.t;
-      return to.set(k.x + c * q.x + s * q.z, ground(k.x, k.z) + q.y, k.z - s * q.x + c * q.z);
+      return to.set(k.x + c * q.x + s * q.z, ground(k.x, k.z) + (k.up2 || 0) + q.y, k.z - s * q.x + c * q.z);
     }
     const q =
         K?.men[0]?.low && lies(u) ? X.set(0.9, 0.35, 0.1) : (weapon === 1 && K?.second) || K?.muzzle || X.set(2, 2, 0),

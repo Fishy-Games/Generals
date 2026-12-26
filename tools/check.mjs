@@ -204,6 +204,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./field.mjs')).test()); // engineers repairing vehicles
   er.push(...(await import('./tracks.mjs')).test()); // a hit on the tracks stops a tank
   er.push(...(await import('./trees.mjs')).test()); // trees: tanks push them over, the others go round
+  er.push(...(await import('./houses.mjs')).test()); // houses: held, stormed and left again
   er.push(...(await import('./bases.mjs')).test()); // the build range, the mobile command post, the radar's drone
   er.push(...(await import('./barrage.mjs')).test()); // the artillery strike
   er.push(...(await import('./research.mjs')).test()); // the research centre and its upgrades

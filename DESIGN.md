@@ -510,7 +510,16 @@ The Abrams has them now (2026-12-26). How is Proposed:
 - **A phone has the same trees as a computer,** because they now change where vehicles go. It only has fewer bushes and weeds, which change nothing but the picture.
 - **A tree that falls out of sight gives nothing away.** It lies there when one of your units next comes by.
 
-**Known gaps:** houses on the map can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
+**Houses** ([issue 69](https://github.com/Fishy-Games/Generals/issues/69)), in `core/game/houses.js`:
+
+- **Decided by the owner:** nobody drives through one. Soldiers get in by the front door, a window, or ropes onto the roof. Each of the five has a firing position of his own. Enemy soldiers can storm a house: both sides lose men, and the winner holds it with who is left.
+- **Proposed: how much the walls stop,** 70% of a bullet and half of an explosion. Machine guns can't pin soldiers in a house.
+- **Proposed: the fight inside.** A man falls every 1.3 seconds. The side with more men left loses one less often, and those who were there first count a quarter more. Five against four win a little over half the time.
+- **Proposed: one squad holds a house.** Two of each side can fight for it. Ruins have no rooms left.
+- **A squad in a house is still a unit on the map,** seen and shot at like any other, so nobody is ever safe inside.
+- **The computer player** goes into a house close by when it is fighting there, and storms one with fewer men in it.
+
+**Known gaps:** houses on the map can't be destroyed. Ropes and the way through a window have no movement of their own yet. Turrets turn, but guns don't tilt in the lighter copies.
 
 ## Challenges
 

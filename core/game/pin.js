@@ -10,7 +10,7 @@ import { hypot } from '../exact.js';
 const slack = DT / 2; // the clock is made of steps, so it is never an exact number
 
 // soldiers on foot. Not inside a vehicle or getting into one, and not on the way home
-const open = u => spec(u).move === 'soldier' && out(u) && !u.boarding && u.order.kind !== 'retreat';
+const open = u => spec(u).move === 'soldier' && out(u) && !u.boarding && !u.house && u.order.kind !== 'retreat';
 
 // has it stood still long enough for a machine gun team to lie down and rest its gun on its legs?
 export const rested = u => u.still > PIN.setup - slack && !(u.speed > 0.2);

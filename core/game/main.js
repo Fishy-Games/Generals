@@ -31,6 +31,7 @@ import { ruins, rebuildPrice } from './hangars.js';
 import { siteWords } from './airsite.js';
 import { STANCES, stanceOf, stands } from './stance.js';
 import { riders, carries, boarders } from './cabin.js';
+import { enters, houseAt } from './houses.js';
 import { choice } from './crews.js';
 import { based, onGround, BIG } from './planes.js';
 import { SMALL, LARGE, STOPS } from './duty.js';
@@ -1173,7 +1174,7 @@ function cards() {
                           ? `<p>${cant || (out ? 'The drone is in the air' : 'The drone is ready')}</p><p>It shows ${T.sends && SPECS[side].drone.sight} m round a place for ${SPY.over} seconds</p>`
                           : t === 'lab'
                             ? '<p>Everything here is researched</p>'
-                            : `${T.takes ? `<p>${touch ? 'Tap' : 'Right click'} ${T.takes === 'air' ? 'an aircraft of yours or an airfield' : 'a vehicle of yours'}. He takes it over, and it gets his rank</p>` : ''}${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.garrison ? 'one squad fits' : `${T.seats} seats`}</p>` : ''}`;
+                            : `${T.takes ? `<p>${touch ? 'Tap' : 'Right click'} ${T.takes === 'air' ? 'an aircraft of yours or an airfield' : 'a vehicle of yours'}. He takes it over, and it gets his rank</p>` : ''}${T.spot && g1(by[t]) ? `<p data-state="${us[0].id}">${doing(us[0])}</p>` : ''}${T.good ? `<p>Good against: ${T.good.toLowerCase()}</p>` : ''}<p>Weak against: ${T.weak.toLowerCase()}</p>${us[0]?.house ? '<p>In a house. Little gets through the walls</p>' : ''}${armed(us[0]) ? `<p data-left>${left(by[t])}</p>` : ''}${us[0] && armourLevel(match, us[0]) ? `<p>Armour research: level ${armourLevel(match, us[0])}</p>` : ''}${g1(by[t]) && carries(us[0]) ? `<p>${riders(match, us[0]).reduce((n, u) => n + men(u), 0)} soldiers inside, ${T.garrison ? 'one squad fits' : `${T.seats} seats`}</p>` : ''}`;
     const down = can.retreat
       ? "<p>Pinned down. It can't shoot or move</p>"
       : can.running
@@ -1601,6 +1602,24 @@ function news(e) {
       tell(`You lost the ${name(s)}`, true);
     }
     s.lastSide = e.side;
+  } else if (e.kind === 'storm' || e.kind === 'house') {
+    const h = match.houses[e.house];
+    cardKey = '';
+    if (e.kind === 'storm') {
+      tell(
+        e.side === side ? 'Your soldiers are inside and fighting for the house' : 'The enemy is storming your house',
+        e.side !== side,
+      );
+      hud.ping(h.x, h.z);
+    } else if (e.side === side) tell(e.won ? 'You took the house' : 'Your soldiers hold the house');
+    else if (e.won) {
+      hud.ping(h.x, h.z);
+      tell(e.lost ? 'You lost the house' : 'The enemy still holds the house', true);
+    }
+  } else if (e.kind === 'room') {
+    const h = match.houses[e.house];
+    if (match.units.some(u => u.side === side && alive(u) && Math.hypot(u.x - h.x, u.z - h.z) < 250))
+      fx.dust(h.x, h.z, LOW ? 3 : 8, 1.2);
   } else if (e.kind === 'aboard' && own) {
     cardKey = '';
   } else if (e.kind === 'grown' && own) {
@@ -1691,7 +1710,7 @@ const mouse = { x: 0, y: 0, on: false, mode: '', box: null, over: 0 },
   ray = new THREE.Vector3(),
   eye = new THREE.Vector3();
 // the place on the ground under a point of the screen
-function under(x, y) {
+function under(x, y, floor_ = floor) {
   const C = stage.camera;
   C.updateMatrixWorld();
   eye.setFromMatrixPosition(C.matrixWorld);
@@ -1702,7 +1721,7 @@ function under(x, y) {
     .normalize();
   let a = 0,
     b = 0;
-  const over = t => eye.y + ray.y * t - floor(eye.x + ray.x * t, eye.z + ray.z * t);
+  const over = t => eye.y + ray.y * t - floor_(eye.x + ray.x * t, eye.z + ray.z * t);
   for (let t = 1; t < 6000; t += Math.max(1.2, over(t) * 0.45)) {
     if (over(t) <= 0) {
       b = t;
@@ -1717,6 +1736,13 @@ function under(x, y) {
     else b = m;
   }
   return [eye.x + ray.x * b, eye.z + ray.z * b];
+}
+// the house on the map under a point of the screen, if one of these units can go into it
+const goesIn = u => enters(u) || (spec(u).move === 'air' && !spec(u).plane && u.riders?.length > 0);
+function houseUnder(x, y, us) {
+  if (!us.some(goesIn)) return null;
+  const p = under(x, y, match.tall);
+  return (p && houseAt(match, ...p, 1)) || null;
 }
 // while a saved battle is watched there is nothing to give orders to
 const mine = () => (shown ? [] : match.units.filter(u => chosen.has(u.id) && alive(u) && spec(u).move).map(u => u.id));
@@ -1814,6 +1840,20 @@ function send(x, y, kind) {
     return;
   }
   const foe = hud.at(x, y, 1 - side);
+  // into a house. A click on an enemy inside one sends the soldiers in after him, and the others fire at it
+  const home = kind === 'move' && (foe ? foe.house && match.houses[foe.house - 1] : houseUnder(x, y, us));
+  if (home && us.some(goesIn)) {
+    const on = f => us.filter(f).map(u => u.id),
+      feet = on(enters),
+      heli = on(u => goesIn(u) && !enters(u)),
+      rest = on(u => !goesIn(u));
+    if (feet.length) ask({ kind: 'enter', ids: feet, house: home.i });
+    if (heli.length) ask({ kind: 'unload', ids: heli, house: home.i });
+    if (rest.length)
+      ask(foe ? { kind: 'attack', ids: rest, target: foe.id } : { kind: 'move', ids: rest, x: home.x, z: home.z });
+    hud.call(home.x, home.z, !!foe);
+    return;
+  }
   if (foe) {
     // Attack and a click on an enemy: go there and fight. Only a click: fire from here
     if (give(kind === 'advance' ? { kind, x: foe.x, z: foe.z } : { kind: 'attack', target: foe.id }))
@@ -2492,9 +2532,21 @@ function frame(dt) {
     if (live) {
       if (mouse.on && !mouse.box && count % 4 === 0) {
         const u = hud.at(mouse.x, mouse.y);
+        mouse.house =
+          !u && !mouse.mode && !laying && !shown
+            ? houseUnder(
+                mouse.x,
+                mouse.y,
+                [...chosen].map(i => match.byId.get(i)),
+              )
+            : null;
         mouse.over = u && u.side !== side && chosen.size ? u.id : 0;
         stage.r.domElement.style.cursor =
-          ['advance', ...PICKS].includes(mouse.mode) || mouse.over ? 'crosshair' : u ? 'pointer' : 'default';
+          ['advance', ...PICKS].includes(mouse.mode) || mouse.over
+            ? 'crosshair'
+            : u || mouse.house
+              ? 'pointer'
+              : 'default';
       }
       hud.draw(stage.camera, dt, {
         match,
@@ -2507,7 +2559,7 @@ function frame(dt) {
         mark,
         plan: planned(),
         toward,
-        box: { ...(mouse.box || {}), over: mouse.over },
+        box: { ...(mouse.box || {}), over: mouse.over, house: mouse.on && mouse.house },
         far: reach(v.zoom),
       });
       if (count % 8 === 0) {
@@ -2593,6 +2645,27 @@ async function boot() {
   army.weld = fx.weld;
   army.turned = fx.turned;
   army.plants = s.map.parts.plants?.userData;
+  // where soldiers stand in each house, on the map
+  const rooms = new Map();
+  army.house = i => {
+    if (rooms.has(i)) return rooms.get(i);
+    const b = s.map.parts.buildings?.getObjectByName('building:' + match.houses[i].name);
+    if (!b) return null;
+    const c = Math.cos(b.rotation.y),
+      n = Math.sin(b.rotation.y),
+      base = b.position.y;
+    const l = (b.userData.posts || []).map(([x, y, z, u, v]) => ({
+      x: b.position.x + x * c + z * n,
+      z: b.position.z - x * n + z * c,
+      y,
+      base,
+      dx: u * c + v * n,
+      dz: v * c - u * n,
+      turn: facing(u * c + v * n, v * c - u * n),
+    }));
+    rooms.set(i, l);
+    return l;
+  };
   hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
   wallView = makeWallView({ scene: s.scene, low: LOW, ground });
   battery = makeBattery(s.scene, c => visible(match, c, fighting ? side : set.side));

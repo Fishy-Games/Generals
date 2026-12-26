@@ -1,6 +1,7 @@
 // Sets up a battle on the Dry River map: the ground, the walls and where both armies start. No drawing here
 import {
   SIZE,
+  PLOTS,
   EAST,
   spot,
   stand,
@@ -22,6 +23,7 @@ import { ROOM } from '../map/river/paths.js';
 import { STEP, N, vehicle, soldier, road, trees, trunks } from '../map/river/grid.js';
 import { makeNav, unpack } from './nav.js';
 import { makeWoods, planted } from './woods.js';
+import { makeHouses } from './houses.js';
 import { makeMatch } from './match.js';
 import { START } from './rules.js';
 import { sin, cos, hypot } from '../exact.js';
@@ -131,6 +133,7 @@ export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } =
     forces: army,
     woods,
     sites: SITES,
+    houses: makeHouses(PLOTS),
     money,
     oil,
     nav,

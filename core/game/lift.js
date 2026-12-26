@@ -8,6 +8,7 @@ import { alive, give } from './match.js';
 import { edge } from './base.js';
 import { doors, riders, doorTime } from './cabin.js';
 import { CLIMB } from './ammo.js';
+import { ropes } from './houses.js';
 import { LOW } from './zones.js';
 import { sin, cos, hypot } from '../exact.js';
 const { max, min, ceil, PI } = Math;
@@ -88,6 +89,7 @@ export function lift(m, u) {
   u.riders ||= [];
   u.door ||= 0;
   for (const r of riders(m, u)) [r.x, r.z, r.turn] = [u.x, u.z, u.turn];
+  if (u.order.kind === 'unload' && u.order.house !== undefined) return ropes(m, u, riders);
   const down = u.alt <= 0,
     want = wanted(m, u);
   if (!want) {

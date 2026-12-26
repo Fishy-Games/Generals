@@ -12,6 +12,7 @@ import { cabin, board, doors, wrecked, carries } from './cabin.js';
 import { lift } from './lift.js';
 import { garrison, crew } from './works.js';
 import { crush, grub } from './woods.js';
+import { hearHouse, enter, leave, rooms } from './houses.js';
 import { fly, hangars, fieldLost } from './planes.js';
 import { sheds, hearRebuild } from './hangars.js';
 import { hearMend, mend } from './repair.js';
@@ -101,6 +102,9 @@ export function spawn(m, f) {
       // pin.js. Here from the start: a field that is added later slows every step of the game
       still: 0,
       pinned: false,
+      // houses.js: which house it is in, counted from 1, and whether it is fighting in there
+      house: 0,
+      fray: false,
       // tracks.js and field.js
       lamed: false,
       link: 0,
@@ -142,6 +146,7 @@ export function makeMatch({
   open = () => true, // is there room for a helicopter to set down? lift.js asks
   obstacles = [],
   woods = null, // the trees: woods.js
+  houses = [], // houses.js
   random,
 }) {
   const m = {
@@ -156,6 +161,7 @@ export function makeMatch({
     open,
     random,
     woods,
+    houses,
     flying: [],
     events: [],
     inbox: [],
@@ -230,6 +236,7 @@ function obey(m, o) {
     hearSite(m, o) ||
     hearRebuild(m, o) ||
     hearCrew(m, o) ||
+    hearHouse(m, o) ||
     !o.ids
   )
     return;
@@ -331,7 +338,7 @@ export function sightline(m, from, b) {
     const t = i / n,
       x = a.x + (b.x - a.x) * t,
       z = a.z + (b.z - a.z) * t;
-    if (d * t < 7 || d * (1 - t) < 7) continue;
+    if (d * t < (a.house ? 12 : 7) || d * (1 - t) < (b.house ? 12 : 7)) continue; // not the house they are in
     if (m.tall(x, z) > y0 + (y1 - y0) * t) return false;
   }
   return true;
@@ -421,7 +428,7 @@ export function choose(m, u, may = () => true) {
   // on a move order soldiers don't stop, so they can't fire rockets
   const ready = !u.path || o.kind === 'advance' || WATCH.includes(o.kind);
   for (const t of m.units) {
-    if (t.side === u.side || !out(t) || !spotted(m, t, u.side) || holds(u, t)) continue;
+    if (t.side === u.side || !out(t) || !spotted(m, t, u.side) || t.fray || holds(u, t)) continue;
     const d = gapTo(u, t);
     let s = 0;
     // a loaded rocket comes first, then the rifles go on until the launchers are loaded again
@@ -476,7 +483,7 @@ function shoot(m, u) {
   else u.aim = u.turn;
   if (T.buggy && u.stance !== 'quiet') frontGun(m, u);
   // whoever is healing somebody can't shoot
-  if (!t || !alive(t) || u.healing || u.pinned || u.order.kind === 'retreat') return;
+  if (!t || !alive(t) || u.healing || u.pinned || u.fray || u.order.kind === 'retreat') return;
   const off = abs(wrap(want - (T.turret ? u.aim : u.turn)));
   if (off > 0.09) return;
   // told to fire at something too far away, it uses only the weapon that reaches furthest
@@ -541,6 +548,7 @@ function plan(m, u) {
     else chase(m, u, t);
     return;
   }
+  if (o.kind === 'enter') return enter(m, u);
   if (o.kind === 'capture') {
     const s = m.sites[o.site];
     if (s.side === u.side) {
@@ -578,6 +586,7 @@ function route(m) {
     if (!Number.isFinite(x)) continue;
     u.asked = m.t;
     u.at = 0;
+    if (u.house) leave(m, u, x, z);
     // one that is still on its way out of a building starts from where it comes out, or its route leads back through it
     const [sx, sz] = (u.legs?.out && u.legs.at(-1)) || [u.x, u.z];
     u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, sx, sz, x, z, u.side, able(T));
@@ -823,7 +832,7 @@ function shift(m, u, x, z) {
 }
 // units keep apart, and go round parked cars
 function apart(m) {
-  const us = m.units.filter(u => out(u) && spec(u).move && !spec(u).plane && !u.boarding);
+  const us = m.units.filter(u => out(u) && spec(u).move && !spec(u).plane && !u.boarding && !u.house);
   for (let i = 0; i < us.length; i++) {
     const a = us[i],
       A = spec(a);
@@ -965,10 +974,12 @@ export function step(m) {
     if (!stay && !u.pinned) {
       idle(m, u, v => give(m, u, { kind: 'work', target: v.id }));
       plan(m, u);
+      if (u.house && u.legs?.length) leave(m, u, ...u.legs[0]);
       drive(m, u);
     }
     shoot(m, u);
   }
+  rooms(m);
   apart(m);
   crush(m);
   flight(m);
