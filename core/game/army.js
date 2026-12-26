@@ -24,6 +24,8 @@ import { TYPES, SPECS, REARM, spec } from './rules.js';
 import { hidden } from './sniper.js';
 import { alive, men, wrap, facing } from './match.js';
 import { rested } from './pin.js';
+import { trench } from './walls.js';
+import { bank } from './trench-view.js';
 import { swing } from './airsite.js';
 import { drawn } from './works.js';
 import { feet, trail, ride } from './ride.js';
@@ -77,7 +79,7 @@ export const KINDS = [
   'tower',
 ];
 // kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js
-export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'wire', 'traps']);
+export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'wire', 'trench', 'traps']);
 export const MOST = {
   tank: [14000, 3600],
   carrier: [12000, 3200],
@@ -580,13 +582,15 @@ function heap(g, only) {
 }
 // which kind's shapes a unit is drawn with. A crewman on his own has none yet: a rifleman stands in for him
 const kindOf = u => (TYPES[u.type].drawn || u.type) + u.side;
-export function makeArmy({ scene, low, ground, say = () => {} }) {
+export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
   const G = new THREE.Group(),
     kinds = new Map(),
     eye = new V(),
     view = new THREE.Frustum(),
     P = new M4(),
-    ball = new THREE.Sphere();
+    ball = new THREE.Sphere(),
+    // whoever crosses a trench goes up and over its banks
+    ground = (x, z) => bare(x, z) + (match?.fence.wires ? bank(match.walls, x, z) : 0);
   G.name = 'army';
   scene.add(G);
   const copies = (made, room, far) =>
@@ -1597,6 +1601,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           }
           continue;
         }
+        // in a trench they stand in a row along it
+        const dug = u.speed < 0.3 && trench(match, u);
         l.men.forEach((k, i) => {
           if (i >= n) {
             if (!k.dead) {
@@ -1621,8 +1627,9 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             dead = dead.filter(d => d.who !== u.id || d.i !== i || match.t - d.t > 15);
           }
           const [a, b] = MEN[i],
-            gx = x + a * c + b * s,
-            gz = z - a * s + b * c,
+            on = (i - (n - 1) / 2) * 0.78,
+            gx = dug ? dug.x + Math.sin(dug.turn) * on : x + a * c + b * s,
+            gz = dug ? dug.z + Math.cos(dug.turn) * on : z - a * s + b * c,
             dx = gx - k.x,
             dz = gz - k.z,
             far = Math.hypot(dx, dz),

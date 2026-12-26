@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import {MAT} from './parts.js';
 import * as K from './base.js';
+import {on,SOIL} from './surface.js';
 const {PI,sin,cos,abs,sign,sqrt}=Math,{shade,dice}=K,{fitting:DARK,steel:STEEL,headLight:WHT}=MAT;
 export const WIRE=shade(WHT,.36,{r:.6,m:.4}),DEEP=-.45;
 
@@ -16,10 +17,31 @@ export function sandbagLine(b,{L=4,rows=8,mat=K.SANDBAG,seed=1,soil=K.EARTH}={})
   for(let r=0;r<rows;r++)for(const s of r<3?[-1,1]:[0])for(let i=0;i<n;i++)bag(b,s*.165+(r<3?0:(R()-.5)*.03),.07+r*.135,-L/2+.25+i*.5+(r%2?.25:0),PI/2,shade(mat,.80+R()*.36),R);
   b.box(0,DEEP/2+.015,0,.74,-DEEP+.03,L,.01,soil);return b}
 
+// ---------- a trench: a bank in front and a lower one behind, held up by planks, with duckboards between them. The ground can't be dug
+// into, so it stands on it. front, back: the banks. logs: round timber instead of planks
+// [metres from the middle, height], from the inside out. core/game/trench-view.js lets people and vehicles climb over them
+export const FRONT=[[.74,.05],[.8,1.02],[1.15,1.02],[2,0]],BACK=[[.74,.05],[.8,.72],[1.05,.72],[1.8,0]];
+export function trench(b,{L=4,front=FRONT,back=BACK,soil,wood,cloth,logs=false,seed=1}){const R=dice(seed*733),n=8,m=5;
+  for(const[s,B]of[[1,front],[-1,back]]){const[[x0],[x1,h],[x2],[x3]]=B,rough=Array.from({length:n+1},(_,i)=>Array.from({length:m+1},(_,j)=>i%n&&j%m?(R()-.5)*.16:0));
+    // the outer slope and the top, uneven but straight at both ends, so that pieces join up
+    K.surface(b,(u,v)=>{const i=Math.round(u*n),j=Math.round(v*m),x=v<.2?x1+(x2-x1)*v/.2:x2+(x3+.06-x2)*(v-.2)/.8,y=v<.2?h:h*(1-(v-.2)/.8)**1.15-(v===1?.12:0);return[s*(x+rough[i][j]*.5),y+rough[i][j],(s>0?u-.5:.5-u)*L]},n,m,soil,false,1);
+    // what holds it up, and the two ends of the bank
+    if(logs)for(let k=0;k<6;k++)b.bar([s*(x0+.03),.09+k*(h-.05)/6,-L/2],[s*(x0+.03),.09+k*(h-.05)/6,L/2],.085,shade(wood,.8+R()*.35),7);
+    else for(let k=0;k<5;k++)b.box(s*(x0+.03),.1+k*(h-.02)/5,0,.05,(h-.02)/5-.015,L,.006,shade(wood,.8+R()*.35));
+    for(const z of[-1.5,-.5,.5,1.5])b.box(s*(x0-.03),(h+.1)/2-.1,z,.08,h+.3,.09,.008,shade(wood,.75));
+    for(const e of[-1,1]){const P=[[x0,-.1],[x1,h],[x2,h],[x3,-.1]].map(([x,y])=>[s*x,y]);b.loft(P.map(([x,y])=>[x,y,e*L/2]),P.map(([x,y])=>[x,y,e*(L/2-.02)]),.001,shade(soil,.85))}}
+  // sandbags along the front edge, two rows deep and staggered
+  const[,[x1,h]]=front;for(let i=0;i<8;i++){const z=-L/2+.25+i*.5;bag(b,x1+.13,h+.06,z,PI/2,shade(cloth,.8+R()*.36),R);if(i%4!==2)bag(b,x1+.13,h+.2,z+(i<7?.25:0),PI/2,shade(cloth,.8+R()*.36),R)}
+  // mud, and boards to walk on
+  b.box(0,DEEP/2+.01,0,1.5,.02-DEEP,L,.001,shade(soil,.5));for(const s of[-1,1])b.box(s*.3,.035,0,.07,.04,L,.004,shade(wood,.6));
+  for(let i=0;i<16;i++)b.box((R()-.5)*.05,.07,-L/2+.125+i*.25,.8+R()*.08,.03,.17,.005,shade(wood,.75+R()*.4));return b}
+
 // ---------- wire. A coil of barbed wire along z, a whole number of turns long, so coils carry on from piece to piece
 export function coil(b,z0,z1,y,r,turns,{x=0,n=10,t=.0075,mat=WIRE}={}){const N=turns*n,p=i=>[x+sin(i/n*2*PI)*r,y+cos(i/n*2*PI)*r,z0+(z1-z0)*i/N];for(let i=0;i<N;i++)b.bar(p(i),p(i+1),t,mat,3);return b}
+// bare earth: the soil sheet, and less dust on it, which would lie there in blotches
+export const dug=m=>on({...m,r:.92},SOIL);
 // the strip of bare earth that barbed wire is laid on: it shows from far off where the line runs
-export const bed=(b,{L=4,w=2.1,mat=shade(K.EARTH,.42)}={})=>b.box(0,DEEP/2+.02,0,w,.04-DEEP,L,.001,mat);
+export const bed=(b,{L=4,w=2.1,mat=dug(shade(K.EARTH,.42))}={})=>b.box(0,DEEP/2+.02,0,w,.04-DEEP,L,.001,mat);
 // barbs along a coil: short wires that stick out of it, every so many steps of the coil
 export function barbs(b,z0,z1,y,r,turns,{x=0,step=.4,mat=WIRE}={}){const N=Math.round(turns/step);for(let i=0;i<N;i++){const k=i*step,a=k*2*PI,c=[x+sin(a)*r,y+cos(a)*r,z0+(z1-z0)*k/turns],s=i%2?1:-1;
     b.bar([c[0]-cos(a)*.05,c[1]+sin(a)*.05*s,c[2]-.04],[c[0]+cos(a)*.05,c[1]-sin(a)*.05*s,c[2]+.04],.009,mat,3)}return b}

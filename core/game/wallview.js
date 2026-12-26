@@ -1,4 +1,5 @@
-// Draws walls, gates, sandbags, barbed wire and tank traps: many copies of a few shapes, taken from the units' own models. It reads
+// Draws walls, gates, sandbags, barbed wire, trenches and tank traps: many copies of a few shapes, taken from the
+// units' own models. It reads
 // the match and never changes it.
 import * as THREE from 'three';
 import { UNITS } from '../../assets/index.js';
@@ -9,11 +10,17 @@ import { FENCES, level } from './research.js';
 
 // which piece of the model stands for each kind. A wall changes with its side's research: FENCES. The tank traps are the
 // whole field of the model
-const PIECE = { sandbags: 'sandbag_straight', wire: 'wire_straight', gate: 'gate', traps: '' };
+const PIECE = {
+  sandbags: 'sandbag_straight',
+  wire: 'wire_straight',
+  trench: 'trench_straight',
+  gate: 'gate',
+  traps: '',
+};
 const ROOM = 400; // the most copies of one shape
 const MID = 140; // metres from the camera beyond which a piece is drawn from its light copy, as units are
 // the most triangles in the light copy of one piece, and of a corner pillar. Proposed
-const LIGHT = { wall: 300, sandbags: 500, wire: 1000, gate: 1500, traps: 900, post: 150 };
+const LIGHT = { wall: 300, sandbags: 500, wire: 1000, trench: 700, gate: 1500, traps: 900, post: 150 };
 const WHITE = new THREE.Color('#ffffff'),
   RUBBLE = new THREE.Color('#4a4238'),
   PLAN = new THREE.Color('#fff3d6'),

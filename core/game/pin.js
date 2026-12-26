@@ -5,6 +5,7 @@
 import { spec, PIN, DT } from './rules.js';
 import { alive, out } from './match.js';
 import { done } from './base.js';
+import { trench, DUG } from './walls.js';
 import { hypot } from '../exact.js';
 const slack = DT / 2; // the clock is made of steps, so it is never an exact number
 
@@ -22,7 +23,7 @@ export function suppress(m, side, x, z, hit) {
     if (u.side === side || !open(u) || (u !== hit && hypot(u.x - x, u.z - z) > PIN.near)) continue;
     if (!(m.t - u.firedOn < PIN.free + slack)) u.firedFrom = m.t; // the fire starts
     u.firedOn = m.t;
-    if (m.t - u.firedFrom > PIN.after - slack) {
+    if (m.t - u.firedFrom > PIN.after * (trench(m, u) ? DUG.pins : 1) - slack) {
       if (!u.pinned) m.events.push({ kind: 'pinned', id: u.id });
       u.pinned = true;
       u.speed = 0;

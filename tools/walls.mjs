@@ -3,7 +3,7 @@
 // because of a wall. npm run check runs it. Alone: node tools/walls.mjs
 import { riverMatch } from '../core/game/river.js';
 import { step, order, spawn, alive } from '../core/game/match.js';
-import { plan, stand, ends, cover, WALLS, COILS, WIRE } from '../core/game/walls.js';
+import { plan, stand, ends, cover, trench, WALLS, COILS, WIRE, DUG } from '../core/game/walls.js';
 import { fits } from '../core/game/base.js';
 import { SPECS } from '../core/game/rules.js';
 import { makeEnemy } from '../core/game/enemy.js';
@@ -272,6 +272,62 @@ export function test(say = () => {}) {
       squad = add(m, side, 'squad', -100, -784);
     lay(m, 5);
     ok(cover(m, squad, { x: -100, z: -700 }) === 1, `side ${side}: wire gives cover`);
+  }
+  // trenches: squads that are sent there go in, each to a place of its own, are hard to hit from the ground and hard to pin
+  // down, and come out again. Vehicles drive round or get across
+  for (const side of [0, 1]) {
+    const dig = (m, n) => [...Array(n).keys()].map(i => stand(m, 1 - side, 'trench', -100 + (i - (n - 1) / 2) * 4, -780, E)),
+      foe = 1 - side,
+      m = game();
+    dig(m, 6).forEach(p => (p.seen = [Infinity, Infinity])); // the enemy's trench does as well as your own
+    const us = [-112, -100, -88].map(x => add(m, side, 'squad', x, -800, -E));
+    order(m, side, { kind: 'move', ids: us.map(u => u.id), x: -100, z: -781 });
+    run(m, 30);
+    const in_ = us.map(u => trench(m, u)?.id);
+    ok(in_.every(Boolean) && new Set(in_).size === 3, `side ${side}: ${in_.filter(Boolean).length} of 3 squads are in the trench`);
+    const gun = add(m, foe, 'mg', -100, -700, E),
+      heli = add(m, foe, 'heli', -100, -700, E);
+    ok(cover(m, us[0], gun) === DUG.cover, `side ${side}: a trench gives no cover from the front`);
+    ok(cover(m, us[0], { ...gun, z: -860 }) === DUG.cover, `side ${side}: a trench gives no cover from behind`);
+    ok(cover(m, us[0], heli) === 1, `side ${side}: a trench gives cover from the air`);
+    ok(cover(m, us[0], gun, { kind: 'grenade' }) === 1, `side ${side}: a trench gives cover from grenades that land in it`);
+    gun.health = heli.health = 0;
+    order(m, side, { kind: 'move', ids: us.map(u => u.id), x: -100, z: -740 });
+    run(m, 40);
+    ok(us.every(u => !trench(m, u) && u.z > -765), `side ${side}: squads don't come out of a trench again`);
+    // what a squad in the open and one in a trench lose in 15 s, and how long until it is pinned down
+    const fight = n => {
+      const m = game();
+      dig(m, n);
+      const squad = add(m, side, 'squad', -100, -780, -E),
+        mg = add(m, foe, 'mg', -100, -700, E);
+      order(m, side, { kind: 'hold', ids: [squad.id] });
+      order(m, foe, { kind: 'attack', ids: [mg.id], target: squad.id });
+      let lost = 0,
+        down = 0;
+      run(m, 25, () => {
+        lost += SPECS[side].squad.health - squad.health;
+        squad.health = SPECS[side].squad.health;
+        mg.health = SPECS[foe].mg.health;
+        if (squad.pinned) down ||= m.t;
+      });
+      return [lost, down || 99];
+    };
+    const [bare, soon] = fight(0),
+      [safe, late] = fight(5);
+    ok(safe > 0 && safe < bare * 0.75, `side ${side}: a squad loses ${Math.round(safe)} in a trench and ${Math.round(bare)} in the open`);
+    ok(late > soon + 0.5, `side ${side}: a squad in a trench is pinned after ${late.toFixed(1)} s, and after ${soon.toFixed(1)} s in the open`);
+    for (const [type, n] of [['tank', 5], ['tank', 40], ['truck', 40]]) {
+      const m = game(),
+        line = dig(m, n),
+        u = add(m, side, type, -100, -805, -E);
+      order(m, side, { kind: 'move', ids: [u.id], x: -100, z: -750 });
+      const from = [u.x, u.z];
+      step(m);
+      ok(goesThrough(u.path, from, line) === n > 5, `side ${side}: a ${type} goes the wrong way at a trench of ${n} pieces`);
+      const t = run(m, 90, () => u.z > -755);
+      ok(t < 60 && line.every(p => !p.gone), `side ${side}: a ${type} needs ${Math.round(t)} s at a trench, or breaks it`);
+    }
   }
   // wire has a limit of its own, and a gate doesn't go into it
   {
