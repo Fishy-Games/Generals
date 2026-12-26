@@ -80,6 +80,14 @@ Built, and playable from the movement menu in the viewer. For each side, with `d
 
 The exported `.json` lists every wheel, radius and track, and the hinges of the doors, hatches and steps. It also gives the point where soldiers step out, which is `exit` in the `.glb`.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Missiles, through the 100 mm gun | A real anti-tank missile. Its page doesn't say which |
+
 ## Still to do
 
 - Wheels that rise and fall over bumps

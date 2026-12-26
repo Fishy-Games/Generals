@@ -82,6 +82,18 @@ for(const[n,s]of[['phone',PHONE],['desk',DESK]]){
     return document.querySelectorAll('#posts article').length!==posts.length?'not every post is shown':/undefined|NaN|Invalid Date|\[object/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':''})});
   await visit(`news in the menu, ${n}`,'play.html?low&still&only=ground,sites',s,async p=>{await p.waitForFunction(()=>document.querySelector('#version').textContent,null,{timeout:30000});return p.evaluate(async()=>{const[newest]=await fetch('news/news.json').then(r=>r.json()),menu=document.querySelector('#menu main');
     return document.querySelector('#version').innerText!==`Version ${newest.version}`?'the menu does not show the version':menu.scrollHeight>menu.clientHeight?'the menu does not fit':''})})}
+// the sound of the battle: silent before the first click, then a shot, an engine and every recording that can be asked for play in this browser. The setting and the credits can be reached
+for(const[n,size]of[['phone',PHONE],['desk',DESK]])await visit(`battle sound, ${n}`,'play.html?low&still&only=ground,sites',size,async p=>{await p.waitForFunction(()=>window.ready);const files=[];p.on('request',r=>{if(r.url().endsWith('.ogg'))files.push(r.url())});
+  if(await p.evaluate(()=>window.game.sound.state().ctx))return'sound starts before the first click';await p.click('[data-go="settings"]');const see=s=>p.locator(s).screenshot({path:`${out}/${s.slice(1)}-${n}.jpg`,type:'jpeg',quality:80}).catch(()=>{});
+  await p.click('[data-set="sound"] [data-v="low"]');if(await p.evaluate(()=>JSON.parse(localStorage.getItem('generals')).sound)!=='low')return'the volume is not remembered';if(out)await see('#menu');
+  await p.click('[data-go="credits"]');await p.waitForSelector('#credited li');if(await p.evaluate(()=>{const c=document.querySelector('#credited'),m=c.closest('main');return c.scrollWidth>c.clientWidth+1||m.scrollWidth>m.clientWidth+1}))return'the credits are wider than the screen';if(out)await p.screenshot({path:`${out}/credits-${n}.jpg`,type:'jpeg',quality:80}).catch(()=>{});
+  await p.waitForFunction(()=>window.game.sound.state().ctx==='running',null,{timeout:20000});if(files.some(f=>!/ui-/.test(f)))return`the menu fetches ${files}`;
+  return p.evaluate(async()=>{const g=window.game,rest=t=>new Promise(r=>setTimeout(r,t)),{files}=await import('/core/game/noises.js');g.begin('check');g.test.sleep();g.test.add('tank',0,1);g.frame(.1);g.frame(.1);
+    const m=g.match,tank=m.units.at(-1),shot=()=>g.sound.event({kind:'shot',id:-1,from:tank.id,to:tank.id,weapon:0,shot:'shell'});for(let i=0;i<100&&!g.sound.state().shots.includes('abrams-gun-fire');i++){shot();await rest(100)}
+    if(!g.sound.state().shots.includes('abrams-gun-fire'))return`the gun of a tank is not heard: ${JSON.stringify(g.sound.state())}`;
+    for(let i=0;i<20&&!g.sound.state().hums.includes('abrams-engine-idle');i++){g.frame(.3);await rest(100)}if(!g.sound.state().hums.includes('abrams-engine-idle'))return'the engine of a tank is not heard';
+    document.querySelector('#pause').click();g.frame(.3);if(g.sound.state().hums.length)return'the engine goes on while the battle is paused';document.querySelector('#resume').click();
+    const C=new OfflineAudioContext(1,1,44100),bad=[];for(const f of files())try{const b=await C.decodeAudioData(await(await fetch(`assets/sound/${f}.ogg`)).arrayBuffer());if(!(b.duration>.03))bad.push(f)}catch{bad.push(f)}return bad.length?`these can't be played: ${bad}`:''})});
 // a pull request shown by preview/, with a made-up GitHub
 await visit('preview',null,PHONE,p=>preview(p,home));
 // 100 units against 100: the count of triangles and draw calls must not get worse

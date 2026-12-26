@@ -136,6 +136,15 @@ Blend over about 0.3 seconds between clips. `fire`, `reload` and the launcher cl
 
 Squad members start each clip at a different point and run up to 7% faster or slower, so they never move in step.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| M4 carbine | Real M4 shots put together as a burst |
+| Anti-tank rocket | A real anti-tank missile. Its page doesn't say which |
+
 ## Still to do
 
 - Moving sideways while prone
