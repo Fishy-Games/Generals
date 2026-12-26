@@ -54,6 +54,7 @@ import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
 import { record, watch, load as open, download, numbers } from './replay.js';
 import { openBugForm } from './report.js';
+import { payload as feedbackPayload, sendFeedback } from './feedback.js';
 import { story } from './endchart.js';
 import { clock } from './history.js';
 import { plan } from './walls.js';
@@ -668,6 +669,60 @@ $('bug').onclick = () =>
     time: match.t,
     low: LOW,
   });
+// tell us what you think (#100): no account, the server makes a public issue. From the menu, or the end of a battle
+let fbWhere = 'menu',
+  fbSide = '';
+const fbSay = (words, bad = false) => {
+  const say = $('fbsay');
+  say.textContent = words;
+  say.classList.toggle('bad', bad);
+};
+for (const b of all('#fbkinds button')) b.onclick = () => radio($('fbkinds'), o => o === b);
+$('fbopen').onclick = () => {
+  fbWhere = 'menu';
+  show('feedback');
+  $('fbtext').focus({ preventScroll: true });
+};
+$('fbback').onclick = () => show('home');
+$('endfeedback').onclick = () => {
+  fbWhere = 'end of a battle';
+  fbSide = side ? 'Russia' : 'USA';
+  leave();
+  show('feedback');
+  $('fbtext').focus({ preventScroll: true });
+};
+$('fbform').onsubmit = async e => {
+  e.preventDefault();
+  const kind = $('fbkinds').querySelector('[aria-checked=true]')?.dataset.kind || 'other',
+    message = $('fbtext').value.trim();
+  if (message.length < 10) return fbSay('Write a little more: at least 10 characters.', true);
+  $('fbsend').disabled = true;
+  $('fbfall').hidden = true;
+  fbSay('Sending…');
+  const done = await sendFeedback(
+    feedbackPayload({
+      kind,
+      message,
+      website: $('fbweb').value,
+      version: $('version').textContent,
+      where: fbWhere,
+      map: fbWhere === 'menu' ? '' : 'Dry River',
+      side: fbWhere === 'menu' ? (set.side ? 'Russia' : 'USA') : fbSide,
+      screen: `${innerWidth} x ${innerHeight}`,
+      language: navigator.language || '',
+    }),
+  );
+  $('fbsend').disabled = false;
+  if (done.ok) {
+    $('fbtext').value = '';
+    fbSay(
+      done.url ? `Thank you. It is posted as issue #${done.number} on GitHub.` : 'Thank you. It is posted on GitHub.',
+    );
+  } else {
+    fbSay(done.say, true);
+    $('fbfall').hidden = false;
+  }
+};
 for (const b of all('[data-pause]'))
   b.onclick = () => {
     $('paused').hidden = true;

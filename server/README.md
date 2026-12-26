@@ -6,10 +6,14 @@ Every page then runs the same battle. The pages compare a short mark of the batt
 If two marks differ, the battle stops and nobody wins.
 
 - `room.js`: the rules of a room. It has no network and no timers, so it can be tested.
+- `feedback.js`: the rules for player feedback. The same: no network, no timers.
 - `index.js`: the network part.
 - The page's side is `core/game/online.js`. The page never loads anything from this folder.
 
 Nothing is stored on disk. There are no names and no accounts. The log has no addresses, codes or keys.
+
+It also takes player feedback (#100): a player without a GitHub account writes in the game, and this
+server makes a public issue from it. See [Player feedback](#player-feedback).
 
 ## Run it at home
 
@@ -25,8 +29,41 @@ Then open `http://localhost:8080/play.html?line=ws://localhost:8787`.
 |---|---|
 | `PORT` | The port. Railway sets it |
 | `LOCAL=1` | Also lets pages on `localhost` and `127.0.0.1` in. Never set it on Railway |
+| `GITHUB_TOKEN` | The key feedback is posted with. Without it, feedback answers "not switched on yet" |
 
-Test it with `npm run check -- online` in the main folder.
+Test it with `npm run check -- online feedback` in the main folder.
+
+## Player feedback
+
+`POST /feedback` takes one message from the game page and makes a public issue on GitHub from it,
+so a player needs no GitHub account. The form in the game says the words are posted in public.
+Nothing about the player is sent: no name, no address. The issue carries the kind of feedback, the
+player's words in a block of their own, and a few facts about the game (version, map, side, screen
+size, language). It is labelled `feedback` and `proposed`; if a label does not exist, the issue is
+made with no labels rather than losing the message.
+
+The rules are in `feedback.js`. The numbers are proposals:
+
+- Only the game page may send: `https://fishy-games.github.io`, or a page on this computer when
+  `LOCAL=1`.
+- A message is 10 to 2,000 characters, of a kind the game offers. A field no person sees catches
+  machines that fill in every field.
+- At most 3 messages an hour from one address, 30 an hour from everybody, and the same message is
+  not taken twice in a day. Addresses are counted in memory only and never written anywhere.
+- Without `GITHUB_TOKEN` the answer is "not switched on yet" and the game shows the player the
+  GitHub form instead, with their words still on the page to copy.
+
+### The key
+
+The key lives only on Railway, never in this repo (it is public). To make one:
+
+1. On GitHub, go to Settings → Developer settings → Fine-grained tokens → Generate new token.
+2. Name it `generals-feedback`. Resource owner: `Fishy-Games`. Repository access: only
+   `Fishy-Games/Generals`.
+3. Permissions: Issues, read and write. Nothing else.
+4. Put the token in Railway as the variable `GITHUB_TOKEN` on the `generals-online` service, then
+   deploy as below. A token with a short life needs replacing before it runs out; feedback says
+   "not switched on yet" or "could not be sent" until it is.
 
 ## Messages
 
@@ -83,7 +120,7 @@ The settings are on the service, not in a file:
 | Size | 1 GB of memory, 1 vCPU |
 | Healthcheck path | `/health` |
 | Draining time | 5 seconds, so that the players are told before it stops |
-| Variables | None. Railway sets `PORT`. Do not set `LOCAL` |
+| Variables | `GITHUB_TOKEN` for feedback. Railway sets `PORT`. Do not set `LOCAL` |
 
 Put `wss://` and the service's public domain in `SERVER` at the top of `core/game/online.js`.
 

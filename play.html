@@ -9,7 +9,7 @@
 <div id="menu">
   <div id="art" aria-hidden="true"></div><div id="shade" aria-hidden="true"></div>
   <main>
-    <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button data-go="friends">Play with friends</button><button id="watch">Watch a battle</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units and buildings</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html">Soundboard</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><a href="tune.html">Tuning</a></nav><input type="file" id="file" accept=".json,application/json" hidden><p id="refused" role="alert"></p></section>
+    <section id="home"><h1>Generals</h1><nav aria-label="Main menu"><button data-go="setup">Play</button><button data-go="friends">Play with friends</button><button id="watch">Watch a battle</button><button data-go="maps">Maps</button><a href="index.html#m1a2-abrams">Units and buildings</a><a href="wiki.html">Wiki</a><a href="news.html">News</a><a href="soundboard.html">Soundboard</a><button data-go="how">How to play</button><button data-go="settings">Settings</button><button id="fbopen">Tell us what you think</button><a href="tune.html">Tuning</a></nav><input type="file" id="file" accept=".json,application/json" hidden><p id="refused" role="alert"></p></section>
     <section id="setup" hidden><h2>Choose your side</h2>
       <div class="sides" role="radiogroup" aria-label="Side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
       <div class="choices"><div><h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p></div>
@@ -44,6 +44,18 @@
       <h3 id="vs">Sound</h3><div class="pick" role="radiogroup" aria-labelledby="vs" data-set="sound"><button role="radio" data-v="off">Off</button><button role="radio" data-v="low">Low</button><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="high">High</button></div><p id="nosound" hidden>This browser can't play our sounds. A newer version can.</p>
       <div class="mouse"><h3 id="es">Move the camera at the screen edge</h3><div class="pick" role="radiogroup" aria-labelledby="es" data-set="edge"><button role="radio" data-v="on">On</button><button role="radio" data-v="off">Off</button></div></div>
       <p class="fine">Menu pictures, portraits and icons were made with an AI generator.</p><div class="row"><button data-go="back">Back</button><button data-go="credits">Sound credits</button></div></section>
+    <section id="feedback" hidden><h2>Tell us what you think</h2>
+      <p>No account needed. What you write is posted in public on GitHub, where the team reads it and turns the good ideas into jobs. Don't write anything private.</p>
+      <form id="fbform">
+        <h3 id="fbk">What is it about?</h3>
+        <div class="pick" role="radiogroup" aria-labelledby="fbk" id="fbkinds"><button type="button" role="radio" data-kind="bug" aria-checked="true">Something is wrong</button><button type="button" role="radio" data-kind="idea" aria-checked="false">An idea</button><button type="button" role="radio" data-kind="balance" aria-checked="false">Balance</button><button type="button" role="radio" data-kind="other" aria-checked="false">Something else</button></div>
+        <label for="fbtext">Your words</label>
+        <textarea id="fbtext" rows="6" maxlength="2000" placeholder="What happened, or what would make the game better?"></textarea>
+        <input id="fbweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p id="fbsay" role="status"></p>
+        <p id="fbfall" hidden>Have a GitHub account? <a href="https://github.com/Fishy-Games/Generals/issues/new" target="_blank" rel="noopener">Write it there instead</a>. Your words above are still here to copy.</p>
+        <div class="row"><button class="main" id="fbsend" type="submit">Send feedback</button><button type="button" id="fbback">Back</button></div>
+      </form></section>
     <section id="credits" hidden><h2>Sound credits</h2><p>These people let everyone use their recordings. That doesn't mean they support this game.</p><div id="credited"></div><div class="row"><button data-go="settings">Back</button></div></section>
   </main><p id="note" role="status"></p><p id="version"></p>
 </div>
@@ -63,7 +75,7 @@
 </div>
 
 <div id="paused" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2><p id="psay" role="status" hidden></p><button class="main" id="resume">Carry on</button><button data-pause="how">How to play</button><button data-sheet="wiki">Wiki</button><button data-sheet="tune">Tuning</button><button data-pause="settings">Settings</button><button id="bug">Report a bug<small>Opens GitHub in a new tab. You see it before you send it</small></button><button data-save>Save this battle</button><button id="quit">Leave the battle</button><p id="kept" role="status"></p><p id="sure" role="alert" hidden>Your side loses if nobody of it is left in the battle.</p><p data-saved role="status"></p></div></div>
-<div id="end" hidden role="dialog" aria-modal="true" aria-labelledby="eh"><div><h2 id="eh"></h2><p id="why"></p><dl id="stats"></dl><div id="story"></div><div class="row"><button class="main" id="again">Play again</button><button data-save>Save this battle</button><button id="tomenu">Main menu</button></div><p data-saved role="status"></p></div></div>
+<div id="end" hidden role="dialog" aria-modal="true" aria-labelledby="eh"><div><h2 id="eh"></h2><p id="why"></p><dl id="stats"></dl><div id="story"></div><div class="row"><button class="main" id="again">Play again</button><button data-save>Save this battle</button><button id="endfeedback">Tell us what you think</button><button id="tomenu">Main menu</button></div><p data-saved role="status"></p></div></div>
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Over the battle"><button aria-label="Close">×</button></div>
 <div id="load"><p id="how-far">Loading the battlefield</p><div><b data-loaded></b></div></div>
 <script type="module" src="news/version.js"></script><script type="module" src="core/game/main.js"></script>

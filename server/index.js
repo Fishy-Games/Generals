@@ -4,14 +4,17 @@ import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { makeHouse, LIMITS } from './room.js';
+import { FEEDBACK, makeGate, takeFeedback } from './feedback.js';
 
 const SITE = 'https://fishy-games.github.io', // where the game is played from
   HOME = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/,
   BEHIND = 8e6; // bytes a slow line may leave unread before it is cut
 
-export function serve({ port = 8787, local = false, railway = false } = {}) {
-  const house = makeHouse({ now: () => performance.now() });
+export function serve({ port = 8787, local = false, railway = false, token = process.env.GITHUB_TOKEN, fetching = fetch } = {}) {
+  const house = makeHouse({ now: () => performance.now() }),
+    gate = makeGate();
   const server = http.createServer((req, res) => {
+    if (req.url === '/feedback') return void feedback(req, res);
     if (req.method !== 'GET' || req.url !== '/health') return res.writeHead(404).end();
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify(house.count()));
@@ -24,6 +27,41 @@ export function serve({ port = 8787, local = false, railway = false } = {}) {
   const address = req =>
     (railway && String(req.headers['x-real-ip'] || '').split(',').pop().trim().slice(0, 45)) ||
     req.socket.remoteAddress;
+
+  // player feedback (#100): the page writes, the server makes a public issue. The key stays here, never in the game
+  async function feedback(req, res) {
+    const from = req.headers.origin || '',
+      allowed = from === SITE || (local && HOME.test(from)),
+      head = {
+        'content-type': 'application/json',
+        'cache-control': 'no-store',
+        ...(allowed && { 'access-control-allow-origin': from, vary: 'Origin' }),
+      },
+      say = (status, said) => res.writeHead(status, head).end(JSON.stringify(said));
+    if (!allowed) return say(403, { ok: false, why: 'origin', say: 'Feedback can only be sent from the game.' });
+    if (req.method === 'OPTIONS')
+      return res
+        .writeHead(204, { ...head, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' })
+        .end();
+    if (req.method !== 'POST') return say(405, { ok: false, why: 'method', say: 'Feedback is sent, not read.' });
+    if (!/^application\/json\b/.test(req.headers['content-type'] || ''))
+      return say(415, { ok: false, why: 'bad', say: 'That feedback could not be read. Try again.' });
+    let body = '',
+      size = 0;
+    for await (const part of req) {
+      size += part.length;
+      if (size > FEEDBACK.body) return say(413, { ok: false, why: 'long', say: 'That feedback is too long.' });
+      body += part;
+    }
+    let sent;
+    try {
+      sent = JSON.parse(body);
+    } catch {
+      return say(400, { ok: false, why: 'bad', say: 'That feedback could not be read. Try again.' });
+    }
+    const done = await takeFeedback({ sent, from: address(req), gate, token, fetching });
+    say(done.status, done.said);
+  }
 
   const wss = new WebSocketServer({ noServer: true, maxPayload: LIMITS.message, perMessageDeflate: false });
   server.on('upgrade', (req, socket, head) => {
