@@ -9,9 +9,13 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Piece | Length | Height | What it is |
 |---|---|---|---|
 | `wall_straight` | 4 m | 2.8 m, wire to 3.2 m | Concrete panel with raised diamonds on both faces |
+| `plain_straight` | 4 m | 2.8 m | The same wall before it gets its wire |
+| `strong_straight` | 4 m | 2.8 m, wire to 3.4 m | Thick panel with steel plates outside, props inside and a coil of wire |
+| `earth_straight` | 4 m | 2.7 m | Earth-filled wire baskets, two high |
 | `wall_corner` | 0.6 m each way | 3.3 m | Square concrete pillar |
 | `wall_end` | 1 m | 3.3 m | Pillar with a sloping buttress |
 | `sandbag_straight` | 4 m | 1.1 m | Sandbag line to shoot over |
+| `wire_straight` | 4 m | 1.2 m | Barbed wire on the ground, strands between two rows of wooden stakes, with a coil inside |
 | `gate` | 8 m | 3.7 m | Double gate of ribbed steel sheet with crossed braces |
 
 - Pieces are placed end to end on a line. Each is centred on its middle, runs along z and has its outside facing +x. The two ends touch the next piece exactly, with no gap.
@@ -24,6 +28,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
+| Grades | Three upgrades at the research centre, each a better fence that you can see | Decided |
+| Which wall | Earth at the start, then `plain_straight`, `wall_straight` and `strong_straight`. A hit does 25%, 45% and 60% less | Proposed |
 | The set | Walls, sandbags and gates | Decided |
 | Purpose | Slow an attack down, never stop it. Matches must not last for hours | Decided |
 | Colour | Olive green and green-grey concrete | Decided |
@@ -33,6 +39,12 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Climbing | Soldiers climb over sandbags in 1 second. Nobody climbs a wall | Proposed |
 | Tanks against walls | A tank can shoot through a wall, or drive through a damaged one | Proposed |
 | Tanks against sandbags | Tracked vehicles drive straight over and flatten them | Proposed |
+| Barbed wire | Engineers build it, drawn in a line like a wall | Decided |
+| Soldiers and wire | They get through at a fifth of their speed, about 5 seconds. They walk up to 45 m further to go round. Your own soldiers are slowed too | Proposed |
+| Enemy vehicles and wire | They roll it flat. Tracks don't slow down for it, wheels do | Proposed |
+| Your own vehicles and wire | They drive round it, so leave a gap | Proposed |
+| Enemy engineers and wire | They stop and cut it in 6 seconds. That opens the way for everyone | Proposed |
+| Shots and wire | It stops none and gives no cover | Proposed |
 | Gate | Opens by itself for the owner's units within about 10 m, in 1.5 seconds, and closes behind them. It stays shut for the enemy. A vehicle lines up and drives through the middle | Proposed |
 | Width of the gate | 5.7 m when open, enough for any tank | Proposed |
 | How far a player can build | At most 40 pieces, only within 60 m of the player's own buildings | Proposed |
@@ -50,6 +62,7 @@ Both sides have the same health, prices and times.
 | Corner or end | 50 | 3 seconds | 600 | Proposed |
 | Gate | 300 | 12 seconds | 600, 6 tank shots | Proposed |
 | Sandbags, 4 m | 50 | 4 seconds | 200 | Proposed |
+| Barbed wire, 4 m | 10 | 3 seconds | 60, at most 40 pieces a side | Proposed |
 
 | Rule | Value | State |
 |---|---|---|

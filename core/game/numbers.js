@@ -196,7 +196,7 @@ for (const [k, name] of Object.entries({
     const p = `upgrades/${k}${n}/`;
     GAME[p + 'cost'] = [`${name} ${n}`, '$', 0, 1e5, 50];
     GAME[p + 'time'] = [`${name} ${n}, time`, 's', 1, 600, 1];
-    if (k !== 'fences') GAME[p + 'less'] = [`${name} ${n}, less damage`, '×', 0, 0.9, 0.05];
+    GAME[p + 'less'] = [`${name} ${n}, less damage`, '×', 0, 0.9, 0.05];
   }
 export const LEVEL = {
   first: ['First attack', 's', 30, 3600, 10],
@@ -245,7 +245,7 @@ export function limits(DATA, path) {
         : null;
   if (r.length === 1) return own(FIELDS, r[0]);
   if (r[0] === 'heals' && r.length === 2) return own(HEALS, r[1]);
-  if (r[0] === 'gate' || r[0] === 'sandbags') return r.length === 2 ? own(FIELDS, r[1]) : null;
+  if (['gate', 'sandbags', 'wire'].includes(r[0])) return r.length === 2 ? own(FIELDS, r[1]) : null;
   if (r[0] === 'weapons')
     return r.length === 3
       ? r[2] === 'on' || r[2] === 'top'

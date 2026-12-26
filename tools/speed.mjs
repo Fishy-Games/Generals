@@ -61,7 +61,7 @@ async function count([army,views,base]){
   await field([0,1].flatMap(side=>Object.keys(SPECS[side]).filter(type=>!SPECS[side][type].piece).map((type,i)=>[side,type,base.along+(i%9-4)*22,base.ahead+(side?1:-1)*(12+Math.floor(i/9)*22)])),30);
   // walls and the like are lines of pieces, drawn by core/game/wallview.js: one of each for each side, behind the rest
   {const{stand}=await import(new URL('core/game/walls.js',location.href)),lines=Object.keys(SPECS[0]).filter(type=>SPECS[0][type].piece),walls=()=>s.scene.getObjectByName('walls').children;
-    for(const side of[0,1])lines.forEach((type,i)=>{const[x,z]=spot(base.along+(i-1.5)*22,base.ahead+(side?1:-1)*2);stand(g.match,side,type,x,z,EAST).seen=[Infinity,Infinity]});
+    for(const side of[0,1])lines.forEach((type,i)=>{const[x,z]=spot(base.along+(i-2)*20,base.ahead+(side?1:-1)*2);stand(g.match,side,type,x,z,EAST).seen=[Infinity,Infinity]});
     for(const end=performance.now()+300000;!lines.every(type=>walls().some(m=>m.userData.kind===type));){if(performance.now()>end)throw new Error('the walls did not load');g.frame(0);await new Promise(r=>setTimeout(r,100))}}
   // whose each drawn shape is, to see that every kind really is in the picture
   for(const side of[0,1])for(const type of Object.keys(SPECS[side])){const K=g.army.kinds.get(type+side),shapes=[...(K?.pieces||[]).flatMap(p=>p.levels.flat()),...(K?.men||[]).flatMap(r=>r.poses.flat(2))];

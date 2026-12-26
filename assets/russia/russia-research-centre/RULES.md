@@ -34,9 +34,9 @@ Both research centres have the same health, prices, times and upgrades, so neith
 | Vehicle armour | Tanks and all other vehicles. 1,000, 2,000 and 3,500. 40, 60 and 90 seconds | Proposed |
 | Infantry armour | All soldiers. 800, 1,600 and 2,800. 40, 60 and 90 seconds | Proposed |
 | Aircraft armour | Helicopters, planes and the spy drone. 1,000, 2,000 and 3,500. 40, 60 and 90 seconds | Proposed |
-| Fences | Engineers start with sandbags. The levels unlock earth walls, then concrete walls, then stronger concrete with razor wire | Proposed |
+| Fences | Walls, gates, sandbags and tank traps take 25%, 45% and 60% less damage. Walls change what they are made of: earth at the start, then concrete, concrete with razor wire, and strong walls with steel plates | Proposed |
+| Fences that stand already | They get better at once, as units do with armour | Proposed |
 | Price of the fence levels | 500, 1,000 and 1,800. 30, 45 and 60 seconds | Proposed |
-| Until engineers can build fences | The fence levels are shown but can't be bought | Proposed |
 | If the building is destroyed | What is researched stays. What was in the queue is lost | Proposed |
 
 ## Damage

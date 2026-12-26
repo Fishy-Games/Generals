@@ -1,17 +1,19 @@
-// Draws walls, gates, sandbags and tank traps: many copies of a few shapes, taken from the units' own models. It reads
+// Draws walls, gates, sandbags, barbed wire and tank traps: many copies of a few shapes, taken from the units' own models. It reads
 // the match and never changes it.
 import * as THREE from 'three';
 import { UNITS } from '../../assets/index.js';
 import { steady, flatten, lighter } from '../map/la/lighter.js';
 import { SPECS, spec } from './rules.js';
 import { alive } from './match.js';
+import { FENCES, level } from './research.js';
 
-// which piece of the model stands for each kind. The tank traps are the whole field of the model
-const PIECE = { wall: 'wall_straight', sandbags: 'sandbag_straight', gate: 'gate', traps: '' };
+// which piece of the model stands for each kind. A wall changes with its side's research: FENCES. The tank traps are the
+// whole field of the model
+const PIECE = { sandbags: 'sandbag_straight', wire: 'wire_straight', gate: 'gate', traps: '' };
 const ROOM = 400; // the most copies of one shape
 const MID = 140; // metres from the camera beyond which a piece is drawn from its light copy, as units are
 // the most triangles in the light copy of one piece, and of a corner pillar. Proposed
-const LIGHT = { wall: 300, sandbags: 500, gate: 1500, traps: 900, post: 150 };
+const LIGHT = { wall: 300, sandbags: 500, wire: 1000, gate: 1500, traps: 900, post: 150 };
 const WHITE = new THREE.Color('#ffffff'),
   RUBBLE = new THREE.Color('#4a4238'),
   PLAN = new THREE.Color('#fff3d6'),
@@ -19,7 +21,7 @@ const WHITE = new THREE.Color('#ffffff'),
 
 export function makeWallView({ scene, low, ground }) {
   const G = new THREE.Group(),
-    kinds = new Map(), // type + side -> the shapes, once loaded
+    kinds = new Map(), // type + side + level -> the shapes, once loaded
     units = new Map(), // unit id -> its model
     doors = new Map(); // gate -> how far it is open, 0 to 1
   G.name = 'walls';
@@ -30,8 +32,8 @@ export function makeWallView({ scene, low, ground }) {
     Y = new THREE.Vector3(),
     Z = new THREE.Vector3();
 
-  async function bring(type, side) {
-    const key = type + side;
+  async function bring(type, side, lv) {
+    const key = type + side + lv;
     if (kinds.has(key)) return;
     const K = { parts: null, post: null };
     kinds.set(key, K);
@@ -57,7 +59,7 @@ export function makeWallView({ scene, low, ground }) {
       return m;
     };
     // the shapes of one piece: [as the model has them, the light copy for the distance]
-    const shapes = (node, most) => {
+    const shapes = (node, most, from = node) => {
       const inv = node.matrixWorld.clone().invert(),
         by = new Map();
       node.traverse(o => {
@@ -75,7 +77,7 @@ export function makeWallView({ scene, low, ground }) {
       // the light copy: all that stands still as one shape, and each leaf of a gate on its own, so that it still swings
       const leaves = [...new Set(near.map(p => p.leaf).filter(Boolean))];
       for (const l of leaves) l.visible = false;
-      const still = flatten(node);
+      const still = flatten(from);
       for (const l of leaves) l.visible = true;
       const sets = [{ list: still }, ...leaves.map(leaf => ({ leaf, list: flatten(leaf) }))],
         size = list => list.reduce((n, p) => n + p.list.position.length / 9, 0),
@@ -89,9 +91,12 @@ export function makeWallView({ scene, low, ground }) {
         );
       return [near, far];
     };
-    K.parts = shapes(PIECE[type] ? u.pieces[PIECE[type]].node : u.root, LIGHT[type]);
+    const piece = type === 'wall' ? FENCES[lv][1] : PIECE[type];
+    // far: a shape of its own for the distance, for what is too thin to see from there
+    K.parts = shapes(piece ? u.pieces[piece].node : u.root, LIGHT[type], u.pieces[piece]?.far);
     // where two walls meet at an angle: a pillar, if the model has a square one
-    if (type === 'wall' && u.pieces.wall_corner?.length < 1) K.post = shapes(u.pieces.wall_corner.node, LIGHT.post);
+    if (type === 'wall' && lv && u.pieces.wall_corner?.length < 1)
+      K.post = shapes(u.pieces.wall_corner.node, LIGHT.post);
   }
 
   const add = (part, at, tint, open) => {
@@ -150,9 +155,12 @@ export function makeWallView({ scene, low, ground }) {
             bent.add(p).add(q);
           }
         }
+    const made = [0, 1].map(s => level(match, s, 'fences')),
+      grade = (type, s) => (type === 'wall' ? made[s] : 0);
     const one = (p, type, pieceSide, tint, standing) => {
-      bring(type, pieceSide);
-      const K = kinds.get(type + pieceSide);
+      const lv = grade(type, pieceSide);
+      bring(type, pieceSide, lv);
+      const K = kinds.get(type + pieceSide + lv);
       if (!K.parts) return;
       const T = SPECS[pieceSide][type],
         rubble = standing && p.gone,
@@ -188,11 +196,11 @@ export function makeWallView({ scene, low, ground }) {
         );
       const lod = distant(p.x, p.z);
       for (const part of K.parts[lod]) add(part, at, rubble ? RUBBLE : tint, open);
-      now += `${p.id || ''}:${lod}:${rubble ? 'r' : sink.toFixed(2)}:${open.toFixed(2)};`;
+      now += `${p.id || ''}:${lv}:${lod}:${rubble ? 'r' : sink.toFixed(2)}:${open.toFixed(2)};`;
     };
     for (const p of list) one(p, p.type, p.side, WHITE, true);
     for (const [key, p] of corners) {
-      const K = kinds.get('wall' + p.side),
+      const K = kinds.get('wall' + p.side + made[p.side]),
         [x, z] = key.split(':')[1].split(',').map(Number);
       if (K?.post) for (const part of K.post[distant(x, z)]) add(part, place(x, z, p.turn, 1), WHITE, 0);
     }

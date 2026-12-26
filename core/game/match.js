@@ -45,6 +45,7 @@ import {
   waits,
   going,
   atPost,
+  snag,
 } from './walls.js';
 import { sin, cos, atan2, hypot } from '../exact.js';
 const { PI, min, max, abs, sign, ceil, floor, sqrt } = Math;
@@ -577,7 +578,7 @@ function route(m) {
     u.at = 0;
     // one that is still on its way out of a building starts from where it comes out, or its route leads back through it
     const [sx, sz] = (u.legs?.out && u.legs.at(-1)) || [u.x, u.z];
-    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, sx, sz, x, z, u.side);
+    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, sx, sz, x, z, u.side, T.cuts ? 1 : 0);
     work += m.nav.stats();
     breach(m, u);
     if (!u.path && !u.breach && ['move', 'advance', 'retreat'].includes(o.kind)) u.order = { kind: 'idle' };
@@ -709,6 +710,16 @@ function drive(m, u) {
   if (want === null && u.settle !== undefined && !T.buggy) {
     want = u.settle;
     if (abs(wrap(want - u.turn)) < 0.02) u.settle = undefined;
+  }
+  // in barbed wire: walls.js
+  const k = T.move === 'air' ? 1 : snag(m, u);
+  if (!k) {
+    u.speed = u.stuck = 0;
+    return;
+  }
+  if (k < 1) {
+    go *= k;
+    u.speed = min(u.speed, T.speed * k);
   }
   // from a stand it swings round faster, so it sets off as soon as it is told to
   if (want !== null) u.turn = wrap(ease(u.turn, want, T.turn * (u.path && !walk && u.speed < 3 ? SWING : 1) * DT));

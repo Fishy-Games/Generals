@@ -57,7 +57,7 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 13 | Repair bay | Repairs vehicles | Open bay or gantry a tank can drive into, crane, tool racks, welding gear, spare tracks and wheels | Decided | **Done** |
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
-| 16 | Research centre | Better armour for vehicles, soldiers and aircraft, in three levels each. The fence levels do nothing in the battle yet | USA: a gas gun and a target tank. Russia: a steel sphere for test blasts (Proposed) | Decided | **Done** |
+| 16 | Research centre | Better armour for vehicles, soldiers and aircraft, in three levels each. The three fence levels change what walls are made of | USA: a gas gun and a target tank. Russia: a steel sphere for test blasts (Proposed) | Decided | **Done** |
 | 17 | Anti-tank post | Two missiles behind a wall. Stops tanks | USA: TOW. Russia: Kornet (Proposed). Mount turns and tips, spare missiles, space for the gunner. Comes with a missile team | Decided | **Done** |
 
 All buildings are built. The next job for them is the battle: see [the issues](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Abattle).
@@ -132,7 +132,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `duty.js`, `stance.js` | Patrol, circle and guard, and what a unit does by itself |
 | `queue.js`, `formation.js` | Orders that wait for their turn, and who stands where in a group |
 | `heal.js`, `field.js` | Medics and hospitals, and engineers who repair vehicles |
-| `walls.js`, `arcs.js` | Walls, gates, sandbags and tank traps, and the ground a building can shoot at |
+| `walls.js`, `arcs.js` | Walls, gates, sandbags, barbed wire and tank traps, and the ground a building can shoot at |
 | `loading.js` | How much of the map is in, for the bar in the menu |
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `crews.js` | Ranked crews that get out of a lost vehicle and take over another |

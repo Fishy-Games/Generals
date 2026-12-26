@@ -18,6 +18,11 @@ export function sandbagLine(b,{L=4,rows=8,mat=K.SANDBAG,seed=1,soil=K.EARTH}={})
 
 // ---------- wire. A coil of barbed wire along z, a whole number of turns long, so coils carry on from piece to piece
 export function coil(b,z0,z1,y,r,turns,{x=0,n=10,t=.0075,mat=WIRE}={}){const N=turns*n,p=i=>[x+sin(i/n*2*PI)*r,y+cos(i/n*2*PI)*r,z0+(z1-z0)*i/N];for(let i=0;i<N;i++)b.bar(p(i),p(i+1),t,mat,3);return b}
+// the strip of bare earth that barbed wire is laid on: it shows from far off where the line runs
+export const bed=(b,{L=4,w=2.1,mat=shade(K.EARTH,.42)}={})=>b.box(0,DEEP/2+.02,0,w,.04-DEEP,L,.001,mat);
+// barbs along a coil: short wires that stick out of it, every so many steps of the coil
+export function barbs(b,z0,z1,y,r,turns,{x=0,step=.4,mat=WIRE}={}){const N=Math.round(turns/step);for(let i=0;i<N;i++){const k=i*step,a=k*2*PI,c=[x+sin(a)*r,y+cos(a)*r,z0+(z1-z0)*k/turns],s=i%2?1:-1;
+    b.bar([c[0]-cos(a)*.05,c[1]+sin(a)*.05*s,c[2]-.04],[c[0]+cos(a)*.05,c[1]-sin(a)*.05*s,c[2]+.04],.009,mat,3)}return b}
 export const strand=(b,a,c,mat=WIRE,t=.007)=>b.bar(a,c,t,mat,3);
 // lifting loop cast into concrete, 48 triangles
 export const loop=(b,x,y,z,r=.07,ry=0)=>{b.at(x,y,z,0,ry,0);for(let i=0;i<4;i++){const q=k=>[cos(k*PI/4)*r,sin(k*PI/4)*r*1.2-.02,0];b.bar(q(i),q(i+1),.012,STEEL,5)}b.pop();return b};
@@ -32,6 +37,10 @@ export function earthWall(b,{L=4,cells=4,h=1.37,d=1.06,tiers=2,cloth,fill,seed=1
   // wire over the two ends. Next to another piece it is buried in the earth
   for(const s of[-1,1]){const q=s*(L/2+.002),H=h*tiers;for(let j=0;j<7;j++)b.bar([(j/6-.5)*(d-.02),0,q],[(j/6-.5)*(d-.02),H,q],j%6?.006:.013,WIRE,3);for(let j=0;j<9*tiers;j++)b.bar([-d/2+.02,(j+.5)*h/9,q],[d/2-.02,(j+.5)*h/9,q],.006,WIRE,3)}
   b.box(0,DEEP/2+.01,0,d+.04,-DEEP+.02,L,.01,fill);return b}
+
+// ---------- steel plates bolted to the outside of a wall, side by side from z0 to z1. x: the face they lie on
+export function plates(b,{x,y0,y1,z0,z1,n=3,mat,edge=mat}){const w=(z1-z0)/n;for(let i=0;i<n;i++){const z=z0+(i+.5)*w;b.box(x+.012,(y0+y1)/2,z,.028,y1-y0,w-.035,.005,i%2?edge:mat);
+    K.heads(b,[-1,1].flatMap(s=>[y0+.12,(y0+y1)/2,y1-.12].map(y=>[x+.026,y,z+s*(w/2-.11)])),STEEL,.026,.018)}return b}
 
 // ---------- steel tank stoppers: three beams at right angles, standing on three ends
 // kind 'I': rolled I-beams 201 x 165 mm. kind 'L': steel angle 140 x 140 x 13 mm

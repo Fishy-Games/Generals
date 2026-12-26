@@ -77,7 +77,7 @@ export const KINDS = [
   'tower',
 ];
 // kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js
-export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'traps']);
+export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'wire', 'traps']);
 export const MOST = {
   tank: [14000, 3600],
   carrier: [12000, 3200],
@@ -1645,8 +1645,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
           if (k.go > 0.1 || u.speed) moving = true;
           // at work: engineers on a building, medics kneeling beside whoever they heal
           const busy =
-            ((T.works && u.order.kind === 'work') || u.healing) &&
-            !u.path &&
+            ((((T.works && u.order.kind === 'work') || u.healing) && !u.path) || match.t - u.cutting < 0.3) &&
             k.go < 0.3 &&
             K.men[0].poses.length > TOIL;
           if (busy) moving = true;
