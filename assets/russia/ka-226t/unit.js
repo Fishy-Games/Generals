@@ -8,6 +8,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 export const meta={
   id:'ka-226t',name:'Ka-226T',faction:'russia',kind:'aircraft',twin:'mh-6-little-bird',
   // published size in metres: fuselage length, width over the tail fins, height. The fuselage stays inside the rotor circle, so the length with rotors turning is their diameter
+  versions:['Damaged','Destroyed'], // made in wreck.js
   size:{hull:8.61,width:3.225,height:4.185,overall:13.24},
   contact:[2.3,1.15],shelter:[0,0],dust:.10,gunLimits:[0,0],
   view:{close:8.8,look:1.9,soft:1.6},
@@ -175,3 +176,5 @@ export function build(){
   // where the six sit, and which way they face
   const seats=[-.72,-1.42].flatMap((x,r)=>[-.44,0,.44].map((z,i)=>{const o=group(`seat_${r*3+i+1}`,x+.03,FLOOR+.38,z);root.add(o);return o}));
   return{root,skin:true,body,glazing:glass,doors,seats,wheels,rotors:[{node:lower,name:'lower_rotor',axis:'y',diameter:R0*2,speed:30,rest:.35},{node:upper,name:'upper_rotor',axis:'y',diameter:R0*2,speed:-30,rest:.96}],eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

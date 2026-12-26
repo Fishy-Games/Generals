@@ -87,6 +87,15 @@ Shared rules apply: the camera returns to the command view, and the player selec
 
 Show the rotors slower than their real speed, or they flicker on a screen. The viewer does.
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and carries. The right engine is on fire, and there are holes in the back and the cabin | Proposed |
+| Destroyed | It falls burning. The back breaks off with its rotor, the blades hang down, and the cabin is burnt out | Proposed |
+
 ## Still to do
 
 - The long line and the load on it

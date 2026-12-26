@@ -81,6 +81,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 |---|---|
 | Engine | A small aeroplane with a Rotax piston engine. The real one has a turboprop |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and watches. There are holes in the tail, the left wing and the nose | Proposed |
+| Destroyed | It falls burning and breaks up where it hits the ground. The nose, the tail with the propeller and the right wing lie apart, and the middle is burnt down to its ribs | Proposed |
+
 ## Still to do
 
 - Take-off and landing

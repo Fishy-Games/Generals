@@ -8,6 +8,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 export const meta={
   id:'uh-60-black-hawk',name:'UH-60M Black Hawk',faction:'usa',kind:'aircraft',
   what:'Transport helicopter',place:70,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres: fuselage length and width, height to the top of the tail rotor, length with rotors turning
   size:{hull:15.26,width:2.36,height:5.13,overall:19.76},
   contact:[4.6,1.1],shelter:[0,0],dust:.08,gunLimits:[-35,25],
@@ -240,3 +241,5 @@ export function build(){
   for(const s of[1,-1]){root.add(marking('UNITED STATES ARMY',-3.0,1.68,2.5,.20,s,s+2),marking('21043',-4.75,1.72,.50,.13,s,s+5),marking('RESCUE',5.02,1.55,.26,.055,s,s+8))}
   const eye=new THREE.Object3D();eye.position.set(5.24,1.70,.50);root.add(eye);
   return{root,skin:true,body,glazing:glass,doors,stabilator:st,wheels,rotors:[{node:main,name:'main_rotor',axis:'y',diameter:16.36,speed:27,rest:.42},{node:tr,name:'tail_rotor',axis:'z',diameter:3.35,speed:-124,rest:.5}],eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

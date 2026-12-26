@@ -8,6 +8,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 export const meta={
   id:'mi-8',name:'Mi-8',faction:'russia',kind:'aircraft',
   twin:'uh-60-black-hawk',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published metres: hull and width are the fuselage, height is over the turning tail rotor, head is the top of the main rotor head, overall is with rotors turning
   size:{hull:18.4,width:2.5,height:5.7,head:4.76,overall:25.4},
   contact:[5.2,1.2],shelter:[0,0],dust:.08,gunLimits:[-35,25],
@@ -293,3 +294,5 @@ export function build(){
   const sg=new THREE.PlaneGeometry(.46,.46);for(const s of[1,-1]){root.add(drape(decal(text('52','#b9a24a'),.46,.40,256,3+s),S,s>0?-.35-.0:-.36,2.52,.46,.40,s));const d=decal(star,.46,.46,256,8+s),[x,c,t]=finAt(3.34);d.geometry=sg;d.name='marking';d.position.set(x-c*.36,3.335,s*(t*.5+.010));if(s<0)d.rotation.y=PI;root.add(d)}
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o},eye=node('eye',5.16,2.17,-.50),muzzle=node('muzzle',GUNS[1][0]+.88*cos(SWING),GUNS[1][1]+.02,GUNS[1][2]+.88*sin(SWING)),rappel=node('rappel',3.9,2.46,-.95);
   return{root,skin:true,body,glazing:glass,doors:[sd],moving,wheels:rolling,rappel,rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:3.908,speed:117.7,rest:.35},{node:main,name:'main_rotor',axis:'y',diameter:21.3,speed:-20.1,rest:.75}],eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

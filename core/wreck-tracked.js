@@ -31,7 +31,7 @@ export function sunk(u,{side,lost,lean=.045,nose=-.006,keep=[]}){
 
 // what lies about: the thrown track, scraps and lumps, a wheel, and a stain of ash. link: draws one track link
 export function strewn(u,mat,{side,link,seed,size:[L,W],pitch=.16,links=20,start=[3.4,1.65],bits=46,more=()=>{}}){
-  const s=side==='left'?-1:1,ZC=u.running.z;
+  const s=side==='left'?-1:1;
   u.root.add(mesh(burn(shape(b=>{const R=dice(seed);let x=start[0],z=s*start[1],a=s<0?-PI*.97:PI*.97;
     for(let i=0;i<links;i++){const lift=.055+.10*max(0,sin(i*.42))**6;b.at(x,lift,z,0,a,0);b.at(0,0,0,(R()-.5)*.10,0,(R()-.5)*.12);link(b);b.pop();b.pop();x+=cos(a)*pitch;z-=sin(a)*pitch;a+=s*.055*sin(i*.19)}
     for(let i=0;i<bits;i++){const t=R()*2*PI,d=1.0+R()*1.5,k=.05+R()*.12,X=cos(t)*(L+d*.6),Z=sin(t)*(W+d);R()<.5?lump(b,X,k*.25,Z,k*1.5,SOOTY,R):scrap(b,X,.04+k*.2,Z,k*2.6,k*1.8,BURNT,R,R()*.4,R()*6,R()*.4,.3)}

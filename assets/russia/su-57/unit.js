@@ -8,6 +8,7 @@ import {curve,steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js'
 export const meta={
   id:'su-57',name:'Su-57',faction:'russia',kind:'aircraft',
   twin:'f-22-raptor',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres. A jet has no rotors, so hull and overall are the same length
   size:{hull:20.1,height:4.6,overall:20.1,span:14.1},
   contact:[7.6,1.8],shelter:[0,0],dust:.08,view:{close:16.4,look:2.0,soft:3},
@@ -308,3 +309,5 @@ export function build(){
   // anchors: the pilot's eye, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(4.62),2.955,0);muzzle.position.set(X(6.31),GUN[1]-.01,GUN[2]-.015);root.add(eye,muzzle);
   setMoving(moving,{});return{root,skin:true,body:hull,glazing,rotors:[],moving,eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

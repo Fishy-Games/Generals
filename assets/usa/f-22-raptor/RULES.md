@@ -106,6 +106,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | Short-range missiles | A missile launch made on a computer |
 | 20 mm gun | A 25 mm GAU-12, a real aircraft gun with turning barrels |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and fires. The right engine is on fire, and there are holes in the left wing and the side | Proposed |
+| Destroyed | It falls burning and breaks up where it hits the ground. The nose, the tail and the right wing tip lie apart, and the middle is burnt down to its ribs | Proposed |
+
 ## Still to do
 
 - Flight, take-off and landing

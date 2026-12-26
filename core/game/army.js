@@ -839,9 +839,15 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
         const { pieces: list, shapes, rise } = await loadLook(K.meta, name),
           room = SPECS[K.side][K.type].house ? ROOM.house : ROOM.vehicle;
         for (const s of shapes) steady(s.material);
+        // the blur of a turning rotor is the one the unit has as new
+        const blurs = K.pieces.filter(p => p.blur).map(p => p.blur);
         const made = list.map((p, i) => ({
           turret: p.turret,
-          axis: p.turret && UP,
+          axis: p.turret ? UP : p.axis && new V(...p.axis),
+          speed: p.speed,
+          pace: p.pace,
+          blur: p.wide && blurs.shift(),
+          shut: p.shut,
           pivot: p.pivot && new V(...p.pivot),
           ...DOOR[p.door],
           ...(p.load && LOAD),
@@ -863,10 +869,19 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
       }
   }
   // its name, or nothing for the unit as it was made
-  const lookNow = (u, K) => {
+  const lookNow = (u, K, l) => {
     if (!K.looks || u.sold) return '';
-    const name =
-      u.built < 1 ? 'Half-built' : !alive(u) ? 'Destroyed' : u.health < spec(u).health * HURT ? 'Damaged' : '';
+    const T = spec(u),
+      // an aircraft that was shot down burns while it falls, and is a wreck once it has hit the ground
+      falls = !alive(u) && T.move === 'air' && l.up > (T.plane ? 0 : 0.7),
+      name =
+        u.built < 1
+          ? 'Half-built'
+          : !alive(u) && !falls
+            ? 'Destroyed'
+            : falls || u.health < T.health * HURT
+              ? 'Damaged'
+              : '';
     return K.looks[name] ? name : '';
   };
   // FIRST models are waited for before the battle is shown
@@ -1004,13 +1019,21 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
             : u.type === 'sam'
               ? l.job || {}
               : l.job || NONE;
+  // whether a place is on the concrete of this airfield
+  const overField = (h, x, z) => {
+    if (!h) return false;
+    const [long, wide] = spec(h).house,
+      c = Math.cos(h.turn),
+      s = Math.sin(h.turn);
+    return Math.abs((x - h.x) * c - (z - h.z) * s) < long / 2 && Math.abs((x - h.x) * s + (z - h.z) * c) < wide / 2;
+  };
   // where a plane is and how it lies in the air. On and just above its airfield it follows the concrete, higher up the ground below
   function plane(u, l, x, z, turn, dt, part) {
     const T = spec(u),
       on = alive(u),
       h = match.byId.get(u.home),
       alt = (u.palt ?? u.alt) + (u.alt - (u.palt ?? u.alt)) * part,
-      near = h ? Math.max(0, 1 - alt / 45) : 0;
+      near = h && (on || overField(h, x, z)) ? Math.max(0, 1 - alt / 45) : 0;
     if (h && near) l.gy += (floorOf(h) + TOP + 0.02 - l.gy) * near;
     l.up = alt;
     l.y = l.gy + alt;
@@ -1454,7 +1477,7 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
         K = kinds.get(kindOf(u)),
         l = lookOf(u),
         on = alive(u),
-        look = K?.ready ? lookNow(u, K) : '',
+        look = K?.ready ? lookNow(u, K, l) : '',
         // how far a wreck or a ruin has faded
         fade =
           on || u.sold
@@ -1774,7 +1797,13 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
         l.spin += dt;
         if (!lod) moving = true;
       } // no power: the radar and the fans stand still
-      if (T.plane) {
+      if (T.move === 'air' && look === 'Destroyed') {
+        // a wreck lies on the slope. On an airfield it lies on the concrete
+        const top = l.y;
+        if (T.plane && overField(match.byId.get(u.home), x, z)) l.m.makeRotationY(turn).setPosition(x, top, z);
+        else stand(l.m, x, z, turn + (l.twist || 0), 2.6, 1.4);
+        l.y = l.m.elements[13];
+      } else if (T.plane) {
       } else if (T.move === 'air') {
         const lean = (u.speed / T.speed) * 0.16;
         l.lean = (l.lean || 0) + ((on ? lean : 0.3) - (l.lean || 0)) * Math.min(1, dt * 2);
@@ -1785,8 +1814,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
         A.makeRotationY(turn + (l.twist || 0)).multiply(B.makeRotationZ(T.spy ? (on ? 0 : -0.5) : -l.lean));
         if (T.spy && dt) {
           // a drone leans into its turns, up to 35 degrees
-          const bank = Math.max(-0.61, Math.min(0.61, (wrap(turn - (l.was ?? turn)) / dt) * 2.2));
-          l.was = turn;
+          const bank = Math.max(-0.61, Math.min(0.61, (wrap(turn - (l.head ?? turn)) / dt) * 2.2));
+          l.head = turn;
           l.bank = (l.bank || 0) + (bank - (l.bank || 0)) * Math.min(1, dt * 1.5);
         }
         if (T.spy) A.multiply(B.makeRotationX(-(l.bank || 0)));

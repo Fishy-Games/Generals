@@ -8,6 +8,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 export const meta={
   id:'mh-6-little-bird',name:'MH-6M Little Bird',faction:'usa',kind:'aircraft',
   what:'Fast insertion helicopter',place:69,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres: fuselage length and width, height to the rotor, length with rotors turning
   size:{hull:7.5,width:1.4,height:3.0,overall:9.8},
   contact:[1.9,.95],shelter:[0,0],dust:.08,gunLimits:[0,0],
@@ -184,3 +185,5 @@ export function build(){
   // where the six sit, looking out sideways: place on the bench and which way they face
   const seats=[1,-1].flatMap(s=>[2.04,1.27,.50].map((x,i)=>{const o=group(`seat_${s>0?'right':'left'}_${i+1}`,x,BENCH+.03,s*.93);o.rotation.y=-s*PI/2;root.add(o);return o}));
   return{root,skin:true,body,glazing:glass,benches,seats,rotors:[{node:main,name:'main_rotor',axis:'y',diameter:R0*2,speed:50,rest:.30},{node:tr,name:'tail_rotor',axis:'z',diameter:RT*2,speed:-290,rest:.5}],eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

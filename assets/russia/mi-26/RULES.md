@@ -99,6 +99,15 @@ Shared rules apply: the camera returns to the command view, and the player selec
 
 `sling` marks the hook under the belly, straight below the rotor. `hold` marks the middle of the hold floor. All rear doors open and shut together, only on the ground.
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and carries. The right engine is on fire, and there are holes in the tail boom and the hold | Proposed |
+| Destroyed | It falls burning. The tail boom breaks off, the blades hang down, and the hold is burnt down to its ribs | Proposed |
+
 ## Still to do
 
 - A line, a load and a slung vehicle

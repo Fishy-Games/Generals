@@ -10,6 +10,7 @@ import {curve,steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js'
 export const meta={
   id:'tu-95',name:'Tu-95',faction:'russia',kind:'aircraft',
   twin:'ac-130',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres. The refuelling probe sits inside the length, so hull and overall are the same
   size:{hull:49.13,height:12.12,overall:49.13,span:50.04},
   contact:[9,7.4],shelter:[0,0],dust:.06,gunLimits:[-25,40],
@@ -250,3 +251,5 @@ export function build(){
 // where the bombs hang: three rows, two deep, two across
 const BX=[2.45,-.05,-2.55],BY=[3.42,4.18],BZ=.42;
 function rack(b){for(const x of BX)for(const dx of[-.18,.18]){for(const y of BY)b.box(x+dx,y+.28,0,.10,.09,1.36,.015,GUNM);sides(b,()=>b.box(x+dx,4.2,.74,.08,1.7,.05,.01,GUNM))}for(const y of BY)for(const z of[BZ,-BZ])b.box(0,y+.34,z,6.6,.05,.10,.01,STEEL)}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

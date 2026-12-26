@@ -124,6 +124,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | Engine | A Su-35S, whose engine is the forerunner of this one |
 | Taking off | A Su-35S taking off |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and fires. The left engine is on fire, and there are holes in the right wing and the side | Proposed |
+| Destroyed | It falls burning and breaks up where it hits the ground. The nose, the tail and the left wing tip lie apart, and the middle is burnt down to its ribs | Proposed |
+
 ## Still to do
 
 - Flight, take-off and landing

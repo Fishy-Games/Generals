@@ -95,6 +95,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 |---|---|
 | 30 mm cannon | One shot of a real chain gun, probably the 25 mm M242, made deeper and repeated as a burst |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and fires. The left engine is on fire, there is a hole in the tail, and some missiles are gone | Proposed |
+| Destroyed | It falls burning, and where it hits the ground the tail breaks off, the wheels fold and the blades of both rotors hang down. The skin has melted off its ribs | Proposed |
+
 ## Still to do
 
 - A sensor ball that turns with the pilot's head

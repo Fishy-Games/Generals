@@ -9,6 +9,7 @@ import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 export const meta={
   id:'ac-130',name:'AC-130 Ghostrider',faction:'usa',kind:'aircraft',
   what:'Giant, needs the big hall',place:100,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres. The propellers sit inside the length, so hull and overall are the same
   size:{hull:29.79,height:11.84,overall:29.79,span:40.41},
   contact:[9,2.2],shelter:[0,0],dust:.08,gunLimits:[-30,25],
@@ -357,3 +358,5 @@ export function build(){
   // anchors: the left-hand pilot's head, and a point ahead of the nose
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(EYE[0]),EYE[1],EYE[2]);muzzle.position.set(X(-.25),2.10,0);root.add(eye,muzzle);
   setMoving(moving,{});return{root,skin:true,body:air,glazing:glass,rotors,moving,guns:muzzles,eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

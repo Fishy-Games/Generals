@@ -23,6 +23,8 @@ export async function make(id){const unit=await UNITS[id](),{meta}=unit,type=typ
     ps.forEach((p,piece)=>p.copies.forEach(([made,gear],level)=>{for(const q of join(made,gear))shapes.push({piece,level,geometry:q.geometry,material:q.material})}));
     const list=ps.map(p=>({turret:p.turret,door:p.door,pivot:p.turret?p.pivot.toArray().map(v=>+v.toFixed(4)):undefined,
       // what still opens and shuts: a ramp, wheels that fold away, a truck's load that comes and goes
+      // what goes round, and doors that slide
+      ...(p.axis&&!p.turret?{axis:p.axis.toArray(),speed:p.speed,pace:p.pace,wide:p.wide&&+p.wide.toFixed(2),pivot:p.pivot.toArray().map(v=>+v.toFixed(4))}:{}),shut:p.shut,
       load:p.load,slot:p.slot,chain:p.chain?.map(({h:{axis,limits,moves,slide},pivot,axis:a})=>({h:{axis,limits,moves,slide},pivot,axis:a}))}));
     const data=zlib.gzipSync(pack({look,pieces:list,rise:u.rise},shapes),{level:9}),f=`assets/${meta.faction}/${id}/${fileOf(name)}`;fs.writeFileSync(f,data);
     console.log(`${f}: ${DETAIL.map((_,l)=>shapes.filter(s=>s.level===l).reduce((n,s)=>n+s.geometry.index.count/3,0)).join(', ')} triangles, ${Math.round(data.length/1024)} kB`)}}

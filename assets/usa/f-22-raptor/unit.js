@@ -8,6 +8,7 @@ import {curve,steps,sheet,slab,panel,seam,teeth,setMoving} from '../../../core/j
 export const meta={
   id:'f-22-raptor',name:'F-22A Raptor',faction:'usa',kind:'aircraft',
   what:'Fighter jet',place:90,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres. A jet has no rotors, so hull and overall are the same length
   size:{hull:18.92,height:5.08,overall:18.92,span:13.56},
   contact:[7.2,1.6],shelter:[0,0],dust:.08,view:{close:15.6,look:2.05,soft:3},
@@ -331,3 +332,5 @@ export function build(){
   // anchors: the pilot's eye, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(3.98),2.99,0);muzzle.position.set(X(8.42),GUN[1]-.012,GUN[2]);root.add(eye,muzzle);
   setMoving(moving,{});return{root,skin:true,body:hull,glazing:glass,rotors:[],moving,eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
