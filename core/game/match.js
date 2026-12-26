@@ -32,7 +32,7 @@ import { unseen, holds, hidden } from './sniper.js';
 import { note } from './history.js';
 import { press, verdict } from './challenges.js';
 import { chase, clear } from './chase.js';
-import { places } from './formation.js';
+import { places, keepTogether, paceOf, along, straight } from './formation.js';
 import { hearLater, carryOn } from './queue.js';
 import { frontGun } from './buggy.js';
 import {
@@ -210,6 +210,7 @@ export const give = (m, u, ord) => {
   u.breach = 0;
   if (!u.legs?.out) u.legs = null;
   u.stuck = u.tries = 0;
+  u.wing = u.flight = undefined;
   m.waiting = m.waiting.filter(w => w !== u.id);
 };
 // a saved or watched battle listens in here: replay.js
@@ -296,11 +297,17 @@ function obey(m, o) {
   if (us.every(u => u.lamed))
     m.events.push({ kind: 'no', side: o.side, why: 'The track is broken. Send engineers to repair it' });
   // a group keeps its shape: formation.js. An order that waited knows its own place, way to look and pace already
-  for (const { u, x, z, face, pace } of places(m, us, [o.x, o.z], {
+  for (const { u, x, z, ...q } of places(m, us, [o.x, o.z], {
     shape: o.shape,
     face: o.next ? undefined : o.face,
+    spread: o.spread === true,
   })) {
-    give(m, u, { kind: o.kind, x, z, face: o.next ? o.face : face, pace: o.next ? o.pace : pace });
+    const { face, pace, band, via, track, wing } = o.next ? o : q;
+    give(m, u, { kind: o.kind, x, z, face, pace, band, via, track });
+    if (spec(u).plane) {
+      u.flight = band;
+      u.wing = wing;
+    }
     m.waiting.push(u.id);
   }
 }
@@ -589,8 +596,20 @@ function route(m) {
     if (u.house) leave(m, u, x, z);
     // one that is still on its way out of a building starts from where it comes out, or its route leads back through it
     const [sx, sz] = (u.legs?.out && u.legs.at(-1)) || [u.x, u.z];
-    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, sx, sz, x, z, u.side, able(T));
-    work += m.nav.stats();
+    // a unit of a formation takes its place in it first, once
+    const { via } = o,
+      go = (ax, az, bx, bz) => {
+        const p = T.move === 'air' ? [[bx, bz]] : m.nav.find(T.move, ax, az, bx, bz, u.side, able(T));
+        work += m.nav.stats();
+        return p;
+      },
+      there = via && go(sx, sz, ...via),
+      first = there && straight(sx, sz, there) ? there : [],
+      from = first.length ? via : [sx, sz],
+      clear = (...p) => m.nav.clear(T.move, ...p, u.side, able(T)),
+      then = (o.track && along(m, u, o, from, go, clear)) || go(...from, x, z);
+    o.via = o.track = undefined;
+    u.path = then && [...first, ...then];
     breach(m, u);
     if (!u.path && !u.breach && ['move', 'advance', 'retreat'].includes(o.kind)) u.order = { kind: 'idle' };
   }
@@ -694,10 +713,11 @@ function drive(m, u) {
           : off > (u.speed < 3 && !WATCH.includes(u.order.kind) ? 1.75 : 1.1) && !T.buggy
             ? 0
             : max(0.15, cos(off)));
-      if (u.order.pace) go = min(go, u.order.pace); // a formation keeps together
+      const pace = u.order.pace ? paceOf(u) : Infinity; // a formation keeps together
+      go = min(go, pace);
       const stop = last() ? max(0.8, sqrt(2 * T.accel * 0.6 * d)) : Infinity;
       go = min(go, stop);
-      most = min(T.speed, u.order.pace || Infinity, stop);
+      most = min(T.speed, pace, stop);
       // to and through its own gate it slows down and turns on the spot, or its bend takes the hull into the post.
       // And it waits while another is in the gate
       if (w.door && !walk) go = off > 0.15 || waits(m, u, w) ? 0 : min(go, 2 + d * 1.2);
@@ -914,6 +934,7 @@ export function step(m) {
   for (const o of m.inbox.splice(0)) obey(m, o);
   if (m.tick % 5 === 0) look(m);
   route(m);
+  keepTogether(m);
   run(m);
   care(m);
   fences(m);

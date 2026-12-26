@@ -36,7 +36,8 @@ import { makeTeams, join, free, same } from './teams.js';
 import { choice } from './crews.js';
 import { based, onGround, BIG } from './planes.js';
 import { SMALL, LARGE, STOPS } from './duty.js';
-import { SHAPES } from './formation.js';
+import { SHAPES, choices as shapesFor } from './formation.js';
+import { makeShapes } from './shapes.js';
 import { QUEUES } from './queue.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
@@ -265,7 +266,7 @@ const HOW = () => [
   ],
   [
     'Move in formation',
-    `${cap('shape')} changes it: free, line, column or wedge. They keep together, at the speed of the slowest`,
+    `Press Formation and choose from the small pictures, or ${cap('shape')} for the next one. They form up and keep together, at the speed of the slowest. Trucks, medics and air defence stay inside or behind. Spread out loses less to artillery`,
     'Formation changes it: free, line, column or wedge. They keep together, at the speed of the slowest',
   ],
   [
@@ -514,6 +515,8 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   cardKey = '';
   groups.length = 0;
   shape = 'free';
+  spread = false;
+  shapes.close();
   mood = null;
   ended = 0;
   lag = 0;
@@ -1074,7 +1077,11 @@ function cards() {
       'stance',
     );
   if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
-  if (can.group) act(`Formation: ${SHAPES[shape]}`, 'Change how a group moves: free, line, column or wedge', 'shape');
+  if (can.group) {
+    act(`Formation: ${SHAPES[shape]}`, 'Choose how a group moves and stands', 'shapes');
+    $('acts').lastChild.setAttribute('aria-expanded', String(shapes.open()));
+  }
+  shapes.show(can.group ? team.map(i => match.byId.get(i)) : []);
   if (can.team) act('New group', 'Give these units a button and a number of their own', 'group');
   if (can.group || can.go) {
     if (touch) {
@@ -1758,13 +1765,18 @@ const mine = () => (shown ? [] : match.units.filter(u => chosen.has(u.id) && ali
 // Shift, or the button More orders on a touch screen: an order waits until the one before it is finished
 let shifted = false,
   adding = false,
-  shape = 'free'; // the formation of the next move
+  shape = 'free', // the formation of the next move
+  spread = false; // with twice the room
 const later = () => shifted || adding;
 const ask = o => order(match, side, later() && QUEUES.includes(o.kind) ? { ...o, queued: true } : o);
 function give(o) {
   const ids = mine();
   if (!ids.length) return false;
-  ask({ ...o, ids, ...(shape !== 'free' && ['move', 'advance'].includes(o.kind) ? { shape } : {}) });
+  ask({
+    ...o,
+    ids,
+    ...(shape !== 'free' && ['move', 'advance'].includes(o.kind) ? { shape, ...(spread ? { spread } : {}) } : {}),
+  });
   return true;
 }
 // a hangar of your own stands for its airfield, except to engineers when the hangar itself needs work
@@ -2022,6 +2034,25 @@ const showTeams = makeTeams($('teams'), groups, {
   },
   chosen: () => mine(),
 });
+function form(to) {
+  shape = to;
+  cardKey = '';
+  tell(
+    shape === 'free'
+      ? 'No formation: each goes at its own speed'
+      : `${SHAPES[shape]}: from the next move they keep together, at the speed of the slowest`,
+  );
+}
+// ---------- the formations to choose from: shapes.js
+const shapes = makeShapes($('shapes'), {
+  now: () => ({ shape, spread }),
+  pick: form,
+  widen(on) {
+    spread = on;
+    cardKey = '';
+    tell(on ? 'Spread out: twice the room between them' : 'Close together');
+  },
+});
 const command = {
   group() {
     const n = free(groups, living);
@@ -2086,14 +2117,12 @@ const command = {
   },
   shape() {
     if (mine().length < 2) return;
-    const all = Object.keys(SHAPES);
-    shape = all[(all.indexOf(shape) + 1) % all.length];
+    const all = shapesFor(mine().map(i => match.byId.get(i)));
+    form(all[(all.indexOf(shape) + 1) % all.length]);
+  },
+  shapes() {
+    shapes.toggle();
     cardKey = '';
-    tell(
-      shape === 'free'
-        ? 'No formation: each goes at its own speed'
-        : `${SHAPES[shape]}: from the next move they keep together, at the speed of the slowest`,
-    );
   },
   stance() {
     const us = mine()

@@ -184,10 +184,11 @@ FORM.index = v => v === -1 || whole(v); // -1: "Cancel one" on a queue that has 
 FORM.route = v => list(v) && v.every(p => numberList(p) && p.length === 2); // the stops of a patrol
 FORM.queued = v => typeof v === 'boolean'; // it waits for the orders before it
 FORM.shape = word;
+FORM.spread = v => typeof v === 'boolean'; // a formation with more room between units
 FORM.face = Number.isFinite; // the way the player wants units to look when they get there
 FORM.stance = word;
 // only the rules put these on an order, when one that waited starts (queue.js). A made-up one could stop the game
-for (const k of ['among', 'next', 'pace', 'pts']) FORM[k] = () => false;
+for (const k of ['among', 'next', 'pace', 'pts', 'band', 'via', 'track', 'wing']) FORM[k] = () => false;
 export const isOrder = o =>
   !!o &&
   typeof o === 'object' &&

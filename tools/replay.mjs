@@ -70,7 +70,7 @@ const SENT = [
     ids: [2],
     queued: true,
   },
-  { kind: 'move', ids: [2], x: 1, z: 2, queued: true, shape: 'wedge' },
+  { kind: 'move', ids: [2], x: 1, z: 2, queued: true, shape: 'wedge', spread: true },
   { kind: 'circle', ids: [2], x: 1, z: 2, r: 60 },
   { kind: 'spy', x: 1, z: 2 },
   { kind: 'wall', type: 'gate', a: [1.5, 2], b: [3, -4], turn: 1.57, ids: [2] },

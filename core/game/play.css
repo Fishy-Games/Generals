@@ -123,3 +123,8 @@ dl{display:grid;grid-template-columns:auto auto;gap:4px 28px;justify-content:sta
 @media(max-height:480px){#teams{bottom:calc(var(--b) + 134px);width:128px}#teams button{width:39px;height:42px}#teams b,#teams span{padding:0 4px 1px;font-size:14px}}
 @media(max-width:700px){#teams{left:calc(var(--l) + 130px);right:var(--r);width:auto;bottom:calc(var(--b) + 76px)}}
 body[data-watch] #teams{display:none}
+/* the formations to choose from */
+#shapes{align-self:center;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:5px;background:var(--panel);border-radius:4px;pointer-events:auto;max-width:640px;width:100%}#shapes[hidden]{display:none}
+#shapes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 6px;border-radius:3px;font-size:14px;line-height:1.05;color:var(--sand);min-width:0}#shapes button:hover{background:#ffffff1c}#shapes svg{width:56px;height:38px;fill:currentColor}#shapes span{color:#fff}#shapes [aria-pressed=true]{background:var(--sand);color:var(--ink)}#shapes [aria-pressed=true] span{color:var(--ink)}
+@media(max-width:1000px){#shapes{grid-template-columns:repeat(5,1fr)}#shapes svg{height:32px}}
+@media(max-height:480px){#picked:has(#shapes:not([hidden])) :is(#acts,#cards){display:none}#shapes{max-height:calc(100dvh - 130px);overflow-y:auto}#shapes button{padding:2px}}

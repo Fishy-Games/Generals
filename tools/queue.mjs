@@ -4,7 +4,7 @@ import { riverMatch } from '../core/game/river.js';
 import { step, spawn, order, alive } from '../core/game/match.js';
 import { SPECS } from '../core/game/rules.js';
 import { MOST } from '../core/game/queue.js';
-import { places } from '../core/game/formation.js';
+import { places, FORMS } from '../core/game/formation.js';
 import { pathToFileURL } from 'node:url';
 const far = (u, [x, z]) => Math.hypot(u.x - x, u.z - z);
 
@@ -125,6 +125,88 @@ export function test() {
     order(m, 0, { kind: 'move', ids, x: to[0], z: to[1], shape: 'line' });
     run(m, 10);
     ok(us.every(u => u.speed <= SPECS[0].squad.speed + 0.05), 'a tank in a formation leaves the soldiers behind');
+  }
+  // every formation there is: nobody shares a place, small and large, and twice the room when spread out
+  for (const shape of Object.keys(FORMS))
+    for (const n of [1, 2, 3, 4, 5, 7, 9, 16, 40]) {
+      const p = FORMS[shape].at(n, Math.floor(n / 4));
+      ok(p.length === n && p.flat().every(Number.isFinite), `${shape}: ${p.length} places for ${n}`);
+      let least = 9;
+      p.forEach(([a, b], i) => p.slice(0, i).forEach(q => (least = Math.min(least, Math.hypot(a - q[0], b - q[1])))));
+      ok(least > 0.85, `${shape} of ${n}: two units are ${least.toFixed(2)} gaps apart`);
+      ok(p.every(q => Math.abs(q[1]) < 12), `${shape} of ${n} is too wide`);
+    }
+  {
+    // the soft ones inside or behind, room, and where they look
+    const [m, c] = fresh(),
+      us = ['truck', 'tank', 'air', 'tank', 'tank', 'tank', 'tank', 'tank'].map((t, i) =>
+        add(m, 0, t, c.x + 40 + i * 12, c.z - 20),
+      ),
+      to = [c.x + 160, c.z - 20],
+      open = { ...m, nav: { ...m.nav, near: (_, x, z) => [x, z] } },
+      out = (shape, more) => {
+        const p = places(open, us, to, { shape, ...more }),
+          x = p.reduce((s, q) => s + q.x, 0) / 8,
+          z = p.reduce((s, q) => s + q.z, 0) / 8;
+        return p.map(q => ({ ...q, d: Math.hypot(q.x - x, q.z - z), dx: q.x - x, dz: q.z - z }));
+      },
+      frail = q => ['truck', 'air'].includes(q.u.type);
+    for (const shape of ['coil', 'diamond']) {
+      const p = out(shape),
+        hard = Math.max(...p.filter(q => !frail(q)).map(q => q.d));
+      ok(p.filter(frail).every(q => q.d < hard), `${shape}: a truck stands outside`);
+    }
+    ok(
+      out('coil').every(q => frail(q) || Math.cos(q.face) * q.dx - Math.sin(q.face) * q.dz > q.d * 0.9),
+      'all-round: a tank does not look out',
+    );
+    const looks = out('bone').map(q => q.face);
+    ok(new Set(looks.map(f => f.toFixed(2))).size === 2, 'a herringbone does not look both ways');
+    const near = Math.max(...out('wedge').map(q => q.d)),
+      wide = Math.max(...out('wedge', { spread: true }).map(q => q.d));
+    ok(Math.abs(wide / near - 2) < 0.01, `spread out is ${(wide / near).toFixed(2)} times as wide`);
+  }
+  {
+    // on open ground they form up early and hold it all the way
+    const m = riverMatch({ seed: 'queue' }),
+      us = Array.from({ length: 6 }, (_, i) => add(m, 0, 'tank', 100 + (i % 3) * 12, 300 + (i > 2) * 12));
+    order(m, 0, { kind: 'move', ids: us.map(u => u.id), x: 330, z: 300, shape: 'diamond' });
+    step(m);
+    const end = us.map(u => [u.order.x, u.order.z]),
+      off = () => {
+        const o = us.map((u, i) => [u.x - end[i][0], u.z - end[i][1]]),
+          x = o.reduce((s, q) => s + q[0], 0) / 6,
+          z = o.reduce((s, q) => s + q[1], 0) / 6;
+        return Math.max(...o.map(q => Math.hypot(q[0] - x, q[1] - z)));
+      };
+    run(m, 90, () => us.reduce((s, u) => s + u.x, 0) / 6 > 230);
+    ok(us.every(u => u.order.kind === 'move') && off() < 9, `half way a unit is ${off().toFixed(1)} m out of its place`);
+    run(m, 90, () => us.every(u => u.order.kind === 'idle'));
+    ok(us.every((u, i) => far(u, end[i]) < 6), 'they do not stand in the formation at the end');
+  }
+  {
+    // planes: the others fly behind the leader, also after he has arrived, and on when he is lost
+    const [m, c] = fresh(),
+      us = [0, 1, 2, 3].map(i => add(m, 0, 'jet', c.x + i * 60, c.z));
+    for (const u of us) Object.assign(u, { phase: 'air', alt: 150, speed: 100, fuel: 1e4 });
+    order(m, 0, { kind: 'move', ids: us.map(u => u.id), x: -c.x, z: -c.z, shape: 'finger' });
+    step(m);
+    const lead = us.find(u => !u.wing),
+      far4 = () => us.filter(u => u !== lead).map(u => Math.hypot(u.x - lead.x, u.z - lead.z));
+    ok(us.filter(u => u.wing).length === 3, 'a finger four has no single leader');
+    run(m, 8);
+    ok(
+      lead.order.kind === 'move' && Math.max(...far4()) < 160 && Math.min(...far4()) > 20,
+      `the jets are ${far4().map(Math.round)} m from their leader`,
+    );
+    run(m, 30);
+    ok(Math.max(...far4()) < 200, `round the target they are ${far4().map(Math.round)} m from their leader`);
+    lead.health = 0;
+    run(m, 10);
+    ok(us.filter(alive).length === 3 && us.filter(alive).every(u => u.speed > 60), 'without a leader they stop flying');
+    order(m, 0, { kind: 'move', ids: [us.find(u => alive(u)).id], x: 0, z: 0 });
+    step(m);
+    ok(!us.find(u => alive(u)).wing, 'a new order does not end the formation');
   }
   return er;
 }
