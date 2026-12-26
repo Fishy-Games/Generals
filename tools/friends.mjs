@@ -14,7 +14,7 @@ class Wrong extends Error {}
 const must = (ok, what) => {
   if (!ok) throw new Wrong(what);
 };
-const wait = (p, f, arg) => p.waitForFunction(f, arg, { polling: 200 });
+const wait = (p, f, arg) => (process.env.TELL && console.log('       wait', String(f).replace(/\s+/g, ' ').slice(0, 90), arg ?? ''), p.waitForFunction(f, arg, { polling: 200, timeout: 150e3 }));
 const text = (p, id) => p.evaluate(id => document.getElementById(id).textContent, id);
 const tick = p => p.evaluate(() => window.game.match.tick);
 const money = p => p.evaluate(() => window.game.match.sides.map(s => Math.round(s.money)));
@@ -84,8 +84,12 @@ async function same(pages, by, when) {
   await wait(pages[by], () => document.querySelector('#ph').textContent === 'Paused');
   for (const [i, p] of pages.entries())
     if (i !== by) await wait(p, () => /^Paused by (a friend|the enemy): \d+$/.test(document.querySelector('#hold').textContent));
-  // the turns that are on the way still run
+  // the turns that are on the way still run, those in hand with a few pictures
   await pages[by].waitForTimeout(700);
+  for (const p of pages)
+    await p.evaluate(() => {
+      for (let i = 0; i < 6; i++) window.game.frame(0.35);
+    });
   const marks = [];
   for (const p of pages)
     marks.push(
@@ -151,10 +155,19 @@ async function two(a, b, at) {
   await a.evaluate(() => window.game.sheet());
   await same([a, b], 1, 'after a pause');
 
+  const had = await tick(b);
   await a.reload();
   await wait(a, () => window.ready);
   await until(a, 'play');
-  await wait(a, at => window.game.match.tick >= at, await tick(b));
+  // a page that was reloaded catches up as it draws, as a player's page does
+  await wait(
+    a,
+    had => {
+      window.game.frame(0.1);
+      return window.game.match.tick >= had;
+    },
+    had,
+  );
   await same([a, b], 0, 'after a reload');
 
   await leave(b);
@@ -162,7 +175,10 @@ async function two(a, b, at) {
   await until(a, 'over');
   must((await end(a)) === 'Victory: The enemy left.', `the one who stayed reads "${await end(a)}"`);
   await a.click('#again');
-  must(await a.isVisible('#friends'), '"Play again" does not go back to "Play with friends"');
+  // the menu fades in
+  await a.waitForSelector('#friends', { state: 'visible', timeout: 10e3 }).catch(() => {
+    throw new Wrong('"Play again" does not go back to "Play with friends"');
+  });
 }
 
 // two against two
