@@ -9,6 +9,7 @@ import * as K from '../../../core/base.js';
 export const meta={
   id:'m997-humvee',name:'M997 Ambulance',faction:'usa',kind:'vehicle',
   what:'Ambulance',place:52,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // the FAS figures for the M997 in metres: 202 by 85 inches. Its height there is 2.59 (102 inches)
   size:{hull:5.13,width:2.16,overall:5.13},
   contact:[2.3,1.02],           // half length and half width of the shaded ground patch underneath
@@ -382,3 +383,5 @@ export function build(){
   // where the medics step down, behind the rear step; the viewer turns to this end when the doors open
   const exit=new THREE.Object3D();exit.name='exit';exit.position.set(-3.6,0,0);exit.rotation.y=PI;root.add(exit);
   return{root,sheets:surfacesReady(),eye,muzzle,running,glazing:pane,moving,exit}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
