@@ -10,6 +10,8 @@ const higher=s=>{if(!s.includes(OLD))throw new Error('core/world.js has changed:
 // So it carries three numbers instead: how far the clouds have drifted, how high the low land lies, and 1 where all this is switched off
 const CHUNK=THREE.ShaderChunk,put=(name,a,b)=>{if(!CHUNK[name].includes(a))throw new Error('three.js has changed, look at '+name);CHUNK[name]=CHUNK[name].replace(a,b)};
 put('fog_pars_fragment','#endif',`
+// 0 by day, 1 at night: core/map/river/night.js. By day the third number is 0
+float kNight(){return fogColor.b<.99?min(1.,fogColor.b*2.):0.;}
 float kHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float kVal(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(kHash(i),kHash(i+vec2(1,0)),f.x),mix(kHash(i+vec2(0,1)),kHash(i+vec2(1,1)),f.x),f.y);}
 // 0 in the sun, 1 under a cloud. Clouds are longer the way the sun shines, because it is low
@@ -38,11 +40,11 @@ export async function daylight(scene,renderer,{low=false,base,floor=-1e4}={}){
   const tex=await new THREE.TextureLoader().loadAsync(`${base}sky/${low?'sky-low':'sky'}.webp`);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;
   const P=new THREE.PMREMGenerator(renderer),E=new THREE.Scene(),d=dome(tex,0);E.add(d);scene.environment=P.fromScene(E,0,1,9000).texture;P.dispose();d.geometry.dispose();d.material.dispose();scene.environmentIntensity=1.2;
   const sky=dome(tex,1),sun=new THREE.DirectionalLight('#ffcd96',7.4),size=low?2048:4096;scene.add(sky,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.setScalar(size);sun.shadow.bias=-.00025;
-  const tick=T=>scene.fog.color.setRGB(1.35+T*.005,floor,0,THREE.LinearSRGBColorSpace);tick(0);
+  const day={night:0},tick=T=>scene.fog.color.setRGB(1.35+T*.005,floor,day.night,THREE.LinearSRGBColorSpace);tick(0);
   // hs: half the width the shadow picture covers. Edges are about as soft as real ones: a hand's width close to, half a metre from the command view
   const blur=hs=>sun.shadow.radius=Math.max(1.4,Math.min(low?3:7,(.09+hs*.0018)*size/(2*hs)));blur(200);
   // the sun creeps round by 12 degrees in half an hour and then stays. Too slow to see, but the shadows are not where they were
   const at=new THREE.Vector3(),turned=T=>-.105+.21*Math.min(1,T/1800),toSun=T=>at.copy(SUN).applyAxisAngle(THREE.Object3D.DEFAULT_UP,turned(T));
-  return{sky,sun,tick,blur,turned,toSun}}
+  return Object.assign(day,{sky,sun,tick,blur,turned,toSun})}
 // more samples for the soft edges, where the device can take it
 export function fineShadows(){const s=CHUNK.shadowmap_pars_fragment,i=s.indexOf('shadow = ('),j=s.indexOf(') * 0.2;',i);if(i<0||j<0)return;CHUNK.shadowmap_pars_fragment=s.slice(0,i)+'shadow=0.;for(int k_=0;k_<12;k_++)shadow+=texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(k_,12,phi)*radius,shadowCoord.z));shadow/=12.;'+s.slice(j+8)}

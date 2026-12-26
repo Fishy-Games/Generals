@@ -4,6 +4,7 @@ import { seeded } from '../map/river/land.js';
 import { makeHeat } from './heat.js';
 import { makeDebris } from './debris.js';
 import { spec } from './rules.js';
+import { NIGHT } from '../map/river/dark.js';
 const V = THREE.Vector3,
   WIND = [0.9, 0.42];
 export function makeEffects({ scene, low, ground, overlay }) {
@@ -35,18 +36,19 @@ export function makeEffects({ scene, low, ground, overlay }) {
     blendDst: THREE.OneMinusSrcAlphaFactor,
     uniforms: {
       uH: { value: 800 },
+      uNight: NIGHT,
       tDeep: { value: null },
       uPx: { value: new THREE.Vector2() },
       uNear: { value: new THREE.Vector2() },
     },
     vertexShader:
       'attribute vec4 aCol;attribute vec3 aBig;uniform float uH;varying vec4 c;varying vec2 s;varying vec2 d;void main(){c=aCol;s=aBig.yz;vec4 p=viewMatrix*vec4(position,1.);d=vec2(-p.z,aBig.x*.3);gl_Position=projectionMatrix*p;gl_PointSize=min(900.,aBig.x*uH*projectionMatrix[1][1]*.5/max(.1,-p.z));c.a*=smoothstep(0.,4.,-p.z);}',
-    fragmentShader: `${soft ? 'uniform sampler2D tDeep;uniform vec2 uPx,uNear;' : ''}varying vec4 c;varying vec2 s;varying vec2 d;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+    fragmentShader: `uniform float uNight;${soft ? 'uniform sampler2D tDeep;uniform vec2 uPx,uNear;' : ''}varying vec4 c;varying vec2 s;varying vec2 d;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
       void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);if(r>1.)discard;float k=n(q*2.2+s.x)*.5+n(q*4.9+s.x*1.7)*.32+n(q*10.+s.x*2.3)*.18,a=(1.-smoothstep(.15,.95,r+(k-.5)*1.1))*c.a;
         ${soft ? 'float z=texture2D(tDeep,gl_FragCoord.xy*uPx).r,w=uNear.x*uNear.y/(uNear.y-z*(uNear.y-uNear.x));a*=smoothstep(-.35,.65,(w-d.x)/d.y);' : ''}
         // smoke is lit from above. Fire is white hot in the middle, red at the edge, and hides less than smoke does
         float up=.78+.34*-q.y;float heat=clamp((1.-r)*1.25+(k-.5)*1.7,0.,1.);vec3 fire=mix(vec3(.5,.06,.01),mix(vec3(2.,.52,.07),vec3(3.6,2.3,1.1),smoothstep(.55,1.,heat)),smoothstep(.1,.6,heat));
-        gl_FragColor=vec4(mix(c.rgb*up*(.7+k*.6),fire*c.r,s.y)*a,a*mix(1.,.55,s.y));}`,
+        gl_FragColor=vec4(mix(c.rgb*up*(.7+k*.6)*(1.-.86*uNight),fire*c.r,s.y)*a,a*mix(1.,.55,s.y));}`,
   });
   const cloud = new THREE.Points(g, mat);
   cloud.frustumCulled = false;
@@ -562,6 +564,24 @@ export function makeEffects({ scene, low, ground, overlay }) {
     dust,
     update,
     heat,
+    // light from fire and explosions, added to the lamps of the night
+    glows: list => {
+      let n = 0;
+      for (const p of live)
+        if (p.hot && n++ < 90) {
+          const k = p.a * (1 - p.t / p.life);
+          list.push({
+            x: p.x,
+            y: p.y,
+            z: p.z,
+            r: 5 + p.size * 5,
+            c: [1, 0.5, 0.17],
+            p: k * (p.life < 0.2 ? 7 : 1.6),
+            dot: false,
+          });
+        }
+      return list;
+    },
     clear: () => {
       heat.clear();
       shots = [];
