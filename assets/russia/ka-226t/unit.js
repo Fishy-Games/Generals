@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,CLOTH_RUSSIA,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
@@ -12,7 +12,7 @@ export const meta={
   contact:[2.3,1.15],shelter:[0,0],dust:.10,gunLimits:[0,0],
   view:{close:8.8,look:1.9,soft:1.6},
   sources:['https://rhc.ru/en/catalog/ka226t','https://www.airforce-technology.com/?p=4753','https://all-aero.com/2025/01/27/kamov-ka-226','https://dspace-erf.nlr.nl/server/api/core/bitstreams/0a598c0b-3885-435a-a116-62689bb519c9/content'],
-  known:['Published lengths go from 8.1 to 8.61 m; this is the maker\'s own figure for the T','Windows are dark from outside and clear from the pilot\'s seat','The pilots\' seats are empty','The cockpit doors do not open','Rotor blades hang as if parked; they do not flex or change pitch yet','Shapes between the published sizes are judged by eye']
+  known:['Published lengths go from 8.1 to 8.61 m; this is the maker\'s own figure for the T','Windows are dark from outside and clear from the pilot\'s seat','The pilots\' seats are empty','The cockpit doors do not open','Rotor blades hang as if parked; they do not flex or change pitch yet','Shapes between the published sizes are judged by eye','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT,{black:BLK}=CLOTH_RUSSIA;
 const {PI,sin,cos,abs,sign}=Math,TAU=PI*2,H=PI/2,V=(...a)=>new THREE.Vector3(...a);
@@ -160,7 +160,7 @@ const text=(t,c)=>(g,w,h)=>{g.fillStyle=c;g.font=`700 ${h*.92}px "Arial Narrow",
 function drape(d,s,xc,yc,w,h,sd){const N=10,M=5,g=new THREE.PlaneGeometry(w,h,N,M),p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++){const X=xc+sd*p.getX(i),a=sd*ang(s,X,yc+p.getY(i)),c=s(X,a,.008),k=s.normal(X,a);p.setXYZ(i,c.x,c.y,c.z);q.setXYZ(i,k.x,k.y,k.z)}d.geometry=g;d.name='marking';return d}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),shape=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
+  const mat=skinMat(meta,Object.values(PAINT.russia)),root=new THREE.Group(),shape=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
   const body=mesh(shape(outer),'body'),glass=mesh(shape(glazing),'glazing');root.add(body,glass,mesh(shape(cabin),'cabin'),mesh(shape(inside),'interior'),mesh(shape(legs),'landing_gear'));
   // cabin doors stand open, slid back along their rails. Moving them forward by the same amount shuts them
   const dg=shape(door),doors=[1,-1].map(s=>{const g=group(s>0?'door_right':'door_left',-.92,0,s*.012),m=mesh(dg,g.name+'_mesh');if(s<0)m.scale.z=-1;g.add(m);root.add(g);return g});
@@ -174,4 +174,4 @@ export function build(){
   const eye=new THREE.Object3D();eye.position.set(1.80,1.70,-.40);root.add(eye);const muzzle=new THREE.Object3D();muzzle.position.set(3.70,.93,0);root.add(muzzle);
   // where the six sit, and which way they face
   const seats=[-.72,-1.42].flatMap((x,r)=>[-.44,0,.44].map((z,i)=>{const o=group(`seat_${r*3+i+1}`,x+.03,FLOOR+.38,z);root.add(o);return o}));
-  return{root,body,glazing:glass,doors,seats,wheels,rotors:[{node:lower,name:'lower_rotor',axis:'y',diameter:R0*2,speed:30,rest:.35},{node:upper,name:'upper_rotor',axis:'y',diameter:R0*2,speed:-30,rest:.96}],eye,muzzle}}
+  return{root,skin:true,body,glazing:glass,doors,seats,wheels,rotors:[{node:lower,name:'lower_rotor',axis:'y',diameter:R0*2,speed:30,rest:.35},{node:upper,name:'upper_rotor',axis:'y',diameter:R0*2,speed:-30,rest:.96}],eye,muzzle}}

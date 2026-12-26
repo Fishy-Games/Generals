@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,CLOTH,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
@@ -13,7 +13,7 @@ export const meta={
   contact:[1.9,.95],shelter:[0,0],dust:.08,gunLimits:[0,0],
   view:{close:6.6,look:1.45,soft:1.2},
   sources:['https://warriorlodge.com/pages/md-helicopters-mh-6-little-bird','https://aerocorner.com/aircraft/md-mh-6m-little-bird/','https://americanspecialops.com/night-stalkers/helicopters/little-birds.php'],
-  known:['Painted black like the other American helicopters in the game','All four doors are left off, as crews often fly it, so there are none to open','Windows are dark from outside and clear from the pilot\'s seat','The pilots\' seats are empty','Rotor blades hang as if parked; they do not flex or change pitch yet','Shapes between the published sizes are judged by eye']
+  known:['Painted black like the other American helicopters in the game','All four doors are left off, as crews often fly it, so there are none to open','Windows are dark from outside and clear from the pilot\'s seat','The pilots\' seats are empty','Rotor blades hang as if parked; they do not flex or change pitch yet','Shapes between the published sizes are judged by eye','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usaAir,{fitting:DARK,steel:STEEL,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT,{black:BLK}=CLOTH;
 const {PI,sin,cos,abs,sign}=Math,TAU=PI*2,V=(...a)=>new THREE.Vector3(...a);
@@ -169,7 +169,7 @@ function tailHub(b){const y=TR[1];b.at(0,y,0,0,PI/2,0).lathe([[-.07,0],[-.07,.03
 // a stencil on the flat side of the fin or boom. side: 1 right, -1 left
 const stencil=(text,x,y,z,w,h,side,seed)=>{const d=decal((g,W,H)=>{g.fillStyle='#8f918a';g.font=`700 ${H*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,W/2,H/2)},w,h,256,seed);d.position.set(x,y,z*side);if(side<0)d.rotation.y=PI;return d};
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),shape=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
+  const mat=skinMat(meta,Object.values(PAINT.usaAir)),root=new THREE.Group(),shape=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
   const body=mesh(shape(outer),'body'),glass=mesh(shape(glazing),'glazing');root.add(body,mesh(shape(inside),'interior'),glass,mesh(shape(gear),'landing_gear'),mesh(shape(tailplane),'tailplane'));
   const bg=shape(bench),benches=[1,-1].map(s=>{const g=group(s>0?'bench_right':'bench_left',0,0,0),m=mesh(bg,g.name+'_mesh');if(s<0)m.scale.z=-1;g.add(m);root.add(g);return g});
   // hang a shape drawn at its true height from a pivot
@@ -183,4 +183,4 @@ export function build(){
   const eye=new THREE.Object3D();eye.position.set(2.02,1.60,.33);root.add(eye);const muzzle=new THREE.Object3D();muzzle.position.set(3.85,1.0,0);root.add(muzzle);
   // where the six sit, looking out sideways: place on the bench and which way they face
   const seats=[1,-1].flatMap(s=>[2.04,1.27,.50].map((x,i)=>{const o=group(`seat_${s>0?'right':'left'}_${i+1}`,x,BENCH+.03,s*.93);o.rotation.y=-s*PI/2;root.add(o);return o}));
-  return{root,body,glazing:glass,benches,seats,rotors:[{node:main,name:'main_rotor',axis:'y',diameter:R0*2,speed:50,rest:.30},{node:tr,name:'tail_rotor',axis:'z',diameter:RT*2,speed:-290,rest:.5}],eye,muzzle}}
+  return{root,skin:true,body,glazing:glass,benches,seats,rotors:[{node:main,name:'main_rotor',axis:'y',diameter:R0*2,speed:50,rest:.30},{node:tr,name:'tail_rotor',axis:'z',diameter:RT*2,speed:-290,rest:.5}],eye,muzzle}}

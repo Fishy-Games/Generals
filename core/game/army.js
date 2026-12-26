@@ -253,6 +253,7 @@ const DOOR = {
   shut: { door: 'shut', when: u => !(u.open > 0) },
   open: { door: 'open', when: u => u.open > 0 },
 };
+const LOAD = { when: u => u.load > 0 };
 const DOORED = ['lift', 'light'];
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
 export function pieces(u, type) {
@@ -308,11 +309,11 @@ export function pieces(u, type) {
               return true;
             })
         : [];
-  if (load) nodes.push({ node: load, share: 0.25, when: u => u.load > 0 });
+  if (load) nodes.push({ node: load, share: 0.25, load: true, ...LOAD });
   for (const n of doors) nodes.push({ node: n, share: 0.04, ...DOOR.shut });
   // hinged parts, each with the hinges it hangs on, outermost first. An airfield's hangars come and go as it grows
   if (levers) {
-    const turns = u.moving
+    const turns = (u.moving || [])
         .filter(m => levers.some(c => c in m.moves))
         // an air defence site turns these to what it aims at, not by the doors lever of the viewer
         .map(m =>
@@ -846,6 +847,9 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
           axis: p.turret && UP,
           pivot: p.pivot && new V(...p.pivot),
           ...DOOR[p.door],
+          ...(p.load && LOAD),
+          chain: p.chain,
+          slot: p.slot,
           levels: [low ? 1 : 0, 2].map((level, far) =>
             copies(
               shapes.filter(s => s.piece === i && s.level === level),

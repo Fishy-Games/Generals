@@ -39,6 +39,7 @@ import { based, onGround, BIG } from './planes.js';
 import { SMALL, LARGE, STOPS } from './duty.js';
 import { SHAPES, choices as shapesFor } from './formation.js';
 import { makeShapes } from './shapes.js';
+import { makeWatching, SIDES } from './watching.js';
 import { QUEUES } from './queue.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
@@ -89,10 +90,11 @@ const kept = (() => {
     sound: 'normal',
     speed: '1',
     edge: 'on',
-    light: 'day',
+    light: 'day', // of the next battle
     side: 0,
     level: 'normal',
     length: 'normal',
+    duel: ['normal', 'normal'], // how strong the two computer players are that somebody watches
     ...kept,
   },
   keep = () => {
@@ -101,6 +103,7 @@ const kept = (() => {
     } catch {}
   };
 if (!LEVELS[set.level]) set.level = 'normal';
+set.duel = [0, 1].map(i => (LEVELS[set.duel?.[i]] ? set.duel[i] : 'normal'));
 set.side = set.side ? 1 : 0;
 const LOW = Q.has('low') || (!Q.has('high') && (set.graphics === 'low' || (set.graphics === 'auto' && touch)));
 let floor = stand,
@@ -123,7 +126,8 @@ let floor = stand,
   asked = false, // the map is on its way
   ended = 0,
   tape = null, // saves this battle, or plays a saved one: replay.js
-  shown = null, // the saved battle that is being watched
+  shown = null, // the saved battle that is being watched, or {duel}: two computer players, and how strong each is
+  real = null, // the battle itself. match is the same, except in a duel: then it is a copy to look at, without fog
   trial = ''; // the challenge that was picked: challenges.js
 // a gate and sandbags are parts of the model of the walls, so they have pictures of their own
 const sound = makeSound({ level: () => set.sound, low: LOW, mute: () => ($('nosound').hidden = false) }),
@@ -305,6 +309,11 @@ const HOW = () => [
     'Ctrl and 1 to 9 saves what is selected. The number selects it again, and pressed twice goes there. Shift and the number adds to it',
     'Select units and tap New group. Tap its button to select it again, and once more to go there. Hold it to save other units, or the same ones to remove the group',
   ],
+  [
+    'Watch a battle',
+    'In the main menu: two computer players, or a battle you saved. Click a unit and press Follow',
+    'In the main menu: two computer players, or a battle you saved. Tap a unit, then Follow',
+  ],
   ['Pause', 'Escape', 'The two bars, top left'],
   ['Look something up', `${cap('wiki')} opens the wiki over the battle`, 'Pause, then Wiki'],
 ];
@@ -341,7 +350,7 @@ function show(p) {
   document.body.dataset.panel = p;
   $('refused').textContent = '';
   // the map is large, so it comes once it is clear that somebody wants to play
-  if (['setup', 'friends', 'lobby'].includes(p)) fetchMap();
+  if (['setup', 'friends', 'lobby', 'watching'].includes(p)) fetchMap();
   if (p === 'credits') showCredits($('credited'));
   for (const s of all('#menu section')) s.hidden = s.id !== p;
   const first = $(p).querySelector('button:not(#learn),a');
@@ -369,9 +378,21 @@ for (const b of all('[role=radiogroup]'))
 $('levels').innerHTML = Object.entries(LEVELS)
   .map(([k, l]) => `<button role="radio" data-level="${k}">${l.name}</button>`)
   .join('');
+for (const p of all('[data-duel-side]')) {
+  p.innerHTML = Object.entries(LEVELS)
+    .map(([k, l]) => `<button role="radio" data-v="${k}">${l.name}</button>`)
+    .join('');
+  for (const b of all('button', p))
+    b.onclick = () => {
+      set.duel[p.dataset.duelSide] = b.dataset.v;
+      keep();
+      paint();
+    };
+}
 const paint = () => {
   for (const s of all('.sides')) radio(s, b => +b.dataset.side === set.side);
   radio($('levels'), b => b.dataset.level === set.level);
+  for (const p of all('[data-duel-side]')) radio(p, b => b.dataset.v === set.duel[p.dataset.duelSide]);
   $('lnote').textContent = LEVELS[set.level].note + '.';
   $('qnote').hidden = set.length !== 'quick';
   $('qnote').textContent = 'Quick: more money, faster building and weaker buildings.';
@@ -399,7 +420,6 @@ for (const p of all('[data-set]'))
       set[k] = b.dataset.v;
       keep();
       paint();
-      if (k === 'light') stage?.night.set(set.light === 'night');
       if (k === 'graphics' && was !== set[k]) {
         if (from === 'pause') $('gnote').textContent = 'The new setting starts next time you open the game.';
         else location.reload();
@@ -445,7 +465,8 @@ const PARADE = {
   ],
 };
 function parade() {
-  match = riverMatch({ army: forces(PARADE) });
+  real = match = riverMatch({ army: forces(PARADE) });
+  stage?.night.set(false);
   stage?.map.parts.plants?.userData.mow?.();
   think = null;
   fighting = false;
@@ -473,7 +494,7 @@ function startAs(id) {
 let seeds = 0,
   haste = 1,
   asleep = false;
-// file: a saved battle to watch instead of playing one. net: a battle between people, {line, side, quick}
+// file: a saved battle to watch instead of playing one. net: a battle between people, {line, side, quick, night}
 // back: the battle that was kept when the page was closed: save.js
 function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, net = null, back = null) {
   set.played = true; // next time the map comes at once, because the browser has most of it
@@ -492,7 +513,13 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
     line ? keysOnly() : undefined,
     net ? net.quick : old ? old.quick : goal ? !!CHALLENGES[goal].quick : set.length === 'quick',
   );
-  match = back?.match || riverMatch({ seed });
+  real = match = back?.match || riverMatch({ seed });
+  // day or night is chosen before a battle, like Quick: it is part of the battle, the same for everybody in it, and it
+  // never changes on the way. Challenges are by day
+  real.night = net ? !!net.night : old ? !!old.night : !goal && set.light === 'night';
+  stage.night.set(real.night);
+  // everything in it is the same thing, only "unveiled" is its own
+  if (file?.duel) match = Object.assign(Object.create(real), { unveiled: true });
   if (goal && !match.challenge) take(match, goal, side);
   $('goal').hidden = !goal;
   document.body.toggleAttribute('data-lesson', !!CHALLENGES[goal]?.lesson);
@@ -504,7 +531,11 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   place.hidden = true;
   tip = '';
   // in a battle between people nobody is played by the computer
-  think = net || file?.format === 2 ? null : back?.think || makeEnemy(match, 1 - side, level);
+  think = net || file?.format === 2 ? null : back?.think || (!file?.duel && makeEnemy(match, 1 - side, level));
+  if (file?.duel) {
+    const two = file.duel.map((l, s) => makeEnemy(real, s, l));
+    think = () => two.forEach(f => f());
+  }
   fighting = true;
   army.bind(match);
   dry = warned = held = praised = lockTold = -99;
@@ -524,10 +555,16 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   asleep = false;
   tuned();
   tape =
-    back?.tape || (file ? watch(match, file) : record(match, net ? { seed, side, both: true } : { seed, side, level }));
+    back?.tape ||
+    (file?.duel
+      ? null
+      : file
+        ? watch(match, file)
+        : record(match, net ? { seed, side, both: true } : { seed, side, level }));
   // turns that arrive while the tab is hidden run the battle themselves
   if (line) line.drive = runTurn;
   document.body.toggleAttribute('data-watch', !!file);
+  document.body.toggleAttribute('data-duel', !!file?.duel);
   $('haste').textContent = 'Speed × 1';
   for (const p of all('[data-saved]')) p.textContent = '';
   mouse.mode = '';
@@ -542,9 +579,16 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   document.activeElement?.blur();
   chosen = new Set(match.units.filter(u => u.side === side && u.type === 'centre').map(u => u.id));
   sound.bind(match, side, chosen);
+  if (file?.duel) {
+    chosen.clear();
+    Object.assign(t, { x: 0, z: 0, zoom: 0.62 });
+    watching.start();
+  } else watching.stop();
   tell(
     file
-      ? 'Watching a saved battle'
+      ? file.duel
+        ? 'Two computer players. Click a unit and press Follow'
+        : 'Watching a saved battle'
       : back
         ? 'Your battle goes on'
         : CHALLENGES[goal]?.lesson
@@ -558,7 +602,10 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   groups.push(...(back.view?.groups || []));
   // "Play again" and a bug report mean this kind of battle
   trial = goal || '';
-  Object.assign(set, goal ? { side } : { side, level, length: old.quick ? 'quick' : 'normal' });
+  Object.assign(
+    set,
+    goal ? { side } : { side, level, length: old.quick ? 'quick' : 'normal', light: old.night ? 'night' : 'day' },
+  );
   paint();
   if (document.hidden) pause(true);
 }
@@ -577,33 +624,51 @@ function finish(stop = '', head = '') {
     e = $('end');
   e.style.backgroundImage = stop
     ? ''
-    : `linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won ? 'victory' : 'defeat'}.webp)`;
-  $('eh').textContent = head || (stop ? 'Replay over' : won ? 'Victory' : lost ? 'Defeat' : 'Draw');
-  $('again').textContent = shown ? 'Watch again' : 'Play again';
-  for (const b of all('#end [data-save]')) b.hidden = !!shown;
-  $('why').textContent = stop
-    ? stop
-    : match.challenge
-      ? ending(match, tape.spoilt, !!shown)
-      : match.over.left
-        ? won
-          ? 'The enemy left.'
-          : 'You left.'
+    : `linear-gradient(90deg,#0e0b08c0,#0e0b0820 70%),url(assets/ui/${won || shown?.duel ? 'victory' : 'defeat'}.webp)`;
+  const duel = !!shown?.duel;
+  $('eh').textContent =
+    head ||
+    (duel
+      ? match.over.winner === null
+        ? 'Draw'
+        : `${SIDES[match.over.winner]} wins`
+      : stop
+        ? 'Replay over'
         : won
-          ? 'Every enemy building is destroyed.'
+          ? 'Victory'
           : lost
-            ? 'You have no buildings left.'
-            : 'Both sides fell at the same moment.';
+            ? 'Defeat'
+            : 'Draw');
+  $('again').textContent = duel ? 'Watch another' : shown ? 'Watch again' : 'Play again';
+  for (const b of all('#end [data-save]')) b.hidden = !!shown;
+  $('why').textContent = duel
+    ? match.over.winner === null
+      ? 'Both sides fell at the same moment.'
+      : `${SIDES[1 - match.over.winner]} has no buildings left.`
+    : stop
+      ? stop
+      : match.challenge
+        ? ending(match, tape.spoilt, !!shown)
+        : match.over.left
+          ? won
+            ? 'The enemy left.'
+            : 'You left.'
+          : won
+            ? 'Every enemy building is destroyed.'
+            : lost
+              ? 'You have no buildings left.'
+              : 'Both sides fell at the same moment.';
   $('stats').innerHTML = [
     ['Time', clock(match.over?.t ?? match.t)],
-    ['Enemies destroyed', match.lost[1 - side]],
-    ['Lost', match.lost[side]],
+    [duel ? 'Lost by Russia' : 'Enemies destroyed', match.lost[1 - side]],
+    [duel ? 'Lost by the USA' : 'Lost', match.lost[side]],
     ['Supplies brought in', '$' + Math.round(match.sides[side].earned - MONEY.start).toLocaleString('en')],
     ['Oil pumped', Math.round(match.sides[side].pumped - MONEY.oil).toLocaleString('en')],
   ]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
     .join('');
   $('story').innerHTML = story(match, side);
+  watching.stop();
   e.hidden = false;
   setMode('over');
   // a phone screen is shorter than all of it, and must not jump past the top
@@ -624,6 +689,8 @@ const leave = () => {
   from = 'menu';
   tape = shown = null;
   document.body.removeAttribute('data-watch');
+  document.body.removeAttribute('data-duel');
+  watching.stop();
   parade();
   listChallenges();
   setMode('menu');
@@ -631,7 +698,7 @@ const leave = () => {
   fast = 2.6;
 };
 $('again').onclick = () => {
-  if (!line) return begin(undefined, shown);
+  if (!line) return begin(undefined, shown?.duel ? { ...shown, seed: fresh() } : shown);
   leave();
   show('friends');
 };
@@ -647,7 +714,20 @@ for (const b of all('[data-save]'))
       note.textContent = e.message;
     }
   };
-$('watch').onclick = () => $('file').click();
+const fresh = () => `duel-${Date.now()}-${seeds++}`;
+$('saved').onclick = () => $('file').click();
+$('duel').onclick = () => {
+  const two = {
+    duel: [...set.duel],
+    seed: fresh(),
+    side: 0,
+    quick: set.length === 'quick',
+    night: set.light === 'night',
+  };
+  if (stage) return begin(undefined, two);
+  waiting = two;
+  setMode('load');
+};
 $('file').onchange = async e => {
   const [f] = e.target.files;
   e.target.value = '';
@@ -691,6 +771,7 @@ $('bug').onclick = () =>
         ? `${LEVELS[CHALLENGES[match.challenge.id].level].name}, challenge: ${CHALLENGES[match.challenge.id].name}`
         : LEVELS[set.level].name,
     quick: match.quick,
+    night: !!match.night,
     seed: match.seed,
     time: match.t,
     low: LOW,
@@ -777,6 +858,7 @@ addEventListener('visibilitychange', () => {
 let group = GROUPS[0].id; // which buildings the picker shows
 let hush = 0;
 function tell(s, bad) {
+  if (shown?.duel && fighting && match.tick) return; // it is about nobody who is watching
   const e = $('say');
   e.textContent = s;
   e.className = bad ? 'on bad' : 'on';
@@ -1223,11 +1305,19 @@ function cards() {
 }
 // what was clicked that isn't yours: an enemy, a cache or a well. It closes when that is gone or out of sight
 let factKey = '';
+// in a duel either side's units can be looked at, as long as they can be seen
+function watched() {
+  const u = match.byId.get(eyed.unit);
+  const f = shows(match, u, side) && foeFacts(Object.assign(Object.create(real), { unveiled: true }), u.id, 1 - u.side);
+  return f ? { ...f, tag: SIDES[u.side], foe: u.side === 1, lines: [doing(u), ...f.lines] } : null;
+}
 function showFacts() {
   const f = !eyed
       ? null
       : eyed.unit
-        ? foeFacts(match, eyed.unit, side)
+        ? shown?.duel
+          ? watched()
+          : foeFacts(match, eyed.unit, side)
         : placeFacts(match, match.sites[eyed.site], side),
     key = f ? JSON.stringify(f) : '';
   if (!f) eyed = null;
@@ -1342,7 +1432,9 @@ function advise() {
     s = match.over
       ? ''
       : shown
-        ? 'Watching a saved battle'
+        ? shown.duel
+          ? ''
+          : 'Watching a saved battle'
         : match.challenge?.id === 'first'
           ? guide()
           : !own('engineer')
@@ -1501,6 +1593,7 @@ const A = new THREE.Vector3(),
 function hear() {
   for (const e of match.events.splice(0)) {
     if (fighting) sound.event(e);
+    if (shown?.duel) watching.hear(e);
     if (e.kind === 'warn' && e.side === side) {
       hud.ping(e.x, e.z);
       tell('Watch tower: enemy in sight', true);
@@ -2011,6 +2104,30 @@ const STANCE = {
 };
 // the stance asked for last. An order takes a moment to come back, so a second press counts on from here
 let mood = null;
+// ---------- watching two computer players: watching.js
+const watching = makeWatching(
+  { bar: $('wbar'), board: $('board'), feed: $('feed') },
+  {
+    match: () => match,
+    see(k) {
+      match.unveiled = k === 'all';
+      side = k === 'all' ? 0 : k;
+      chosen.clear();
+      eyed = null;
+      cardKey = '';
+      sound.bind(match, side, chosen);
+    },
+    go(x, z) {
+      stage.t.x = x;
+      stage.t.z = z;
+    },
+    one: () => match && (chosen.size === 1 ? match.byId.get([...chosen][0]) : eyed?.unit && match.byId.get(eyed.unit)),
+    face: u => ({
+      src: `assets/ui/${spec(u).ids[u.side]}${spec(u).part ? '-' + spec(u).part : ''}.webp`,
+      name: spec(u).name[u.side],
+    }),
+  },
+);
 // ---------- groups: teams.js
 function store(n, ids = mine()) {
   if (ids.length) groups[n] = ids;
@@ -2420,8 +2537,8 @@ function hands(cv) {
       }
     }
     // one of your own, or open ground, closes the panel. A look at something else leaves your selection alone
-    const own = pick(x, y, e.shiftKey);
-    const foe = !own && hud.at(x, y, 1 - side),
+    const own = !shown?.duel && pick(x, y, e.shiftKey);
+    const foe = !own && (hud.at(x, y, 1 - side) || (shown?.duel && hud.at(x, y, side))),
       o = !own && !foe && hud.site(x, y, match);
     eyed = foe ? { unit: foe.id } : o ? { site: o.i } : null;
     if (own) return;
@@ -2577,6 +2694,7 @@ function frame(dt) {
     p.yaw = near(p.yaw, v.yaw);
     Object.assign(t, p);
   } else if (running()) travel(dt);
+  if (shown?.duel && mode === 'play') watching.frame(t);
   if (line) {
     // it goes on behind the menus
     lag = line.advance(dt, runTurn) * DT;
@@ -2593,7 +2711,7 @@ function frame(dt) {
         break;
       }
       if (!asleep) think?.();
-      step(match);
+      step(real);
       hear();
     }
     if (match.over && mode === 'play' && !ended) ended = 2.6;
@@ -2605,7 +2723,7 @@ function frame(dt) {
     for (const [t, turn] of unfelled) if (beside(t)) (unfelled.delete(t), timber(t, turn, true));
   if (count % 8 === 0)
     stage.map.parts.sites?.userData.show(
-      match.sites.map(s => ({ left: 1, flag: mode === 'menu' ? s.side : s.flag[side] })),
+      match.sites.map(s => ({ left: 1, flag: mode === 'menu' || match.unveiled ? s.side : s.flag[side] })),
     );
   army.ghost = laying && !laying.line && live ? { ...laying, side } : null;
   if (laying && count % 6 === 0) check();
@@ -2704,6 +2822,7 @@ function frame(dt) {
       if (count % 6 === 0) {
         cards();
         showFacts();
+        if (shown?.duel) watching.tell();
         $('clock').textContent = clock(match.t);
         if (match.challenge) $('goal').textContent = progress(match);
         const n = match.units.filter(u => u.side === side && alive(u) && spec(u).move && !spec(u).spy).length;
@@ -2730,7 +2849,7 @@ const ready = new Promise(r => (loaded = r));
 const lobby = makeLobby({
   ready,
   show,
-  choice: () => ({ seat: set.side, quick: set.length === 'quick' }),
+  choice: () => ({ seat: set.side, quick: set.length === 'quick', night: set.light === 'night' }),
   begin: net => {
     begin(net.seed, null, net);
     return match;
@@ -2818,7 +2937,6 @@ async function boot() {
   battery = makeBattery(s.scene, c => visible(match, c, fighting ? side : set.side));
   stage = s;
   s.night.from(() => shining({ match, army, fx, low: LOW, eye: s.camera.position, side: fighting ? side : set.side }));
-  s.night.set(set.light === 'night');
   hands($('c'));
   parade();
   Object.assign(s.v, pose());

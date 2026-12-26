@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
@@ -14,7 +14,7 @@ export const meta={
   contact:[3.2,1.0],shelter:[0,0],dust:.08,view:{close:13.6,look:2.2,soft:2.2},
   gunLimits:[-37,3.5],turnLimit:2.5,   // the gun's lowest and highest angle, and how far it turns to each side
   sources:['https://www.flugzeuginfo.net/acdata_php/acdata_ka52_en.php','https://aerospaceweb.org/aircraft/helicopter-m/ka50','https://en.wikipedia.org/wiki/Kamov_Ka-50','https://www.airforce-technology.com/projects/ka52-alligator-attack-helicopter-russia/','https://forum.dcs.world/topic/16852-devstesters-ka-50-cannon-data-deflection-angles'],
-  known:['Sources disagree on the length without rotors (13.53 to 15.00 m); 13.53 is the published figure used and the model is 13.85 m, so that the mast sits where photographs show it','Height is given as 4.90 to 4.95 m; 4.95 is used','Wing span is published for the Ka-50, which has the same wing','The real gun turns 2.5 degrees left and 9 right; the model turns 2.5 each way because the game has one limit for both sides. These angles come from a forum post, not a maker','The sensor balls do not turn yet','Rotor blades are rigid: they droop but do not flap or change pitch, and the control rods turn with their rotor without moving up and down','The landing gear does not fold up yet','Panel, sensor and antenna positions are approximate; only the overall sizes are published','Windows are dark glass from outside, so the crew seats only show in first person','Head-up display is an empty frame with no symbols']
+  known:['Sources disagree on the length without rotors (13.53 to 15.00 m); 13.53 is the published figure used and the model is 13.85 m, so that the mast sits where photographs show it','Height is given as 4.90 to 4.95 m; 4.95 is used','Wing span is published for the Ka-50, which has the same wing','The real gun turns 2.5 degrees left and 9 right; the model turns 2.5 each way because the game has one limit for both sides. These angles come from a forum post, not a maker','The sensor balls do not turn yet','Rotor blades are rigid: they droop but do not flap or change pitch, and the control rods turn with their rotor without moving up and down','The landing gear does not fold up yet','Panel, sensor and antenna positions are approximate; only the overall sizes are published','Windows are dark glass from outside, so the crew seats only show in first person','Head-up display is an empty frame with no symbols','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs}=Math,H=PI/2,SHIFT=1.4,TAU=PI*2;
@@ -237,7 +237,7 @@ function racks(b){sides(b,()=>{const[x,,z]=TUBE,X=-.10;b.box(X-.20,1.235,z,1.10,
     b.box(-.17,1.325,1.62,.80,.05,.09,.010,GRN2)})}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),craft=new THREE.Group();craft.name='airframe';craft.position.x=SHIFT;root.add(craft);
+  const mat=skinMat(meta,Object.values(PAINT.russia)),root=new THREE.Group(),craft=new THREE.Group();craft.name='airframe';craft.position.x=SHIFT;root.add(craft);
   const geo=f=>{const b=new Builder();return(f(b)||b).geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
   // hang(geometry, name, pivot): a part that turns about its pivot but keeps ground-level coordinates for the paint
   const hang=(g,n,p,parent=craft,from=[0,0,0])=>{const G=new THREE.Group(),m=mesh(g,n+'_mesh');G.name=n;G.position.set(...p.map((v,i)=>v-from[i]));m.position.set(...p.map(v=>-v));G.add(m);parent.add(G);return G};
@@ -259,4 +259,4 @@ export function build(){
     const d=decal(star,.34,.34,256,8+s);d.geometry=sg;d.name='marking';d.position.set(-7.93,2.72,s*.0665);d.rotation.set(-s*.045,s>0?-.055:PI+.055,0);craft.add(d)}
   // anchors: the pilot's eye in the left seat, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(2.18,2.41,-.36);craft.add(eye);muzzle.position.set(2.28,0,0);G.add(muzzle);
-  return{root,body:hull,glazing:glass,rotors:[{node:lower,name:'lower_rotor',axis:'y',diameter:14.5,speed:29,rest:.35},{node:upper,name:'upper_rotor',axis:'y',diameter:14.5,speed:-29,rest:.96}],turret:T,gun:G,eye,muzzle}}
+  return{root,skin:true,body:hull,glazing:glass,rotors:[{node:lower,name:'lower_rotor',axis:'y',diameter:14.5,speed:29,rest:.35},{node:upper,name:'upper_rotor',axis:'y',diameter:14.5,speed:-29,rest:.96}],turret:T,gun:G,eye,muzzle}}

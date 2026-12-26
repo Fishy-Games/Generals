@@ -9,6 +9,7 @@ import {shade,stretcher,crossPanel} from '../../../core/base.js';
 export const meta={
   id:'bmm-80',name:'BMM-80 Simfoniya',faction:'russia',kind:'vehicle',
   twin:'m997-humvee',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres. It has no weapon, so overall equals the hull
   size:{hull:7.70,width:2.90,overall:7.70},
   contact:[3.6,1.35],           // half length and half width of the shaded ground patch underneath
@@ -349,3 +350,5 @@ export function build(){
   // anchors: first-person camera at the driver's seat and where the view looks
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(2.44,1.80,-.56);muzzle.position.set(4.0,1.80,-.56);root.add(eye,muzzle);
   return{root,sheets:surfacesReady(),eye,muzzle,running,moving,glazing}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

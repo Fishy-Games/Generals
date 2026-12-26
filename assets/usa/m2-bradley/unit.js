@@ -8,6 +8,7 @@ import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 export const meta={
   id:'m2-bradley',name:'M2A3 Bradley',faction:'usa',kind:'vehicle',carries:6,
   what:'Troop carrier, takes 6',place:20,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres, without the add-on armour tiles. The gun doesn't reach past the nose, so overall equals the hull
   size:{hull:6.55,width:3.28,overall:6.55},
   contact:[2.9,1.35],           // half length and half width of the shaded ground patch underneath
@@ -54,7 +55,7 @@ function sprocket(b,y,r){
   for(let i=0;i<8;i++){const a=i/8*2*PI;b.at(.18,Math.cos(a)*r*.42,Math.sin(a)*r*.42).cyl(0,.022,.013,STEEL,6,.004).pop()}
   b.pop()}
 const roller=(b,y)=>{b.at(0,y,ZC,0,-PI/2,0);for(const o of[-.20,.06])b.lathe([[o,0],[o,.062],[o+.008,.07],[o+.13,.07],[o+.138,.062],[o+.138,0]],20,RUB);b.cyl(-.24,.215,.032,TAN2,14);b.pop()};
-const link=b=>{ // one double-pin shoe, ground side down
+export const link=b=>{ // one double-pin shoe, ground side down
   b.box(0,.002,0,.130,.046,.525,.010,TRK);
   for(const s of[-1,1])b.box(0,-.036,s*.128,.112,.038,.225,.012,RUB),b.box(.076,.002,s*.225,.034,.036,.05,.006,STEEL);
   b.loft([[-.040,.02,-.020],[.040,.02,-.020],[.040,.02,.020],[-.040,.02,.020]],[[-.016,.105,-.009],[.016,.105,-.009],[.016,.105,.009],[-.016,.105,.009]],.005,TRK)};
@@ -363,3 +364,5 @@ export function build(){
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D(),exit=new THREE.Object3D();eye.position.set(-.66,3.14,.02);T.add(eye);muzzle.position.set(2.22,0,0);A.add(muzzle);
   exit.name='exit';exit.position.set(-4.75,0,0);exit.rotation.y=PI;root.add(exit);
   return{root,sheets:surfacesReady(),turret:T,gun:A,eye,muzzle,running,moving,exit}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

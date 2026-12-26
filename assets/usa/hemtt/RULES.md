@@ -116,6 +116,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | Standing | A real heavy diesel lorry, of another make |
 | Driving | A real large diesel vehicle pulling away, of another make |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and carries. A rocket burst in the bed: the middle side board on the right is torn open and the pallet behind it is burnt. Bullet holes in the cab | Proposed |
+| Destroyed | Burnt out where it stood. Only ash and the steel drums are left of the load. The side boards hang down or lie beside it, the cab roof has sunk in and the tyres have burnt off | Proposed |
+
 ## Still to do
 
 - Wheels and springs that move over bumps

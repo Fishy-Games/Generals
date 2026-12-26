@@ -402,18 +402,20 @@ function look(m) {
 }
 // Whether a side's units can go for it. Three things hang on this: what may be shot at (this), what is on the small map
 // and known to the computer player (mapped), and what is drawn (shows). They differ only for a unit with radarDelay
-export const visible = (m, t, side) => t.side === side || (!t.in && m.t - t.seen[side] < REVEAL);
+// unveiled: somebody watches a battle without fog. Only the copy that is drawn has it (main.js), never the battle itself
+export const visible = (m, t, side) => m.unveiled || t.side === side || (!t.in && m.t - t.seen[side] < REVEAL);
 // on a side's small map, and known to its computer player. A unit with radarDelay only that long after it is picked up,
 // and again each time it has been lost (Decided: 5 seconds. Proposed: again each time)
 export const mapped = (m, t, side) =>
-  visible(m, t, side) && (t.side === side || !spec(t).radarDelay || m.t - t.first[side] + 1e-6 >= spec(t).radarDelay);
+  visible(m, t, side) &&
+  (m.unveiled || t.side === side || !spec(t).radarDelay || m.t - t.first[side] + 1e-6 >= spec(t).radarDelay);
 // drawn for a side: at once when somebody has it within his own sight, and on radar only when it is mapped
 export const shows = (m, t, side) => visible(m, t, side) && (mapped(m, t, side) || m.t - t.eyed[side] < REVEAL);
 
 // it can be fired at: it is on the map, and somebody on this side sees a building at this moment. A piece of wall is
 // left out, because units have to shoot their way through one
 export const spotted = (m, t, side) =>
-  visible(m, t, side) && (t.side === side || !spec(t).house || t.piece || m.t - t.eyes[side] < REVEAL);
+  visible(m, t, side) && (m.unveiled || t.side === side || !spec(t).house || t.piece || m.t - t.eyes[side] < REVEAL);
 
 // may: which targets each weapon is allowed, such as through the slits of a bunker
 export function choose(m, u, may = () => true) {

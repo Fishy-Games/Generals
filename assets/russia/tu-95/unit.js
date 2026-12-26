@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 import {curve,steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 
@@ -22,7 +22,7 @@ export const meta={
     'Length is published as 46.2 to 49.5 m, depending on the version and the probe. 49.13 with the probe is used','The real one is silver or pale grey. Here it is olive green, because Russia is olive green',
     'No source gives which way each propeller turns: the front one turns clockwise seen from behind, and the rear one the other way','The propellers turn at a watchable speed, and the blades do not change pitch',
     'The flaps droop with the climb lever, because the viewer has no lever for them','Doors, struts and folding are worked out from photographs. The folding side struts turn with the leg','Tyres and shock struts do not squash, and the nose wheels do not steer yet',
-    'The tail gunner\'s cabin and the navigators\' cabin have dark windows and nothing inside','The wing pylons for extra missiles are left off']
+    'The tail gunner\'s cabin and the navigators\' cabin have dark windows and nothing inside','The wing pylons for extra missiles are left off','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:GRN,dark:GRN2,panel:PAN}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs,sqrt,min,max}=Math,H=PI/2,TAU=PI*2,X=d=>-d,mix=(a,b,t)=>a+(b-a)*t,LINE={...PAN,p:.6},STUD={...DARK,r:.5},BLADE={...DARK,r:.6,m:.1},AMBER={...BRASS,r:.7,m:0},pale={...CAN2,r:.7},YC=4.15;
@@ -208,7 +208,7 @@ function turret(b){b.at(TT[0],TT[1],0);b.lathe([...steps(0,1.25,8).map(t=>[-.50*
 function guns(b){b.at(TT[0],TT[1],0);across(b,-.18,0,0,b=>b.cyl(-.19,.19,.13,GUNM,20,.012));for(const z of[-.11,.11]){b.box(-.42,0,z,.34,.17,.13,.02,GUNM);for(const y of[-.036,.036])b.at(-.55,y,z).lathe([[-.60,.012],[-.60,.024],[-.48,.024],[-.47,.018],[0,.021],[0,0]],12,GUNM).lathe([[-.595,0],[-.595,.013]],10,HOLE).pop();b.box(-.86,0,z,.05,.12,.05,.008,STEEL)}b.pop()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[],rotors=[],group=(n,p,parent=root)=>{const G=new THREE.Group();G.name=n;G.position.set(...p);parent.add(G);return G};
+  const mat=skinMat(meta,Object.values(PAINT.russia)),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[],rotors=[],group=(n,p,parent=root)=>{const G=new THREE.Group();G.name=n;G.position.set(...p);parent.add(G);return G};
   const body_=mesh(geo(b=>{body(b);cockpit(b);wings(b);tail(b);for(const s of[1,-1]){b.at(0,0,s*EZ[0]);engine(b,POD,true);b.pop();b.at(EX[1],0,s*EZ[1]);engine(b,OUT,false);b.pop()}rack(b)}),'airframe'),glass=mesh(geo(glazing),'glazing');root.add(body_,glass);
   // hinge: hangs a shape from its pivot. The shape's points keep their true height. mir -1 is its mirror image, with the axis turned over so the same angle does the same job.
   // z0 moves a shape that was drawn on the centre line out to its engine
@@ -246,7 +246,7 @@ export function build(){
     [p,n]=face(WING,1,4.2,-5.0);mark(text('НЕ НАСТУПАТЬ','#8f918a'),.9,.13,flip(p,s),flip(n,s),V(0,0,1),61+s,.012)}
   // anchors: the left pilot's eyes, a point ahead of the nose, where bombs leave, and the tail gun
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o},eye=node('eye',...EYE),muzzle=node('muzzle',22.9,3.45,0);node('bomb_release',0,2.3,0);{const o=new THREE.Object3D();o.name='tail_gun_muzzle';o.position.set(-1.2,0,0);o.rotation.y=PI;root.getObjectByName('tail_guns').add(o)}
-  setMoving(moving,{});return{root,body:body_,glazing:glass,rotors,moving,eye,muzzle}}
+  setMoving(moving,{});return{root,skin:true,body:body_,glazing:glass,rotors,moving,eye,muzzle}}
 // where the bombs hang: three rows, two deep, two across
 const BX=[2.45,-.05,-2.55],BY=[3.42,4.18],BZ=.42;
 function rack(b){for(const x of BX)for(const dx of[-.18,.18]){for(const y of BY)b.box(x+dx,y+.28,0,.10,.09,1.36,.015,GUNM);sides(b,()=>b.box(x+dx,4.2,.74,.08,1.7,.05,.01,GUNM))}for(const y of BY)for(const z of[BZ,-BZ])b.box(0,y+.34,z,6.6,.05,.10,.01,STEEL)}

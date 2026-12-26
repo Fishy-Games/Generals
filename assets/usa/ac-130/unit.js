@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,CLOTH,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage} from '../../../core/airframe.js';
 import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 
@@ -21,7 +21,7 @@ export const meta={
     'Eight small bombs hang under the wings. Hellfire and Griffin missiles are left out','Shapes between the published sizes are judged by eye, and so are the layout of the wheel doors, the sensors and the aerials',
     'The real main wheels go straight up on screws. Here they swing round a point 20 m ahead, which follows the same path to within 2 cm','In the viewer the guns follow the steering levers until they have controls of their own. They do not recoil yet',
     'The viewer menu shows propellers and doors. Gear, flaps and control surfaces work and are exported, but have no menu entry for a plane with propellers yet',
-    'The flaps turn on a hinge; the real ones also slide back','The propeller blades keep one pitch','Windows are dark from outside and clear from the pilot\'s seat','Tyres and shock struts do not squash, and the nose wheels do not steer','No crew inside, and no engine exhaust haze yet']
+    'The flaps turn on a hinge; the real ones also slide back','The propeller blades keep one pitch','Windows are dark from outside and clear from the pilot\'s seat','Tyres and shock struts do not squash, and the nose wheels do not steer','No crew inside, and no engine exhaust haze yet','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:GRY,dark:GRY2,panel:PAN,light:LIT}=PAINT.usaJet,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS,olive:OLV,canvasDark:CAN2}=MAT,{black:BLK}=CLOTH;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs,sqrt,min,max,sign}=Math,H=PI/2,NOSE=14.895,X=d=>NOSE-d,mix=(a,b,t)=>a+(b-a)*t,LINE={...PAN,p:.6},STUD={...DARK,r:.5},BLADE={...DARK,r:.55,m:.1},pale={...WHT,r:.62},INK='#23292e';
@@ -311,7 +311,7 @@ function gun105(b){left(b,G105,b=>{b.box(-.50,.04,0,.46,.34,.34,.035,GUNM);b.box
   b.box(-1.20,-.62,0,.55,.05,.52,.01,STEEL)})}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
+  const mat=skinMat(meta,Object.values(PAINT.usaJet)),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
   const air=mesh(geo(b=>{body(b);wings(b);tail(b);details(b)}),'airframe'),cabin=mesh(geo(inside),'interior'),glass=mesh(geo(glazing),'glazing');root.add(air,cabin,glass);
   // a node on its hinge, holding a shape drawn in place. Its vertices stay at their true height. s: -1 for the mirror image. from: what the shape was drawn round, if not here
   const hang=(name,g,p,{s=1,scale=1,parent,base=[0,0,0],from=p}={})=>{const G=new THREE.Group(),m=mesh(g,name+'_mesh');G.name=name;G.position.set(p[0]-base[0],p[1]-base[1],s*p[2]-base[2]);m.scale.set(scale,scale,s*scale);m.position.set(-from[0]*scale,-from[1]*scale,-s*from[2]*scale);G.add(m);(parent||root).add(G);return G};
@@ -356,4 +356,4 @@ export function build(){
   {const p=hull(5.62,-ang(5.62,2.0));mark(text('EXIT'),.26,.09,p,S.normal(X(5.62),-ang(5.62,2.0)),V(-1,0,0),61)}
   // anchors: the left-hand pilot's head, and a point ahead of the nose
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(EYE[0]),EYE[1],EYE[2]);muzzle.position.set(X(-.25),2.10,0);root.add(eye,muzzle);
-  setMoving(moving,{});return{root,body:air,glazing:glass,rotors,moving,guns:muzzles,eye,muzzle}}
+  setMoving(moving,{});return{root,skin:true,body:air,glazing:glass,rotors,moving,guns:muzzles,eye,muzzle}}

@@ -290,6 +290,7 @@ TESTS.queue=async()=>{const er=(await import('./queue.mjs')).test();console.log(
 TESTS.lesson=async()=>{const er=await(await import('./lesson.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} first battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the challenges of the menu: what wins and loses each one, the attack groups, and that a saved one plays back the same
 TESTS.challenges=async()=>{const er=await(await import('./challenges.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} challenges`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+TESTS.watching=async()=>{const er=(await import('./watching.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} watching two computer players changes nothing`);er.slice(0,8).forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.sight=async()=>{const er=(await import('./sight.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} sight, a clear line of fire and selling`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.joints=async()=>{const er=await(await import('./joints.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} bodies: every joint of every person stays within what people can do`);er.forEach(e=>console.log('     - '+e));bad+=er.length};

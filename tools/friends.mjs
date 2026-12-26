@@ -58,6 +58,7 @@ async function make(p, at, side, quick) {
   await p.click('[data-go="friends"]');
   await p.click(`#friends [data-side="${side}"]`);
   await p.click(`#friends [data-v="${quick ? 'quick' : 'normal'}"]`);
+  await p.click(`#friends [data-v="${quick ? 'night' : 'day'}"]`); // the friends chose nothing, so they stand on day
   await p.click('#make');
   await shown(p, '#invite');
   const code = await text(p, 'lcode');

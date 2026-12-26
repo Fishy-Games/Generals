@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,CLOTH_RUSSIA,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
@@ -18,7 +18,7 @@ export const meta={
     'One source puts the tail rotor on the right in one place and on the left for the Mi-17 in another. It is built on the left, as on the Mi-17 type',
     'No rocket pods or outriggers, to stay even with the Black Hawk','Wheel sizes, wheel positions and shapes between the published sizes are judged by eye',
     'The sliding door is built open and does not slide yet; the round windows do not open or show through','Windows are dark from outside and clear from the pilot\'s seat',
-    'The door guns do not turn separately yet','No loading ramps for the rear doors','Rotor blades hang as if parked; they do not lift, flex or change pitch yet','The nose wheels do not steer yet']
+    'The door guns do not turn separately yet','No loading ramps for the rear doors','Rotor blades hang as if parked; they do not lift, flex or change pitch yet','The nose wheels do not steer yet','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT,{black:BLK,hard:HARD}=CLOTH_RUSSIA;
 const {PI,sin,cos,abs,sign,min,max}=Math,H=PI/2,TAU=PI*2,V=(...a)=>new THREE.Vector3(...a),lerp=(a,b,t)=>a+(b-a)*t;
@@ -276,7 +276,7 @@ const text=(t,c)=>(g,w,h)=>{g.fillStyle=c;g.font=`700 ${h*.92}px "Arial Narrow",
 const star=(g,w,h)=>{const p=(R,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=i*PI/5-H,r=i%2?R*.382:R;g[i?'lineTo':'moveTo'](w/2+cos(a)*r,h*.53+sin(a)*r)}g.fill()};p(w*.48,'#8f918a');p(w*.39,'#5c1f1a')};
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
+  const mat=skinMat(meta,Object.values(PAINT.russia)),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
   const body=mesh(geo(outer),'body'),glass=mesh(geo(glazing),'glazing');root.add(body,glass,mesh(geo(inside),'interior'),mesh(geo(gear),'landing_gear'),mesh(geo(fittings),'fittings'));
   // the sliding door stands open, 0.90 m back along its rails
   const sd=group('door_left',-.90,0,-.036);sd.add(mesh(geo(slide),'door_left_mesh'));root.add(sd);
@@ -292,4 +292,4 @@ export function build(){
   // markings
   const sg=new THREE.PlaneGeometry(.46,.46);for(const s of[1,-1]){root.add(drape(decal(text('52','#b9a24a'),.46,.40,256,3+s),S,s>0?-.35-.0:-.36,2.52,.46,.40,s));const d=decal(star,.46,.46,256,8+s),[x,c,t]=finAt(3.34);d.geometry=sg;d.name='marking';d.position.set(x-c*.36,3.335,s*(t*.5+.010));if(s<0)d.rotation.y=PI;root.add(d)}
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o},eye=node('eye',5.16,2.17,-.50),muzzle=node('muzzle',GUNS[1][0]+.88*cos(SWING),GUNS[1][1]+.02,GUNS[1][2]+.88*sin(SWING)),rappel=node('rappel',3.9,2.46,-.95);
-  return{root,body,glazing:glass,doors:[sd],moving,wheels:rolling,rappel,rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:3.908,speed:117.7,rest:.35},{node:main,name:'main_rotor',axis:'y',diameter:21.3,speed:-20.1,rest:.75}],eye,muzzle}}
+  return{root,skin:true,body,glazing:glass,doors:[sd],moving,wheels:rolling,rappel,rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:3.908,speed:117.7,rest:.35},{node:main,name:'main_rotor',axis:'y',diameter:21.3,speed:-20.1,rest:.75}],eye,muzzle}}

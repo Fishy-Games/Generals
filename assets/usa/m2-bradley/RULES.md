@@ -73,6 +73,16 @@ Built, and playable from the movement menu in the viewer.
 
 The exported `.json` lists every hinge, wheel, radius and track, and the point where troops step out.
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives, shoots and carries soldiers. A rocket tore one armour plate and three skirts off the right side, the tow cable hangs loose, the kit behind the turret is burnt | Proposed |
+| Destroyed | Burnt out where it stood. The hull is aluminium, which goes soft in a long fire, so the roof has sagged and the turret has sunk into it. The ramp hangs half open | Proposed |
+| The left track, when destroyed | Off its wheels, and two wheels are gone | Proposed |
+
 ## Still to do
 
 - Wheels that rise and fall over bumps

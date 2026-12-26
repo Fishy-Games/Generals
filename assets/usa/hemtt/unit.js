@@ -9,6 +9,7 @@ import * as K from '../../../core/base.js';
 export const meta={
   id:'hemtt',name:'HEMTT Supply Truck',faction:'usa',kind:'vehicle',
   what:'Supply truck',place:50,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size of the M977A4 in metres, with the mirrors swung in. Its height is 2.997
   size:{hull:10.389,width:2.438,overall:10.389},
   contact:[4.7,1.15],           // half length and half width of the shaded ground patch underneath
@@ -305,3 +306,5 @@ export function build(){
   {const p=FB(.5,.65,.0165),c=decal(chev,.20,.20,256,5);c.rotation.set(-0,PI/2,0,'YXZ');c.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(.10,1,0).normalize(),V(1,-.10,0).normalize()));c.position.set(...p);root.add(c)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(3.73,2.385,SEAT);muzzle.position.set(5.35,1.60,0);root.add(eye,muzzle);
   return{root,sheets:surfacesReady(),eye,muzzle,running,glazing:pane,moving,states:{Loaded:[],Empty:['load']},hold:{node:hold,size:[BX1-BX0-.10,2.25,1.35]}}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
