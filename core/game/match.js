@@ -2,6 +2,7 @@
 // browser, a test or another engine.
 // makeMatch() sets it up. step(m) moves it on by DT. order(m, side, {...}) is the only way in, for a player and the computer alike.
 // The same start and the same orders always give the same battle: chance comes from one seeded list of numbers.
+import { DARK, engineOff, hearDark, stalled, start } from './stealth.js';
 import { round } from './steer.js';
 import { spec, DT, ROAD, REVEAL, MONEY, QUICK } from './rules.js';
 import { lay, hear, run, done } from './base.js';
@@ -238,6 +239,7 @@ function obey(m, o) {
     hearRebuild(m, o) ||
     hearCrew(m, o) ||
     hearHouse(m, o) ||
+    hearDark(m, o) ||
     !o.ids
   )
     return;
@@ -257,6 +259,8 @@ function obey(m, o) {
     for (const u of us) give(m, u, { kind: o.kind === 'hold' ? 'hold' : 'idle' });
     return;
   }
+  // any other order starts the engine again
+  for (const u of us) start(m, u);
   if (o.kind === 'rearm') {
     for (const u of us) if (spec(u).plane) give(m, u, { kind: 'home' });
     const need = us.filter(u => spec(u).move !== 'air' && u.left.length && !full(u));
@@ -488,7 +492,7 @@ function shoot(m, u) {
     t = m.byId.get(u.target);
   for (let i = 0; i < u.cool.length; i++) u.cool[i] = max(0, u.cool[i] - DT);
   const want = t && alive(t) ? facing(t.x - u.x, t.z - u.z) : u.turn;
-  if (T.turret) u.aim = ease(u.aim, want, T.turret * DT);
+  if (T.turret) u.aim = ease(u.aim, want, T.turret * DT * (engineOff(u) ? DARK.turret : 1));
   else u.aim = u.turn;
   if (T.buggy && u.stance !== 'quiet') frontGun(m, u);
   // whoever is healing somebody can't shoot
@@ -642,6 +646,11 @@ function drive(m, u) {
     return;
   } // standing in a repair bay
   // a thrown track (tracks.js): it neither drives nor turns. A move through a door that has begun is finished
+  // the engine is off, or still starting (stealth.js)
+  if (stalled(m, u) && !u.legs?.length) {
+    u.speed = 0;
+    return;
+  }
   if (u.lamed && !u.legs?.length) {
     u.speed = 0;
     return;

@@ -304,6 +304,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **The sun creeps** 12 degrees round in half an hour on Dry River, so shadows shift too slowly to see. Nothing goes from day to night during a battle. The owner wants this kept small.
 - **Night is a choice made before the battle** ([issue 67](https://github.com/Fishy-Games/Generals/issues/67)). Decided by the owner (2026-12-26): it is set before the game starts and is the same for all players. It is part of the battle, like Quick: the one who makes a game with friends chooses it, a saved battle remembers it, and nobody can change it on the way. **Proposed:** challenges and the first battle are by day. It only changes the picture: everybody sees and shoots as far as by day. Moonlight, stars, floodlights on buildings, headlights, street lamps in the villages, a lamp at every cache and well. Fires and explosions light what stands near them. A lamp burns only where the player already sees the unit, so it gives nothing away.
 - **Night vision and thermal** ([issue 229](https://github.com/Fishy-Games/Generals/issues/229), first stage): M looks through night vision; Y looks through a thermal sight while a tank or attack helicopter is selected (which key and that rule are proposed, until there is first person in the battle). Only that player's picture changes. `core/map/river/vision.js` draws it; `core/game/heat-marks.js` says which engines and barrels are still hot. At night tracers are red for the Americans and green for the Russians.
+- **Running dark** ([issue 229](https://github.com/Fishy-Games/Generals/issues/229)): at night K switches a vehicle's lights off and on, O its engine. With lights off nothing shines out, and only its own side sees the dim dashboard glow. With the engine off a ground vehicle is silent, cannot drive, turns its turret slowly and, after 8 seconds, no longer shows to thermal sights. Any other order starts the engine, which takes 3 seconds (numbers proposed, `core/game/stealth.js`). Sight ranges are not changed yet.
 - **How the lamps work:** `core/map/river/night.js` draws them all from above into one small picture, and every surface looks up there how much light falls on it. So a hundred lamps cost one drawing. `core/game/lamps.js` says what shines. Houses in the way don't throw a shadow in lamp light.
 - **Haze** lies in the low land by the river.
 - **Ground pictures on Dry River:** a dry grass surface from Poly Haven takes the place of the scorched earth it never used. Two photographs from the air add what shows from the command view: scrapes in bases and towns, stones in the open. Phones get relief on the ground too. Plaster, brick and block walls are twice as sharp. All CC0. No ground was made with AI.
@@ -727,3 +728,14 @@ In the unit viewer since 2026-12-25. The owner asked for shooting, reloading and
 - **A match between two people must ignore test numbers.** Nothing enforces that yet, because there is no such match.
 - **Test fights** in the panel use the battle's own rules on an open field, so they leave out hills, roads and sight.
 - **Where a unit's `RULES.md` and `data.js` differ,** the battle uses `data.js`. The wiki shows both.
+
+## IR lasers, strobes and chem lites
+
+Stage 2 of night ops (#229). The owner decided that soldiers have IR lasers and chem lites, that there are IR strobes to tell your own side from the enemy, and that only night vision shows them. Places, sizes and timing are Proposed.
+
+- **`core/game/ir-marks.js` makes the list, `core/map/river/vision.js` draws it** in the night vision pass. By eye and in thermal there is nothing to see. Both files load with the first night battle.
+- **Only what the player can see is marked,** so a mark never gives away a hidden enemy.
+- **Lasers:** one from each soldier's rifle to the unit his squad has as target, while he stands or lies still.
+- **Strobes:** your own side only. One to a squad, on the leader's helmet, and one on each vehicle and aircraft. 0.25 seconds every 1.2.
+- **Chem lites:** every soldier of both sides, high on the back of the left shoulder.
+- **Not yet:** none on the models themselves, and none on soldiers who ride on or board a vehicle.

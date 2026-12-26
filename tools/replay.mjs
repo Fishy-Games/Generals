@@ -53,6 +53,8 @@ const SENT = [
   { kind: 'advance', ids: [2], x: 1, z: 2 },
   { kind: 'hold', ids: [2] },
   { kind: 'stance', ids: [2], stance: 'hold' },
+  { kind: 'lights', ids: [2], on: false },
+  { kind: 'engine', ids: [2], on: false },
   { kind: 'stop', ids: [2] },
   { kind: 'rearm', ids: [2] },
   { kind: 'unload', ids: [2] },

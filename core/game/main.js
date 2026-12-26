@@ -1,5 +1,6 @@
 // The game: the main menu over the live map, then a battle on it. It joins the match (numbers), the army and effects
 // (drawing) and the player's hands.
+import { engineOff, hasEngine, hasLights } from './stealth.js';
 import * as THREE from 'three';
 import { makeStage, reach, mix } from '../map/river/stage.js';
 import { shining } from './lamps.js';
@@ -964,6 +965,8 @@ function cards() {
     lamed +
     JSON.stringify(can) +
     moods +
+    // the night's lights and engine buttons
+    (stage?.night.on && live.map(u => (u.dark ? 'd' : '') + (engineOff(u) ? 'e' : '')).join()) +
     homes.map(u => u.id) +
     us.concat(homes).map(u => u.vet?.rank || 0) +
     (one?.size ?? '') +
@@ -1150,6 +1153,18 @@ function cards() {
     act('Patrol', 'Go to and fro between two points, or round more of them', 'patrol', 1);
     act('Circle', 'Go round an area', 'circle', 1);
     act('Guard', 'Guard a place, a building or a unit', 'guard', 1);
+  }
+  // at night a vehicle can hide: its lights off from eyes, its engine off from thermal sights (stealth.js)
+  if (stage?.night.on) {
+    const us = mine().map(i => match.byId.get(i));
+    if (us.some(hasLights))
+      act(us.some(u => hasLights(u) && !u.dark) ? 'Lights off' : 'Lights on', 'Run dark, or light up again', 'lights');
+    if (us.some(hasEngine))
+      act(
+        us.some(u => hasEngine(u) && !engineOff(u)) ? 'Engine off' : 'Start engine',
+        'With the engine off thermal sights soon lose it. It cannot drive until the engine has started again',
+        'engine',
+      );
   }
   if (moods.length)
     act(
@@ -2241,6 +2256,24 @@ const command = {
     shapes.toggle();
     cardKey = '';
   },
+  lights() {
+    const us = mine()
+      .map(i => match.byId.get(i))
+      .filter(hasLights);
+    if (!us.length || !stage.night.on) return;
+    const on = us.every(u => u.dark);
+    order(match, side, { kind: 'lights', ids: us.map(u => u.id), on });
+    tell(on ? 'Lights on' : 'Lights off');
+  },
+  engine() {
+    const us = mine()
+      .map(i => match.byId.get(i))
+      .filter(hasEngine);
+    if (!us.length || !stage.night.on) return;
+    const on = us.every(engineOff);
+    order(match, side, { kind: 'engine', ids: us.map(u => u.id), on });
+    tell(on ? 'Starting the engine' : 'Engine off');
+  },
   stance() {
     const us = mine()
       .map(i => match.byId.get(i))
@@ -2597,6 +2630,8 @@ function hands(cv) {
     else if (is('retreat')) command.retreat();
     else if (is('shape')) command.shape();
     else if (is('stance')) command.stance();
+    else if (is('lights')) command.lights();
+    else if (is('engine')) command.engine();
     else if (is('wiki')) sheet('wiki', about());
     else if (is('tuning')) sheet('tune', about());
     else if (is('nightVision')) sights('night');
@@ -2707,6 +2742,7 @@ function frame(dt) {
     const spots = marks?.(match, army) || [];
     if (v.mode) army.warm();
     v.spots(v.mode === 'thermal' ? spots : []);
+    if (v.mode === 'night' && glints) v.marks(glints(match, army, side));
   }
   stage.frame(dt, () => {
     {
@@ -2839,11 +2875,13 @@ const saves = makeSaves({
 // what is warm, and who has a thermal sight (heat-marks.js). Fetched with the first night battle
 let marks = null,
   thermal = () => false,
+  glints = null, // lasers, strobes and chem lites (ir-marks.js)
   fetching = null;
 const fetchHeat = () =>
   (fetching ||= import('./heat-marks.js').then(m => {
     thermal = m.thermal;
     marks = m.makeHeatMarks();
+    return import('./ir-marks.js').then(m => (glints = m.makeIrMarks()));
   }));
 function sights(mode) {
   const v = stage?.vision;
@@ -2901,7 +2939,7 @@ async function boot() {
   wallView = makeWallView({ scene: s.scene, low: LOW, ground });
   battery = makeBattery(s.scene, c => visible(match, c, fighting ? side : set.side));
   stage = s;
-  s.night.from(() => shining({ match, army, fx, low: LOW, eye: s.camera.position }));
+  s.night.from(() => shining({ match, army, fx, low: LOW, eye: s.camera.position, side: fighting ? side : set.side }));
   hands($('c'));
   parade();
   Object.assign(s.v, pose());

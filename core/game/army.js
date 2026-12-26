@@ -2,6 +2,7 @@
 // Each kind of unit is drawn as many copies of a few shapes: hull, turret and rotors for vehicles, and a set of frozen
 // running poses for soldiers.
 // Close to the camera, the real unit stands in for the nearest vehicle of each kind. A building going up rises inside its scaffolding.
+import { coldTo } from './stealth.js';
 import * as THREE from 'three';
 import { UNITS } from '../../assets/index.js';
 import { gearMeshes, gearParts } from './gear.js';
@@ -120,6 +121,8 @@ const MEN = [
 const TINT = new THREE.Color(),
   MARK = new THREE.Color('#ffffff'),
   BURNT = new THREE.Color('#1d1916'),
+  // a hair off white, too little to see: thermal sights read it as an engine that has gone cold (../map/river/vision.js)
+  COLD = new THREE.Color().setRGB(0.996, 1, 1),
   PLAN = new THREE.Color('#fff3d6'),
   WRONG = new THREE.Color('#a8483a');
 
@@ -1786,6 +1789,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
           if (u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))))
             stand(A, wx, wz, k.turn, 1.2, 0.35);
           else A.makeRotationY(k.turn).setPosition(wx, hi + (Math.abs(k.up2) > 0.02 ? k.up2 : 0) - 0.01, wz);
+          k.y = A.elements[13]; // where he stands, and whether flat, for what night vision shows (ir-marks.js)
+          k.low = !!(u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))));
           put(set[from + pose][lod], A, MARK);
         });
         continue;
@@ -1882,7 +1887,7 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
       if (T.men || !l.shown) continue;
       const on = alive(u),
         look = l.looks,
-        tint = on || look === 'Damaged' || look === 'Destroyed' ? MARK : BURNT;
+        tint = on && coldTo(match, u) ? COLD : on || look === 'Damaged' || look === 'Destroyed' ? MARK : BURNT;
       if (K.close === u) {
         const f = K.full;
         f.root.matrix.copy(l.m);
@@ -2062,7 +2067,9 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
         for (const n in K.looks) K.looks[n].forEach(p => p.levels.forEach(l => l.forEach(on)));
         K.men.forEach(k => k.poses.forEach(ls => ls.forEach(l => l.forEach(on))));
         K.tube?.poses?.forEach(ls => ls.forEach(l => l.forEach(on)));
-        K.full?.root.traverse(on);
+        // the one close to the camera is not a copy, so it is left out by hand when its engine is cold
+        const cold = K.close && coldTo(match, K.close);
+        K.full?.root.traverse(cold ? m => m.layers.disable(layer) : on);
       }
     },
     kinds,

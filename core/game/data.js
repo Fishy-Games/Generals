@@ -425,7 +425,7 @@ game:{
     hard:{name:"Hard",think:1,trucks:4,wells:3,snipers:1,centres:3,roam:3,docks:4,factories:3,army:90,first:300,gap:90,wait:6,send:[16,4],spare:0,scouts:2,strikes:true,note:"Builds fast, spreads over the map and sends big attacks"}}},
 // Mouse buttons are MouseLeft and so on. battle works today. The others are for first person, and are used once that is in the battle. units: where one unit differs from its kind
 keys:{
-  battle:{up:"w",down:"s",left:"a",right:"d",turnLeft:"q",turnRight:"e",zoomIn:"+",zoomOut:"-",army:" ",build:"b",turn:"r",attack:"f",hold:"h",stop:"x",rearm:"g",patrol:"p",circle:"c",guard:"v",load:"l",unload:"u",home:"j",retreat:"t",shape:"z",stance:"n",wiki:"i",tuning:"F2",nightVision:"m",thermal:"y"},
+  battle:{up:"w",down:"s",left:"a",right:"d",turnLeft:"q",turnRight:"e",zoomIn:"+",zoomOut:"-",army:" ",build:"b",turn:"r",attack:"f",hold:"h",stop:"x",rearm:"g",patrol:"p",circle:"c",guard:"v",load:"l",unload:"u",home:"j",retreat:"t",shape:"z",stance:"n",wiki:"i",tuning:"F2",nightVision:"m",thermal:"y",lights:"k",engine:"o"},
   infantry:{forward:"w",back:"s",left:"a",right:"d",fire:"MouseLeft",aim:"MouseRight",jump:" ",crouch:"c",prone:"z",reload:"r",weapon1:"1",weapon2:"2",weapon3:"3",use:"e",steady:"Shift"},
   vehicle:{forward:"w",back:"s",left:"a",right:"d",fire:"MouseLeft",aim:"MouseRight",weapon1:"1",weapon2:"2",weapon3:"3",weapon4:"4",unload:"e"},
   helicopter:{forward:"w",back:"s",left:"a",right:"d",fire:"MouseLeft",aim:"MouseRight",climb:" ",descend:"c",weapon1:"1",weapon2:"2",weapon3:"3",weapon4:"4",unload:"e",hook:"f"},

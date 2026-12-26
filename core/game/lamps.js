@@ -28,7 +28,7 @@ const STREET = [
   return lamp(X, height(X, Z) + up, Z, r, 5, c);
 });
 // far: metres from the camera beyond which small lamps are left out
-export function shining({ match, army, fx, low, eye }) {
+export function shining({ match, army, fx, low, eye, side }) {
   const out = [...STREET],
     far = low ? 420 : 800;
   for (const u of match.units) {
@@ -54,6 +54,11 @@ export function shining({ match, army, fx, low, eye }) {
             { dot: false },
           ]),
         );
+      continue;
+    }
+    // lights off (stealth.js): nothing shines out. Its own side still makes out the dim light of the dashboard inside
+    if (u.dark) {
+      if (u.side === side) out.push(at(a * 0.3, 0, 2.3, [1.8, 0.45, [0.35, 0.9, 0.55], { dot: false }]));
       continue;
     }
     if (T.house) {
