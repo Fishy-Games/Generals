@@ -97,6 +97,15 @@ Left and right parts end in `_left` and `_right`.
 
 `bomb_release` marks where bombs leave, `tail_gun_muzzle` where the tail guns fire. The exported `.json` lists every hinge with its axis, its limits in degrees, and how far it turns for each control.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| 500 kg bombs | A falling bomb made on a computer |
+| Tail guns | The 30 mm gun of a BMP-3 |
+
 ## Still to do
 
 - Flight, take-off and landing, bombs that fall
