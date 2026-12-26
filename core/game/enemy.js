@@ -78,7 +78,7 @@ export function makeEnemy(m, side, level = 'normal') {
     return best;
   };
   return function think() {
-    if (m.over || m.tick % 5) return;
+    if (m.over || m.challenge?.calm || m.tick % 5) return;
     // the attack groups of a challenge drive by themselves: challenges.js
     const mine = m.units.filter(u => u.side === side && alive(u) && !m.challenge?.raid.has(u.id)),
       army = mine.filter(

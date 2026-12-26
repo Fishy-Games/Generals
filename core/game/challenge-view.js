@@ -24,6 +24,7 @@ export function makeChallenges(box, start) {
   const draw = () => {
     const had = finished();
     box.innerHTML = Object.entries(CHALLENGES)
+      .filter(([, c]) => !c.lesson)
       .map(
         ([id, c]) =>
           `<button data-challenge="${id}"><b>${c.name}</b>${had.includes(id) ? '<em>Done</em>' : ''}<span>${c.note}. Enemy: ${LEVELS[c.level].name}</span></button>`,
@@ -43,5 +44,7 @@ export function ending(m, spoilt, watched) {
     tests = d.on && Object.keys(d.changes).some(path => !path.startsWith('keys/')),
     counts = !spoilt && !tests;
   if (met && counts && !watched) remember(id);
+  if (CHALLENGES[id].lesson)
+    return `${m.over.why || ''} ${met ? 'That is how every battle goes: build, collect, take oil, attack. Next, try a battle against Easy.' : 'Play again to try once more.'}`;
   return `${m.over.why || ''} Challenge ${met ? 'done' : 'not done'}.${met && !counts && !watched ? ' It is not marked in the menu, because test numbers or test tools were used.' : ''}`;
 }

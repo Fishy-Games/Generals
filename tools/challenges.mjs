@@ -26,7 +26,8 @@ export async function test() {
   const er = [],
     ok = (c, m) => c || er.push(m);
   retune({}, false);
-  ok(Object.keys(CHALLENGES).length === 3, 'there are not three challenges');
+  ok(Object.values(CHALLENGES).filter(c => !c.lesson).length === 3, 'there are not three challenges');
+  ok(Object.values(CHALLENGES).filter(c => c.lesson).length === 1, 'there is not one lesson');
   for (const c of Object.values(CHALLENGES)) ok(LEVELS[c.level], `${c.name}: no such strength`);
   ok(
     !/Math\.random|from '\.\.\/.*three|from 'three/.test(readFileSync('core/game/challenges.js', 'utf8')),

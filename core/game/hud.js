@@ -57,7 +57,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
   };
   // where every unit is on the screen now, for drawing and for picking: [{u, x, y, r}]
   let spots = [];
-  function draw(C, dt, { match, side, chosen, eyed, box, far, laying, spying, aiming, plan, toward }) {
+  function draw(C, dt, { match, side, chosen, eyed, box, far, laying, spying, aiming, plan, toward, mark }) {
     const w = innerWidth,
       h = innerHeight,
       r = Math.min(2, devicePixelRatio || 1);
@@ -71,6 +71,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     places = [];
     if (!match) return;
     grounds(C, match, side, chosen, laying, spying, aiming);
+    if (mark) lead(C, ...mark, w, h);
     // the cache or well whose panel is open
     const o = match.sites[eyed?.site];
     if (o) wide(C, o.x, o.z, 13, '#ffe3b0', 2);
@@ -632,6 +633,47 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     return [text, q[0], q[1] + 34, 16, far.length ? '#ffb3a3' : '#ffe3b0'];
   }
   // what lies on the ground: caches, wells, meeting points, and the plan of a building about to go up
+  // the lesson points at a place: a ring on the ground and an arrow above it. Out of view, an arrow at the edge shows the way
+  function lead(C, x, z, w, h) {
+    const y = ground(x, z),
+      q = screen(C, x, y + 9, z),
+      beat = Math.sin(performance.now() / 260) * 5,
+      arrow = (X, Y, a) => {
+        g.save();
+        g.translate(X, Y);
+        g.rotate(a);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(-15, -20);
+        g.lineTo(-5.5, -20);
+        g.lineTo(-5.5, -38);
+        g.lineTo(5.5, -38);
+        g.lineTo(5.5, -20);
+        g.lineTo(15, -20);
+        g.closePath();
+        g.fillStyle = '#ffe3b0';
+        g.strokeStyle = '#17130e';
+        g.lineWidth = 3;
+        g.stroke();
+        g.fill();
+        g.restore();
+      };
+    // the words at the top would cover it
+    if (q && q[0] > 20 && q[0] < w - 20 && q[1] > Math.min(190, h * 0.25) && q[1] < h - 20) {
+      wide(C, x, z, 13, '#ffe3b0', 3);
+      return arrow(q[0], q[1] - 6 + beat, 0);
+    }
+    // the way there over the ground, as the camera looks: also right when the place is behind it
+    const e = C.matrixWorld.elements,
+      f = Math.hypot(e[8], e[10]) || 1,
+      dx = x - e[12],
+      dz = z - e[14],
+      along = (dx * -e[8] + dz * -e[10]) / f,
+      across = (dx * -e[10] + dz * e[8]) / -f,
+      a = Math.atan2(across, along),
+      R = Math.min(w, h) * 0.24 + beat;
+    arrow(w / 2 + Math.sin(a) * R, h * 0.42 - Math.cos(a) * R, a + Math.PI);
+  }
   function grounds(C, match, side, chosen, laying, spying, aiming) {
     const R = ranges(match, side, laying);
     R.forEach((c, i) =>
@@ -860,7 +902,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
   fog.width = fog.height = M;
   const fg = fog.getContext('2d');
   let next = 0;
-  function small(C, dt, { match, side, chosen, corners, laying }) {
+  function small(C, dt, { match, side, chosen, corners, laying, mark }) {
     for (const p of pings) p.t += dt;
     while (pings.length && pings[0].t > 3) pings.shift();
     if ((next -= dt) > 0) return;
@@ -960,6 +1002,13 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         mg.restore();
       } else mg.arc(x, z, s, 0, 7);
       mg.fill();
+      mg.stroke();
+    }
+    if (mark) {
+      mg.beginPath();
+      mg.arc(on(mark[0]), on(mark[1]), 6 + Math.sin(performance.now() / 260) * 2, 0, 7);
+      mg.lineWidth = 2.5;
+      mg.strokeStyle = '#ffe3b0';
       mg.stroke();
     }
     for (const p of pings) {
