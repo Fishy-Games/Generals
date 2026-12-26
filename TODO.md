@@ -57,8 +57,8 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 13 | Repair bay | Repairs vehicles | Open bay or gantry a tank can drive into, crane, tool racks, welding gear, spare tracks and wheels | Decided | **Done** |
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
-| 16 | Research centre | Better armour for vehicles, soldiers and aircraft, in three levels each. Fence levels wait until engineers can build fences | USA: a gas gun and a target tank. Russia: a steel sphere for test blasts (Proposed) | Decided | **Done** |
-| 17 | Anti-tank post | Two missiles behind a wall. Stops tanks | USA: TOW. Russia: Kornet (Proposed). Mount turns and tips, spare missiles, space for the gunner. Comes with a missile team | Decided | **Waiting for approval** |
+| 16 | Research centre | Better armour for vehicles, soldiers and aircraft, in three levels each. The fence levels do nothing in the battle yet | USA: a gas gun and a target tank. Russia: a steel sphere for test blasts (Proposed) | Decided | **Done** |
+| 17 | Anti-tank post | Two missiles behind a wall. Stops tanks | USA: TOW. Russia: Kornet (Proposed). Mount turns and tips, spare missiles, space for the gunner. Comes with a missile team | Decided | **Done** |
 
 All buildings are built. The next job for them is the battle: see [the issues](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Abattle).
 
@@ -109,6 +109,7 @@ Copy the way `assets/usa/usa-command-centre` and `assets/russia/russia-command-c
 
 - Real published sizes, within 3%, and at least two full source addresses. Say where sources disagree.
 - Colours come from `core/parts.js`: USA ground vehicles `PAINT.usa`, USA helicopters `PAINT.usaAir` (black), USA jets `PAINT.usaJet` (grey), Russia `PAINT.russia`.
+- **Surface:** the Abrams shows it: `coatMat` from `core/coat.js`, and `Surfaced` from `core/surface.js` in place of `Builder`. Mark canvas with `on(…, CANVAS)`. The other vehicles and aircraft still have plain paint: see [the job](https://github.com/Fishy-Games/Generals/issues/160).
 - **Wheels and tracks:** `RunningGear` in `core/running.js`. All wheels share one shape. Front axles take `{steer: degrees}`. Leave the tracks out for a wheeled vehicle.
 - **Troop carriers** set `meta.carries`, return `exit` (where soldiers step out) and have doors that open, with real seats inside. Copy the Bradley.
 - **Unarmed vehicles** still return `eye` at the driver's seat, and `muzzle` just ahead of it, facing +x.
@@ -128,7 +129,11 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `kit.js`, `research.js` | Weapons that have to be bought, the research centre |
 | `ballistics.js` | Shots in the air: how far they get, what they hit |
 | `heat.js` | Engine flame, hot air, vapour and flares |
-| `duty.js` | Patrol, circle and guard |
+| `duty.js`, `stance.js` | Patrol, circle and guard, and what a unit does by itself |
+| `queue.js`, `formation.js` | Orders that wait for their turn, and who stands where in a group |
+| `heal.js`, `field.js` | Medics and hospitals, and engineers who repair vehicles |
+| `walls.js`, `arcs.js` | Walls, gates, sandbags and tank traps, and the ground a building can shoot at |
+| `loading.js` | How much of the map is in, for the bar in the menu |
 | `cabin.js` | Soldiers getting in and out of vehicles |
 | `crews.js` | Ranked crews that get out of a lost vehicle and take over another |
 | `planes.js` | Planes and their airfields |
