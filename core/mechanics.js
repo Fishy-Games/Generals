@@ -115,22 +115,23 @@ export class Crew{
     const floor=(x,z)=>this.floor(x,z);this.fuel=new Hose(this.o,.019,floor);this.cable=new Hose(this.o,.0125,floor);this.group.add(this.fuel.m,this.cable.m);if(light)steady(this.o.mat);this.f=f}
   // a vehicle has stopped. skin(x,y): z of the vehicle's side there, or null. L: its length. engine: 1 when that is at the end nearest the door
   // The one who has furthest to go leaves first and nobody has to pass another
-  // left: seconds until the vehicle is ready. When that is too short for all three, only the first one goes, to the near end.
-  // quick: a short job. One man comes out while the vehicle is still driving in, waits beside the lane, and steps up when it stops.
-  // He may stay until the end, because nobody who walks along the side of the lane is ever in the vehicle's way
-  begin(skin,L,engine=1,left=99,quick=false){const{plan,o}=this,[cx,lz,wz]=plan.lane,far=this.men[0],mid=this.men[1],near=this.men[2];
+  // left: seconds until the vehicle is ready.
+  // quick: a short job. All three come out while the vehicle is still driving in, wait beside the lane, and step up when it stops.
+  // They may stay until the end, because nobody who walks along the side of the lane is ever in the vehicle's way
+  // wide: half the vehicle's width. A light buggy is an open frame: he works from beside it and never stands in it
+  begin(skin,L,engine=1,left=99,quick=false,wide=0){const{plan,o}=this,[cx,lz,wz]=plan.lane,far=this.men[0],mid=this.men[1],near=this.men[2];
     [far.role,near.role]=engine>0?['wrench','weld']:['weld','wrench'];this.gear();
     const send=(m,k)=>{const[tx,ty,tz]=o.tips[m.role];let best=null;
       // facing the vehicle he looks along -z, so his own right is +x
       // Where the side is hollow, as under the end of a track guard, he moves along until it is not
       const side=max(...[-.6,0,.6].flatMap(d=>[.9,1.25].map(y=>skin(cx+k*L+d,this.f+y)??-9)));for(const d of[0,.15,-.15,.3,-.3,-.5,-.7,-.9]){const x=cx+k*L+d,z=skin(x,this.f+ty);if(z!==null&&(!best||z>best[1]+.06))best=[x,z];if(best&&best[1]>side-.22)break}
-      best??=[cx+k*L,lz+1.4];m.goal=[best[0]-tz,best[1]+tx];m.contact=[best[0],this.f+ty,best[1]];
+      best??=[cx+k*L,lz+1.4];best[1]=max(best[1],lz+wide+.32-tx);m.goal=[best[0]-tz,best[1]+tx];m.contact=[best[0],this.f+ty,best[1]];
       const walk=[...plan.out,...m===mid?[]:[[m.goal[0]+.9,wz]]];m.stops=[];
       if(m===mid){const a=round([m.at,...plan.out,[plan.pump.stand[0]+.9,wz],plan.pump.stand]);m.P=[...a,...round([plan.pump.stand,[(plan.pump.stand[0]+m.goal[0])/2,wz],m.goal]).slice(1)];m.S=measure(m.P);m.stops=[m.S[a.length-1]]}
       else{m.P=round([m.at,...walk,m.goal]);m.S=measure(m.P)}
       m.all=m.S.at(-1);const c=plan.out[plan.clear];let q=0,d=1e9;m.P.forEach((p,i)=>{const e=hypot(p[0]-c[0],p[1]-c[1]);if(e<d-1e-6){d=e;q=i}});m.home=(m.all-m.S[q])/PACE+(m===mid?1.6:m===far?1.8:.2);m.need=m.all/PACE+m.home+3+(m===mid?1.6:0);
       let e=1e9;m.hold=0;m.P.forEach((p,i)=>{const g=hypot(p[0]-m.goal[0]-.9,p[1]-wz);if(g<e){e=g;m.hold=m.S[i]}})};
-    send(far,-.28);send(mid,.06);send(near,.35);this.quick=false;if(quick||left<max(far.need,mid.need)+3){send(far,.35);mid.need=near.need=Infinity;if(quick||left<far.need+1){this.quick=true;far.need=0}}this.set=true}
+    send(far,-.28);send(mid,.06);send(near,.35);this.quick=quick||left<max(far.need,mid.need,near.need)+3;if(this.quick)far.need=mid.need=near.need=0;this.set=true}
   gear(){for(const m of this.men){const lid=m.role==='weld';m.tool.geometry=(this.light?this.o.light[max(0,this.level)].tools:this.o.tools)[m.role]}
     const w=this.men.find(m=>m.role==='weld'),g=this.men.find(m=>m.lid);if(w!==g){w.u.root.getObjectByName('Head').add(g.lid);w.lid=g.lid;w.up=1;g.lid=null}}
   // everybody inside, or at work already
@@ -157,7 +158,7 @@ export class Crew{
       const p=this.point(m,m.s),ready=busy&&abs(wrap(PI/2-m.turn))<.12;u.root.position.set(p[0],this.floor(...p),p[1]);u.root.rotation.y=m.turn;m.tool.visible=m.got;
       this.play(m,m.v>.08?m.got?'stroll':'walk_free':ready&&m.go?m.role:m.got?'idle':'rest',dt,m.v>.08?max(.35,m.v/CLIPS.stroll.speed):1);m.works=ready&&m.go?(m.works||0)+dt:0;
       if(m.lid){m.up+=max(-dt*2.2,min(dt*2.2,(m.works>.1?0:1)-m.up));m.lid.rotation.z=1.25*m.up;
-        const c=m.cur?.time??0;if(m.works>.9&&c<6.3)this.sparks=m}}
+        const c=m.cur?.time??0;if(m.works>.45&&c<6.3)this.sparks=m}}
     this.hoses(show&&doors>.12);this.shown=show;return show}
   floor(x,z){const q=this.plan.sill;if(!q||z<q.z)return this.f;const t=max(0,min(1,(q.x+.28-x)/.42));return this.f+q.up*t*t*(3-2*t)}
   // nobody walks into the man in front of him: the first one out is the last one home
@@ -185,13 +186,23 @@ const ray=new THREE.Raycaster(),From=V(),To=V(),Dir=V();
 export const feel=(meshes,base,from)=>(x,y)=>{From.set(x,y,from).applyMatrix4(base);To.set(x,y,from-6).applyMatrix4(base);ray.set(From,Dir.copy(To).sub(From).normalize());ray.far=6;const h=ray.intersectObjects(meshes,true)[0];return h?from-h.distance:null};
 
 export {mesh,shade}; // for the crews of other buildings
+// the unit viewer has no smoke or fire of its own, so its welding sparks are plain bright points that fly off and fall. The battle uses core/game/effects.js
+class Sparks{constructor(n=150){this.n=n;this.i=0;this.k=0;this.p=new Float32Array(n*3).fill(-99);this.c=new Float32Array(n*3);this.v=Array.from({length:n},()=>[0,0,0,0,1]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p,3));g.setAttribute('color',new THREE.BufferAttribute(this.c,3));
+    const glow=(size,map)=>new THREE.PointsMaterial({size,map,vertexColors:true,transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}),d=new Uint8Array(32*32*4);for(let i=0;i<1024;i++){const r=hypot(i%32-15.5,(i>>5)-15.5)/15.5,a=max(0,1-r)**2*255;d.set([a,a,a,255],i*4)}const t=new THREE.DataTexture(d,32,32);t.magFilter=THREE.LinearFilter;t.needsUpdate=true;
+    this.m=new THREE.Points(g,glow(.13,t));const f=new THREE.BufferGeometry();f.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3),3));f.setAttribute('color',new THREE.BufferAttribute(new Float32Array(3).fill(1),3));this.arc=new THREE.Points(f,glow(1.3,t));this.arc.visible=false;this.m.add(this.arc);this.m.frustumCulled=this.arc.frustumCulled=false;this.live=false}
+  r(a,b){const s=sin(++this.k*127.1)*43758.5453;return a+(b-a)*(s-Math.floor(s))}
+  // at: where the torch burns, or null. floor: the sparks end there
+  update(dt,at,floor){const{p,c,v,n}=this;this.arc.visible=!!at;if(at&&dt){this.arc.geometry.attributes.position.setXYZ(0,at.x+.05,at.y+.05,at.z+.12).needsUpdate=true;const k=this.r(.5,1.6);this.arc.geometry.attributes.color.setXYZ(0,1.6*k,2.1*k,3.2*k).needsUpdate=true;
+      for(let j=max(1,Math.round(dt*170));j--;){const i=this.i=(this.i+1)%n;p.set([at.x,at.y,at.z],i*3);v[i]=[this.r(-2,2),this.r(.4,3.8),this.r(.2,2.2),0,this.r(.3,.85)]}}
+    this.live=!!at;for(let i=0;i<n;i++){const q=v[i];q[3]+=dt;const l=1-q[3]/q[4];if(l<=0||p[i*3+1]<floor){c.fill(0,i*3,i*3+3);continue}this.live=true;q[1]-=9.8*dt;for(let a=0;a<3;a++)p[i*3+a]+=q[a]*dt;c.set([5*l,2.6*l*l,.8*l*l*l],i*3)}
+    this.m.geometry.attributes.position.needsUpdate=this.m.geometry.attributes.color.needsUpdate=true;return this.live}}
 
 // the unit viewer: when the bay is told to repair, the side's own tank drives in, the mechanics come out, and it leaves at the back when they are inside
-export async function visit(tk,meta){const{UNITS}=await import('../assets/index.js'),{roll}=await import('./running.js'),U=await UNITS[meta.faction==='usa'?'m1a2-abrams':'t-90m'](),v=U.build(),c=new Crew(tk.crew,meta.faction),[cx,lz]=tk.crew.lane,far=15;let x=far,sp=0,ran=0,stood=false;
-  tk.root.add(v.root,c.group);v.root.rotation.y=PI;v.root.position.set(cx+x,tk.crew.floor,lz);v.root.visible=false;
+export async function visit(tk,meta){const{UNITS}=await import('../assets/index.js'),{roll}=await import('./running.js'),U=await UNITS[meta.faction==='usa'?'m1a2-abrams':'t-90m'](),v=U.build(),c=new Crew(tk.crew,meta.faction),[cx,lz]=tk.crew.lane,far=15,fly=new Sparks(),tip=V();let x=far,sp=0,ran=0,stood=false;
+  tk.root.add(v.root,c.group,fly.m);v.root.rotation.y=PI;v.root.position.set(cx+x,tk.crew.floor,lz);v.root.visible=false;
   const set=()=>{v.root.position.x=cx+x;v.root.visible=x<far&&x>-far;v.root.updateMatrixWorld(true)};
   // on: 'Repairing' is chosen. doors: how far they are open. Returns true while something moves
   return{crew:c,get out(){return c.out||abs(x)<far},step(dt,on,doors){const to=on||c.out?0:-far;if(x<=-far&&on)x=far;const gap=to-x,go=x<far||on;
       if(go&&abs(gap)>.01&&!(x>=far&&!on)){sp=min(sp+2*dt,4,sqrt(2.4*abs(gap))+.05);const d=min(abs(gap),sp*dt);x-=d;ran+=d;roll(v.running,ran,ran);stood=false}else sp=0;set();
-      const here=on&&abs(x)<.01;if(here&&!stood){stood=true;c.begin(feel([v.root],tk.root.matrixWorld,lz+3.2),U.meta.size.hull)}
-      return c.update(dt,{on:here,doors})||sp>0}}}
+      const here=on&&abs(x)<.01;if(here&&!stood){stood=true;c.begin(feel([v.root],tk.root.matrixWorld,lz+3.2),U.meta.size.hull,1,99,false,U.meta.size.width/2)}
+      const busy=c.update(dt,{on:here,doors});if(c.sparks)c.sparks.u.root.updateMatrixWorld(true);const torch=c.spark(tip);return fly.update(dt,torch&&tk.root.worldToLocal(torch),tk.crew.floor)||busy||sp>0}}}

@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the searchlight turns and the cab door opens. It doesn't warn of attacks, hold soldiers or take damage yet.
+**Status:** the model is waiting for approval. In the battle it warns of enemies, and a squad can go up, where 2 of its men shoot. The other men do not wait at the foot: the whole squad goes in. The warning has no sound yet. It finds a hidden sniper within 10 m, like every unit: the 40 m below are not built yet.
 
 ## Building
 
@@ -38,7 +38,7 @@ Both towers have the same health, price, time and sight, so neither side is ahea
 |---|---|---|
 | Room | The platform has space for 2 soldiers | Decided |
 | Who | A sniper team, or 2 men from another squad while the rest wait at the foot | Proposed |
-| What they gain | They see and shoot a quarter further | Proposed |
+| What they gain | They see and shoot a quarter further: a rifle squad sees 400 m and shoots 188 m from the top | Proposed |
 | Guns of its own | None. An empty tower can't shoot | Decided |
 | Way up | Two flights of steel stairs, turning on a landing half way. It takes 8 seconds | Proposed |
 
@@ -62,7 +62,6 @@ The exported `.json` lists the hinge, the searchlight and the point in front of 
 
 ## Still to do
 
-- The warning itself, with its sound
-- Soldiers going up and standing in the cab
+- The sound of the warning
 - Light from the searchlight at night
 - Damaged, destroyed and half-built versions

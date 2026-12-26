@@ -48,10 +48,12 @@ The owner's idea (2026-12-25): "if a tank goes to the repair building some mecha
 | How many | Three for each bay | Proposed |
 | Where they wait | Inside the brick workshop. The doors open as a vehicle drives in, and they walk out when it stops | Proposed |
 | Work | One loosens wheel nuts or track bolts on his knees, one welds at the side where the engine is, one fetches the fuel hose from the pump and holds it on the vehicle | Proposed |
+| Sparks | Welding throws bright sparks, in the viewer and in the battle. They are drawn bigger from further away, so they can be seen from the command view | Proposed |
 | Pace | 1.7 metres a second. They take about 8 seconds to get there | Proposed |
 | Going home | They stop in time and are back at the workshop before the vehicle drives off | Proposed |
 | Short repairs | Somebody always comes out, however short the repair | Decided |
-| How | Under about 22 seconds one man comes. He walks out while the vehicle is still driving in, waits beside it, and steps up when it stops | Proposed |
+| Who comes | All three, for every repair | Proposed |
+| How | For a repair under about 24 seconds all three walk out while the vehicle is still driving in, wait beside it, and step up when it stops | Proposed |
 | In the match | Nothing. Repairs take as long and cost as much as without them. They can't be selected, ordered or shot, and are not units | Proposed |
 | From far away | Within 60 metres in detail, to 140 metres very simply, beyond that not at all | Proposed |
 
