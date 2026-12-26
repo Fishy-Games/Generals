@@ -4,8 +4,9 @@
 import { TYPES, SPECS, spec, MONEY, DT } from './rules.js';
 import { alive, give, best } from './match.js';
 import { at, edge, done, doorway, roadway, dockside } from './base.js';
+import { sin, cos, atan2, hypot } from '../exact.js';
 
-const { PI, hypot, cos, sin, abs, min, max, atan2, round } = Math;
+const { PI, abs, min, max, round } = Math;
 export const WALLS = 40; // the most wall, gate and sandbag pieces a side can have standing. Proposed
 export const FIELDS = 6; // the same for tank trap fields. Proposed
 export const NEAR = 60; // metres from one of your own buildings in which you can build them. Proposed

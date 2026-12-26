@@ -1,6 +1,7 @@
 // Finds routes across a map of open and closed squares. No drawing here.
 // open: {vehicle, soldier}, one byte for each square. barred(ax,az,bx,bz,r): true if a wall or fence is in the way
 // solid(who,x,z): true inside a house, or too close to one. It is finer than the squares
+import { sin, cos, hypot } from '../exact.js';
 export function makeNav({ size, step, open, road, barred, room, solid = () => false }) {
   const N = Math.round(size / step),
     H = size / 2,
@@ -77,8 +78,8 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
   const shutBy = new Map(),
     taken = new Uint8Array(all),
     block = (x, z, l, w, turn, id) => {
-      const c = Math.cos(turn),
-        s = Math.sin(turn),
+      const c = cos(turn),
+        s = sin(turn),
         ks = new Set();
       for (let a = -l / 2; a <= l / 2; a += 1)
         for (let b = -w / 2; b <= w / 2; b += 1) ks.add(at(x + a * c + b * s, z - a * s + b * c));
@@ -120,7 +121,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
             continue;
           const k = j * N + i;
           if (!g[k] || (want && L[k] !== want) || (out && many[side][who][L[k]] < POCKET) || (ok && !ok(k))) continue;
-          const d = Math.hypot(X(k) - x, Z(k) - z);
+          const d = hypot(X(k) - x, Z(k) - z);
           if (d < bd) {
             bd = d;
             best = k;
@@ -146,7 +147,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
   const fenced = (who, side, ax, az, bx, bz, r) =>
     barred(ax, az, bx, bz, r) || (fence !== null && fence.hit(who, side, ax, az, bx, bz, r));
   function clear(who, ax, az, bx, bz, side = 0) {
-    const d = Math.hypot(bx - ax, bz - az),
+    const d = hypot(bx - ax, bz - az),
       n = Math.ceil(d / 2.2),
       g = grid[who];
     for (let i = 0; i <= n; i++) {
@@ -182,7 +183,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
         for (let i = ci - 2; i <= ci + 2; i++) {
           if (i < 1 || j < 1 || i >= N - 1 || j >= N - 1) continue;
           const k = j * N + i,
-            d = Math.hypot(X(k) - ax, Z(k) - az);
+            d = hypot(X(k) - ax, Z(k) - az);
           if (d < bd && grid[who][k] && !fenced(who, side, ax, az, X(k), Z(k), 0.05) && !solid(who, X(k), Z(k))) {
             bd = d;
             s = k;
@@ -194,8 +195,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
     const ex = free(who, bx, bz) && at(bx, bz) === e && !solid(who, bx, bz) ? bx : X(e),
       ez = ex === bx ? bz : Z(e);
     looked = 0;
-    if (clear(who, ax, az, ex, ez, side) && Math.hypot(ex - ax, ez - az) < 60)
-      return gates(who, side, ax, az, [[ex, ez]]);
+    if (clear(who, ax, az, ex, ez, side) && hypot(ex - ax, ez - az) < 60) return gates(who, side, ax, az, [[ex, ez]]);
     const g = grid[who],
       car = who === 'vehicle',
       ei = e % N,

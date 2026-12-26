@@ -3,11 +3,12 @@
 import { spec, SPECS } from './rules.js';
 import { has, full } from './ammo.js';
 import { lacks } from './base.js';
+import { hypot } from '../exact.js';
 
 const EARLY = 600, // seconds into the battle after which it buys no more (Proposed)
   SHY = 300, // how close an armed vehicle or anti-tank team may come before a scout drives off (Proposed)
   WIDE = 450; // how far to one side of the middle its way in goes (Proposed)
-const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const far = (a, b) => hypot(a.x - b.x, a.z - b.z);
 
 export function makeScouting(m, side, L, give, spot, there) {
   let bought = 0;
@@ -25,7 +26,7 @@ export function makeScouting(m, side, L, give, spot, there) {
   const wing = s => {
     const x = there.x - spot.x,
       z = there.z - spot.z,
-      k = (s * WIDE) / Math.hypot(x, z),
+      k = (s * WIDE) / hypot(x, z),
       on = v => Math.max(-900, Math.min(900, v));
     return { x: on((spot.x + there.x) / 2 - z * k), z: on((spot.z + there.z) / 2 + x * k) };
   };

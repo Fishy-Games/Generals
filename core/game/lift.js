@@ -8,7 +8,8 @@ import { edge } from './base.js';
 import { doors, riders, DOOR } from './cabin.js';
 import { CLIMB } from './ammo.js';
 import { LOW } from './zones.js';
-const { hypot, max, min, cos, sin, ceil, PI } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { max, min, ceil, PI } = Math;
 // all Proposed
 const ROOM = [9, 11]; // metres of open ground each side of its middle. The Mi-8's rotor is the wider one
 const RISE = 1.2; // metres the ground may rise and fall under it

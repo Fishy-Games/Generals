@@ -7,6 +7,7 @@ import { spawn, give, alive } from './match.js';
 import { done } from './base.js';
 import { on, evict, BIG } from './planes.js';
 import { FIGHTER, HALL, hangarZ } from '../base-airfield.js';
+import { hypot } from '../exact.js';
 // the runway is cratered below this share of the airfield's health, and open again from the other one. Proposed
 export const CRATERED = 0.25,
   MENDED = 0.5;
@@ -49,6 +50,7 @@ export function sheds(m) {
       }
       // whoever has found the airfield has found its hangars
       u.seen[1 - h.side] = Math.max(u.seen[1 - h.side], h.seen[1 - h.side]);
+      u.eyes[1 - h.side] = Math.max(u.eyes[1 - h.side], h.eyes[1 - h.side]);
       const ruin = ((h.ruin || 0) >> s) & 1;
       if (!alive(u) && !ruin) {
         h.ruin = (h.ruin || 0) | (1 << s);
@@ -67,7 +69,7 @@ export function hearRebuild(m, o) {
     all = m.units.filter(e => e.side === o.side && e.type === 'engineer' && alive(e) && !e.in),
     named = all.filter(e => o.ids?.includes(e.id)),
     free = all.filter(e => e.order.kind === 'idle'),
-    near = (a, b) => Math.hypot(a.x - u.x, a.z - u.z) - Math.hypot(b.x - u.x, b.z - u.z) || a.id - b.id,
+    near = (a, b) => hypot(a.x - u.x, a.z - u.z) - hypot(b.x - u.x, b.z - u.z) || a.id - b.id,
     team = named.length ? named : (free.length ? free : all).sort(near).slice(0, 1),
     cost = rebuildPrice(h, o.slot),
     S = m.sides[o.side];

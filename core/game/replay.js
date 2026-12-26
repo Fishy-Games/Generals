@@ -1,7 +1,8 @@
 // Saves a battle as its starting number and the orders, and plays it again. No drawing here: main.js, tools/replay.mjs
 // and the test use it.
 // A battle runs in fixed steps from orders alone, so only a person's orders are kept: the computer player gives the same
-// orders again by itself. A file also says which game and which numbers made it, and holds a short mark of the battle
+// orders again by itself. A battle between people keeps the orders of both sides (format 2). A file also says which
+// game and which numbers made it, and holds a short mark of the battle
 // every 10 seconds, so it is never played back wrong in silence
 import { LEVELS, DT, LIMIT, retune } from './rules.js';
 import { DATA } from './data.js';
@@ -39,7 +40,7 @@ export const parts = async () => {
   return found;
 };
 let game;
-const version = () =>
+export const version = () =>
   (game ||= parts().then(
     found => hash([...found.values()].sort().join()),
     () => {
@@ -57,8 +58,10 @@ const read = async url => {
 // read as the page loads, while the files are still the ones that are running
 if (globalThis.document) version().catch(() => {});
 
-// keeps the orders of the person on `side` from the first step on. Call step() before each step of the match
-export function record(m, { seed, side, level }) {
+// keeps the orders of the person on `side` from the first step on. Call step() before each step of the match.
+// both: people play against each other, so it keeps the orders of both sides, as they stand in m.inbox when step() is
+// called: put them there first. m.tape is left to whoever sends the orders
+export function record(m, { seed, side, level, both = false }) {
   const orders = [],
     marks = [],
     quick = LIMIT > 0, // a Quick battle has numbers of its own, so it is played back as one
@@ -66,18 +69,26 @@ export function record(m, { seed, side, level }) {
   let spoilt = '',
     last = null;
   version().catch(() => {}); // if it couldn't be read before. save() says if it still can't
-  m.tape = (by, o) => {
-    if (by !== side || m.over) return m.inbox.push({ ...o, side: by });
-    // what is played back is exactly what was played: both get the same copy
-    const copy = JSON.parse(JSON.stringify(o));
-    orders.push([m.tick, copy]);
-    m.inbox.push({ ...copy, side: by });
-  };
+  // what is played back is exactly what was played: both get the same copy
+  const same = o => JSON.parse(JSON.stringify(o));
+  if (!both)
+    m.tape = (by, o) => {
+      if (by !== side || m.over) return m.inbox.push({ ...o, side: by });
+      const copy = same(o);
+      orders.push([m.tick, copy]);
+      m.inbox.push({ ...copy, side: by });
+    };
   const now = () => ({ ticks: m.tick, end: mark(m) });
   return {
     step() {
       if (m.over) last ||= now();
       else if (m.tick && m.tick % EVERY === 0) marks.push(mark(m));
+      if (both && !m.over)
+        m.inbox.forEach(({ side: by, ...o }, i) => {
+          const copy = same(o);
+          orders.push([m.tick, by, copy]);
+          m.inbox[i] = { ...copy, side: by };
+        });
       return '';
     },
     spoil(why) {
@@ -89,7 +100,8 @@ export function record(m, { seed, side, level }) {
     // the file, as words
     async save() {
       if (spoilt) throw new Error(spoilt);
-      const file = { battle: 'generals', format: 1, numbers: made, seed, side, level, quick, ...(last || now()) };
+      const who = both ? { format: 2, numbers: made, seed, side } : { format: 1, numbers: made, seed, side, level },
+        file = { battle: 'generals', ...who, quick, ...(last || now()) };
       Object.assign(file, { marks: marks.slice(), orders: orders.slice() });
       const text = JSON.stringify({ ...file, game: await version() });
       // never hand out a file that load() would refuse
@@ -106,13 +118,14 @@ export function watch(m, file) {
   let next = 0,
     // "Watch again" comes here too, and the numbers may have changed since the file was opened
     stop = numbers() === file.numbers ? '' : OTHER;
-  // the person's orders come from the file, and nobody else can give any for that side
+  const both = file.format === 2;
+  // the people's orders come from the file, and nobody else can give any for their sides
   m.tape = (by, o) => {
-    if (by !== file.side) m.inbox.push({ ...o, side: by });
+    if (!both && by !== file.side) m.inbox.push({ ...o, side: by });
   };
   const lost = () => {
     const s = Math.floor(m.tick * DT);
-    return `The replay went out of step at ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, so it stops here. Another browser, or a new version of this one, can do sums a little differently.`;
+    return `The replay went out of step at ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, so it stops here. That is a fault in the game: please report it.`;
   };
   return {
     step() {
@@ -122,8 +135,10 @@ export function watch(m, file) {
       if (m.tick === file.ticks && mark(m) !== file.end) return (stop = lost());
       // once someone has won, the battle runs on for the end screen, as it did when it was played
       if (m.tick >= file.ticks && !m.over) return (stop = 'The saved battle ends here.');
-      while (next < file.orders.length && file.orders[next][0] <= m.tick)
-        m.inbox.push({ ...structuredClone(file.orders[next++][1]), side: file.side });
+      while (next < file.orders.length && file.orders[next][0] <= m.tick) {
+        const entry = file.orders[next++];
+        m.inbox.push({ ...structuredClone(entry.at(-1)), side: both ? entry[1] : file.side });
+      }
       return '';
     },
     tuned() {
@@ -137,26 +152,34 @@ const whole = (v, most = 1e9) => Number.isInteger(v) && v >= 0 && v <= most,
   word = v => typeof v === 'string' && v.length <= MOST.word,
   list = v => Array.isArray(v) && v.length <= MOST.list,
   numberList = v => list(v) && v.every(Number.isFinite),
+  // no order holds a larger number than this, either way: places are within 1,000 m and ids in the thousands. The rules
+  // would work on a huge one for ever. NaN is no smaller than anything, so it fails too
+  small = v => (typeof v === 'number' ? Math.abs(v) <= 1e5 : !Array.isArray(v) || v.every(small)),
   plain = v => v === null || typeof v === 'boolean' || Number.isFinite(v) || word(v),
   // what an order holds. A new kind of order may add names: plain values, numbers and lists of numbers are let through
   FORM = { kind: word, type: word, ids: numberList, a: numberList, b: numberList, from: whole, target: whole },
   other = v => plain(v) || (list(v) && v.every(x => Number.isFinite(x) || numberList(x)));
 FORM.site = whole;
 FORM.index = v => v === -1 || whole(v); // -1: "Cancel one" on a queue that has just run out
+FORM.route = v => list(v) && v.every(p => numberList(p) && p.length === 2); // the stops of a patrol
+FORM.queued = v => typeof v === 'boolean'; // it waits for the orders before it
+FORM.shape = word;
+// only the rules put these on an order, when one that waited starts (queue.js). A made-up one could stop the game
+for (const k of ['among', 'next', 'pace', 'face', 'pts']) FORM[k] = () => false;
 export const isOrder = o =>
   !!o &&
   typeof o === 'object' &&
   !Array.isArray(o) &&
   word(o.kind) &&
-  Object.entries(o).every(([k, v]) => k !== '__proto__' && (Object.hasOwn(FORM, k) ? FORM[k] : other)(v));
+  Object.entries(o).every(([k, v]) => k !== '__proto__' && (Object.hasOwn(FORM, k) ? FORM[k] : other)(v) && small(v));
 const isBattle = f =>
   f?.battle === 'generals' &&
-  f.format === 1 &&
+  (f.format === 1 || f.format === 2) &&
   [f.game, f.numbers, f.end].every(word) &&
   typeof f.seed === 'string' &&
   f.seed.length <= MOST.seed &&
   (f.side === 0 || f.side === 1) &&
-  Object.hasOwn(LEVELS, f.level) &&
+  (f.format === 2 ? f.level === undefined : Object.hasOwn(LEVELS, f.level)) &&
   typeof f.quick === 'boolean' &&
   whole(f.ticks, MOST.ticks) &&
   Array.isArray(f.marks) &&
@@ -165,13 +188,16 @@ const isBattle = f =>
   Array.isArray(f.orders) &&
   f.orders.length <= MOST.orders &&
   // in order of time, and not so many at once that the page stops
+  // format 1: [step, order]. Format 2: [step, side, order]
   f.orders.every(
     (e, i) =>
       Array.isArray(e) &&
+      e.length === f.format + 1 &&
       whole(e[0], f.ticks) &&
       e[0] >= (i ? f.orders[i - 1][0] : 0) &&
       f.orders[i - MOST.step]?.[0] !== e[0] &&
-      isOrder(e[1]),
+      (f.format === 1 || e[1] === 0 || e[1] === 1) &&
+      isOrder(e.at(-1)),
   );
 // reads a saved battle from a File. Throws with words for the player when it can't be played back right
 export async function load(blob) {

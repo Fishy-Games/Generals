@@ -1,6 +1,6 @@
 // Plays a saved battle without drawing it, and tests that it comes out the same.
 //   node tools/replay.mjs <a saved battle>
-// A battle saved in a browser can go out of step here: a browser and Node can round sin, atan2 and others differently.
+// A battle saved in a browser plays back the same here: the rules use the same sums everywhere (core/exact.js).
 import fs from 'fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
@@ -8,15 +8,17 @@ import { pathToFileURL } from 'node:url';
 import { riverMatch } from '../core/game/river.js';
 import { makeEnemy } from '../core/game/enemy.js';
 import { step, order, alive } from '../core/game/match.js';
-import { retune } from '../core/game/rules.js';
+import { retune, spec, MONEY } from '../core/game/rules.js';
+import { done } from '../core/game/base.js';
 import * as replay from '../core/game/replay.js';
 const { record, watch, load, parts } = replay;
 
 // the whole battle as words: two battles with the same words are the same battle. Left out: the notes that the computer
-// player writes on its own units. The one that stands in for a person here leaves them too, and a person doesn't
-const state = m =>
+// player writes on its own units. One that stands in for a person here leaves them too, and a person doesn't. hands: the
+// sides where one stands in
+const state = (m, hands = [0]) =>
   JSON.stringify([m.t, m.units, m.sides, m.sites, m.flying, m.over], function (k, v) {
-    if (this.side === 0 && (k === 'goTo' || k === 'taxi' || k === 'fled')) return undefined;
+    if (hands.includes(this.side) && (k === 'goTo' || k === 'taxi' || k === 'fled')) return undefined;
     return v instanceof Set ? [...v] : v;
   });
 // every order that main.js can send, shaped as it sends it. The file check has to take each one back
@@ -53,10 +55,21 @@ const SENT = [
   { kind: 'unload', ids: [2] },
   { kind: 'guard', ids: [2], target: 1 },
   { kind: 'guard', ids: [2], x: 1, z: 2 },
-  { kind: 'patrol', ids: [2], a: [1, 2], b: [3, 4] },
+  {
+    kind: 'patrol',
+    route: [
+      [1, 2],
+      [3, 4],
+      [5, 6],
+    ],
+    ids: [2],
+    queued: true,
+  },
+  { kind: 'move', ids: [2], x: 1, z: 2, queued: true, shape: 'wedge' },
   { kind: 'circle', ids: [2], x: 1, z: 2, r: 60 },
   { kind: 'spy', x: 1, z: 2 },
   { kind: 'wall', type: 'gate', a: [1.5, 2], b: [3, -4], turn: 1.57, ids: [2] },
+  { kind: 'resign' },
 ];
 // the kinds of order named in main.js, so that a new one can't be left out of the list above
 const named = () =>
@@ -83,7 +96,8 @@ const loaded = () =>
 export function play(f, seen) {
   retune(undefined, f.quick);
   const m = riverMatch({ seed: f.seed }),
-    think = makeEnemy(m, 1 - f.side, f.level),
+    // a battle between people has no computer player
+    think = f.format === 2 ? () => {} : makeEnemy(m, 1 - f.side, f.level),
     tape = watch(m, f);
   let why;
   // a battle that was won runs on in watch() for the end screen, so the number of steps in the file ends it here
@@ -174,8 +188,29 @@ export async function test() {
     ['a queue place that is a word', { orders: [[1, { kind: 'drop', from: 1, index: 'push' }]] }],
     ['orders out of turn', { orders: [[9, { kind: 'stop' }], [1, { kind: 'stop' }]] }],
     ['an object in an order', { orders: [[1, { kind: 'stop', x: { y: 1 } }]] }],
+    ['a patrol route that is a number', { orders: [[1, { kind: 'patrol', ids: [1], route: 5 }]] }],
+    ['a stop on a route that is not a place', { orders: [[1, { kind: 'patrol', ids: [1], route: [[1], [2]] }]] }],
+    ['a share that only the rules give out', { orders: [[1, { kind: 'circle', ids: [1], among: [0, 0] }]] }],
+    ['a pace that only the rules give out', { orders: [[1, { kind: 'move', ids: [1], next: true, pace: 9 }]] }],
   ])
     await no(what, change === null ? 'null' : change, bad);
+
+  // no order may hold a huge number: the rules would work on it for ever
+  const huge = o => ({ orders: [[1, o]] }),
+    build = { kind: 'build', type: 'barracks', x: -540.7, z: 658.18, turn: 0, ids: [] };
+  for (const [what, o] of [
+    ['a huge turn', { ...build, turn: 1e300 }],
+    ['a place far outside the world', { ...build, x: -100001 }],
+    ['a huge number in a list', { kind: 'patrol', ids: [1], a: [1, 2e5], b: [1, 2] }],
+    ['a huge number in a list of lists', { kind: 'stop', path: [[1, 1e9]] }],
+    ['a huge id', { kind: 'stop', ids: [1e9] }],
+    ['a huge building number', { kind: 'sell', from: 1e9 }],
+  ])
+    await no(what, huge(o), bad);
+  await no('an endless number', JSON.stringify({ ...saved, ...huge(build) }).replace('658.18', '1e999'), bad);
+  for (const v of [NaN, Infinity, -Infinity])
+    ok(!replay.isOrder({ kind: 'move', ids: [1], x: v, z: 0 }), `an order may hold ${v}`);
+  ok(replay.isOrder({ ...build, x: -1e5, turn: 1e5 }), 'an order with large numbers that still end is refused');
 
   // whatever the game sends, the file takes back
   const all = riverMatch({ seed: 'all' }),
@@ -260,12 +295,95 @@ export async function test() {
   if (opened) ok(state(play(opened).m) === state(fast), 'a Quick battle does not play back the same');
   retune(undefined, false);
 
+  await between(ok, no, bad);
+
+  // a page asks the height of a place to show whether a building fits there. That must not change the battle
+  const ground = riverMatch({ seed: 'ground' }),
+    heights = () => [-700, -350, 5, 420, 777].map(x => ground.height(x, x / 3));
+  ok(heights().join() === heights().join(), 'a place gives another height the second time it is asked');
+
   tape.spoil('Test tools were used');
   await tape.save().then(
     () => ok(false, 'a battle with test tools in it was saved'),
     e => ok(/Test tools/.test(e.message), e.message),
   );
   return er;
+}
+
+// a battle between people: the orders of both sides are saved, and no computer player plays it back. Two computer players
+// stand in for the people. Their orders are in m.inbox before each step, as orders from the server are
+async function between(ok, no, bad) {
+  const m = riverMatch({ seed: 'two' }),
+    send = () => {};
+  m.tape = send;
+  const tape = record(m, { seed: 'two', side: 1, both: true });
+  ok(m.tape === send, 'keeping the orders of both sides takes over the way they are sent');
+  delete m.tape;
+  const hands = [makeEnemy(m, 0, 'hard'), makeEnemy(m, 1, 'hard')],
+    turn = () => {
+      tape.step();
+      step(m);
+      m.events.length = 0;
+    };
+  while (m.tick < 5000) {
+    hands.forEach(think => think());
+    turn();
+  }
+  // both sides give orders that wait, and sell a building. A sale takes a while
+  const sold = [0, 1].map(side => {
+    const own = m.units.filter(u => u.side === side && alive(u)),
+      ids = own.filter(u => u.type === 'squad' && !u.in).map(u => u.id),
+      h = own.find(u => spec(u).house && !u.field && !u.piece && !['centre', 'airfield'].includes(u.type) && done(u));
+    ok(ids.length && h, `side ${side} has no squad or building to test with`);
+    order(m, side, { kind: 'move', ids, x: 0, z: side ? 300 : -300 });
+    order(m, side, { kind: 'move', ids, x: 80, z: side ? 250 : -250, queued: true });
+    order(m, side, { kind: 'sell', from: h.id });
+    return { h, ids };
+  });
+  turn();
+  for (const { h, ids } of sold) {
+    ok(h.selling > 0 && !h.sold, 'a sale of a finished building does not take a while');
+    ok(
+      ids.some(id => m.byId.get(id).todo.length),
+      'no order waits for its turn',
+    );
+  }
+  for (let i = 0; i < MONEY.selling * 10 + 2; i++) {
+    hands.forEach(think => think());
+    turn();
+  }
+  for (const { h } of sold) ok(h.sold, 'a building was not sold');
+  // then one of them gives up, and the battle runs on for a moment
+  order(m, 0, { kind: 'resign' });
+  turn();
+  ok(m.over?.winner === 1 && m.over.left, 'the side that gave up has not lost');
+  const then = state(m, [0, 1]),
+    end = m.tick;
+  // once somebody has won, giving up changes nothing
+  order(m, 1, { kind: 'resign' });
+  turn();
+  ok(m.over?.winner === 1, 'a battle that was won can still be given up by the winner');
+  const file = JSON.parse(await tape.save());
+  ok(file.format === 2 && !('level' in file) && file.side === 1, 'a battle between people is not saved as one');
+  for (const side of [0, 1]) ok(file.orders.filter(e => e[1] === side).length > 10, `no orders of side ${side} saved`);
+  const r = play(await load(new Blob([JSON.stringify(file)])));
+  ok(/ends here/.test(r.why), `a battle between people stopped early: ${r.why}`);
+  ok(r.m.tick === end && state(r.m, [0, 1]) === then, 'a battle between people did not play back the same');
+
+  const w = riverMatch({ seed: 'two' });
+  watch(w, file);
+  for (const side of [0, 1]) order(w, side, { kind: 'resign' });
+  ok(!w.inbox.length, 'an order was taken while a battle between people was being watched');
+
+  const first = file.orders[0];
+  for (const [what, orders] of [
+    ['no side', [[1, { kind: 'stop' }]]],
+    ['a third side in an order', [[1, 2, { kind: 'stop' }]]],
+    ['one thing too many', [[...first, 0]]],
+  ])
+    await no(what, { ...file, orders }, bad);
+  await no('a side in the orders of a battle against the computer', { orders: [[1, 0, { kind: 'stop' }]] }, bad);
+  await no('a level in a battle between people', { ...file, level: 'hard' }, bad);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

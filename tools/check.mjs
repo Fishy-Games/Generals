@@ -190,7 +190,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
     for(const b of BUILDINGS)for(const t of mine(b).length?TYPES[b].makes:[]){const n=mine(t).length,T=SPECS[0][t]||UPGRADES[t];if(LINES[lineOf(t)]?.waits){ok(B.lacks(m,0,t)===LINES[lineOf(t)].waits,`${t} does nothing yet, but it is sold`);continue}if(T.oil){if(!S.pumped)take(m.sites.find(s=>s.kind==='well'&&s.home===0));until(()=>S.oil>=T.oil,200,`the oil well at home did not pay enough for a ${t}`);const had=[S.money,S.oil],f=mine(b)[0].id;M.order(m,0,{kind:'train',from:f,type:t});M.order(m,0,{kind:'drop',from:f,index:0});ok(S.money===had[0]&&S.oil===had[1],`cancelling a ${t} does not give back what it cost`)}M.order(m,0,{kind:'train',from:mine(b)[0].id,type:t});until(()=>UPGRADES[t]?m.sides[0].has.has(t):mine(t).length>n,T.time*2+30,`no ${t} came out of the ${b}`)}
     const e=m.sides[0].earned;until(()=>m.sides[0].earned>=e+MONEY.truck*3,240,'the supply trucks earn nothing');
     const well=m.sites.find(s=>s.kind==='well'&&s.home<0&&Math.hypot(s.x-home.x,s.z-home.z)<700);take(well);
-    const cash=m.sides[0].money;M.order(m,0,{kind:'sell',from:mine('heliport')[0].id});M.step(m);M.step(m);ok(m.sides[0].money>=cash+SPECS[0].heliport.cost*MONEY.sell-1&&!mine('heliport').length,'selling a building does not pay')}
+    const cash=m.sides[0].money;M.order(m,0,{kind:'sell',from:mine('heliport')[0].id});for(let i=0;i<MONEY.selling*10+2;i++)M.step(m);ok(m.sides[0].money>=cash+SPECS[0].heliport.cost*MONEY.sell-1&&!mine('heliport').length,'selling a building does not pay')}
   let trips=0;for(const v of L.VILLAGES)for(const half of[1,-1]){const X=v.x*half,Z=v.z*half,m=riverMatch({army:forces({tank:[[0,-690],[14,-690],[-14,-690]],carrier:[[28,-690],[-28,-690]],air:[[0,-710]],heli:[[30,-720]],squad:[[8,-668],[-8,-668],[20,-668]],rocket:[[-20,-668]],truck:[[14,-712]]},[0])}),us=m.units.filter(u=>!u.side&&TYPES[u.type].move);m.over={};M.order(m,0,{kind:'move',ids:us.map(u=>u.id),x:X,z:Z});
     let inside=0;while(m.t<900&&(m.t<1||us.some(u=>u.order.kind==='move'))){M.step(m);m.events.length=0;for(const u of us)if(TYPES[u.type].move!=='air'&&L.plotGap(u.x,u.z)===0)inside++}
     trips++;const late=us.filter(u=>!(Math.hypot(u.x-X,u.z-Z)<130));ok(!late.length,`${late.length} units sent to ${v.name} (${half>0?'west':'east'}) did not get there, such as a ${late[0]?.type} ${late[0]&&Math.round(Math.hypot(late[0].x-X,late[0].z-Z))} m away`);ok(!inside,`units on the way to ${v.name} stood inside a building ${inside} times`)}
@@ -272,16 +272,21 @@ TESTS.veterans=async()=>{const er=(await import('./veterans.mjs')).test();consol
 TESTS.report=async()=>{const er=(await import('./report.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} report a bug`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // Quick battle: one whole battle on quick, and the normal numbers come back
 TESTS.quick=async()=>{const er=(await import('./quick.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} quick battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// who can be fired at, how units get a clear line, and that selling takes time
+TESTS.queue=async()=>{const er=(await import('./queue.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} orders that wait, patrol routes and formations`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+TESTS.sight=async()=>{const er=(await import('./sight.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} sight, a clear line of fire and selling`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.mechanics=async()=>{const er=await(await import('./mechanics.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} mechanics of the repair bays: out in time, home in time, and the match does not notice`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.history=async()=>{const er=(await import('./history.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} history`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// the battle's rules give the same sums in every browser: none of the open functions, and our own have not changed
+TESTS.sums=async()=>{const er=await(await import('./sums.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} sums: the same in every browser`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // online play between people: the server's rooms, the page's line and the real server. It needs: npm ci --prefix server
 TESTS.online=async()=>{const er=await(await import('./online.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} online play`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.github/workflows/check.yml','utf8').replace(/\r/g,'');
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);
   ok(fs.readFileSync('tools/check.mjs','utf8').match(/^TESTS[.[]/gm).length===Object.keys(TESTS).length,'tools/check.mjs: a test has the name of another one, or stands below the list');
   for(let n=1;n<9;n++){const all=Array.from({length:n},(_,i)=>share(LIST,`${i+1}/${n}`)).flat();ok(all.length===LIST.length&&LIST.every(x=>all.includes(x)),`${n} shares are not the whole list`)}
-  for(const l of['INDEX: ${{ strategy.job-index }}','TOTAL: ${{ strategy.job-total }}','run: npm run check -- $((INDEX + 1))/$TOTAL','run: npm run export -- all $((INDEX + 1))/$TOTAL'])ok(flow.includes((l.startsWith('run')?'\n      - ':'\n      ')+l+'\n'),`check.yml no longer has: ${l}`);
+  for(const l of['INDEX: ${{ strategy.job-index }}','TOTAL: ${{ strategy.job-total }}','run: npm run check -- $((INDEX + 1))/$TOTAL','run: npm run export -- all $((INDEX + 1))/$TOTAL','run: npm run same'])ok(flow.includes((l.startsWith('run')?'\n      - ':'\n      ')+l+'\n'),`check.yml no longer has: ${l}`);
   console.log(`${er.length?'FAIL':'ok  '} shares: ${Object.keys(UNITS).length} units and ${Object.keys(TESTS).length} tests`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // one name or more: these, here. Otherwise the whole list or a share of it, each in a process of its own
 const LIST=[...Object.keys(TESTS),...Object.keys(UNITS)],asked=process.argv.slice(2);

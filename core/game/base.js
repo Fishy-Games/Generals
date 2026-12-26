@@ -10,7 +10,8 @@ import { worn } from './repair.js';
 import { inTheWay } from './walls.js';
 import { berth, freeSlot, slots, based, FOURTH } from './planes.js';
 import { lineOf, barred } from './research.js';
-const { PI, hypot, cos, sin, abs, min, max } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { PI, abs, min, max } = Math;
 // a metres forward and b to the right of a thing, on the map
 export const at = (h, a, b) => [h.x + a * cos(h.turn) + b * sin(h.turn), h.z - a * sin(h.turn) + b * cos(h.turn)];
 const local = (h, x, z) => [
@@ -312,7 +313,7 @@ export function hear(m, o) {
     const us = pick('squad');
     if (!us.length) return true;
     if (!S.has.has('flags')) return no('Buy “Capture oil wells” at the barracks first');
-    us.forEach((u, i) => give(m, u, { kind: 'capture', site: s.i, spot: i }));
+    us.forEach((u, i) => give(m, u, { kind: 'capture', site: s.i, spot: o.among ? o.among[0] : i }));
     return true;
   }
   const h = m.byId.get(o.from);
@@ -320,6 +321,7 @@ export function hear(m, o) {
     const T = h && spec(h)?.house && item(o.side, o.type, h);
     if (!h || h.side !== o.side || !alive(h) || !T || !spec(h).makes?.includes(o.type)) return true;
     if (!done(h)) return no("It isn't finished yet");
+    if (h.selling) return no('It is being sold');
     if (h.queue.length >= QUEUE) return no('That building is busy enough');
     if (
       UPGRADES[o.type] &&
@@ -349,24 +351,36 @@ export function hear(m, o) {
     }
     return true;
   }
-  // before it is finished all the money comes back, afterwards half. The command centre can't be sold
+  // before it is finished all the money comes back, at once. Afterwards half, and it takes a while. The same order again
+  // takes it back. The command centre can't be sold
   if (o.kind === 'sell') {
     if (h && h.side === o.side && alive(h) && spec(h).house && h.type !== 'centre' && !h.field) {
       if (h.type === 'airfield' && based(m, h).length) return no('Planes still live here');
-      pay(S, spec(h), done(h) ? -MONEY.sell : -1);
+      if (h.selling) {
+        h.selling = 0;
+        return true;
+      }
       for (const q of h.queue) pay(S, item(o.side, q, h), -1);
       h.queue = [];
-      h.health = 0;
-      h.died = m.t;
-      h.sold = true;
-      h.order = { kind: 'dead' };
-      m.nav.open(h.id);
-      if (spec(h).garrison) empty(m, h); // the soldiers inside are let out unhurt
-      m.events.push({ kind: 'sold', id: h.id });
+      h.work = 0;
+      if (done(h) && !h.piece)
+        h.selling = MONEY.selling; // a piece of wall goes at once
+      else sold(m, h);
     }
     return true;
   }
   return false;
+}
+// it is taken down, and pays
+function sold(m, h) {
+  pay(m.sides[h.side], spec(h), done(h) ? -MONEY.sell : -1);
+  h.health = 0;
+  h.died = m.t;
+  h.sold = true;
+  h.order = { kind: 'dead' };
+  m.nav.open(h.id);
+  if (spec(h).garrison) empty(m, h); // the soldiers inside are let out unhurt
+  m.events.push({ kind: 'sold', id: h.id });
 }
 
 // ---------- every step
@@ -392,6 +406,11 @@ export function run(m) {
     S.low = S.used > S.made;
     for (const h of hs) {
       if (h.open > 0) h.open -= DT;
+      if (h.selling && (h.selling -= DT) <= 1e-9) {
+        h.selling = 0;
+        sold(m, h);
+        continue;
+      }
       if (h.self && !done(h)) rise(m, h, DT / UNPACK);
       if (!done(h) || !h.queue.length) continue;
       const q = h.queue[0],

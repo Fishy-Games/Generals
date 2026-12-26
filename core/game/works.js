@@ -2,13 +2,14 @@
 // gun nest's gun needs a gunner, and the watch tower sees further. Getting in and out is cabin.js. Only numbers, no
 // drawing. match.js runs it
 import { spec, DT } from './rules.js';
-import { alive, out, visible, wrap, facing, fire, choose, sightline, wreck, men } from './match.js';
+import { alive, out, visible, wrap, facing, fire, choose, sightline, wreck, men, sees } from './match.js';
 import { at } from './base.js';
 import { doors, riders } from './cabin.js';
 import { supply } from './ammo.js';
 import { harm, away } from './ballistics.js';
 import { through } from './research.js';
-const { PI, abs, min, max, sign, cos, sin } = Math;
+import { sin, cos } from '../exact.js';
+const { PI, abs, min, max, sign } = Math;
 const SLIT = { long: 4.3, wide: 3.8 }; // metres from the middle of a bunker to the outside of its slits
 
 // where a unit inside stands. a: the bearing of what it shoots at, from the way the building faces
@@ -86,7 +87,7 @@ export function garrison(m, v) {
     line ??= sightline(m, r, t);
     if (!line) return;
     fire(m, u, t, i);
-    v.seen[t.side] = m.t; // whoever is shot at finds the building
+    sees(m, v, t.side); // whoever is shot at finds the building
   });
 }
 // a hit on a building with soldiers inside reaches them too, as far as its walls let it through
