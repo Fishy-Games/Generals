@@ -30,6 +30,7 @@ const money = p => p.evaluate(() => window.game.match.sides.map(s => Math.round(
 const picture = async (p, name) => {
   if (process.env.PICTURES) await p.screenshot({ path: `${process.env.PICTURES}/friends-${name}.jpg`, type: 'jpeg' });
 };
+const shown = (p, what) => wait(p, what => document.querySelector(what).checkVisibility({ visibilityProperty: true }), what);
 // draws until the screen is this one. A battle's end needs a few pictures
 const until = (p, mode) =>
   wait(
@@ -58,7 +59,7 @@ async function make(p, at, side, quick) {
   await p.click(`#friends [data-side="${side}"]`);
   await p.click(`#friends [data-v="${quick ? 'quick' : 'normal'}"]`);
   await p.click('#make');
-  await p.waitForSelector('#invite', { state: 'visible' });
+  await shown(p, '#invite');
   const code = await text(p, 'lcode');
   must(/^[A-Z]{6}$/.test(code), `no code, but "${code}"`);
   const link = await p.inputValue('#link');
@@ -95,12 +96,20 @@ async function same(pages, by, when) {
   await wait(pages[by], () => document.querySelector('#ph').textContent === 'Paused');
   for (const [i, p] of pages.entries())
     if (i !== by) await wait(p, () => /^Paused by (a friend|the enemy): \d+$/.test(document.querySelector('#hold').textContent));
-  // the turns that are on the way still run, those in hand with a few pictures
+  // the turns that are on the way still run. Pictures are drawn until every page has run the same ones
   await pages[by].waitForTimeout(700);
-  for (const p of pages)
-    await p.evaluate(() => {
-      for (let i = 0; i < 6; i++) window.game.frame(0.35);
-    });
+  for (let i = 0, was = ''; i < 30; i++) {
+    const at = [];
+    for (const p of pages)
+      at.push(
+        await p.evaluate(() => {
+          for (let i = 0; i < 4; i++) window.game.frame(0.35);
+          return window.game.match.tick;
+        }),
+      );
+    if (new Set(at).size === 1 && String(at) === was) break;
+    was = String(at);
+  }
   const marks = [];
   for (const p of pages)
     marks.push(
@@ -140,7 +149,7 @@ async function two(a, b, at) {
     localStorage.setItem('generals-tuning', JSON.stringify({ changes: { 'game/money/start': 9000 } })),
   );
   await ready(b, `${at}#join=${code}`);
-  await b.waitForSelector('#invite', { state: 'visible' });
+  await shown(b, '#invite');
   must((await places(b)) === 'Friend,Free,You,Free', `the one who joins sees ${await places(b)}`);
   must(!(await b.isVisible('#go')), 'the one who joins can start the battle');
   must((await text(b, 'lnext')).includes('Waiting for the one who made the game'), 'no word about waiting');
@@ -198,7 +207,7 @@ async function four(pages, at) {
     code = await make(a, at, 0, true);
   for (const p of others) {
     await ready(p, `${at}#join=${code}`);
-    await p.waitForSelector('#invite', { state: 'visible' });
+    await shown(p, '#invite');
   }
   await wait(a, () => [...document.querySelectorAll('#places .friend')].length === 3);
   await picture(others[0], 'full-lobby-phone');
@@ -225,7 +234,7 @@ async function faults(a, b, c, at) {
   await b.click('#tomenu');
   const code = await make(a, at, 1, false);
   await ready(b, `${at}#join=${code}`);
-  await a.waitForSelector('#go:enabled');
+  await wait(a, () => !document.querySelector('#go').disabled);
   await a.click('#go');
   for (const p of [a, b]) await until(p, 'play');
 

@@ -243,8 +243,7 @@ export function makeLobby({ ready, show, choice, begin, match, finish, leave }) 
     if (panel === 'friends') {
       const d = draft();
       $('ftest').hidden = !d.on || Object.keys(d.changes).every(path => path.startsWith('keys/'));
-      $('fwhy').textContent = '';
-    }
+    } else $('fwhy').textContent = ''; // not on opening it: fail() opens it to say why
     if (line && !started && panel !== 'lobby') drop();
   }).observe(document.body, { attributes: true, attributeFilter: ['data-panel'] });
 
@@ -258,7 +257,7 @@ export function makeLobby({ ready, show, choice, begin, match, finish, leave }) 
     open(code);
   }
   // a link opened in this tab: start the page again, so that no end screen or old battle stays over the lobby
-  addEventListener('hashchange', () => !started && asked() && location.reload());
+  addEventListener('hashchange', () => (!started || done) && asked() && location.reload());
   arrive();
 
   return { drop, over, paused, quit };
