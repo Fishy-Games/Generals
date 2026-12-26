@@ -111,6 +111,15 @@ Shared rules apply: the camera returns to the command view, and the player selec
 - **.50 calibre gun:** tips on its hinge. The gunner's hands stay on the grips.
 - **Front gun:** `front_gun` turns on its pivot, 30 degrees to either side, and tips 8 degrees either way. The front gunner's hands stay on it. The battle turns it to the soldier it fires at; it does not tip it yet. The viewer doesn't move it.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Standing | A real quad bike |
+| Driving | Another real dune buggy driving past |
+
 ## Still to do
 
 - Springs and struts that stretch with the wheels. The wheels move over bumps, their springs do not

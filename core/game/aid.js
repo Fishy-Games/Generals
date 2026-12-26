@@ -50,9 +50,7 @@ export function escort(m, us, o) {
     if (u.load > 0) give(m, u, follow);
     else {
       // an empty one fetches a load first
-      const s = m.sites
-        .filter(s => s.kind === 'cache' && s.left > 0)
-        .sort((a, b) => far(a, u) - far(b, u) || a.i - b.i)[0];
+      const s = m.sites.filter(s => s.kind === 'cache').sort((a, b) => far(a, u) - far(b, u) || a.i - b.i)[0];
       if (s) give(m, u, { kind: 'gather', site: s.i, phase: 'go', to: 0, then: follow });
       else dry++;
     }

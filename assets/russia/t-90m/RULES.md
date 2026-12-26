@@ -49,6 +49,15 @@ Built, and playable from the movement menu in the viewer. For each side, with `d
 
 The exported `.json` lists every wheel, radius and track.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| 125 mm main gun | The same 125 mm gun on a T-90A |
+| Machine gun | A PKP or PKM machine gun of the infantry, from the same family |
+
 ## Still to do
 
 - Wheels that rise and fall over bumps

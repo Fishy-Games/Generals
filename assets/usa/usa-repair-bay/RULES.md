@@ -73,7 +73,7 @@ If the vehicle leaves early, or the money runs out, they walk home. If the bay i
 
 ## Surface
 
-The shape and colours are our own code. The fine detail, such as chips, rust, pits and woven cloth, comes from six grey pictures in `assets/surfaces/`, made with AI and shared by both repair bays.
+The shape and colours are our own code. The fine detail, such as chips, rust, pits and woven cloth, comes from grey pictures in `assets/surfaces/`, made with AI and shared by both repair bays.
 
 ## Moving parts
 

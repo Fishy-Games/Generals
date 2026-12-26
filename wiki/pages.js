@@ -17,6 +17,7 @@ import {
   UNPACK,
   HOSPITAL,
   VETERANS,
+  CREW,
 } from '../core/game/rules.js';
 import { ALL as RESEARCH, LINES, lineOf, role } from '../core/game/research.js';
 import { TEAMS } from '../core/game/field.js';
@@ -24,7 +25,9 @@ import { rankName } from '../core/game/veterans.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
 import { DOOR } from '../core/game/cabin.js';
 import { DATA } from '../core/game/data.js';
+import { CHALLENGES } from '../core/game/challenges.js';
 import { WALLS, FIELDS as TRAPS, NEAR } from '../core/game/walls.js';
+import { HELP, CHASE, NEAR as CLOSE } from '../core/game/stance.js';
 import { FIELDS, WEAPON, price, ARMOUR as armour } from '../core/game/numbers.js';
 const REARM = DATA.game.rearm,
   AID = DATA.game.aid,
@@ -151,7 +154,7 @@ ${table(
     body: `
 <p>${now}Only soldiers are healed. Vehicles are repaired at a [[unit:usa-repair-bay|repair bay]], or by engineers where they stand. All numbers here are Proposed.</p>
 <h2>Engineers and vehicles</h2><p>Select [[unit:combat-engineer|engineers]] and right click a damaged vehicle, or tap it.</p><ul><li>One team takes ${MEND.field} seconds from almost destroyed to full health, against ${MEND.full} in a repair bay. ${TEAMS} teams take ${Math.round(MEND.field / 1.5)} seconds.</li><li>A full repair costs ${Math.round(MEND.share * 100)}% of the vehicle's price in supplies, as in the bay.</li><li>Nothing is repaired while the vehicle moves. They carry on under fire.</li><li>A tank with a broken track needs them: it is going again after ${MEND.track} seconds, free.</li></ul>
-<h2>Medics</h2><p>Make [[unit:combat-medic|medics]] at the barracks. A team heals a soldier squad by itself when both stand still, at most ${T.medic.heals.reach} m apart.</p>
+<h2>Medics</h2><p>Make [[unit:combat-medic|medics]] at the barracks. A team with no order walks to a hurt squad up to ${HELP} m away by itself, and then back. It heals while it stands still, at most ${T.medic.heals.reach} m from the squad.</p>
 <ul><li>One team heals one squad at a time, one man at a time. A badly hurt soldier takes about ${T.medic.heals.time} seconds.</li><li>A man who has just fallen can be saved for ${T.medic.heals.back} seconds. After that only a hospital can replace him.</li><li>They go on healing under fire, but they can't shoot while they heal.</li><li>They never walk off by themselves. Use <b>Guard</b> on a squad and they go where it goes.</li></ul>
 <h2>Field hospital</h2><p>Select hurt soldiers and click the [[unit:usa-hospital|field hospital]], or press <b>Heal</b>. They walk in through the doors and can't be hit while they are inside.</p>
 <ul><li>A badly hurt squad is healed in ${HOSPITAL.full} seconds, free.</li><li>Each lost man takes ${HOSPITAL.man} seconds and costs ${Math.round(HOSPITAL.share * 100)}% of his share of the squad's price. A squad that can't pay leaves with the men it has.</li><li>${HOSPITAL.beds} squads fit inside. Others wait outside.</li><li>They come out with full ammunition and go to the meeting point, if you set one.</li><li>Inside they take no orders. <b>Send out</b> lets them out early with the healing they have had.</li><li>Without power it takes twice as long. If the hospital is destroyed, the squads inside get out as they are.</li><li>One hospital for each player. It needs a barracks. A wiped-out squad can't be brought back.</li></ul>`,
@@ -231,7 +234,7 @@ ${table(
     title: 'Money: supplies and oil',
     about: 'Two kinds: supplies by truck, and oil from wells',
     body: `
-<p>${now}There are two kinds of money. <b>Supplies</b>, shown in dollars, pay for everything. <b>Oil</b> is needed as well for tanks, vehicles, helicopters and planes. You start with ${$(MONEY.start)} of supplies and ${MONEY.oil || 'no'} oil.</p><h2>Supplies</h2><ul><li>A [[unit:supply-point]] at your base holds ${$(MONEY.home)}. Those further out hold ${$(MONEY.out)}. When one is empty it stays empty.</li><li>A supply truck brings <b>${$(MONEY.truck)}</b> a trip. It takes ${MONEY.loading} seconds to load and ${MONEY.unloading} to unload at a supply centre.</li><li>One truck comes free with each supply centre. More cost ${$(T.truck.cost)}.</li></ul>
+<p>${now}There are two kinds of money. <b>Supplies</b>, shown in dollars, pay for everything. <b>Oil</b> is needed as well for tanks, vehicles, helicopters and planes. You start with ${$(MONEY.start)} of supplies and ${MONEY.oil || 'no'} oil.</p><h2>Supplies</h2><ul><li>There is a [[unit:supply-point]] at your base, and more further out. They never run out. Only one truck loads at a time, so a second one brings money in faster.</li><li>A supply truck brings <b>${$(MONEY.truck)}</b> a trip. It takes ${MONEY.loading} seconds to load and ${MONEY.unloading} to unload.</li><li>Trucks unload at the nearest supply centre. The command centre takes supplies too, but only when no supply centre is closer to the truck.</li><li>One truck comes free with each supply centre. More cost ${$(T.truck.cost)}.</li></ul>
 <h2>Oil</h2><ul><li>An [[unit:oil-derrick]] gives <b>${MONEY.first} oil</b> when you take it, then <b>${MONEY.again} oil</b> every ${MONEY.every} seconds while you hold it.</li><li>There is one at your base, but it isn't yours until you take it.</li><li>Only a rifle squad can take one. Buy “${UPGRADES.flags.name}” first, ${$(UPGRADES.flags.cost)} at the barracks, then keep the squad there for ${mins(MONEY.capture)}.</li></ul><h2>Selling</h2><p>A finished building sells for ${MONEY.sell * 100}% of its price. One that isn't finished gives everything back.</p>`,
   },
   {
@@ -239,7 +242,7 @@ ${table(
     title: 'Building a base',
     about: 'What to build first, power, and what each building makes',
     body: `
-<p>${now}You start with a command centre and nothing else. It makes engineers, and engineers put up every other building.</p>${table(
+<p>${now}You start with a command centre and nothing else. It makes engineers, and engineers put up every other building. A barracks makes engineers too.</p>${table(
       ['Building', 'Cost', 'Time', 'Power', 'Needs', 'Makes'],
       Object.values(T)
         .filter(t => t.house && !t.piece)
@@ -257,9 +260,9 @@ ${table(
       [T.wall, T.gate, T.sandbags, T.traps].map(t => [t.name[0], $(t.cost), t.time + ' s', t.health]),
     )}<ul><li>Walls and gates stop vehicles and soldiers. Your own gate opens for you.</li><li>Soldiers can't shoot over a wall, not even their own. Missiles that climb first go over it.</li><li>Sandbags and tank traps stop vehicles and let soldiers through. A soldier behind sandbags takes half the damage from the front, and behind tank traps a quarter less.</li><li>Rifles hardly mark them.</li><li>Up to ${WALLS} pieces of wall, gate and sandbags and ${TRAPS} fields of tank traps, within ${NEAR} m of your own buildings.</li><li>A line that would shut your own units in is refused. A unit whose way is closed by the enemy shoots the piece in the way.</li></ul>
 <h2>Power</h2><p>Buildings with a minus use power, and the power plant makes it. When you use more than you make, everything except the command centre works at half speed. A power plant below half its hitpoints makes only half.</p>
-<h2>Bunkers, machine gun nests and watch towers</h2><p>Soldiers go into these, as into a carrier. Select them and right click the building. To get out, select the building and press <b>Unload</b>. A building holds one squad. Empty, it can't shoot. A side can have ${T.bunker.most} of each. A side with only these left has lost.</p><ul><li><b>[[unit:usa-bunker|Bunker]]:</b> the squad shoots out to the back and the sides, never past the door, and fires no missiles or rockets. ${Math.round(T.bunker.cover * 100)}% of rifle and machine gun damage reaches it (Proposed). If the bunker is lost, each man has an even chance to get out with half his health.</li><li><b>[[unit:usa-machine-gun-nest|Machine gun nest]]:</b> one man fires the heavy machine gun, forwards only. The wall stops ${Math.round((1 - T.nest.cover) * 100)}% from the front and nothing from behind (Proposed).</li><li><b>[[unit:usa-watch-tower|Watch tower]]:</b> sees ${T.tower.sight} m and warns you of enemies. 2 men shoot from the top, and they see and shoot ${Math.round((T.tower.further - 1) * 100)}% further (Proposed). Without power it sees half as far.</li></ul>
+<h2>Bunkers, nests, anti-tank posts and watch towers</h2><p>The orange area on the ground shows how far and how wide one can shoot. You see it while you place it and when you click it. A hill or a house can still be in the way.</p><p>Soldiers go into these, as into a carrier. Select them and right click the building. To get out, select the building and press <b>Unload</b>. A building holds one squad. Empty, it can't shoot. A side can have ${T.bunker.most} of each. A side with only these left has lost.</p><ul><li><b>[[unit:usa-bunker|Bunker]]:</b> the squad shoots out on every side, through the slits and the door, and fires no missiles or rockets. ${Math.round(T.bunker.cover * 100)}% of rifle and machine gun damage reaches it (Proposed). If the bunker is lost, each man has an even chance to get out with half his health.</li><li><b>[[unit:usa-machine-gun-nest|Machine gun nest]]:</b> comes with a machine gun team inside. One man fires the heavy machine gun, forwards only. The wall stops ${Math.round((1 - T.nest.cover) * 100)}% from the front and nothing from behind (Proposed).</li><li><b>[[unit:usa-anti-tank-post|Anti-tank post]]:</b> comes with a missile team inside. One man fires two missiles, forwards only, up to ${T.antitank.weapons[0].range} m. It stops vehicles and can't hurt soldiers or aircraft (Proposed).</li><li><b>[[unit:usa-watch-tower|Watch tower]]:</b> sees ${T.tower.sight} m and warns you of enemies. 2 men shoot from the top, and they see and shoot ${Math.round((T.tower.further - 1) * 100)}% further (Proposed). Without power it sees half as far.</li></ul>
 <h2>Making units</h2><ul><li>Each building can have ${QUEUE} waiting at a time. You pay supplies and oil when you order, and get both back if you cancel.</li><li>You can have ${MOST} units at most. A squad counts as one.</li><li>You can have only one base radar and one research centre.</li></ul>
-<h2>Where you can build</h2><p>Only within <b>${REACH} m</b> of a command centre. A ring on the ground shows it while you place a building.</p><p>To build further out, make a [[unit:usa-command-post|mobile command post]] at the war factory, ${$(T.post.cost)} and ${T.post.oil} oil. Drive it there and press <b>Unpack</b>. It becomes a command centre in ${UNPACK} seconds, with a range of its own. It unpacks only once.</p><h2>Placing</h2><p>Engineers need fairly level ground, off the roads, with room in front of the door. Other buildings, supplies and enemy units nearby can stop you.</p>`,
+<h2>Where you can build</h2><p>Only within <b>${REACH} m</b> of a command centre. A ring on the ground shows it while you place a building.</p><p>To build further out, make a [[unit:usa-command-post|mobile command post]] at the war factory, ${$(T.post.cost)} and ${T.post.oil} oil. Drive it there and press <b>Unpack</b>. It becomes a command centre in ${UNPACK} seconds, with a range of its own. It unpacks only once.</p><h2>Placing</h2><p>Engineers need fairly level ground, with room in front of the door. A road is fine too: vehicles then drive round the building. Other buildings, supplies, wrecks and enemy units nearby can stop you.</p>`,
   },
   {
     id: 'upgrades',
@@ -286,7 +289,7 @@ ${table(
         ...['tank', 'heli'].flatMap(type => [0, 1].map(side => rankName({ side, type, vet: { rank } }))),
         Math.round(rank * VETERANS.bonus * 1000) / 10 + '%',
       ]),
-    )}<p>In a battle, stripes beside the health bar show the rank: one to three, and from the fourth rank gold stripes over a bar. Select the unit to read its name. The ranks and their names are Proposed, earning them by destroying enemies is Decided. A crew that loses its vehicle loses its rank.</p>`,
+    )}<p>In a battle, stripes beside the health bar show the rank: one to three, and from the fourth rank gold stripes over a bar. Select the unit to read its name. The ranks and their names are Proposed, earning them by destroying enemies is Decided. A crew that dies with its vehicle takes its rank along.</p><h2>Crews that get out</h2><p>${now}When a vehicle or an aircraft with a ranked crew is destroyed, one man may get out. He can take over another one, which then gets his rank. That is Decided. The rest is Proposed:</p><ul><li>The chance is ${Math.round(CREW.chance * 100)}% from rank ${CREW.rank}, and ${Math.round(CREW.more * 100)}% more with each rank above it. A crew without a rank never gets out.</li><li>He has ${CREW.health} hitpoints and a pistol, and he counts as one of your ${MOST} units. He is easy to kill, so fetch him, or hunt the enemy's.</li><li><b>Crewmen take vehicles.</b> Select him and right click one of yours. He walks to it and gets in once it stands still.</li><li><b>Pilots take aircraft.</b> Right click one, or an airfield. He walks to the plane's own airfield, or to the nearest heliport for a helicopter, and the aircraft comes down there to change pilots.</li><li>The higher of the two ranks counts.</li><li>A carrier or a transport helicopter can pick him up: press <b>Load</b>. He doesn't man bunkers or other buildings.</li><li>A rifleman is drawn for him until he has a model of his own, and no parachute is drawn yet.</li></ul>`,
   },
   {
     id: 'sight',
@@ -328,7 +331,7 @@ ${table(
         ['Time between attacks', ...Object.values(LEVELS).map(l => mins(l.gap))],
         ['Most fighting units', ...Object.values(LEVELS).map(l => l.army)],
         ['Seconds between decisions', ...Object.values(LEVELS).map(l => l.think)],
-        ['Oil wells it goes for', ...Object.values(LEVELS).map(l => l.wells)],
+        ['Oil wells it goes for', ...Object.values(LEVELS).map(l => l.wells + 1)],
       ],
     )}`,
   },
@@ -336,7 +339,13 @@ ${table(
     id: 'winning',
     title: 'Winning, and playing a match',
     about: 'The aim, and how a match usually goes',
-    body: `<p>${now}Destroy every enemy building. A side with no buildings left has lost.</p><h2>A good start</h2><ol><li>Make engineers at the command centre.</li><li>Build a supply centre close to the supplies at your base.</li><li>Add a barracks, buy “${UPGRADES.flags.name}” and send a rifle squad to the oil well at your base.</li><li>Add a power plant, then a war factory. Its vehicles need oil.</li><li>Take more oil wells, and build a second supply centre before the supplies at home run out.</li><li>Scout before you attack, and bring air defence with your tanks.</li><li>With money to spare, give rifle squads rockets, build a research centre for better armour, and send a loaded supply truck with your army.</li></ol><h2>Quick battle</h2><p>${now}Choose <b>Quick</b> under Battle before you start, for a fight of about 15 minutes. It differs from a normal battle in these ways only, for both sides (Proposed):</p><ul><li>You start with <b>${$(DATA.game.quick.money)}</b> of supplies instead of ${$(MONEY.start)}.</li><li>Buildings, units and upgrades take <b>${Math.round(DATA.game.quick.time * 100)}%</b> of the usual time to make.</li><li>Buildings have <b>${Math.round(DATA.game.quick.house * 100)}%</b> of their usual hitpoints.</li><li>The computer player waits <b>${Math.round(DATA.game.quick.attack * 100)}%</b> as long before and between its attacks.</li><li>The battle ends after <b>${mins(DATA.game.quick.limit)}</b> at the latest. Then the side with more left standing wins, counted in the price of its units and buildings.</li></ul><p>More: [[base]], [[money]], [[combat]].</p>`,
+    body: `<p>${now}Destroy every enemy building. A side with no buildings left has lost.</p><h2>A good start</h2><ol><li>Make engineers at the command centre.</li><li>Build a supply centre close to the supplies at your base.</li><li>Add a barracks, buy “${UPGRADES.flags.name}” and send a rifle squad to the oil well at your base.</li><li>Add a power plant, then a war factory. Its vehicles need oil.</li><li>Take more oil wells, and build a second supply centre beside other supplies: they never run out, but more places bring money in faster.</li><li>Scout before you attack, and bring air defence with your tanks.</li><li>With money to spare, give rifle squads rockets, build a research centre for better armour, and send a loaded supply truck with your army.</li></ol><h2>Quick battle</h2><p>${now}Choose <b>Quick</b> under Battle before you start, for a shorter fight. It differs from a normal battle in these ways only, for both sides (Proposed):</p><ul><li>You start with <b>${$(DATA.game.quick.money)}</b> of supplies instead of ${$(MONEY.start)}.</li><li>Buildings, units and upgrades take <b>${Math.round(DATA.game.quick.time * 100)}%</b> of the usual time to make.</li><li>Buildings have <b>${Math.round(DATA.game.quick.house * 100)}%</b> of their usual hitpoints.</li><li>The computer player waits <b>${Math.round(DATA.game.quick.attack * 100)}%</b> as long before and between its attacks.</li></ul><h2>Challenges</h2><p>${now}Press <b>Challenges</b> where you choose your side, for a battle against the computer with a goal of its own (Proposed):</p><ul>${Object.values(
+      CHALLENGES,
+    )
+      .map(c => `<li><b>${c.name}.</b> ${c.note}.</li>`)
+      .join(
+        '',
+      )}</ul><p>No battle has a time limit. It goes on until one side has no buildings left, or gives up.</p><p>More: [[base]], [[money]], [[combat]].</p>`,
   },
   {
     id: 'first-person',
@@ -373,6 +382,7 @@ export const GLOSSARY = [
   ['Capture', 'Taking an oil well by keeping a rifle squad beside it', 'money'],
   ['Command view', 'The view from above, where you give orders'],
   ['Counter', 'A unit that beats another kind well', 'combat'],
+  ['Crewman', 'One man who got out of a destroyed vehicle. He can take over another one', 'veterans'],
   ['Damage', "What one hit takes off a target's hitpoints", 'combat'],
   ['Damage a second', 'Damage divided by reload time. The fairest way to compare two guns', 'compare'],
   ['Decided', 'Chosen by the owner', 'states'],
@@ -390,6 +400,10 @@ export const GLOSSARY = [
   ['Field hospital', 'A building that heals soldier squads and replaces their lost men', 'healing'],
   ['Hitpoints', 'How much damage a unit can take. Also called health. A tank has 1,000', 'combat'],
   ['Hold', 'An order to stay put and only fire at what is in range'],
+  [
+    'Stance',
+    `What a unit does by itself. Aggressive: it goes after enemies up to ${CHASE} m away. Defensive: at most ${CLOSE} m further than its weapons reach, then back. Hold ground: it fires but stays. Hold fire: it waits for your order to attack`,
+  ],
   ['Hull', 'The body of a tank, below the turret'],
   ['Line of sight', 'A clear straight line between two units. Without it neither can shoot', 'sight'],
   ['Loader', 'The soldier who loads a tank gun by hand', 'unit:m1a2-abrams'],

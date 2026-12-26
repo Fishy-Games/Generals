@@ -115,11 +115,8 @@ export const GAME = {
   'quick/time': ['Quick battle, building and training time', '×', 0.05, 1, 0.05],
   'quick/house': ['Quick battle, hitpoints of buildings', '×', 0.05, 1, 0.05],
   'quick/attack': ['Quick battle, computer player waits between attacks', '×', 0.05, 1, 0.05],
-  'quick/limit': ['Quick battle, ends at the latest after', 's', 60, 3600, 30],
   'money/start': ['Supplies at the start', '$', 0, 1e6, 500],
   'money/oil': ['Oil at the start', 'oil', 0, 1e6, 100],
-  'money/home': ['Supplies in the cache at home', '$', 0, 1e6, 500],
-  'money/out': ['Supplies in a cache further out', '$', 0, 1e6, 500],
   'money/truck': ['One truck load', '$', 1, 1e4, 25],
   'money/loading': ['Loading a truck', 's', 0.5, 120, 0.5],
   'money/unloading': ['Unloading a truck', 's', 0.5, 120, 0.5],
@@ -176,6 +173,18 @@ export const GAME = {
     ]),
   ),
 };
+// the man who gets out of a lost vehicle or aircraft: crews.js
+Object.assign(GAME, {
+  'crew/rank': ['Crew, lowest rank that can get out', '', 1, 6, 1],
+  'crew/chance': ['Crew, chance to get out at that rank', '×', 0, 1, 0.05],
+  'crew/more': ['Crew, more chance with each rank above it', '×', 0, 0.5, 0.01],
+  'crew/health': ['Crewman, hitpoints', '', 1, 2000, 10],
+  'crew/speed': ['Crewman, speed', 'm/s', 0.5, 20, 0.1],
+  'crew/sight': ['Crewman, sight', 'm', 10, 2000, 10],
+  'crew/range': ['Pistol, range', 'm', 1, 400, 5],
+  'crew/reload': ['Pistol, reload between shots', 's', 0.05, 60, 0.05],
+  'crew/damage': ['Pistol, damage to soldiers', '', 0, 500, 1],
+});
 // the research centre: three levels in each line. less: how much less damage those units take
 for (const [k, name] of Object.entries({
   vehicles: 'Vehicle armour',

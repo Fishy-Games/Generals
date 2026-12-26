@@ -16,7 +16,7 @@ const { record, watch, load, parts } = replay;
 // the whole battle as words: two battles with the same words are the same battle. Left out: the notes that the computer
 // player writes on its own units. One that stands in for a person here leaves them too, and a person doesn't. hands: the
 // sides where one stands in
-const state = (m, hands = [0]) =>
+export const state = (m, hands = [0]) =>
   JSON.stringify([m.t, m.units, m.sides, m.sites, m.flying, m.over], function (k, v) {
     if (hands.includes(this.side) && (k === 'goTo' || k === 'taxi' || k === 'fled')) return undefined;
     return v instanceof Set ? [...v] : v;
@@ -40,6 +40,7 @@ const SENT = [
   { kind: 'work', ids: [2], target: 1 },
   { kind: 'mend', ids: [2], target: 1 },
   { kind: 'mend', ids: [2] },
+  { kind: 'crew', ids: [2], target: 1 },
   { kind: 'treat', ids: [2], target: 1 },
   { kind: 'treat', ids: [2] },
   { kind: 'discharge', from: 1 },
@@ -48,8 +49,10 @@ const SENT = [
   { kind: 'follow', ids: [2], target: 3 },
   { kind: 'attack', ids: [2], target: 7 },
   { kind: 'move', ids: [2], x: -0, z: 700 },
+  { kind: 'move', ids: [2], x: 5, z: 6, face: -2.4 }, // the right button held and dragged
   { kind: 'advance', ids: [2], x: 1, z: 2 },
   { kind: 'hold', ids: [2] },
+  { kind: 'stance', ids: [2], stance: 'hold' },
   { kind: 'stop', ids: [2] },
   { kind: 'rearm', ids: [2] },
   { kind: 'unload', ids: [2] },
@@ -300,7 +303,7 @@ export async function test() {
   const text2 = await taken.save();
   retune(undefined, false);
   const opened = await load(new Blob([text2])).catch(e => ok(false, `a Quick battle: ${e.message}`));
-  ok(riverMatch({ seed: 'quick' }).limit === 0, 'opening a Quick battle changes the numbers of the next one');
+  ok(!riverMatch({ seed: 'quick' }).quick, 'opening a Quick battle changes the numbers of the next one');
   if (opened) ok(state(play(opened).m) === state(fast), 'a Quick battle does not play back the same');
   retune(undefined, false);
 
@@ -368,6 +371,8 @@ async function between(ok, no, bad) {
     turn();
   }
   for (const { h } of sold) ok(h.sold, 'a building was not sold');
+  // nobody orders anything until both can pay for a wall
+  for (let i = 0; i < 1500 && m.sides.some(s => s.money < 1000); i++) turn();
   // orders on a wall: its number is far higher than a unit's
   const centre = side => m.units.find(u => u.side === side && u.type === 'centre'),
     engineers = side => m.units.filter(u => u.side === side && alive(u) && u.type === 'engineer').map(u => u.id);

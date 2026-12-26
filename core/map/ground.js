@@ -7,7 +7,8 @@ const LAYERS=[['soil',2.3],['track',2.4],['gravel',1.9],['rubble',2.7],['burnt',
 const HALF=2048,wait=()=>new Promise(r=>setTimeout(r,0));
 
 // ---------- mesh: start with two triangles and keep halving the worst one, always together with its neighbour so there are no cracks
-export function shape(most,fine,own={}){
+// in short pieces, so that the menu still answers while the map is made
+export async function shape(most,fine,own={}){
   // longest side allowed at a place
   const lie=own.height||height,ease=own.ease??.012,want=own.want||((x,z,h)=>{if(h<SEA-4)return 40+Math.hypot(x,z)*.12;for(const k of CRATERS)if((x-k.x)**2+(z-k.z)**2<(k.r*1.9)**2)return .55*fine;
     const s=roadS(x,z),d=Math.abs(roadD(x,z));if(s>22&&s<146&&d<54)return 1.05*fine;
@@ -26,7 +27,7 @@ export function shape(most,fine,own={}){
     if(b>=0){const e=cut(b,m);NR[c]=e+1;NL[c+1]=e;NR[e]=c+1;NL[e+1]=c;rate(e);rate(e+1)}rate(c);rate(c+1)};
   const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>vert(x*HALF,lie(x*HALF,z*HALF),z*HALF));
   const a=tri(q[0],q[3],q[1]),b=tri(q[2],q[1],q[3]);NB[a]=b;NB[b]=a;rate(a);rate(b);
-  while(live<most-64&&heap.length){const t=pop();if(CH[t]<0)split(t)}
+  let clock=performance.now();while(live<most-64&&heap.length){if(!(live&63)&&performance.now()-clock>24){await wait();clock=performance.now()}const t=pop();if(CH[t]<0)split(t)}
   // write the triangles out in walking order, so neighbours lie together in memory
   const id=new Int32Array(nv).fill(-1),P=new Float32Array(nv*3),I=new Uint32Array(live*3),todo=[b,a];let p=0,i=0;
   const at=v=>{if(id[v]<0){P[p*3]=X[v];P[p*3+1]=Y[v];P[p*3+2]=Z[v];id[v]=p++}return id[v]};
@@ -172,7 +173,7 @@ export function paintLow(tex,own=x=>x,name=''){const m=new THREE.MeshStandardMat
   m.customProgramCacheKey=()=>'map-ground-low'+name;return m}
 
 export async function add(ctx){const low=!!ctx.low;if(!U.uN.value)initNoise(512);
-  const loading=low?plain(ctx.base):pictures(ctx.base);loading.catch(()=>{});await wait();const g=shape(low?148000:345000,low?1.9:1);await wait();const n=low?512:1024,cov=mask(n),pic=await loading;
+  const loading=low?plain(ctx.base):pictures(ctx.base);loading.catch(()=>{});await wait();const g=await shape(low?148000:345000,low?1.9:1);await wait();const n=low?512:1024,cov=mask(n),pic=await loading;
   const o=new THREE.Mesh(g,low?paintLow({...pic,uMask:{value:cov}}):paint({uCol:{value:pic.col},uDat:{value:pic.dat},uMask:{value:cov}}));o.receiveShadow=true;o.name='ground';
   // the card has its own copy after the first upload, so let the big arrays go
   if(!low)for(const t of[pic.col,pic.dat]){ctx.renderer?.initTexture(t);if(ctx.renderer){t.source.data.data=null}}

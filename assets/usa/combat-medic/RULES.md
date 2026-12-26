@@ -21,7 +21,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Bring back | A soldier who has just fallen can be saved for a few seconds | Proposed |
 | Badge | White cross on green, the international first-aid sign. The red cross is protected by law and must not be used | Proposed |
 | Weak point | Lightly armed, and can't shoot while healing | Proposed |
-| When they heal | When the team and the hurt squad both stand still, at most 14 m apart. No order is needed | Proposed |
+| When they heal | When the team stands still, at most 14 m from the hurt squad. No order is needed: with nothing else to do it walks to a hurt squad up to 60 m away, then back to its place | By itself: Decided. Numbers: Proposed |
 | Who first | A squad with a man who has just fallen, then the squad they are busy with, then the worst hurt | Proposed |
 | Under fire | They go on healing | Proposed |
 | Own safety | They never walk off by themselves, also on a Guard order. They go where the guarded squad goes | Proposed |
@@ -77,6 +77,14 @@ All proposed until the owner approves them. Pick them from the menu in the viewe
 Blend over about 0.3 seconds between clips. `fire` and `reload` can be played on the upper body only, over any leg movement.
 
 Squad members start each clip at a different point and run up to 7% faster or slower, so they never move in step.
+
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| M4 carbine | Real M4 shots put together as a burst |
 
 ## Still to do
 

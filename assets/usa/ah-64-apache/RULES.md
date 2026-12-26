@@ -75,6 +75,15 @@ Shared rules apply: the camera returns to the command view, and the player selec
 
 The radar dome stays still while the rotor turns under it. The exported `.json` lists the rotors.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Hellfire missiles | A real rocket launch. Its page doesn't say which |
+| 30 mm chain gun | One shot of a real chain gun, probably the 25 mm M242, repeated as a burst |
+
 ## Still to do
 
 - A nose sensor that turns with the gunner's head

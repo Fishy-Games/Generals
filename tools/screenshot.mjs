@@ -1,4 +1,5 @@
 // Renders the standard views of a unit into its folder. Run: npm run shot -- m1a2-abrams
+// ANGLE=d3d11 draws with the graphics card on Windows, about 30 times as fast. The unit looks the same. Clouds, waves and grass fall a little differently
 import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import {UNITS} from '../assets/index.js';import {fingerprint,fakeCanvas,members} from './fingerprint.mjs';import {clipNames} from '../core/soldier.js';
 const id=process.argv[2]||Object.keys(UNITS)[0];if(!UNITS[id]){console.error('Unknown unit '+id);process.exit(1)}
 fakeCanvas();const unit=await UNITS[id](),{meta}=unit,all=members(unit),first=all[0],print=fingerprint(all,true),moving=fingerprint(all),has=meta.kind==='infantry'?clipNames(first):[],out=process.env.OUT||`assets/${meta.faction}/${id}`;
@@ -9,7 +10,7 @@ if(meta.squad>1)VIEWS.squad=[.46,.95,-.12,0,.03];
 const only=process.argv[3],[w,h]=(process.env.SIZE||'1920x1080').split('x').map(Number);
 const srv=http.createServer((q,s)=>{const f='.'+q.url.split('?')[0].replace(/\/$/,'/index.html');if(!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('js')?'text/javascript':'text/html'});s.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');
 await new Promise(r=>srv.on('listening',r));
-const b=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const b=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--use-gl=angle',`--use-angle=${process.env.ANGLE||'swiftshader'}`,'--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:w,height:h}});let failed=0;p.on('pageerror',e=>{failed=1;console.error(e.message)});p.on('console',m=>{if(m.type()=='error'&&!/ERR_FAILED/.test(m.text())){failed=1;console.error(m.text().slice(0,800))}});
 await p.route('https://cdn.jsdelivr.net/npm/three@*/**',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/three/'+new URL(r.request().url()).pathname.replace(/^.*three@[^/]+\//,''))}));await p.route('https://fonts.*/**',r=>r.abort());
 await p.goto(`http://127.0.0.1:${srv.address().port}/?still=1&unit=${id}`);await p.waitForFunction(()=>window.ready,null,{timeout:200000});

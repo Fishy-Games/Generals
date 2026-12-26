@@ -73,6 +73,7 @@ export const KINDS = [
   'giant',
   'bunker',
   'nest',
+  'antitank',
   'tower',
 ];
 // kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js
@@ -577,6 +578,8 @@ function heap(g, only) {
   g.computeVertexNormals();
   return g;
 }
+// which kind's shapes a unit is drawn with. A crewman on his own has none yet: a rifleman stands in for him
+const kindOf = u => (TYPES[u.type].drawn || u.type) + u.side;
 export function makeArmy({ scene, low, ground, say = () => {} }) {
   const G = new THREE.Group(),
     kinds = new Map(),
@@ -865,8 +868,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       for (;;) {
         const has = ([t, s]) => kinds.has(t + s),
           // a hangar has no model of its own: its airfield draws it
-          u = match?.units.find(u => !u.field && !kinds.has(u.type + u.side)),
-          next = u ? [u.type, u.side] : LIST.find(l => !has(l));
+          u = match?.units.find(u => !u.field && !kinds.has(kindOf(u))),
+          next = u ? [TYPES[u.type].drawn || u.type, u.side] : LIST.find(l => !has(l));
         if (!next) return;
         await load(...next);
         await new Promise(r => setTimeout(r, low ? 250 : 60));
@@ -1393,7 +1396,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     for (const u of wrecks.slice(WRECKS)) lookOf(u).end ??= match.t;
     for (const u of match.units) {
       const T = spec(u),
-        K = kinds.get(u.type + u.side),
+        K = kinds.get(kindOf(u)),
         l = lookOf(u),
         on = alive(u),
         look = K?.ready ? lookNow(u, K) : '',
@@ -1889,7 +1892,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
   // weapon: which gun of a buggy fires
   const muzzle = (u, to, man, weapon) => {
     const l = lookOf(u),
-      K = kinds.get(u.type + u.side),
+      K = kinds.get(kindOf(u)),
       k = l.men?.[man];
     if (k && K?.tube?.muzzle) {
       const q = K.tube.muzzle,

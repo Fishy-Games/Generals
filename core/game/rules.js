@@ -279,7 +279,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'sniper', 'medic', 'mg', 'flags', 'rockets'],
+    makes: ['squad', 'rocket', 'sniper', 'medic', 'mg', 'engineer', 'flags', 'rockets'],
     door: [
       [7, 0],
       [7, 0],
@@ -370,7 +370,8 @@ export const TYPES = {
     garrison: true,
     slits: true,
     noMissile: true,
-    arc: [Math.PI / 4, Math.PI],
+    arc: [0, Math.PI],
+    looks: Math.PI, // the side to point at the enemy: its slits, not its door
     up: 1.6,
     stand: [
       [6.6, -0.5],
@@ -381,10 +382,11 @@ export const TYPES = {
     rubble: 30,
   },
   // gun: it fires its own weapon. bareBack: no cover from behind. tip: how far up its gun goes, as height for distance.
-  // posts: where the men stand who are drawn: along, across and up. back: ground kept open behind it
+  // crew: the soldiers it comes with. posts: where the men stand who are drawn: along, across and up. back: ground kept open behind it
   nest: {
     ...house('Machine Gun Nest', 'machine-gun-nest', 'nest', [5.8, 5.8]),
-    role: 'A soldier fires its machine gun',
+    role: 'Comes with a machine gun team',
+    crew: 'mg',
     good: 'Soldiers',
     makes: [],
     garrison: true,
@@ -401,6 +403,34 @@ export const TYPES = {
       [-0.45, 0, 0],
       [-1.5, -1.2, 0],
       [-1.5, 1.2, 0],
+    ],
+    most: 4,
+    hands: 1,
+    blast: 1,
+    rubble: 0,
+    back: 6,
+  },
+  antitank: {
+    ...house('Anti-Tank Post', 'anti-tank-post', 'nest', [6.7, 6.8]),
+    role: 'Comes with a missile team',
+    crew: 'rocket',
+    good: 'Tanks and other vehicles',
+    weak: 'Soldiers, helicopters and anything behind it',
+    makes: [],
+    garrison: true,
+    gun: true,
+    bareBack: true,
+    arc: [0, Math.PI / 3],
+    tip: 0.36,
+    up: 1.6,
+    stand: [
+      [-6, 0],
+      [-6, 0],
+    ],
+    posts: [
+      [-0.35, -0.55, 0.1],
+      [-1.3, 0.1, 0.1],
+      [-1.2, -1.1, 0.1],
     ],
     most: 4,
     hands: 1,
@@ -483,6 +513,7 @@ export const MONEY = {},
   SPY = {},
   PIN = {},
   VETERANS = {},
+  CREW = {},
   LEVELS = {},
   SPECS = [{}, {}];
 export let ROAD = 1,
@@ -491,13 +522,12 @@ export let ROAD = 1,
   // vehicles are ROAD times as fast on a road. REVEAL: seconds a unit stays visible after it is last seen or fires at
   // you. REACH: how far from the command centre a side can build. UNPACK: seconds a mobile command post takes to become
   // a command centre
-  UNPACK = 1,
-  // seconds after which a Quick battle ends. 0: a battle has no time limit
-  LIMIT = 0;
+  UNPACK = 1;
 // a unit whose crew has a rank is a little better: veterans.js
 export const spec = u => (u.vet?.rank ? ranked(SPECS[u.side][u.type], u.vet.rank) : SPECS[u.side][u.type]);
 // puts the numbers in place. changes: test numbers from the tuning panel, on top of data.js. A match between two people must never use any
-let CHANGES, QUICK;
+let CHANGES;
+export let QUICK = false;
 // quick: the next battle is a Quick battle (quick.js). Both stay as they were when left out
 export function retune(changes = CHANGES, quick = QUICK) {
   const D = original(),
@@ -516,6 +546,7 @@ export function retune(changes = CHANGES, quick = QUICK) {
     [SPY, G.drone],
     [PIN, G.pin],
     [VETERANS, G.veterans],
+    [CREW, G.crew],
     [LEVELS, G.levels],
   ])
     Object.assign(a, b);
@@ -523,7 +554,6 @@ export function retune(changes = CHANGES, quick = QUICK) {
   REVEAL = G.reveal;
   REACH = G.reach;
   UNPACK = G.unpack;
-  LIMIT = QUICK ? G.quick.limit : 0;
   for (const side of [0, 1])
     for (const [k, T] of Object.entries(TYPES)) {
       const n = D.units[T.ids[side]],
@@ -554,6 +584,52 @@ export function retune(changes = CHANGES, quick = QUICK) {
         sight: 0,
         weapons: [],
         makes: [],
+      });
+    }
+  }
+  // The man who gets out of a lost vehicle, and the pilot of an aircraft (crews.js). Nobody makes one, so they are left out
+  // of the lists as well. takes: how what he can take over moves. drawn: the soldier who is drawn for him, until there
+  // are models of a crewman and a pilot
+  const { squad } = TYPES;
+  for (const [k, name, takes, what] of [
+    ['crewman', 'Crewman', 'vehicle', 'vehicle'],
+    ['pilot', 'Pilot', 'air', 'aircraft'],
+  ]) {
+    unlisted(TYPES, k, {
+      ...squad,
+      name: [name, name],
+      role: `He lost his ${what}`,
+      radius: 1.2,
+      good: '',
+      weak: 'Everything that shoots',
+      takes,
+      drawn: 'squad',
+    });
+    for (const side of [0, 1]) {
+      const { upgrades, refill, note, ...man } = D.units[squad.ids[side]];
+      unlisted(SPECS[side], k, {
+        ...TYPES[k],
+        ...man,
+        men: 1,
+        cost: 0,
+        time: 0,
+        health: CREW.health,
+        speed: CREW.speed,
+        sight: CREW.sight,
+        weapons: [
+          {
+            name: 'Pistol',
+            kind: 'bullet',
+            on: true,
+            range: CREW.range,
+            reload: CREW.reload,
+            velocity: 350,
+            damage: { heavy: 0, light: 0, foot: CREW.damage, air: 0, house: 0 },
+            carried: 45,
+            ready: 15,
+            change: 2,
+          },
+        ],
       });
     }
   }

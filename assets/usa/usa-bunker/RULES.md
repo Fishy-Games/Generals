@@ -16,7 +16,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Cost | 600 | Proposed |
 | Time to build | 20 seconds for one engineer team | Proposed |
 | How many | Up to 4 for each player | Proposed |
-| Which way it faces | The player turns it while placing it. The door side has no slits | Proposed |
+| Which way it faces | The player turns it while placing it. The slits point the way he drags, and the door is behind | Proposed |
 | Power | Needs none | Proposed |
 | First-person view of the building | None. The zoom stops outside | Proposed |
 
@@ -33,7 +33,7 @@ Both sides' bunkers have the same health, price, times and number of slits, so n
 | Pinned down | A squad inside can't be pinned down | Proposed |
 | Slits | Six: two at the back, two on each side. None beside the door | Proposed |
 | How far each slit covers | About 45 degrees to either side | Proposed |
-| Blind side | The door side. An enemy who gets there can't be shot from inside | Proposed |
+| Door side | It has no slits, so there the men shoot out of the door. The owner asked for soldiers to be able to shoot out (2026-12-26) | Proposed |
 | Height | The middle of a slit is about 1.4 m above the boards the men stand on, level with a raised rifle | Proposed |
 | Moving between slits | The men go to the slits nearest the target by themselves | Proposed |
 | Weapons | Rifles, machine guns and sniper rifles work as they do outside. Missiles and rockets can't be fired from inside | Proposed |

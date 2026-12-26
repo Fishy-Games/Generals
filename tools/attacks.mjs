@@ -72,13 +72,17 @@ export function test(say = () => {}) {
     ok(few.t > H.first + 400, `Hard doesn't wait for its whole attack: it sends ${few.go} at ${few.t.toFixed(0)} s`);
     // and it never sits still for ever
     ok(few.t < H.first + 600, `a poor Hard does not attack with what it has within ${few.t.toFixed(0)} s`);
-    // late in a battle fewer are enough, so that a side that is ahead finishes it: 12 of them half an hour in
-    const s = setup(side, 'hard');
-    s.m.t = (s.m.tick = 14000) / 10;
-    off(s, s.tanks(whole), 60);
-    const late = off(s, s.tanks(12), 900);
-    say(`side ${side}: late in a battle 12 tanks go at ${(late.t / 60).toFixed(1)} minutes`);
-    ok(late.go === 12 && Math.abs(late.t - 1800) < 30, `12 tanks go at ${(late.t / 60).toFixed(1)} minutes, not 30`);
+    // late in a battle 24 are enough, however many attacks there were. Fewer wait for the rest, but not for ever
+    for (const n of [24, 12]) {
+      const s = setup(side, 'hard');
+      s.m.t = (s.m.tick = 14000) / 10;
+      off(s, s.tanks(whole), 60);
+      const from = s.m.t,
+        late = off(s, s.tanks(n), 900),
+        took = late.t - from;
+      say(`side ${side}: late in a battle ${n} tanks go after ${took.toFixed(0)} s`);
+      ok(late.go === n && (n === 24 ? took < H.gap + 10 : took > 400 && took < 700), `${late.go} of ${n} tanks go after ${took.toFixed(0)} s, late in a battle`);
+    }
     // rifle squads do little against vehicles. Hard trains mostly anti-tank teams instead, the others mostly rifle squads
     const hard = trained(side, 'hard'),
       normal = trained(side, 'normal');

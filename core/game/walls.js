@@ -264,6 +264,41 @@ const snap = (m, side, p) => {
     }
   return top;
 };
+// a gate takes the place of whole pieces that stand in one line, so it ends where they ended. on: the piece it was put on.
+// Returns nothing when there are not enough of them, or their length doesn't suit it
+function swap(m, side, on, p, long) {
+  const ux = sin(on.turn),
+    uz = cos(on.turn),
+    along = q => (q.x - on.x) * ux + (q.z - on.z) * uz,
+    at = (p[0] - on.x) * ux + (p[1] - on.z) * uz,
+    row = mine(m, side)
+      .filter(
+        q =>
+          !['traps'].includes(q.type) &&
+          !spec(q).door &&
+          abs(sin(q.turn - on.turn)) < 0.03 &&
+          abs((q.x - on.x) * uz - (q.z - on.z) * ux) < 0.3,
+      )
+      .map(q => [along(q) - q.len / 2, along(q) + q.len / 2])
+      .sort((a, b) => a[0] - b[0]);
+  let top = null,
+    d = 1e9;
+  row.forEach(([from], i) => {
+    let to = from;
+    for (let k = i; k < row.length && abs(row[k][0] - to) < 0.3; k++) {
+      to = row[k][1];
+      const len = to - from,
+        mid = (from + to) / 2;
+      if (len > long * 1.15) return;
+      // the pieces nearest to where it was put
+      if (len > long * 0.9 && from < 0.1 && to > -0.1 && abs(mid - at) < d) {
+        d = abs(mid - at);
+        top = { x: on.x + ux * mid, z: on.z + uz * mid, turn: on.turn, len };
+      }
+    }
+  });
+  return top;
+}
 // the pieces a line would be made of
 function line(m, side, type, a, b, turn) {
   const T = TYPES[type],
@@ -271,7 +306,7 @@ function line(m, side, type, a, b, turn) {
   if (T.door) {
     // a gate goes into the wall it is put on
     let on = null,
-      d = 4;
+      d = 6;
     for (const q of mine(m, side)) {
       const e = toSegment(a[0], a[1], ...q.ends);
       if (e < d && q.type !== 'traps') {
@@ -280,6 +315,8 @@ function line(m, side, type, a, b, turn) {
       }
     }
     if (!on) return [{ x: a[0], z: a[1], turn, len: T.piece }];
+    const whole = swap(m, side, on, a, T.piece);
+    if (whole) return [whole];
     const ux = sin(on.turn),
       uz = cos(on.turn),
       k = (a[0] - on.x) * ux + (a[1] - on.z) * uz;
@@ -322,8 +359,8 @@ function blocker(m, side, type, p, replaced) {
     [e[0] * 0.9 + e[2] * 0.1, e[1] * 0.9 + e[3] * 0.1],
     [e[0] * 0.1 + e[2] * 0.9, e[1] * 0.1 + e[3] * 0.9],
   ]) {
-    const why = m.ground(x, z);
-    if (why && why !== 'Keep the road clear') return why;
+    const why = m.ground(x, z, true);
+    if (why) return why;
     for (const h of m.units)
       if (spec(h).house && (alive(h) || m.t - h.died <= 30) && edge(h, x, z) < 1) return 'There is a building there';
     for (const h of m.units) if (spec(h).house && alive(h) && doorway(h, x, z)) return 'Leave the door clear';
@@ -374,7 +411,7 @@ const anchors = (m, side) => [
     )
     .map(u => (spec(u).house ? ['vehicle', ...at(u, spec(u).house[0] / 2 + 6, 0)] : [spec(u).move, u.x, u.z])),
   // and your trucks' way into every supply place
-  ...m.sites.filter(s => s.kind === 'cache' && s.left > 0).map(s => ['vehicle', ...dockside(s)]),
+  ...m.sites.filter(s => s.kind === 'cache').map(s => ['vehicle', ...dockside(s)]),
 ];
 const open = (m, side, list) => list.map(([who, x, z]) => m.nav.joined(who, x, z, side) >= OPEN);
 

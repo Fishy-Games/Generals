@@ -120,6 +120,16 @@ Shared rules apply: the camera returns to the command view, and the player selec
 - **Front gun:** `front_gun` turns on its pintle, 30 degrees to the right, 10 to the left where the spare wheel is, and tips 8 degrees either way. The front gunner's arms don't follow it yet. The battle turns it to the soldier it fires at; it does not tip it yet. The viewer doesn't move it.
 - **Rear gunner's head:** `rear_gunner_head` is hidden in first person.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| 30 mm grenade launcher | A real flare pistol, for the pop of the launcher |
+| Standing | A real petrol car, of another make |
+| Driving | A real petrol car, of another make |
+
 ## Still to do
 
 - Springs and struts that stretch with the wheels. The wheels move over bumps, their springs do not

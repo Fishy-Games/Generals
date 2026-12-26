@@ -142,7 +142,7 @@ export function supply(m, u) {
 // pad, so the others wait in the air
 // With no heliport left they use the marked place beside the hangars of an airfield. No plane may take off or land while one does (Decided)
 const PAD = h => (h.type === 'airfield' ? on(h, ...HELISPOT) : at(h, ...spec(h).door[h.side]));
-const PORTS = (m, u) => {
+export const ports = (m, u) => {
   const of = t => m.units.filter(h => h.side === u.side && h.type === t && alive(h) && done(h)),
     a = of('heliport');
   return a.length ? a : of('airfield');
@@ -181,13 +181,13 @@ export function pad(m, u) {
   if (o.kind !== 'rearm') {
     if (up()) return true;
     if ((m.tick + u.id) % 10 === 0 && spent(u) && o.kind !== 'move') {
-      const ports = PORTS(m, u).sort(
+      const near = ports(m, u).sort(
         (a, b) => line(m, a) - line(m, b) || hypot(a.x - u.x, a.z - u.z) - hypot(b.x - u.x, b.z - u.z) || a.id - b.id,
       );
-      if (ports.length) {
+      if (near.length) {
         give(m, u, {
           kind: 'rearm',
-          port: ports[0].id,
+          port: near[0].id,
           phase: 'wait',
           since: m.t,
           ...(['patrol', 'circle', 'guard'].includes(o.kind) ? { keep: o } : {}),

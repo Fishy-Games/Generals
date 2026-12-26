@@ -161,7 +161,7 @@ TESTS.la=async()=>{const er=[],ok=(c,m)=>c||er.push(m),L=await import('../core/m
 TESTS.together=async()=>{console.log('     together: every unit once more, in one process');await Promise.all(Object.values(UNITS).map(load=>load()));for(const id in UNITS)await checkUnit(id)};
 // the battle: money can be earned, a base can be built, and every village and every supply place can be reached
 TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=await import('../core/game/river.js'),M=await import('../core/game/match.js'),B=await import('../core/game/base.js'),{TYPES,SPECS,UPGRADES,BUILDINGS,MONEY,original}=await import('../core/game/rules.js'),{LINES,lineOf}=await import('../core/game/research.js'),L=await import('../core/map/river/land.js'),grid=(await import('./paths.mjs')).text();
-  ok(fs.readFileSync('core/map/river/grid.js','utf8').replace(/\r/g,'')===grid,'core/map/river/grid.js is out of date (npm run paths)');for(const f of['data','numbers','rules','nav','match','base','ammo','zones','duty','cabin','planes','enemy','river','repair','heal','drone','post','steer','pin','veterans','airsite','hangars','sniper','ballistics','works','research','aid','kit','buggy','scouting','lift','walls'])ok(!/from\s*['"]three/.test(fs.readFileSync(`core/game/${f}.js`,'utf8')),`core/game/${f}.js may not use three.js`);
+  ok(fs.readFileSync('core/map/river/grid.js','utf8').replace(/\r/g,'')===grid,'core/map/river/grid.js is out of date (npm run paths)');for(const f of['data','numbers','rules','nav','match','base','ammo','zones','duty','cabin','planes','enemy','river','repair','heal','drone','post','steer','pin','veterans','crews','airsite','hangars','sniper','ballistics','works','research','aid','kit','buggy','scouting','lift','walls','stance','arcs'])ok(!/from\s*['"]three/.test(fs.readFileSync(`core/game/${f}.js`,'utf8')),`core/game/${f}.js may not use three.js`);
   for(const[k,T]of Object.entries(TYPES))for(const id of T.ids){ok(UNITS[id],`${k}: there is no unit called ${id}`);ok(fs.existsSync(`assets/ui/${id}.webp`),`${id} has no picture in assets/ui`)}
   // every number in data.js is there and within its limits
   {const D=original(),N=await import('../core/game/numbers.js'),walk=(o,p)=>{for(const[k,v]of Object.entries(o)){const q=p?p+'/'+k:k;if(v&&typeof v==='object')walk(v,q);else if(N.limits(D,q)){const w=N.wrong(D,q,v);if(w)er.push('data.js: '+w)}else if(typeof v==='number')er.push(`data.js: ${q} has no limits in numbers.js`)}};walk(D.units,'');
@@ -180,7 +180,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   // the first base: put up the buildings, earn money, make each kind of unit, take a well, sell
   {const m=riverMatch({money:60000}),mine=t=>m.units.filter(u=>u.side===0&&u.type===t&&M.alive(u)),until=(f,s,what)=>{const end=m.t+s;while(!f()&&m.t<end){M.step(m);for(const e of m.events)if(e.kind==='no'&&e.side===0)er.push(`the first base: ${e.why}`);m.events.length=0}ok(f(),`the first base: ${what}`)};
     const home=mine('centre')[0],spotFor=t=>{for(let r=50;r<200;r+=10)for(let a=0;a<24;a++){const x=home.x+Math.cos(a*Math.PI/12)*r,z=home.z+Math.sin(a*Math.PI/12)*r;if(!B.fits(m,0,t,x,z,home.turn))return[x,z]}return null};
-    const road=L.down('middle-usa',120);ok(B.fits(m,0,'barracks',road.x,road.z,0),'a building can be put on a road');ok(B.fits(m,0,'barracks',home.x,home.z,0),'a building can be put on another building');
+    {const hub=m.units.find(u=>u.side===0&&u.type==='centre'),on=L.ROADS.flatMap(r=>Array.from({length:Math.floor(L.length(r.id)/10)},(_,i)=>L.down(r.id,i*10))).filter(p=>Math.hypot(p.x-hub.x,p.z-hub.z)<200),why=on.map(p=>B.fits(m,0,'barracks',p.x,p.z,Math.atan2(-p.v,p.u)));ok(why.includes(''),`no building can be put on a road: ${[...new Set(why)]}`)}ok(B.fits(m,0,'barracks',home.x,home.z,0),'a building can be put on another building');
     ok(B.lacks(m,0,'factory'),'a war factory can be built without power');
     M.order(m,0,{kind:'train',from:home.id,type:'engineer'});until(()=>mine('engineer').length>0,60,'the command centre made no engineers');
     for(const t of['supply','power','barracks','factory','heliport','repair','radar','hospital','lab']){if(t==='barracks')ok(/barracks/.test(B.lacks(m,0,'factory')),'a war factory can be built without a barracks');const p=spotFor(t);if(!p){er.push(`there is no room at home for a ${t}`);continue}M.order(m,0,{kind:'build',type:t,x:p[0],z:p[1],turn:home.turn,ids:mine('engineer').map(u=>u.id)});until(()=>mine(t).some(B.done),SPECS[0][t].time*2+90,`the ${t} was not finished`)}
@@ -214,12 +214,15 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./buggy.mjs')).test()); // the two scout buggies
   er.push(...(await import('./lift.mjs')).test()); // the transport helicopters
   er.push(...(await import('./light.mjs')).test()); // the fast insertion helicopters, and their radar delay
+  er.push(...(await import('./stances.mjs')).test()); // what units do without an order
   er.push(...(await import('./walls.mjs')).test()); // walls, gates, sandbags and tank traps
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // whole battles between two computer players, one for each seed. The harder one has to be better, and the same seed twice has to give the same battle
 async function fights(a,b,seeds){const er=[],ok=(c,m)=>c||er.push(m),one=seed=>new Promise((yes,no)=>execFile(process.execPath,['tools/battle.mjs',a.toLowerCase(),b.toLowerCase(),seed],{maxBuffer:1e8},(e,t)=>e?no(e):yes(JSON.parse(t)))),out=await Promise.all(seeds.map(one)),last=out.slice(-3);
   out.forEach((f,i)=>ok(f.mark===out[seeds.indexOf(seeds[i])].mark,'the same battle came out differently the second time'));for(const f of out){ok(!f.broken,`${f.broken} has a broken position`);ok(!f.inside,`units stood inside a building ${f.inside} times`);ok(f.earned.every(n=>n>20000),`a computer player earned only $${Math.min(...f.earned)}`)}
   ok(last.filter(f=>f.winner===0).length>1,`${a} does not beat ${b} most of the time`);console.log(`${er.length?'FAIL':'ok  '} ${a} against ${b}: battles of ${last.map(f=>f.minutes).join(', ')} minutes`);er.forEach(e=>console.log('     - '+e));bad+=er.length}
+// Only when asked for by name: npm run check -- normal-easy hard-normal. The owner took them out of the checks on 2026-12-26, because they are slow
+const BY_HAND=['normal-easy','hard-normal'];
 TESTS['normal-easy']=()=>fights('Normal','Easy',['a','a','b','c']);
 TESTS['hard-normal']=()=>fights('Hard','Normal',['a','b','c']);
 // every asset from outside has a record of where it came from and its licence
@@ -235,6 +238,8 @@ TESTS.website=async()=>{const er=[],out=fs.readFileSync('_config.yml','utf8').sp
 TESTS.layout=async()=>{const list=await(await import('./tidy.mjs')).untidy();console.log(`${list.length?'FAIL':'ok  '} code layout`);list.forEach(f=>console.log(`     - ${f} is not tidy (npm run tidy)`));bad+=list.length};
 // a saved battle plays back exactly the same
 TESTS.replay=async()=>{const er=await(await import('./replay.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} replay: a saved battle plays back the same`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// a battle that is kept, opened again and played on ends up as one that was never interrupted
+TESTS.save=async()=>{const er=await(await import('./save.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} save: a battle goes on exactly where it was left`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the nightly balance report: its sums, its words and its posting. No whole battle is played here
 TESTS.balance=async()=>{const er=await(await import('./balance.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} balance report: the limit, the battles, the warnings and the posting`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the test fights of the tuning panel: everything that fights and moves, against a tank of each side
@@ -269,18 +274,25 @@ TESTS['ambulance-m997']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS
   console.log(`${er.length?'FAIL':'ok  '} M997 ambulance`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // veterans: who is credited with a kill, and what a rank does
 TESTS.veterans=async()=>{const er=(await import('./veterans.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} veterans`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// ranked crews that get out of a lost vehicle and take over another one
+TESTS.crews=async()=>{const er=(await import('./crews.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} crews that get out`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // "Report a bug" in the pause menu: the address it opens, and the errors it keeps
 TESTS.report=async()=>{const er=(await import('./report.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} report a bug`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
-// Quick battle: one whole battle on quick, and the normal numbers come back
+// Quick battle: its own numbers, the normal ones come back, and no battle ends because of the time
 TESTS.quick=async()=>{const er=(await import('./quick.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} quick battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // who can be fired at, how units get a clear line, and that selling takes time
 TESTS.queue=async()=>{const er=(await import('./queue.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} orders that wait, patrol routes and formations`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// the challenges of the menu: what wins and loses each one, the attack groups, and that a saved one plays back the same
+TESTS.challenges=async()=>{const er=await(await import('./challenges.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} challenges`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.sight=async()=>{const er=(await import('./sight.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} sight, a clear line of fire and selling`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // GitHub's shares together hold every unit and test, whatever is added
 TESTS.joints=async()=>{const er=await(await import('./joints.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} bodies: every joint of every person stays within what people can do`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.airfieldCrew=async()=>{const er=await(await import('./crew-airfield.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} ground crews of the airfields: clear of every plane that rolls, work done, home in time, and the match does not notice`);er.slice(0,20).forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.mechanics=async()=>{const er=await(await import('./mechanics.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} mechanics of the repair bays: out in time, home in time, and the match does not notice`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+TESTS.paint=async()=>{const er=await(await import('./paint.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} paint: units that share a shader are painted by the same text, each with its own dust and shade`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.history=async()=>{const er=(await import('./history.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} history`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// every gun and engine has a recording, an enemy who isn't seen isn't heard, and the rules know nothing of it
+TESTS.noises=async()=>{const er=await(await import('./noises.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} noises: the sound of the battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the battle's rules give the same sums in every browser: none of the open functions, and our own have not changed
 TESTS.sums=async()=>{const er=await(await import('./sums.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} sums: the same in every browser`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // online play between people: the server's rooms, the page's line and the real server. It needs: npm ci --prefix server
@@ -293,8 +305,8 @@ TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.git
   for(const l of['INDEX: ${{ strategy.job-index }}','TOTAL: ${{ strategy.job-total }}','run: npm run check -- $((INDEX + 1))/$TOTAL','run: npm run export -- all $((INDEX + 1))/$TOTAL','run: npm run same'])ok(flow.includes((l.startsWith('run')?'\n      - ':'\n      ')+l+'\n'),`check.yml no longer has: ${l}`);
   console.log(`${er.length?'FAIL':'ok  '} shares: ${Object.keys(UNITS).length} units and ${Object.keys(TESTS).length} tests`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // one name or more: these, here. Otherwise the whole list or a share of it, each in a process of its own
-const LIST=[...Object.keys(TESTS),...Object.keys(UNITS)],asked=process.argv.slice(2);
+const LIST=[...Object.keys(TESTS).filter(n=>!BY_HAND.includes(n)),...Object.keys(UNITS)],asked=process.argv.slice(2);
 if(!asked.length)bad+=(await sideBySide('tools/check.mjs',LIST)).length;
 else if(asked[0].includes('/'))bad+=(await sideBySide('tools/check.mjs',share(LIST,asked.join(' ')))).length;
-else{const wrong=asked.filter(n=>!LIST.includes(n));if(wrong.length)throw new Error(`no unit or test is called ${wrong}. The tests are ${Object.keys(TESTS)}`);for(const n of asked)await(TESTS[n]?TESTS[n]():checkUnit(n))}
+else{const wrong=asked.filter(n=>!TESTS[n]&&!LIST.includes(n));if(wrong.length)throw new Error(`no unit or test is called ${wrong}. The tests are ${Object.keys(TESTS)}`);for(const n of asked)await(TESTS[n]?TESTS[n]():checkUnit(n))}
 

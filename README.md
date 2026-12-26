@@ -28,7 +28,7 @@ Every unit is built to be seen from high above and from its own seat. [Try it in
 ## What you do
 
 - **Build a base.** Ten kinds of building, from the command centre to an airfield with room for giants.
-- **Fight for the map.** Supplies pay for everything, and oil keeps tanks and aircraft coming. The supplies at home run out, so you have to push on.
+- **Fight for the map.** Supplies pay for everything, and oil keeps tanks and aircraft coming. Supplies never run out, but more places bring them in faster.
 - **Get the range right.** Shells and missiles really fly. Fire from too far away and they fall short.
 - **Hit the weak side.** A tank is strong at the front and weak at the back and roof.
 - **Keep them supplied.** Ammunition runs out. Take a supply truck along, or go home to rearm.
@@ -43,7 +43,7 @@ Every unit is built to be seen from high above and from its own seat. [Try it in
 
 ## Still being built
 
-You can play whole battles against the computer today. Still to come: sound, playing against another person, first person in battle, and more of the 40 units. The [news](https://fishy-games.github.io/Generals/news.html) tells what is new, and what isn't good enough yet.
+You can play whole battles today, against the computer or with friends: one or two people in each army, over the internet. Still to come: first person in battle, and more of the 40 units. The [news](https://fishy-games.github.io/Generals/news.html) tells what is new, and what isn't good enough yet.
 
 **You need** a browser from the last year or two. A graphics card helps a lot. Phones get lighter pictures.
 

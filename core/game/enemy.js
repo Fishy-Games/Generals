@@ -15,6 +15,7 @@ import { cover } from './airsite.js';
 import { holds } from './sniper.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { makeScouting } from './scouting.js';
+import { errands } from './crews.js';
 import { sin, cos, atan2, hypot } from '../exact.js';
 const far = (a, b) => hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
@@ -77,8 +78,11 @@ export function makeEnemy(m, side, level = 'normal') {
   };
   return function think() {
     if (m.over || m.tick % 5) return;
-    const mine = m.units.filter(u => u.side === side && alive(u)),
-      army = mine.filter(u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !spec(u).buggy && !u.in),
+    // the attack groups of a challenge drive by themselves: challenges.js
+    const mine = m.units.filter(u => u.side === side && alive(u) && !m.challenge?.raid.has(u.id)),
+      army = mine.filter(
+        u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !spec(u).buggy && !spec(u).takes && !u.in,
+      ),
       // what it knows of. One that is slow to show on radar fools it as long as it fools a player
       seen = m.units.filter(u => u.side !== side && alive(u) && mapped(m, u, side)),
       foes = seen.filter(u => spec(u).weapons.length);
@@ -87,6 +91,7 @@ export function makeEnemy(m, side, level = 'normal') {
       ride(mine, foes, seen);
       sky(mine, seen);
     }
+    if (m.tick % 20 === 0) for (const o of errands(m, mine, spot)) give(o);
     if (m.tick % 20 === 0) fight(mine, army, seen, foes);
     if (m.tick % 20 === 0)
       scouting.drive(
@@ -248,8 +253,8 @@ export function makeEnemy(m, side, level = 'normal') {
     const rest = soldiers.filter(u => !sent.has(u.id) && u.order.kind !== 'capture' && !away(u)),
       size = Math.min(40, L.send[0] + wave * L.send[1]),
       late = level === 'hard' && m.t > 1320,
-      // Proposed: after 22 minutes 20 are enough, and one fewer each minute down to 8, because the enemy gets weaker too
-      enough = late ? Math.min(size, Math.max(8, 20 - (m.t - 1320) / 60)) : size;
+      // Proposed: after 22 minutes 24 are enough. Fewer are lost for nothing, because supplies never run out and the enemy builds up again
+      enough = late ? Math.min(size, 24) : size;
     // Hard waits much longer for them than the others. A few units sent early are lost, and nobody guards the trucks
     if (rest.length < enough && m.t < next + L.gap * L.wait) return;
     // a few stay at home. Late in a battle Hard sends everyone it has
@@ -271,8 +276,7 @@ export function makeEnemy(m, side, level = 'normal') {
       coming = t => mine.reduce((k, h) => k + (h.queue || []).filter(q => q === t).length, 0),
       train = (h, type) => h && h.queue.length < 2 && give({ kind: 'train', from: h.id, type }),
       idle = u => u.order.kind === 'idle';
-    const left = s => s.kind === 'cache' && s.left > 900,
-      caches = m.sites.filter(left).sort((a, b) => far(a, spot) - far(b, spot)),
+    const caches = m.sites.filter(s => s.kind === 'cache').sort((a, b) => far(a, spot) - far(b, spot)),
       posts = of('post'),
       bases = hubs(m, side),
       near = s => bases.some(h => far(h, s) < REACH - 30),
@@ -367,9 +371,10 @@ export function makeEnemy(m, side, level = 'normal') {
         (up('barracks').length && !S.has.has('flags') && !coming('flags') ? UPGRADES.flags.cost : 0) +
         (better ? UPGRADES[better].cost : 0),
       spare = S.money - keep - L.spare,
-      centre = up('centre')[0];
+      // without a command centre a barracks makes the engineers, who put up a new one
+      school = up('centre')[0] || up('barracks').sort((a, b) => a.queue.length - b.queue.length)[0];
     if (team.length + coming('engineer') < (level === 'easy' || m.t < 60 ? 1 : 2) && S.money >= 500)
-      train(centre, 'engineer');
+      train(school, 'engineer');
     // mend what is damaged once it is quiet
     const hurt = mine.find(h => spec(h).house && h.health < spec(h).health * (done(h) ? 0.7 : 0));
     // put a lost hangar up again when the money can be spared and it is quiet there
