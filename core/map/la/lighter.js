@@ -7,9 +7,20 @@ const KEEP=[['position',3],['normal',3],['color',3],['aP',4]];
 // On a part thinner than a pixel, edge smoothing reads the paint's values from just outside the part, where they can run to thousands, and one pixel flashes.
 // Hold them in range. The last value goes above 1 on purpose: it says where each pouch's camouflage starts. This belongs in core/world.js, like core/calm.js: move it there the next time every unit's renders are renewed
 const steadied=new WeakSet();
+// core/world.js writes a unit's road dust and the shaded band of its running gear into the shader's text, where three.js can't see them, so units
+// shared one shader and got each other's. Here they become values of each paint, and one shader still serves them all. This belongs in core/world.js too
+const BAND=/smoothstep\(([\d.]+),\1-\.51,abs\(vO\.z\)\)\*smoothstep\(([\d.]+),\2-\.6,vO\.y\)/,DUST=/(\*\.16\*|,0\.,\.92\)\*)([\d.]+)(?=\)?;)/g;
+function ownValues(s){const f=s.fragmentShader,band=f.match(BAND);if(!band)return;const dust=[...f.matchAll(DUST)];
+  if(dust.length!==2){console.warn('core/map/la/lighter.js no longer matches the dust in core/world.js');return}
+  s.uniforms.uUnit={value:new THREE.Vector3(+band[1],+band[2],+dust[0][2])};
+  s.fragmentShader=f.replace('uniform sampler2D uN;','uniform sampler2D uN;uniform vec3 uUnit;').replace(BAND,'smoothstep(uUnit.x,uUnit.x-.51,abs(vO.z))*smoothstep(uUnit.y,uUnit.y-.6,vO.y)').replace(DUST,'$1uUnit.z')}
+// whatever else is written into the text, such as a side's camouflage, has to be part of the key
+function mark(m){const T=THREE.ShaderLib.standard,s={uniforms:{},vertexShader:T.vertexShader,fragmentShader:T.fragmentShader};m.onBeforeCompile(s);
+  const text=s.vertexShader+s.fragmentShader;let h=0;for(let i=0;i<text.length;i++)h=Math.imul(h,31)+text.charCodeAt(i)|0;return h}
 export function steady(m){if(steadied.has(m)||!m.onBeforeCompile||!m.vertexColors)return m;steadied.add(m);const first=m.onBeforeCompile,key=m.customProgramCacheKey();
-  m.onBeforeCompile=(s,r)=>{first.call(m,s,r);if(!s.vertexShader.includes('varying vec4 vA;'))return;s.vertexShader=s.vertexShader.replace('varying vec4 vA;','varying vec4 vAraw;').replace('vA=aP;','vAraw=aP;');
-    s.fragmentShader=s.fragmentShader.replace('varying vec4 vA;','varying vec4 vAraw;\n#define vA clamp(vAraw,vec4(0.),vec4(1.,1.,1.,64.))\n').replaceAll('diffuseColor.rgb=k;','diffuseColor.rgb=clamp(k,0.,1.);')};m.customProgramCacheKey=()=>'steady'+key;return m}
+  m.onBeforeCompile=(s,r)=>{first.call(m,s,r);if(!s.vertexShader.includes('varying vec4 vA;'))return;ownValues(s);s.vertexShader=s.vertexShader.replace('varying vec4 vA;','varying vec4 vAraw;').replace('vA=aP;','vAraw=aP;');
+    s.fragmentShader=s.fragmentShader.replace('varying vec4 vA;','varying vec4 vAraw;\n#define vA clamp(vAraw,vec4(0.),vec4(1.,1.,1.,64.))\n').replaceAll('diffuseColor.rgb=k;','diffuseColor.rgb=clamp(k,0.,1.);')};
+  const tag=mark(m);m.customProgramCacheKey=()=>'steady'+key+tag;return m}
 // room for so many corners, in compact arrays: ordinary lists took hundreds of megabytes while loading, too much for a phone
 const room=n=>Object.fromEntries(KEEP.map(([name,s])=>[name,new Float32Array(n*s)]));
 const seen=(o,root)=>{for(let p=o;p&&p!==root.parent;p=p.parent)if(!p.visible)return false;return true};
