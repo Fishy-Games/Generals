@@ -676,3 +676,13 @@ In the unit viewer since 2026-12-25. The owner asked for shooting, reloading and
 - **A match between two people must ignore test numbers.** Nothing enforces that yet, because there is no such match.
 - **Test fights** in the panel use the battle's own rules on an open field, so they leave out hills, roads and sight.
 - **Where a unit's `RULES.md` and `data.js` differ,** the battle uses `data.js`. The wiki shows both.
+
+## Match data
+
+**Decided by the owner (2026-12-26):** keep and build on the match data, to study the economy, how people play and which units are used, and to balance the game (#208).
+
+- **The rules do the counting** (`core/game/telemetry.js`), so a battle that is carried on or played again gives the same numbers. Counting only reads: the test plays one battle with and without it and compares them.
+- **It stays on the device.** The last 50 battles of a minute or more are kept in the browser, and `stats.html` shows and exports them. Nothing is sent, and no name is kept. Proposed
+- **Reports on many files** come from `node tools/telemetry.mjs`, which also plays saved battles of the same version again to get their numbers.
+- **"Built"** is every unit and building that was paid for or trained, the free truck of a supply centre included.
+- **Not yet:** sending records in by itself, which needs a server and the player's yes, and these numbers in the nightly balance report (#114).

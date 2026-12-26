@@ -5,6 +5,7 @@
 import { round } from './steer.js';
 import { spec, DT, ROAD, REVEAL, MONEY, QUICK } from './rules.js';
 import { lay, hear, run, done } from './base.js';
+import { made, hurt as counted, lost as fallen, ordered, sample } from './telemetry.js';
 import { stock, has, spent, use, loaded, supply, fetch, full, pad, grounded } from './ammo.js';
 import { skin } from './zones.js';
 import { watch, duty, WATCH } from './duty.js';
@@ -122,6 +123,7 @@ export function spawn(m, f) {
   }
   m.units.push(u);
   m.byId.set(u.id, u);
+  made(m, u);
   return u;
 }
 // forces: [{side, type, x, z, turn}]. height(x,z): the ground. tall(x,z): what blocks a shot, houses included.
@@ -488,7 +490,9 @@ function shoot(m, u) {
 // takes hitpoints off a unit, and kills it when none are left. by: the id of who did it
 export function wreck(m, t, hurt, by = 0, inside = false) {
   if (!inside && !out(t)) return;
+  const was = t.health;
   t.health = max(0, t.health - hurt * cover(t));
+  counted(m, t, m.byId.get(by), was - t.health);
   t.hurt = m.t;
   t.by = by;
   if (!t.health) kill(m, t, m.byId.get(by));
@@ -505,6 +509,7 @@ function kill(m, t, by) {
   t.todo = [];
   // a piece of wall doesn't count as a loss, and earns no rank
   if (!t.piece) {
+    fallen(m, t, by);
     m.lost[t.side]++;
     if (by) m.kills[by.side]++;
     earn(m, by && spec(by).garrison ? crew(m, by) : by, t); // the gun of a nest wins its rank for the soldier who fires it
@@ -882,7 +887,10 @@ export function step(m) {
   m.tick++;
   m.t = m.tick * DT;
   if (m.challenge) press(m);
-  for (const o of m.inbox.splice(0)) obey(m, o);
+  for (const o of m.inbox.splice(0)) {
+    ordered(m, o);
+    obey(m, o);
+  }
   if (m.tick % 5 === 0) look(m);
   route(m);
   run(m);
@@ -953,4 +961,5 @@ export function step(m) {
   settle(m);
   judge(m);
   note(m);
+  sample(m);
 }

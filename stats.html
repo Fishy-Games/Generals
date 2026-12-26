@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Generals battle data</title><meta name="description" content="What was built and lost, how the money came in and who won, in your own battles"><meta name="theme-color" content="#17130e"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="wiki/wiki.css"><style>main{max-width:1100px;margin:0 auto}.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.tools button,.tools label.pick{min-height:46px;padding:0 14px;font:600 19px "Barlow Condensed","Arial Narrow",sans-serif;color:#fff;background:#ffffff1c;border:0;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center}.tools button:disabled{opacity:.45;cursor:default}label.pick:focus-within{outline:2px solid #fff;outline-offset:3px}label.check{display:block;margin:0 0 14px}</style></head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<header><a class="logo" href="play.html">Generals</a></header>
+<main id="page" tabindex="-1">
+<h1>Battle data</h1>
+<p>Each battle of a minute or more that you play in this browser is noted here, up to the last 50. It stays on this device: nothing is sent anywhere, and no name is kept. To share it, export it and send the file.</p>
+<div class="tools"><button data-get="json">Export all</button><button data-get="battles">Battles (CSV)</button><button data-get="units">Units (CSV)</button><button data-get="timeline">Timeline (CSV)</button><label class="pick">Add files<input id="add" class="off" type="file" accept=".json,application/json" multiple></label><button id="clear">Delete mine</button></div>
+<label class="check"><input type="checkbox" id="tested"> Count battles that used test tools or test numbers</label>
+<p id="told" role="status"></p>
+<div id="report"></div>
+</main>
+<script type="module" src="wiki/stats.js"></script></body></html>

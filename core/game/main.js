@@ -20,6 +20,7 @@ import {
   SPY,
   REARM,
   DT,
+  QUICK,
 } from './rules.js';
 import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
@@ -63,6 +64,7 @@ import { loading } from './loading.js';
 import { CHALLENGES, take, progress } from './challenges.js';
 import { makeChallenges, ending } from './challenge-view.js';
 import { makeSaves } from './save.js';
+import { summary, keep as keepData, SHORT } from './telemetry.js';
 import { makeSound, showCredits } from './sound.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
@@ -456,11 +458,33 @@ function startAs(id) {
 let seeds = 0,
   haste = 1,
   asleep = false;
+// the numbers of the battle are kept in this browser for the "Battle data" page: telemetry.js. Not those of a replay
+function logBattle() {
+  if (!tape || shown || !match?.about || match.tick * DT < SHORT) return;
+  const d = draft();
+  try {
+    keepData(
+      localStorage,
+      summary(match, {
+        ...match.about,
+        challenge: match.challenge?.id,
+        numbers: numbers(),
+        version: $('version').textContent.replace(/^Version /, ''),
+        tested: !!tape.spoilt || (d.on && Object.keys(d.changes).length > 0),
+        when: new Date().toISOString(),
+      }),
+    );
+  } catch (e) {
+    console.warn('Battle data not kept', e); // it must never stop the game
+  }
+}
+addEventListener('pagehide', logBattle);
 // file: a saved battle to watch instead of playing one. net: a battle between people, {line, side, quick}
 // back: the battle that was kept when the page was closed: save.js
 function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, net = null, back = null) {
   set.played = true; // next time the map comes at once, because the browser has most of it
   keep();
+  logBattle(); // one that is left for a new one
   const old = file || back?.file;
   waiting = false;
   if (line && !net) offline();
@@ -476,6 +500,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   if (goal && !match.challenge) take(match, goal, side);
   $('goal').hidden = !goal;
   match.seed = seed;
+  match.about = { seed, side, level: net ? '' : level, mode: net ? 'friends' : 'computer', quick: !!QUICK };
   stage.map.parts.plants?.userData.mow?.();
   unmown.clear();
   laying = null;
@@ -538,6 +563,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
 // stop: why a battle ends before anyone has won, and head: the large word over it
 function finish(stop = '', head = '') {
   saves.save();
+  logBattle();
   if (line) {
     lobby.over();
     $('paused').hidden = true;
@@ -592,6 +618,7 @@ function offline() {
 }
 const leave = () => {
   saves.save();
+  logBattle();
   if (line) offline();
   $('end').hidden = $('paused').hidden = true;
   from = 'menu';

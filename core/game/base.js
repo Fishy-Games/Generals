@@ -6,6 +6,7 @@ import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
 import { padBusy } from './ammo.js';
 import { patch } from './field.js';
+import { bought, got } from './telemetry.js';
 import { worn } from './repair.js';
 import { inTheWay } from './walls.js';
 import { berth, freeSlot, slots, based, FOURTH } from './planes.js';
@@ -287,6 +288,7 @@ export function hear(m, o) {
     if (why) return no(why);
     pay(S, T);
     const h = erect(m, o.side, o.type, o.x, o.z, o.turn, us);
+    bought(m, h);
     // a team that is busy putting something up finishes that first
     for (const u of us) {
       const b = u.order.kind === 'work' && m.byId.get(u.order.target);
@@ -424,6 +426,7 @@ export function run(m) {
         m.events.push({ kind: 'grown', id: h.id });
       } else if (UPGRADES[q]) {
         S.has.add(q);
+        got(m, side, q);
         m.events.push({ kind: 'learnt', side, what: q });
       } else if (!come(m, h, q)) {
         h.work = T.time;
@@ -448,6 +451,7 @@ function come(m, h, type) {
     if (!s) return null;
     const u = spawn(m, { side: h.side, type, x: h.x, z: h.z, turn: h.turn });
     berth(m, u, h, s);
+    bought(m, u);
     m.events.push({ kind: 'made', id: u.id, from: h.id });
     return u;
   }
@@ -457,6 +461,7 @@ function come(m, h, type) {
   if (m.units.some(u => alive(u) && u.way1 === h.id && u.legs?.length)) return null; // the last one is still in the doorway
   if (T.move === 'air' && padBusy(m, h)) return null; // another helicopter is on the pad
   const u = spawn(m, { side: h.side, type, x, z, turn: h.turn });
+  bought(m, u);
   h.open = 6;
   if (T.move === 'air') {
     h.pad = u.id;
