@@ -115,11 +115,11 @@ export function makeSaves({ ready, playing, begin, setMode, show }) {
       nav = document.querySelector('#home nav');
     $('replaces').hidden = !s;
     if (!s) return button.remove();
-    const { side, level, ticks, quick, challenge } = s.file,
+    const { side, level, ticks, quick, night, challenge } = s.file,
       when = new Date(s.at).toLocaleString('en', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
     button.innerHTML = `Continue<small></small>`;
     button.lastChild.textContent =
-      `${side ? 'Russia' : 'USA'} against ${LEVELS[level].name}${quick ? ', quick' : ''}, ${Object.hasOwn(CHALLENGES, challenge) ? `“${CHALLENGES[challenge].name}”, ` : ''}` +
+      `${side ? 'Russia' : 'USA'} against ${LEVELS[level].name}${quick ? ', quick' : ''}${night ? ', at night' : ''}, ${Object.hasOwn(CHALLENGES, challenge) ? `“${CHALLENGES[challenge].name}”, ` : ''}` +
       `${clock(ticks * DT)} played. Saved ${when}`;
     if (!button.isConnected) nav.prepend(button);
   }

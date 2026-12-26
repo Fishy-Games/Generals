@@ -89,7 +89,7 @@ const kept = (() => {
     sound: 'normal',
     speed: '1',
     edge: 'on',
-    light: 'day',
+    light: 'day', // of the next battle
     side: 0,
     level: 'normal',
     length: 'normal',
@@ -419,7 +419,6 @@ for (const p of all('[data-set]'))
       set[k] = b.dataset.v;
       keep();
       paint();
-      if (k === 'light') stage?.night.set(set.light === 'night');
       if (k === 'graphics' && was !== set[k]) {
         if (from === 'pause') $('gnote').textContent = 'The new setting starts next time you open the game.';
         else location.reload();
@@ -466,6 +465,7 @@ const PARADE = {
 };
 function parade() {
   real = match = riverMatch({ army: forces(PARADE) });
+  stage?.night.set(false);
   stage?.map.parts.plants?.userData.mow?.();
   think = null;
   fighting = false;
@@ -493,7 +493,7 @@ function startAs(id) {
 let seeds = 0,
   haste = 1,
   asleep = false;
-// file: a saved battle to watch instead of playing one. net: a battle between people, {line, side, quick}
+// file: a saved battle to watch instead of playing one. net: a battle between people, {line, side, quick, night}
 // back: the battle that was kept when the page was closed: save.js
 function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, net = null, back = null) {
   set.played = true; // next time the map comes at once, because the browser has most of it
@@ -513,6 +513,10 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
     net ? net.quick : old ? old.quick : goal ? !!CHALLENGES[goal].quick : set.length === 'quick',
   );
   real = match = back?.match || riverMatch({ seed });
+  // day or night is chosen before a battle, like Quick: it is part of the battle, the same for everybody in it, and it
+  // never changes on the way. Challenges are by day
+  real.night = net ? !!net.night : old ? !!old.night : !goal && set.light === 'night';
+  stage.night.set(real.night);
   // everything in it is the same thing, only "unveiled" is its own
   if (file?.duel) match = Object.assign(Object.create(real), { unveiled: true });
   if (goal && !match.challenge) take(match, goal, side);
@@ -597,7 +601,10 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   groups.push(...(back.view?.groups || []));
   // "Play again" and a bug report mean this kind of battle
   trial = goal || '';
-  Object.assign(set, goal ? { side } : { side, level, length: old.quick ? 'quick' : 'normal' });
+  Object.assign(
+    set,
+    goal ? { side } : { side, level, length: old.quick ? 'quick' : 'normal', light: old.night ? 'night' : 'day' },
+  );
   paint();
   if (document.hidden) pause(true);
 }
@@ -709,7 +716,13 @@ for (const b of all('[data-save]'))
 const fresh = () => `duel-${Date.now()}-${seeds++}`;
 $('saved').onclick = () => $('file').click();
 $('duel').onclick = () => {
-  const two = { duel: [...set.duel], seed: fresh(), side: 0, quick: set.length === 'quick' };
+  const two = {
+    duel: [...set.duel],
+    seed: fresh(),
+    side: 0,
+    quick: set.length === 'quick',
+    night: set.light === 'night',
+  };
   if (stage) return begin(undefined, two);
   waiting = two;
   setMode('load');
@@ -757,6 +770,7 @@ $('bug').onclick = () =>
         ? `${LEVELS[CHALLENGES[match.challenge.id].level].name}, challenge: ${CHALLENGES[match.challenge.id].name}`
         : LEVELS[set.level].name,
     quick: match.quick,
+    night: !!match.night,
     seed: match.seed,
     time: match.t,
     low: LOW,
@@ -2800,7 +2814,7 @@ const ready = new Promise(r => (loaded = r));
 const lobby = makeLobby({
   ready,
   show,
-  choice: () => ({ seat: set.side, quick: set.length === 'quick' }),
+  choice: () => ({ seat: set.side, quick: set.length === 'quick', night: set.light === 'night' }),
   begin: net => {
     begin(net.seed, null, net);
     return match;
@@ -2888,7 +2902,6 @@ async function boot() {
   battery = makeBattery(s.scene, c => visible(match, c, fighting ? side : set.side));
   stage = s;
   s.night.from(() => shining({ match, army, fx, low: LOW, eye: s.camera.position }));
-  s.night.set(set.light === 'night');
   hands($('c'));
   parade();
   Object.assign(s.v, pose());

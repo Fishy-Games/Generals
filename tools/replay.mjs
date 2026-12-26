@@ -296,6 +296,7 @@ export async function test() {
   const fast = riverMatch({ seed: 'quick' }),
     taken = record(fast, { seed: 'quick', side: 0, level: 'hard' }),
     foe = makeEnemy(fast, 1, 'hard');
+  fast.night = true;
   for (let i = 0; i < 300; i++) {
     taken.step();
     foe();
@@ -307,6 +308,7 @@ export async function test() {
   const opened = await load(new Blob([text2])).catch(e => ok(false, `a Quick battle: ${e.message}`));
   ok(!riverMatch({ seed: 'quick' }).quick, 'opening a Quick battle changes the numbers of the next one');
   if (opened) ok(state(play(opened).m) === state(fast), 'a Quick battle does not play back the same');
+  if (opened) ok(opened.night === true, 'a saved night battle forgets that it was night');
   retune(undefined, false);
 
   await between(ok, no, bad);
