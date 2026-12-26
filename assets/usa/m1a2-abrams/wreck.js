@@ -2,12 +2,12 @@
 // On the real tank the ammunition sits behind blow-out panels in the back of the turret. When it burns, the fire goes up through
 // the roof, so the turret stays on. It is only jolted out of its ring here.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {MAT,PAINT} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {Surfaced as Builder,on,ARMOUR} from '../../../core/surface.js';
 import {build,link,meta} from './unit.js';
 import {bend,burn,carve,finer,heap,placed,joined,lump,scrap,noise,rough,torn,step,dice,shade,BURNT,SOOTY,CHAR} from '../../../core/wreck.js';
-const {max,min,hypot,abs,sin,cos,PI}=Math,TAN=PAINT.usa.main,TAN2=PAINT.usa.dark,{steel:STEEL,fitting:DARK,hole:HOLE,rubber:RUB}=MAT;
+const {max,min,hypot,abs,sin,cos,PI}=Math,TAN=on(PAINT.usa.main,ARMOUR),TAN2=PAINT.usa.dark,{steel:STEEL,fitting:DARK,hole:HOLE,rubber:RUB}=MAT;
 const shape=f=>{const b=new Builder();f(b);return b.geometry()};
 const ball=(x,y,z,cx,cy,cz,r)=>hypot(x-cx,y-cy,z-cz)-r;
 // a struck spot: a ragged crater of bare, melted steel
@@ -27,7 +27,7 @@ export const VERSIONS={
     g=bend(g,(x,y,z)=>{const k=x<-2.4?step(-.2,.9,z)*step(-2.4,-3,x):0;return[x+k*.22*(1+noise(x,y,z,.3)),y-k*.20*noise(z,x,y,.4),z-k*.15]});
     T.geometry=joined([burn(g,(x,y,z)=>max(step(-2.0,-2.55,x+(rough(x,y,z,.5)-.5)*.7-(z<-.5?.6:0))*.8,step(.75,.15,hypot(x-1.0,y-1.98,z-1.12)+(rough(x,y,z,.3)-.5)*.4)*.7)),shape(b=>{crater(b,1.13,1.98,1.045,-.92,.085,3);crater(b,.42,2.02,1.52,-1.55,.055,8)})]);
     // a skirt panel hanging by one bolt, and wheels that lost their dust and paint on that side
-    const loose=new THREE.Mesh(burn(shape(b=>{b.at(1.30,1.30,1.80,.20,.05,-.42);b.at(0,-.36,0);scrap(b,0,0,0,.72,.74,TAN,dice(12),PI/2,0,0,.16);b.box(-.30,.33,.0,.10,.09,.05,.008,TAN2);b.pop();b.pop()}),(x,y,z)=>.18+.4*rough(x,y,z,.4)),H.material);loose.name='loose_skirt';loose.castShadow=loose.receiveShadow=true;loose.material=vehicleMat(meta);loose.material.side=THREE.DoubleSide;u.root.add(loose);
+    const loose=new THREE.Mesh(burn(shape(b=>{b.at(1.30,1.30,1.80,.20,.05,-.42);b.at(0,-.36,0);scrap(b,0,0,0,.72,.74,TAN,dice(12),PI/2,0,0,.16);b.box(-.30,.33,.0,.10,.09,.05,.008,TAN2);b.pop();b.pop()}),(x,y,z)=>.18+.4*rough(x,y,z,.4)),H.material);loose.name='loose_skirt';loose.castShadow=loose.receiveShadow=true;loose.material=coatMat(meta);loose.material.side=THREE.DoubleSide;u.root.add(loose);
     for(const m of u.root.children.filter(o=>o.material?.map&&o.position.z>0&&o.position.x>0))u.root.remove(m); // the chevron went with its panel
     return u},
 
@@ -76,4 +76,4 @@ const WYOF=.40;
 // one burnt copy of each shape, so equal parts still share it
 const done=new WeakMap();const burnt=g=>{let o=done.get(g);if(!o){o=burn(g,(x,y,z)=>.86+.3*(rough(x,y,z,.6)-.5));done.set(g,o)}return o};
 // torn sheet is thin, so its back is drawn too. A burnt-out hull is too dark for its old coat of road dust
-const scorched=()=>{const dust=.35,m=vehicleMat({...meta,dust});m.userData.dust=dust;m.side=THREE.DoubleSide;return m};
+const scorched=()=>{const dust=.35,m=coatMat({...meta,dust});m.userData.dust=dust;m.side=THREE.DoubleSide;return m};

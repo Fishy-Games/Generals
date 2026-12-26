@@ -444,6 +444,12 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 
 **Decided by the owner (2026-12-25):** units may have textures too, as buildings do, so that they catch the light nicely. Rule 5 in `AGENTS.md` says how. **Proposed:** the Abrams shows it first, and the others follow when the owner likes it. See [the job](https://github.com/Fishy-Games/Generals/issues/160).
 
+The Abrams has them now (2026-12-26). How is Proposed:
+- **The same sheets as the buildings,** so nothing new is downloaded: rough armour coat on the big plates, painted steel, bare steel, and a weave for canvas. Our colours still tint them.
+- **`core/coat.js` makes them stronger for vehicles:** more relief, a little shine on clean paint, and steel at worn edges. The buildings are untouched.
+- **The lighter copies in battle leave the strong edge wear out.** They merge corners, so a whole plate could count as an edge and turn dark.
+- **Rubber stays plain** for now. Soldiers need work of their own, because camouflage is another material.
+
 ## Damaged, destroyed and half-built
 
 **Decided by the owner (2026-12-25):** start with two examples, the Abrams and the American war factory. The others wait until the owner likes them.
