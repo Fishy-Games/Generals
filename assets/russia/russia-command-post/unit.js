@@ -1,8 +1,8 @@
 // Russian Mobile Command Post: a round-cornered command van on the eight-wheeled truck, which unpacks once into a command centre. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 import * as K from '../../../core/base.js';
 import {truck as T} from '../kamaz-6350/unit.js';
@@ -20,7 +20,7 @@ export const meta={
     'The van has no inside, its doors do not open, and nobody sits in the cab',
     'Wheels do not rise and fall over bumps, and both steered axles turn left and right wheels by the same angle']
 };
-const {main:GRN,dark:GRN2}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const {main:GRN,dark:GRN2}=PAINT.russia,CAN2=on(MAT.canvasDark,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const {PI,cos,sin}=Math,bolts=(b,l,m=STEEL)=>rawBolts(b,l,m),row=(a,c,n)=>[...Array(n).keys()].map(i=>a+(c-a)*(n>1?i/(n-1):0));
 const X0=-4.70,X1=1.14,FL=1.50,HI=3.50,W=1.21;
 const each=(b,f)=>{for(const s of[1,-1]){b.push(new THREE.Matrix4().makeRotationY(s>0?0:PI));f(s);b.pop()}};
@@ -69,11 +69,11 @@ function kit(){const b=new Builder();
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   const glazing=mk(T.glass(),'glazing');root.add(mk(T.chassis(),'chassis'),mk(T.cab(),'cab'),glazing,mk(van(),'van'),mk(kit(),'kit'));
   const running=new RunningGear(root,mat,T.ZC),tyre=shape(T.wheel);T.AX.forEach((x,i)=>running.wheel(tyre,'wheel_'+(i+1),x,T.WR,T.WR,{steer:T.STEER[i]||0}));
   const spare=mk(tyre,'spare_wheel');spare.rotation.y=PI/2;spare.position.set(T.spare[0]-T.ZC,T.spare[1]-T.WR,T.spare[2]);root.add(spare);
   const num=(g,w,h)=>{g.fillStyle='#c4c1ae';g.font=`700 ${h*.9}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('301',w/2,h/2)};
   for(const s of[-1,1]){const n=decal(num,.40,.20,256,5+s);n.position.set(4.28,1.79,s*(T.door+.0125));if(s<0)n.rotation.y=PI;root.add(n)}
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o};
-  return{root,eye:node('eye',3.70,2.50,-.63),muzzle:node('muzzle',4.98,2.0,0),running,glazing}}
+  return{root,sheets:surfacesReady(),eye:node('eye',3.70,2.50,-.63),muzzle:node('muzzle',4.98,2.0,0),running,glazing}}

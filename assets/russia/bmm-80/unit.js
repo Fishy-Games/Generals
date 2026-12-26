@@ -1,8 +1,8 @@
 // BMM-80 Simfoniya (GAZ-59039): armoured ambulance on the BTR-80, eight wheels, a raised body, no weapon. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,ARMOUR,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 import {shade,stretcher,crossPanel} from '../../../core/base.js';
 
@@ -32,7 +32,7 @@ export const meta={
     'Wheels and suspension do not rise and fall over bumps yet']
 };
 
-const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+const {dark:GRN2,panel:PANEL}=PAINT.russia,GRN=on(PAINT.russia.main,ARMOUR),CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const LIN=shade(WHT,.55,{r:.86,p:.3}),FLOORM=shade(DARK,1.25),AMBER=shade(BRASS,1.5),WOOD=shade(BRASS,.75,{m:0,r:.8});
 const {PI,cos,sin,atan,hypot}=Math,bolts=(b,list,mat=GRN2,r=.016,h=.012)=>rawBolts(b,list,mat,r,h);
 const mirror=(b,f)=>{for(const s of[1,-1]){b.push(new THREE.Matrix4().makeScale(1,1,s));f(s);b.pop()}};
@@ -324,7 +324,7 @@ function hatch(s){ // one of the two loading hatches in the back of the raised b
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
   const glazing=mk(glass(),'glazing');root.add(mk(hull(),'hull'),mk(aerials(),'aerials'),glazing);
   // a hinged part: its mesh is moved back by the hinge position, so its points are still measured from the ground
   const moving=[],hinged=(name,geo,at,axis,open)=>{const n=new THREE.Group(),m=mk(geo,name+'_mesh');n.name=name;n.position.set(...at);m.position.set(...at.map(v=>-v));n.add(m);root.add(n);
@@ -348,4 +348,4 @@ export function build(){
   put(decal(num,.34,.14,256,11),-3.737-.004,1.79,0,-atan(.15/.57),-PI/2);
   // anchors: first-person camera at the driver's seat and where the view looks
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(2.44,1.80,-.56);muzzle.position.set(4.0,1.80,-.56);root.add(eye,muzzle);
-  return{root,eye,muzzle,running,moving,glazing}}
+  return{root,sheets:surfacesReady(),eye,muzzle,running,moving,glazing}}

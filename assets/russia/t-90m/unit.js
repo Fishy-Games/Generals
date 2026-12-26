@@ -1,8 +1,8 @@
 // T-90M main battle tank. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,ARMOUR,CANVAS,STEEL as STEEL_SHEET} from '../../../core/surface.js';
 import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 
 export const meta={
@@ -16,7 +16,7 @@ export const meta={
   sources:['https://www.globalsecurity.org/military/world/russia/t-90-specs.htm','https://www.globalsecurity.org/military/world/russia/t-90m-proryv-3-specs.htm','https://defense-update.com/?p=155195'],
   known:['Wheels and suspension do not rise and fall over bumps yet','The remote machine gun does not turn separately from the turret','Shapes and positions of roof sights, armour blocks and stowage are approximate; only the overall sizes are published','Rear fuel drums are left off']
 };
-const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,track:TRK,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const {dark:GRN2,panel:PANEL}=PAINT.russia,GRN=on(PAINT.russia.main,ARMOUR),TRK=on(MAT.track,STEEL_SHEET),CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const bolts=(b,list,mat=GRN2)=>rawBolts(b,list,mat),mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s));
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 
@@ -131,7 +131,7 @@ function turret(){
   for(const z of[-.68,0,.68]){b.box(-1.88,2.145,z,.86,.028,.62,.012,GRN);bolts(b,[-2.24,-1.52].flatMap(x=>[-.24,.24].map(q=>[x,2.156,z+q])));b.box(-2.28,2.15,z,.06,.04,.12,.008,GRN2)}
   for(let i=0;i<7;i++)b.box(-2.49,1.68+i*.070,0,.045,.010,2.06,.003,GRN2);for(const z of[-1.02,-.51,0,.51,1.02]){b.box(-2.465,1.89,z,.02,.46,.022,.004,GRN2);b.box(-2.43,1.89,z,.09,.02,.022,.004,GRN2)}
   b.at(-2.18,2.29,-.98,0,-Math.PI/2,0).lathe([[0,0],[0,.105],[.02,.112],[1.92,.112],[1.94,.105],[1.94,0]],24,GRN2).pop();for(const z of[-.72,-.02,.70])b.at(-2.18,2.29,z,0,-Math.PI/2,0).lathe([[0,.111],[0,.119],[.045,.119],[.045,.111]],24,DARK).pop();
-  b.bag(-1.66,2.27,-.62,.46,.22,.66,OLV,2);b.bag(-1.62,2.25,.16,.42,.19,.56,CAN2,5);b.box(-1.64,2.25,.78,.40,.19,.34,.02,OLV);b.box(-1.64,2.35,.78,.42,.025,.36,.008,OLV);
+  b.bag(-1.66,2.27,-.62,.46,.22,.66,BAG,2);b.bag(-1.62,2.25,.16,.42,.19,.56,CAN2,5);b.box(-1.64,2.25,.78,.40,.19,.34,.02,OLV);b.box(-1.64,2.35,.78,.42,.025,.36,.008,OLV);
   for(const z of[-.78,-.46,.02,.30])b.tube([[-1.90,2.16,z],[-1.87,2.33,z],[-1.66,2.385-(z>0?.035:0),z],[-1.45,2.33,z],[-1.42,2.16,z]],.009,STRAP,5,14);
   // gunner's sight on the left with its armoured doors
   b.loft([[.86,2.18,-.86],[.86,2.18,-.40],[.24,2.22,-.40],[.24,2.22,-.86]],[[.78,2.53,-.83],[.78,2.53,-.43],[.28,2.53,-.43],[.28,2.53,-.83]],.016,GRN);b.at(.825,2.375,-.63,0,0,.22).box(0,0,0,.02,.24,.34,.008,DARK).box(.010,.01,.075,.02,.17,.14,.004,OPT).box(.010,.01,-.085,.02,.13,.11,.004,GLASS).pop();b.box(.60,2.545,-.63,.52,.016,.46,.005,GRN2);
@@ -174,7 +174,7 @@ function gun(){ // pivot at the trunnion; barrel along x. The muzzle is 4.95 m a
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
   const T=new THREE.Group(),G=new THREE.Group(),gg=gun();T.name='turret';G.name='gun';T.position.set(.2,0,0);T.add(mk(turret(),'turret_mesh'));
   G.position.set(...PIVOT,0);gg.translate(0,PIVOT[1],0);const gm=mk(gg,'gun_mesh');gm.position.y=-PIVOT[1];G.add(gm);T.add(G);root.add(mk(hull(),'hull'),T);
   const running=new RunningGear(root,mat,ZC),shape=f=>{const b=new Builder();f(b);return b.geometry()},road=shape(wheel);
@@ -185,4 +185,4 @@ export function build(){
   const num=(g,w,h)=>{g.fillStyle='#c4c1ae';g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('217',w/2,h/2)};
   for(const s of[-1,1]){const n=decal(num,.52,.27,256,2+s);n.position.set(-1.89,1.88,s*1.1235);n.rotation.set(0,s>0?-.0333:Math.PI+.0333,0);T.add(n)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-1.30,2.98,.12);T.add(eye);muzzle.position.set(4.97,0,0);G.add(muzzle);
-  return{root,turret:T,gun:G,eye,muzzle,running}}
+  return{root,sheets:surfacesReady(),turret:T,gun:G,eye,muzzle,running}}

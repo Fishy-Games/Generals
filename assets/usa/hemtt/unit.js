@@ -1,8 +1,8 @@
 // HEMTT Supply Truck: Oshkosh M977A4, eight-wheeled cargo truck with its own crane. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 import * as K from '../../../core/base.js';
 
@@ -31,7 +31,7 @@ export const meta={
     'The load comes and goes all at once',
     'Wheels and suspension do not rise and fall over bumps yet']
 };
-const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const {shade,mix}=K,AMBER=shade(BRASS,1.5),BLACK=shade(DARK,.7),INSIDE={...shade(TAN2,.55),p:0};
 const {PI,cos,sin}=Math,V=(x,y,z)=>new THREE.Vector3(x,y,z),bolts=(b,l,m=TAN2,r=.016,h=.012)=>rawBolts(b,l,m,r,h);
 const mirror=(b,f)=>{for(const s of[1,-1]){b.push(new THREE.Matrix4().makeScale(1,1,s));f(s);b.pop()}};
@@ -266,7 +266,7 @@ function crane(){const b=new Builder(),X=-4.90;
   for(let i=0;i<3;i++){b.tube([[X-.13,1.50,cz-.05+i*.05],[X-.20,1.95,cz-.02+i*.05],[X-.17,2.32,cz-.12],[X-.13,2.50,cz-.35],[X-.13,2.58,cz-1.2],[X-.12,2.50,cz-1.72+i*.03],[X-.11,2.38,cz-1.45]],.011,RUB,6,34)}
   b.box(-5.08,1.62,cz+.20,.12,.16,.26,.012,DARK);for(let i=0;i<5;i++){b.bar([-5.09,1.69,cz+.11+i*.045],[-5.12,1.83,cz+.11+i*.045],.006,STEEL,5);b.post(-5.12,1.82,cz+.11+i*.045,.012,.026,i%2?RED:BLACK,8,.004)}b.bar([-5.06,1.54,cz+.20],[-5.02,1.20,cz+.20],.02,TAN2);
   span(b,-5.10,-4.70,1.205,1.62,-1.08,-.42,.018,TAN);span(b,-5.11,-4.69,1.62,1.65,-1.09,-.41,.008,TAN2);for(const z of[-.92,-.58])b.box(-5.108,1.57,z,.014,.09,.045,.004,DARK);handle(b,[-5.10,1.40,-.82],[-5.10,1.40,-.68],[-.03,0,0],.008,STEEL);
-  b.bag(-4.90,1.72,-.75,.32,.18,.52,OLV,4,18);for(const z of[-.90,-.62])b.tube([[-5.08,1.64,z],[-5.05,1.80,z],[-4.90,1.825,z],[-4.75,1.80,z],[-4.72,1.64,z]],.008,STRAP,5,12);
+  b.bag(-4.90,1.72,-.75,.32,.18,.52,BAG,4,18);for(const z of[-.90,-.62])b.tube([[-5.08,1.64,z],[-5.05,1.80,z],[-4.90,1.825,z],[-4.75,1.80,z],[-4.72,1.64,z]],.008,STRAP,5,12);
   for(let i=0;i<9;i++)torus(b,-5.0+i*.022,1.215,-.12+(i%3)*.05,.038,.009,STEEL,PI/2+(i%2)*.3,0,i,10);
   // work lamp
   b.post(-4.72,1.20,.98,.022,1.40,TAN2,10);b.box(-4.76,2.62,.98,.09,.12,.15,.014,DARK);b.box(-4.808,2.62,.98,.006,.09,.12,.002,WHT);
@@ -281,7 +281,7 @@ function straps(){const b=new Builder(),band=(pts,x)=>{for(let i=1;i<pts.length;
 // the truck without its bed: the mobile command post is built on it too
 export const truck={wheel,chassis,cab,glass,inside,engine,WX,WR,ZC,STEER,spare:[SX,SY,SZ],door:CW,seat:SEAT};
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
   const pane=mk(glass(true),'glazing');root.add(mk(chassis(),'chassis'),mk(cab(true),'cab'),mk(inside(true),'cab_inside'),pane,mk(engine(),'engine'),mk(bed(),'bed'),mk(crane(),'crane'));
   // wheels: all one shape, the spare as well
   const running=new RunningGear(root,mat,ZC),wg=wheel();WX.forEach((x,i)=>running.wheel(wg,'wheel_'+(i+1),x,WR,WR,i<2?{steer:STEER[i]}:{}));
@@ -293,7 +293,7 @@ export function build(){
   moving.push({node:cabDoor,name:'door_cab',axis:[0,-1,0],limits:[0,75],moves:{cab:[[0,0],[1,75]]}});
   let shown=true;Object.defineProperty(pane,'visible',{get:()=>shown,set:v=>{shown=v;dw.visible=v}});
   // goods, the same kinds as at the supply points
-  const load=new THREE.Group();load.name='load';root.add(load);const WOOD=shade(CANV,1.08),CARTON=shade(mix(CANV,BRASS,.35),1.12,{r:.97,m:0}),BLUE=mix(shade(GLASS,7.5),WHT,.05,{r:.82,m:0,p:.45}),RUST=mix(RED,CANV,.30,{r:.92,m:0,p:.45});
+  const load=new THREE.Group();load.name='load';root.add(load);const WOOD=shade(MAT.canvas,1.08),CARTON=shade(mix(MAT.canvas,BRASS,.35),1.12,{r:.97,m:0}),BLUE=mix(shade(GLASS,7.5),WHT,.05,{r:.82,m:0,p:.45}),RUST=mix(RED,CANV,.30,{r:.92,m:0,p:.45});
   const put=(geo,name,l)=>l.forEach(([x,y,z,r=0],i)=>{const m=mk(geo,name+'_'+(i+1));m.position.set(x,y,z);m.rotation.y=r;load.add(m)}),pal=(k,o)=>shape(b=>K.palletLoad(b,k,o)),pair=(r,k=PI)=>[[ROWS[r],FL,.525,0],[ROWS[r],FL,-.525,k]];
   put(pal('cartons',{mats:[CARTON,shade(CARTON,.9)],seed:3}),'cartons',pair(0,0));put(pal('tarp',{mats:[mix(BLUE,CAN2,.45)],seed:8}),'covered',pair(1));put(pal('sacks',{mats:[shade(CANV,1.35),shade(CANV,1.2)],seed:5}),'sacks',pair(2));put(pal('drums',{mats:[BLUE,shade(BLUE,.85),RUST],seed:6}),'drums',pair(3));
   load.add(mk(straps(),'load_straps'));
@@ -304,4 +304,4 @@ export function build(){
   const f=decal(num('S-22'),.30,.105,256,11);f.rotation.y=PI/2;f.position.set(5.187,.955,-.0-.62);f.position.y=.975;root.add(f);
   {const p=FB(.5,.65,.0165),c=decal(chev,.20,.20,256,5);c.rotation.set(-0,PI/2,0,'YXZ');c.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(.10,1,0).normalize(),V(1,-.10,0).normalize()));c.position.set(...p);root.add(c)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(3.73,2.385,SEAT);muzzle.position.set(5.35,1.60,0);root.add(eye,muzzle);
-  return{root,eye,muzzle,running,glazing:pane,moving,states:{Loaded:[],Empty:['load']},hold:{node:hold,size:[BX1-BX0-.10,2.25,1.35]}}}
+  return{root,sheets:surfacesReady(),eye,muzzle,running,glazing:pane,moving,states:{Loaded:[],Empty:['load']},hold:{node:hold,size:[BX1-BX0-.10,2.25,1.35]}}}

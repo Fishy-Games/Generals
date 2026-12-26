@@ -1,8 +1,8 @@
 // KamAZ-6350 Mustang eight-wheeled supply truck: drop-side cargo body with its canvas half rolled back. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 import * as K from '../../../core/base.js';
 import * as N from '../../../core/base-neutral.js';
@@ -23,7 +23,7 @@ export const meta={
     'Only the driver\'s door opens. The other cab door and the roof hatch stay shut, and the steering wheel does not turn',
     'Wheels do not rise and fall over bumps, and both steered axles turn left and right wheels by the same angle']
 };
-const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const PI=Math.PI,bolts=(b,list,mat=GRN2)=>rawBolts(b,list,mat),mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s));
 const span=(a,c,n)=>[...Array(n).keys()].map(i=>a+(c-a)*(n>1?i/(n-1):0));
 const torus=(b,x,y,z,r,t,m,rx=0,ry=0)=>b.at(x,y,z,rx,ry,0).geo(new THREE.TorusGeometry(r,t,7,16),m).pop();
@@ -165,7 +165,7 @@ function cab(open){
   b.at(2.66,1.72,-.32,0,-PI/2,0).lathe([[-.34,0],[-.34,.17],[-.32,.19],[.32,.19],[.34,.17],[.34,.05],[.36,0]],30,GRN2).pop();for(const z of[-.52,-.12])b.at(2.66,1.72,z,0,-PI/2,0).lathe([[0,.188],[0,.200],[.03,.200],[.03,.188]],26,DARK).pop();b.tube([[2.66,1.72,-.66],[2.68,1.72,-.76],[2.74,1.72,-.88]],.06,RUB,12,10);b.tube([[2.66,1.60,.02],[2.68,1.55,.16],[2.76,1.42,.22],[2.80,1.30,.22]],.05,RUB,12,12);
   b.tube([[2.70,1.10,.62],[2.70,1.30,.80],[2.72,1.50,.96],[2.72,1.75,.98]],.055,DARK,12,14);b.at(2.72,1.72,.98,0,0,PI/2).lathe([[0,.06],[0,.115],[.02,.125],[.66,.125],[.68,.115],[.68,.05],[1.02,.05],[1.02,.040],[.9,.036]],26,TRIM).pop();for(let i=0;i<5;i++)for(const a of[-.9,-.3,.3,.9])b.at(2.72,1.80+i*.12,.98,0,a-PI/2,0).box(.126,0,0,.006,.055,.035,.002,HOLE).pop();b.bar([2.74,2.30,.90],[3.0,2.30,.82],.014,GRN2,8);
   for(const z of[.02,.78])b.box(1.90,2.02,z,.06,1.26,.06,.010,GRN2);b.box(1.90,2.62,.40,.06,.06,.82,.010,GRN2);b.box(1.90,2.02,.40,.05,.10,.76,.010,GRN2);b.at(1.60,2.045,.40).cyl(0,.30,.07,DARK,16).pop();b.at(1.36,2.045,.40).lathe([[-.02,0],[-.02,.05],[.24,.05]],14,STEEL).pop();for(const z of[.02,.78])b.bar([1.90,2.5,z],[2.45,1.42,z],.018,GRN2,8);
-  b.box(1.66,1.72,-.62,.46,.60,.82,.016,GRN);b.box(1.66,2.035,-.62,.50,.035,.86,.008,GRN2);for(const z of[-.86,-.38])b.box(1.90,1.94,z,.018,.10,.05,.005,STEEL);b.at(1.66,2.17,-.62,0,PI/2,0).bag(0,0,0,.72,.24,.36,OLV,4,20).pop();for(const z of[-.82,-.42])b.at(1.66,2.17,z).geo(new THREE.TorusGeometry(.150,.010,5,18).rotateX(0),STRAP).pop();
+  b.box(1.66,1.72,-.62,.46,.60,.82,.016,GRN);b.box(1.66,2.035,-.62,.50,.035,.86,.008,GRN2);for(const z of[-.86,-.38])b.box(1.90,1.94,z,.018,.10,.05,.005,STEEL);b.at(1.66,2.17,-.62,0,PI/2,0).bag(0,0,0,.72,.24,.36,BAG,4,20).pop();for(const z of[-.82,-.42])b.at(1.66,2.17,z).geo(new THREE.TorusGeometry(.150,.010,5,18).rotateX(0),STRAP).pop();
   return b.geometry()}
 // ---------- the driver's door, on the left, and its window. It hangs on hinges at its front edge
 const HINGE=[4.70,-(CW[0]+.02)];
@@ -178,7 +178,7 @@ function doorGlass(){const b=new Builder();b.push(new THREE.Matrix4().makeScale(
 function glass(open){const b=new Builder();for(const s of[-1,1]){mirror(b,s);onSide(b,b=>{if(!(open&&s<0))plate(b,DOORWIN,-.024,-.012,.003,GLASS);plate(b,BACKWIN,-.024,-.012,.003,GLASS)});onScreen(b,b=>b.loft([[-.020,.04,.012],[-.020,.04,1.02],[-.020,HF-.045,.985],[-.020,HF-.045,.012]],[[-.008,.04,.012],[-.008,.04,1.02],[-.008,HF-.045,.985],[-.008,HF-.045,.012]],.003,GLASS));b.pop()}return b.geometry()}
 
 // ---------- cargo body: floor, headboard, posts and bows. Published floor 6.1 by 2.42 m
-const X0=-4.86,X1=1.24,PX=span(1.205,-4.825,5),PITCH=(PX[0]-PX[4])/4,SIDE=.56,HZ=1.262,HY=1.475,PLANK=K.shade(CANV,.62,{p:.3});
+const X0=-4.86,X1=1.24,PX=span(1.205,-4.825,5),PITCH=(PX[0]-PX[4])/4,SIDE=.56,HZ=1.262,HY=1.475,PLANK=K.shade(MAT.canvas,.62,{p:.3});
 const PROFILE=[[1.232,2.06],[1.236,2.60],[1.232,2.90],[1.19,3.05],[1.05,3.145],[.60,3.205],[0,3.232]],LINE=new THREE.CatmullRomCurve3([...PROFILE,...PROFILE.slice(0,-1).reverse().map(([z,y])=>[-z,y])].map(([z,y])=>new THREE.Vector3(0,y,z)),false,'catmullrom',.35);
 function bed(){
   const b=new Builder(),L=X1-X0,M=(X0+X1)/2;
@@ -222,7 +222,7 @@ function tailgate(){const b=new Builder(),y0=FLOOR-.008,y1=y0+SIDE,ym=(y0+y1)/2,
 
 // ---------- the load, the same goods as at the supply points
 function load(){
-  const b=new Builder(),CARTON=K.shade(K.mix(CANV,MAT.brass,.35),1.12,{r:.97,m:0}),WOOD=K.shade(CANV,1.08),F=FLOOR,pal=(x,z,kind,o,r=0)=>{b.at(x,F,z,0,r,0);K.palletLoad(b,kind,o);b.pop()};
+  const b=new Builder(),CARTON=K.shade(K.mix(MAT.canvas,MAT.brass,.35),1.12,{r:.97,m:0}),WOOD=K.shade(MAT.canvas,1.08),F=FLOOR,pal=(x,z,kind,o,r=0)=>{b.at(x,F,z,0,r,0);K.palletLoad(b,kind,o);b.pop()};
   const R=[.55,-.72,-1.98,-3.24],Z=.545,sack=[K.shade(CANV,1.35),K.shade(CANV,1.2)],drum=[N.BLUE,K.shade(N.BLUE,.85),N.RUST];
   pal(R[0],-Z,'cartons',{mats:[CARTON,K.shade(CARTON,.9)],seed:3});pal(R[0],Z,'tarp',{mats:[K.mix(N.BLUE,CAN2,.45)],seed:8});
   pal(R[1],-Z,'drums',{mats:drum,seed:6});pal(R[1],Z,'cartons',{mats:[CARTON,K.shade(CARTON,.9)],seed:4});
@@ -237,7 +237,7 @@ function load(){
 // the truck without its cargo body: the mobile command post is built on it too
 export const truck={wheel,chassis,cab,glass,AX,WR,ZC,STEER,spare:[1.60,2.045,.40],door:CW[0]};
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[],shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[],shape=f=>{const b=new Builder();f(b);return b.geometry()};
   const glazing=mk(glass(true),'glazing');root.add(mk(chassis(),'chassis'),mk(cab(true),'cab'),glazing,mk(bed(),'bed'),mk(cover(),'cover'));
   const goods=new THREE.Group();goods.name='load';goods.add(mk(load(),'load_mesh'));root.add(goods);
   // drop sides and tailgate, each on the hinge along its bottom edge
@@ -254,4 +254,4 @@ export function build(){
   for(const s of[-1,1]){const n=decal(num,.40,.20,256,5+s);n.position.set(4.28,1.79,s*(CW[0]+.0125));if(s<0){n.rotation.y=PI;n.position.x-=HINGE[0];n.position.z-=HINGE[1];cabDoor.add(n)}else root.add(n)}
   const t=decal(num,.46,.23,256,9);t.rotation.y=-PI/2;t.position.set(-4.888-TX,FLOOR+.27-HY,-.89);tail.add(t);
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o};
-  return{root,eye:node('eye',3.70,2.50,-.63),muzzle:node('muzzle',4.98,2.0,0),running,moving,glazing,states:{Loaded:[],Empty:['load']},hold:{node:node('hold',(X0+X1)/2,FLOOR,0),size:[6.03,2.42,1.6]}}}
+  return{root,sheets:surfacesReady(),eye:node('eye',3.70,2.50,-.63),muzzle:node('muzzle',4.98,2.0,0),running,moving,glazing,states:{Loaded:[],Empty:['load']},hold:{node:node('hold',(X0+X1)/2,FLOOR,0),size:[6.03,2.42,1.6]}}}

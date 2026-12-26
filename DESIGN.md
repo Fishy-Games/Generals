@@ -462,6 +462,8 @@ The Abrams has them now (2026-12-26). How is Proposed:
 - **The same sheets as the buildings,** so nothing new is downloaded: rough armour coat on the big plates, painted steel, bare steel, and a weave for canvas. Our colours still tint them.
 - **`core/coat.js` makes them stronger for vehicles:** more relief, a little shine on clean paint, and steel at worn edges. The buildings are untouched.
 - **The lighter copies in battle leave the strong edge wear out.** They merge corners, so a whole plate could count as an edge and turn dark.
+- **All the other ground vehicles have them too** (2026-12-26). Armoured ones get the rough coat, trucks and buggies painted steel.
+- **Aircraft keep their plain paint.** Tried on the Black Hawk and the F-22: hardly a difference on the first, and the second lost its two shades of grey. Smooth skin needs a sheet of its own, with rivets and panel lines.
 - **Rubber stays plain** for now. Soldiers need work of their own, because camouflage is another material.
 
 ## Damaged, destroyed and half-built

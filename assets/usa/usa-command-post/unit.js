@@ -1,8 +1,8 @@
 // USA Mobile Command Post: a command cabin on the eight-wheeled truck, which unpacks once into a command centre. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 import * as K from '../../../core/base.js';
 import {truck as T} from '../hemtt/unit.js';
@@ -25,7 +25,7 @@ export const meta={
     'The cabin has no inside, its door does not open, and nobody sits in the cab',
     'Wheels and suspension do not rise and fall over bumps']
 };
-const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,CAN2=on(MAT.canvasDark,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const {PI,cos,sin}=Math,bolts=(b,l,m=TAN2)=>rawBolts(b,l,m,.014,.010),span=(b,x0,x1,y0,y1,z0,z1,e,m)=>b.box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,e,m);
 const X0=-3.86,X1=.84,FL=1.58,HI=3.40,Z=1.185; // the cabin: back, front, floor, roof, half width
 const each=(b,f)=>{for(const s of[1,-1]){b.push(new THREE.Matrix4().makeRotationY(s>0?0:PI));f(s);b.pop()}};
@@ -88,11 +88,11 @@ function kit(){const b=new Builder();
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
   const pane=mk(T.glass(),'glazing');root.add(mk(T.chassis(),'chassis'),mk(T.cab(),'cab'),mk(T.inside(),'cab_inside'),pane,mk(T.engine(),'engine'),mk(deck(),'deck'),mk(cabin(),'cabin'),mk(kit(),'kit'));
   const running=new RunningGear(root,mat,T.ZC),wg=T.wheel();T.WX.forEach((x,i)=>running.wheel(wg,'wheel_'+(i+1),x,T.WR,T.WR,i<2?{steer:T.STEER[i]}:{}));
   const[sx,sy,sz]=T.spare,spare=mk(wg,'spare_wheel');spare.position.set(sx,sy-T.WR,sz-T.ZC);root.add(spare);
   const num=(g,w,h)=>{g.fillStyle='#1c1b18';g.font=`700 ${h*.8}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('C-01',w/2,h/2)};
   for(const s of[-1,1]){const d=decal(num,.34,.12,256,2+s);d.rotation.y=s<0?PI:0;d.position.set(4.42,1.60,s*(T.door+.0125));root.add(d)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(3.73,2.385,T.seat);muzzle.position.set(5.35,1.60,0);root.add(eye,muzzle);
-  return{root,eye,muzzle,running,glazing:pane}}
+  return{root,sheets:surfacesReady(),eye,muzzle,running,glazing:pane}}

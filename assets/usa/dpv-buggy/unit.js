@@ -1,8 +1,9 @@
 // Desert Patrol Vehicle: the later Chenowth Advanced Light Strike Vehicle. Open tube frame, crew of three. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,CLOTH,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat,infantryMat} from '../../../core/world.js';
+import {infantryMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 import {E as F} from '../../../core/body.js';
 import {strap} from '../../../core/sculpt.js';
@@ -38,7 +39,7 @@ export const meta={
     'The whip aerials are tied down, so the big gun can swing over them'
   ]
 };
-const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const ALLOY=shade(STEEL,1.55,{r:.55,m:.6}),RUST=shade(STEEL,.85,{r:.75,m:.5}),HOSE=shade(DARK,.7,{r:.8,m:0}),AMBER=shade(BRASS,1.5);
 const {PI,cos,sin,hypot}=Math,V=p=>new THREE.Vector3(...p),mirror=(b,f)=>{for(const s of[1,-1]){b.push(new THREE.Matrix4().makeScale(1,1,s));f(s);b.pop()}};
 const bolts=(b,l,m=STEEL,r=.010,h=.008)=>rawBolts(b,l,m,r,h),nut=(b,x,y,z,r,h,mat,n=6)=>b.at(x,y,z).lathe([[0,r],[h,r],[h,0]],n,mat).pop();
@@ -212,7 +213,7 @@ function stowage(){
     b.at(-.60,1.70,.650);b.lathe([[0,.030],[0,.046],[.10,.046],[.105,.0435],[.86,.0435],[.865,.050],[.985,.050],[.985,.034]],18,OLV,[DARK,DARK,DARK,,DARK,DARK,DARK]).lathe([[.985,.034],[.96,0]],16,DARK).pop();b.at(-.60,1.70,.65,0,PI,0).lathe([[0,.030],[-.02,0]],16,HOLE).pop();
     for(const x of[-.44,.13]){b.at(x,1.70,.650).cyl(-.016,.016,.049,TAN2,18,.003).pop();b.bar([x,1.72,.62],[x+.0,x>0?1.79:1.845,.535],.010,TAN2,7)}b.box(-.12,1.752,.650,.16,.018,.030,.004,DARK);b.box(.06,1.765,.655,.03,.045,.024,.003,DARK);b.box(-.02,1.70,.6945,.15,.035,.002,.0006,shade(WHT,.7));strap(b,[[-.40,1.655,.655],[-.2,1.60,.665],[.10,1.655,.655]],.022,.004,STRAP,[0,0,1],false,8)});
   // right rack: rucksack, rolled mat, kit bag. Left rack: two fuel cans, one water can, a bag
-  b.bag(-.49,.69,.81,.34,.38,.27,CAN2,3,18);b.bag(-.50,.80,.80,.30,.15,.25,OLV,8,14);b.bag(-.12,.675,.81,.34,.33,.27,CANV,5,18);b.bag(.17,.66,.81,.26,.30,.26,OLV,2,16);
+  b.bag(-.49,.69,.81,.34,.38,.27,CAN2,3,18);b.bag(-.50,.80,.80,.30,.15,.25,BAG,8,14);b.bag(-.12,.675,.81,.34,.33,.27,CANV,5,18);b.bag(.17,.66,.81,.26,.30,.26,BAG,2,16);
   b.at(-.32,.895,.80).lathe([[0,0],[0,.055],[.02,.07],[.20,.066],[.23,.06],[.26,.069],[.46,.066],[.48,.05],[.48,0]],14,CLOTH.gaiter).pop();
   for(const x of[-.52,-.12,.16])lash([[x,.50,.985],[x,.70,.985],[x,x<-.4?.90:x<.1?.97:.82,.86],[x,x<-.4?.90:x<.1?.97:.82,.74],[x,.76,.645]]);
   for(const[x,m]of[[-.55,OLV],[-.37,TAN2],[-.19,OLV]]){b.at(x,.485,-.82,0,PI/2,0,[.80,.92,.92]);jerryCan(b,m);b.pop()}b.bag(.12,.66,-.81,.34,.32,.27,CAN2,7,18);b.push(new THREE.Matrix4().makeScale(1,1,-1));for(const x of[-.55,-.37,-.19,.12])lash([[x,.50,.985],[x,.74,.965],[x,x<0?.90:.835,.90],[x,x<0?.90:.835,.70],[x,.76,.645]],.022);b.pop();
@@ -263,7 +264,7 @@ const GUNNER=pose({C:F(TX-.335,1.865,0,0,0,-.10),H:F(TX-.295,2.245,0,0,0,-.02),h
 const man=(p,seed,o={})=>{const b=new Builder();body(b,p,{seed});if(o.head)head(b,p,{goggles:o.goggles});if(o.belt)harness(b,p.C);return b.geometry()};
 
 export function build(){
-  const mat=vehicleMat(meta),cloth=infantryMat(meta),root=new THREE.Group(),mk=(g,n,m=mat)=>{const o=new THREE.Mesh(g,m);o.name=n;o.castShadow=o.receiveShadow=true;return o};
+  const mat=coatMat(meta),cloth=infantryMat(meta),root=new THREE.Group(),mk=(g,n,m=mat)=>{const o=new THREE.Mesh(g,m);o.name=n;o.castShadow=o.receiveShadow=true;return o};
   const fixed=(()=>{const b=new Builder();ringBase(b);pintleBase(b);return b.geometry()})();
   root.add(mk(frame(),'frame_mesh'),mk(hull(),'hull_mesh'),mk(engine(),'engine_mesh'),mk(stowage(),'stowage_mesh'),mk(fixed,'gun_mounts_mesh'));
   // ring with seat, and the gun on its hinge
@@ -283,4 +284,4 @@ export function build(){
   for(const s of[-1,1]){const d=decal(chev,.11,.11,256,5+s);d.rotation.y=s<0?PI:0;d.position.set(.60,.595,s*.952);root.add(d)}
   const n=decal(num('P-07'),.26,.10,256,11);n.rotation.set(-PI/2,0,-PI/2,'YXZ');n.rotation.set(0,0,0);n.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,-1),new THREE.Vector3(-1,.25,0).normalize(),new THREE.Vector3(.25,1,0).normalize()));n.position.set(1.56,.822,-.10);root.add(n);
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(-.60,B+.200,0);A.add(eye);muzzle.position.set(1.12,B,0);A.add(muzzle);
-  return{root,turret:T,gun:A,head:hd,eye,muzzle,running,frontGun:P}}
+  return{root,sheets:surfacesReady(),turret:T,gun:A,head:hd,eye,muzzle,running,frontGun:P}}
