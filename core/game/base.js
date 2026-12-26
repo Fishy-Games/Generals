@@ -10,6 +10,7 @@ import { worn } from './repair.js';
 import { inTheWay } from './walls.js';
 import { berth, freeSlot, slots, based, FOURTH } from './planes.js';
 import { lineOf, barred } from './research.js';
+import { refuses } from './challenges.js';
 import { sin, cos, hypot } from '../exact.js';
 const { PI, abs, min, max } = Math;
 // a metres forward and b to the right of a thing, on the map
@@ -202,7 +203,9 @@ const grown = h => {
 };
 export function lacks(m, side, type, h) {
   const T = item(side, type, h),
-    S = m.sides[side];
+    S = m.sides[side],
+    never = m.challenge && refuses(m, side, type);
+  if (never) return never;
   if (lineOf(type)) {
     const why =
       barred(m, side, type) || (houses(m, side).some(b => b.queue.includes(type)) ? 'It is being researched' : '');

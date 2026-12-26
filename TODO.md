@@ -136,6 +136,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `aid.js` | Supply trucks that follow the army, rearm it and repair vehicles |
 | `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
 | `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
+| `challenges.js`, `challenge-view.js` | The challenges of the menu: their goals and attack groups, and how they look |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
 | `replay.js`, `save.js` | A battle as its orders: watched again, or continued after closing the page |
 | `noises.js`, `sound.js` | Which recording belongs to what, and playing it. A new weapon or vehicle needs a line in `noises.js` |

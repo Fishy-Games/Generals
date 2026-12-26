@@ -27,6 +27,7 @@ import { escape, hearCrew, board as crewUp } from './crews.js';
 import { sites, hearSite } from './airsite.js';
 import { unseen, holds, hidden } from './sniper.js';
 import { note } from './history.js';
+import { press, verdict } from './challenges.js';
 import { chase, clear } from './chase.js';
 import { places } from './formation.js';
 import { hearLater, carryOn } from './queue.js';
@@ -152,6 +153,7 @@ export function makeMatch({
     waiting: [],
     over: null,
     quick: !!QUICK,
+    challenge: null, // challenges.js
     obstacles: new Map(),
     lost: [0, 0],
     kills: [0, 0],
@@ -843,11 +845,13 @@ function judge(m) {
   if (m.over) return;
   // bunkers, nests and towers alone don't keep a side in the battle
   const out = [0, 1].map(s => !m.units.some(u => u.side === s && alive(u) && spec(u).house && !spec(u).garrison));
-  if (out[0] || out[1]) m.over = { winner: out[0] && out[1] ? null : out[0] ? 1 : 0, t: m.t };
+  if (m.challenge) m.over = verdict(m, out);
+  else if (out[0] || out[1]) m.over = { winner: out[0] && out[1] ? null : out[0] ? 1 : 0, t: m.t };
 }
 export function step(m) {
   m.tick++;
   m.t = m.tick * DT;
+  if (m.challenge) press(m);
   for (const o of m.inbox.splice(0)) obey(m, o);
   if (m.tick % 5 === 0) look(m);
   route(m);

@@ -99,3 +99,8 @@ dl{display:grid;grid-template-columns:auto auto;gap:4px 28px;justify-content:sta
 /* one line more in the menu, in a low window */
 @media(min-width:701px) and (min-height:481px) and (max-height:720px){#home nav:has(#continue)>:not(#continue){font-size:25px;padding:4px 16px 4px 0}#continue{padding-top:0!important}}
 @media(max-height:480px){#setup p:has(+#replaces:not([hidden])){display:none}}
+/* challenges: the list in the menu, and the goal under the top bar in a battle */
+#trials{display:grid;gap:10px;margin-top:18px}#trials button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:#352d23e6;border-radius:4px;padding:10px 16px 12px}#trials button:hover{background:#4a4033e6}#trials b{font-size:26px;font-weight:600;line-height:1.1}#trials em{font-style:normal;font-weight:600;color:#a9c96a}#trials span{grid-column:1/-1;font-size:18px;line-height:1.25;opacity:.88}
+#goal{position:absolute;left:var(--l);top:calc(var(--t) + 56px);background:var(--panel);border-radius:4px;padding:5px 14px;font-size:20px;font-weight:600;color:var(--sand);white-space:nowrap;font-variant-numeric:tabular-nums}#goal:not([hidden])~#tip{top:calc(var(--t) + 98px)}
+@media(max-width:700px){#setup .row>*{padding:0 14px}#goal{font-size:18px}#goal:not([hidden])~#tip{top:calc(var(--t) + 94px)}#goal:not([hidden])~#say{top:calc(var(--t) + 156px)}#hud:has(#facts:not([hidden])) #goal{display:none}#hud:has(#facts:not([hidden])) #goal~#say{top:calc(var(--t) + 232px)}}
+@media(max-height:480px){#why{max-width:370px}#trials{gap:6px;margin-top:10px}#trials button{padding:5px 14px 7px}#trials b{font-size:22px}#trials span{font-size:16px;line-height:1.15}}

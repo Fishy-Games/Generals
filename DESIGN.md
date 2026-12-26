@@ -478,6 +478,22 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 
 **Known gaps:** units pass through trees and bushes. Houses on the map can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
 
+## Challenges
+
+In the menu since 2026-12-26, under Play. The three goals come from the team plan. Everything else is Proposed. The rules are in `core/game/challenges.js`, and `tools/challenges.mjs` tests them.
+
+| Challenge | Won when | The enemy |
+|---|---|---|
+| Hold out for 10 minutes | You still have a building after 10 minutes, or the enemy has none left | Normal, and 7 attack groups on top, from 1:30 to 7:20: 10 tanks and 9 carriers in all. It doesn't pay for them |
+| Take every oil well | You hold all 12 at the same moment. The battle goes on when the enemy has no buildings left | Normal |
+| Win without tanks | The enemy has no buildings left. You can't make tanks. Everything else is allowed | Normal, with tanks |
+
+- **Lost** when your last building falls, as in every battle. The 10 minutes are a goal, never a time limit.
+- **Always a normal battle,** not a Quick one, so a finished challenge means the same for everybody. Only against the computer.
+- **The browser remembers** which ones are done. One with test numbers or test tools, or a saved battle that is watched, doesn't count.
+- **The attack groups start in front of the enemy base** and drive to your nearest building, without having to find it first. The way takes a little under 2 minutes.
+- **Nobody has played them through yet,** so how hard they are is a guess.
+
 ## Aircraft and their bases
 
 **Decided by the owner (2026-12-24):**

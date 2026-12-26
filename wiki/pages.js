@@ -25,6 +25,7 @@ import { rankName } from '../core/game/veterans.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
 import { DOOR } from '../core/game/cabin.js';
 import { DATA } from '../core/game/data.js';
+import { CHALLENGES } from '../core/game/challenges.js';
 import { WALLS, FIELDS as TRAPS, NEAR } from '../core/game/walls.js';
 import { HELP, CHASE, NEAR as CLOSE } from '../core/game/stance.js';
 import { FIELDS, WEAPON, price, ARMOUR as armour } from '../core/game/numbers.js';
@@ -338,7 +339,13 @@ ${table(
     id: 'winning',
     title: 'Winning, and playing a match',
     about: 'The aim, and how a match usually goes',
-    body: `<p>${now}Destroy every enemy building. A side with no buildings left has lost.</p><h2>A good start</h2><ol><li>Make engineers at the command centre.</li><li>Build a supply centre close to the supplies at your base.</li><li>Add a barracks, buy “${UPGRADES.flags.name}” and send a rifle squad to the oil well at your base.</li><li>Add a power plant, then a war factory. Its vehicles need oil.</li><li>Take more oil wells, and build a second supply centre beside other supplies: they never run out, but more places bring money in faster.</li><li>Scout before you attack, and bring air defence with your tanks.</li><li>With money to spare, give rifle squads rockets, build a research centre for better armour, and send a loaded supply truck with your army.</li></ol><h2>Quick battle</h2><p>${now}Choose <b>Quick</b> under Battle before you start, for a shorter fight. It differs from a normal battle in these ways only, for both sides (Proposed):</p><ul><li>You start with <b>${$(DATA.game.quick.money)}</b> of supplies instead of ${$(MONEY.start)}.</li><li>Buildings, units and upgrades take <b>${Math.round(DATA.game.quick.time * 100)}%</b> of the usual time to make.</li><li>Buildings have <b>${Math.round(DATA.game.quick.house * 100)}%</b> of their usual hitpoints.</li><li>The computer player waits <b>${Math.round(DATA.game.quick.attack * 100)}%</b> as long before and between its attacks.</li></ul><p>No battle has a time limit. It goes on until one side has no buildings left, or gives up.</p><p>More: [[base]], [[money]], [[combat]].</p>`,
+    body: `<p>${now}Destroy every enemy building. A side with no buildings left has lost.</p><h2>A good start</h2><ol><li>Make engineers at the command centre.</li><li>Build a supply centre close to the supplies at your base.</li><li>Add a barracks, buy “${UPGRADES.flags.name}” and send a rifle squad to the oil well at your base.</li><li>Add a power plant, then a war factory. Its vehicles need oil.</li><li>Take more oil wells, and build a second supply centre beside other supplies: they never run out, but more places bring money in faster.</li><li>Scout before you attack, and bring air defence with your tanks.</li><li>With money to spare, give rifle squads rockets, build a research centre for better armour, and send a loaded supply truck with your army.</li></ol><h2>Quick battle</h2><p>${now}Choose <b>Quick</b> under Battle before you start, for a shorter fight. It differs from a normal battle in these ways only, for both sides (Proposed):</p><ul><li>You start with <b>${$(DATA.game.quick.money)}</b> of supplies instead of ${$(MONEY.start)}.</li><li>Buildings, units and upgrades take <b>${Math.round(DATA.game.quick.time * 100)}%</b> of the usual time to make.</li><li>Buildings have <b>${Math.round(DATA.game.quick.house * 100)}%</b> of their usual hitpoints.</li><li>The computer player waits <b>${Math.round(DATA.game.quick.attack * 100)}%</b> as long before and between its attacks.</li></ul><h2>Challenges</h2><p>${now}Press <b>Challenges</b> where you choose your side, for a battle against the computer with a goal of its own (Proposed):</p><ul>${Object.values(
+      CHALLENGES,
+    )
+      .map(c => `<li><b>${c.name}.</b> ${c.note}.</li>`)
+      .join(
+        '',
+      )}</ul><p>No battle has a time limit. It goes on until one side has no buildings left, or gives up.</p><p>More: [[base]], [[money]], [[combat]].</p>`,
   },
   {
     id: 'first-person',
