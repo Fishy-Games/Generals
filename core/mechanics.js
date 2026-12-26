@@ -90,8 +90,8 @@ export function lighten(o,most){if(o.light.length)return o;const u=o.man();u.wea
 
 // ---------- a hose or cable: many short copies of one piece along a line
 const LINKS=44,Mx=new THREE.Matrix4(),Qx=new THREE.Quaternion(),Sx=V(),Ax=V(),Bx=V(),Xx=V(1,0,0);
-export class Hose{constructor(o,r,floor){this.r=r;this.floor=floor;this.m=new THREE.InstancedMesh(o.hose,o.mat,LINKS);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.m.visible=false}
-  lay(pts){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal'),p=c.getSpacedPoints(LINKS);for(const q of p)q.y=max(q.y,this.floor(q.x,q.z)+this.r);for(let i=0;i<LINKS;i++){Ax.copy(p[i+1]).sub(p[i]);const l=Ax.length();Bx.copy(p[i]).addScaledVector(Ax,.5);Qx.setFromUnitVectors(Xx,Ax.divideScalar(l||1));this.m.setMatrixAt(i,Mx.compose(Bx,Qx,Sx.set(l*1.16,this.r,this.r)))}this.m.instanceMatrix.needsUpdate=true}}
+export class Hose{constructor(o,r,floor,links=LINKS){this.r=r;this.floor=floor;this.n=links;this.m=new THREE.InstancedMesh(o.hose,o.mat,links);this.m.castShadow=this.m.receiveShadow=true;this.m.frustumCulled=false;this.m.visible=false}
+  lay(pts){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal'),p=(this.n>LINKS&&(c.arcLengthDivisions=this.n*3),c.getSpacedPoints(this.n));for(const q of p)q.y=max(q.y,this.floor(q.x,q.z)+this.r);for(let i=0;i<this.n;i++){Ax.copy(p[i+1]).sub(p[i]);const l=Ax.length();Bx.copy(p[i]).addScaledVector(Ax,.5);Qx.setFromUnitVectors(Xx,Ax.divideScalar(l||1));this.m.setMatrixAt(i,Mx.compose(Bx,Qx,Sx.set(l*1.16,this.r,this.r)))}this.m.instanceMatrix.needsUpdate=true}}
 
 // ---------- the walk. Corners are cut twice, so nobody turns on the spot
 export const round=P=>{for(let k=0;k<2;k++)P=[P[0],...P.slice(1).flatMap((p,i)=>{const a=P[i],q=t=>[a[0]+(p[0]-a[0])*t,a[1]+(p[1]-a[1])*t];return[i?q(.25):null,i<P.length-2?q(.75):null].filter(Boolean)}),P.at(-1)];return P};
@@ -185,6 +185,7 @@ export class Crew{
 const ray=new THREE.Raycaster(),From=V(),To=V(),Dir=V();
 export const feel=(meshes,base,from)=>(x,y)=>{From.set(x,y,from).applyMatrix4(base);To.set(x,y,from-6).applyMatrix4(base);ray.set(From,Dir.copy(To).sub(From).normalize());ray.far=6;const h=ray.intersectObjects(meshes,true)[0];return h?from-h.distance:null};
 
+export {mesh,shade}; // for the crews of other buildings
 // the unit viewer has no smoke or fire of its own, so its welding sparks are plain bright points that fly off and fall. The battle uses core/game/effects.js
 class Sparks{constructor(n=150){this.n=n;this.i=0;this.k=0;this.p=new Float32Array(n*3).fill(-99);this.c=new Float32Array(n*3);this.v=Array.from({length:n},()=>[0,0,0,0,1]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p,3));g.setAttribute('color',new THREE.BufferAttribute(this.c,3));
     const glow=(size,map)=>new THREE.PointsMaterial({size,map,vertexColors:true,transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}),d=new Uint8Array(32*32*4);for(let i=0;i<1024;i++){const r=hypot(i%32-15.5,(i>>5)-15.5)/15.5,a=max(0,1-r)**2*255;d.set([a,a,a,255],i*4)}const t=new THREE.DataTexture(d,32,32);t.magFilter=THREE.LinearFilter;t.needsUpdate=true;

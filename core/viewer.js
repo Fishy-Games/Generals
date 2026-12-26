@@ -97,7 +97,8 @@ async function boot(){
   if(tk.running){for(const n of[...Object.keys(DRIVE),...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^Doors/.test(choice)&&tk.exit&&zt<=.9){yt=3.75;pt=.12;zt=Math.max(zt,.72)}clipBox.blur()}} // troop doors are at the back, so swing round to see them
   // nobody climbs into a building, so the zoom stops outside it
   const most=house?.82:1;if(house)$('b2').hidden=true;
-  if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
+  const shift=tk.crew?.play||'Repairing'; // what the choice that brings the people of this building is called
+  if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));if(tk.crew?.play)clipBox.add(new Option(shift));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   if(tk.states){const box=tk.running||tk.rotors||hinged?kit:clipBox;box.setAttribute('aria-label','Choose how it looks');for(const n in tk.states)box.add(new Option(n));box.hidden=false;box.onchange=()=>{showState(tk,box.value);settle(box.value);r.shadowMap.needsUpdate=true;shown=T;box.blur()}} // a truck has its movements in the other menu
   // damaged, destroyed and half-built versions: made when first chosen, and shown in place of the unit
   let instead=null;const made={},version=async name=>{const V=await unit.versions();if(name&&!made[name]){const v=made[name]=V[name]();await v.sheets;S.add(v.root)}for(const n in made)made[n].root.visible=n===name;tk.root.visible=!name;instead=name?made[name]:null;r.shadowMap.needsUpdate=true;shown=T;sT=0};
@@ -112,7 +113,7 @@ async function boot(){
   if(way){for(const n in CLIMBS)clipBox.add(new Option(n));clipBox.addEventListener('change',()=>board(clipBox.value))}
   let bay=null;
   // the same at a repair bay, where the mechanics are small beside the building
-  if(tk.crew&&house)clipBox.addEventListener('change',()=>{if(clipBox.value!=='Repairing'){if(goal||close<far.close)goal=far;return}const[x,,z]=tk.crew.lane;goal={close:9,look:1.3,mid:tk.root.localToWorld(new THREE.Vector3(x+2.2,0,z-.4)).setY(far.mid.y)};yt=1.14;pt=.19;zt=Math.max(zt,.80)});
+  if(tk.crew&&house)clipBox.addEventListener('change',()=>{if(clipBox.value!==shift){if(goal||close<far.close)goal=far;return}const see=tk.crew.view;if(see){goal={close:see.close,look:see.look,mid:tk.root.localToWorld(new THREE.Vector3(see.mid[0],0,see.mid[1])).setY(far.mid.y)};yt=see.yaw;pt=see.pitch;zt=Math.max(zt,.80);return}const[x,,z]=tk.crew.lane;goal={close:9,look:1.3,mid:tk.root.localToWorld(new THREE.Vector3(x+2.2,0,z-.4)).setY(far.mid.y)};yt=1.14;pt=.19;zt=Math.max(zt,.80)});
   // the same at an airfield, for a jet and for the giant of its side (core/crew-airfield.js). The giant needs the big hall
   const field=/-airfield$/.test(meta.id)&&!still&&await import('./crew-airfield.js'),VISITS=field?field.VISITS[meta.faction]:{};
   if(field){for(const n in VISITS)clipBox.add(new Option(n));clipBox.addEventListener('change',()=>{const v=VISITS[clipBox.value];if(!v){if(goal||bay)settle(kit.value);goal=null;return}const big=v[1]===5;if(big&&kit.value!=='Big hangar'){kit.value='Big hangar';showState(tk,kit.value)}settle(kit.value);
@@ -166,9 +167,9 @@ async function boot(){
     if(tk.pump&&!still){runPump(tk.pump,nod+=tk.pump.speed*dt);r.shadowMap.needsUpdate=true;shown=T}
     // rotors run up to a watchable speed and down again; real speed would flicker on a screen
     // a repair bay: its mechanics and a tank come when they are first asked for (core/mechanics.js)
-    if(tk.crew&&!still){if(clipBox.value==='Repairing')bay??=import('./mechanics.js').then(m=>m.visit(tk,meta)).then(v=>bay=v);if(bay?.step?.(dt,clipBox.value==='Repairing',levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
+    if(tk.crew&&!still){if(clipBox.value===shift)bay??=import(tk.crew.from||'./mechanics.js').then(m=>m.visit(tk,meta)).then(v=>bay=v);if(bay?.step?.(dt,clipBox.value===shift,levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
     if(field){const n=clipBox.value;if(n in VISITS&&(!bay||bay.name&&bay.name!==n&&!bay.out))(bay?.free?.(),bay=field.visit(tk,meta,n).then(v=>bay=v));if(bay?.step?.(dt,bay.name===n,levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
-    if(hinged&&!still&&runMoves(tk.moving,levers,bay?.out?bay.doors||'Repairing':clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
+    if(hinged&&!still&&runMoves(tk.moving,levers,bay?.out?bay.doors||(tk.crew?.play?'Doors open':'Repairing'):clipBox.value,dt,tk.job)){r.shadowMap.needsUpdate=true;shown=T}
     if(crew&&!still&&clipBox.value in CLIMBS){const busy=crew.update(dt);if(busy||!SOFT){r.shadowMap.needsUpdate=true;shown=T}}
     if(tk.rotors?.length&&!still){speed+=((clipBox.selectedIndex===1||clipBox.value==='Gear up'||clipBox.value in CLIMBS?14:0)-speed)*(1-Math.exp(-dt*.8));if(speed>.02){turned+=speed*dt;spin(tk.rotors,turned);shown=T}}
     if(sT<3||m>1e-4||live||driving||speed>.02){r.shadowMap.needsUpdate=true}sT++;view();

@@ -39,6 +39,7 @@ export async function people(){const{fakeCanvas,members}=await import('./fingerp
   const{outfit}=await import('../core/mechanics.js');for(const s of['usa','russia']){const m=outfit(s).man();out.push([s+' mechanic',m,m.clips])}
   // the ground crew of an airfield are the same people with movements of their own
   const{crewOf}=await import('../core/crew-airfield.js');for(const s of['usa','russia'])out.push([s+' ground crew',...crewOf(s)]);
+  const{kit}=await import('../core/crew-heliport.js');for(const s of['usa','russia']){const m=outfit(s).man();out.push([s+' heliport crew',m,kit(s).clips.filter(c=>!m.clips.includes(c))])}
   const{WAYS,SQUAD}=await import('../core/ways.js'),{climb}=await import('../core/climb.js');for(const w in WAYS){const f=(await UNITS[w]()).meta.faction,m=(await UNITS[SQUAD[f]]()).build();out.push([w,m,WAYS[w].seats.flatMap((_,n)=>[false,true].map(o=>{const c=climb(m,WAYS[w],n,{out:o});c.name=`seat ${n+1} ${o?'out':'in'}`;return c}))])}
   return out}
 export async function test({only='',all=false,say=()=>{}}={}){const K=await rig(),er=[];for(const[name,man,clips]of await people())for(const c of clips){if(only&&!`${name} ${c.name}`.includes(only))continue;const r=look(man,c,K,c.userData.place);for(const e of r.er)er.push(`${name}, ${c.name}: ${e}`);if(all)say(name,c.name,'| fastest',r.spin[1],r.spin[0].toFixed(0),'|',Object.entries(r.far).map(([k,f])=>`${k} ${f[0].toFixed(0)}..${f[1].toFixed(0)}`).join(', '))}return er}

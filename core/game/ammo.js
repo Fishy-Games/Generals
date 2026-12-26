@@ -156,6 +156,17 @@ export const padBusy = (m, h, u) => {
       (p.alt < 10 && hypot(p.x - PAD(h)[0], p.z - PAD(h)[1]) < 12))
   );
 };
+// the helicopter that is coming down on a heliport or stands there. here: it stands. left: about how many seconds until it takes off again.
+// Only for drawing: the ground crew sets out and walks away in time
+export function landing(m, h) {
+  const u = m.byId.get(h.pad),
+    o = u?.order;
+  if (!u || !alive(u) || o.kind !== 'rearm' || o.port !== h.id || o.phase === 'wait') return null;
+  const [x, z] = PAD(h),
+    here = o.phase === 'fill',
+    way = o.phase === 'in' ? hypot(x - u.x, z - u.z) / spec(u).speed + 1.5 : 0;
+  return { unit: u, here, left: here ? REARM.helicopter - o.t : REARM.helicopter + way + u.alt / CLIMB };
+}
 export const grounded = u => u.order.kind === 'rearm' && ['down', 'fill'].includes(u.order.phase);
 // takes over a helicopter that goes down or up. Returns true while it does
 export function pad(m, u) {
