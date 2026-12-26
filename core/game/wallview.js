@@ -1,4 +1,4 @@
-// Draws walls, gates, sandbags and tank traps: many copies of a few shapes, taken from the units' own models. It reads
+// Draws walls, gates, sandbags, barbed wire and tank traps: many copies of a few shapes, taken from the units' own models. It reads
 // the match and never changes it.
 import * as THREE from 'three';
 import { UNITS } from '../../assets/index.js';
@@ -9,11 +9,11 @@ import { FENCES, level } from './research.js';
 
 // which piece of the model stands for each kind. A wall changes with its side's research: FENCES. The tank traps are the
 // whole field of the model
-const PIECE = { sandbags: 'sandbag_straight', gate: 'gate', traps: '' };
+const PIECE = { sandbags: 'sandbag_straight', wire: 'wire_straight', gate: 'gate', traps: '' };
 const ROOM = 400; // the most copies of one shape
 const MID = 140; // metres from the camera beyond which a piece is drawn from its light copy, as units are
 // the most triangles in the light copy of one piece, and of a corner pillar. Proposed
-const LIGHT = { wall: 300, sandbags: 500, gate: 1500, traps: 900, post: 150 };
+const LIGHT = { wall: 300, sandbags: 500, wire: 1000, gate: 1500, traps: 900, post: 150 };
 const WHITE = new THREE.Color('#ffffff'),
   RUBBLE = new THREE.Color('#4a4238'),
   PLAN = new THREE.Color('#fff3d6'),
@@ -59,7 +59,7 @@ export function makeWallView({ scene, low, ground }) {
       return m;
     };
     // the shapes of one piece: [as the model has them, the light copy for the distance]
-    const shapes = (node, most) => {
+    const shapes = (node, most, from = node) => {
       const inv = node.matrixWorld.clone().invert(),
         by = new Map();
       node.traverse(o => {
@@ -77,7 +77,7 @@ export function makeWallView({ scene, low, ground }) {
       // the light copy: all that stands still as one shape, and each leaf of a gate on its own, so that it still swings
       const leaves = [...new Set(near.map(p => p.leaf).filter(Boolean))];
       for (const l of leaves) l.visible = false;
-      const still = flatten(node);
+      const still = flatten(from);
       for (const l of leaves) l.visible = true;
       const sets = [{ list: still }, ...leaves.map(leaf => ({ leaf, list: flatten(leaf) }))],
         size = list => list.reduce((n, p) => n + p.list.position.length / 9, 0),
@@ -92,7 +92,8 @@ export function makeWallView({ scene, low, ground }) {
       return [near, far];
     };
     const piece = type === 'wall' ? FENCES[lv][1] : PIECE[type];
-    K.parts = shapes(piece ? u.pieces[piece].node : u.root, LIGHT[type]);
+    // far: a shape of its own for the distance, for what is too thin to see from there
+    K.parts = shapes(piece ? u.pieces[piece].node : u.root, LIGHT[type], u.pieces[piece]?.far);
     // where two walls meet at an angle: a pillar, if the model has a square one
     if (type === 'wall' && lv && u.pieces.wall_corner?.length < 1)
       K.post = shapes(u.pieces.wall_corner.node, LIGHT.post);

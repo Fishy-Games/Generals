@@ -18,6 +18,11 @@ export function sandbagLine(b,{L=4,rows=8,mat=K.SANDBAG,seed=1,soil=K.EARTH}={})
 
 // ---------- wire. A coil of barbed wire along z, a whole number of turns long, so coils carry on from piece to piece
 export function coil(b,z0,z1,y,r,turns,{x=0,n=10,t=.0075,mat=WIRE}={}){const N=turns*n,p=i=>[x+sin(i/n*2*PI)*r,y+cos(i/n*2*PI)*r,z0+(z1-z0)*i/N];for(let i=0;i<N;i++)b.bar(p(i),p(i+1),t,mat,3);return b}
+// the strip of bare earth that barbed wire is laid on: it shows from far off where the line runs
+export const bed=(b,{L=4,w=2.1,mat=shade(K.EARTH,.42)}={})=>b.box(0,DEEP/2+.02,0,w,.04-DEEP,L,.001,mat);
+// barbs along a coil: short wires that stick out of it, every so many steps of the coil
+export function barbs(b,z0,z1,y,r,turns,{x=0,step=.4,mat=WIRE}={}){const N=Math.round(turns/step);for(let i=0;i<N;i++){const k=i*step,a=k*2*PI,c=[x+sin(a)*r,y+cos(a)*r,z0+(z1-z0)*k/turns],s=i%2?1:-1;
+    b.bar([c[0]-cos(a)*.05,c[1]+sin(a)*.05*s,c[2]-.04],[c[0]+cos(a)*.05,c[1]-sin(a)*.05*s,c[2]+.04],.009,mat,3)}return b}
 export const strand=(b,a,c,mat=WIRE,t=.007)=>b.bar(a,c,t,mat,3);
 // lifting loop cast into concrete, 48 triangles
 export const loop=(b,x,y,z,r=.07,ry=0)=>{b.at(x,y,z,0,ry,0);for(let i=0;i<4;i++){const q=k=>[cos(k*PI/4)*r,sin(k*PI/4)*r*1.2-.02,0];b.bar(q(i),q(i+1),.012,STEEL,5)}b.pop();return b};

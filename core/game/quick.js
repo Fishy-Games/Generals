@@ -5,7 +5,7 @@ export function quicken(D) {
   const Q = D.game.quick;
   D.game.money.start = Q.money;
   for (const t of [...Object.values(D.units), ...Object.values(D.game.upgrades)]) {
-    const all = [t, t.gate, t.sandbags].filter(Boolean); // a gate and sandbags are parts of the walls
+    const all = [t, t.gate, t.sandbags, t.wire].filter(Boolean); // these are parts of the walls
     for (const p of all) if (p.time) p.time *= Q.time;
     if (t.armour === 'house')
       for (const p of all) for (const k of ['health', 'hangar', 'hall']) if (p[k]) p[k] *= Q.house;

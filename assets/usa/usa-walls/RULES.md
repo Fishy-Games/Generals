@@ -15,6 +15,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | `wall_end` | 1 m | 3.0 m down to 2.2 m | Blast wall that slopes down |
 | `earth_straight` | 4 m | 2.75 m | Earth-filled wire baskets, two high. The same rules as a wall |
 | `sandbag_straight` | 4 m | 1.1 m | Sandbag line to shoot over |
+| `wire_straight` | 4 m | 1.4 m | Barbed wire on the ground, three coils on steel pickets |
 | `gate` | 8 m | 3.5 m | Double steel gate with its posts |
 
 - Pieces are placed end to end on a line. Each is centred on its middle, runs along z and has its outside facing +x. The two ends touch the next piece exactly, with no gap.
@@ -38,6 +39,12 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Climbing | Soldiers climb over sandbags in 1 second. Nobody climbs a wall | Proposed |
 | Tanks against walls | A tank can shoot through a wall, or drive through a damaged one | Proposed |
 | Tanks against sandbags | Tracked vehicles drive straight over and flatten them | Proposed |
+| Barbed wire | Engineers build it, drawn in a line like a wall | Decided |
+| Soldiers and wire | They get through at a fifth of their speed, about 5 seconds. They walk up to 45 m further to go round. Your own soldiers are slowed too | Proposed |
+| Enemy vehicles and wire | They roll it flat. Tracks don't slow down for it, wheels do | Proposed |
+| Your own vehicles and wire | They drive round it, so leave a gap | Proposed |
+| Enemy engineers and wire | They stop and cut it in 6 seconds. That opens the way for everyone | Proposed |
+| Shots and wire | It stops none and gives no cover | Proposed |
 | Gate | Opens by itself for the owner's units within about 10 m, in 1.5 seconds, and closes behind them. It stays shut for the enemy. A vehicle lines up and drives through the middle | Proposed |
 | Width of the gate | 5.7 m when open, enough for any tank | Proposed |
 | How far a player can build | At most 40 pieces, only within 60 m of the player's own buildings | Proposed |
@@ -55,6 +62,7 @@ Both sides have the same health, prices and times.
 | Corner or end | 50 | 3 seconds | 600 | Proposed |
 | Gate | 300 | 12 seconds | 600, 6 tank shots | Proposed |
 | Sandbags, 4 m | 50 | 4 seconds | 200 | Proposed |
+| Barbed wire, 4 m | 10 | 3 seconds | 60, at most 40 pieces a side | Proposed |
 
 | Rule | Value | State |
 |---|---|---|

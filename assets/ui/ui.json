@@ -359,7 +359,7 @@
     "note": "Our reading of the terms, not legal advice. The terms of the two picture models were not read separately"
   },
   "ownRenders": {
-    "note": "Cut from the standard renders of our own models, not made by AI",
+    "note": "Cut from renders and battle pictures of our own models, not made by AI",
     "files": [
       "f-22-raptor.webp",
       "su-57.webp",
@@ -396,10 +396,12 @@
       "usa-walls.webp",
       "usa-walls-gate.webp",
       "usa-walls-sandbags.webp",
+      "usa-walls-wire.webp",
       "usa-tank-traps.webp",
       "russia-walls.webp",
       "russia-walls-gate.webp",
       "russia-walls-sandbags.webp",
+      "russia-walls-wire.webp",
       "russia-tank-traps.webp"
     ]
   }

@@ -39,6 +39,7 @@ export const TYPES = {
     name: ['M1A2 Abrams', 'T-90M'],
     ids: ['m1a2-abrams', 't-90m'],
     role: 'Tank',
+    tracked: true,
     sign: 'armour',
     move: 'vehicle',
     radius: 3.6,
@@ -49,6 +50,7 @@ export const TYPES = {
     name: ['M2 Bradley', 'BMP-3'],
     ids: ['m2-bradley', 'bmp-3'],
     role: 'Infantry carrier',
+    tracked: true,
     sign: 'mech',
     move: 'vehicle',
     radius: 3.3,
@@ -209,6 +211,7 @@ export const TYPES = {
     name: ['Combat Engineers', 'Sappers'],
     ids: ['combat-engineer', 'sapper'],
     role: 'Engineers',
+    cuts: true, // barbed wire: walls.js
     sign: 'engineer',
     works: true,
     move: 'soldier',
@@ -480,6 +483,15 @@ export const TYPES = {
     soft: true,
     cover: 0.5,
     part: 'sandbags',
+  },
+  // wire: soldiers get through it slowly, the enemy's vehicles roll it flat. Your own keep out of it
+  wire: {
+    ...fence('Barbed Wire', 'walls', 4, 1, 1.1),
+    role: 'Slows soldiers down',
+    weak: 'Vehicles roll it flat, engineers cut it',
+    soft: true,
+    barbed: true, // not `wire`: every piece of the walls has the numbers of the wire under that name
+    part: 'wire',
   },
   traps: {
     ...fence('Tank Traps', 'tank-traps', 10, 5, 1.2),
