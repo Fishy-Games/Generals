@@ -68,8 +68,8 @@ export function hearLater(m, o) {
     if (!can.length || !Number.isFinite(o.x) || !Number.isFinite(o.z)) return true;
     // the group forms up at every stop, seen from the stop before it
     const from = can.map(u => end(m, u));
-    for (const { u, x, z, face, pace } of places(m, can, [o.x, o.z], { shape: o.shape, from, face: o.face }))
-      u.todo.push({ kind: o.kind, x, z, face, pace });
+    const how = { shape: o.shape, from, face: o.face, spread: o.spread === true };
+    for (const { u, ...q } of places(m, can, [o.x, o.z], how)) u.todo.push({ kind: o.kind, ...q });
   } else can.forEach((u, i) => u.todo.push({ ...what, among: [i, can.length] }));
   return true;
 }

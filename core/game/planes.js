@@ -8,6 +8,7 @@ import { at, done } from './base.js';
 import { skin } from './zones.js';
 import { has, spent, stock, full } from './ammo.js';
 import { RUNWAY, HALL, FIGHTER, HELI, hangarZ } from '../base-airfield.js';
+import { leader, follow } from './formation.js';
 import { sin, cos, hypot } from '../exact.js';
 const { PI, abs, min, max, sign } = Math;
 // how each kind flies. fast: speed when the wheels leave the ground, slow: when they touch it. rise: metres a second
@@ -356,7 +357,30 @@ const spotOf = (m, u) => {
   const h = m.byId.get(u.home);
   return u.spot || (u.spot = h ? [h.x, h.z] : [u.x, u.z]);
 };
+// flies behind the leader of its formation, until it has somebody to shoot at
+function escorts(m, u) {
+  const q = leader(m, u),
+    o = u.order;
+  if (!q || !['move', 'advance', 'idle'].includes(o.kind)) return false;
+  if ((m.tick + u.id) % 5 === 0) {
+    if (o.kind === 'move') u.target = 0;
+    else choose(m, u, u.x, u.z, o.kind === 'idle' ? 450 : 650);
+  }
+  const t = m.byId.get(u.target);
+  if (o.kind !== 'move' && t && alive(t)) engage(m, u, t);
+  else {
+    u.past = 0;
+    // the leader has got there: from now on it looks round for itself, as the leader does
+    if (q.order.kind === 'idle' && o.kind !== 'idle') {
+      u.spot = [o.x, o.z];
+      u.order = { kind: 'idle' };
+    }
+    steer(u, ...follow(u, q), spec(u).height);
+  }
+  return true;
+}
 function cruise(m, u) {
+  if (escorts(m, u)) return;
   const o = u.order,
     T = spec(u),
     S = T.speed,
@@ -413,7 +437,7 @@ function cruise(m, u) {
     if (hypot(o.x - u.x, o.z - u.z) < r * 1.15) {
       u.spot = [o.x, o.z];
       u.order = { kind: 'idle' };
-    } else steer(u, facing(o.x - u.x, o.z - u.z), S, T.height);
+    } else steer(u, facing(o.x - u.x, o.z - u.z), u.flight ? S * 0.85 : S, T.height); // the others have to catch up
     return;
   }
   round(u, ...spotOf(m, u), r);
