@@ -7,6 +7,7 @@ import { lacks } from '../core/game/base.js';
 import { retune, spec, LEVELS, MOST } from '../core/game/rules.js';
 import { CHALLENGES, GROUPS, LAST, take, progress } from '../core/game/challenges.js';
 import { record, load } from '../core/game/replay.js';
+import { resume } from '../core/game/save.js';
 import { play } from './replay.mjs';
 
 const start = (id, side = 0, more = {}) => {
@@ -169,6 +170,9 @@ export async function test() {
         `a file with the challenge ${JSON.stringify(challenge)} is opened`,
       );
     ok(!tape.spoilt, 'an untouched battle is spoilt');
+    const on = await resume(await tape.save());
+    ok(on.match.challenge?.id === 'hold' && on.match.challenge.raid.size === 3, 'a kept challenge goes on as a normal battle');
+    ok(JSON.parse(await on.tape.save()).challenge === 'hold', 'a kept challenge that goes on is saved without its goal');
     tape.spoil('Test tools were used');
     ok(tape.spoilt, 'a battle with test tools counts');
   }

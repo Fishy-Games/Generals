@@ -99,6 +99,15 @@ Blend over about 0.3 seconds between clips. `fire` and `reload` can be played on
 
 Squad members start each clip at a different point and run up to 7% faster or slower, so they never move in step.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| PKP machine gun | A PKM with a silencer, which the PKP was made from |
+| AK-12 | A real AK-47, an older relative |
+
 ## Still to do
 
 - Bullets, tracers, smoke and spent cases

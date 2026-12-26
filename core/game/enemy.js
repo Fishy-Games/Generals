@@ -366,9 +366,10 @@ export function makeEnemy(m, side, level = 'normal') {
         (up('barracks').length && !S.has.has('flags') && !coming('flags') ? UPGRADES.flags.cost : 0) +
         (better ? UPGRADES[better].cost : 0),
       spare = S.money - keep - L.spare,
-      centre = up('centre')[0];
+      // without a command centre a barracks makes the engineers, who put up a new one
+      school = up('centre')[0] || up('barracks').sort((a, b) => a.queue.length - b.queue.length)[0];
     if (team.length + coming('engineer') < (level === 'easy' || m.t < 60 ? 1 : 2) && S.money >= 500)
-      train(centre, 'engineer');
+      train(school, 'engineer');
     // mend what is damaged once it is quiet
     const hurt = mine.find(h => spec(h).house && h.health < spec(h).health * (done(h) ? 0.7 : 0));
     // put a lost hangar up again when the money can be spared and it is quiet there

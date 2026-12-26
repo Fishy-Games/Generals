@@ -62,9 +62,10 @@ if (globalThis.document) version().catch(() => {});
 // keeps the orders of the person on `side` from the first step on. Call step() before each step of the match.
 // both: people play against each other, so it keeps the orders of both sides, as they stand in m.inbox when step() is
 // called: put them there first. m.tape is left to whoever sends the orders
-export function record(m, { seed, side, level, both = false }) {
-  const orders = [],
-    marks = [],
+// from: the file of a battle that goes on where it was left: save.js
+export function record(m, { seed, side, level, both = false, from = null }) {
+  const orders = from ? from.orders.slice() : [],
+    marks = from ? from.marks.slice() : [],
     quick = !!QUICK, // a Quick battle has numbers of its own, so it is played back as one
     made = numbers();
   let spoilt = '',
