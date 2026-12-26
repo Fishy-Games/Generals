@@ -1,16 +1,19 @@
 // Opens the pages of the game in a real browser and fails on any error: the menu, the start of a battle with orders given, the viewer, the wiki, the tuning panel and the news.
 //   npm run play              all pages
 //   npm run play -- wiki      only pages whose name has this in it
-// PICTURES=folder keeps a picture of each. CHROME=/path uses that browser. SKIP=name leaves that one page out
-import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';
+// PICTURES=folder keeps a picture of each. CHROME=/path uses that browser. SKIP=name leaves that one page out, SKIP=name,name more
+import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';import {friends} from './friends.mjs';
 const only=process.argv[2]||'',out=process.env.PICTURES,TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg'};
 const srv=http.createServer((q,s)=>{const f='.'+path.posix.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/,'/index.html');if(f.includes('..')||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});s.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),home=`http://127.0.0.1:${srv.address().port}/`;let bad=0,visited=0;if(out)fs.mkdirSync(out,{recursive:true});
-async function visit(name,address,size,then,first){if(!name.includes(only)||name===process.env.SKIP)return;visited++;const p=await b.newPage({viewport:size}),er=[],t=Date.now();p.setDefaultTimeout(420000);p.on('pageerror',e=>er.push(e.message.split('\n')[0]));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(home)&&!r.url().endsWith('favicon.ico'))er.push(`${r.status()} ${r.url().slice(home.length)}`)});
+async function visit(name,address,size,then,first){if(!name.includes(only)||(process.env.SKIP||'').split(',').includes(name))return;visited++;const er=[],t=Date.now(),pages=[];
+  // one more page, with the same watch on it. then(p,more) gets this to open several
+  const more=async size=>{const p=await b.newPage({viewport:size});pages.push(p);p.setDefaultTimeout(420000);p.on('pageerror',e=>er.push(e.message.split('\n')[0]));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(home)&&!r.url().endsWith('favicon.ico'))er.push(`${r.status()} ${r.url().slice(home.length)}`)});
   // three.js comes from our own copy, so the test doesn't hang on somebody else's server. Letters from outside are left out
-  await p.route(/cdn\.jsdelivr\.net\/npm\/three@/,r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/three/'+new URL(r.request().url()).pathname.replace(/^.*three@[^/]+\//,''))}));await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-  try{if(first)await p.addInitScript(first);await p.goto(home+address);const wrong=await then(p);if(wrong)er.push(wrong)}catch(e){er.push(e.message.split('\n')[0])}if(out)await p.screenshot({path:`${out}/${name.replace(/\W+/g,'-')}.jpg`,type:'jpeg',quality:80}).catch(()=>{});
-  console.log(`${er.length?'FAIL':'ok  '} ${name}, ${Math.round((Date.now()-t)/1000)} s`);[...new Set(er)].slice(0,8).forEach(e=>console.log('     - '+e));bad+=er.length;await p.close()}
+  await p.route(/cdn\.jsdelivr\.net\/npm\/three@/,r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/three/'+new URL(r.request().url()).pathname.replace(/^.*three@[^/]+\//,''))}));await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());return p};
+  const p=await more(size);
+  try{if(first)await p.addInitScript(first);if(address)await p.goto(home+address);const wrong=await then(p,more);if(wrong)er.push(wrong)}catch(e){er.push(e.message.split('\n')[0])}if(out)await p.screenshot({path:`${out}/${name.replace(/\W+/g,'-')}.jpg`,type:'jpeg',quality:80}).catch(()=>{});
+  console.log(`${er.length?'FAIL':'ok  '} ${name}, ${Math.round((Date.now()-t)/1000)} s`);[...new Set(er)].slice(0,8).forEach(e=>console.log('     - '+e));bad+=er.length;for(const p of pages)await p.close()}
 // a new page is one more visit below, in any place
 const PHONE={width:390,height:844},DESK={width:1100,height:650};
 await visit('battle','play.html?low&still&only=ground,sites',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(async()=>{const g=window.game;if(g.mode!=='menu')return`it opens in ${g.mode}, not in the menu`;g.begin('check');const m=g.match,me=m.units.find(u=>u.side===0&&u.type==='centre'),run=n=>{for(let i=0;i<n;i++)g.frame(.1)},
@@ -43,6 +46,8 @@ for(const[n,s]of[['phone',PHONE],['desk',DESK]]){
   await visit(`news in the menu, ${n}`,'play.html?low&still&only=ground,sites',s,async p=>{await p.waitForFunction(()=>document.querySelector('#version').textContent,null,{timeout:30000});return p.evaluate(async()=>{const[newest]=await fetch('news/news.json').then(r=>r.json()),menu=document.querySelector('#menu main');
     return document.querySelector('#version').innerText!==`Version ${newest.version}`?'the menu does not show the version':menu.scrollHeight>menu.clientHeight?'the menu does not fit':''})})}
 // 100 units against 100: the count of triangles and draw calls must not get worse
+// a server on this computer, and two to four players: it has a job of its own on GitHub
+await visit('play with friends',null,DESK,(p,more)=>friends(p,more,home));
 await visit('speed limit','play.html?high&still',{width:1440,height:900},speed,noDrawing);
 await visit('viewer','?still=1&unit=m1a2-abrams',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(()=>{const n=document.querySelectorAll('#pick option').length;return n>30?'':`only ${n} units in the list`})});
 await visit('viewer, a building','?still=1&unit=usa-repair-bay',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(()=>{const o=[...document.querySelectorAll('#pick option')].map(o=>o.value);return document.querySelector('#tab-buildings').getAttribute('aria-pressed')==='true'&&o.includes('russia-barracks')&&!o.includes('t-90m')?'':'the list of buildings is wrong'})});

@@ -81,7 +81,7 @@ export function connect({
         own = (why, left) => ({ why, seat: mine, mine: true, left });
       if (line.state !== 'lobby' && line.state !== 'play') return null;
       if (lostAt !== null) return own('line', seconds(60e3 - (now() - lostAt)));
-      if (joining) return own('joining', 0);
+      if (joining) return { ...own('joining', 0), part: done / turns.length }; // part: how far the catching up is
       if (!held) return null;
       const { why, seat, left, at } = held;
       return { why, seat, mine: seat === mine, left: seconds(left * 1000 - (now() - at)) };
