@@ -386,7 +386,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Why a strike:** a base behind walls and towers was hard to break, and matches should not last for hours (Decided). What a scout or the drone finds can now be hit.
 - **It is called from the command centre,** because the radar only sends up a drone (Decided). It needs a research centre, so it comes late.
 - **The warning makes it fair.** Whoever moves at once gets away. It is meant for what stands still: buildings, and units nobody looks after.
-- **The guns are off the map.** There is nothing to destroy except the research centre, which stops them.
+- **The guns can be seen** (the owner asked, 2026-12-26). The research costs $2,500 (Decided). Three howitzers with crews then stand beside the command centre and fire in time with the strike (`core/howitzer.js`, `core/game/battery.js`). They are only for show: they can't be hit, and units can drive through them. There is nothing to destroy except the research centre, which stops them.
 - The rules are in `core/game/barrage.js`, the numbers under `strike` in `data.js`, and `tools/barrage.mjs` tests it.
 
 ## The repair bay and its surface

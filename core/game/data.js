@@ -391,6 +391,7 @@ game:{
   upgrades:{
     flags:{name:"Capture oil wells",role:"Lets rifle squads take oil wells",cost:500,time:20},
     rockets:{name:"Anti-tank rockets",role:"Lets you give a rifle squad two rocket launchers. Every squad pays for its own",cost:400,time:20,each:250,fit:10},
+    artillery:{name:"Artillery strike",role:"Lets your command centre call artillery strikes",cost:2500,time:60},
     vehicles1:{name:"Vehicles 1",cost:1000,time:40,less:0.1},
     vehicles2:{name:"Vehicles 2",cost:2000,time:60,less:0.2},
     vehicles3:{name:"Vehicles 3",cost:3500,time:90,less:0.3},

@@ -128,6 +128,8 @@ export const GAME = {
   'money/selling': ['Selling a building', 's', 0.5, 120, 0.5],
   'upgrades/flags/cost': ['Capture oil wells', '$', 0, 1e5, 50],
   'upgrades/flags/time': ['Capture oil wells, time', 's', 1, 600, 1],
+  'upgrades/artillery/cost': ['Artillery strike research', '$', 0, 1e5, 50],
+  'upgrades/artillery/time': ['Artillery strike research, time', 's', 1, 600, 1],
   'upgrades/rockets/cost': ['Anti-tank rockets', '$', 0, 1e5, 50],
   'upgrades/rockets/time': ['Anti-tank rockets, time', 's', 1, 600, 1],
   'upgrades/rockets/each': ['Anti-tank rockets, each squad', '$', 0, 1e5, 25],
