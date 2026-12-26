@@ -75,10 +75,11 @@ export function makeLobby({ ready, show, choice, begin, match, finish, leave }) 
     if (way && way.code === code) keep.set(way);
     const mine = turn;
     show('lobby');
-    waiting('Connecting');
+    waiting('Loading the battlefield');
     let word;
     try {
       await ready;
+      if (mine === turn) waiting('Connecting');
       word = await game();
     } catch (e) {
       if (mine === turn) fail(e.message);

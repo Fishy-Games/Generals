@@ -143,6 +143,8 @@ Put a new rule in its own file where you can, and add a test for it beside `tool
 
 **The speed limit for big battles.** `npm run play` counts what the game has to draw (`tools/speed.mjs`). If it fails, the message names the kinds of unit over their limit, and says what to do. For a heavier distant copy that is `MOST` in `core/game/army.js`. The limit goes up only in a pull request that says why and by how much, and only when the reviewer agrees. It goes down whenever the game gets lighter.
 
+**The limit for the first visit.** `npm run play -- "first download"` counts what a new visitor downloads (`tools/first.mjs`). The map only comes once somebody wants to play, and close-up pictures when the camera gets near. If it fails, load the new files later or make them smaller. The limit goes up only in a pull request that says why and by how much, and only when the reviewer agrees. A wall texture that changes also needs `python3 tools/far-walls.py`.
+
 ## On the map, not in a base
 
 | Item | What to show | State | Who |

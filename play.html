@@ -15,7 +15,8 @@
       <div class="choices"><div><h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p></div>
       <div><h3 id="bl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="bl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div></div><p id="qnote" hidden></p>
       <p>Map: Dry River. Build a base, bring in supplies and oil, and destroy every enemy building to win.</p>
-      <div class="row"><button class="main" id="start">Start battle</button><button data-go="home">Back</button></div></section>
+      <div class="row"><button class="main" id="start">Start battle</button><button data-go="home">Back</button></div>
+      <div id="coming"><p id="soon"></p><div><b data-loaded></b></div></div></section>
     <section id="friends" hidden><h2>Play with friends</h2>
       <p>One or two people in each army. Choose your side, make a game and send your friends the link.</p>
       <div class="sides" role="radiogroup" aria-label="Your side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
@@ -59,6 +60,6 @@
 <div id="paused" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div><h2 id="ph">Paused</h2><p id="psay" role="status" hidden></p><button class="main" id="resume">Carry on</button><button data-pause="how">How to play</button><button data-sheet="wiki">Wiki</button><button data-sheet="tune">Tuning</button><button data-pause="settings">Settings</button><button id="bug">Report a bug<small>Opens GitHub in a new tab. You see it before you send it</small></button><button data-save>Save this battle</button><button id="quit">Leave the battle</button><p id="sure" role="alert" hidden>Your side loses if nobody of it is left in the battle.</p><p data-saved role="status"></p></div></div>
 <div id="end" hidden role="dialog" aria-modal="true" aria-labelledby="eh"><div><h2 id="eh"></h2><p id="why"></p><dl id="stats"></dl><div id="story"></div><div class="row"><button class="main" id="again">Play again</button><button data-save>Save this battle</button><button id="tomenu">Main menu</button></div><p data-saved role="status"></p></div></div>
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Over the battle"><button aria-label="Close">×</button></div>
-<div id="load"><p>Loading the battlefield</p><div><b></b></div></div>
+<div id="load"><p id="how-far">Loading the battlefield</p><div><b data-loaded></b></div></div>
 <script type="module" src="news/version.js"></script><script type="module" src="core/game/main.js"></script>
 </body></html>
