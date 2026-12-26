@@ -19,7 +19,6 @@ import {
   put,
   read,
   draft,
-  latin,
   get,
 } from '../core/game/numbers.js';
 import { duels } from '../core/game/duel.js';
@@ -677,7 +676,7 @@ addEventListener(
   'keydown',
   e => {
     if (pick && /^#\/keys/.test(location.hash) && !e.ctrlKey && !e.metaKey) {
-      const k = latin(e);
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (keysPage.press?.(k)) {
         e.preventDefault();
         e.stopImmediatePropagation();
