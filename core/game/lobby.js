@@ -124,7 +124,7 @@ export function makeLobby({ ready, show, choice, begin, match, finish, leave }) 
     }
     if (line.state === 'failed' || line.state === 'over') return fail(line.error);
     if (line.state !== 'lobby') return waiting('Connecting');
-    const { code, seat, seats, quick } = line.room,
+    const { code, seat, seats, quick, night } = line.room,
       host = line.room.host === seat;
     link = new URL(`play.html#join=${code}`, location.href).href;
     $('link').value = link;
@@ -142,7 +142,9 @@ export function makeLobby({ ready, show, choice, begin, match, finish, leave }) 
     $('go').hidden = !host;
     $('go').disabled = !both;
     $('lnext').textContent =
-      `${quick ? 'Quick' : 'Normal'} battle. ` +
+      `${quick ? 'Quick' : 'Normal'} battle ${night ? 'at night' : 'by day'}. ` +
+      // a server that has not been brought up to date says nothing about it, and then it is day for everybody
+      (host && night === undefined && choice().night ? 'The server does not know night battles yet. ' : '') +
       (!host
         ? 'Waiting for the one who made the game to start.'
         : both

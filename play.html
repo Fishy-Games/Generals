@@ -14,7 +14,8 @@
       <p id="fresh">New here? <button id="learn">Play your first battle</button></p>
       <div class="sides" role="radiogroup" aria-label="Side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
       <div class="choices"><div><h3 id="lv">Enemy strength</h3><div class="pick" role="radiogroup" aria-labelledby="lv" id="levels"></div><p id="lnote"></p></div>
-      <div><h3 id="bl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="bl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div></div><p id="qnote" hidden></p>
+      <div><div class="two pair"><div><h3 id="bl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="bl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div>
+      <div><h3 id="tl">Light</h3><div class="pick" role="radiogroup" aria-labelledby="tl" data-set="light"><button role="radio" data-v="day">Day</button><button role="radio" data-v="night">Night</button></div></div></div></div></div><p id="qnote" hidden></p>
       <p>Map: Dry River. Build a base, bring in supplies and oil, and destroy every enemy building to win.</p>
       <p id="replaces" hidden>You have a battle to continue. After a minute a new one takes its place.</p>
       <div class="row"><button class="main" id="start">Start battle</button><button data-go="challenges">Challenges</button><button data-go="home">Back</button></div>
@@ -23,12 +24,14 @@
     <section id="watching" hidden><h2>Watch a battle</h2><p>Two computer players fight each other. You can look anywhere, with the fog of either side or without it.</p>
       <div class="two"><div><h3 id="du">USA</h3><div class="pick" role="radiogroup" aria-labelledby="du" data-duel-side="0"></div></div>
       <div><h3 id="dr">Russia</h3><div class="pick" role="radiogroup" aria-labelledby="dr" data-duel-side="1"></div></div>
-      <div><h3 id="dl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="dl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div></div>
+      <div class="two pair"><div><h3 id="dl">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="dl" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div>
+      <div><h3 id="wl">Light</h3><div class="pick" role="radiogroup" aria-labelledby="wl" data-set="light"><button role="radio" data-v="day">Day</button><button role="radio" data-v="night">Night</button></div></div></div></div>
       <div class="row"><button class="main" id="duel">Watch them fight</button><button id="saved">Open a saved battle</button><button data-go="home">Back</button></div></section>
     <section id="friends" hidden><h2>Play with friends</h2>
       <p>One or two people in each army. Choose your side, make a game and send your friends the link.</p>
       <div class="sides" role="radiogroup" aria-label="Your side"><button role="radio" data-side="0" aria-checked="true"><img src="assets/ui/side-usa.webp" alt="" width="720" height="480"><span>USA</span></button><button role="radio" data-side="1" aria-checked="false"><img src="assets/ui/side-russia.webp" alt="" width="720" height="480"><span>Russia</span></button></div>
-      <h3 id="fb">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="fb" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div>
+      <div class="two pair"><div><h3 id="fb">Battle</h3><div class="pick" role="radiogroup" aria-labelledby="fb" data-set="length"><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="quick">Quick</button></div></div>
+      <div><h3 id="fl">Light</h3><div class="pick" role="radiogroup" aria-labelledby="fl" data-set="light"><button role="radio" data-v="day">Day</button><button role="radio" data-v="night">Night</button></div></div></div>
       <p id="ftest" hidden>Your test numbers don't count when you play with friends.</p>
       <div class="row"><button class="main" id="make">Make a game</button><button data-go="home">Back</button></div>
       <form id="enter"><label for="code">Have a code?</label><input id="code" maxlength="6" size="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button>Join</button></form>
@@ -45,8 +48,7 @@
       <div class="row"><button data-go="home">Back</button></div></section>
     <section id="how" hidden><h2>How to play</h2><div id="howto"></div><div class="row"><button data-go="back">Back</button></div></section>
     <section id="settings" hidden><h2>Settings</h2>
-      <div class="two"><div><h3 id="gq">Graphics</h3><div class="pick" role="radiogroup" aria-labelledby="gq" data-set="graphics"><button role="radio" data-v="auto">Auto</button><button role="radio" data-v="high">High</button><button role="radio" data-v="low">Low</button></div></div>
-      <div><h3 id="tl">Light</h3><div class="pick" role="radiogroup" aria-labelledby="tl" data-set="light"><button role="radio" data-v="day">Day</button><button role="radio" data-v="night">Night</button></div></div></div><p id="gnote">Low is for phones and older computers.</p><p>At night everybody sees as far as by day.</p>
+      <div class="two"><div><h3 id="gq">Graphics</h3><div class="pick" role="radiogroup" aria-labelledby="gq" data-set="graphics"><button role="radio" data-v="auto">Auto</button><button role="radio" data-v="high">High</button><button role="radio" data-v="low">Low</button></div></div></div><p id="gnote">Low is for phones and older computers.</p>
       <h3 id="ss">Camera speed</h3><div class="pick" role="radiogroup" aria-labelledby="ss" data-set="speed"><button role="radio" data-v="0.6">Slow</button><button role="radio" data-v="1">Normal</button><button role="radio" data-v="1.7">Fast</button></div>
       <h3 id="vs">Sound</h3><div class="pick" role="radiogroup" aria-labelledby="vs" data-set="sound"><button role="radio" data-v="off">Off</button><button role="radio" data-v="low">Low</button><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="high">High</button></div><p id="nosound" hidden>This browser can't play our sounds. A newer version can.</p>
       <div class="mouse"><h3 id="es">Move the camera at the screen edge</h3><div class="pick" role="radiogroup" aria-labelledby="es" data-set="edge"><button role="radio" data-v="on">On</button><button role="radio" data-v="off">Off</button></div></div>
