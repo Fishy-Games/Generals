@@ -32,6 +32,16 @@ export function restock(u, was) {
   u.left = left;
   u.arms = W.map(w => w.name);
 }
+// one more weapon than before. The others stay as they are
+export function fit(u) {
+  const W = spec(u).weapons;
+  for (let i = u.left.length; i < W.length; i++) {
+    u.left[i] = total(u, W[i]);
+    u.clip[i] = ready(W[i], u.left[i]);
+    u.cool[i] = 0;
+    u.arms[i] = W[i].name;
+  }
+}
 export const has = (u, i) => u.left[i] >= 1;
 export const full = u => spec(u).weapons.every((w, i) => u.left[i] >= total(u, w));
 export const spent = u => u.left.length > 0 && !u.left.some(n => n >= 1);

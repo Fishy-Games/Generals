@@ -26,6 +26,7 @@ export function foeFacts(m, id, side) {
       `Health ${count(u.health)} of ${count(T.health)}`,
       T.house && !spotted(m, u, side) && 'Not in sight: a unit has to see it before anyone can fire',
       T.house && !done(u) && `Being built, ${Math.floor(u.built * 100)}%`,
+      u.tier && `Armed with: ${T.weapons.map(w => w.name.toLowerCase()).join(' and ')}`,
       T.men > 1 && `${men(u)} of ${T.men} soldiers`,
       rankMark([u])?.name,
       T.weak && `Weak against: ${T.weak[0].toLowerCase()}${T.weak.slice(1)}`,

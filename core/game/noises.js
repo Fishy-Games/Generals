@@ -108,6 +108,14 @@ export const GUNS = {
   'russia-air-defence-site': { 'Long-range missiles': ['aa-launch-russia', 'big'] },
   'usa-machine-gun-nest': { 'Heavy machine gun': ['mg-nest-usa', 'gun'] },
   'russia-machine-gun-nest': { 'Heavy machine gun': ['mg-nest-russia', 'gun'] },
+  'usa-watch-tower': {
+    'Heavy machine gun': ['mg-nest-usa', 'gun'],
+    'Guided rockets': ['bradley-tow-launch', 'launch'],
+  },
+  'russia-watch-tower': {
+    'Heavy machine gun': ['mg-nest-russia', 'gun'],
+    'Guided rockets': ['kornet-launch', 'launch'],
+  },
   'usa-anti-tank-post': { 'TOW missiles': ['bradley-tow-launch', 'launch'] },
   'russia-anti-tank-post': { 'Kornet missiles': ['kornet-launch', 'launch'] },
 };

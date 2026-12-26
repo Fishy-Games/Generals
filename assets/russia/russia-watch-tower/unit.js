@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
 import {surfaceMat,surfacesReady,Surfaced,on,CONCRETE as CAST_SHEET,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
-import {searchlight,hornPole,cabWall} from '../../../core/base-watch-tower.js';
+import {showState} from '../../../core/states.js';
+import {searchlight,hornPole,cabWall,weaponMount} from '../../../core/base-watch-tower.js';
 
 export const meta={
   id:'russia-watch-tower',name:'Watch Tower',faction:'russia',kind:'building',
@@ -18,6 +19,7 @@ export const meta={
     'An original design, not a real tower. No source gives sizes for a Russian post like this one, so its sizes are our own estimate, drawn round steps, railings and doors of human size. Real guard towers reach 10 m',
     'The slots of the cab have no glass. Their steel flaps are fixed open',
     'The searchlight and the lamps are pale surfaces. They do not give off light',
+    'The machine gun and the rocket tubes on the roof are an original design with nobody behind them. The gun and tubes point level: they turn, but don\'t tip',
     'No soldiers are shown in the cab',
     'No damaged or half-built version yet']
 };
@@ -118,9 +120,9 @@ export function build(){
   // large shapes first, then fittings, so a lighter version can leave the later meshes out
   for(const[n,f]of[['slab',slab],['legs',legs],['platform',platform],['cab',cab],['cab_inside',inside],['stairs',stairway],['kit',kit]])root.add(mk(shape(f),n));
   const hx=DOOR[1]-.01,hz=C[3]+.05,door=K.hinged(root,mk(doorLeaf(),''),'cab_door',[hx,0,hz]);
-  const spin=new THREE.Group();spin.name='searchlight';spin.position.set(0,0,(C[2]+C[3])/2);spin.rotation.y=.3;spin.add(mk(shape(b=>{b.at(0,CAP,0);searchlight(b,GRN,GRN2,{r:.40});b.pop()}),'searchlight_mesh'));root.add(spin);
+  const spin=new THREE.Group();spin.name='searchlight';spin.position.set(0,0,(C[2]+C[3])/2);spin.rotation.y=.3;spin.add(mk(shape(b=>{b.at(0,CAP,0);searchlight(b,GRN,GRN2,{r:.40});b.pop()}),'searchlight_mesh'));root.add(spin);const arms=weaponMount(root,mk,shape,[0,CAP,(C[2]+C[3])/2],GRN,GRN2);
   const ink='#c9c4b2',text=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};put('В-1',.70,.42,P[1]+.0215,F+.50,P[2]+.52+1.99,PI/2,3);
   // the stairs take one side: move everything so the slab's middle sits on the origin
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.7,0,1.4);root.add(spawn);root.children.forEach(c=>c.position.z-=.55);
-  return{root,sheets:surfacesReady(),spawn,moving:[{node:door,name:'cab_door',axis:[0,1,0],limits:[0,95],moves:{doors:[[0,0],[1,95]]}}],radars:[{node:spin,name:'searchlight',axis:'y',speed:.35}]}}
+  const unit={root,sheets:surfacesReady(),spawn,...arms,moving:[{node:door,name:'cab_door',axis:[0,1,0],limits:[0,95],moves:{doors:[[0,0],[1,95]]}}],radars:[{node:spin,name:'searchlight',axis:'y',speed:.35}]};showState(unit,'Searchlight');return unit}

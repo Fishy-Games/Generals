@@ -313,8 +313,8 @@ const eye = (m, u) =>
     ? m.height(u.x, u.z) + max(u.alt, 2.4)
     : m.height(u.x, u.z) + (u.up ?? spec(u).up ?? (spec(u).house ? 8 : spec(u).move === 'soldier' ? 1.7 : 2.4));
 export function sightline(m, from, b) {
-  // the men up a tower shoot over a wall
-  if (m.walls.length && !(from.post && from.up > 3.5) && screened(m, from, b)) return false;
+  // a tower and the men up there shoot over a wall
+  if (m.walls.length && !((from.up ?? spec(from).up) > 3.5) && screened(m, from, b)) return false;
   const a = from.post || from; // soldiers in a building look from it, the same line as those who look at it
   const d = hypot(a.x - b.x, a.z - b.z),
     n = floor(d / 9),

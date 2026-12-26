@@ -257,6 +257,7 @@ export function limits(DATA, path) {
   if (r[0] === 'zones' && r[2] === 'times') return TIMES;
   if (r[0] === 'zones' && r[2] === 'chance') return CHANCE;
   if (r[0] === 'upgrades' && r[2] === 'price') return PRICE;
+  if (r[0] === 'upgrades' && r[2] === 'time') return own(FIELDS, 'time');
   return null;
 }
 // '' when the value is allowed there, otherwise why not

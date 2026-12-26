@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
 import {surfaceMat,surfacesReady,Surfaced,on,CANVAS} from '../../../core/surface.js';
 import * as K from '../../../core/base.js';
-import {searchlight,hornPole,cabWall} from '../../../core/base-watch-tower.js';
+import {showState} from '../../../core/states.js';
+import {searchlight,hornPole,cabWall,weaponMount} from '../../../core/base-watch-tower.js';
 
 export const meta={
   id:'usa-watch-tower',name:'Watch Tower',faction:'usa',kind:'building',
@@ -20,6 +21,7 @@ export const meta={
     'The guard room in the container is closed: its door does not open',
     'The slots of the cab have no glass. Their armoured flaps are fixed open',
     'The searchlight and the lamps are pale surfaces. They do not give off light',
+    'The machine gun and the rocket tubes on the roof are an original design with nobody behind them. The gun and tubes point level: they turn, but don\'t tip',
     'No soldiers are shown in the cab',
     'No damaged or half-built version yet']
 };
@@ -110,7 +112,7 @@ function inside(b){
 function kit(b){
   // aerials, horns, camera, warning lamp
   b.at(-.85,TOP+.19,-1.0);K.whip(b,2.5,.05);b.pop();b.at(-.95,TOP+.19,.95);K.whip(b,1.9,.05);b.pop();
-  b.at(-.80,TOP+.19,.15);hornPole(b,1.05,[.35,-1.2,2.6],shade(TAN,1.08),TAN2);b.pop();
+  b.at(-.80,TOP+.19,.15);hornPole(b,.56,[.35,-1.2,2.6],shade(TAN,1.08),TAN2);b.pop();
   b.at(1.55,TOP+.17,.75,0,-.5,0);b.box(0,.10,0,.05,.20,.05,.006,DARK);b.box(.08,.23,0,.30,.12,.12,.018,WHT);b.box(.235,.23,0,.010,.085,.085,.003,MAT.glass);b.pop();
   b.post(-.2,TOP+.19,-1.15,.05,.06,DARK,12);b.post(-.2,TOP+.25,-1.15,.045,.10,RED,12,.025);
   // cables down one leg to a box beside the guard room
@@ -132,8 +134,8 @@ export function build(){
   for(const[n,f]of[['slab',slab],['frame',frameSteel],['guard_room',b=>{b.at(0,S+.12,0);K.shelter(b,TAN,TAN2,{L:2.99});b.pop();for(const x of[-1.2,1.2])b.box(x,S+.06,0,.22,.12,2.4,.012,shade(CANV,.6))}],['platform',platform],['cab',cab],['cab_inside',inside],['stairs_ladder',climb],['kit',kit]])root.add(mk(shape(f),n));
   const g=shape(b=>K.basketWall(b,3,{seed:6,lip:true}));[[-1.70,S-.01,-2.50,0],[1.66,S-.01,-2.50,PI]].forEach(([x,y,z,r],i)=>{const m=mk(g,'basket_wall_'+(i+1));m.position.set(x,y,z);m.rotation.y=r;root.add(m)});
   const hz=C.z+.045,door=K.hinged(root,mk(doorLeaf(),''),'cab_door',[DOOR[1]-.01,0,hz]);
-  const spin=new THREE.Group();spin.name='searchlight';spin.position.set(LAMP_AT[0],0,LAMP_AT[2]);spin.rotation.y=-.25;spin.add(mk(shape(b=>{b.at(0,LAMP_AT[1],0);searchlight(b,TAN,TAN2);b.pop()}),'searchlight_mesh'));root.add(spin);
+  const spin=new THREE.Group();spin.name='searchlight';spin.position.set(LAMP_AT[0],0,LAMP_AT[2]);spin.rotation.y=-.25;spin.add(mk(shape(b=>{b.at(0,LAMP_AT[1],0);searchlight(b,TAN,TAN2);b.pop()}),'searchlight_mesh'));root.add(spin);const arms=weaponMount(root,mk,shape,LAMP_AT,TAN,TAN2);
   const text=t=>(g,w,h)=>{g.fillStyle='#1c1b18';g.font=`700 ${h*.86}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)};
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};put('T1',.62,.44,C.x1+.0455,F+.56,-.42,PI/2,3);put('T1',.62,.44,C.x0-.0455,F+.62,-.80,-PI/2,5);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(3.7,0,-.35);root.add(spawn);
-  return{root,sheets:surfacesReady(),spawn,moving:[{node:door,name:'cab_door',axis:[0,1,0],limits:[0,95],moves:{doors:[[0,0],[1,95]]}}],radars:[{node:spin,name:'searchlight',axis:'y',speed:.35}]}}
+  const unit={root,sheets:surfacesReady(),spawn,...arms,moving:[{node:door,name:'cab_door',axis:[0,1,0],limits:[0,95],moves:{doors:[[0,0],[1,95]]}}],radars:[{node:spin,name:'searchlight',axis:'y',speed:.35}]};showState(unit,'Searchlight');return unit}

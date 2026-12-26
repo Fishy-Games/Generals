@@ -2,6 +2,7 @@
 // own rules come from units.json (npm run sources writes it).
 // ?in: shown inside the game, over a battle
 import { TYPES, SPECS, UPGRADES, HIT, ROAD } from '../core/game/rules.js';
+import { alone } from '../core/game/base.js';
 import { DATA } from '../core/game/data.js';
 import { ARMOUR, draft, price } from '../core/game/numbers.js';
 import { fight } from '../core/game/duel.js';
@@ -36,8 +37,8 @@ const ALL = Object.entries(U).map(([id, m]) => {
     };
   }),
   by = Object.fromEntries(ALL.map(u => [u.id, u]));
-// can this upgrade be bought in a battle today? Hangars belong to one airfield, so they aren't in UPGRADES
-const sold = (u, x) => Object.values(UPGRADES).some(b => b.name === x.name) || !!TYPES[u.key]?.makes?.includes('grow');
+// can this upgrade be bought in a battle today? Hangars belong to one airfield and weapons to one tower, so they aren't in UPGRADES
+const sold = (u, x) => Object.values(UPGRADES).some(b => b.name === x.name) || !!TYPES[u.key]?.makes?.some(alone);
 const GROUP = u =>
     u.side === 'neutral'
       ? 'On the map'

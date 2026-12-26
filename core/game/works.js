@@ -61,10 +61,32 @@ function warn(m, v) {
   m.warned[v.side] = m.t;
   m.events.push({ kind: 'warn', side: v.side, x: fresh.x, z: fresh.z });
 }
+// turns the gun of a building. True when it points close enough to fire
+function swing(v, way) {
+  const off = wrap(way - v.aim),
+    most = spec(v).turret * DT;
+  v.aim = abs(off) <= most ? way : wrap(v.aim + sign(off) * most);
+  return abs(wrap(way - v.aim)) <= 0.09;
+}
+// the weapons on the roof of a tower. They need nobody inside. Without power they fire half as fast
+function mount(m, v) {
+  const slow = m.sides[v.side].low ? 0.5 : 1;
+  for (let i = 0; i < v.cool.length; i++) v.cool[i] = max(0, v.cool[i] - DT * slow);
+  if ((m.tick + v.id) % 4 === 0) choose(m, v);
+  const t = m.byId.get(v.target);
+  if (!t || !alive(t) || !swing(v, facing(t.x - v.x, t.z - v.z))) return;
+  let line = null;
+  spec(v).weapons.forEach((w, i) => {
+    if (v.cool[i] > 0 || !harm(v, w, t) || away(v, t) > w.range) return;
+    line ??= sightline(m, v, t);
+    if (line) fire(m, v, t, i);
+  });
+}
 // every step, for a building that soldiers go into
 export function garrison(m, v) {
   doors(m, v);
   if (spec(v).warns && m.tick % 5 === 0) warn(m, v);
+  if (v.tier) mount(m, v);
   const T = spec(v),
     r = crew(m, v),
     u = T.gun ? v : r; // who fires: the gun of the building, or the soldiers
@@ -91,9 +113,7 @@ export function garrison(m, v) {
   }
   const way = facing(t.x - v.x, t.z - v.z);
   if (T.gun) {
-    const off = wrap(way - v.aim);
-    v.aim = abs(off) <= T.turret * DT ? way : wrap(v.aim + sign(off) * T.turret * DT);
-    if (abs(wrap(way - v.aim)) > 0.09) return;
+    if (!swing(v, way)) return;
   } else {
     r.turn = way;
     if (T.slits) [r.x, r.z] = place(v, bearing(t));
