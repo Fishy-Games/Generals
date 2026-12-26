@@ -8,21 +8,15 @@ export const placeFacts = (m, s, side) => (s.kind === 'cache' ? cache(m, s, side
 
 function cache(m, s, side) {
   const trucks = m.units.filter(
-      u => u.side === side && u.type === 'truck' && alive(u) && u.order.kind === 'gather' && u.order.site === s.i,
-    ).length,
-    share = s.full ? s.left / s.full : 0;
+    u => u.side === side && u.type === 'truck' && alive(u) && u.order.kind === 'gather' && u.order.site === s.i,
+  ).length;
   return {
     tag: 'Supply cache',
     name: s.name,
-    role: s.left ? '' : 'Empty',
+    role: 'It never runs out',
     pic: 'assets/neutral/supply-point/thumb.jpg',
-    share,
-    low: share <= 0.25,
-    lines: [
-      `$${count(s.left)} left of $${count(s.full)}`,
-      `A truck carries $${count(MONEY.truck)} each trip`,
-      `Your trucks working here: ${trucks || 'none'}`,
-    ],
+    share: null,
+    lines: [`A truck carries $${count(MONEY.truck)} each trip`, `Your trucks working here: ${trucks || 'none'}`],
   };
 }
 

@@ -247,8 +247,8 @@ export function makeEnemy(m, side, level = 'normal') {
     const rest = soldiers.filter(u => !sent.has(u.id) && u.order.kind !== 'capture' && !away(u)),
       size = Math.min(40, L.send[0] + wave * L.send[1]),
       late = level === 'hard' && m.t > 1320,
-      // Proposed: after 22 minutes 20 are enough, and one fewer each minute down to 8, because the enemy gets weaker too
-      enough = late ? Math.min(size, Math.max(8, 20 - (m.t - 1320) / 60)) : size;
+      // Proposed: after 22 minutes 24 are enough. Fewer are lost for nothing, because supplies never run out and the enemy builds up again
+      enough = late ? Math.min(size, 24) : size;
     // Hard waits much longer for them than the others. A few units sent early are lost, and nobody guards the trucks
     if (rest.length < enough && m.t < next + L.gap * L.wait) return;
     // a few stay at home. Late in a battle Hard sends everyone it has
@@ -270,8 +270,7 @@ export function makeEnemy(m, side, level = 'normal') {
       coming = t => mine.reduce((k, h) => k + (h.queue || []).filter(q => q === t).length, 0),
       train = (h, type) => h && h.queue.length < 2 && give({ kind: 'train', from: h.id, type }),
       idle = u => u.order.kind === 'idle';
-    const left = s => s.kind === 'cache' && s.left > 900,
-      caches = m.sites.filter(left).sort((a, b) => far(a, spot) - far(b, spot)),
+    const caches = m.sites.filter(s => s.kind === 'cache').sort((a, b) => far(a, spot) - far(b, spot)),
       posts = of('post'),
       bases = hubs(m, side),
       near = s => bases.some(h => far(h, s) < REACH - 30),

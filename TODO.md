@@ -57,10 +57,11 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
 | 16 | Research centre | Better armour for vehicles, soldiers and aircraft, in three levels each. Fence levels wait until engineers can build fences | USA: a gas gun and a target tank. Russia: a steel sphere for test blasts (Proposed) | Decided | **Done** |
+| 17 | Anti-tank post | Two missiles behind a wall. Stops tanks | USA: TOW. Russia: Kornet (Proposed). Mount turns and tips, spare missiles, space for the gunner. Comes with a missile team | Decided | **Waiting for approval** |
 
 All buildings are built. The next job for them is the battle: see [the issues](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Abattle).
 
-**No gun turrets for now (Decided).** Nothing fixed in a base stops a tank: players defend with tanks and anti-tank teams. Matches should not last for hours, so bases must stay possible to break (Decided).
+**No guns that work by themselves (Decided).** The owner asked for an anti-tank building on 2026-12-26. It only fires with soldiers inside, and comes with a missile team. Matches should not last for hours, so bases must stay possible to break (Decided).
 
 A squad in a bunker can't be pinned down (Proposed).
 

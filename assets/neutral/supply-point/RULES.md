@@ -11,6 +11,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Role | Holds supplies, one of the two kinds of money. Trucks bring them to a supply centre | Decided |
 | Where | Fixed places that matter on the map, and one at each player's base from the start, so supplies come in straight away | Decided |
 | Fair start | The places are matched for both sides, so neither has a shorter drive | Proposed |
+| Runs out | Never. Battles went on after the money had gone (the owner, 2026-12-26) | Decided |
 | Side | Belongs to nobody. Either side can take from any of them | Proposed |
 | Colour | Wood, rust, faded blue and grey, so nobody mistakes it for an enemy building | Proposed |
 | Size on the map | About 19 by 17 metres. Units drive round it, and trucks drive through on the lane | Proposed |
@@ -34,9 +35,8 @@ A truck load and a helicopter load are worth the same here as in the supply cent
 
 | Rule | Value | State |
 |---|---|---|
-| What it holds | 22,500 at a base, 13,500 out on the map | Proposed |
-| How it shows | The goods go in five steps, a fifth at a time. When it is empty only the net, the table and two containers are left | Proposed |
-| When it is empty | It stays there as cover and never fills up again | Proposed |
+| What it holds | As much as anybody fetches | Decided |
+| How it shows | Always full in a battle. The viewer still shows it half used and empty | Proposed |
 
 ## Damage
 

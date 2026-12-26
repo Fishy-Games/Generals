@@ -335,7 +335,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **What needs oil:** tanks, vehicles, helicopters and planes. Buildings, soldiers, trucks and upgrades need supplies only, so a player without oil can always train a squad and take a well.
 
-**Amounts:** $5,000 of supplies and no oil at the start. A truck brings $450 a trip. The home cache holds $22,500 and the others $13,500. A well gives 500 oil when it is taken, then 200 every 20 seconds. The caches and truck loads were made half as big again because oil no longer pays in dollars.
+**Amounts:** $5,000 of supplies and no oil at the start. A truck brings $450 a trip. **Caches never run out (Decided by the owner, 2026-12-26):** battles went on after the money had gone. One truck loads at a time, so more caches still bring more. **The command centre takes supplies too,** but only when no supply centre is closer to the truck (Decided by the owner, 2026-12-26). A well gives 500 oil when it is taken, then 200 every 20 seconds. Truck loads were made half as big again because oil no longer pays in dollars.
 
 **Measured,** going for supplies first: first soldiers at 2:41, the home well at 4:11, the war factory at 5:14, the first tank at 5:44. Four trucks bring about $1,400 a minute and one well 600 oil.
 
@@ -351,6 +351,17 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **The range is 220 m.** The supplies and the oil well at home, about 140 m away, are inside it. The next supplies, 490 m away, are not, so a second base there needs a mobile command post.
+- **Decided by the owner (2026-12-26): buildings can stand on roads.** Vehicles drive round them. The river, houses, walls and wrecks still stop a building.
+- **Asked for by the owner (2026-12-26), numbers Proposed:**
+  - **A machine gun nest comes with its team.** The price covers both, so building and selling one is no cheap way to a team. The new anti-tank post works the same way. Neither fires when it is empty.
+  - **Units without an order act by themselves.** Each has a stance: aggressive, defensive (the usual one), hold ground or hold fire. A defensive unit goes at most about 60 m further than its weapons reach, then back. Mobile air defence, snipers, scouts and machine gun teams stay where they are unless told otherwise. The computer player moves its own units, so stances are only for a person's (`core/game/stance.js`).
+  - **Medics and engineers help by themselves** within 60 m, then medics go back to their place. Engineers come from the barracks too, and leave the last $100 alone.
+  - **Holding the right button down says which way units look.** With units selected the camera then turns with Q and E, or with Alt and the right button.
+  - **Holding the left button down turns a building,** in steps of 15 degrees, and Shift places several. A gate takes the place of two whole wall pieces. A wall piece costs $25.
+  - **Units set off at once.** A vehicle that stands still swings round 1.8 times as fast, and rolls while it still turns. A person's units get their route before the computer's.
+  - **An orange area on the ground shows how far and how wide a building can shoot,** while it is placed and while it is selected (`core/game/arcs.js`). An empty bunker or tower shows a rifle squad's range. Hills and houses can still be in the way.
+  - **Soldiers shoot out of a bunker on every side,** on the door side out of the door. The slits point the way the player drags.
+- **Vehicles went back into the war factory (fixed 2026-12-26).** Their route was worked out while they were still inside, so it led back through the building. It now starts where they come out. The repair bay and the hospital had the same fault.
 - **The ring shows only while placing a building,** on the ground and on the small map.
 - **The post costs what a command centre did, plus 500 oil,** and moves slowly enough that it needs an escort.
 - **The drone shows 250 m round a place for 60 seconds.** 120 m, the first idea, is less than a tank sees by itself. The radar and one flight cost $1,800.
@@ -359,7 +370,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Vehicles see wrecks ahead and steer round them,** in `core/game/steer.js`. Before, they drove at them and were pushed aside, up to a metre at once.
 - **Road speed comes and goes over 2 seconds.** Driving along the edge of a road used to switch it on and off twice a second.
 - **Hard attacks less often with more units:** 16 at first instead of 8. With the old waves it ran out of supplies before it could finish.
-- **Hard waits for its whole attack,** up to 9 minutes longer than planned, and then goes with what it has. Before, it sent 4 units after 8 minutes. They were lost, and nobody guarded its trucks. After 22 minutes 20 units are enough, and one fewer each minute down to 8. Before, 8 were enough from minute 22.
+- **Hard waits for its whole attack,** up to 9 minutes longer than planned, and then goes with what it has. Before, it sent 4 units after 8 minutes. They were lost, and nobody guarded its trucks. After 22 minutes 24 units are enough. It used to fall to 8, but supplies never run out now, so small attacks were lost while the enemy built up again. With that, Hard beat Normal in 5 of 5 test battles, in 39 to 48 minutes (2026-12-26).
 - **Hard trains two anti-tank teams for every rifle squad.** Normal and Easy do the opposite. Between computer players a rifle squad destroys 0.1 to 0.3 of its price, a tank 1 to 3 times its price and an anti-tank team 2 to 5 times.
 
 ## The repair bay and its surface
@@ -368,7 +379,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **The model stays in code.** Its size, clear lane and doors already worked, and a generated model would have lost them.
-- **Six grey sheets for both sides:** paint, steel, concrete, canvas, clay and roofing felt. The game's own colours tint them, so desert tan and olive green can't drift apart. They are laid on from three sides in metres, in `core/surface.js`.
+- **Eight grey sheets for both sides:** paint, steel, concrete, canvas, clay, roofing felt, armour paint and earth. The game's own colours tint them, so desert tan and olive green can't drift apart. They are laid on from three sides in metres, in `core/surface.js`.
 - **The colour picture came first,** and its height and roughness were made from it, so all three line up.
 - **Large soft stains** come from the same pictures, because grain finer than a pixel is lost from the command view.
 - **The bay moves while it works (the owner asked for it, 2026-12-25).** Doors open, the crane goes round and there are welding sparks. Parts can now slide as well as turn: `slide: true` in `moving`. The round of a crane is a list of stops, `job`, in the building's own file. `core/crane.js` plays it in the viewer and in the battle.

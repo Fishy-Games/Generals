@@ -1,9 +1,9 @@
 // Field works: buildings that soldiers go into and fight from. The bunker's squad shoots out of its slits, the machine
 // gun nest's gun needs a gunner, and the watch tower sees further. Getting in and out is cabin.js. Only numbers, no
 // drawing. match.js runs it
-import { spec, DT } from './rules.js';
-import { alive, out, visible, wrap, facing, fire, choose, sightline, wreck, men, sees } from './match.js';
-import { at } from './base.js';
+import { spec, DT, MOST } from './rules.js';
+import { alive, out, visible, wrap, facing, fire, choose, sightline, wreck, men, sees, spawn } from './match.js';
+import { at, count } from './base.js';
 import { doors, riders } from './cabin.js';
 import { supply } from './ammo.js';
 import { harm, away } from './ballistics.js';
@@ -14,6 +14,7 @@ const SLIT = { long: 4.3, wide: 3.8 }; // metres from the middle of a bunker to 
 
 // where a unit inside stands. a: the bearing of what it shoots at, from the way the building faces
 function place(v, a) {
+  if (abs(a) < PI / 4) return at(v, SLIT.long, spec(v).stand[v.side][1]); // out of the door
   if (abs(a) > (3 * PI) / 4) return at(v, -SLIT.long, a > 0 ? -0.8 : 0.8); // the two slits at the back
   return at(v, cos(a) > 0 ? 0.8 : -1.2, -sign(a) * SLIT.wide); // and two on each side
 }
@@ -27,6 +28,18 @@ export function crew(m, v) {
   r.reach = T.further;
   r.hands = T.hands;
   return r;
+}
+// a building that comes with soldiers is finished: they are inside from the start. A side that is full gets it empty
+export function staff(m, v) {
+  if (count(m, v.side) >= MOST) {
+    m.events.push({ kind: 'no', side: v.side, why: `You have ${MOST} units, so it came without its team` });
+    return;
+  }
+  const u = spawn(m, { side: v.side, type: spec(v).crew, x: v.x, z: v.z, turn: v.turn });
+  u.in = v.id;
+  u.order = { kind: 'ride' };
+  v.riders = [u.id];
+  m.events.push({ kind: 'aboard', id: u.id, in: v.id });
 }
 // whether side sees a unit, to draw it
 export const drawn = (m, u, side) => visible(m, (u.in && u.post) || u, side);

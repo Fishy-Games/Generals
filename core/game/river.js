@@ -107,12 +107,13 @@ export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } =
     }
     return height(x, z) + T[k];
   };
-  // why nothing can be built at a place
-  const ground = (x, z) =>
+  // why nothing can be built at a place. A road doesn't stop a building. A piece of wall may also stand on a road where
+  // it goes over the bridge or close past a house
+  const ground = (x, z, wall = false) =>
     Math.max(Math.abs(x), Math.abs(z)) > SIZE / 2 - 25
       ? 'Too close to the edge of the map'
-      : roadGap(x, z) < 1.5
-        ? 'Keep the road clear'
+      : wall && roadGap(x, z) < 1.5
+        ? ''
         : plotGap(x, z) < 4 || propGap(x, z) < 2
           ? 'Too close to a building'
           : Math.abs(ahead(x, z) - riverAt(along(x, z))) < RIVER.top + 4 ||

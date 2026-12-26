@@ -102,8 +102,6 @@ export const GAME = {
   'quick/limit': ['Quick battle, ends at the latest after', 's', 60, 3600, 30],
   'money/start': ['Supplies at the start', '$', 0, 1e6, 500],
   'money/oil': ['Oil at the start', 'oil', 0, 1e6, 100],
-  'money/home': ['Supplies in the cache at home', '$', 0, 1e6, 500],
-  'money/out': ['Supplies in a cache further out', '$', 0, 1e6, 500],
   'money/truck': ['One truck load', '$', 1, 1e4, 25],
   'money/loading': ['Loading a truck', 's', 0.5, 120, 0.5],
   'money/unloading': ['Unloading a truck', 's', 0.5, 120, 0.5],

@@ -12,7 +12,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 2. **Barracks** next. Buy "Capture oil wells" there, then send a rifle squad to the **oil well** at your base and keep it there for a minute. Tanks, vehicles, helicopters and planes need oil as well as supplies. "Anti-tank rockets", also sold there, unlocks rockets for rifle squads. Each squad then pays for its own.
 3. **Power plant**, then a **war factory** for tanks and a **heliport** for helicopters. The war factory needs a barracks first. After it, a **repair bay** mends and rearms vehicles.
 4. A **base radar** sends up a spy drone. Pick a place and see what is there for a minute.
-5. You can only build near a command centre: the ring on the ground shows how far. The supplies at home run out, so make a **mobile command post** at the war factory, drive it to the next supplies and unpack it. It unpacks once.
+5. You can only build near a command centre: the ring on the ground shows how far. More supply places bring money in faster, so make a **mobile command post** at the war factory, drive it to the next supplies and unpack it. It unpacks once.
 6. After the war factory: an **airfield** for planes, which grows from one hangar to four, and a **research centre**, which gives all your vehicles, soldiers or aircraft better armour in three levels each.
 
 | | Computer | Phone |

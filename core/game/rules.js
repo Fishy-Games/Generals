@@ -256,7 +256,7 @@ export const TYPES = {
   barracks: {
     ...house('Barracks', 'barracks', 'barracks', [18, 19.6]),
     role: 'Makes soldiers',
-    makes: ['squad', 'rocket', 'sniper', 'medic', 'mg', 'flags', 'rockets'],
+    makes: ['squad', 'rocket', 'sniper', 'medic', 'mg', 'engineer', 'flags', 'rockets'],
     door: [
       [7, 0],
       [7, 0],
@@ -347,7 +347,8 @@ export const TYPES = {
     garrison: true,
     slits: true,
     noMissile: true,
-    arc: [Math.PI / 4, Math.PI],
+    arc: [0, Math.PI],
+    looks: Math.PI, // the side to point at the enemy: its slits, not its door
     up: 1.6,
     stand: [
       [6.6, -0.5],
@@ -358,10 +359,11 @@ export const TYPES = {
     rubble: 30,
   },
   // gun: it fires its own weapon. bareBack: no cover from behind. tip: how far up its gun goes, as height for distance.
-  // posts: where the men stand who are drawn: along, across and up. back: ground kept open behind it
+  // crew: the soldiers it comes with. posts: where the men stand who are drawn: along, across and up. back: ground kept open behind it
   nest: {
     ...house('Machine Gun Nest', 'machine-gun-nest', 'nest', [5.8, 5.8]),
-    role: 'A soldier fires its machine gun',
+    role: 'Comes with a machine gun team',
+    crew: 'mg',
     good: 'Soldiers',
     makes: [],
     garrison: true,
@@ -378,6 +380,34 @@ export const TYPES = {
       [-0.45, 0, 0],
       [-1.5, -1.2, 0],
       [-1.5, 1.2, 0],
+    ],
+    most: 4,
+    hands: 1,
+    blast: 1,
+    rubble: 0,
+    back: 6,
+  },
+  antitank: {
+    ...house('Anti-Tank Post', 'anti-tank-post', 'nest', [6.7, 6.8]),
+    role: 'Comes with a missile team',
+    crew: 'rocket',
+    good: 'Tanks and other vehicles',
+    weak: 'Soldiers, helicopters and anything behind it',
+    makes: [],
+    garrison: true,
+    gun: true,
+    bareBack: true,
+    arc: [0, Math.PI / 3],
+    tip: 0.36,
+    up: 1.6,
+    stand: [
+      [-6, 0],
+      [-6, 0],
+    ],
+    posts: [
+      [-0.35, -0.55, 0.1],
+      [-1.3, 0.1, 0.1],
+      [-1.2, -1.1, 0.1],
     ],
     most: 4,
     hands: 1,

@@ -1,7 +1,7 @@
 {
-  "name": "Surface sheets for buildings: paint, steel, concrete, canvas, clay and roofing felt",
+  "name": "Surface sheets for buildings: paint, steel, concrete, canvas, clay, roofing felt, armour paint and earth",
   "madeByAI": true,
-  "date": "2026-12-24",
+  "date": "2026-12-24, armour paint and earth 2026-12-26",
   "generator": "Nano Banana 3 through Higgsfield",
   "settings": "2048 x 2048, square. The colour picture came first, and was the only source for its height and roughness pictures",
   "licence": {
@@ -169,6 +169,58 @@
           "file": "source/felt-rough.webp",
           "job": "4c6dc2e3-7b81-4290-a6d8-1c9a0041b648",
           "prompt": "Turn this exact picture into its roughness map, in greyscale only. Keep every detail in exactly the same place, the same size and the same framing, and do not add, move or remove anything. Grey shows how matt the surface is, not its colour or brightness. White is completely matt, black is mirror smooth. The surface is about 95 percent, bald spots about 85 percent. No light, no shadows, no outlines, no writing."
+        }
+      ]
+    },
+    {
+      "name": "armour",
+      "files": [
+        "armour-color.webp",
+        "armour-data.webp",
+        "armour-color-low.webp",
+        "armour-data-low.webp"
+      ],
+      "pictures": [
+        {
+          "file": "source/armour-colour.webp",
+          "job": "fe98b946-947f-48d5-b80e-b465624dc239",
+          "prompt": "Flat material scan for a game PBR texture, base colour only. Military armour plate under thick matt light neutral grey anti-slip paint: coarse sandy grit in the paint, brush and spray unevenness, fine rubbed scuffs, short scratches, faint dried dust and thin rain streaks, small worn spots showing slightly darker primer, covering about 2 percent of the area. The image shows exactly 0.8 metres of real surface from edge to edge, seen straight on with no perspective, filling the whole square frame. Perfectly even, shadowless light: no highlights, no reflections, no shadows, no darker corners, no gradient from one side to the other. The wear is spread evenly with no single large mark that would stand out when the image is repeated, and the pattern continues past all four edges so it can tile. Natural, realistic, sharp to the smallest detail, neutral colour. No objects, no seams, no panels, no edges, no bolts, no weld lines, no writing, no numbers, no symbols, no logos, no people."
+        },
+        {
+          "file": "source/armour-height.webp",
+          "job": "bbcc5fb4-edbf-4c59-bbaa-f9c57e746e2f",
+          "prompt": "Turn this exact picture into its height map, in greyscale only. Keep every detail that has real depth in exactly the same place, size and framing, and add nothing. Marks that are only a colour change disappear into flat mid grey. White is the highest point, black is the deepest, and mid grey is the average flat surface. The grit in the paint is raised, scratches and worn spots are slightly deeper. No light, no shadows, no outlines, no writing."
+        },
+        {
+          "file": "source/armour-rough.webp",
+          "job": "1a9619ed-2aa3-4894-9d2a-05d9073db63e",
+          "prompt": "Turn this exact picture into its roughness map, in greyscale only. Keep every detail in exactly the same place, the same size and the same framing, and do not add, move or remove anything. Grey shows how matt the surface is, not its colour or brightness. White is completely matt, black is mirror smooth. The anti-slip paint is light grey, about 85 percent. Rubbed scuffs and worn spots are smoother, about 55 percent. No light, no shadows, no outlines, no writing."
+        }
+      ]
+    },
+    {
+      "name": "soil",
+      "files": [
+        "soil-color.webp",
+        "soil-data.webp",
+        "soil-color-low.webp",
+        "soil-data-low.webp"
+      ],
+      "pictures": [
+        {
+          "file": "source/soil-colour.webp",
+          "job": "638e0981-d551-4deb-9280-deb9f0585f04",
+          "prompt": "Flat material scan for a game PBR texture, base colour only. Dry packed earth thrown up by digging, light neutral grey-beige: fine crumbly soil, small clods up to 3 centimetres, scattered pebbles and tiny bits of dry root. The image shows exactly 1.5 metres of real surface from edge to edge, seen straight on with no perspective, filling the whole square frame. Perfectly even, shadowless light: no highlights, no reflections, no shadows, no darker corners, no gradient from one side to the other. The detail is spread evenly with no single large mark that would stand out when the image is repeated, and the pattern continues past all four edges so it can tile. Natural, realistic, sharp to the smallest detail, neutral colour. No plants, no footprints, no objects, no writing, no numbers, no symbols, no logos, no people."
+        },
+        {
+          "file": "source/soil-height.webp",
+          "job": "1b337dab-183f-4a05-adf1-c18ab6dd3058",
+          "prompt": "Turn this exact picture into its height map, in greyscale only. Keep every detail that has real depth in exactly the same place, size and framing, and add nothing. Marks that are only a colour change disappear into flat mid grey. White is the highest point, black is the deepest, and mid grey is the average flat surface. Clods and pebbles are raised, gaps between them are deep. No light, no shadows, no outlines, no writing."
+        },
+        {
+          "file": "source/soil-rough.webp",
+          "job": "440ae7dd-bd11-4831-8d01-ff0eb7156fde",
+          "prompt": "Turn this exact picture into its roughness map, in greyscale only. Keep every detail in exactly the same place, the same size and the same framing, and do not add, move or remove anything. Grey shows how matt the surface is, not its colour or brightness. White is completely matt, black is mirror smooth. The earth is almost white, about 95 percent. Pebbles are slightly smoother, about 80 percent. No light, no shadows, no outlines, no writing."
         }
       ]
     }

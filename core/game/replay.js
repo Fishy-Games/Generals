@@ -68,6 +68,7 @@ export function record(m, { seed, side, level, both = false }) {
     made = numbers();
   let spoilt = '',
     last = null;
+  for (const n of both ? [0, 1] : [side]) m.sides[n].person = true; // stance.js
   version().catch(() => {}); // if it couldn't be read before. save() says if it still can't
   // what is played back is exactly what was played: both get the same copy
   const same = o => JSON.parse(JSON.stringify(o));
@@ -119,6 +120,7 @@ export function watch(m, file) {
     // "Watch again" comes here too, and the numbers may have changed since the file was opened
     stop = numbers() === file.numbers ? '' : OTHER;
   const both = file.format === 2;
+  for (const n of both ? [0, 1] : [file.side]) m.sides[n].person = true;
   // the people's orders come from the file, and nobody else can give any for their sides
   m.tape = (by, o) => {
     if (!both && by !== file.side) m.inbox.push({ ...o, side: by });
@@ -175,8 +177,10 @@ FORM.index = v => v === -1 || whole(v); // -1: "Cancel one" on a queue that has 
 FORM.route = v => list(v) && v.every(p => numberList(p) && p.length === 2); // the stops of a patrol
 FORM.queued = v => typeof v === 'boolean'; // it waits for the orders before it
 FORM.shape = word;
+FORM.face = Number.isFinite; // the way the player wants units to look when they get there
+FORM.stance = word;
 // only the rules put these on an order, when one that waited starts (queue.js). A made-up one could stop the game
-for (const k of ['among', 'next', 'pace', 'face', 'pts']) FORM[k] = () => false;
+for (const k of ['among', 'next', 'pace', 'pts']) FORM[k] = () => false;
 export const isOrder = o =>
   !!o &&
   typeof o === 'object' &&

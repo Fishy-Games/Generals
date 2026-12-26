@@ -20,6 +20,9 @@ const saveable = (m, u, back) => u.fell?.filter(t => m.t - t <= back).length || 
 // how far a medic can heal a squad: the men standing, and those who have only just fallen
 const most = (m, u, H) => (min(spec(u).men, men(u) + saveable(m, u, H.back)) * spec(u).health) / spec(u).men;
 
+// whether a medic can do anything for a squad: men who fell too long ago need a hospital
+export const curable = (m, u, H) => u.health < most(m, u, H) - 1e-6;
+
 // ---------- in the field. One squad at a time, one man at a time
 function tend(m, u) {
   const H = spec(u).heals,
@@ -30,7 +33,7 @@ function tend(m, u) {
     score = Infinity;
   for (const p of m.units) {
     const T = spec(p);
-    if (p.side !== u.side || !T.men || !out(p) || !still(p) || p.boarding || p.tended === m.tick) continue;
+    if (p.side !== u.side || !T.men || !out(p) || p.boarding || p.tended === m.tick) continue;
     if (hypot(p.x - u.x, p.z - u.z) > H.reach || p.health > most(m, p, H) - 1e-6) continue;
     // a man who has just fallen can't wait. Then the squad it is busy with, then the worst hurt
     const s = (saveable(m, p, H.back) ? 0 : 4) + (p.id === was ? 0 : 2) + p.health / T.health;

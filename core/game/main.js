@@ -28,6 +28,7 @@ import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { siteWords } from './airsite.js';
+import { STANCES, stanceOf, stands } from './stance.js';
 import { riders, carries, boarders } from './cabin.js';
 import { based, onGround, BIG } from './planes.js';
 import { SMALL, LARGE, STOPS } from './duty.js';
@@ -35,7 +36,7 @@ import { SHAPES } from './formation.js';
 import { QUEUES } from './queue.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
-import { step, order, alive, visible, men, spawn } from './match.js';
+import { step, order, alive, visible, men, spawn, facing } from './match.js';
 import { stance } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { foeFacts } from './foe.js';
@@ -106,7 +107,11 @@ const setMode = m => (document.body.dataset.mode = mode = m);
 const KEY = a => DATA.keys.battle[a],
   cap = a => ({ ' ': 'Space', '': 'no key' })[KEY(a)] ?? KEY(a).toUpperCase();
 const HOW = () => [
-  ['Look round', `Drag with the right button, or ${cap('turnLeft')} and ${cap('turnRight')}`, 'Turn two fingers'],
+  [
+    'Look round',
+    `${cap('turnLeft')} and ${cap('turnRight')}, or drag with the right button. With units selected, hold Alt as well`,
+    'Turn two fingers',
+  ],
   [
     'Move the camera',
     `${cap('up')} ${cap('left')} ${cap('down')} ${cap('right')}, the arrow keys, or the screen edge`,
@@ -200,6 +205,21 @@ const HOW = () => [
     'A machine gun team that stands still pins the soldiers it fires at. They cannot shoot or move',
   ],
   ['Get a pinned squad out', `${cap('retreat')}, or press Retreat. It runs home`, 'Retreat. It runs home'],
+  [
+    'Choose the way they face',
+    'Right click where they go, keep the button down and drag. They look that way when they get there',
+    'Needs a mouse',
+  ],
+  [
+    'Turn a building',
+    `Hold the button down where it goes and drag, or press ${cap('turn')}. Hold Shift to place several`,
+    'Turn',
+  ],
+  [
+    'What units do by themselves',
+    `${cap('stance')} changes the stance. Aggressive: they go after every enemy. Defensive: only near their place. Hold ground: they fire but stay. Hold fire: they wait for your order`,
+    'Stance changes it. Aggressive: they go after every enemy. Defensive: only near their place. Hold ground: they fire but stay. Hold fire: they wait for your order',
+  ],
   ['Stay and hold', cap('hold'), 'Hold'],
   ['Stop', cap('stop'), 'Stop'],
   [
@@ -737,6 +757,7 @@ function cards() {
       running: live.some(u => u.order.kind === 'retreat'),
       follow: live.length > 0 && live.every(u => u.type === 'truck'),
     },
+    moods = [...new Set(live.filter(stands).map(stanceOf))],
     homes = one?.type === 'airfield' ? based(match, one) : [],
     // squads that can still get launchers of their own, those that wait for theirs, and why not
     bare = live.filter(u => fittable(u) && !u.fitting),
@@ -763,6 +784,7 @@ function cards() {
     ':' +
     lamed +
     JSON.stringify(can) +
+    moods +
     homes.map(u => u.id) +
     us.concat(homes).map(u => u.vet?.rank || 0) +
     (one?.size ?? '') +
@@ -936,6 +958,12 @@ function cards() {
     act('Circle', 'Go round an area', 'circle', 1);
     act('Guard', 'Guard a place, a building or a unit', 'guard', 1);
   }
+  if (moods.length)
+    act(
+      `Stance: ${moods.length > 1 ? 'Mixed' : STANCES[moods[0]]}`,
+      'Change what units do by themselves: aggressive, defensive, hold ground or hold fire',
+      'stance',
+    );
   if (can.follow) act('Follow', 'Follow a unit, hand out ammunition and repair vehicles', 'guard', 1);
   if (can.group) act(`Formation: ${SHAPES[shape]}`, 'Change how a group moves: free, line, column or wedge', 'shape');
   if (can.group || can.go) {
@@ -1034,7 +1062,7 @@ function cards() {
               : t === 'hospital' && one && done(one)
                 ? `<p>${beds.length ? `Treating: ${beds.map(u => `${spec(u).name[side]}, ${men(u)} of ${spec(u).men}`).join('. ')}` : 'Empty'}</p><p>Healing is free. A new man costs ${Math.round(HOSPITAL.share * 100)}% of his share of the squad's price</p>`
                 : T.heals
-                  ? `<p>Heals soldiers within ${T.heals.reach} m while both stand still</p><p>No shooting while healing</p>`
+                  ? `<p>Goes to hurt soldiers nearby by itself, and heals within ${T.heals.reach} m while it stands still</p><p>No shooting while healing</p>`
                   : t === 'truck'
                     ? `<p data-state="${by[t][0].id}">${doing(by[t][0])}</p>`
                     : T.spy
@@ -1183,7 +1211,7 @@ const place = $('place');
 function lay(type, by = 0) {
   const p = mouse.on ? [mouse.x, mouse.y] : [innerWidth / 2, innerHeight * 0.45];
   $('pyes').textContent = by ? 'Unpack here' : 'Build here';
-  laying = { type, by, x: 0, z: 0, turn: (side ? Math.PI : 0) + Math.PI / 4, why: '' };
+  laying = { type, by, x: 0, z: 0, turn: (side ? Math.PI : 0) + Math.PI / 4 + (TYPES[type].looks || 0), why: '' };
   if (mouse.mode) arm(mouse.mode);
   if (TYPES[type].piece) return layLine(p);
   put(...p);
@@ -1265,7 +1293,8 @@ const stopLaying = () => {
       check();
     }
   };
-function raise() {
+// more: Shift is held, so another of the same can be placed at once
+function raise(more = false) {
   if (!laying) return;
   check();
   if (laying.why) return tell(laying.why, true);
@@ -1283,13 +1312,14 @@ function raise() {
     return stopLaying();
   }
   order(match, side, { kind: 'build', type: laying.type, x: laying.x, z: laying.z, turn: laying.turn, ids: mine() });
-  stopLaying();
+  if (more !== true) return stopLaying();
+  laying.several = true;
 }
 $('pturn').onclick = e => {
   turnIt();
   e.currentTarget.blur();
 };
-$('pyes').onclick = raise;
+$('pyes').onclick = () => raise();
 $('pno').onclick = stopLaying;
 // the enemy's losses and hits on your own units, as they happen
 let warned = -99,
@@ -1477,9 +1507,6 @@ function news(e) {
     tell('Unpacking the command centre');
     if (laying?.by === e.from) stopLaying();
     if (chosen.has(e.from)) chosen = new Set([e.id]);
-  } else if (e.kind === 'empty' && own) {
-    hud.ping(u.x, u.z);
-    tell('A supply truck has nothing left to fetch', true);
   }
 }
 
@@ -1718,13 +1745,19 @@ function pick(x, y, add) {
   } else chosen = new Set([u.id]);
   return true;
 }
+const STANCE = {
+  chase: 'they go after every enemy they see',
+  guard: 'they go after enemies that come near, then back to their place',
+  hold: 'they fire at what comes in range, and stay where they are',
+  quiet: "they don't fire until you tell them to attack",
+};
 const command = {
   build() {
     const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer' && !u.in),
       u = all.find(u => u.order.kind === 'idle') || all[0];
     if (laying) stopLaying();
     if (u) chosen = new Set([u.id]);
-    else tell('Make engineers at the command centre first', true);
+    else tell('Make engineers at the command centre or a barracks first', true);
   },
   all() {
     chosen = new Set(
@@ -1778,6 +1811,16 @@ const command = {
         : `${SHAPES[shape]}: from the next move they keep together, at the speed of the slowest`,
     );
   },
+  stance() {
+    const us = mine()
+      .map(i => match.byId.get(i))
+      .filter(stands);
+    if (!us.length) return;
+    const all = Object.keys(STANCES),
+      to = all[(all.indexOf(stanceOf(us[0])) + 1) % all.length];
+    order(match, side, { kind: 'stance', ids: us.map(u => u.id), stance: to });
+    tell(`${STANCES[to]}: ${STANCE[to]}`);
+  },
   more() {
     adding = !adding;
     cardKey = '';
@@ -1807,6 +1850,24 @@ for (const b of all('#orders button'))
     b.blur();
   };
 
+// the way a group will look, while the right button is held: from a, along face, to where the mouse is
+let toward = null;
+// a press on open ground with units that can go there
+const marches = (x, y) => mine().length > 0 && !hud.at(x, y) && !hud.site(x, y, match) && !!under(x, y);
+function facingTo(from, x, y) {
+  const a = under(from[0], from[1]),
+    b = under(x, y);
+  toward = a && b && Math.hypot(b[0] - a[0], b[1] - a[1]) > 1 ? { a, b, face: facing(b[0] - a[0], b[1] - a[1]) } : null;
+}
+// turns the building that is being placed towards the mouse, in steps of 15 degrees so that a row lines up
+function aimAt(x, y) {
+  const p = under(x, y);
+  if (!p || !laying || Math.hypot(p[0] - laying.x, p[1] - laying.z) < 3) return;
+  laying.turn =
+    Math.round(facing(p[0] - laying.x, p[1] - laying.z) / (Math.PI / 12)) * (Math.PI / 12) +
+    (TYPES[laying.type].looks || 0);
+  check();
+}
 function hands(cv) {
   const P = new Map();
   let how = '',
@@ -1860,18 +1921,22 @@ function hands(cv) {
             : finger && mouse.mode !== 'box'
               ? 'pan'
               : laying
-                ? 'pan'
+                ? 'aim'
                 : 'box';
     if (how === 'line') {
       laying.a = under(e.clientX, e.clientY);
       put(e.clientX, e.clientY);
     }
+    // a building stays where the button went down. Dragging turns it
+    if (how === 'aim') put(e.clientX, e.clientY);
+    // with units selected, the right button is for them: a drag from open ground says which way they look there
+    if (how === 'turn' && !laying && !mouse.mode && !e.altKey && marches(e.clientX, e.clientY)) how = 'face';
   });
   cv.addEventListener('pointermove', e => {
     mouse.x = e.clientX;
     mouse.y = e.clientY;
     mouse.on = e.pointerType === 'mouse';
-    if (laying && mouse.on && how !== 'turn') put(e.clientX, e.clientY);
+    if (laying && mouse.on && how !== 'turn' && how !== 'aim') put(e.clientX, e.clientY);
     const p = P.get(e.pointerId);
     if (!p || !running()) return;
     const dx = e.clientX - p[0],
@@ -1902,6 +1967,8 @@ function hands(cv) {
     start[3] = true;
     if (how === 'pan') drag(dx, dy);
     else if (how === 'turn') stage.turn(dx, dy);
+    else if (how === 'aim') aimAt(e.clientX, e.clientY);
+    else if (how === 'face') facingTo(start, e.clientX, e.clientY);
     else mouse.box = { on: true, x0: start[0], y0: start[1], x1: e.clientX, y1: e.clientY };
   });
   const up = (e, lost) => {
@@ -1913,9 +1980,12 @@ function hands(cv) {
       start = null;
       return;
     }
+    const was = how,
+      way = toward;
     start = null;
     mouse.box = null;
     how = '';
+    toward = null;
     if (lost || !s || !running()) return;
     shifted = e.shiftKey;
     const x = e.clientX,
@@ -1927,6 +1997,12 @@ function hands(cv) {
       if (!finger) raise();
       return;
     }
+    if (laying && was === 'aim') return raise(e.shiftKey);
+    if (was === 'face' && way) {
+      if (give({ kind: 'move', x: way.a[0], z: way.a[1], face: way.face })) hud.call(...way.a);
+      return;
+    }
+    if (was === 'face') s[3] = false; // the hand slipped a little: still a plain click
     if (laying && !s[3]) {
       if (s[2] === 2) stopLaying();
       else if (s[2] === 0) {
@@ -2082,6 +2158,7 @@ function hands(cv) {
     else if (is('home')) command.home();
     else if (is('retreat')) command.retreat();
     else if (is('shape')) command.shape();
+    else if (is('stance')) command.stance();
     else if (is('wiki')) sheet('wiki', about());
     else if (is('tuning')) sheet('tune', about());
     else if (is('zoomIn') || (KEY('zoomIn') === '+' && k === '=')) T().zoom = Math.min(0.8, T().zoom + 0.05);
@@ -2094,6 +2171,7 @@ function hands(cv) {
     // Attack stays on while Shift is held. After that a plain click would throw the waiting orders away
     if (mouse.mode === 'advance' && shifted) arm('advance');
     shifted = false;
+    if (laying?.several) stopLaying();
     if (mouse.mode === 'patrol' && route.length > 1) setOff();
   });
   addEventListener('blur', () => {
@@ -2167,7 +2245,7 @@ function frame(dt) {
   if (count % 8 === 0) for (const u of unmown) if (sighted(match, u, side)) (unmown.delete(u), mow(u));
   if (count % 8 === 0)
     stage.map.parts.sites?.userData.show(
-      match.sites.map(s => ({ left: s.left / (s.full || 1), flag: mode === 'menu' ? s.side : s.flag[side] })),
+      match.sites.map(s => ({ left: 1, flag: mode === 'menu' ? s.side : s.flag[side] })),
     );
   army.ghost = laying && !laying.line && live ? { ...laying, side } : null;
   if (laying && count % 6 === 0) check();
@@ -2211,6 +2289,7 @@ function frame(dt) {
         laying,
         spying: mouse.mode === 'spy' && mouse.on && under(mouse.x, mouse.y),
         plan: planned(),
+        toward,
         box: { ...(mouse.box || {}), over: mouse.over },
         far: reach(v.zoom),
       });

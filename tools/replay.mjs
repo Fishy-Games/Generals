@@ -48,8 +48,10 @@ const SENT = [
   { kind: 'follow', ids: [2], target: 3 },
   { kind: 'attack', ids: [2], target: 7 },
   { kind: 'move', ids: [2], x: -0, z: 700 },
+  { kind: 'move', ids: [2], x: 5, z: 6, face: -2.4 }, // the right button held and dragged
   { kind: 'advance', ids: [2], x: 1, z: 2 },
   { kind: 'hold', ids: [2] },
+  { kind: 'stance', ids: [2], stance: 'hold' },
   { kind: 'stop', ids: [2] },
   { kind: 'rearm', ids: [2] },
   { kind: 'unload', ids: [2] },
@@ -368,6 +370,8 @@ async function between(ok, no, bad) {
     turn();
   }
   for (const { h } of sold) ok(h.sold, 'a building was not sold');
+  // nobody orders anything until both can pay for a wall
+  for (let i = 0; i < 1500 && m.sides.some(s => s.money < 1000); i++) turn();
   // orders on a wall: its number is far higher than a unit's
   const centre = side => m.units.find(u => u.side === side && u.type === 'centre'),
     engineers = side => m.units.filter(u => u.side === side && alive(u) && u.type === 'engineer').map(u => u.id);
