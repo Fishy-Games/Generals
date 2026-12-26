@@ -8,6 +8,7 @@ import {RunningGear} from '../../../core/running.js';
 export const meta={
   id:'pantsir-s1',name:'Pantsir-S1',faction:'russia',kind:'vehicle',antiAir:true,
   twin:'stryker-shorad',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size of the KamAZ-6560 in metres. The guns and missiles end over the crew cabin, so they add nothing to the length
   size:{hull:10.3,width:2.55,overall:10.3},
   contact:[4.5,1.15],           // half length and half width of the shaded ground patch underneath
@@ -311,3 +312,5 @@ export function build(){
   for(const s of[-1,1]){const n=decal(num,.44,.22,256,9+s);n.position.set(-3.18,2.34,s*(HW+.0235));if(s<0)n.rotation.y=PI;root.add(n)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.16,4.36,0);T.add(eye);muzzle.position.set(GEND+.06,GY,GZ);G.add(muzzle);
   return{root,sheets:surfacesReady(),turret:T,gun:G,eye,muzzle,running,moving,radars:[{node:R,name:'search_radar',axis:'y',speed:2.1}]}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

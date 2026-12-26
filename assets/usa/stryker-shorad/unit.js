@@ -8,6 +8,7 @@ import {RunningGear} from '../../../core/running.js';
 export const meta={
   id:'stryker-shorad',name:'Stryker SHORAD',faction:'usa',kind:'vehicle',antiAir:true,
   what:'Anti-air vehicle',place:30,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size of the Stryker in metres, with its lights and racks. The gun doesn't reach past the nose, so overall equals the hull
   size:{hull:7.27,width:2.96,overall:7.27},
   contact:[3.0,1.25],           // half length and half width of the shaded ground patch underneath
@@ -331,3 +332,5 @@ export function build(){
   // anchors: first-person camera and where shots leave
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.62,3.70,0);T.add(eye);muzzle.position.set(1.95,.015,0);A.add(muzzle);
   return{root,sheets:surfacesReady(),turret:T,gun:A,eye,muzzle,running,moving,radars:[]}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

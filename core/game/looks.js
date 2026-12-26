@@ -2,10 +2,12 @@
 // `npm run looks -- <unit-id>` makes them once and keeps them beside the unit, for example damaged.bin. This file writes
 // and reads them.
 import * as THREE from 'three';
-import { vehicleMat } from '../world.js';
+import { vehicleMat, infantryMat } from '../world.js';
 import { surfaceMat } from '../surface.js';
 import { coatMat } from '../coat.js';
 
+// what the material of soldiers is recognised by
+const CLOTH = String(infantryMat({ faction: 'usa' }).onBeforeCompile);
 export const fileOf = name => name.toLowerCase() + '.bin';
 // the copies in each file: close by, close by on a phone, and far away
 export const DETAIL = [1, 0.45, 1];
@@ -45,6 +47,7 @@ export function pack(about, shapes) {
         ...about,
         mats: mats.map(m => ({
           sheets: !!m.userData.sheets,
+          cloth: String(m.onBeforeCompile) === CLOTH || undefined, // the crew of a buggy
           both: m.side === THREE.DoubleSide,
           dust: m.userData.dust,
         })),
@@ -68,13 +71,13 @@ const about = buffer =>
 // what is in the file: the same as was given to pack
 export function unpack(buffer, meta) {
   const head = about(buffer),
-    mats = head.mats.map(({ sheets, both, dust }) => {
-      const paint = !sheets ? vehicleMat : meta.kind === 'building' ? surfaceMat : coatMat,
+    mats = head.mats.map(({ sheets, cloth, both, dust }) => {
+      const paint = cloth ? infantryMat : !sheets ? vehicleMat : meta.kind === 'building' ? surfaceMat : coatMat,
         m = paint(dust === undefined ? meta : { ...meta, dust });
       if (both) m.side = THREE.DoubleSide;
       if (m.userData.edge) m.userData.edge.value = 0; // a lighter copy: coat.js
       // paints that differ only in dust or shelter must not share one shader
-      const key = `${m.customProgramCacheKey()} ${dust} ${meta.shelter}`;
+      const key = `${m.customProgramCacheKey()} ${dust} ${meta.shelter}${cloth ? ' ' + meta.faction : ''}`;
       m.customProgramCacheKey = () => key;
       return m;
     });

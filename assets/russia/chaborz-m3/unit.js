@@ -13,6 +13,7 @@ import {crewman} from '../../../core/crew-chaborz.js';
 export const meta={
   id:'chaborz-m3',name:'Chaborz M-3',faction:'russia',kind:'vehicle',
   twin:'dpv-buggy',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   size:{hull:3.1,width:1.9,overall:3.1},   // published metres. The frame is 1.5 m high; the rear gunner and his weapon stand above it
   contact:[1.25,.72],           // half length and half width of the shaded ground patch underneath
   shelter:[.50,.62],            // running gear inside this half width and below this height is kept dark
@@ -241,3 +242,5 @@ export function build(){
   for(const q of[-1,1]){const n=decal(num,.15,.095,128,4+q);n.position.set(-.03,.492,q*.5256);n.rotation.set(.142,q<0?PI-.035:.035,0,'YXZ');root.add(n)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(...g.eye);Tn.add(eye);muzzle.position.set(MZ+.02,0,0);G.add(muzzle);
   return{root,sheets:surfacesReady(),turret:Tn,gun:G,eye,muzzle,running,head,frontGun:F}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
