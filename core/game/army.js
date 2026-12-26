@@ -1766,6 +1766,8 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
           if (u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))))
             stand(A, wx, wz, k.turn, 1.2, 0.35);
           else A.makeRotationY(k.turn).setPosition(wx, hi + (Math.abs(k.up2) > 0.02 ? k.up2 : 0) - 0.01, wz);
+          k.y = A.elements[13]; // where he stands, and whether flat, for what night vision shows (ir-marks.js)
+          k.low = !!(u.pinned || (pose && (pose === man.low || (T.spot && pose === PRONE))));
           put(set[from + pose][lod], A, MARK);
         });
         continue;

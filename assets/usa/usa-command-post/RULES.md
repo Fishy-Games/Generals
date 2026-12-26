@@ -66,6 +66,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | Standing | A real generator, of another make |
 | Driving | A real large diesel vehicle pulling away, of another make |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and can unpack. A rocket blew a hole in the right side of the cabin, and the dish has holes in it | Proposed |
+| Destroyed | Burnt out where it stood. The fire ate through the thin cabin walls, so the frame and the burnt radio racks show. The roof has sunk in with everything on it and the tyres have burnt off | Proposed |
+
 ## Still to do
 
 - Unfolding in the battle: today the truck goes and the command centre rises in its place

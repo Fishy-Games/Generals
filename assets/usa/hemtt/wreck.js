@@ -8,6 +8,20 @@ import {shape,ball,mesh,sheet,unmarked,strewn,hot,round,pocks,unglazed,onRims,ty
 const {max,min,hypot,abs,sin,cos,PI}=Math,TAN=on(PAINT.usa.main,ARMOUR),TAN2=PAINT.usa.dark;
 const part=(u,n)=>u.root.getObjectByName(n),FLOOR=1.58;
 
+// cab, engine and frame of this truck when they have burnt. The mobile command post is the same truck
+export function burntFront(u){
+  // the cab: no glass, the roof has sunk, the driver's door hangs open where it can
+  let g=finer(part(u,'cab').geometry,(x,y,z)=>y>1.9?.30:9);
+  g=carve(g,(x,y,z)=>y>3.0?-1:9);
+  g=bend(g,(x,y,z)=>{const[p,q,r]=buckle(.18,.6,1.7,2.8)(x,y,z);return[p,q-.24*step(2.55,2.85,y)*step(1.05,.2,abs(z))*step(.75,.15,abs(x-4.0)),r]});
+  part(u,'cab').geometry=burn(g,(x,y,z)=>min(1,.70+.75*(rough(x,y,z,1.0)-.3)));
+  let m=part(u,'cab_inside');m.geometry=burn(bend(m.geometry,buckle(.10,.4,1.3,2.0)),hot(.9,.4,.6));
+  if(part(u,'door_cab')){m=part(u,'door_cab_mesh');m.geometry=burn(m.geometry,hot(.74,.6));part(u,'door_cab').rotation.y=-.95}
+  m=part(u,'engine');g=finer(m.geometry,round([2.1,2.05,0,.8,.24]));
+  g=carve(g,(x,y,z)=>y>1.9&&abs(z)<.58&&x<2.75?hypot((x-1.95)*.7,z)-.34+torn(x,y,z,.35)*.6:9,.08);
+  m.geometry=joined([burn(g,(x,y,z)=>min(1,.72+.28*step(1.4,.4,hypot(x-2.2,z))+.7*(rough(x,y,z,.9)-.3))),shape(b=>{b.box(2.0,1.72,-.04,1.3,.30,.62,.05,BURNT);for(let i=0;i<4;i++)b.box(1.55+i*.28,1.90,-.04,.18,.07,.34,.02,BURNT)})]);
+  m=part(u,'chassis');m.geometry=burn(m.geometry,hot(.76,.6));}
+
 export const VERSIONS={
   'Damaged'(){const u=build(),K=part(u,'cab'),E=part(u,'engine'),C=part(u,'chassis');
     // a rocket burst in the bed: the middle drop side is torn open and pushed out, the pallet behind it is burnt
@@ -30,20 +44,10 @@ export const VERSIONS={
 
   'Destroyed'(){const u=build(),mat=sheet(meta,.35),tyre=u.running.wheels[0].node.children[0].geometry;unmarked(u.root);unglazed(u);
     const L=part(u,'load'),drum=part(u,'drums_1').geometry;
-    // the cab: no glass, the roof has sunk, the driver's door hangs open
-    let g=finer(part(u,'cab').geometry,(x,y,z)=>y>1.9?.30:9);
-    g=carve(g,(x,y,z)=>y>3.0?-1:9);
-    g=bend(g,(x,y,z)=>{const[p,q,r]=buckle(.18,.6,1.7,2.8)(x,y,z);return[p,q-.24*step(2.55,2.85,y)*step(1.05,.2,abs(z))*step(.75,.15,abs(x-4.0)),r]});
-    part(u,'cab').geometry=burn(g,(x,y,z)=>min(1,.70+.75*(rough(x,y,z,1.0)-.3)));
-    let m=part(u,'cab_inside');m.geometry=burn(bend(m.geometry,buckle(.10,.4,1.3,2.0)),hot(.9,.4,.6));
-    m=part(u,'door_cab_mesh');m.geometry=burn(m.geometry,hot(.74,.6));part(u,'door_cab').rotation.y=-.95;
-    m=part(u,'engine');g=finer(m.geometry,round([2.1,2.05,0,.8,.24]));
-    g=carve(g,(x,y,z)=>y>1.9&&abs(z)<.58&&x<2.75?hypot((x-1.95)*.7,z)-.34+torn(x,y,z,.35)*.6:9,.08);
-    m.geometry=joined([burn(g,(x,y,z)=>min(1,.72+.28*step(1.4,.4,hypot(x-2.2,z))+.7*(rough(x,y,z,.9)-.3))),shape(b=>{b.box(2.0,1.72,-.04,1.3,.30,.62,.05,BURNT);for(let i=0;i<4;i++)b.box(1.55+i*.28,1.90,-.04,.18,.07,.34,.02,BURNT)})]);
-    m=part(u,'crane');m.geometry=burn(m.geometry,hot(.74,.65));
-    m=part(u,'chassis');m.geometry=burn(m.geometry,hot(.76,.6));
+    burntFront(u);
     // the bed: the floor has sagged between the beams, and only ash, wire and steel is left of the load
     const dip=(x,z)=>.16*step(1.9,.2,abs(x+1.6))*step(1.1,.1,abs(z));
+    let m=part(u,'crane'),g;m.geometry=burn(m.geometry,hot(.74,.65));
     g=finer(part(u,'bed').geometry,(x,y,z)=>y>1.52&&y<1.60&&x<.7?.46:y>1.7?.7:9);
     g=carve(g,(x,y,z)=>y>1.46&&y<1.62&&abs(z)<1.08?hypot((x+1.5)*.55,z-.15)-.42+torn(x,y,z,.4)*.8:y>2.62&&x>.8?-1:9,.10);
     g=bend(g,(x,y,z)=>{const k=y>1.40&&y<1.64?1:0,h=y>1.7?step(1.7,2.6,y):0;return[x-h*.22*noise(z,2,1,.8),y-k*dip(x,z)-k*.05*noise(x,1,z,.4),z]});

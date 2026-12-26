@@ -9,6 +9,7 @@ import {truck as T} from '../kamaz-6350/unit.js';
 
 export const meta={
   id:'russia-command-post',name:'Mobile Command Post',faction:'russia',kind:'vehicle',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   size:{hull:9.83,width:2.55,overall:9.83},   // the truck's published size, in metres
   contact:[4.35,1.15],shelter:[1.20,1.40],
   view:{close:9.2,look:1.9,soft:1.6,doors:[['From the right',{},[.72,-.85,.12,0,.05,0],.4],['From behind, steering',{},[.74,3.75,.16,0,.05,0],.9],['From the left',{},[.72,-2.35,.14,0,.05,0]],['From above',{},[.68,2.6,.68,0,.05,0]]]},
@@ -77,3 +78,5 @@ export function build(){
   for(const s of[-1,1]){const n=decal(num,.40,.20,256,5+s);n.position.set(4.28,1.79,s*(T.door+.0125));if(s<0)n.rotation.y=PI;root.add(n)}
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o};
   return{root,sheets:surfacesReady(),eye:node('eye',3.70,2.50,-.63),muzzle:node('muzzle',4.98,2.0,0),running,glazing}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
