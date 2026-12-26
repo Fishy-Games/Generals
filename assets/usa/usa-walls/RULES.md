@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to these pieces.
 
-**Status:** the model is waiting for approval. In the viewer the gate opens and closes. Nothing takes damage yet. What you see is a sample stretch. In a match the player places the pieces.
+**Status:** the model is waiting for approval. In the battle, engineers build walls, gates and sandbags. You press, drag and release to draw a line of 4 m pieces. In the battle a piece can be up to 10% longer, so that a line ends where you drew it.
 
 ## The pieces
 
@@ -29,15 +29,17 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Purpose | Slow an attack down, never stop it. Matches must not last for hours | Decided |
 | Colour | Desert tan | Decided |
 | Built by | Engineers | Decided |
-| Shooting over a wall | Soldiers can't. Aircraft and weapons that fire from above can | Proposed |
+| Shooting over a wall | Soldiers can't, not even over their own wall. Aircraft and weapons that fire from above can, such as anti-tank missiles that climb first | Proposed |
 | Shooting over sandbags | Soldiers standing or crouching behind them can. They take half damage from the front | Proposed |
 | Climbing | Soldiers climb over sandbags in 1 second. Nobody climbs a wall | Proposed |
 | Tanks against walls | A tank can shoot through a wall, or drive through a damaged one | Proposed |
 | Tanks against sandbags | Tracked vehicles drive straight over and flatten them | Proposed |
-| Gate | Opens by itself for the owner's units within 10 m, in 3 seconds, and closes behind them. It stays shut for the enemy | Proposed |
+| Gate | Opens by itself for the owner's units within about 10 m, in 1.5 seconds, and closes behind them. It stays shut for the enemy. A vehicle lines up and drives through the middle | Proposed |
 | Width of the gate | 5.7 m when open, enough for any tank | Proposed |
 | How far a player can build | At most 40 pieces, only within 60 m of the player's own buildings | Proposed |
 | No sealed bases | Every ring of wall needs a gate, so units always have a way through | Proposed |
+| Doors and lanes | Nothing goes up in front of a building's door or across the truck lane of a supply place | Proposed |
+| Narrow gaps | A gap one piece wide is too narrow for a vehicle. An enemy vehicle shoots it wider | Proposed |
 
 Both sides have the same health, prices and times.
 
@@ -45,16 +47,18 @@ Both sides have the same health, prices and times.
 
 | Piece | Cost | Time to build | Health | State |
 |---|---|---|---|---|
-| Wall, 4 m | 100 | 5 seconds | 600, about 4 tank shots | Proposed |
+| Wall, 4 m | 100 | 5 seconds | 400, 4 tank shots | Proposed |
 | Corner or end | 50 | 3 seconds | 600 | Proposed |
-| Gate | 300 | 12 seconds | 900, about 6 tank shots | Proposed |
-| Sandbags, 4 m | 50 | 4 seconds | 250 | Proposed |
+| Gate | 300 | 12 seconds | 600, 6 tank shots | Proposed |
+| Sandbags, 4 m | 50 | 4 seconds | 200 | Proposed |
 
 | Rule | Value | State |
 |---|---|---|
-| Rifles and machine guns | Almost no damage to walls | Proposed |
+| Rifles and machine guns | 2 damage a hit, so a squad takes a long time to break a piece | Proposed |
+| Shut in | A line that would shut your own units or base in is refused | Proposed |
+| Way closed | A unit whose way is closed by enemy pieces shoots the piece that is in the way | Proposed |
 | Demolition charge | Breaks one wall piece or the gate at once | Proposed |
-| When a piece breaks | Only that piece falls. It leaves low rubble that every unit can cross | Proposed |
+| When a piece breaks | Only that piece falls. It leaves low rubble that every unit can cross, for half a minute | Proposed |
 | Repair | Engineers repair a piece from half to full health in 10 seconds | Proposed |
 | Vision and power | Walls see nothing and need no power | Proposed |
 
@@ -66,6 +70,10 @@ Built, and playable from the movement menu in the viewer.
 
 ## Still to do
 
+- Climbing sandbags and tracked vehicles flattening them
+- Tanks shooting through a wall (today the shell hits the wall) and driving through a damaged one
+- The corner and end pieces ($50, 3 seconds, 600 health). Today two walls at an angle meet in a plain pillar
+- The demolition charge
 - Broken and half-built versions of each piece
 - Lamps that light up at night
 - Sounds

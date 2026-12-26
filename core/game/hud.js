@@ -1,15 +1,19 @@
 // What is drawn flat over the battle: unit markers, health, selection rings, the drag box and the small map
-import { sign, place as spotSign } from '../map/signs.js';
+import { sign, cross, place as spotSign } from '../map/signs.js';
 import { SIZE, ROADS, PLOTS, RIVER, along, ahead, riverAt, pool } from '../map/river/land.js';
 import { TYPES, SPECS, REACH, spec } from './rules.js';
 import { alive, visible, men } from './match.js';
+import { hidden, unnoticed } from './sniper.js';
 import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
 import { least, has } from './ammo.js';
 import { locked } from './kit.js';
 import { riders } from './cabin.js';
+import { patients } from './heal.js';
 import { loaded } from './aid.js';
+import { crew } from './works.js';
 import { reach as range, away } from './ballistics.js';
+import { reaches } from './airsite.js';
 import { CLEAR, MONEY } from './rules.js';
 const ss = (a, b, x) => {
   x = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -94,12 +98,13 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       g.globalAlpha = 1;
     }
     const list = [];
-    for (const u of match.units) {
+    for (const u of [...match.units, ...match.walls]) {
       if (!alive(u) || u.in || !visible(match, u, side)) continue;
       const T = spec(u),
         l = army.look(u);
       if (l.X === undefined) continue;
-      const top = T.house ? 13 : T.men ? 2.6 : T.height ? 4.5 : 3.6,
+      // one who lies hidden is low on the ground
+      const top = u.piece ? T.tall : T.house ? 13 : T.men ? (hidden(match, u) ? 1.2 : 2.6) : T.height ? 4.5 : 3.6,
         q = screen(C, l.X, l.y + top, l.Z);
       if (!q || q[0] < -40 || q[0] > w + 40 || q[1] < -40 || q[1] > h + 40) continue;
       const m = screen(C, l.X, l.y + 1, l.Z),
@@ -114,15 +119,22 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         y: q[1],
         mx: m ? m[0] : q[0],
         my: m ? m[1] : q[1],
-        r: Math.max(20, T.radius * px * (u.type === 'airfield' ? 0.5 : 1.15)),
+        r: u.piece
+          ? Math.max(14, u.len * px * 0.5)
+          : Math.max(20, T.radius * px * (u.type === 'airfield' ? 0.5 : 1.15)),
         px,
-        a: ss(T.men ? 110 : 170, T.men ? 190 : 270, d),
+        a: u.piece ? 0 : ss(T.men ? 110 : 170, T.men ? 190 : 270, d),
         sel: chosen.has(u.id),
       };
       spots.push(s);
       list.push(s);
     }
     for (const s of list) if (s.sel) ring(C, s.u, s.l, s.T.radius * 0.82, '#ffe3b0', 1.6);
+    // your own, while they are hidden: a broken ring
+    g.setLineDash([4, 4]);
+    for (const s of list)
+      if (s.u.side === side && unnoticed(match, s.u)) ring(C, s.u, s.l, s.T.radius * 1.5, '#e8f0d8', 1.6);
+    g.setLineDash([]);
     const t = match.byId.get(box?.over);
     if (t && alive(t) && t.side !== side) {
       const l = army.look(t);
@@ -137,6 +149,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         foe = u.side !== side;
       let y = s.y - 6;
       if (s.a > 0.03) {
+        // the airfield's own marker stands for its hangars
+        if (u.field) continue;
         // far off, a marker stands for the unit. Units of a kind that crowd together share one
         const near =
           !s.sel &&
@@ -144,19 +158,24 @@ export function makeHud({ sheet, mini, army, ground, point }) {
           made.find(
             o =>
               !o.sel &&
-              o.T === T &&
+              o.u.type === u.type &&
               o.u.side === u.side &&
+              held(o.u) === held(u) &&
               (foe || armed(o.u) === armed(u)) &&
               Math.hypot(o.x - s.x, o.y - s.y) < 24 * k,
           );
         if (near) {
           near.n++;
+          near.rank = Math.max(near.rank, u.vet?.rank || 0);
           continue;
         }
         s.n = 1;
+        s.rank = u.vet?.rank || 0;
         made.push(s);
         continue;
       }
+      // a long line of wall has a bar only on a piece that is picked or damaged
+      if (u.piece && !s.sel && (!done(u) || u.health > T.health * 0.995)) continue;
       if (T.house && !done(u)) {
         const b = Math.max(40, Math.min(90, T.radius * s.px * 1.5));
         bar(s.x - b / 2, y, b, u.built, 0, 0, foe);
@@ -165,22 +184,29 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       const own = !foe && T.weapons.length > 0,
         empty = own && low(u),
         fed = own && filling(u);
+      // somebody is being healed here: a squad by a medic, or the squads in our hospital
+      const healed = match.t - u.healed < 0.6 || (!foe && u.type === 'hospital' && patients(match, u).length),
+        // left of the bar, from the bar outwards: the bought rocket, the healing cross, the stripes of a rank
+        left = s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - (own && armed(u) ? 16 : 0);
+      if (healed) cross(g, left - 12, y + 1, 7);
       if (empty || fed) round(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + 11, y, 1, fed);
       if (own && armed(u)) rocket(s.x - Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 - 12, y, 1);
       if (own && (s.sel || fed)) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
+      if (u.vet?.rank) stripes(left - (healed ? 26 : 9), y + 4, u.vet.rank, 1.25);
       const hp = u.health / T.health,
         aid = !foe && helping(match, u);
+      if (held(u)) say(held(u), s.x, y - 5, 15, '#ffe3b0');
       if (aid) spanner(s.x + Math.max(26, Math.min(70, T.radius * s.px * 1.5)) / 2 + (empty || fed ? 27 : 13), y, 1);
       if (!foe && u.type === 'truck' && (s.sel || aid)) {
         const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
         stores(s.x - b / 2, y, b, u);
       }
-      if (!s.sel && !fed && !aid && hp > 0.995 && (!foe || T.house)) continue;
+      if (!s.sel && !fed && !aid && !held(u) && hp > 0.995 && (!foe || T.house)) continue;
       const b = Math.max(26, Math.min(70, T.radius * s.px * 1.5));
-      bar(s.x - b / 2, y, b, hp, T.men, men(u), foe);
+      bar(s.x - b / 2, y, b, hp, T.men > 1 ? T.men : 0, men(u), foe);
     }
     for (const s of made) {
       const foe = s.u.side !== side,
@@ -196,6 +222,17 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         g.stroke();
       }
       sign(g, s.T.sign, s.x, s.y - 10, k, foe ? 1 : 0, 1.6);
+      if (match.t - s.u.healed < 0.6) cross(g, s.x + 15 * k, s.y - 20 * k, 6 * k);
+      if (held(s.u)) say(held(s.u), s.x, s.y - 10 - 17 * k, 14, '#ffe3b0');
+      if (!foe && unnoticed(match, s.u)) {
+        g.setLineDash([3, 4]);
+        g.beginPath();
+        g.arc(s.x, s.y - 10, 19 * k, 0, 7);
+        g.lineWidth = 2;
+        g.strokeStyle = '#e8f0d8';
+        g.stroke();
+        g.setLineDash([]);
+      }
       const up = s.T.house && !done(s.u),
         hp = up ? s.u.built : s.u.health / s.T.health;
       if (hp < 0.995 || s.sel) bar(s.x - 13 * k, s.y + (foe ? 7 : 3) * k, 26 * k, hp, 0, 0, foe);
@@ -211,6 +248,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         if (s.u.type === 'truck' && (s.sel || aid)) stores(s.x - 13 * k, s.y + 3 * k, 26 * k, s.u);
         if (aid) spanner(s.x + 21 * k, s.y - 10 * k, k);
       }
+      if (s.rank) stripes(s.x, s.y - 10 - 15 * k, s.rank, k);
       if (s.n > 1) {
         g.font = '600 16px "Barlow Condensed","Arial Narrow",sans-serif';
         g.textAlign = 'left';
@@ -268,6 +306,29 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       g.strokeRect(x, y, a, b);
     }
   }
+  // a veteran's stripes: one to three, and from rank 4 the same again in gold over a bar. y: their lower end
+  function stripes(x, y, rank, k = 1) {
+    const high = rank > 3;
+    g.beginPath();
+    if (high) {
+      g.moveTo(x - 4.5 * k, y);
+      g.lineTo(x + 4.5 * k, y);
+    }
+    for (let i = 0; i < ((rank - 1) % 3) + 1; i++) {
+      const b = y - ((high ? 3 : 0) + i * 3.4) * k;
+      g.moveTo(x - 4.5 * k, b);
+      g.lineTo(x, b - 3.2 * k);
+      g.lineTo(x + 4.5 * k, b);
+    }
+    g.lineWidth = 3.8 * k;
+    g.strokeStyle = '#14110de0';
+    g.stroke();
+    g.lineWidth = 1.7 * k;
+    g.strokeStyle = high ? '#ffc43d' : '#f4efe4';
+    g.stroke();
+  }
+  // why it can't move, in a word
+  const held = u => (u.pinned ? 'Pinned' : u.lamed ? 'Stuck' : '');
   // ammunition: a line under the health, and a round beside a unit that has an empty weapon
   const low = u => spec(u).weapons.some((w, i) => !has(u, i) && !locked(u, w)),
     filling = u => u.fed || (u.order.kind === 'rearm' && u.order.phase === 'fill');
@@ -397,7 +458,9 @@ export function makeHud({ sheet, mini, army, ground, point }) {
   }
   // where a side can build: round every command centre it has. A command centre itself is not tied to it, and shows the range it will bring
   const ranges = (match, side, laying) =>
-    laying ? [...hubs(match, side), ...(laying.type === 'centre' ? [laying] : [])].map(h => [h.x, h.z, REACH]) : [];
+    laying && !laying.line
+      ? [...hubs(match, side), ...(laying.type === 'centre' ? [laying] : [])].map(h => [h.x, h.z, REACH])
+      : [];
   // an order that is being given, and the one a selected unit is carrying out
   const dash = (C, pts, shut, colour, w = 2) => {
       path(C, pts, shut);
@@ -499,6 +562,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         R.filter((_, j) => j !== i),
       ),
     );
+    for (const c of reaches(match, side, chosen, laying)) wide(C, ...c, '#9fd0f2', 2.2, [10, 7]);
     // what the drone sees from its circle
     const see = SPECS[side].drone.sight,
       up = busy(match, side);
@@ -543,7 +607,27 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         }
       }
     }
-    if (laying) {
+    // a line being drawn: the ground under each piece of it
+    for (const p of laying?.line ? laying.pieces : []) {
+      const w = TYPES[laying.type].house[0] / 2,
+        l = p.len / 2;
+      path(
+        C,
+        [
+          [-w, -l],
+          [w, -l],
+          [w, l],
+          [-w, l],
+        ].map(q => onMap(p, ...q)),
+        true,
+      );
+      g.fillStyle = p.why ? '#ff8d7855' : '#ffe3b040';
+      g.fill();
+      g.lineWidth = 1.5;
+      g.strokeStyle = p.why ? '#ff8d78' : '#ffe3b0';
+      g.stroke();
+    }
+    if (laying && !laying.line) {
       const [l, w] = TYPES[laying.type].house,
         bad = laying.why,
         c = bad ? '#ff8d78' : '#ffe3b0',
@@ -713,8 +797,9 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     fg.globalCompositeOperation = 'destination-out';
     for (const u of match.units)
       if (u.side === side && alive(u) && !u.in) {
+        const eyes = (spec(u).garrison && crew(match, u)) || u; // a manned building sees as its soldiers do
         fg.beginPath();
-        fg.arc(on(u.x), on(u.z), (spec(u).sight / SIZE) * M, 0, 7);
+        fg.arc(on(u.x), on(u.z), ((spec(eyes).sight * (eyes.reach || 1)) / SIZE) * M, 0, 7);
         fg.fill();
       }
     mg.drawImage(fog, 0, 0);
@@ -730,6 +815,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         },
         up = busy(match, side);
       for (const c of ranges(match, side, laying)) circle(...c, '#ffe3b0', []);
+      for (const c of reaches(match, side, chosen, laying)) circle(...c, '#9fd0f2', [4, 3]);
       if (up) circle(up.order.x, up.order.z, SPECS[side].drone.sight, '#9fd0f2', [4, 3]);
     }
     if (corners.length === 4) {
@@ -747,8 +833,18 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       spotSign(mg, s.kind, 0, 0, 0.52, s.flag[side], s.kind === 'cache' ? s.left / s.full : 1);
       mg.restore();
     }
+    for (const p of match.walls) {
+      if (p.gone || !visible(match, p, side)) continue;
+      const [x, z, X, Z] = p.ends;
+      mg.strokeStyle = p.side !== side ? '#f0604e' : '#6fb7ee';
+      mg.lineWidth = 2.5;
+      mg.beginPath();
+      mg.moveTo(on(x), on(z));
+      mg.lineTo(on(X), on(Z));
+      mg.stroke();
+    }
     for (const u of match.units) {
-      if (!alive(u) || u.in || !visible(match, u, side)) continue;
+      if (!alive(u) || u.in || u.field || !visible(match, u, side)) continue;
       const x = on(u.x),
         z = on(u.z),
         s = u.type === 'centre' ? 6 : spec(u).house ? 3.8 : 3.2;

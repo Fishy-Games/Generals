@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to these pieces.
 
-**Status:** the model is waiting for approval. Nothing stops units or takes damage yet. What you see is one field, about 10 by 6 metres.
+**Status:** the model is waiting for approval. In the battle, engineers build whole fields, about 10 by 6 metres. You drag to draw a line of fields.
 
 ## The pieces
 
@@ -36,8 +36,8 @@ The same for both sides.
 |---|---|---|
 | Cost | 200 for a field | Proposed |
 | Time | 10 seconds | Proposed |
-| Health | 400 for each hedgehog or concrete tooth, 50 for wire | Proposed |
-| Tank guns | About 3 shots break one piece. Two or three broken pieces open a lane | Proposed |
+| Health | 300 for a whole field | Proposed |
+| Tank guns | 3 shots break a field | Proposed |
 | Rifles and machine guns | Almost no damage | Proposed |
 | Enemy engineers | Clear a whole field in 15 seconds, or at once with a demolition charge | Proposed |
 | Repair | Engineers put broken pieces back in 10 seconds | Proposed |
@@ -46,5 +46,7 @@ Traps slow an attack down and never stop it, because matches must not last for h
 
 ## Still to do
 
+- Single pieces that break one by one to open a lane
+- Enemy engineers clearing a field
 - Broken versions of each piece
 - Sounds

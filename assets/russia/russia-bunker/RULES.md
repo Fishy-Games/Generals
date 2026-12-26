@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the viewer the door opens and closes. No squad can go in yet, and it doesn't take damage yet.
+**Status:** the model is waiting for approval. In the battle a squad can go in, shoot out of the slits and come out, and the bunker can be destroyed. Not in the game yet: grenades through a slit, fragments reaching the men (shells and missiles do nothing to them), anything to do with being pinned down, and the view through the slits (scrolling in and walking between them).
 
 ## Building
 
@@ -36,8 +36,9 @@ Both sides' bunkers have the same health, price, times and number of slits, so n
 | Blind side | The door side. An enemy who gets there can't be shot from inside | Proposed |
 | Height | The middle of a slit is about 1.4 m above the boards the men stand on, level with a raised rifle | Proposed |
 | Moving between slits | The men go to the slits nearest the target by themselves | Proposed |
-| Weapons | Rifles, machine guns and sniper rifles work as they do outside. Missiles can't be fired from inside | Proposed |
-| Range and vision | The same as the squad has outside | Proposed |
+| Weapons | Rifles, machine guns and sniper rifles work as they do outside. Missiles and rockets can't be fired from inside | Proposed |
+| Range and vision | The same as the squad has outside, measured from the wall, so whoever can shoot the men can be shot back at | Proposed |
+| Ammunition | A barracks or a waiting supply truck beside the bunker fills them up | Proposed |
 | Protection | Bullets and fragments do a tenth of the usual damage to the men inside | Proposed |
 
 ## Damage
@@ -77,7 +78,6 @@ The exported `.json` lists the hinge and the point where the squad comes out.
 
 ## Still to do
 
-- Exact standing places for the men at the slits
 - Damaged, destroyed and half-built versions
 - Lamps that light up at night
 - Sounds

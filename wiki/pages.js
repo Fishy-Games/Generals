@@ -15,16 +15,22 @@ import {
   REACH,
   SPY,
   UNPACK,
+  HOSPITAL,
+  VETERANS,
 } from '../core/game/rules.js';
 import { ALL as RESEARCH, LINES, lineOf, role } from '../core/game/research.js';
+import { TEAMS } from '../core/game/field.js';
+import { rankName } from '../core/game/veterans.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
 import { DOOR } from '../core/game/cabin.js';
 import { DATA } from '../core/game/data.js';
+import { WALLS, FIELDS as TRAPS, NEAR } from '../core/game/walls.js';
 import { FIELDS, WEAPON, price, ARMOUR as armour } from '../core/game/numbers.js';
 const REARM = DATA.game.rearm,
   AID = DATA.game.aid,
   MEND = DATA.game.repair,
-  HANGARS = DATA.game.hangars;
+  HANGARS = DATA.game.hangars,
+  PIN = DATA.game.pin;
 const $ = n => '$' + n.toLocaleString('en'),
   T = SPECS[0],
   both = Object.keys(TYPES).flatMap(k => [SPECS[0][k], ...(TYPES[k].house ? [] : [SPECS[1][k]])]),
@@ -69,7 +75,7 @@ ${table(
 )}
 <p>A dash means it can't fire at that target. A rifle squad's damage falls as it loses men. Armour from the [[upgrades|research centre]] takes up to ${Math.round(UPGRADES.vehicles3.less * 100)}% off every hit.</p>
 <h2>Does it hit?</h2><p>A shot hits ${Math.round(HIT.still * 100)}% of the time when the target stands still, and ${Math.round(HIT.moving * 100)}% when it moves. Over the second half of the range that drops, down to ${Math.round(HIT.far * 100)}% of it at the very end. Buildings in range are always hit. More in [[range|Range and how shots fly]].</p>
-<h2>Weak zones</h2><p>${now}The side a hit comes from matters. A tank takes about two thirds of the damage at the front and nearly double at the back, so go round it. Each unit's page shows its zones.</p><ul><li>A small part, such as the turret ring, the tracks or a head, has its own chance to be hit. The rest go to the big part on that side.</li><li>The Javelin and the Kornet come down on the roof, and so does everything a helicopter fires at the ground.</li><li>Guns on the ground hit a flying helicopter from below.</li><li>A tank's turret keeps its thick front turned to what it shoots at. Standing still, the hull turns that way too.</li><li>In a battle, a hit on a weak zone by the units you selected shows how much more it did.</li></ul>
+<h2>Weak zones</h2><p>${now}The side a hit comes from matters. A tank takes about two thirds of the damage at the front and nearly double at the back, so go round it. Each unit's page shows its zones.</p><ul><li>A small part, such as the turret ring, the tracks or a head, has its own chance to be hit. The rest go to the big part on that side.</li><li>A shell or missile on the tracks can stop a tank (${Math.round(MEND.snap * 100)} times in 100). It still turns its turret and shoots, but can't drive until [[unit:combat-engineer|engineers]] repair the track.</li><li>The Javelin and the Kornet come down on the roof, and so does everything a helicopter fires at the ground.</li><li>Guns on the ground hit a flying helicopter from below.</li><li>A tank's turret keeps its thick front turned to what it shoots at. Standing still, the hull turns that way too.</li><li>In a battle, a hit on a weak zone by the units you selected shows how much more it did.</li></ul>
 <h2>What beats what</h2>${table(
       ['Unit', 'Good against', 'Weak against'],
       Object.values(T)
@@ -139,6 +145,18 @@ ${table(
 <p>Select units and press <b>Rearm</b>, or its key, to send them to the nearest place. Any soldier or vehicle that stands still near one gets ammunition without being told. Vehicles are also rearmed inside a [[unit:usa-repair-bay|repair bay]].</p>`,
   },
   {
+    id: 'healing',
+    title: 'Healing soldiers',
+    about: 'Medics in the field and the field hospital at home',
+    body: `
+<p>${now}Only soldiers are healed. Vehicles are repaired at a [[unit:usa-repair-bay|repair bay]], or by engineers where they stand. All numbers here are Proposed.</p>
+<h2>Engineers and vehicles</h2><p>Select [[unit:combat-engineer|engineers]] and right click a damaged vehicle, or tap it.</p><ul><li>One team takes ${MEND.field} seconds from almost destroyed to full health, against ${MEND.full} in a repair bay. ${TEAMS} teams take ${Math.round(MEND.field / 1.5)} seconds.</li><li>A full repair costs ${Math.round(MEND.share * 100)}% of the vehicle's price in supplies, as in the bay.</li><li>Nothing is repaired while the vehicle moves. They carry on under fire.</li><li>A tank with a broken track needs them: it is going again after ${MEND.track} seconds, free.</li></ul>
+<h2>Medics</h2><p>Make [[unit:combat-medic|medics]] at the barracks. A team heals a soldier squad by itself when both stand still, at most ${T.medic.heals.reach} m apart.</p>
+<ul><li>One team heals one squad at a time, one man at a time. A badly hurt soldier takes about ${T.medic.heals.time} seconds.</li><li>A man who has just fallen can be saved for ${T.medic.heals.back} seconds. After that only a hospital can replace him.</li><li>They go on healing under fire, but they can't shoot while they heal.</li><li>They never walk off by themselves. Use <b>Guard</b> on a squad and they go where it goes.</li></ul>
+<h2>Field hospital</h2><p>Select hurt soldiers and click the [[unit:usa-hospital|field hospital]], or press <b>Heal</b>. They walk in through the doors and can't be hit while they are inside.</p>
+<ul><li>A badly hurt squad is healed in ${HOSPITAL.full} seconds, free.</li><li>Each lost man takes ${HOSPITAL.man} seconds and costs ${Math.round(HOSPITAL.share * 100)}% of his share of the squad's price. A squad that can't pay leaves with the men it has.</li><li>${HOSPITAL.beds} squads fit inside. Others wait outside.</li><li>They come out with full ammunition and go to the meeting point, if you set one.</li><li>Inside they take no orders. <b>Send out</b> lets them out early with the healing they have had.</li><li>Without power it takes twice as long. If the hospital is destroyed, the squads inside get out as they are.</li><li>One hospital for each player. It needs a barracks. A wiped-out squad can't be brought back.</li></ul>`,
+  },
+  {
     id: 'trucks',
     title: 'Supply trucks with the army',
     about: 'A truck that follows your units, hands out ammunition and repairs vehicles',
@@ -169,8 +187,9 @@ ${table(
     title: 'Aircraft, airfields and heliports',
     about: 'Hangars, rearming, and why planes are easiest to hit on the ground',
     body: `
-<p>${now}Attack helicopters are made at a heliport, planes at an airfield.</p>
-<h2>Flying a plane</h2><ol><li>Click the airfield. Its planes are shown beside what it can make. Pick one.</li><li>Give it an order: move, attack, or one of the [[watch|orders that keep going]]. The hangar opens, it rolls out and takes off.</li><li>It comes home by itself when its fuel or its ammunition is used up. <b>Return</b> calls it back sooner.</li></ol><ul><li>A plane can't stop in the air. After a move it circles the place.</li><li>Jets shoot down aircraft. They have only a gun against the ground. The [[unit:ac-130]] circles its target and fires from its left side. The [[unit:tu-95]] flies over its target and drops bombs.</li><li>Fuel lasts ${mins(T.jet.fuel)} for a jet and ${mins(T.giant.fuel)} for a giant. If you landed it early, rearming still takes the full time.</li><li>After rearming it goes back to a patrol, circle or guard order by itself.</li></ul><h2>Planes and their airfield</h2><p>${now}Decided by the owner:</p><ul><li>A plane belongs to one hangar. An airfield starts with one, and each paid upgrade adds one more, up to ${HANGARS}. So an airfield never has more than ${HANGARS} planes.</li><li>A last upgrade makes room for the giants, the AC-130 and the Tu-95.</li><li>Each upgrade costs more than the one before: ${DATA.units['usa-airfield'].upgrades.map(u => $(u.price)).join(', ')}.</li><li>You can build more than one airfield.</li><li>A plane has limited ammunition and fuel. When they are used up it flies home and takes <b>${mins(REARM.plane)}</b> to rearm before it can fly again.</li><li>That makes planes vulnerable: if the airfield is destroyed while they rearm, they are destroyed with it.</li><li>Proposed: one plane uses the runway at a time. The others wait in their hangars or circle.</li><li>Proposed: a plane whose airfield is gone looks for a free hangar at another one. Without one it stays in the air.</li></ul>
+<p>${now}Helicopters are made at a heliport, planes at an airfield. [[riding|Transport helicopters]] carry a squad and have no weapons.</p>
+<h2>Flying a plane</h2><ol><li>Click the airfield. Its planes are shown beside what it can make. Pick one.</li><li>Give it an order: move, attack, or one of the [[watch|orders that keep going]]. The hangar opens, it rolls out and takes off.</li><li>It comes home by itself when its fuel or its ammunition is used up. <b>Return</b> calls it back sooner.</li></ol><ul><li>A plane can't stop in the air. After a move it circles the place.</li><li>Jets shoot down aircraft. They have only a gun against the ground. The [[unit:ac-130]] circles its target and fires from its left side. The [[unit:tu-95]] flies over its target and drops bombs.</li><li>Fuel lasts ${mins(T.jet.fuel)} for a jet and ${mins(T.giant.fuel)} for a giant. If you landed it early, rearming still takes the full time.</li><li>After rearming it goes back to a patrol, circle or guard order by itself.</li></ul><h2>Planes and their airfield</h2><p>${now}Decided by the owner:</p><ul><li>A plane belongs to one hangar. An airfield starts with one, and each paid upgrade adds one more, up to ${HANGARS}. So an airfield never has more than ${HANGARS} planes.</li><li>A last upgrade makes room for the giants, the AC-130 and the Tu-95.</li><li>Each upgrade costs more than the one before: ${DATA.units['usa-airfield'].upgrades.map(u => $(u.price)).join(', ')}.</li><li>You can build more than one airfield.</li><li>A plane has limited ammunition and fuel. When they are used up it flies home and takes <b>${mins(REARM.plane)}</b> to rearm before it can fly again.</li><li>That makes planes vulnerable: if the airfield is destroyed while they rearm, they are destroyed with it.</li><li>Proposed: one plane uses the runway at a time. The others wait in their hangars or circle.</li><li>Each hangar has its own health. Lose one and only the plane in it is lost. Select the airfield to have engineers rebuild it for half its price.</li><li>A badly damaged airfield has a cratered runway. Nothing takes off or lands there until engineers have repaired it to half.</li><li>Proposed: a plane whose hangar is gone looks for another free one. With nowhere to land it stays up for 5 minutes and is then lost.</li></ul>
+<h2>Air defence sites</h2><p>${now}Engineers build a [[unit:usa-air-defence-site]] or a [[unit:russia-air-defence-site]] once there is a power plant, up to ${T.sam.most} a side. It only hits aircraft in the air: helicopters, planes and spy drones.</p><ul><li>It reaches ${T.sam.weapons[0].range} m, and nothing nearer than ${T.sam.closest} m. The circle shows while you place it or select it.</li><li>It locks on for ${T.sam.lock} seconds first, and the pilot is warned. A plane that turns away at once can outrun the missile.</li><li>One missile destroys a helicopter or a drone. It takes ${T.sam.planeDamage} from a plane.</li><li>After ${T.sam.weapons[0].carried} missiles the crew needs ${T.sam.load} seconds to load new ones.</li><li>No power, no radar and no missiles.</li><li>Right click an aircraft to have the selected site take it first.</li></ul>
 <h2>Helicopters</h2><p>${now}Also decided:</p><ul><li>A new helicopter appears on the heliport, takes off, and hovers above it.</li><li>When all its ammunition is gone it has to land on the heliport to rearm and refuel, which takes <b>${mins(REARM.helicopter)}</b>.</li><li>While it has anything left to fire, even only its gun, it keeps fighting.</li><li>Proposed: a heliport has one pad, so others wait in the air until it is free. More heliports mean less waiting.</li><li>Proposed: a helicopter on the pad can be hit by tanks and other ground weapons, like a light vehicle.</li><li>If no heliport is left, helicopters rearm at an airfield, on the marked place beside the hangars. No plane can take off or land there while one does.</li></ul>
 <h2>Flame, white lines and flares</h2><p>${now}Only for show. None of it changes a fight (Proposed).</p><ul><li>A jet burns with a long flame when it takes off, climbs or fights another aircraft.</li><li>Its wing tips draw white lines in tight turns.</li><li>Aircraft drop flares when a missile is close. The flares don't fool the missile yet.</li></ul>`,
   },
@@ -204,8 +223,8 @@ ${table(
     title: 'Soldiers in vehicles',
     about: 'Getting in, getting out, and what happens when the vehicle is hit',
     body: `
-<p>${now}The [[unit:m2-bradley]] and the [[unit:bmp-3]] have ${T.carrier.seats} seats: one squad of 5, or two teams of 3 (Decided).</p>
-<ul><li><b>Getting in:</b> select soldiers and right click the carrier, or press <b>Load</b> for the nearest one with room.</li><li><b>Getting out:</b> select the carrier and press <b>Unload</b>.</li><li>The door takes ${DOOR} seconds, then one soldier goes every second. The vehicle stands still until the door is shut again.</li><li>Soldiers inside can't shoot or be hit. If the vehicle is destroyed, half of them are lost and the rest climb out badly hurt (Proposed).</li><li>A number beside the carrier shows how many are inside.</li></ul><p>${plan}Transport helicopters will carry soldiers too.</p>`,
+<p>${now}The [[unit:m2-bradley]] and the [[unit:bmp-3]] have ${T.carrier.seats} seats: one squad of 5, or two teams of 3 (Decided). A sniper takes one seat.</p>
+<ul><li><b>Getting in:</b> select soldiers and right click the carrier, or press <b>Load</b> for the nearest one with room.</li><li><b>Getting out:</b> select the carrier and press <b>Unload</b>.</li><li>The door takes ${DOOR} seconds, then one soldier goes every second. The vehicle stands still until the door is shut again.</li><li>Soldiers inside can't shoot or be hit. If the vehicle is destroyed, half of them are lost and the rest climb out badly hurt (Proposed).</li><li>A number beside the carrier shows how many are inside.</li></ul><h2>Transport helicopters</h2><p>${now}The [[unit:uh-60-black-hawk]] and the [[unit:mi-8]] are made at a heliport. They have ${T.lift.seats} seats: one squad of 5 (Proposed). Every kind of soldier that goes into a carrier can fly.</p><ul><li><b>Getting in:</b> the same as with a carrier. The helicopter comes down beside the squad, takes it in and takes off.</li><li><b>Getting out:</b> fly it over the place and press <b>Unload</b>. It lands, lets the squad out and takes off.</li><li>It only lands on flat, open ground: no houses, trees, walls, river bed or other units. It looks up to 60 m around, and tells you when there is no such ground (Proposed).</li><li>They have no weapons in the battle yet. Air defence, jets and missiles shoot them down. Anything can hit one that is on the ground.</li><li><b>Shot down in the air, everyone inside is lost.</b> Destroyed on the ground, they climb out badly hurt (Proposed).</li></ul>`,
   },
   {
     id: 'money',
@@ -223,7 +242,7 @@ ${table(
 <p>${now}You start with a command centre and nothing else. It makes engineers, and engineers put up every other building.</p>${table(
       ['Building', 'Cost', 'Time', 'Power', 'Needs', 'Makes'],
       Object.values(T)
-        .filter(t => t.house)
+        .filter(t => t.house && !t.piece)
         .map(t => [
           t.name[0],
           $(t.cost),
@@ -233,7 +252,12 @@ ${table(
           `<span style="white-space:nowrap">${makes(Object.keys(T).find(k => T[k] === t))}</span>`,
         ]),
     )}
+<h2>Walls, gates, sandbags and tank traps</h2><p>${now}Engineers build them in a line: press, drag and let go. The price shows while you drag.</p>${table(
+      ['Piece', 'Cost', 'Time', 'Hitpoints'],
+      [T.wall, T.gate, T.sandbags, T.traps].map(t => [t.name[0], $(t.cost), t.time + ' s', t.health]),
+    )}<ul><li>Walls and gates stop vehicles and soldiers. Your own gate opens for you.</li><li>Soldiers can't shoot over a wall, not even their own. Missiles that climb first go over it.</li><li>Sandbags and tank traps stop vehicles and let soldiers through. A soldier behind sandbags takes half the damage from the front, and behind tank traps a quarter less.</li><li>Rifles hardly mark them.</li><li>Up to ${WALLS} pieces of wall, gate and sandbags and ${TRAPS} fields of tank traps, within ${NEAR} m of your own buildings.</li><li>A line that would shut your own units in is refused. A unit whose way is closed by the enemy shoots the piece in the way.</li></ul>
 <h2>Power</h2><p>Buildings with a minus use power, and the power plant makes it. When you use more than you make, everything except the command centre works at half speed. A power plant below half its hitpoints makes only half.</p>
+<h2>Bunkers, machine gun nests and watch towers</h2><p>Soldiers go into these, as into a carrier. Select them and right click the building. To get out, select the building and press <b>Unload</b>. A building holds one squad. Empty, it can't shoot. A side can have ${T.bunker.most} of each. A side with only these left has lost.</p><ul><li><b>[[unit:usa-bunker|Bunker]]:</b> the squad shoots out to the back and the sides, never past the door, and fires no missiles or rockets. ${Math.round(T.bunker.cover * 100)}% of rifle and machine gun damage reaches it (Proposed). If the bunker is lost, each man has an even chance to get out with half his health.</li><li><b>[[unit:usa-machine-gun-nest|Machine gun nest]]:</b> one man fires the heavy machine gun, forwards only. The wall stops ${Math.round((1 - T.nest.cover) * 100)}% from the front and nothing from behind (Proposed).</li><li><b>[[unit:usa-watch-tower|Watch tower]]:</b> sees ${T.tower.sight} m and warns you of enemies. 2 men shoot from the top, and they see and shoot ${Math.round((T.tower.further - 1) * 100)}% further (Proposed). Without power it sees half as far.</li></ul>
 <h2>Making units</h2><ul><li>Each building can have ${QUEUE} waiting at a time. You pay supplies and oil when you order, and get both back if you cancel.</li><li>You can have ${MOST} units at most. A squad counts as one.</li><li>You can have only one base radar and one research centre.</li></ul>
 <h2>Where you can build</h2><p>Only within <b>${REACH} m</b> of a command centre. A ring on the ground shows it while you place a building.</p><p>To build further out, make a [[unit:usa-command-post|mobile command post]] at the war factory, ${$(T.post.cost)} and ${T.post.oil} oil. Drive it there and press <b>Unpack</b>. It becomes a command centre in ${UNPACK} seconds, with a range of its own. It unpacks only once.</p><h2>Placing</h2><p>Engineers need fairly level ground, off the roads, with room in front of the door. Other buildings, supplies and enemy units nearby can stop you.</p>`,
   },
@@ -252,16 +276,29 @@ ${table(
     )}<h2>Planned</h2><div data-fill="upgrades"></div>`,
   },
   {
+    id: 'veterans',
+    title: 'Veterans and ranks',
+    about: 'Units that destroy enemies get better',
+    body: `<p>${now}A unit that destroys enemies goes up in rank, and every rank makes it <b>${Math.round(VETERANS.bonus * 1000) / 10}%</b> better: hitpoints, damage, reload time, speed, turning and sight.</p><p>What counts is the price of what it destroyed, supplies and oil together, compared with its own price. So a cheap squad that destroys a tank jumps up, and a tank needs many trucks to get far. The kill counts for the unit that fired, even if it is gone by the time the shot lands.</p>${table(
+      ['Destroyed, in times its own price', 'USA, ground', 'Russia, ground', 'USA, pilots', 'Russia, pilots', 'Better'],
+      [0, ...VETERANS.ranks].map((n, rank) => [
+        n || 'At the start',
+        ...['tank', 'heli'].flatMap(type => [0, 1].map(side => rankName({ side, type, vet: { rank } }))),
+        Math.round(rank * VETERANS.bonus * 1000) / 10 + '%',
+      ]),
+    )}<p>In a battle, stripes beside the health bar show the rank: one to three, and from the fourth rank gold stripes over a bar. Select the unit to read its name. The ranks and their names are Proposed, earning them by destroying enemies is Decided. A crew that loses its vehicle loses its rank.</p>`,
+  },
+  {
     id: 'sight',
     title: 'Sight and the fog of war',
     about: 'Who can see whom',
-    body: `<p>${now}A unit sees as far as its <b>sight</b>, unless a hill or a house is in the way. What one of your units sees, all of them can shoot at.</p><ul><li>An enemy stays visible for ${REVEAL} seconds after you lose sight of it.</li><li>Firing gives a unit away to the one it fires at.</li><li>A building you have found stays on your map.</li><li>Air defence has radar that finds helicopters and planes at ${T.air.radar} m, much further than it sees anything else.</li></ul><h2>Spy drones</h2><p>${now}A [[unit:usa-base-radar|base radar]] sends up one drone at a time, a [[unit:mq-9-reaper]] or an [[unit:orion]], for ${$(T.drone.cost)}. It circles a place you pick for ${SPY.over} seconds, shows everything within ${T.drone.sight} m, and flies home. The next one is ready ${T.drone.time} seconds later.</p><ul><li>You can send it on to another place while it is up.</li><li>Only missiles and air defence can hit it.</li><li>No power or no radar: no drone.</li></ul><h2>Snipers</h2><p>${plan}Decided by the owner: a [[unit:sniper]] or [[unit:svdm-sniper]] who stands still can't be seen. A shot or a walk shows him to the enemy. After a shot he is hidden again until the next one.</p>`,
+    body: `<p>${now}A unit sees as far as its <b>sight</b>, unless a hill or a house is in the way. What one of your units sees, all of them can shoot at.</p><ul><li>An enemy stays visible for ${REVEAL} seconds after you lose sight of it.</li><li>Firing gives a unit away to the one it fires at.</li><li>A building you have found stays on your map.</li><li>Air defence has radar that finds helicopters and planes at ${T.air.radar} m, much further than it sees anything else.</li></ul><h2>Spy drones</h2><p>${now}A [[unit:usa-base-radar|base radar]] sends up one drone at a time, a [[unit:mq-9-reaper]] or an [[unit:orion]], for ${$(T.drone.cost)}. It circles a place you pick for ${SPY.over} seconds, shows everything within ${T.drone.sight} m, and flies home. The next one is ready ${T.drone.time} seconds later.</p><ul><li>You can send it on to another place while it is up.</li><li>Only missiles and air defence can hit it.</li><li>No power or no radar: no drone.</li></ul><h2>Snipers</h2><p>${now}A [[unit:sniper]] or an [[unit:svdm-sniper]] is one man, and hard to spot. While he lies still, enemies make him out only from ${T.sniper.spot} m (Proposed).</p><ul><li>While he walks, he can be seen as far off as any soldier.</li><li>A shot gives him away for ${T.sniper.shown} seconds.</li><li>A spy drone finds him.</li><li>By himself he fires only at soldiers. Told to attack a vehicle he does, and barely scratches it.</li><li>Your own sniper has a broken ring round him while he is hidden.</li></ul>`,
   },
   {
     id: 'suppression',
     title: 'Pinned down',
     about: 'How machine gun teams stop soldiers from fighting back',
-    body: `<p>${plan}Decided by the owner:</p><ul><li>A machine gun team, the [[unit:m249-team]] or [[unit:pkp-team]], pins enemy soldiers. They take cover and can't shoot back.</li><li>The squad is free <b>1 second</b> after the fire stops, whatever the reason: the gunners are killed, reload, or turn to someone else. Retreating also ends it.</li><li>The belt holds <b>200 rounds</b>. Changing it is the moment to act.</li></ul><p>Proposed: it takes about 2 seconds of steady fire to pin a squad, and anything with armour can't be pinned.</p>`,
+    body: `<p>${now}Decided by the owner:</p><ul><li>A machine gun team, the [[unit:m249-team]] or [[unit:pkp-team]], pins enemy soldiers. They take cover and can't shoot back.</li><li>The squad is free <b>1 second</b> after the fire stops, whatever the reason: the gunners are killed, reload, or turn to someone else. Retreating also ends it.</li><li>The belt holds <b>200 rounds</b>. Changing it is the moment to act.</li></ul><p>Also how it works now. The numbers are proposed:</p><ul><li>A team has to stand still for ${PIN.setup} seconds before it can pin. On the move it shoots, but pins nobody.</li><li>About ${PIN.after} seconds of fire pins a squad. A shot that lands within ${PIN.near} metres counts, even when it misses.</li><li>A pinned squad lies flat. It can't move, takes half damage and can't take an oil well or build.</li><li><b>Retreat</b>, the button or the ${DATA.keys.battle.retreat.toUpperCase()} key, sends it running to the nearest barracks or command centre. It takes no orders until it gets there.</li><li>Anything with armour can't be pinned, and nor can soldiers inside a vehicle.</li></ul>`,
   },
   {
     id: 'movement',
@@ -299,7 +336,7 @@ ${table(
     id: 'winning',
     title: 'Winning, and playing a match',
     about: 'The aim, and how a match usually goes',
-    body: `<p>${now}Destroy every enemy building. A side with no buildings left has lost.</p><h2>A good start</h2><ol><li>Make engineers at the command centre.</li><li>Build a supply centre close to the supplies at your base.</li><li>Add a barracks, buy “${UPGRADES.flags.name}” and send a rifle squad to the oil well at your base.</li><li>Add a power plant, then a war factory. Its vehicles need oil.</li><li>Take more oil wells, and build a second supply centre before the supplies at home run out.</li><li>Scout before you attack, and bring air defence with your tanks.</li><li>With money to spare, give rifle squads rockets, build a research centre for better armour, and send a loaded supply truck with your army.</li></ol><p>More: [[base]], [[money]], [[combat]].</p>`,
+    body: `<p>${now}Destroy every enemy building. A side with no buildings left has lost.</p><h2>A good start</h2><ol><li>Make engineers at the command centre.</li><li>Build a supply centre close to the supplies at your base.</li><li>Add a barracks, buy “${UPGRADES.flags.name}” and send a rifle squad to the oil well at your base.</li><li>Add a power plant, then a war factory. Its vehicles need oil.</li><li>Take more oil wells, and build a second supply centre before the supplies at home run out.</li><li>Scout before you attack, and bring air defence with your tanks.</li><li>With money to spare, give rifle squads rockets, build a research centre for better armour, and send a loaded supply truck with your army.</li></ol><h2>Quick battle</h2><p>${now}Choose <b>Quick</b> under Battle before you start, for a fight of about 15 minutes. It differs from a normal battle in these ways only, for both sides (Proposed):</p><ul><li>You start with <b>${$(DATA.game.quick.money)}</b> of supplies instead of ${$(MONEY.start)}.</li><li>Buildings, units and upgrades take <b>${Math.round(DATA.game.quick.time * 100)}%</b> of the usual time to make.</li><li>Buildings have <b>${Math.round(DATA.game.quick.house * 100)}%</b> of their usual hitpoints.</li><li>The computer player waits <b>${Math.round(DATA.game.quick.attack * 100)}%</b> as long before and between its attacks.</li><li>The battle ends after <b>${mins(DATA.game.quick.limit)}</b> at the latest. Then the side with more left standing wins, counted in the price of its units and buildings.</li></ul><p>More: [[base]], [[money]], [[combat]].</p>`,
   },
   {
     id: 'first-person',
@@ -350,12 +387,14 @@ export const GLOSSARY = [
   ['Guard', 'An order to stay near a place or a unit and fight what comes close', 'watch'],
   ['Hangar', 'Room for one plane at an airfield. Four at most', 'aircraft'],
   ['Heliport', 'Makes helicopters. They land here to rearm', 'aircraft'],
+  ['Field hospital', 'A building that heals soldier squads and replaces their lost men', 'healing'],
   ['Hitpoints', 'How much damage a unit can take. Also called health. A tank has 1,000', 'combat'],
   ['Hold', 'An order to stay put and only fire at what is in range'],
   ['Hull', 'The body of a tank, below the turret'],
   ['Line of sight', 'A clear straight line between two units. Without it neither can shoot', 'sight'],
   ['Loader', 'The soldier who loads a tank gun by hand', 'unit:m1a2-abrams'],
   ['Magazine', 'The rounds ready in a gun before it has to be changed', 'ammunition'],
+  ['Medic', 'A soldier who heals other soldiers who stand near him', 'healing'],
   ['Mobile command post', 'A truck from the war factory that unpacks once into a command centre', 'base'],
   ['Patrol', 'An order to go to and fro between two points', 'watch'],
   ['Pinned', "Soldiers under machine gun fire who can't shoot back", 'suppression'],
@@ -370,7 +409,7 @@ export const GLOSSARY = [
   ['Ready rounds', 'The part of the ammunition that can be fired before something has to be fetched', 'ammunition'],
   ['Rearm', 'To get new ammunition at base', 'ammunition'],
   ['Reload', 'The wait between two shots of one weapon', 'ammunition'],
-  ['Repair', 'Engineers bring a building back to full hitpoints', 'unit:combat-engineer'],
+  ['Repair', 'Engineers bring a building or a vehicle back to full hitpoints', 'unit:combat-engineer'],
   ['Repair by truck', 'A supply truck with a load slowly mends vehicles that stand beside it', 'trucks'],
   ['Research centre', 'A building that sells better armour for your whole side', 'upgrades'],
   ['Rocket', 'Flies straight and drops, like a shell. A missile steers, a rocket does not', 'ammunition'],
@@ -386,6 +425,7 @@ export const GLOSSARY = [
   ['Turret', 'The part of a vehicle that turns with the gun'],
   ['Turret ring', 'The gap between turret and hull. A weak zone'],
   ['Upgrade', 'Something you pay for that makes units or a building better', 'upgrades'],
+  ['Veteran', 'A unit that has destroyed enemies and gained a rank', 'veterans'],
   ['Weak zone', 'A side or part that takes more damage than the rest', 'combat'],
   ['Well', 'See derrick', 'money'],
 ];

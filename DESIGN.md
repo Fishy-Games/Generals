@@ -358,6 +358,8 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 - **Vehicles see wrecks ahead and steer round them,** in `core/game/steer.js`. Before, they drove at them and were pushed aside, up to a metre at once.
 - **Road speed comes and goes over 2 seconds.** Driving along the edge of a road used to switch it on and off twice a second.
 - **Hard attacks less often with more units:** 16 at first instead of 8. With the old waves it ran out of supplies before it could finish.
+- **Hard waits for its whole attack,** up to 9 minutes longer than planned, and then goes with what it has. Before, it sent 4 units after 8 minutes. They were lost, and nobody guarded its trucks. After 22 minutes 20 units are enough, and one fewer each minute down to 8. Before, 8 were enough from minute 22.
+- **Hard trains two anti-tank teams for every rifle squad.** Normal and Easy do the opposite. Between computer players a rifle squad destroys 0.1 to 0.3 of its price, a tank 1 to 3 times its price and an anti-tank team 2 to 5 times.
 
 ## The repair bay and its surface
 
@@ -375,7 +377,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
   - Their movements (`TRADES` in `core/soldier.js`) can be used by any soldier who names them in `dress()`. Other soldiers don't carry them, so nothing about them changed.
   - All three work on the workshop side of the vehicle. The other side would lead them under the crane's load.
   - They touch the vehicle where its side really is: the drawing measures it when the vehicle stops.
-  - **Decided by the owner (2026-12-26): somebody always comes out, however short the repair.** For anything under about 22 seconds one man walks out while the vehicle is still driving in, waits beside the lane, and steps up when it stops. `soon()` tells the drawing about it. Nobody beside the lane is ever in the way, so he may work until the vehicle leaves.
+  - **Decided by the owner (2026-12-26): somebody always comes out, however short the repair.** All three do now (Proposed). For anything under about 24 seconds they walk out while the vehicle is still driving in, wait beside the lane, and step up when it stops. `soon()` tells the drawing about it. Nobody beside the lane is ever in the way, so they may work until the vehicle leaves.
 - **The command centres, barracks and war factories use them too (the owner asked for it, 2026-12-25).** The models are still the ones in code: same size, doors and places to drive. Each material is named in its `unit.js`: brick, cast concrete, roofing felt, sandbag cloth, painted steel. The power plants and supply centres followed on the same day, also asked for by the owner. The heliports, base radars and airfields came last. The hospitals, bunkers, watch towers, machine gun nests, air defence sites, walls and tank traps came after that, so every building either side has now uses them, the research centres included. Only the neutral places are still without.
 - **Brick stays brick in battle.** The lighter copies drop single bricks, which left bare mortar. A building's `bed` names the paint of its mortar and its bricks, and the lighter copies use the second for both.
 - **Edges were checked on all of them:** large visible edges are rounded by 0.4 cm or more, as real steel and concrete are, and corners stay crisp.
@@ -408,6 +410,10 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 - **The two look different on purpose.** The American one has a long gas gun that fires into a target tank, the Russian one a steel sphere for test blasts. The halls beside them have the same plan.
 - **Fence levels are shown but not sold** until engineers can build fences. `waits` in `core/game/research.js` is the switch.
 
+## Textures on units
+
+**Decided by the owner (2026-12-25):** units may have textures too, as buildings do, so that they catch the light nicely. Rule 5 in `AGENTS.md` says how. **Proposed:** the Abrams shows it first, and the others follow when the owner likes it. See [the job](https://github.com/Fishy-Games/Generals/issues/160).
+
 ## Damaged, destroyed and half-built
 
 **Decided by the owner (2026-12-25):** start with two examples, the Abrams and the American war factory. The others wait until the owner likes them.
@@ -415,7 +421,10 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 **Proposed**, everything else here:
 - **They are made from the finished unit.** `wreck.js` beside `unit.js` cuts holes, bends, burns and adds rubble with the tools in `core/wreck.js`. So a change to the unit also reaches its wreck.
 - **Within the limits of the unit itself:** the same number of triangles and meshes. `npm run check` measures them, `npm run export` writes each as its own file.
-- **Not in the battle yet.** Making one takes one to four seconds, so the battle has to prepare them before they are needed, with lighter copies. That comes after the looks are approved.
+- **In the battle** (asked for by the owner, 2026-12-25): below half its health a unit looks damaged, and goes back to new when it is repaired. A destroyed one leaves its wreck. A building going up is a half-built frame that rises out of the ground in the first third of the time, and a destroyed one falls into its ruin. The frame gets its sheets one by one, bay after bay, the walls before the roof. Units without these versions look as they did before. Nothing about strength or fighting changes.
+- **Wrecks stay for a few minutes and then fade away** (**Decided** by the owner, 2026-12-25). It is 3 minutes for every destroyed unit and fallen soldier, and the fading takes 6 seconds. With more than 40 wrecks or 100 fallen soldiers, the oldest go early, so a long battle stays fast. A ruin fades after 30 seconds, because then its ground is free to build on again.
+- **No sudden changes** (asked for by the owner, 2026-12-25). One look dissolves into the next in 0.7 seconds, behind smoke and flying pieces, and a falling building throws up dust. This is done in the game (`core/game/fade.js`, `core/game/debris.js`), not in Blender: a building and its ruin are made of different pieces, so there is nothing to bend from one into the other.
+- **Ready-made copies.** Making a version takes one to four seconds, which would stop the game. So `npm run looks -- <unit-id>` makes the lighter copies once and keeps them beside the unit, for example `damaged.bin`. The battle fetches them when the first of its kind is on the map. Run it again after changing the unit or its `wreck.js`: `npm run check` fails if they are out of date.
 
 ## The first playable battle
 
@@ -423,8 +432,8 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
-- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, a base radar and its drone, an airfield and its planes, a research centre, mobile command posts, supply trucks that follow the army, soldiers in carriers, patrol, circle, guard, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** healing, pinning, upgrades for single units except the rockets of the rifle squads, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
+- **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, medics and a field hospital, machine gun teams that pin soldiers, retreat, a base radar and its drone, an airfield and its planes, a research centre, mobile command posts, supply trucks that follow the army, soldiers in carriers, patrol, circle, guard, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
+- **What is not:** upgrades for single units except the rockets of the rifle squads, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
@@ -459,7 +468,8 @@ In the battle since 2026-12-25. The code is in `core/game/ammo.js` and `core/gam
 - **Proposed:** one pad for each heliport, first come first served. A helicopter on the pad counts as a light vehicle, so tanks can hit it.
 - **Proposed:** a standing vehicle turns its front to what it fights. Otherwise every fight would need the player to turn tanks by hand.
 - **Proposed:** the Javelin and the Kornet both come down on the roof. The real Kornet flies straight. With only the Javelin doing it, Russia's anti-tank team would do less than half the damage from the front. `top` in `data.js` turns it off.
-- **Not yet:** a hit on the tracks stopping a tank, and the half damage for pinned soldiers.
+- **Proposed:** engineers can repair a vehicle where it stands, at the bay's price but in 90 seconds against 40. The code is in `core/game/field.js`, and `tools/field.mjs` tests it.
+- **Decided:** a hit on the tracks stops a tank until it is repaired. It can still shoot. **Decided (25 December 2026):** a tank shell or a missile on the tracks stops the tank 1 time in 3. Every time made Hard unable to finish battles. **Proposed:** machine guns and cannons never throw a track. Engineers put it back in 15 seconds, free. The code is in `core/game/tracks.js`, and `tools/tracks.mjs` tests it.
 
 ## Rockets for rifle squads
 
@@ -477,7 +487,7 @@ In the battle since 2026-12-25. The code is in `core/game/kit.js`, and `tools/ro
 
 ## Planes, passengers and standing orders
 
-In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js` and `duty.js`. `tools/orders.mjs` tests it.
+In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`, `duty.js` and `lift.js`. `tools/orders.mjs` and `tools/lift.mjs` test it.
 
 - **Decided:** soldiers get in and out of vehicles, planes take off from and land at the airfield, and units can patrol between two points, circle an area or guard something.
 - **A plane rolls along lines** laid on the airfield's own plan, `core/base-airfield.js`, so it goes where the paint is. In the air it always moves forward and turns at the rate in `data.js`. It comes home along a circle that touches the line of the runway, which works from any direction.
@@ -486,6 +496,7 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **The airfield takes all of its ground at once,** 99 by 151 m, so an upgrade can never be blocked. Both bases have level ground for it.
 - **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
+- **Proposed:** the Black Hawk and the Mi-8 carry one squad each and have no weapons yet. They land only on flat, open ground. A squad inside one is lost when it is shot down in the air. The computer player doesn't build them yet.
 
 ## Climbing in and out
 
