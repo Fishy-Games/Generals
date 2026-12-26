@@ -9,6 +9,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Piece | Length | Height | What it is |
 |---|---|---|---|
 | `wall_straight` | 4 m | 2.8 m, wire to 3.2 m | Concrete panel with raised diamonds on both faces |
+| `plain_straight` | 4 m | 2.8 m | The same wall before it gets its wire |
+| `strong_straight` | 4 m | 2.8 m, wire to 3.4 m | Thick panel with steel plates outside, props inside and a coil of wire |
+| `earth_straight` | 4 m | 2.7 m | Earth-filled wire baskets, two high |
 | `wall_corner` | 0.6 m each way | 3.3 m | Square concrete pillar |
 | `wall_end` | 1 m | 3.3 m | Pillar with a sloping buttress |
 | `sandbag_straight` | 4 m | 1.1 m | Sandbag line to shoot over |
@@ -24,6 +27,8 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 
 | Rule | Value | State |
 |---|---|---|
+| Grades | Three upgrades at the research centre, each a better fence that you can see | Decided |
+| Which wall | Earth at the start, then `plain_straight`, `wall_straight` and `strong_straight`. A hit does 25%, 45% and 60% less | Proposed |
 | The set | Walls, sandbags and gates | Decided |
 | Purpose | Slow an attack down, never stop it. Matches must not last for hours | Decided |
 | Colour | Olive green and green-grey concrete | Decided |

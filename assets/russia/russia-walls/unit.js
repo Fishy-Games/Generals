@@ -31,13 +31,23 @@ const pillar=(b,z,w,h)=>{b.box(0,(h+D)/2,z,.6,h-D,w,.03,CAST2);b.loft([[-.35,h-.
 function diamonds(b,z0,z1,y0,y1,nz,ny,x,out,mat){const hi=shade(mat,1.16),lo=shade(mat,.74),w=(z1-z0)/nz,h=(y1-y0)/ny,V=(a,c,e)=>new THREE.Vector3(a,c,e);
   for(const s of[-1,1])for(let j=0;j<ny*2-1;j++)for(let i=0;i<nz-(j%2);i++){const z=z0+(i+.5+(j%2)/2)*w,y=y0+(j+1)*h/2,P=[[z-w*.47,y],[z,y-h*.47],[z+w*.47,y],[z,y+h*.47]].map(([a,c])=>V(s*x,c,a)),t=V(s*(x+out),y,z);
     for(let k=0;k<4;k++){const a=P[k],c=P[(k+1)%4],n=c.clone().sub(a).cross(t.clone().sub(a)).normalize(),f=n.x*s<0;if(f)n.negate();b.tri(f?[c,a,t]:[a,c,t],[n,n,n],n.y>0?hi:lo,0)}}}
-const PIECES={
-  wall_straight:[4,b=>{b.box(0,(H+D)/2,0,.12,H-D,3.7,.01,CAST);
+const panel=b=>{b.box(0,(H+D)/2,0,.12,H-D,3.7,.01,CAST);
     b.box(0,H-.08,0,.22,.16,3.7,.018,CAST2);b.box(0,.16,0,.22,.32,3.7,.018,CAST2);
     diamonds(b,-1.83,1.83,.36,H-.20,6,4,.0585,.055,CAST);
     // half a post and half a concrete cup at each end: two pieces side by side make a whole one
     for(const s of[-1,1]){b.box(0,(H+D)/2,s*1.92,.26,H-D+.04,.16,.014,CAST2);b.loft([[-.34,D,s*1.66],[.34,D,s*1.66],[.34,D,s*2],[-.34,D,s*2]],[[-.26,.27,s*1.74],[.26,.27,s*1.74],[.26,.27,s*2],[-.26,.27,s*2]],.016,shade(CAST2,.92))}
-    for(const z of[-1.33,0,1.33])fork(b,z);wires(b,-2,2);for(const z of[-1,1])W.loop(b,0,H,z,.05,PI/2)}],
+    for(const z of[-1,1])W.loop(b,0,H,z,.05,PI/2)};
+const PIECES={
+  wall_straight:[4,b=>{panel(b);for(const z of[-1.33,0,1.33])fork(b,z);wires(b,-2,2)}],
+  // the same wall before it gets its wire
+  plain_straight:[4,panel],
+  // earth-filled wire baskets, two high
+  earth_straight:[4,b=>W.earthWall(b,{h:1.35,cloth:on(shade(MAT.olive,1.25,{r:.95}),CANVAS),fill:shade(K.EARTH,.95),seed:7})],
+  // three times as thick, with steel plates on the outside, props on the inside and a coil of wire over the strands
+  strong_straight:[4,b=>{b.box(0,(H+D)/2,0,.42,H-D,3.72,.02,CAST2);b.box(0,H-.09,0,.54,.18,3.72,.02,CAST);b.box(0,.2,0,.60,.40,3.72,.03,CAST);
+    for(const s of[-1,1])b.box(0,(H+D)/2,s*1.92,.56,H-D+.06,.16,.016,CAST);W.plates(b,{x:.208,y0:.48,y1:2.54,z0:-1.82,z1:1.82,mat:GRN2,edge:shade(GRN2,.88)});
+    for(const z of[-1.3,0,1.3])b.loft([[-.84,D,z-.13],[-.20,D,z-.13],[-.20,D,z+.13],[-.84,D,z+.13]],[[-.30,2.1,z-.13],[-.19,2.1,z-.13],[-.19,2.1,z+.13],[-.30,2.1,z+.13]],.016,CAST);
+    for(const z of[-1.33,0,1.33])fork(b,z);wires(b,-2,2);W.coil(b,-2,2,H+.34,.24,14)}],
   wall_corner:[.6,b=>{pillar(b,0,.6,3.12);for(const[x,z]of[[0,-.3],[-.3,0]])b.box(x,2.2,z,x?.03:.4,.05,x?.4:.03,.004,DARK)}],
   // the pillar stands against the wall at +z. A sloped buttress runs down from it towards the free end
   wall_end:[1,b=>{pillar(b,.2,.6,3.12);b.loft([[-.17,D,-.5],[.17,D,-.5],[.17,D,-.09],[-.17,D,-.09]],[[-.17,.35,-.5],[.17,.35,-.5],[.17,1.75,-.09],[-.17,1.75,-.09]],.02,CAST)}],
@@ -71,8 +81,8 @@ export function build(){
   const geo={},pieces={},count={};for(const n in PIECES){const b=new Builder();PIECES[n][1](b);geo[n]=b.geometry()}
   // put one piece down: x and z of its middle, and how far it is turned
   const put=(n,x,z,r=0)=>{const g=new THREE.Group(),i=count[n]=(count[n]||0)+1;g.name=i>1?`${n}_${i}`:n;g.position.set(x,0,z);g.rotation.y=r;g.add(mk(geo[n],g.name+'_mesh'));root.add(g);pieces[n]??={node:g,length:PIECES[n][0]};return g};
-  put('wall_straight',F,6);put('wall_straight',F,-6,PI);put('wall_corner',F,8.3);put('wall_end',F,-8.5);
-  for(const i of[0,1]){put('wall_straight',F-2.3-i*4,8.3,i?PI/2:-PI/2);put('sandbag_straight',F-2.32-i*4,-8.3,PI/2)}put('wall_end',F-8.8,8.3,PI/2);
+  put('wall_straight',F,6);put('strong_straight',F,-6);put('wall_corner',F,8.3);put('wall_end',F,-8.5);
+  for(const i of[0,1]){put(['plain_straight','earth_straight'][i],F-2.3-i*4,8.3,-PI/2);put('sandbag_straight',F-2.32-i*4,-8.3,PI/2)}put('wall_end',F-8.8,8.3,PI/2);
   const gate=put('gate',F,0),moving=[1,-1].map(s=>{const name=s>0?'gate_right':'gate_left',node=K.hinged(gate,mk(leaf(s),''),name,[HX,0,s*HZ]);return{node,name,axis:[0,1,0],limits:s>0?[0,90]:[-90,0],moves:{doors:[[0,0],[1,s*90]]}}});
   const ink='#c9c5b4';for(const[t,s,seed]of[['1',1,3],['КПП',-1,5]]){const d=decal((g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.9}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)},.74,.36,256,seed);d.position.set(.3115,2.08,s*3.5);d.rotation.y=PI/2;gate.add(d)}
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(F+1.6,0,0);root.add(spawn);
