@@ -48,7 +48,15 @@ const makes = b =>
   b === 'lab'
     ? '[[upgrades|Armour and fence upgrades]]'
     : (T[b].sends ? [T[b].sends] : T[b].makes)
-        .map(k => (k === 'grow' ? 'Its next hangar' : T[k] ? T[k].name[0] + ' / ' + T[k].name[1] : UPGRADES[k].name))
+        .map(k =>
+          k === 'grow'
+            ? 'Its next hangar'
+            : k === 'arm'
+              ? 'Its next weapon'
+              : T[k]
+                ? T[k].name[0] + ' / ' + T[k].name[1]
+                : UPGRADES[k].name,
+        )
         .join('<br>') || 'Nothing';
 export const PAGES = [
   {
