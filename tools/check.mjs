@@ -281,7 +281,7 @@ TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.git
   for(const id in TESTS)ok(!UNITS[id],`${id} is the name of a unit and of a test`);
   ok(fs.readFileSync('tools/check.mjs','utf8').match(/^TESTS[.[]/gm).length===Object.keys(TESTS).length,'tools/check.mjs: a test has the name of another one, or stands below the list');
   for(let n=1;n<9;n++){const all=Array.from({length:n},(_,i)=>share(LIST,`${i+1}/${n}`)).flat();ok(all.length===LIST.length&&LIST.every(x=>all.includes(x)),`${n} shares are not the whole list`)}
-  for(const l of['INDEX: ${{ strategy.job-index }}','TOTAL: ${{ strategy.job-total }}','run: npm run check -- $((INDEX + 1))/$TOTAL','run: npm run export -- all $((INDEX + 1))/$TOTAL'])ok(flow.includes((l.startsWith('run')?'\n      - ':'\n      ')+l+'\n'),`check.yml no longer has: ${l}`);
+  for(const l of['INDEX: ${{ strategy.job-index }}','TOTAL: ${{ strategy.job-total }}','run: npm run check -- $((INDEX + 1))/$TOTAL','run: npm run export -- all $((INDEX + 1))/$TOTAL','run: npm run same'])ok(flow.includes((l.startsWith('run')?'\n      - ':'\n      ')+l+'\n'),`check.yml no longer has: ${l}`);
   console.log(`${er.length?'FAIL':'ok  '} shares: ${Object.keys(UNITS).length} units and ${Object.keys(TESTS).length} tests`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // one name or more: these, here. Otherwise the whole list or a share of it, each in a process of its own
 const LIST=[...Object.keys(TESTS),...Object.keys(UNITS)],asked=process.argv.slice(2);

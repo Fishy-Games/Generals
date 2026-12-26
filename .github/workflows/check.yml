@@ -55,6 +55,21 @@ jobs:
         with:
           name: pictures
           path: pictures
+  # one battle, worked out in Node and in three browsers, has to come out the same to the last figure. People who play
+  # against each other depend on it
+  same:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Firefox and WebKit need libraries that GitHub's computers don't have yet, so --with-deps
+      - run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - run: npm run same
   # 100 units against 100: triangles and draw calls must not get worse. A job of its own, so that it adds nothing to the time of the run
   speed:
     runs-on: ubuntu-latest

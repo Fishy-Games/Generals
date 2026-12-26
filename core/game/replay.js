@@ -16,7 +16,7 @@ const hash = s => {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0).toString(16);
 };
-const mark = m =>
+export const mark = m =>
   hash(
     [...m.units, ...m.walls].map(u => [u.x, u.z, u.turn, u.aim, u.health].join()).join(';') +
       m.sides.map(s => [s.money, s.oil]).join(';'),
