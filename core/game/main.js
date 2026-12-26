@@ -56,7 +56,6 @@ import { unarmed, loadedShare } from './barrage.js';
 import { makeBattery } from './battery.js';
 import { lineOf, next, role, armourLevel } from './research.js';
 import { locked, fittable, unfit } from './kit.js';
-import { makeArmy } from './army.js';
 import { makeEffects } from './effects.js';
 import { makeHud } from './hud.js';
 import { record, watch, load as open, download, numbers } from './replay.js';
@@ -2711,6 +2710,8 @@ async function boot() {
     drawn = net ? skin(net, SIZE, height) : height;
   floor = (x, z) => stand(x, z, drawn);
   const ground = floor;
+  // a tenth of all the code, and the menu doesn't need it
+  const { makeArmy } = await import('./army.js');
   army = makeArmy({ scene: s.scene, low: LOW, ground, say: t => ($('note').textContent = t) });
   fx = makeEffects({ scene: s.scene, low: LOW, ground, overlay: s.overlay });
   army.weld = fx.weld;
