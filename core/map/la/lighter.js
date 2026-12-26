@@ -17,7 +17,7 @@ function ownValues(s){const f=s.fragmentShader,band=f.match(BAND);if(!band)retur
 // whatever else is written into the text, such as a side's camouflage, has to be part of the key
 function mark(m){const T=THREE.ShaderLib.standard,s={uniforms:{},vertexShader:T.vertexShader,fragmentShader:T.fragmentShader};m.onBeforeCompile(s);
   const text=s.vertexShader+s.fragmentShader;let h=0;for(let i=0;i<text.length;i++)h=Math.imul(h,31)+text.charCodeAt(i)|0;return h}
-export function steady(m){if(steadied.has(m)||!m.onBeforeCompile||!m.vertexColors)return m;steadied.add(m);const first=m.onBeforeCompile,key=m.customProgramCacheKey();
+export function steady(m){if(steadied.has(m)||!m.onBeforeCompile||!m.vertexColors)return m;steadied.add(m);if(m.userData.edge)m.userData.edge.value=0;const first=m.onBeforeCompile,key=m.customProgramCacheKey();
   m.onBeforeCompile=(s,r)=>{first.call(m,s,r);if(!s.vertexShader.includes('varying vec4 vA;'))return;ownValues(s);s.vertexShader=s.vertexShader.replace('varying vec4 vA;','varying vec4 vAraw;').replace('vA=aP;','vAraw=aP;');
     s.fragmentShader=s.fragmentShader.replace('varying vec4 vA;','varying vec4 vAraw;\n#define vA clamp(vAraw,vec4(0.),vec4(1.,1.,1.,64.))\n').replaceAll('diffuseColor.rgb=k;','diffuseColor.rgb=clamp(k,0.,1.);')};
   const tag=mark(m);m.customProgramCacheKey=()=>'steady'+key+tag;return m}

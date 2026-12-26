@@ -1,8 +1,8 @@
 // M1A2-class main battle tank. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,ARMOUR,CANVAS,STEEL as STEEL_SHEET} from '../../../core/surface.js';
 import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 
 export const meta={
@@ -17,7 +17,9 @@ export const meta={
   versions:['Damaged','Destroyed'], // made in wreck.js
   known:['Wheels and suspension do not rise and fall over bumps yet','Front hull is plainer than the real vehicle']
 };
-const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,track:TRK,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+// the big plates get the rough armour coat, the canvas its weave and the track bare steel. The other paint finds its sheet by itself
+const TAN=on(PAINT.usa.main,ARMOUR),{dark:TAN2,panel:PANEL}=PAINT.usa,TRK=on(MAT.track,STEEL_SHEET),CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS);
+const {fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const bolts=(b,list,mat=TAN2)=>rawBolts(b,list,mat);
 
 
@@ -146,13 +148,13 @@ function turret(){
     for(const x of[-1.5,-1.92,-2.35])b.bar([x,1.90,zz-(x+1.5)*-.08],[x,2.28,zz-(x+1.5)*-.08],.012,TAN2);
     for(const y of[1.92,2.26])b.bar([-1.5,y,zz],[-1.5,y,1.38],.012,TAN2);
     b.pop()}
-  b.bag(-1.72,2.08,1.49,.38,.34,.20,OLV,2);b.bag(-2.12,2.06,1.45,.36,.30,.19,CAN2,5);
+  b.bag(-1.72,2.08,1.49,.38,.34,.20,BAG,2);b.bag(-2.12,2.06,1.45,.36,.30,.19,CAN2,5);
   for(const x of[-1.68,-1.94,-2.2]){b.box(x,2.09,-1.47,.19,.36,.15,.03,OLV);b.box(x,2.09,-1.55,.03,.30,.012,.004,OLV);b.box(x,2.30,-1.47,.11,.05,.03,.01,OLV)}
   // bustle rack
   for(const y of[1.90,2.10,2.34]){b.tube([[-2.36,y,1.36],[-3.0,y,1.34],[-3.05,y,1.28],[-3.05,y,-1.28],[-3.0,y,-1.34],[-2.36,y,-1.36]],.016,TAN2,7)}
   for(let i=0;i<=10;i++){const z=-1.3+i*.26;b.bar([-3.05,1.90,z],[-3.05,2.34,z],.010,TAN2);b.bar([-2.36,1.90,z],[-3.05,1.90,z],.010,TAN2)}
   for(const z of[-1.35,1.35])for(const x of[-2.6,-2.82])b.bar([x,1.90,z],[x,2.34,z],.010,TAN2);
-  b.bag(-2.70,2.10,.92,.52,.36,.66,OLV,1);b.bag(-2.72,2.08,.28,.50,.32,.58,CANV,3);b.bag(-2.70,2.11,-.38,.50,.38,.62,CAN2,7);b.bag(-2.68,2.36,.05,.42,.22,.80,CANV,9);
+  b.bag(-2.70,2.10,.92,.52,.36,.66,BAG,1);b.bag(-2.72,2.08,.28,.50,.32,.58,CANV,3);b.bag(-2.70,2.11,-.38,.50,.38,.62,CAN2,7);b.bag(-2.68,2.36,.05,.42,.22,.80,CANV,9);
   b.box(-2.72,2.07,-.98,.44,.30,.46,.02,OLV);b.box(-2.72,2.225,-.98,.46,.03,.48,.008,OLV);
   // rolled tarpaulin across the rack
   b.at(-2.86,2.45,-1.1,0,-Math.PI/2,0).lathe([[0,0],[0,.10],[.03,.115],[.32,.112],[.36,.104],[.40,.114],[1.0,.118],[1.04,.105],[1.08,.117],[1.75,.112],[1.79,.103],[1.83,.113],[2.17,.115],[2.2,.10],[2.2,0]],20,CANV).pop();
@@ -207,7 +209,7 @@ function gun(){ // pivot at trunnion; barrel along x
 
 
 export function build(){
-  const mat=vehicleMat(meta);
+  const mat=coatMat(meta);
   const root=new THREE.Group(),mk=g=>{const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m};
   const H=mk(hull()),T=new THREE.Group(),G=new THREE.Group();T.position.set(.05,0,0);T.add(mk(turret()));G.position.set(1.22,1.99,0);const gg=gun();gg.translate(0,1.99,0);const gm=mk(gg);gm.position.y=-1.99;G.add(gm);T.add(G);root.add(H,T);
   const running=new RunningGear(root,mat,ZC),shape=f=>{const b=new Builder();f(b);return b.geometry()},road=shape(b=>wheel(b,0,WY,ZC,WR,1)),loop=trackLoop([[IDLER[0],IDLER[1],.30],SPROCKET,...WX.map(x=>[x,WY,WR])]);
@@ -224,6 +226,6 @@ export function build(){
     const h=new THREE.Group();h.add(m);m.rotation.z=s>0?Math.PI/2:-Math.PI/2;m.geometry=new THREE.PlaneGeometry(.46,.085,1,8);const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=p.getY(i)/.15;p.setXYZ(i,p.getX(i),Math.sin(a)*.1515,Math.cos(a)*.1515)}m.geometry.computeVertexNormals();m.rotation.set(0,s>0?0:Math.PI,0);h.position.set(barrel(2.75),0,0);G.add(h)}
   // anchors: where the first-person camera sits, and where shells leave the barrel (+x is forward)
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.95,3.14,.10);T.add(eye);muzzle.position.set(barrel(4.80),0,0);G.add(muzzle);
-  return{root,turret:T,gun:G,eye,muzzle,running}}
+  return{root,sheets:surfacesReady(),turret:T,gun:G,eye,muzzle,running}}
 // what it looks like after a battle. Loaded only when it is needed
 export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
