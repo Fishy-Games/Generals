@@ -10,7 +10,8 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
     label = [{}, {}],
     many = [{}, {}],
     all = N * N;
-  let fence = null; // the walls players build: walls.js
+  let fence = null, // the walls players build: walls.js
+    woods = null; // the trees: woods.js
   const col = x => Math.max(0, Math.min(N - 1, Math.floor((x + H) / step))),
     at = (x, z) => col(z) * N + col(x),
     X = k => ((k % N) + 0.5) * step - H,
@@ -146,10 +147,13 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
   // is a wall or fence, built or on the map, within r of the way from a to b?
   const fenced = (who, side, ax, az, bx, bz, r) =>
     barred(ax, az, bx, bz, r) || (fence !== null && fence.hit(who, side, ax, az, bx, bz, r));
-  // soldiers walk round barbed wire and vehicles drive round a trench, if it isn't far. cutter: 1 for engineers, who cut the enemy's
-  const snags = (who, side, ax, az, bx, bz, cutter) =>
-    fence !== null && fence.wires > 0 && fence.snags(who, side, ax, az, bx, bz, cutter);
-  function clear(who, ax, az, bx, bz, side = 0, cutter = 0) {
+  // soldiers walk round barbed wire and vehicles drive round a trench, if it isn't far. able: 1 for engineers, who cut the
+  // enemy's, 2 for tanks, which push trees over
+  const snags = (who, side, ax, az, bx, bz, able) =>
+    fence !== null && fence.wires > 0 && fence.snags(who, side, ax, az, bx, bz, able & 1);
+  const trunks = (who, ax, az, bx, bz, able) =>
+    who === 'vehicle' && !(able & 2) && woods !== null && woods.hit(ax, az, bx, bz);
+  function clear(who, ax, az, bx, bz, side = 0, able = 0) {
     const d = hypot(bx - ax, bz - az),
       n = Math.ceil(d / 2.2),
       g = grid[who];
@@ -159,7 +163,11 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
         z = az + (bz - az) * t;
       if (!g[at(x, z)] || (i && i < n && solid(who, x, z))) return false;
     }
-    return !fenced(who, side, ax, az, bx, bz, room[who]) && !snags(who, side, ax, az, bx, bz, cutter);
+    return (
+      !fenced(who, side, ax, az, bx, bz, room[who]) &&
+      !snags(who, side, ax, az, bx, bz, able) &&
+      !trunks(who, ax, az, bx, bz, able)
+    );
   }
   const G = new Float32Array(all),
     F = new Float32Array(all),
@@ -169,7 +177,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
     heap = new Int32Array(all * 4);
   let run = 0,
     looked = 0;
-  function find(who, ax, az, bx, bz, side = 0, cutter = 0) {
+  function find(who, ax, az, bx, bz, side = 0, able = 0) {
     let s = at(ax, az);
     if (!grid[who][s]) s = nearest(who, ax, az, undefined, false, side);
     if (s >= 0 && shutIn(who, side, s)) {
@@ -193,12 +201,17 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
           }
         }
     }
-    const e = nearest(who, bx, bz, s, false, side);
+    let e = nearest(who, bx, bz, s, false, side);
     if (e < 0) return null;
+    // no parking against a tree, if there is room close by
+    if (trunks(who, bx, bz, bx, bz, able)) {
+      const o = nearest(who, bx, bz, s, false, side, k => !woods.hit(X(k), Z(k), X(k), Z(k)), 6);
+      if (o >= 0) e = o;
+    }
     const ex = free(who, bx, bz) && at(bx, bz) === e && !solid(who, bx, bz) ? bx : X(e),
       ez = ex === bx ? bz : Z(e);
     looked = 0;
-    if (clear(who, ax, az, ex, ez, side, cutter) && hypot(ex - ax, ez - az) < 60)
+    if (clear(who, ax, az, ex, ez, side, able) && hypot(ex - ax, ez - az) < 60)
       return gates(who, side, ax, az, [[ex, ez]]);
     const g = grid[who],
       car = who === 'vehicle',
@@ -269,8 +282,11 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
           const q = y * N + x;
           if (!g[q] || shut[q] === run || (a && b && (!g[j * N + x] || !g[y * N + i]))) continue;
           let c = G[k] + (a && b ? 1.414 : 1) * step * (car && road[q] ? 0.7 : 1);
-          if (fence !== null && fence.near[k] + fence.near[q] > 0 && snags(who, side, X(k), Z(k), X(q), Z(q), cutter))
+          if (fence !== null && fence.near[k] + fence.near[q] > 0 && snags(who, side, X(k), Z(k), X(q), Z(q), able))
             c += fence.round;
+          // round a tree if there is a way. Tanks go through, but not for nothing
+          if (car && woods !== null && woods.near[k] + woods.near[q] > 0 && woods.hit(X(k), Z(k), X(q), Z(q)))
+            c += able & 2 ? woods.push : woods.round;
           if ((mark[q] === run && c >= G[q]) || n >= heap.length) continue;
           if (barred(X(k), Z(k), X(q), Z(q), room[who]) || solid(who, (X(k) + X(q)) / 2, (Z(k) + Z(q)) / 2)) continue;
           if (cut(who, side, k, q)) continue;
@@ -293,7 +309,7 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
       let j = i + 1;
       for (let t = Math.min(way.length - 1, i + 14); t > i + 1; t--) {
         const same = !car || !road[at(...way[i])] || way.slice(i, t + 1).every(p => road[at(...p)]);
-        if (same && clear(who, ...way[i], ...way[t], side, cutter)) {
+        if (same && clear(who, ...way[i], ...way[t], side, able)) {
           j = t;
           break;
         }
@@ -345,6 +361,9 @@ export function makeNav({ size, step, open, road, barred, room, solid = () => fa
       }
       const b = nearest(who, bx, bz, undefined, false, side);
       return a >= 0 && b >= 0 && label[side][who][a] === label[side][who][b];
+    },
+    wooded: w => {
+      woods = w;
     },
     fenced: f => {
       fence = f;

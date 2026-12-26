@@ -3,6 +3,7 @@
 // Near plants are full models, further ones simpler models, and the furthest are pictures taken of the model when the map loads.
 // A plant changes version in a quarter-second blend that always runs to its end, so nothing pops and nothing rests half faded. Call group.userData.update(camera) before each frame.
 import * as THREE from 'three';
+import {leaning} from './lean.js';
 import {SUN,SEA,U} from '../world.js';
 import {height,cover,town,spot,PLOTS,CRATERS,LANDMARKS,SIZE} from './land.js';
 
@@ -158,13 +159,14 @@ export async function add(ctx){
   const fill=l=>{const M=new Float32Array(l.length*16),C=new Float32Array(l.length*3);l.forEach((t,i)=>{d.position.set(t.x,t.y,t.z);d.rotation.set(t.rx,t.r,t.rz,'YXZ');d.scale.set(t.s,t.h,t.s);d.updateMatrix();d.matrix.toArray(M,i*16);C.set(t.c,i*3)});return{M,C,n:l.length}};
   const make=(geo,mats,n,cast,receive=true)=>{const o=hush(new THREE.InstancedMesh(geo,mats[0],Math.max(1,n)));o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,n)*3),3);o.customDepthMaterial=mats[1];o.castShadow=cast;o.receiveShadow=receive;o.frustumCulled=false;o.matrixAutoUpdate=false;o.count=0;group.add(o);return o};
   // distances where each version takes over. They stretch with the zoom of the lens
-  const k=low?.78:1,near=[],span=(a,b)=>new THREE.Vector2(a,b);
+  const k=low?.78:1,near=[],kinds={},span=(a,b)=>new THREE.Vector2(a,b);
   const steps={olive:[34,125],acacia:[36,125],pine:[36,125],cypress:[30,115],bare:[34,125],snag:[230],mastic:[27,92],greywillow:[25,85],broom:[21,75],weed0:[11,85],weed1:[11,80],weed2:[10,75],weed3:[11,85],log1:[150],log2:[150],stickA:[48],stickB:[45],stump:[120]};
   const pics=['olive','acacia','pine','cypress','bare','mastic','greywillow','broom'];
-  for(const n in steps){const D=steps[n].map(x=>x*k),data=fill(L[n]);D.forEach((to,lod)=>{const from=lod?D[lod-1]:0,parts=models[`${n}_${lod}`]||models[`${n}_0`];const meshes=parts.map(p=>{const kind=p.mat==='wood'||p.mat==='debris'?'solid':'leaf',mats=plantMat(kind,p.tex,span(from,to),SW[p.mat],uT,low,n==='cypress'?.22:.4),o=make(p.geo,mats,data.n,!(low&&/^(weed|stick)/.test(n)));o.name=`${n} ${lod}`;o.userData.tris=p.tris;return o});near.push({data,meshes,from,to})})}
+  for(const n in steps){const D=steps[n].map(x=>x*k),data=fill(L[n]);if(pics.includes(n))kinds[n]={data,meshes:[],plants:L[n]};D.forEach((to,lod)=>{const from=lod?D[lod-1]:0,parts=models[`${n}_${lod}`]||models[`${n}_0`];const meshes=parts.map(p=>{const kind=p.mat==='wood'||p.mat==='debris'?'solid':'leaf',mats=plantMat(kind,p.tex,span(from,to),SW[p.mat],uT,low,n==='cypress'?.22:.4),o=make(p.geo,mats,data.n,!(low&&/^(weed|stick)/.test(n)));o.name=`${n} ${lod}`;o.userData.tris=p.tris;return o});kinds[n]?.meshes.push(...meshes);near.push({data,meshes,from,to})})}
   // far pictures
   const ph=photograph(renderer,pics.map(n=>{const b=new THREE.Box3();for(const p of models[n+'_0'])b.union(p.geo.boundingBox);return{parts:models[n+'_0'],box:b}}),low);
-  {const all=[],ks=[];pics.forEach((n,i)=>L[n].forEach(t=>{all.push(t);ks.push(i)}));const g=new THREE.PlaneGeometry(2,2);g.setAttribute('aK',new THREE.InstancedBufferAttribute(new Float32Array(ks),1));const f=fill(all),last=pics.map(n=>steps[n][1]*k),o=make(g,farMat(ph,last,uT),all.length,true,false);o.name='far trees';o.instanceMatrix.array.set(f.M);o.instanceColor.array.set(f.C);o.count=all.length;o.userData.tris=2}
+  let lean;{const all=[],ks=[],first={};pics.forEach((n,i)=>{first[n]=all.length;L[n].forEach(t=>{all.push(t);ks.push(i)})});const g=new THREE.PlaneGeometry(2,2);g.setAttribute('aK',new THREE.InstancedBufferAttribute(new Float32Array(ks),1));const f=fill(all),last=pics.map(n=>steps[n][1]*k),o=make(g,farMat(ph,last,uT),all.length,true,false);o.name='far trees';o.instanceMatrix.array.set(f.M);o.instanceColor.array.set(f.C);o.count=all.length;o.userData.tris=2;lean=leaning(kinds,o.instanceMatrix.array,first,o)}
+  Object.assign(group.userData,{fell:lean.fell,press:lean.press,skirt:lean.skirt,sway:lean.sway});
 
   // grass is laid out square by square, the first time the camera comes near a square
   let mown=[];const CELL=12,cells=new Map(),G=low?[9,34]:[15,58],per=low?110:330,cap=[low?1100:4400,low?6400:34000],gm=[];
@@ -195,6 +197,6 @@ export async function add(ctx){
     for(let a=0;a<2;a++)for(let l=0;l<2;l++){const o=gm[a][l];o.count=cnt[a][l];o.visible=o.count>0;mark(o)}
     stats.triangles=stats.drawCalls=0;for(const o of group.children)if(o.visible&&o.count){stats.triangles+=o.count*o.userData.tris;stats.drawCalls++}};
   // clears the ground where a building goes up. inside(x,z) says which ground; nothing puts it all back
-  const cut=[];group.userData.mow=inside=>{const all=[...near.map(g=>g.data.M),...group.children.filter(o=>o.name.startsWith('far ')).map(o=>o.instanceMatrix.array)];if(!inside){for(const[M,i]of cut.splice(0))M[i]+=5000;mown=[]}else{mown.push(inside);for(const M of all)for(let i=12;i<M.length;i+=16)if(M[i+1]>-999&&inside(M[i],M[i+2])){M[i+1]-=5000;cut.push([M,i+1])}}
+  const cut=[];group.userData.mow=inside=>{const all=[...near.map(g=>g.data.M),...group.children.filter(o=>o.name.startsWith('far ')).map(o=>o.instanceMatrix.array)];if(!inside){for(const[M,i]of cut.splice(0).reverse())M[i]+=5000;lean.rise();mown=[]}else{mown.push(inside);for(const M of all)for(let i=12;i<M.length;i+=16)if(M[i+1]>-999&&inside(M[i],M[i+2])){M[i+1]-=5000;cut.push([M,i+1])}}
     cells.clear();for(const o of group.children)if(o.name.startsWith('far '))o.instanceMatrix.needsUpdate=true;first=true;began=-1e9};
   const c=new THREE.PerspectiveCamera(34);c.position.set(0,90,60);c.updateMatrixWorld();group.userData.update(c);first=true;group.userData.counts=Object.fromEntries(Object.entries(L).map(([n,l])=>[n,l.length]));return group}

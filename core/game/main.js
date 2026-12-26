@@ -441,6 +441,7 @@ function parade() {
   think = null;
   fighting = false;
   unmown.clear();
+  unfelled.clear();
   side = set.side;
   army.bind(match);
   fx.clear();
@@ -489,6 +490,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   unmown.clear();
+  unfelled.clear();
   laying = null;
   place.hidden = true;
   tip = '';
@@ -540,6 +542,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   );
   if (!back) return;
   for (const u of back.placed) mow(u);
+  match.woods.down.forEach((d, t) => d && unfelled.set(t, t * 2.4));
   Object.assign(t, back.view?.eye);
   groups.push(...(back.view?.groups || []));
   // "Play again" and a bug report mean this kind of battle
@@ -1542,6 +1545,20 @@ function mow(u) {
       Math.abs((x - u.x) * c - (z - u.z) * q) < l / 2 + 3 && Math.abs((x - u.x) * q + (z - u.z) * c) < w / 2 + 3,
   );
 }
+// a tree is pushed over. Nobody learns from a falling tree where the enemy drives: one that fell out of sight lies there
+// when the player next comes by
+const unfelled = new Map(); // tree: which way it fell
+function timber(tree, turn, now) {
+  const [x, z] = match.woods.list[tree];
+  if (stage.map.parts.plants?.userData.fell?.(x, z, turn, now) && !now)
+    fx.dust(x + Math.cos(turn) * 3, z - Math.sin(turn) * 3, LOW ? 4 : 10, 1.2);
+}
+const beside = tree => {
+  const [x, z] = match.woods.list[tree];
+  return match.units.some(
+    u => u.side === side && alive(u) && Math.hypot(u.x - x, u.z - z) < Math.min(spec(u).sight, 200),
+  );
+};
 const unmown = new Set(); // the enemy's buildings that have not been seen yet
 function news(e) {
   const u = match.byId.get(e.id),
@@ -1601,6 +1618,9 @@ function news(e) {
     if (own || shows(match, u, side)) {
       fx.dust(u.x, u.z, LOW ? 6 : 14, 1.5);
     }
+  } else if (e.kind === 'tree') {
+    if (own || shows(match, u, side)) timber(e.tree, e.turn);
+    else unfelled.set(e.tree, e.turn);
   } else if (e.kind === 'crash') {
     // between people a crash that can't be seen is not shown
     if (!line || own || visible(match, u, side)) fx.explode(army.middle(u, A).clone(), 1.5);
@@ -2431,6 +2451,8 @@ function frame(dt) {
   }
   const live = mode === 'play' || mode === 'over';
   if (count % 8 === 0) for (const u of unmown) if (sighted(match, u, side)) (unmown.delete(u), mow(u));
+  if (count % 30 === 0 && unfelled.size)
+    for (const [t, turn] of unfelled) if (beside(t)) (unfelled.delete(t), timber(t, turn, true));
   if (count % 8 === 0)
     stage.map.parts.sites?.userData.show(
       match.sites.map(s => ({ left: 1, flag: mode === 'menu' ? s.side : s.flag[side] })),
@@ -2455,7 +2477,8 @@ function frame(dt) {
     );
     const walls = wallView(match, fighting ? side : set.side, laying && live ? laying.pieces : null, dt, stage.camera);
     // a phone redraws shadows on every third frame only, so a move is remembered until then
-    stale ||= moved || walls;
+    const falling = stage.map.parts.plants?.userData.sway?.(dt);
+    stale ||= moved || walls || falling;
     if (stale && (!LOW || count % 3 === 0)) {
       stage.redraw();
       stale = false;
@@ -2565,6 +2588,7 @@ async function boot() {
   fx = makeEffects({ scene: s.scene, low: LOW, ground, overlay: s.overlay });
   army.weld = fx.weld;
   army.turned = fx.turned;
+  army.plants = s.map.parts.plants?.userData;
   hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
   wallView = makeWallView({ scene: s.scene, low: LOW, ground });
   stage = s;

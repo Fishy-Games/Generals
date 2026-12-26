@@ -1,6 +1,7 @@
 // How a vehicle steers round wrecks and other things left lying about: it sees them ahead and bends its way past,
 // instead of driving into them. No drawing here.
 import { wrap, facing } from './match.js';
+import { spec } from './rules.js';
 import { sin, cos, asin, hypot } from '../exact.js';
 const { abs, floor, min, PI } = Math,
   ROOM = 2.35; // half a vehicle, and a little air
@@ -24,7 +25,8 @@ const first = (near, way, reach) => {
 };
 // want: the direction it would like. far: metres to where it is going. Returns the direction to steer
 export function round(m, u, want, far) {
-  const reach = min(far, 9 + u.speed * 1.3),
+  const T = spec(u),
+    reach = min(far, 9 + u.speed * 1.3),
     near = [],
     ci = floor(u.x / 16),
     cj = floor(u.z / 16);
@@ -36,6 +38,10 @@ export function round(m, u, want, far) {
           d = hypot(dx, dz);
         if (d < reach + 4) near.push({ dx, dz, d, R: o.r + ROOM });
       }
+  // trees too, except for a tank
+  if (!T.fells)
+    for (const [x, z] of m.woods?.around(u.x, u.z, reach + 4) || [])
+      near.push({ dx: x - u.x, dz: z - u.z, d: hypot(x - u.x, z - u.z), R: ROOM - 0.4 });
   if (!near.length || !first(near, want, reach)) {
     u.pass = 0;
     return want;
@@ -53,7 +59,7 @@ export function round(m, u, want, far) {
     const k =
       off +
       (u.pass === s ? -0.35 : 0) +
-      (m.nav.clear('vehicle', u.x, u.z, u.x + cos(way) * L, u.z - sin(way) * L, u.side) ? 0 : 2);
+      (m.nav.clear('vehicle', u.x, u.z, u.x + cos(way) * L, u.z - sin(way) * L, u.side, T.fells ? 2 : 0) ? 0 : 2);
     if (k < cost) {
       cost = k;
       pick = way;

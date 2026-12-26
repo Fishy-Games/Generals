@@ -40,6 +40,7 @@ export const TYPES = {
     ids: ['m1a2-abrams', 't-90m'],
     role: 'Tank',
     tracked: true,
+    fells: true, // pushes trees over
     sign: 'armour',
     move: 'vehicle',
     radius: 3.6,

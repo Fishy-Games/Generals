@@ -19,8 +19,9 @@ import {
 } from '../map/river/land.js';
 import { barred, WRECKS, SIZES } from '../map/river/dress.js';
 import { ROOM } from '../map/river/paths.js';
-import { STEP, N, vehicle, soldier, road, trees } from '../map/river/grid.js';
+import { STEP, N, vehicle, soldier, road, trees, trunks } from '../map/river/grid.js';
 import { makeNav, unpack } from './nav.js';
+import { makeWoods, planted } from './woods.js';
 import { makeMatch } from './match.js';
 import { START } from './rules.js';
 import { sin, cos, hypot } from '../exact.js';
@@ -124,8 +125,11 @@ export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } =
               : obstacles.some(o => hypot(o.x - x, o.z - z) < o.r + 2)
                 ? 'A wreck is in the way'
                 : '';
+  const woods = makeWoods(planted(trunks, SIZE), SIZE, STEP);
+  nav.wooded(woods);
   return makeMatch({
     forces: army,
+    woods,
     sites: SITES,
     money,
     oil,
