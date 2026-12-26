@@ -84,6 +84,10 @@ export function spawn(m, f) {
       target: 0,
       seen: [-99, -99],
       eyes: [-99, -99], // when a side last saw it with its own eyes. seen says when it was last on that side's map
+      // for one that is slow to show on radar (mapped): when a side's present contact with it began, and when somebody
+      // last had it within his own sight, not only on radar
+      first: [-99, -99],
+      eyed: [-99, -99],
       hurt: -99,
       shot: -99,
       by: 0,
@@ -324,7 +328,9 @@ export function sightline(m, from, b) {
   }
   return true;
 }
-export const sees = (m, t, side) => {
+export const sees = (m, t, side, radar) => {
+  if (!(m.t - t.seen[side] < REVEAL)) t.first[side] = m.t; // it had been lost, so it is picked up anew
+  if (!radar) t.eyed[side] = m.t;
   t.eyes[side] = m.t;
   t.seen[side] = max(t.seen[side], m.t);
 };
@@ -353,7 +359,8 @@ function look(m) {
     const u = (spec(h).garrison && crew(m, h)) || h, // a manned building sees with the eyes of the soldiers inside
       T = spec(u);
     for (const t of m.units) {
-      if (t.side === u.side || !out(t) || t.eyes[u.side] >= m.t) continue;
+      // one that is slow to show on radar is looked at again after a radar has it: somebody's own eyes count for more
+      if (t.side === u.side || !out(t) || (spec(t).radarDelay ? t.eyed : t.eyes)[u.side] >= m.t) continue;
       const d = gapTo(u, t);
       // the radar of a building stops without power, and a tower without power sees half as far
       const radar = T.radar && spec(t).move === 'air' && !(T.house && m.sides[u.side].low),
@@ -363,11 +370,19 @@ function look(m) {
         (d < 25 || T.spy || sightline(m, u, t)) &&
         !unseen(m, u, t, d)
       )
-        sees(m, t, u.side);
+        sees(m, t, u.side, d >= T.sight * (u.reach || 1) * dim);
     }
   }
 }
+// Whether a side's units can go for it. Three things hang on this: what may be shot at (this), what is on the small map
+// and known to the computer player (mapped), and what is drawn (shows). They differ only for a unit with radarDelay
 export const visible = (m, t, side) => t.side === side || (!t.in && m.t - t.seen[side] < REVEAL);
+// on a side's small map, and known to its computer player. A unit with radarDelay only that long after it is picked up,
+// and again each time it has been lost (Decided: 5 seconds. Proposed: again each time)
+export const mapped = (m, t, side) =>
+  visible(m, t, side) && (t.side === side || !spec(t).radarDelay || m.t - t.first[side] + 1e-6 >= spec(t).radarDelay);
+// drawn for a side: at once when somebody has it within his own sight, and on radar only when it is mapped
+export const shows = (m, t, side) => visible(m, t, side) && (mapped(m, t, side) || m.t - t.eyed[side] < REVEAL);
 
 // it can be fired at: it is on the map, and somebody on this side sees a building at this moment. A piece of wall is
 // left out, because units have to shoot their way through one

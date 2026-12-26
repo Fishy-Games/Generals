@@ -7,6 +7,7 @@ import { apply, draft } from './numbers.js';
 import { ranked } from './veterans.js';
 import { FIGHTER, HALL, BAY } from '../base-airfield.js';
 import { quicken } from './quick.js';
+import { WAYS } from '../ways.js';
 import { hypot } from '../exact.js';
 const house = (name, id, sign, size) => ({
   name: [name, name],
@@ -103,8 +104,30 @@ export const TYPES = {
       [0, -5],
       [0, -5],
     ],
+    // open ground it needs, each way from its middle, for each side (lift.js). The Mi-8's rotor is the wider one
+    clear: [9, 11],
     good: 'Flying a squad over the river',
     weak: 'Air defence, jets and anything that hits it while it is down',
+  },
+  // the fast insertion helicopters: smaller and quicker than a transport, and slow to show on radar (radarDelay in their
+  // numbers). lift.js lands them too. Soldiers use both sides at once (army.js). bench: they sit outside, the Ka-226T's inside
+  light: {
+    name: ['MH-6M Little Bird', 'Ka-226T'],
+    ids: ['mh-6-little-bird', 'ka-226t'],
+    role: 'Insertion helicopter',
+    sign: 'heli',
+    move: 'air',
+    helicopter: true,
+    radius: 7,
+    // the squad gathers behind it, and goes to both sides from there
+    stand: [
+      [-6, 0],
+      [-6, 0],
+    ],
+    clear: [7, 7],
+    doorTime: 0.5,
+    good: 'Getting a squad somewhere before the enemy knows',
+    weak: 'Anything that can shoot at it. One or two missiles bring it down',
   },
   squad: {
     name: ['Army Rangers', 'Motor Riflemen'],
@@ -276,7 +299,7 @@ export const TYPES = {
     ...house('Heliport', 'heliport', 'heliport', [44, 40]),
     role: 'Makes helicopters',
     needs: ['power'],
-    makes: ['heli', 'lift'],
+    makes: ['heli', 'lift', 'light'],
     door: [
       [2, -2.5],
       [2, -2.5],
@@ -536,6 +559,7 @@ export function retune(changes = CHANGES, quick = QUICK) {
       const n = D.units[T.ids[side]],
         S = (SPECS[side][k] ||= {});
       Object.assign(S, T, n, { weapons: (n.weapons || []).filter(w => w.on) }, T.part && n[T.part]);
+      S.bench = WAYS[T.ids[side]]?.kind === 'bench';
     }
   // The hangars of an airfield are units of their own (hangars.js). Nobody builds or draws one by itself. So they are
   // found by name, but stay out of every list of kinds

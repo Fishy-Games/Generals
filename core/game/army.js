@@ -16,7 +16,8 @@ import { PadCrew, LEAD, CRAFT, kit as padKit } from '../crew-heliport.js';
 import { landing } from './ammo.js';
 import { ready as readyIn, soon, guest } from './repair.js';
 import { STATES, TOP, HALL, hangarZ } from '../base-airfield.js';
-import { EACH, WALK } from './cabin.js';
+import { EACH, WALK, passing } from './cabin.js';
+import { WAYS, sideOf } from '../ways.js';
 import { at } from './base.js';
 import { on as onField, based } from './planes.js';
 import { TYPES, SPECS, REARM, spec } from './rules.js';
@@ -59,6 +60,7 @@ export const KINDS = [
   'heliport',
   'heli',
   'lift',
+  'light',
   'repair',
   'hospital',
   'radar',
@@ -83,6 +85,7 @@ export const MOST = {
   scout: [9000, 2600],
   heli: [14000, 3600],
   lift: [14000, 3600],
+  light: [12000, 3200],
   squad: [4200, 700],
   rocket: [4200, 700],
   medic: [4200, 700],
@@ -207,6 +210,27 @@ const DOORWAY = [
     ],
   },
 ];
+// the same for the light helicopters: both sides at once, from behind, straight up onto the bench or in at the side door.
+// The places come from ways.js. For each seat, in the order they fill: the side it is on, the way to it on that side, the
+// seat under his feet and the way he looks
+const HOP = {};
+for (const id of ['mh-6-little-bird', 'ka-226t']) {
+  const w = WAYS[id];
+  HOP[id] = (w.order?.[6] || w.seats.map((_, i) => i)).map(n => {
+    const [x, z, top, look] = w.seats[n],
+      s = sideOf(w, n),
+      from = [-4.5, 0, s * 2.4];
+    return {
+      s,
+      look,
+      seat: [x, top - 0.4, z],
+      way:
+        w.kind === 'bench'
+          ? [from, [x, 0, s * 1.65]]
+          : [from, [w.x, 0, s * (w.edge + 0.9)], [w.x, w.floor, s * (w.edge - 0.15)]],
+    };
+  });
+}
 // hinges that are drawn turning, for each kind of unit, by the lever that moves them. Everything else stays as it is built
 const LEVERS = {
   carrier: ['doors'],
@@ -222,6 +246,7 @@ const DOOR = {
   shut: { door: 'shut', when: u => !(u.open > 0) },
   open: { door: 'open', when: u => u.open > 0 },
 };
+const DOORED = ['lift', 'light'];
 // a vehicle in pieces that turn on their own: [{parts, pivot, axis, speed}]. Everything is kept in the unit's own space
 export function pieces(u, type) {
   const nodes = [];
@@ -250,8 +275,8 @@ export function pieces(u, type) {
       speed: r.speed,
       wide: r.diameter,
     });
-  // a transport's side doors are built open. shut: how far forward they slide to close
-  if (type === 'lift') for (const n of u.doors) nodes.push({ node: n, share: 0.03, shut: -n.position.x });
+  // a helicopter's side doors are built open. shut: how far forward they slide to close. The Little Bird has none
+  if (DOORED.includes(type)) for (const n of u.doors || []) nodes.push({ node: n, share: 0.03, shut: -n.position.x });
   u.root.updateMatrixWorld(true);
   const inv = u.root.matrixWorld.clone().invert(),
     out = []; // what comes and goes: a truck's load, and doors, which are drawn shut or open
@@ -1278,22 +1303,31 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       b = side * V.half[1] * (by ? 1.08 : 0.97); // in the open it has to be clear of the skirts to be seen
     api.weld?.(q.X + a * c + b * t, q.y + 0.75 + (n % 4) * 0.16, q.Z - a * t + b * c, side * t, side * c, dt);
   }
-  // one soldier on his way in or out, k from 0 on the ground to 1 on his seat, on the vehicle's own plan. Returns
-  // [place, way he looks, what he does]
-  function walkIn(v, i, k) {
-    const { way, seats } = (v.type === 'lift' ? DOORWAY : CABIN)[v.side],
-      s = seats[i % 6],
-      P = [...way, [s[0], s[1], s[2] * 0.55]],
-      L = P.slice(1).map((p, n) => Math.hypot(p[0] - P[n][0], p[1] - P[n][1], p[2] - P[n][2])),
-      all = L.reduce((a, b) => a + b);
-    if (k >= 1) return [s.slice(0, 3), s[3], 'sit'];
-    let d = k * all,
+  // k of the way along the points P, from 0 to 1: [place, way he looks]
+  function onWay(P, k) {
+    const L = P.slice(1).map((p, n) => Math.hypot(p[0] - P[n][0], p[1] - P[n][1], p[2] - P[n][2]));
+    let d = k * L.reduce((a, b) => a + b),
       n = 0;
     while (n < L.length - 1 && d > L[n]) d -= L[n++];
     const t = Math.min(1, d / L[n]),
       p = P[n].map((v, q) => v + (P[n + 1][q] - v) * t);
+    return [p, facing(P[n + 1][0] - P[n][0], P[n + 1][2] - P[n][2])];
+  }
+  // one soldier on his way in or out, k from 0 on the ground to 1 on his seat, on the vehicle's own plan. Returns
+  // [place, way he looks, what he does]
+  function walkIn(v, i, k) {
+    const { way, seats } = (v.type === 'lift' ? DOORWAY : CABIN)[v.side],
+      s = seats[i % 6];
+    if (k >= 1) return [s.slice(0, 3), s[3], 'sit'];
+    const [p, turn] = onWay([...way, [s[0], s[1], s[2] * 0.55]], k);
     const outside = p[0] < -4.4 || p[2] < -1.6; // behind a ramp, or beside a helicopter
-    return [p, facing(P[n + 1][0] - P[n][0], P[n + 1][2] - P[n][2]), outside ? 'walk' : 'climb', d];
+    return [p, turn, outside ? 'walk' : 'climb'];
+  }
+  // the same on a light helicopter, for seat h of HOP
+  function hopIn(h, k) {
+    if (k >= 1) return [h.seat, h.look, 'sit'];
+    const [p, turn] = onWay([...h.way, h.seat], k);
+    return [p, turn, p[1] > 0.02 ? 'climb' : 'walk'];
   }
 
   const buys = (s, what) =>
@@ -1498,7 +1532,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             }
             continue;
           }
-          if (!L?.shown || (u.in && !(v.door > 0))) {
+          // those on a helicopter's benches are outside, so they are drawn in flight too
+          if (!L?.shown || (u.in && !spec(v).bench && !(v.door > 0))) {
             l.men.forEach(k => {
               k.x = x;
               k.z = z;
@@ -1510,14 +1545,20 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
               ? v.riders.slice(0, v.riders.indexOf(u.id)).reduce((a, id) => a + spec(match.byId.get(id)).men, 0)
               : v.riders.reduce((a, id) => a + spec(match.byId.get(id)).men, 0);
           moving = true;
+          const hops = HOP[spec(v).ids[v.side]],
+            whole = b && hops && passing(u, v, b.out);
           for (let i = 0; i < n; i++) {
-            const q = b ? Math.max(0, Math.min(1, (b.t + part * 0.1 - (b.out ? i : i) * EACH) / WALK)) : 1,
-              k = b?.out ? 1 - q : q;
-            if (b?.out && q >= 1) {
-            } // out already: he waits behind the ramp
-            const [p, way, does] = walkIn(v, seat + i, k);
+            const h = hops?.[(seat + i) % 6],
+              // on a light helicopter both sides go at once, the men of each side close behind one another
+              rank = h ? hops.slice(seat, seat + i).filter(o => o.s === h.s).length : i,
+              since = b ? b.t + part * 0.1 - rank * (h ? whole * 0.15 : EACH) : 0,
+              q = b ? Math.max(0, Math.min(1, since / (h ? whole * 0.7 : WALK))) : 1,
+              k = b?.out ? 1 - q : q; // out already: he waits where he started
+            const [p, way, does] = h ? hopIn(h, k) : walkIn(v, seat + i, k);
             pos.set(...p);
-            if (k <= 0) {
+            if (h) {
+              if (k <= 0) pos.x -= rank * 0.9;
+            } else if (k <= 0) {
               // they wait in a file behind the ramp, or out from the side door
               const side = i % 2 ? 0.7 : -0.7;
               if (v.type === 'lift') {
@@ -1545,7 +1586,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             m.z = pos.z;
             m.turn = face;
             m.go = 0;
-            A.makeRotationY(face).setPosition(pos.x, y, pos.z);
+            // one who sits on a bench leans with the helicopter
+            if (h && does === 'sit')
+              A.makeRotationY(way)
+                .setPosition(...p)
+                .premultiply(L.m);
+            else A.makeRotationY(face).setPosition(pos.x, y, pos.z);
             const [set, from] = manOf(K, u, i);
             put(set[from + pose][lod], A, MARK);
           }
@@ -1739,8 +1785,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         if (T.buggy) buggy.pose(f, u, l, match, ground, dt);
         else if (f.running?.wheels) roll(f.running, l.run, l.run);
         for (const r of f.rotors || []) r.node.rotation[r.axis] = (r.rest || 0) + l.spin * r.speed * 0.35;
-        if (u.type === 'lift')
-          for (const d of f.doors) d.position.x = (d.userData.open ??= d.position.x) * (u.door || 0);
+        if (DOORED.includes(u.type))
+          for (const d of f.doors || []) d.position.x = (d.userData.open ??= d.position.x) * (u.door || 0);
         for (const r of T.spy ? f.radars : []) r.node.rotation[r.axis] = l.spin * r.speed * 2.4;
         for (const p of K.pieces) if (p.blur) put([p.blur], l.m, MARK);
         continue;

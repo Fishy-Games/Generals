@@ -1,17 +1,17 @@
-// Transport helicopters: coming down for a squad or to set one down, and taking off again. Only numbers, no drawing.
+// Helicopters with seats, the transports and the light ones: coming down for a squad or to set one down, and taking off
+// again. Only numbers, no drawing.
 // match.js runs it. The doors and the squad are cabin.js's, the same as for the carriers: this file only decides when
 // the helicopter is on the ground, and where. It climbs again by itself (ammo.js)
 // u.spot: {x, z, job, seen}: where it is coming down, for which job, and whether it has looked again from above
 import { spec, DT } from './rules.js';
 import { alive, give } from './match.js';
 import { edge } from './base.js';
-import { doors, riders, DOOR } from './cabin.js';
+import { doors, riders, doorTime } from './cabin.js';
 import { CLIMB } from './ammo.js';
 import { LOW } from './zones.js';
 import { sin, cos, hypot } from '../exact.js';
 const { max, min, ceil, PI } = Math;
 // all Proposed
-const ROOM = [9, 11]; // metres of open ground each side of its middle. The Mi-8's rotor is the wider one
 const RISE = 1.2; // metres the ground may rise and fall under it
 const NEAR = 60; // how far from the place it looks for ground, in metres
 const NONE = 'No flat, open ground to land near there';
@@ -32,7 +32,7 @@ function alone(m, u, x, z, r) {
   });
 }
 function fits(m, u, x, z) {
-  const r = ROOM[u.side];
+  const r = spec(u).clear[u.side]; // metres of open ground each side of its middle
   if (!m.open(x, z, r)) return false; // the map itself: river.js
   let low = m.height(x, z),
     high = low;
@@ -75,7 +75,7 @@ function wanted(m, u) {
     return { job: `${o.x} ${o.z}`, x: o.x, z: o.z, from: 0 };
   }
   const s = m.units.find(q => boarding(q, u) && !q.pinned);
-  return s ? { job: 'pickup', x: s.x, z: s.z, from: ROOM[u.side] } : null;
+  return s ? { job: 'pickup', x: s.x, z: s.z, from: spec(u).clear[u.side] } : null;
 }
 function refuse(m, u) {
   m.events.push({ kind: 'no', side: u.side, why: NONE });
@@ -120,7 +120,7 @@ export function lift(m, u) {
   const d = far(u, p);
   if (d > 5) {
     if (u.door > 0) {
-      u.door = max(0, u.door - DT / DOOR); // shut before it takes off
+      u.door = max(0, u.door - DT / doorTime(u)); // shut before it takes off
       return true;
     }
     if (down) m.events.push({ kind: 'took-off', id: u.id });

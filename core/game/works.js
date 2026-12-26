@@ -2,7 +2,7 @@
 // gun nest's gun needs a gunner, and the watch tower sees further. Getting in and out is cabin.js. Only numbers, no
 // drawing. match.js runs it
 import { spec, DT, MOST } from './rules.js';
-import { alive, out, visible, wrap, facing, fire, choose, sightline, wreck, men, sees, spawn } from './match.js';
+import { alive, out, mapped, shows, wrap, facing, fire, choose, sightline, wreck, men, sees, spawn } from './match.js';
 import { at, count } from './base.js';
 import { doors, riders } from './cabin.js';
 import { supply } from './ammo.js';
@@ -42,13 +42,17 @@ export function staff(m, v) {
   m.events.push({ kind: 'aboard', id: u.id, in: v.id });
 }
 // whether side sees a unit, to draw it
-export const drawn = (m, u, side) => visible(m, (u.in && u.post) || u, side);
+// soldiers at a post in a building are drawn with the building, and those on a helicopter's benches with the helicopter
+export const drawn = (m, u, side) => {
+  const v = u.in && m.byId.get(u.in);
+  return shows(m, (u.in && u.post) || (v && spec(v).bench && v) || u, side);
+};
 // a tower calls out when an enemy comes into its sight, then is quiet for 20 seconds
 function warn(m, v) {
   const u = crew(m, v) || v,
     far = spec(u).sight * (u.reach || 1) * (m.sides[v.side].low ? 0.5 : 1),
     near = m.units.filter(
-      t => t.side !== v.side && out(t) && !spec(t).house && away(v, t) < far && visible(m, t, v.side),
+      t => t.side !== v.side && out(t) && !spec(t).house && away(v, t) < far && mapped(m, t, v.side),
     ),
     fresh = near.find(t => !v.near?.has(t.id));
   v.near = new Set(near.map(t => t.id));

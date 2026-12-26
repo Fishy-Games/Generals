@@ -2,7 +2,27 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Little Bird.
 
-**Status:** waiting for the project owner's approval. In the viewer the rotors turn and you can look round from the pilot's seat. A squad gets on and off. It doesn't fly yet.
+**Status:** waiting for the project owner's approval. In the battle it flies a squad. In the viewer the rotors turn and you can look round from the pilot's seat. A squad gets on and off.
+
+## In the battle now
+
+The heliport makes it, and it carries soldiers. The numbers are in `core/game/data.js`.
+
+| Rule | Value | State |
+|---|---|---|
+| Price and time | $400 and 400 oil, 20 seconds. A transport costs $600 and 600 oil | Proposed |
+| Health, speed, height | 250, 40 m/s, 30 m. A transport has 500, 33 m/s, 34 m | Proposed |
+| Seats | 6: one rifle squad, or two engineer squads or other teams of 3 | Decided |
+| Getting in and out | It lands, the squad gets on in 5 seconds and off in 3, both sides at once. Two squads go one after the other | Proposed |
+| Ground it lands on | Flat and open for 7 m each way. It looks up to 60 m around the place | Proposed |
+| Soldiers aboard | They sit outside on the benches, so whoever sees the helicopter sees them. Only the helicopter can be shot at | Proposed |
+| Shot down in the air | Everyone aboard is lost | Proposed |
+| Destroyed on the ground | The soldiers climb off badly hurt, as from a carrier | Proposed |
+| Weapons | None | Proposed |
+| Radar | The enemy's small map, his radar vehicles and his computer player have it 5 seconds after first picking it up | Decided |
+| Seen by eye | Units with a clear line to it, and with it in range, shoot at it straight away | Decided |
+| Air defence on radar only | With a clear line and in missile range it fires at once, though the helicopter is not yet shown | Proposed |
+| Out of sight again | Once the enemy has lost it, the next time takes 5 seconds again | Proposed |
 
 ## Unit
 
@@ -21,7 +41,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Weapons | None. The soldiers on the benches don't shoot from it | Proposed |
 | Speed | 40, the fastest helicopter. The Apache has 36 | Proposed |
 | Health | 250, against 500 for the Black Hawk. Soldiers aboard are out in the open, but are only hurt when it goes down | Proposed |
-| Price | $700, against $1,200 for the Black Hawk | Proposed |
+| Price | $400 and 400 oil, against $600 and 600 oil for the Black Hawk | Proposed |
 | First-person view | From the right-hand pilot's seat (works in the viewer) | Proposed |
 | Mouse | Looks round; the helicopter keeps its heading (works in the viewer) | Proposed |
 | W and S | Fly forward and back | Proposed |
@@ -35,7 +55,7 @@ It carries no ammunition, so it never has to land to rearm.
 
 ## Getting in and out
 
-The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle it waits for flying ([#58](https://github.com/Fishy-Games/Generals/issues/58)).
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle the squad walks and climbs a shorter way, without these movements yet.
 
 | What | How |
 |---|---|
@@ -58,5 +78,5 @@ Show the rotors slower than their real speed, or they flicker on a screen. The v
 
 ## Still to do
 
-- Soldiers riding along in the battle
+- These climbing movements in the battle
 - Blades that lift and flex as the rotor speeds up

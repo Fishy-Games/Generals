@@ -550,6 +550,10 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **Doors, ramps and landing gear** are drawn from the hinges the models already have, so any new model with hinges works the same way.
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
 - **Proposed:** the Black Hawk and the Mi-8 carry one squad each and have no weapons yet. They land only on flat, open ground. A squad inside one is lost when it is shot down in the air. The computer player doesn't build them yet.
+- **Decided by the owner (2026-12-25):** the Little Bird and the Ka-226T are fast insertion helicopters for one rifle squad or two engineer squads. The enemy's small map and radar vehicles show them only 5 seconds after first picking them up, and units with a clear line and in range can shoot at them straight away.
+- **So what is shot at and what is shown are two things** (`core/game/match.js`). `visible` is what units may go for, and it is the same for every unit. `mapped` is the small map and the computer player, 5 seconds late for these two. `shows` is what is drawn: at once within somebody's own sight, and on radar alone when it is mapped.
+- **Proposed:** so air defence with a clear line and in missile range fires at once, also at one it only has on radar. Lost and picked up again, the 5 seconds start over.
+- **Proposed:** they cost $400 and 400 oil, against $600 and 600 oil for a transport. The first numbers, $700 and no oil, were set against a transport that cost more. The computer player doesn't build them yet.
 
 ## Crews that get out
 
@@ -570,7 +574,8 @@ In the unit viewer since 2026-12-26, for the four helicopters that carry soldier
 - **Decided by the owner (2026-12-26):** the Ka-226T loads and unloads as fast as the Little Bird, so it uses both its doors.
 - **Two kinds so far:** a side door, and a bench outside. The ramps of the Bradley and the BMP-3 keep their own way in the battle, `core/game/cabin.js`.
 - **`npm run check` tests every seat, in and out:** feet that stand don't slide, hands and feet reach, heads stay under the roof, and he ends up on his seat.
-- **Not yet:** the battle, where the helicopters don't fly yet. And the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
+- **In the battle** the helicopters have shorter walks of their own (`core/game/army.js`), on the places in `core/ways.js`. The climbing movements are not used there yet.
+- **Not yet:** the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
 
 ## Bodies that move like bodies
 
