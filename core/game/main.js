@@ -1468,7 +1468,7 @@ function news(e) {
     cardKey = '';
   } else if (e.kind === 'escaped' && own) {
     hud.ping(u.x, u.z);
-    tell(`${rankName(u)} got out of the lost ${spec(match.byId.get(e.from)).name[side]}. Get him to another one`);
+    tell(`${rankName(u)} got out alive. Put him in another ${spec(u).takes === 'air' ? 'aircraft' : 'vehicle'}`);
   } else if (e.kind === 'crewed' && own) {
     tell(`${rankName(u)} in command: ${spec(u).name[side]}`);
     if (chosen.delete(e.from)) chosen.add(u.id);

@@ -525,6 +525,16 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **The computer player** builds an airfield, keeps jets over its base and drives squads to the front in its carriers.
 - **Proposed:** the Black Hawk and the Mi-8 carry one squad each and have no weapons yet. They land only on flat, open ground. A squad inside one is lost when it is shot down in the air. The computer player doesn't build them yet.
 
+## Crews that get out
+
+Decided: a ranked driver or pilot can survive the loss of his vehicle, run back and take over another unit, which then gets his bonus. Everything else is proposed.
+
+- **Who:** a crew with at least rank 1. The chance is 50%, and 5% more with each rank above it. The match's own seeded dice decide, so both players and a replay see the same.
+- **The man:** one soldier with a pistol and 100 hitpoints. He takes the place of the lost vehicle among the 100 units, so nobody goes over the limit.
+- **Taking over:** crewmen take vehicles, pilots take aircraft. Aircraft change pilots on the ground, at an airfield or a heliport. The higher of the two ranks counts, and the hitpoints stay the same share.
+- **The computer player** sends him home, and into something there whose crew has a lower rank.
+- **Missing:** a rifleman is drawn for him, and a pilot appears on the ground without a parachute.
+
 ## Climbing in and out
 
 In the unit viewer since 2026-12-26, for the four helicopters that carry soldiers. The owner asked for it. How it looks, and the times, are Proposed.
