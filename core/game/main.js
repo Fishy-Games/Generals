@@ -24,7 +24,7 @@ import {
 } from './rules.js';
 import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
-import { PLACE, draft, price } from './numbers.js';
+import { PLACE, draft, latin, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { siteWords } from './airsite.js';
@@ -453,6 +453,8 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   eyed = null;
   cardKey = '';
   groups.length = 0;
+  shape = 'free';
+  mood = null;
   ended = 0;
   lag = 0;
   haste = 1;
@@ -1720,14 +1722,14 @@ const arm = m => {
   for (const b of all('#orders [aria-pressed]')) b.setAttribute('aria-pressed', String(b.dataset.o === mouse.mode));
 };
 let lastTap = 0,
-  lastType = '';
+  lastId = 0;
 function pick(x, y, add) {
   const u = whole(hud.at(x, y, side)),
     now = performance.now();
   if (!u) {
     return false;
   }
-  if (now - lastTap < 380 && lastType === u.type && spec(u).move) {
+  if (now - lastTap < 380 && lastId === u.id && spec(u).move) {
     chosen = new Set(
       hud
         .inside({ x0: 0, y0: 0, x1: innerWidth, y1: innerHeight }, side)
@@ -1738,7 +1740,7 @@ function pick(x, y, add) {
     return true;
   }
   lastTap = now;
-  lastType = u.type;
+  lastId = u.id;
   if (add) {
     if (chosen.has(u.id)) chosen.delete(u.id);
     else chosen.add(u.id);
@@ -1751,6 +1753,8 @@ const STANCE = {
   hold: 'they fire at what comes in range, and stay where they are',
   quiet: "they don't fire until you tell them to attack",
 };
+// the stance asked for last. An order takes a moment to come back, so a second press counts on from here
+let mood = null;
 const command = {
   build() {
     const all = match.units.filter(u => u.side === side && alive(u) && u.type === 'engineer' && !u.in),
@@ -1817,7 +1821,10 @@ const command = {
       .filter(stands);
     if (!us.length) return;
     const all = Object.keys(STANCES),
-      to = all[(all.indexOf(stanceOf(us[0])) + 1) % all.length];
+      now = performance.now(),
+      was = mood?.id === us[0].id && now - mood.at < 2000 ? mood.to : stanceOf(us[0]),
+      to = all[(all.indexOf(was) + 1) % all.length];
+    mood = { id: us[0].id, to, at: now };
     order(match, side, { kind: 'stance', ids: us.map(u => u.id), stance: to });
     tell(`${STANCES[to]}: ${STANCE[to]}`);
   },
@@ -1867,6 +1874,13 @@ function aimAt(x, y) {
     Math.round(facing(p[0] - laying.x, p[1] - laying.z) / (Math.PI / 12)) * (Math.PI / 12) +
     (TYPES[laying.type].looks || 0);
   check();
+}
+// the key that was pressed, as the list of keys names it
+function keyOf(e) {
+  // on a French keyboard the row of numbers gives signs. A sign the player chose for something himself stays that sign
+  const n = !e.shiftKey && /^Digit(\d)$/.exec(e.code)?.[1];
+  if (n && e.key.length === 1 && (e.ctrlKey || !Object.values(keysOnly()).includes(e.key))) return n;
+  return latin(e);
 }
 function hands(cv) {
   const P = new Map();
@@ -2110,6 +2124,7 @@ function hands(cv) {
   for (const n of ['pointerup', 'pointercancel']) mini.addEventListener(n, () => (held = false));
   addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (e.repeat) return;
       if (!$('sheet').hidden) {
         sheet();
         return;
@@ -2124,26 +2139,34 @@ function hands(cv) {
     }
     if (!$('sheet').hidden) return;
     if (!running() || e.altKey || e.metaKey) return;
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const k = keyOf(e);
     if (/^[1-9]$/.test(k)) {
       e.preventDefault();
+      if (e.repeat) return;
       if (e.ctrlKey) {
-        groups[k] = mine();
-        tell(`Group ${k} saved`);
+        const ids = mine();
+        if (ids.length) groups[k] = ids;
+        tell(ids.length ? `Group ${k} saved` : 'Select the units for the group first', !ids.length);
       } else if (groups[k]) {
-        const us = groups[k].filter(i => alive(match.byId.get(i)));
-        if (us.length && us.length === chosen.size && us.every(i => chosen.has(i))) {
-          const u = match.byId.get(us[0]);
-          T().x = u.x;
-          T().z = u.z;
+        const all = groups[k].map(i => match.byId.get(i)).filter(alive),
+          us = all.filter(u => !u.in || spec(u).plane); // the others ride in something, or stand in a bunker
+        if (!us.length) {
+          tell(all.length ? `Group ${k} is inside something` : `Nobody is left of group ${k}`, true);
+          return;
         }
-        chosen = new Set(us);
+        if (us.length === chosen.size && us.every(u => chosen.has(u.id))) {
+          T().x = us[0].x;
+          T().z = us[0].z;
+        }
+        chosen = new Set(us.map(u => u.id));
       }
       return;
     }
     if (e.ctrlKey) return;
-    const is = a => k === KEY(a) && k;
-    if ([' ', 'Tab'].includes(k) || (/^F\d/.test(k) && (is('wiki') || is('tuning')))) e.preventDefault();
+    // a key that is held down repeats. Only the camera goes on with it
+    const at = a => k === KEY(a) && k,
+      is = a => !e.repeat && at(a);
+    if ([' ', 'Tab'].includes(k) || (/^F\d/.test(k) && (at('wiki') || at('tuning')))) e.preventDefault();
     if (is('army')) command.all();
     else if (is('build')) command.build();
     else if (is('turn') && laying) turnIt();
@@ -2160,12 +2183,12 @@ function hands(cv) {
     else if (is('stance')) command.stance();
     else if (is('wiki')) sheet('wiki', about());
     else if (is('tuning')) sheet('tune', about());
-    else if (is('zoomIn') || (KEY('zoomIn') === '+' && k === '=')) T().zoom = Math.min(0.8, T().zoom + 0.05);
-    else if (is('zoomOut')) T().zoom = Math.max(0.12, T().zoom - 0.05);
+    else if (at('zoomIn') || (KEY('zoomIn') === '+' && k === '=')) T().zoom = Math.min(0.8, T().zoom + 0.05);
+    else if (at('zoomOut')) T().zoom = Math.max(0.12, T().zoom - 0.05);
     else keys.add(k);
   });
   addEventListener('keyup', e => {
-    keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    keys.delete(keyOf(e));
     if (e.key !== 'Shift') return;
     // Attack stays on while Shift is held. After that a plain click would throw the waiting orders away
     if (mouse.mode === 'advance' && shifted) arm('advance');

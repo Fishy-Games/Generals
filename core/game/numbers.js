@@ -190,6 +190,24 @@ export const KEYS = {
   plane: 'Planes',
   drone: 'Drones',
 };
+// The key that was pressed, as KEYS and data.js name it. A Russian keyboard gives a letter that is not Latin: then the
+// place of the key counts, as on an English one
+const SIGNS = {
+  Backquote: '`',
+  BracketLeft: '[',
+  BracketRight: ']',
+  Semicolon: ';',
+  Quote: "'",
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+};
+export const latin = e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (!/^[\p{L}\p{M}]$/u.test(k) || /\p{Script=Latin}/u.test(k)) return k;
+  return /^Key([A-Z])$/.exec(e.code)?.[1].toLowerCase() ?? SIGNS[e.code] ?? k;
+};
+
 // what something costs, in words: supplies in dollars, and oil
 export const price = T =>
   [T.cost || !T.oil ? '$' + (T.cost || 0).toLocaleString('en') : '', T.oil ? T.oil.toLocaleString('en') + ' oil' : '']
