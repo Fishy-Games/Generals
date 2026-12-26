@@ -4,14 +4,35 @@ import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { makeHouse, LIMITS } from './room.js';
+import { makeBox, LIMITS as BOX } from './stats.js';
 
 const SITE = 'https://fishy-games.github.io', // where the game is played from
   HOME = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/,
   BEHIND = 8e6; // bytes a slow line may leave unread before it is cut
 
 export function serve({ port = 8787, local = false, railway = false } = {}) {
-  const house = makeHouse({ now: () => performance.now() });
+  const house = makeHouse({ now: () => performance.now() }),
+    box = makeBox();
+  // the pages send their battle records here, and GitHub collects them (stats.js)
+  function stats(req, res) {
+    const from = req.headers.origin || '';
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      return res.end(box.all());
+    }
+    if (req.method !== 'POST') return res.writeHead(404).end();
+    if (from !== SITE && !(local && HOME.test(from))) return res.writeHead(403).end();
+    let text = '';
+    req.setEncoding('utf8');
+    req.on('data', part => {
+      text += part;
+      if (text.length > BOX.body) req.destroy();
+    });
+    req.on('error', () => {});
+    req.on('end', () => res.writeHead(box.put(text, address(req)), { 'access-control-allow-origin': from }).end());
+  }
   const server = http.createServer((req, res) => {
+    if (req.url === '/stats') return stats(req, res);
     if (req.method !== 'GET' || req.url !== '/health') return res.writeHead(404).end();
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify(house.count()));

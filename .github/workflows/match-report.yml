@@ -1,0 +1,48 @@
+# Every hour: collects the battles the game has sent to the team's server, keeps them on the branch match-data and
+# writes the issue "Match report". Also by hand: Actions, Match report, Run workflow.
+# It needs no password of its own: GitHub's token for the run writes that branch and the issue
+name: Match report
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: match-report
+jobs:
+  report:
+    # copies of the project don't run it, and only main writes
+    if: github.repository == 'Fishy-Games/Generals' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # nothing is installed: only this project's own code runs in a job that can write
+      - name: Open the branch with the battles
+        run: |
+          if git ls-remote --exit-code origin refs/heads/match-data > /dev/null; then
+            git fetch -q --depth=1 origin match-data && git worktree add -q data FETCH_HEAD
+          else
+            git worktree add -q --detach data && git -C data checkout -q --orphan match-data && git -C data rm -rqf .
+          fi
+      - run: node tools/match-report.mjs collect data/battles
+      - name: Keep the new ones and write the report
+        run: |
+          test -d data/battles || exit 0
+          git -C data add -A
+          if ! git -C data diff --cached --quiet; then
+            git -C data -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Battles collected'
+            git -C data push -q origin HEAD:refs/heads/match-data
+          fi
+          ls data/battles/*.json > /dev/null 2>&1 || exit 0
+          node tools/match-report.mjs report data/battles > report.md
+          node tools/match-report.mjs post report.md
+        env:
+          GH_TOKEN: ${{ github.token }}

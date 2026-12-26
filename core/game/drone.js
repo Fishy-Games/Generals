@@ -3,6 +3,7 @@
 import { spec, SPECS, SPY, DT } from './rules.js';
 import { alive, spawn, wrap, facing } from './match.js';
 import { owns } from './base.js';
+import { bought } from './telemetry.js';
 import { price } from './numbers.js';
 import { sin, cos, hypot } from '../exact.js';
 const { PI, min, max, abs, sign } = Math,
@@ -70,6 +71,7 @@ export function hearDrone(m, o) {
   S.money -= T.cost;
   S.oil -= T.oil || 0;
   const u = spawn(m, { side: o.side, type: 'drone', x, z, turn: facing(o.x - x, o.z - z) });
+  bought(m, u);
   u.speed = T.speed;
   u.order = { kind: 'spy', left: SPY.over, there: false };
   go(u, o.x, o.z);

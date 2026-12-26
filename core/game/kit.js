@@ -4,6 +4,7 @@
 // When a carrier dies, somebody else picks his launcher up. So as long as enough men are left, none is lost
 import { spec, UPGRADES, DT } from './rules.js';
 import { men, alive } from './match.js';
+import { got } from './telemetry.js';
 export const locked = (u, w) => !!w.needs && !u.bought?.has(w.needs);
 export const carriers = (u, w) => Math.min(w.by || 1, men(u));
 // all that this unit has room for, and how much of that is ready to fire at once
@@ -48,6 +49,7 @@ export function hearEquip(m, o) {
       continue;
     }
     m.sides[u.side].money -= UPGRADES[what].each;
+    got(m, u.side, what);
     u.fitting = { what, left: UPGRADES[what].fit };
   }
   if (no) m.events.push({ kind: 'no', side: o.side, why: no });
