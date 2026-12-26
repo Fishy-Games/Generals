@@ -15,7 +15,8 @@ import { spill } from './works.js';
 import { open, burst } from './buggy.js';
 import { lame } from './tracks.js';
 import { strike, cover } from './walls.js';
-const { hypot, cos, sin, min, max, floor, PI } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { min, max, floor, PI } = Math;
 const RAISE = { shell: 5, rocket: 5, burst: 4.5, bullet: 4, charge: 20, grenade: 17 }; // the most a barrel is raised, in degrees
 const CHASE = 1.35; // a missile fired within its range has this many times the range in it, to follow a target that moves off
 const FALL = 9.8;
@@ -33,7 +34,7 @@ export const harm = (u, w, t) => {
 // ever. Proposed
 const chip = w => (w.kind !== 'bullet' && w.damage.house) || (w.damage.foot ? 2 : 0);
 export const guided = w => w.kind === 'missile';
-export const pull = w => (w.velocity ** 2 * sin((2 * (RAISE[w.kind] || 5) * PI) / 180)) / w.range;
+export const pull = w => (w.velocity * w.velocity * sin((2 * (RAISE[w.kind] || 5) * PI) / 180)) / w.range;
 // metres from a unit to what it shoots at: the near side of a building. Soldiers in a building, and its gun, also measure
 // from its near wall (u.post: the building they are in), so whatever can shoot at them can be shot back at
 export const away = (u, t) => {

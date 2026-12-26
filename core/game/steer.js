@@ -1,7 +1,8 @@
 // How a vehicle steers round wrecks and other things left lying about: it sees them ahead and bends its way past,
 // instead of driving into them. No drawing here.
 import { wrap, facing } from './match.js';
-const { cos, sin, hypot, asin, abs, floor, min, PI } = Math,
+import { sin, cos, asin, hypot } from '../exact.js';
+const { abs, floor, min, PI } = Math,
   ROOM = 2.35; // half a vehicle, and a little air
 // the first round thing in the way, going in direction `way` from the unit, no further than `reach`
 const first = (near, way, reach) => {

@@ -15,7 +15,8 @@ import { cover } from './airsite.js';
 import { holds } from './sniper.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { makeScouting } from './scouting.js';
-const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+import { sin, cos, atan2, hypot } from '../exact.js';
+const far = (a, b) => hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
   const L = LEVELS[level],
     S = m.sides[side],
@@ -49,19 +50,19 @@ export function makeEnemy(m, side, level = 'normal') {
     for (let r = least; r < least + (type === 'airfield' ? 150 : 95); r += 9)
       for (let i = 0; i < 20; i++) {
         const a = (i / 20) * Math.PI * 2,
-          x = to.x + Math.cos(a) * r,
-          z = to.z + Math.sin(a) * r,
+          x = to.x + cos(a) * r,
+          z = to.z + sin(a) * r,
           turn =
             type === 'airfield'
               ? spot.turn + ((i % 4) * Math.PI) / 2
               : spot.turn +
                 (type === 'supply'
-                  ? (Math.round((Math.atan2(-(to.z - z), to.x - x) - spot.turn) / (Math.PI / 4)) * Math.PI) / 4
+                  ? (Math.round((atan2(-(to.z - z), to.x - x) - spot.turn) / (Math.PI / 4)) * Math.PI) / 4
                   : 0);
         const [fx, fz] = at({ x, z, turn }, 22, 0),
           score =
             r +
-            Math.hypot(fx - to.x, fz - to.z) * 0.3 +
+            hypot(fx - to.x, fz - to.z) * 0.3 +
             (type === 'supply'
               ? far({ x, z }, spot) * 0.25
               : type === 'centre'

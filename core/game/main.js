@@ -387,7 +387,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   place.hidden = true;
   tip = '';
   // in a battle between people nobody is played by the computer
-  think = net || file?.both ? null : makeEnemy(match, 1 - side, level);
+  think = net || file?.format === 2 ? null : makeEnemy(match, 1 - side, level);
   fighting = true;
   army.bind(match);
   dry = warned = held = praised = lockTold = -99;
@@ -497,7 +497,7 @@ for (const b of all('[data-save]'))
     try {
       const when = new Date().toISOString().slice(0, 16).replace(/\W/g, '-');
       download(await tape.save(), `generals-battle-${when}.json`);
-      note.textContent = 'Saved with your downloads. Watch it in this browser: others may not play it.';
+      note.textContent = 'Saved with your downloads. To see it again, choose "Watch a battle".';
     } catch (e) {
       note.textContent = e.message;
     }

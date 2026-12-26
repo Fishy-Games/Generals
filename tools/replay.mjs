@@ -1,6 +1,6 @@
 // Plays a saved battle without drawing it, and tests that it comes out the same.
 //   node tools/replay.mjs <a saved battle>
-// A battle saved in a browser can go out of step here: a browser and Node can round sin, atan2 and others differently.
+// A battle saved in a browser plays back the same here: the rules use the same sums everywhere (core/exact.js).
 import fs from 'fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
@@ -13,10 +13,11 @@ import * as replay from '../core/game/replay.js';
 const { record, watch, load, parts } = replay;
 
 // the whole battle as words: two battles with the same words are the same battle. Left out: the notes that the computer
-// player writes on its own units. The one that stands in for a person here leaves them too, and a person doesn't
-const state = m =>
+// player writes on its own units. One that stands in for a person here leaves them too, and a person doesn't. hands: the
+// sides where one stands in
+const state = (m, hands = [0]) =>
   JSON.stringify([m.t, m.units, m.sides, m.sites, m.flying, m.over], function (k, v) {
-    if (this.side === 0 && (k === 'goTo' || k === 'taxi' || k === 'fled')) return undefined;
+    if (hands.includes(this.side) && (k === 'goTo' || k === 'taxi' || k === 'fled')) return undefined;
     return v instanceof Set ? [...v] : v;
   });
 // every order that main.js can send, shaped as it sends it. The file check has to take each one back
@@ -57,6 +58,7 @@ const SENT = [
   { kind: 'circle', ids: [2], x: 1, z: 2, r: 60 },
   { kind: 'spy', x: 1, z: 2 },
   { kind: 'wall', type: 'gate', a: [1.5, 2], b: [3, -4], turn: 1.57, ids: [2] },
+  { kind: 'resign' },
 ];
 // the kinds of order named in main.js, so that a new one can't be left out of the list above
 const named = () =>
@@ -83,7 +85,8 @@ const loaded = () =>
 export function play(f, seen) {
   retune(undefined, f.quick);
   const m = riverMatch({ seed: f.seed }),
-    think = makeEnemy(m, 1 - f.side, f.level),
+    // a battle between people has no computer player
+    think = f.format === 2 ? () => {} : makeEnemy(m, 1 - f.side, f.level),
     tape = watch(m, f);
   let why;
   // a battle that was won runs on in watch() for the end screen, so the number of steps in the file ends it here
@@ -260,12 +263,64 @@ export async function test() {
   if (opened) ok(state(play(opened).m) === state(fast), 'a Quick battle does not play back the same');
   retune(undefined, false);
 
+  await between(ok, no, bad);
+
   tape.spoil('Test tools were used');
   await tape.save().then(
     () => ok(false, 'a battle with test tools in it was saved'),
     e => ok(/Test tools/.test(e.message), e.message),
   );
   return er;
+}
+
+// a battle between people: the orders of both sides are saved, and no computer player plays it back. Two computer players
+// stand in for the people. Their orders are in m.inbox before each step, as orders from the server are
+async function between(ok, no, bad) {
+  const m = riverMatch({ seed: 'two' }),
+    send = () => {};
+  m.tape = send;
+  const tape = record(m, { seed: 'two', side: 1, both: true });
+  ok(m.tape === send, 'keeping the orders of both sides takes over the way they are sent');
+  delete m.tape;
+  const hands = [makeEnemy(m, 0, 'hard'), makeEnemy(m, 1, 'hard')],
+    turn = () => {
+      tape.step();
+      step(m);
+      m.events.length = 0;
+    };
+  while (m.tick < 5000) {
+    hands.forEach(think => think());
+    turn();
+  }
+  // then one of them gives up, and the battle runs on for a moment
+  order(m, 0, { kind: 'resign' });
+  turn();
+  ok(m.over?.winner === 1 && m.over.left, 'the side that gave up has not lost');
+  const then = state(m, [0, 1]);
+  // once somebody has won, giving up changes nothing
+  order(m, 1, { kind: 'resign' });
+  turn();
+  ok(m.over?.winner === 1, 'a battle that was won can still be given up by the winner');
+  const file = JSON.parse(await tape.save());
+  ok(file.format === 2 && !('level' in file) && file.side === 1, 'a battle between people is not saved as one');
+  for (const side of [0, 1]) ok(file.orders.filter(e => e[1] === side).length > 10, `no orders of side ${side} saved`);
+  const r = play(await load(new Blob([JSON.stringify(file)])));
+  ok(/ends here/.test(r.why), `a battle between people stopped early: ${r.why}`);
+  ok(r.m.tick === 5001 && state(r.m, [0, 1]) === then, 'a battle between people did not play back the same');
+
+  const w = riverMatch({ seed: 'two' });
+  watch(w, file);
+  for (const side of [0, 1]) order(w, side, { kind: 'resign' });
+  ok(!w.inbox.length, 'an order was taken while a battle between people was being watched');
+
+  const first = file.orders[0];
+  for (const [what, orders] of [
+    ['no side', [[1, { kind: 'stop' }]]],
+    ['a third side in an order', [[1, 2, { kind: 'stop' }]]],
+    ['one thing too many', [[...first, 0]]],
+  ])
+    await no(what, { ...file, orders }, bad);
+  await no('a side in the orders of a battle against the computer', { orders: [[1, 0, { kind: 'stop' }]] }, bad);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
