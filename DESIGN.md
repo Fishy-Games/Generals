@@ -514,7 +514,7 @@ In the battle since 2026-12-25. The code is in `core/game/planes.js`, `cabin.js`
 - **Decided by the owner (2026-12-25):** the Little Bird and the Ka-226T are fast insertion helicopters for one rifle squad or two engineer squads. The enemy's small map and radar vehicles show them only 5 seconds after first picking them up, and units with a clear line and in range can shoot at them straight away.
 - **So what is shot at and what is shown are two things** (`core/game/match.js`). `visible` is what units may go for, and it is the same for every unit. `mapped` is the small map and the computer player, 5 seconds late for these two. `shows` is what is drawn: at once within somebody's own sight, and on radar alone when it is mapped.
 - **Proposed:** so air defence with a clear line and in missile range fires at once, also at one it only has on radar. Lost and picked up again, the 5 seconds start over.
-- **Proposed:** they cost $400 and 400 oil, against $600 and 600 oil for a transport. The first numbers, $700 and no oil, were set against a transport that cost more.
+- **Proposed:** they cost $400 and 400 oil, against $600 and 600 oil for a transport. The first numbers, $700 and no oil, were set against a transport that cost more. The computer player doesn't build them yet.
 
 ## Climbing in and out
 
@@ -526,7 +526,7 @@ In the unit viewer since 2026-12-26, for the four helicopters that carry soldier
 - **Two kinds so far:** a side door, and a bench outside. The ramps of the Bradley and the BMP-3 keep their own way in the battle, `core/game/cabin.js`.
 - **`npm run check` tests every seat, in and out:** feet that stand don't slide, hands and feet reach, heads stay under the roof, and he ends up on his seat.
 - **In the battle** the helicopters have shorter walks of their own (`core/game/army.js`), on the places in `core/ways.js`. The climbing movements are not used there yet.
-- **Not yet:** And the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
+- **Not yet:** the buggies, trucks, tank hatches and jet ladders. The trucks' and the Humvee's cab doors are drawn shut and have to open first.
 
 ## Bodies that move like bodies
 

@@ -15,6 +15,7 @@ The heliport makes it, and it carries soldiers. The numbers are in `core/game/da
 | Seats | 6: one rifle squad, or two engineer squads or other teams of 3 | Decided |
 | Getting in and out | It lands, the squad gets on in 5 seconds and off in 3, both sides at once. Two squads go one after the other | Proposed |
 | Ground it lands on | Flat and open for 7 m each way. It looks up to 60 m around the place | Proposed |
+| As fast as the Little Bird | The same times, through both doors | Decided |
 | Soldiers aboard | They sit in the cabin | Proposed |
 | Shot down in the air | Everyone aboard is lost | Proposed |
 | Destroyed on the ground | The soldiers climb off badly hurt, as from a carrier | Proposed |
