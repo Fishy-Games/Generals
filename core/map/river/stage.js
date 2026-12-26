@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import {daylight,fineShadows} from '../light.js'; // before anything that reads where the sun is
 import {makeNight} from './night.js';
-import {makeVision} from './vision.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
@@ -40,8 +39,9 @@ export async function makeStage({cv,LOW,only,say=()=>{},step=()=>{}}){
     r.setClearAlpha(c);lay.material.uniforms.a.value=read.texture;r.setRenderTarget(write);lay.render(r)};comp.addPass(over)}
   // the scene these belong in, or null when they go in the main one. Its userData.bend is the scene of the hot air
   const overlay=()=>{if(!over)return null;over.enabled=true;puffs=new THREE.Scene();puffs.userData.bend=new THREE.Scene();puffs.userData.bend.visible=false;return puffs};
-  // night vision and thermal sights (vision.js)
-  const vision=makeVision(S,C,()=>deep);comp.addPass(vision.pass);
+  // night vision and thermal sights (vision.js). Fetched when first used, so that the menu doesn't carry them
+  let eyes=null,coming=null,want='';const slot=comp.passes.length,vision={get mode(){return want},get ready(){return coming},spots:list=>eyes?.spots(list),
+    set(name){want=name;if(eyes)return eyes.set(name);if(name)coming||=import('./vision.js').then(m=>{eyes=m.makeVision(S,C,()=>deep);comp.insertPass(eyes.pass,slot);eyes.set(want)})}};
   comp.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.12,.6,1.4));comp.addPass(new OutputPass());
   let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(devicePixelRatio||1,LOW?1.35:1.5);r.setPixelRatio(dpr);r.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()};addEventListener('resize',size);size();
   // the point looked at, which way, and the zoom: 0 is the whole map, 1 stands in the street. v is now, t is where it is heading

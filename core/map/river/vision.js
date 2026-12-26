@@ -1,7 +1,7 @@
 // Night vision and thermal sights: two other ways to look at a night battle. Only the picture changes, never the battle.
 // Night vision brightens what little light there is and shows it green, with grain. Thermal shows warmth: the ground dim,
 // and whatever is warm bright. The warm things are drawn once more on their own, in white, and laid over the dim picture.
-// Which layer a thing is on says how warm it is (see WARM in ../../game/heat-marks.js). stage.js switches it
+// Which layer a thing is on says how warm it is (army.js puts it there, see WARM). stage.js fetches and switches this
 import * as THREE from 'three';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 export const WARM={body:1,building:2},MOST=160;

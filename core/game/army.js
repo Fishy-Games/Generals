@@ -2,7 +2,6 @@
 // Each kind of unit is drawn as many copies of a few shapes: hull, turret and rotors for vehicles, and a set of frozen
 // running poses for soldiers.
 // Close to the camera, the real unit stands in for the nearest vehicle of each kind. A building going up rises inside its scaffolding.
-import { WARM } from '../map/river/vision.js';
 import * as THREE from 'three';
 import { UNITS } from '../../assets/index.js';
 import { gearMeshes, gearParts } from './gear.js';
@@ -2020,7 +2019,7 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
     warm() {
       for (const K of kinds.values()) {
         if (!K.ready) continue;
-        const layer = SPECS[K.side][K.type].house ? WARM.building : WARM.body,
+        const layer = SPECS[K.side][K.type].house ? 2 : 1, // buildings are cooler than people and vehicles
           on = m => m.layers.enable(layer);
         K.pieces?.forEach(p => {
           p.levels.forEach(l => l.forEach(on));

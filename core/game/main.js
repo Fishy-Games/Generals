@@ -1,6 +1,5 @@
 // The game: the main menu over the live map, then a battle on it. It joins the match (numbers), the army and effects
 // (drawing) and the player's hands.
-import { makeHeatMarks, thermal } from './heat-marks.js';
 import * as THREE from 'three';
 import { makeStage, reach, mix } from '../map/river/stage.js';
 import { shining } from './lamps.js';
@@ -2551,6 +2550,7 @@ function frame(dt) {
     const night = stage.night.on,
       v = stage.vision;
     fx.night(night);
+    if (night) fetchHeat();
     document.body.toggleAttribute('data-night', night);
     // the thermal sight belongs to a unit: without one selected it is gone
     const hot = night && mine().some(i => thermal(match.byId.get(i)));
@@ -2558,7 +2558,7 @@ function frame(dt) {
     $('thermal').hidden = !hot;
     for (const id of ['night', 'thermal'])
       $(id === 'night' ? 'nvg' : id).setAttribute('aria-pressed', String(v.mode === id));
-    const spots = marks(match, army);
+    const spots = marks?.(match, army) || [];
     if (v.mode) army.warm();
     v.spots(v.mode === 'thermal' ? spots : []);
   }
@@ -2689,7 +2689,15 @@ const saves = makeSaves({
 });
 
 // night vision and thermal sights: only what this player sees, never the battle itself. Press again to look normally
-const marks = makeHeatMarks();
+// what is warm, and who has a thermal sight (heat-marks.js). Fetched with the first night battle
+let marks = null,
+  thermal = () => false,
+  fetching = null;
+const fetchHeat = () =>
+  (fetching ||= import('./heat-marks.js').then(m => {
+    thermal = m.thermal;
+    marks = m.makeHeatMarks();
+  }));
 function sights(mode) {
   const v = stage?.vision;
   if (!v || !running()) return;
