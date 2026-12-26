@@ -63,6 +63,40 @@ await visit('battle','play.html?low&still&only=ground,sites',DESK,async p=>{awai
     const open=window.open;let to='';window.open=a=>{to=a};for(const b of['#pause','#bug','#resume'])document.querySelector(b).click();window.open=open;
     if(!to.startsWith('https://github.com/Fishy-Games/Generals/issues/new?')||!new URL(to).searchParams.get('details')?.includes('Battle number: check\n'))return'the bug report is not filled in';
     sharp(1);run(1);return''})});
+// Keys and quick clicks. Every fault is listed, not only the first
+await visit('battle, keys','play.html?low&still&only=ground,sites',DESK,async p=>{await p.waitForFunction(()=>window.ready);const wrong=await p.evaluate(async()=>{Object.defineProperty(window,'devicePixelRatio',{value:.25});dispatchEvent(new Event('resize'));
+  const bad=[],ok=(c,m)=>c||bad.push(m),g=window.game,{spawn}=await import('/core/game/match.js'),{stanceOf}=await import('/core/game/stance.js'),$=q=>document.querySelector(q),c=$('#c'),run=n=>{for(let i=0;i<n;i++)g.frame(.1)};c.setPointerCapture=()=>{};
+  const start=()=>{g.begin('check');g.test.sleep();run(1);return g.match.units.find(u=>u.side===0&&u.type==='centre')},key=(key,code,o={})=>{for(const n of o.held?['keydown']:['keydown','keyup'])dispatchEvent(new KeyboardEvent(n,{key,code,bubbles:true,cancelable:true,...o}))};
+  let me=start();const tank=i=>spawn(g.match,{side:0,type:'tank',x:me.x+45+i*14,z:me.z+20,turn:0}),us=[0,1,2].map(tank),ids=us.map(u=>u.id),chosen=()=>g.chosen().sort((a,b)=>a-b).join(),T=g.stage.t;Object.assign(T,{x:me.x+60,z:me.z+10,zoom:.36});Object.assign(g.stage.v,T);run(3);
+  const click=(u,o={})=>{const[x,y]=g.project(u);for(const n of['pointerdown','pointerup'])c.dispatchEvent(new PointerEvent(n,{clientX:x,clientY:y,pointerId:1,button:0,pointerType:'mouse',bubbles:true,...o}))},rest=()=>new Promise(r=>setTimeout(r,450));
+  // two quick clicks
+  g.select([]);click(us[0]);click(us[1]);ok(chosen()===String(ids[1]),'two quick clicks on two tanks select '+chosen());await rest();g.select([]);click(us[0]);click(us[1],{shiftKey:true});ok(chosen()===ids.slice(0,2).join(),'two quick clicks with Shift on two tanks select '+chosen());
+  await rest();click(us[0]);click(us[0]);ok(chosen()===ids.join(),'a double click on one tank selects '+chosen());
+  // groups
+  g.select(ids.slice(0,2));key('1','Digit1',{ctrlKey:true});g.select([me.id]);key('1','Digit1',{ctrlKey:true});ok(!/saved/.test($('#say').textContent),'a group without units is saved');key('1','Digit1');ok(chosen()===ids.slice(0,2).join(),'a building alone empties a saved group');
+  g.select([ids[2]]);key('2','Digit2',{ctrlKey:true});us[2].health=0;run(1);g.select([me.id]);key('2','Digit2');ok(chosen()===String(me.id),'a group that is destroyed clears the selection');
+  const car=spawn(g.match,{side:0,type:'carrier',x:me.x+60,z:me.z-20,turn:0}),men=spawn(g.match,{side:0,type:'squad',x:me.x+70,z:me.z-20,turn:0});g.select([men.id,ids[0]]);key('3','Digit3',{ctrlKey:true});g.order({kind:'load',ids:[men.id],target:car.id});for(let i=0;i<400&&!men.in;i++)run(1);ok(men.in,'the squad does not get in');
+  key('3','Digit3');run(6);T.x=me.x+200;key('3','Digit3');ok(Math.abs(T.x-us[0].x)<1,'the camera does not go to a group with a squad that rides');
+  key('1','Digit1');run(6);T.x=me.x+200;key('1','Digit1',{repeat:true});ok(T.x===me.x+200,'a held number moves the camera');T.x=me.x+60;
+  g.select([men.id]);key('4','Digit4',{ctrlKey:true});g.select([me.id]);key('4','Digit4');run(6);ok(chosen()===String(me.id),'a group that rides clears the selection');
+  // held keys, and two quick presses
+  const[a,b]=us;g.select([a.id]);run(6);const was=stanceOf(a),all=['chase','guard','hold','quiet'],next=n=>all[(all.indexOf(was)+n)%4];key('n','KeyN');key('n','KeyN');run(2);ok(stanceOf(a)===next(2),`two quick presses of N go from ${was} to ${stanceOf(a)}`);
+  g.select([b.id]);run(6);key('n','KeyN',{held:true});for(let i=0;i<2;i++){run(1);key('n','KeyN',{held:true,repeat:true})}run(1);key('n','KeyN');run(2);ok(stanceOf(b)===next(2),`N held down and then pressed goes from ${was} to ${stanceOf(b)}`);
+  const patrol=()=>$('#orders [data-o=patrol]')?.getAttribute('aria-pressed')==='true'||/first point/.test($('#say').textContent)&&[...document.querySelectorAll('#acts [aria-pressed=true]')].some(b=>/Patrol/.test(b.innerText));key('p','KeyP',{held:true});const on=patrol();key('p','KeyP',{repeat:true});ok(on&&patrol(),`P held down: patrol is ${on}, then ${patrol()}`);if(patrol())key('Escape','Escape');
+  key('Escape','Escape',{held:true});key('Escape','Escape',{repeat:true});ok(!$('#paused').hidden,'Escape held down pauses and goes on again');if(!$('#paused').hidden)key('Escape','Escape');
+  T.zoom=.4;key('+','Equal',{held:true});key('+','Equal',{repeat:true});ok(Math.abs(T.zoom-.5)<1e-6,'+ held down zooms only once');
+  // other keyboards: a Russian letter and a French number count by their place, a Dvorak one doesn't. And a key somebody chose stays
+  const pressed=(k,code,o)=>{const z=T.z;key(k,code,{held:true,...o});run(1);const moved=T.z!==z;key(k,code,o);return moved};ok(pressed('ц','KeyW'),'the camera stands still on a Russian W');ok(pressed('Ц','KeyW',{shiftKey:true}),'the camera stands still on a Russian W with Shift');let z=T.z;run(1);ok(T.z===z,'the camera goes on after a Russian W');
+  ok(pressed('w','Comma'),'W on a Dvorak keyboard does nothing');ok(!pressed(',','KeyW'),'a comma on a Dvorak keyboard moves the camera');
+  g.select([a.id]);key('(','Digit5',{ctrlKey:true});g.select([me.id]);key('(','Digit5');ok(chosen()===String(a.id),'a French 5 does not give group 5 back');g.select([me.id]);key('%','Digit5',{shiftKey:true});ok(chosen()===String(me.id),'Shift and 5 selects a group');
+  const{PLACE}=await import('/core/game/numbers.js'),tune=changes=>{localStorage.setItem(PLACE,JSON.stringify({changes}));dispatchEvent(new StorageEvent('storage',{key:PLACE}))};tune({'keys/battle/army':"'",'keys/battle/up':';'});g.select([me.id]);key("'",'Digit4');ok(g.chosen().includes(a.id),'a sign chosen for an action does not work on a French keyboard');
+  ok(pressed('ж','Semicolon'),'a chosen ; does not work on a Russian keyboard');ok(!pressed('ц','KeyW'),'the old key still works after another was chosen');tune({});
+  // the formation
+  const shape=()=>[...document.querySelectorAll('#acts button')].find(b=>b.innerText.startsWith('Formation'))?.innerText;g.select([a.id,b.id]);run(8);key('z','KeyZ');run(8);ok(/Line/.test(shape()),`after Z the button says ${shape()}`);
+  me=start();g.select([tank(0).id,tank(1).id]);run(8);ok(/Free/i.test(shape()),`in a new battle the button says ${shape()}`);return bad});
+  // the tuning panel hears the same keys
+  await p.goto(p.url().replace(/play\.html.*/,'tune.html#/keys/battle'));await p.waitForSelector('[data-press=army]');await p.click('[data-press=army]');const kept=await p.evaluate(()=>{dispatchEvent(new KeyboardEvent('keydown',{key:'ь',code:'KeyM',bubbles:true,cancelable:true}));return JSON.parse(localStorage.getItem('generals-tuning')||'{}').changes?.['keys/battle/army']});if(kept!=='m')wrong.push(`a Russian M pressed in the tuning panel is kept as ${kept}`);
+  return wrong.join('\n     - ')});
 // An airfield's hangars are units of their own, but the airfield draws them: they must add no drawn part. Both airfields go up
 // at once, while the other models are still loading: the game then loads what is in the battle first
 await visit('hangars','play.html?low&still&only=ground,sites',DESK,async p=>{const left=[];p.on('console',c=>{if(c.text().startsWith('unit left out'))left.push(c.text().split(' ').slice(0,5).join(' '))});
