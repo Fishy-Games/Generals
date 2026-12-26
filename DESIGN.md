@@ -10,7 +10,7 @@ changes, with the date and the evidence that changed it.
 
 ## The game
 
-- Browser RTS for now: USA vs Russia, 1v1 multiplayer. Three maps are built so
+- Browser RTS for now: USA vs Russia, multiplayer with 1 or 2 people in each army. Three maps are built so
   far: a small town, a Los Angeles squeezed into 2 km, and Dry River, a 2 km
   open valley.
 - **Up to 100 units per team.** That number drives the performance
@@ -27,8 +27,9 @@ changes, with the date and the evidence that changed it.
 - Current stage (2026-12-25): 40 units, 34 buildings and defences, two places
   on the map that belong to nobody, and three maps are built, and the owner has started gameplay: see
   [The first playable battle](#the-first-playable-battle). Money and base
-  building came next, at the owner's request. No first-person control in a
-  battle or networking yet, and none starts until the owner asks.
+  building came next, at the owner's request. Playing with friends was asked
+  for by the team on 2026-12-26. No first-person control in a battle yet, and
+  none starts until the owner asks.
 
 ## Platform decision: browser now, standalone later
 
@@ -159,9 +160,9 @@ card are untested. The aims:
   millions of triangles of grass, rocks and scrub with no LOD and
   frustum culling disabled on instanced foliage. Fine for one tank in a
   viewer; it must be culled and LOD'd before it is a battlefield.
-- **Networking model is undecided** (authoritative server vs lockstep).
-  Deterministic unit building is already required; whether the
-  simulation must be deterministic depends on that choice.
+- **Network model (decided by the team, 2026-12-26):** a small server keeps
+  the turns and knows no rules (`server/`). All pages work out the same battle
+  from the same turns (`core/game/online.js`).
 
 ## Phone-first workflow
 
@@ -268,7 +269,7 @@ Money rules are in [TODO.md](TODO.md), which is newer.
 
 Not decided, and not to be assumed by contributors: Steam release,
 the game's name ("Generals" is also the name of a Command & Conquer game),
-monetisation, consoles, networking model, which map the game ships with,
+monetisation, consoles, which map the game ships with,
 weapon ranges, and whether the finished game is browser or standalone.
 The units, buildings and features to make are
 [issues](https://github.com/Fishy-Games/Generals/issues). Weapon ranges will be set for each unit and kept
@@ -447,12 +448,13 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
 - **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, medics and a field hospital, machine gun teams that pin soldiers, retreat, a base radar and its drone, an airfield and its planes, a research centre, mobile command posts, supply trucks that follow the army, soldiers in carriers, patrol, circle, guard, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** upgrades for single units except the rockets of the rifle squads, first-person control, multiplayer, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
+- **What is not:** upgrades for single units except the rockets of the rifle squads, first-person control, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
 - **Strengths and speeds** are first guesses, all in `core/game/data.js`. For ranges see [Shots in the air](#shots-in-the-air).
-- **Ready for multiplayer:** the battle runs in steps of a tenth of a second from numbers alone, and the same orders always give the same result in every browser: the rules do their sums with `core/exact.js`, and `npm run same` tests it.
+- **Playing with friends:** one makes a game and sends a link. 2 to 4 people, on the same side or against each other. Two people of one army share its base, units and money.
+- **The same battle everywhere:** it runs in steps of a tenth of a second from numbers alone, and the same orders always give the same result in every browser: the rules do their sums with `core/exact.js`, and `npm run same` tests it.
 - **The small map** is drawn from the real map data, not a generated picture, so it is always right.
 
 **How it is split:** `data.js` (every number), `numbers.js` (their limits), `rules.js`, `nav.js`, `match.js`, `base.js` (money, buildings and making units), `enemy.js` and `river.js` in `core/game/` never use three.js, so they can move to another engine. `army.js`, `effects.js`, `hud.js` and `main.js` draw it and read the player's hands.

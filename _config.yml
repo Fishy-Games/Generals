@@ -24,6 +24,7 @@ exclude:
   - assets/neutral/*/movements.jpg
   - tools
   - godot
+  - server
   - node_modules
   - package.json
   - package-lock.json
