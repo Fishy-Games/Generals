@@ -27,6 +27,7 @@ export function test() {
         add(m, 0, 'lab', ...at(c, 0, 90));
         add(m, 0, 'power', ...at(c, 0, -60));
       }
+      if (lab) m.sides[0].has.add('artillery');
       m.sides[0].guns = 0;
       return [m, c];
     },
@@ -54,6 +55,12 @@ export function test() {
     call(m, NaN, 0);
     run(m, 0.1);
     ok(!m.strikes.length, 'a strike on no place at all');
+  }
+  // the research has to be done first
+  {
+    const [m, c] = fresh();
+    m.sides[0].has.delete('artillery');
+    ok(/Research the artillery strike/.test(unarmed(m, 0)), 'a strike needs no research');
   }
   // what it does: a warning, time to leave, then every shell, on friend and foe
   {

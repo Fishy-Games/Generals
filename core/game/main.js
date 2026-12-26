@@ -50,6 +50,7 @@ import { wounded, patients } from './heal.js';
 import { drawn as sighted } from './works.js';
 import { unready, busy, share } from './drone.js';
 import { unarmed, loadedShare } from './barrage.js';
+import { makeBattery } from './battery.js';
 import { lineOf, next, role, armourLevel } from './research.js';
 import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
@@ -105,6 +106,7 @@ let floor = stand,
   stage = null,
   army,
   wallView,
+  battery,
   fx,
   hud,
   match = null,
@@ -956,7 +958,7 @@ function cards() {
     if (had || (alone(t) && T.done)) return;
     const card = add(
       'card make' + (why[i] ? ' off' : '') + (short(why[i]) ? ' shut' : ''),
-      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : t === 'arm' ? `${spec(one).ids[side]}-${one.tier ? 'rockets' : 'gun'}` : pic(T)}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>${short(why[i]) ? `<small>${short(why[i])}</small>` : ''}`,
+      `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : t === 'artillery' ? 'artillery-strike' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : t === 'arm' ? `${spec(one).ids[side]}-${one.tier ? 'rockets' : 'gun'}` : pic(T)}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>${short(why[i]) ? `<small>${short(why[i])}</small>` : ''}`,
       `${name}. ${role(t) || T.role || T.what}. ${T.piece ? 'Drag to draw a line. Each piece costs' : 'Costs'} ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
       () => {
         const no = lacks(match, side, t, one);
@@ -2479,6 +2481,8 @@ function frame(dt) {
     // a phone redraws shadows on every third frame only, so a move is remembered until then
     const falling = stage.map.parts.plants?.userData.sway?.(dt);
     stale ||= moved || walls || falling;
+    // the gun battery moves only while a strike is on, but its people breathe all the time
+    stale = battery(match) || stale;
     if (stale && (!LOW || count % 3 === 0)) {
       stage.redraw();
       stale = false;
@@ -2591,6 +2595,7 @@ async function boot() {
   army.plants = s.map.parts.plants?.userData;
   hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
   wallView = makeWallView({ scene: s.scene, low: LOW, ground });
+  battery = makeBattery(s.scene, c => visible(match, c, fighting ? side : set.side));
   stage = s;
   s.night.from(() => shining({ match, army, fx, low: LOW, eye: s.camera.position }));
   s.night.set(set.light === 'night');

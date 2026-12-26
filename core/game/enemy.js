@@ -473,6 +473,9 @@ export function makeEnemy(m, side, level = 'normal') {
         give({ kind: 'equip', ids: [next.id] });
     }
     if (better && spare >= 0) train(lab, better);
+    // the research that unlocks the artillery strike, when there is money to spare
+    else if (L.strikes && lab && !lab.queue.length && !S.has.has('artillery') && spare >= UPGRADES.artillery.cost)
+      train(lab, 'artillery');
     // the army: mostly tanks, with a share of everything else
     if (count(m, side) >= MOST - 4 || army.length >= L.army || (spare < 300 && !foes.some(f => far(f, spot) < 220)))
       return;

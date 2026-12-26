@@ -18,6 +18,7 @@ export function unarmed(m, side) {
   const S = m.sides[side];
   if (!owns(m, side, 'centre')) return 'Build a command centre first';
   if (!owns(m, side, 'lab')) return 'Build a research centre first';
+  if (!S.has.has('artillery')) return 'Research the artillery strike first';
   if (S.guns > 0) return "The guns aren't ready yet";
   if (S.money < STRIKE.cost || S.oil < STRIKE.oil) return `Not enough supplies. Costs ${price(STRIKE)}`;
   return '';
@@ -78,7 +79,7 @@ function fall(m, s, x, z) {
 // once a step: the guns are made ready, the other side is warned, and shells come down
 export function strikes(m) {
   m.sides.forEach((S, side) => {
-    if (S.guns > 0 && owns(m, side, 'lab')) S.guns -= DT;
+    if (S.guns > 0 && S.has.has('artillery') && owns(m, side, 'lab')) S.guns -= DT;
   });
   for (const s of m.strikes) {
     const foe = 1 - s.side,
