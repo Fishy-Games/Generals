@@ -404,6 +404,7 @@ game:{
   drone:{over:60,circle:70},
   pin:{after:2,free:1,near:12,setup:1.5},
   veterans:{bonus:0.01,ranks:[1,2.5,4.5,7,10,14]},
+  crew:{rank:1,chance:0.5,more:0.05,health:100,speed:4,sight:250,range:60,reload:1.5,damage:15},
   repair:{full:40,share:0.2,field:90,track:15,snap:0.34},
   hospital:{full:10,man:5,share:0.5,beds:2},
   aid:{full:160,share:0.2,rearm:0.1,reach:14,back:28,quiet:5},

@@ -64,7 +64,8 @@ export function earn(m, u, t) {
   m.events.push({ kind: 'rank', id: u.id, side: u.side });
 }
 
-export const rankName = u => NAMES[spec(u).move === 'air' ? 'air' : 'ground'][u.side][u.vet?.rank || 0];
+export const rankName = u =>
+  NAMES[[spec(u).move, spec(u).takes].includes('air') ? 'air' : 'ground'][u.side][u.vet?.rank || 0];
 // what the card of some units of one kind shows: the rank of one, or the highest of a group. null while nobody has one
 export function rankMark(us) {
   const top = us.reduce((a, u) => ((u.vet?.rank || 0) > (a.vet?.rank || 0) ? u : a)),

@@ -39,6 +39,7 @@ Test battles between two computer players of the same strength mostly last betwe
 | Give a rifle squad rockets, once unlocked | Click the squad, then the rocket card | Tap the squad, then the rocket card |
 | Get a pinned squad out. It runs home | T, or **Retreat** | **Retreat** |
 | Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
+| Put a crewman or a pilot who got out into another vehicle or aircraft. It gets his rank | Right click it | Tap it |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
 | Move the camera and zoom | W A S D, wheel | One finger, pinch |
