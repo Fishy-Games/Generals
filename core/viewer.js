@@ -75,7 +75,7 @@ async function boot(){
   for(const[x,z,a]of WEDGE.slice(0,count-1)){const u2=tk.clips?unit.build(mates.length+2):null,m=u2?u2.root:tk.root.clone(),c=Math.cos(W.HEAD),s=Math.sin(W.HEAD),X=x*c-z*s,Z=x*s+z*c;m.position.set(X,W.H(X,Z)-.012,Z);m.rotation.y=-W.HEAD+a;squad.add(m);if(u2)mates.push(u2)}S.add(squad);
   // baked movements: each man runs slightly out of step with the others
   const actors=(tk.clips?[tk,...mates]:[]).map((u,i)=>({u,i,rocket:meta.launcher==='always'?!!u.launcher:i<2,mx:new THREE.AnimationMixer(u.root),y:u.root.position.y,off:(i*.381966)%1,rate:[1,.96,1.05,.93,1.02,.98,1.04,.95][i]})),STAND={rocket_ready:'crouch',rocket_aim:'crouch',rocket_fire:'crouch',rocket_stow:'crouch',suppress:'prone'},AUTO=['aim','idle','crouch','idle','aim','idle','crouch','idle'];
-  let choice='',shown='',changed=0,sT=9,step_=0;
+  let choice='',shown='',changed=0,sT=9,step_=0,T=0;
   const act=(a,name,fade=.28)=>{if(a.name===name)return;const c=a.u.clips.find(c=>c.name===name),n=a.mx.clipAction(c);n.reset();n.time=CLIPS[name].loop?a.off*c.duration:0;n.setLoop(CLIPS[name].loop?THREE.LoopRepeat:THREE.LoopOnce);n.clampWhenFinished=true;n.timeScale=a.rate;n.play();if(a.cur&&fade)a.cur.crossFadeTo(n,fade);else a.cur?.stop();a.cur=n;a.name=name;a.wait=0;changed=T};
   // the leader's hands in first person: shooting, reloading, aiming down sights
   const ear=window.AudioContext&&!still?listen(tk.works?.sounds):()=>{},hands=tk.works?new FirstPerson(tk,S,{ground:W.H,hear:ear}):null;let inside=false;
@@ -140,7 +140,7 @@ async function boot(){
 
   // ---- one continuous zoom: 0 command view, .72 beside the tank, 1 in the commander's seat
   // on an upright phone vehicles, aircraft and buildings are seen from further back, where a tree or bush stands in the usual line of sight, so start from a clear angle
-  const from=still||wide()>=1||tk.clips?.52:house?.82:.28;/* tilt: a large site is seen from higher up, or the hills hide it */const tilt=unit.framing?.34:0;let dirty=1,z=.60,zt=.60,yaw=from,yt=from,pit=tilt,pt=tilt,ty=-.13,tt=-.13,gp=.03,gt=.03,T=0;
+  const from=still||wide()>=1||tk.clips?.52:house?.82:.28;/* tilt: a large site is seen from higher up, or the hills hide it */const tilt=unit.framing?.34:0;let dirty=1,z=.60,zt=.60,yaw=from,yt=from,pit=tilt,pt=tilt,ty=-.13,tt=-.13,gp=.03,gt=.03;
   const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),M4=new THREE.Matrix4(),up=new THREE.Vector3(0,1,0);
   function view(){
     // aircraft: the pilot looks round without turning the aircraft, and a gun that follows his head turns as far as it can
