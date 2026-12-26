@@ -94,9 +94,9 @@ export function makeHouse({ now, limits = LIMITS }) {
   // the room as each one in it sees it: the key goes to its owner only
   function tell(room) {
     if (!rooms.has(room.code)) return;
-    const { code, host, quick, state } = room,
+    const { code, host, quick, night, state } = room,
       seats = room.seats.map(s => s && { on: !!s.conn });
-    room.seats.forEach((s, seat) => s?.conn && say(s.conn, { k: 'room', code, key: s.key, seat, host, seats, quick, state }));
+    room.seats.forEach((s, seat) => s?.conn && say(s.conn, { k: 'room', code, key: s.key, seat, host, seats, quick, night, state }));
   }
   function remove(room) {
     if (!rooms.delete(room.code)) return;
@@ -136,7 +136,7 @@ export function makeHouse({ now, limits = LIMITS }) {
     Object.assign(room, { state: 'play', seed: randomBytes(8).toString('hex'), started: now(), next: now() + TURN });
     for (const s of people(room)) s.moved = now();
     tell(room);
-    everyone(room, { k: 'go', seed: room.seed, quick: room.quick, to: 0 });
+    everyone(room, { k: 'go', seed: room.seed, quick: room.quick, night: room.night, to: 0 });
   }
   function end(room, why) {
     room.state = 'over';
@@ -270,6 +270,7 @@ export function makeHouse({ now, limits = LIMITS }) {
       code,
       game: m.game,
       quick: m.quick,
+      night: m.night === true, // only the picture: a page from before there was a night sends nothing
       maker: conn.address,
       host: m.seat,
       state: 'lobby',
@@ -323,7 +324,7 @@ export function makeHouse({ now, limits = LIMITS }) {
     attach(room, at, conn);
     tell(room);
     if (room.state === 'lobby') return;
-    say(conn, { k: 'go', seed: room.seed, quick: room.quick, to: room.n });
+    say(conn, { k: 'go', seed: room.seed, quick: room.quick, night: room.night, to: room.n });
     again(room, conn, from);
     if (room.why) say(conn, { k: 'end', why: room.why });
     else if (room.held) {
@@ -352,7 +353,10 @@ export function makeHouse({ now, limits = LIMITS }) {
       room.seats[at] = null;
       conn.at = m.seat;
       if (host) room.host = m.seat;
-    } else if (m.k === 'set' && host && typeof m.quick === 'boolean') room.quick = m.quick;
+    } else if (m.k === 'set' && host && typeof m.quick === 'boolean') {
+      room.quick = m.quick;
+      if (typeof m.night === 'boolean') room.night = m.night;
+    }
     else if (m.k === 'start' && host && [0, 1].every(side => sideOf(room, side).some(i => room.seats[i].conn)))
       return start(room);
     else return;

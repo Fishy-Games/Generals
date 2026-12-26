@@ -91,7 +91,7 @@ export function bugAddress(f) {
       `Version: ${version}`,
       `Side: ${f.side ? 'Russia' : 'USA'}`,
       `Enemy strength: ${f.level}`,
-      `Battle: ${f.quick ? 'Quick' : 'Normal'}`,
+      `Battle: ${f.quick ? 'Quick' : 'Normal'}${f.night ? ', at night' : ''}`,
       'Map: Dry River',
       `Battle number: ${short(f.seed, 200)}`,
       `Battle time: ${Math.floor(f.time / 60)}:${String(Math.floor(f.time % 60)).padStart(2, '0')}`,
