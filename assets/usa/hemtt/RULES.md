@@ -83,6 +83,18 @@ Machine gun fire doesn't suppress it.
 | Desert buggies | Its worst enemy: they are faster and hunt trucks | Proposed |
 | Soldiers on foot | It can outrun them | Proposed |
 
+## Getting in and out
+
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Driver gets in". The battle doesn't show it.
+
+| What | How |
+|---|---|
+| Who | The driver |
+| Way in | His door swings open. He climbs the two steps under it holding the door post, ducks in and sits |
+| Way out | The same, backwards |
+| Moving part | `door_cab`: the driver's door, hinged at its front edge, opens 75 degrees |
+| Time | About 7 seconds |
+
 ## When it is destroyed
 
 - Shared rules apply: the camera returns to the command view, and the player selects another unit.

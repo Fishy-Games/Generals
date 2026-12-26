@@ -88,6 +88,19 @@ export const WAYS={
         {d:.6,at:[.15,.95,-1.15],bend:.66,knee:[.76,-.8],elbow:[.48,.3],tilt:-.31,turn:-.36},
         {d:.6,at:[.16,1.16,-.83],bend:.38,over:.66,knee:[-.69,.14],elbow:[.61,.42],tilt:.25,turn:-.4,L:[.12,.52,-1.33,0]},
         {d:.7,sit:1,at:[.22,1.14,-.62],bend:.4,knee:[0,0],elbow:[0,0],tilt:0,turn:0,L:[.68,.66,-.75,0,.15],R:[.68,.66,-.49,0,.15],l:[.6,1.49,-.79],r:[.6,1.49,-.45]},
+        {d:.4,tilt:0,turn:0}]}]},
+  // up two steps under the door, like a ladder, then round into the seat
+  'hemtt':{kind:'cab',names:['Driver gets in','Driver gets out'],open:{cab:1},view:{at:[4.2,-1.3],yaw:3.0,close:6.4,look:2.0},
+    seats:[[3.92,-.56,1.72,0]],
+    routes:[
+      {name:'driver',from:[4.25,-2.95],start:{at:[4.25,-1.75],yaw:-1.571},route:[
+        {d:.55,at:[4.16,.97,-1.56],bend:.14,look:[0,.4],knee:[.35,-.74],elbow:[0,-.08],tilt:-.4,turn:.07},
+        {d:.8,at:[4.21,1.02,-1.59],bend:.09,over:.45,knee:[-.8,.38],elbow:[-.63,.74],tilt:-.15,turn:.4,R:[4.22,.6,-1.26,-1.571],r:[3.99,2.1,-1.21]},
+        {d:.65,at:[4.26,1.57,-1.48],bend:.37,over:.59,knee:[.31,-.19],elbow:[-.29,-.54],tilt:-.28,turn:.01,L:[4.31,.84,-1.25,-1.571],r:0},
+        {d:.65,at:[4.19,1.8,-1.1],bend:.41,over:1.06,knee:[.03,-.8],elbow:[-.2,.77],tilt:.03,turn:.39,R:[4.2,1.09,-1.07,-1.571]},
+        {d:.6,yaw:-.41,at:[4.05,1.81,-.75],bend:-.29,over:1.29,knee:[.63,-.23],elbow:[.26,.28],tilt:.4,turn:.4,L:[4.02,1.17,-.95,0],l:[4.27,2.14,-.75],r:0},
+        {d:.6,yaw:-.01,at:[4.03,1.85,-.89],bend:-.19,look:[0,0],knee:[-.44,.66],elbow:[.42,-.15],tilt:.34,turn:-.03,R:[4.3,1.1,-.53,0]},
+        {d:.7,sit:1,at:[3.98,1.87,-.56],bend:-.61,knee:[0,0],elbow:[0,0],tilt:0,turn:0,L:[4.52,1.11,-.72,0,.1],R:[4.52,1.11,-.43,0,.1],l:[4.27,2.14,-.75],r:[4.27,2.14,-.37]},
         {d:.4,tilt:0,turn:0}]}]}};
 
 // the door a man takes for a seat, and the order in which a squad fills the seats
