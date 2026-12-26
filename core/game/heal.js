@@ -66,7 +66,7 @@ const line = (m, h) =>
 export function hearHeal(m, o) {
   if (o.kind === 'discharge') {
     const h = m.byId.get(o.from);
-    if (h && h.side === o.side) for (const u of patients(m, h)) leave(m, u, h);
+    if (h && h.side === o.side && h.type === 'hospital') for (const u of patients(m, h)) leave(m, u, h);
     return true;
   }
   if (o.kind !== 'treat') return false;

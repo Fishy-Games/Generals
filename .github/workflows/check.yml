@@ -31,6 +31,7 @@ jobs:
       - run: npm ci
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - run: npm ci --prefix server  # the online play server's own package, for TESTS.online
       - run: npm run check -- $((INDEX + 1))/$TOTAL
       - run: npm run export -- all $((INDEX + 1))/$TOTAL
   # the game itself, in a real browser
@@ -49,7 +50,7 @@ jobs:
       - run: npm run play
         env:
           PICTURES: pictures
-          SKIP: speed limit   # it has a job of its own, below
+          SKIP: speed limit,play with friends   # they have jobs of their own, below
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -83,3 +84,17 @@ jobs:
       - run: npm ci
       - run: npx playwright install --only-shell chromium
       - run: npm run play -- "speed limit"
+  # up to four pages playing against each other through the server on the same computer
+  friends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix server
+      - run: npx playwright install --only-shell chromium
+      - run: npm run play -- "play with friends"
