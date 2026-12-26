@@ -196,7 +196,7 @@ for (const [k, name] of Object.entries({
     const p = `upgrades/${k}${n}/`;
     GAME[p + 'cost'] = [`${name} ${n}`, '$', 0, 1e5, 50];
     GAME[p + 'time'] = [`${name} ${n}, time`, 's', 1, 600, 1];
-    if (k !== 'fences') GAME[p + 'less'] = [`${name} ${n}, less damage`, '×', 0, 0.9, 0.05];
+    GAME[p + 'less'] = [`${name} ${n}, less damage`, '×', 0, 0.9, 0.05];
   }
 export const LEVEL = {
   first: ['First attack', 's', 30, 3600, 10],

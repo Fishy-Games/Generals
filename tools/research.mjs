@@ -3,9 +3,10 @@ import {riverMatch} from '../core/game/river.js';
 import {step, order, spawn, fire} from '../core/game/match.js';
 import {spec, SPECS, UPGRADES} from '../core/game/rules.js';
 import {at, lacks} from '../core/game/base.js';
-import {LINES, LEVELS, ALL, level, next, through} from '../core/game/research.js';
+import {LINES, LEVELS, ALL, FENCES, level, next, through} from '../core/game/research.js';
 import {flight} from '../core/game/ballistics.js';
 import {makeEnemy} from '../core/game/enemy.js';
+import {stand} from '../core/game/walls.js';
 import {pathToFileURL} from 'node:url';
 
 export function test() {
@@ -14,6 +15,14 @@ export function test() {
     near = (a, b) => Math.abs(a - b) < 1e-6,
     wait = (m, s) => {
       for (const t = m.t; m.t - t < s; ) step(m);
+    },
+    // what one hit of the first weapon takes off
+    hit = (m, u, t) => {
+      m.flying.length = 0;
+      m.random = () => 0.5;
+      u.ammo &&= u.ammo.map(() => 1e4);
+      fire(m, u, t, 0, 1);
+      return m.flying.at(-1)?.hurt;
     },
     fresh = (side = 0) => {
       const m = riverMatch({seed: 'research'}),
@@ -79,13 +88,6 @@ export function test() {
   // the armour does what it says, for the right units and only for the side that bought it
   {
     const kinds = {vehicles: ['tank', 'carrier', 'air', 'truck', 'post'], infantry: ['squad', 'rocket', 'engineer'], aircraft: ['heli', 'jet', 'giant']},
-      hit = (m, u, t) => {
-        m.flying.length = 0;
-        m.random = () => 0.5;
-        u.ammo &&= u.ammo.map(() => 1e4);
-        fire(m, u, t, 0, 1);
-        return m.flying.at(-1)?.hurt;
-      },
       m = riverMatch({seed: 'research'});
     for (const [line, types] of Object.entries(kinds))
       for (const type of types)
@@ -132,19 +134,31 @@ export function test() {
     }
     ok(lab.queue[0] === 'vehicles1', `the computer on ${how} researches ${lab.queue[0] || 'nothing'}`);
   }
-  // every level is better than the one before. Fences aren't sold while they would do nothing
+  // every level is better than the one before
   for (const l in LINES)
     for (let n = 1; n <= LEVELS; n++) {
       ok(UPGRADES[l + n], `${l}${n} has no price`);
-      if (LINES[l].armour.length) ok(UPGRADES[l + n].less > (UPGRADES[l + (n - 1)]?.less || 0), `${l}${n} is no better than the level before`);
+      ok(UPGRADES[l + n].less > (UPGRADES[l + (n - 1)]?.less || 0), `${l}${n} is no better than the level before`);
     }
   for (const s of [0, 1]) ok(ALL.every(id => SPECS[s].lab.makes.includes(id)), 'the research centre does not offer everything');
+  // fences: each level can be bought, counts at once for walls that stand already, and only for your own
   {
     const [m, lab] = fresh(),
-      had = m.sides[0].money;
-    buy(m, lab, 'fences1');
-    step(m);
-    ok(!LINES.fences.waits || (told(m) === LINES.fences.waits && m.sides[0].money === had), 'fences are sold, but nobody can build them');
+      foe = spawn(m, {side: 1, type: 'tank', x: 0, z: 0, turn: 0}),
+      ours = ['wall', 'gate', 'sandbags', 'traps'].map((type, i) => stand(m, 0, type, 40, i * 30)),
+      theirs = stand(m, 1, 'wall', -40, 0),
+      bare = ours.map(p => hit(m, foe, p));
+    ok(bare.every(d => d > 0), 'a tank does nothing to a wall');
+    for (let n = 1; n <= LEVELS; n++) {
+      buy(m, lab, 'fences' + n);
+      wait(m, UPGRADES['fences' + n].time + 1);
+      ok(level(m, 0, 'fences') === n, `fence level ${n} can't be bought: ${told(m)}`);
+      ours.forEach((p, i) =>
+        ok(near(hit(m, foe, p), bare[i] * (1 - UPGRADES['fences' + n].less)), `${p.type}: a hit is not weaker at fence level ${n}`),
+      );
+      ok(through(m, theirs) === 1 && through(m, lab) === 1, 'the enemy wall or a building is stronger too');
+    }
+    ok(FENCES.length === LEVELS + 1, 'a fence level has no wall of its own');
   }
   return er;
 }

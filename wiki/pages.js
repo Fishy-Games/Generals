@@ -19,7 +19,7 @@ import {
   VETERANS,
   CREW,
 } from '../core/game/rules.js';
-import { ALL as RESEARCH, LINES, lineOf, role } from '../core/game/research.js';
+import { ALL as RESEARCH, role } from '../core/game/research.js';
 import { TEAMS } from '../core/game/field.js';
 import { rankName } from '../core/game/veterans.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
@@ -270,12 +270,7 @@ ${table(
     about: 'Everything that can be bought once a unit or building exists',
     body: `<p>${now}Most upgrades are bought once and count for your whole side, also for units you make later. Two are different: every squad pays for its own rockets, and every airfield for its own hangars.</p><h2>At the barracks</h2><p><b>${UPGRADES.flags.name}</b>, ${$(UPGRADES.flags.cost)}, for every rifle squad.</p><p><b>${UPGRADES.rockets.name}</b>, ${$(UPGRADES.rockets.cost)} and ${UPGRADES.rockets.time} seconds, only unlocks them. Then pick a rifle squad and buy its rockets for ${$(UPGRADES.rockets.each)}. After ${UPGRADES.rockets.fit} seconds two of its men carry a launcher. The squad can be anywhere. A small rocket beside it then shows that it has them. With rockets it costs ${$(T.squad.cost + UPGRADES.rockets.each)} in all, against ${$(T.rocket.cost)} for a [[unit:javelin-team]], which hits harder and from further away. <a href="#/ammunition">How rockets work</a></p><h2>At the airfield</h2><p>${DATA.units['usa-airfield'].upgrades.map(u => `<b>${u.name}</b>, ${$(u.price)}`).join('. ')}. They come in this order. The big hall takes the place of the fourth hangar and holds an [[unit:ac-130]] or a [[unit:tu-95]]. <a href="#/aircraft">How planes work</a></p><h2>At the research centre</h2><p>Engineers can build it once you have a war factory. Each line has three levels, bought one after another. A higher level takes the place of the one before.</p>${table(
       ['Upgrade', 'What it does', 'Cost', 'Time'],
-      RESEARCH.map(k => [
-        UPGRADES[k].name,
-        role(k) + (LINES[lineOf(k)].waits ? '. <b class="plan">Waits until engineers can build fences</b>' : ''),
-        $(UPGRADES[k].cost),
-        UPGRADES[k].time + '&nbsp;s',
-      ]),
+      RESEARCH.map(k => [UPGRADES[k].name, role(k), $(UPGRADES[k].cost), UPGRADES[k].time + '&nbsp;s']),
     )}<h2>Planned</h2><div data-fill="upgrades"></div>`,
   },
   {

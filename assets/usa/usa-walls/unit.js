@@ -19,6 +19,7 @@ export const meta={
     'An original layout, not a real base. Real walls of this kind are often 3.66 m high. These are 3 m, so units behind them can still be seen',
     'The earth-filled baskets are 1.00 m a cell instead of 1.06 m, so that four of them make exactly one 4 m piece',
     'Every piece of one kind is the same shape, with the same stains. Turning a wall piece half way round hides the repeat',
+    'The stretch shown here has one of each grade of wall side by side. In a battle a side has one grade at a time',
     'The coiled wire has no barbs',
     'Lamps are pale surfaces. They do not give off light',
     'No damaged or broken versions yet']
@@ -27,14 +28,23 @@ const TAN=K.still(PAINT.usa.main,.6),TAN2=K.still(PAINT.usa.dark,.7),{fitting:DA
 const CAST=on(mix(K.CONCRETE,TAN,.42,{r:.95,p:.42}),CAST_SHEET),CAST2=shade(CAST,.9),D=W.DEEP,H=3;
 // the upside-down T: a wide foot and a thin wall
 const T=(h=H)=>[[-.55,D],[.55,D],[.55,.18],[.17,.52],[.10,h],[-.10,h],[-.17,.52],[-.55,.18]];
-const run=(b,z0,z1,mat,h0=H,h1=H)=>b.loft(T(h0).map(([x,y])=>[x,y,z0]),T(h1).map(([x,y])=>[x,y,z1]),.018,mat);
+const run=(b,z0,z1,mat,h0=H,h1=H,T_=T)=>b.loft(T_(h0).map(([x,y])=>[x,y,z0]),T_(h1).map(([x,y])=>[x,y,z1]),.018,mat);
+const THICK=(h=H)=>[[-.55,D],[.55,D],[.55,.18],[.27,.46],[.24,h],[-.24,h],[-.27,.46],[-.55,.18]];
 const pocket=(b,z)=>{for(const s of[-1,1])b.box(s*.546,.075,z,.012,.11,.24,.002,HOLE)};   // slots for a forklift
 
+const precast=b=>{for(let i=0;i<3;i++){const w=4/3,z=-2+(i+.5)*w;run(b,-2+i*w,-2+(i+1)*w,shade(CAST,[1,.93,1.05][i]));pocket(b,z);for(const s of[-1,1]){W.loop(b,0,H,z+s*.42,.06,PI/2);for(const q of[-1,1])b.box(q*.125,2.15,z+s*.42,.02,.07,.07,.004,shade(CAST,.55))}}
+  // a core inside the wall stops sunlight showing through the joints
+  b.box(0,(H+D)/2-.03,0,.08,H-D-.1,4,.001,CAST2)};
+
 const PIECES={
-  wall_straight:[4,b=>{for(let i=0;i<3;i++){const w=4/3,z=-2+(i+.5)*w;run(b,-2+i*w,-2+(i+1)*w,shade(CAST,[1,.93,1.05][i]));pocket(b,z);for(const s of[-1,1]){W.loop(b,0,H,z+s*.42,.06,PI/2);for(const q of[-1,1])b.box(q*.125,2.15,z+s*.42,.02,.07,.07,.004,shade(CAST,.55))}}
-    W.coil(b,-2,2,H+.22,.23,14);
-    // a core inside the wall stops sunlight showing through the joints
-    b.box(0,(H+D)/2-.03,0,.08,H-D-.1,4,.001,CAST2);for(const z of[-1.6,0,1.6])b.box(0,H+.20,z,.035,.46,.035,.004,TAN2)}],
+  wall_straight:[4,b=>{precast(b);W.coil(b,-2,2,H+.22,.23,14);for(const z of[-1.6,0,1.6])b.box(0,H+.20,z,.035,.46,.035,.004,TAN2)}],
+  // the same wall before it gets its wire
+  plain_straight:[4,precast],
+  // twice as thick, with steel plates on the outside, props on the inside and three coils of wire
+  strong_straight:[4,b=>{for(let i=0;i<2;i++)run(b,-2+i*2,i*2,shade(CAST2,[1,.94][i]),H,H,THICK);b.box(0,(H+D)/2-.03,0,.3,H-D-.1,4,.001,CAST2);
+    W.plates(b,{x:.262,y0:.62,y1:2.72,z0:-1.98,z1:1.98,mat:TAN2,edge:shade(TAN2,.9)});
+    for(const z of[-1.5,-.5,.5,1.5])b.loft([[-.86,D,z-.11],[-.25,D,z-.11],[-.25,D,z+.11],[-.86,D,z+.11]],[[-.34,2.3,z-.11],[-.23,2.3,z-.11],[-.23,2.3,z+.11],[-.34,2.3,z+.11]],.014,CAST);
+    for(const x of[-.2,.2])W.coil(b,-2,2,H+.2,.2,12,{x});W.coil(b,-2,2,H+.54,.2,12);for(const z of[-1.6,0,1.6])for(const s of[-1,1])K.beam(b,[s*.02,H-.02,z],[s*.3,H+.5,z],.035,.03,DARK,[0,0,1],.004)}],
   wall_corner:[1.2,b=>{const a=T().map(([u,y])=>[u,y,-.6]),m=T().map(([u,y])=>[u,y,u]),c=T().map(([u,y])=>[-.6,y,u]);b.loft(a,m,.012,CAST);b.loft(m,c,.012,CAST);
     for(let k=0;k<2;k++){b.at(0,0,0,0,k?PI/2:0,0);W.coil(b,-.6,0,H+.22,.23,2);b.pop()}b.box(0,H+.22,0,.05,.50,.05,.005,TAN2);W.loop(b,-.3,H,0);W.loop(b,0,H,-.3,.07,PI/2)}],
   wall_end:[1,b=>{run(b,.5,-.5,CAST2,H,2.15);W.loop(b,0,2.58,0,.06,PI/2);pocket(b,0)}],
@@ -71,8 +81,8 @@ export function build(){
   const geo={},pieces={},count={};for(const n in PIECES){const b=new Builder();PIECES[n][1](b);geo[n]=b.geometry()}
   // put one piece down: x and z of its middle, and how far it is turned
   const put=(n,x,z,r=0)=>{const g=new THREE.Group(),i=count[n]=(count[n]||0)+1;g.name=i>1?`${n}_${i}`:n;g.position.set(x,0,z);g.rotation.y=r;g.add(mk(geo[n],g.name+'_mesh'));root.add(g);pieces[n]??={node:g,length:PIECES[n][0]};return g};
-  put('wall_straight',F,6);put('wall_straight',F,-6,PI);put('wall_corner',F,8.6);put('wall_end',F,-8.5);
-  for(const i of[0,1]){put('earth_straight',F-2.6-i*4,8.6,-PI/2);put('sandbag_straight',F-2.32-i*4,-8.55,PI/2)}
+  put('wall_straight',F,6);put('strong_straight',F,-6);put('wall_corner',F,8.6);put('wall_end',F,-8.5);
+  for(const i of[0,1]){put(['plain_straight','earth_straight'][i],F-2.6-i*4,8.6,-PI/2);put('sandbag_straight',F-2.32-i*4,-8.55,PI/2)}
   const gate=put('gate',F,0),moving=[1,-1].map(s=>{const name=s>0?'gate_right':'gate_left',node=K.hinged(gate,mk(leaf(s),''),name,[HX,0,s*HZ]);return{node,name,axis:[0,1,0],limits:s>0?[0,90]:[-90,0],moves:{doors:[[0,0],[1,s*90]]}}});
   const ink='#1c1b18';for(const[t,s,seed]of[['1',1,3],['A',-1,5]]){const d=decal((g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.9}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)},.36,.44,128,seed);d.position.set(.2115,2.3,s*3.755);d.rotation.y=PI/2;gate.add(d)}
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(F+1.6,0,0);root.add(spawn);

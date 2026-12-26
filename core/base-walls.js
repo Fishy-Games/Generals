@@ -33,6 +33,10 @@ export function earthWall(b,{L=4,cells=4,h=1.37,d=1.06,tiers=2,cloth,fill,seed=1
   for(const s of[-1,1]){const q=s*(L/2+.002),H=h*tiers;for(let j=0;j<7;j++)b.bar([(j/6-.5)*(d-.02),0,q],[(j/6-.5)*(d-.02),H,q],j%6?.006:.013,WIRE,3);for(let j=0;j<9*tiers;j++)b.bar([-d/2+.02,(j+.5)*h/9,q],[d/2-.02,(j+.5)*h/9,q],.006,WIRE,3)}
   b.box(0,DEEP/2+.01,0,d+.04,-DEEP+.02,L,.01,fill);return b}
 
+// ---------- steel plates bolted to the outside of a wall, side by side from z0 to z1. x: the face they lie on
+export function plates(b,{x,y0,y1,z0,z1,n=3,mat,edge=mat}){const w=(z1-z0)/n;for(let i=0;i<n;i++){const z=z0+(i+.5)*w;b.box(x+.012,(y0+y1)/2,z,.028,y1-y0,w-.035,.005,i%2?edge:mat);
+    K.heads(b,[-1,1].flatMap(s=>[y0+.12,(y0+y1)/2,y1-.12].map(y=>[x+.026,y,z+s*(w/2-.11)])),STEEL,.026,.018)}return b}
+
 // ---------- steel tank stoppers: three beams at right angles, standing on three ends
 // kind 'I': rolled I-beams 201 x 165 mm. kind 'L': steel angle 140 x 140 x 13 mm
 export function hedgehog(b,{kind='I',L=1.8,mat,end=mat}={}){const f=sqrt(2/3),dir=k=>new THREE.Vector3(f*cos(k*2*PI/3),1/sqrt(3),f*sin(k*2*PI/3)),H=L/2/sqrt(3)+.03;
