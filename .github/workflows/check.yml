@@ -31,6 +31,7 @@ jobs:
       - run: npm ci
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - run: npm ci --prefix server  # the online play server's own package, for TESTS.online
       - run: npm run check -- $((INDEX + 1))/$TOTAL
       - run: npm run export -- all $((INDEX + 1))/$TOTAL
   # the game itself, in a real browser

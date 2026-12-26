@@ -19,8 +19,8 @@ export const LIMITS = {
   empty: 90e3, // a room with no lines is thrown away
   away: 60e3, // a side with no lines has lost. In the lobby: a place with no line is free again
   orders: 100000, // in one battle
-  bytes: 4e6, // of orders kept for one battle
-  memory: 200e6, // of orders kept for all battles
+  bytes: 8e6, // of orders kept for one battle
+  memory: 256e6, // of orders kept for all battles
   turn: 50, // orders for each person in one turn. The others wait for the next
   turnBytes: 48000,
   waiting: 200, // orders of one person that wait
@@ -164,7 +164,10 @@ export function makeHouse({ now, limits = LIMITS }) {
     const n = room.n++;
     everyone(room, { k: 't', n, o: turn });
     if (!turn.length) return;
-    room.log.push({ n, o: turn, size });
+    // kept as the words that go into a "ts" later, which is also the smallest way to keep them
+    const text = turn.map(([side, o]) => `[${n},${side},${JSON.stringify(o)}]`).join();
+    size = Buffer.byteLength(text);
+    room.log.push({ n, text, size });
     room.bytes += size;
     memory += size;
     room.orders += turn.length;
@@ -241,15 +244,14 @@ export function makeHouse({ now, limits = LIMITS }) {
       out = [],
       size = 0;
     const part = to => {
-      say(conn, { k: 'ts', from: at, to, o: out });
+      conn.line.send(`{"k":"ts","from":${at},"to":${to},"o":[${out.join()}]}`);
       [at, out, size] = [to, [], 0];
     };
     for (const t of room.log) {
       if (t.n < from) continue;
-      const more = t.size + t.o.length * 12;
-      if (out.length && size + more > L.part) part(t.n);
-      for (const [side, o] of t.o) out.push([t.n, side, o]);
-      size += more;
+      if (out.length && size + t.size > L.part) part(t.n);
+      out.push(t.text);
+      size += t.size;
     }
     if (at < room.n) part(room.n);
   }
