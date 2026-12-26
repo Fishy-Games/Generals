@@ -13,6 +13,7 @@
 3. **Build it** on your own branch, `unit/<id>`. No write access to the repo? Fork it and open the pull request from your fork.
 4. **Check it** with the list under "Finished means".
 5. **Open one pull request** with the pictures in it and `Closes #<issue>` in its text. The owner approves the look and merges, or says who may. Grasshopper may merge his own (owner, 2026-12-24).
+   A comment with a **preview link** appears on it: it opens the game with your change, on a phone too. From a fork, it works after somebody in the team has approved the newest commit.
 
 ### Paste this into your AI to start
 
