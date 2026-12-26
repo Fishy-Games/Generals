@@ -25,6 +25,7 @@ import { TEAMS } from '../core/game/field.js';
 import { rankName } from '../core/game/veterans.js';
 import { SMALL, LARGE, LEASH } from '../core/game/duty.js';
 import { DOOR } from '../core/game/cabin.js';
+import { HOUSE } from '../core/game/houses.js';
 import { DATA } from '../core/game/data.js';
 import { CHALLENGES } from '../core/game/challenges.js';
 import { WALLS, FIELDS as TRAPS, COILS, WIRE, DUGS, DUG, NEAR } from '../core/game/walls.js';
@@ -311,7 +312,7 @@ ${table(
     id: 'movement',
     title: 'Speed and roads',
     about: 'How fast units are, and what slows them',
-    body: `<p>${now}A unit's speed is for open country. Vehicles are <b>${ROAD} times</b> as fast on a road. Walls, fences and houses stop every ground unit, and the route-finder goes round them. Tanks push trees over. Other vehicles drive round them.</p>${table(
+    body: `<p>${now}A unit's speed is for open country. Vehicles are <b>${ROAD} times</b> as fast on a road. Walls, fences and houses stop every ground unit, and the route-finder goes round them. Tanks push trees over. Other vehicles drive round them.</p><h2>Houses</h2><ul><li>Click a house with soldiers selected and they go in, by the door or a window. A helicopter with soldiers on board lets them down onto the roof on ropes.</li><li>Inside, each man fires from a window of his own, and only ${Math.round(HOUSE.bullet * 100)}% of a bullet and ${Math.round(HOUSE.blast * 100)}% of an explosion gets through (Proposed).</li><li>Send soldiers into a house the enemy holds and they fight from room to room, until one side is left. The winner holds it. Whoever was there first fights ${Math.round((HOUSE.edge - 1) * 100)}% better (Proposed).</li><li>They come out when you send them somewhere else. Ruins can't be entered.</li></ul>${table(
       ['Unit', 'Across country', 'On a road'],
       both
         .filter(t => t.move)

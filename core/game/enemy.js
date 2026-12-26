@@ -17,6 +17,7 @@ import { holds } from './sniper.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { makeScouting } from './scouting.js';
 import { errands } from './crews.js';
+import { refuge } from './houses.js';
 import { sin, cos, atan2, hypot } from '../exact.js';
 const far = (a, b) => hypot(a.x - b.x, a.z - b.z);
 export function makeEnemy(m, side, level = 'normal') {
@@ -77,6 +78,7 @@ export function makeEnemy(m, side, level = 'normal') {
       }
     return best;
   };
+  const housed = new Map(); // houses.js
   return function think() {
     if (m.over || m.challenge?.calm || m.tick % 5) return;
     // the attack groups of a challenge drive by themselves: challenges.js
@@ -199,6 +201,15 @@ export function makeEnemy(m, side, level = 'normal') {
       ['rearm', 'mend', 'treat', 'retreat'].includes(u.order.kind) ||
       [dry, weak, ill].some(l => l.includes(u));
     for (const o of escort(army.filter(u => !away(u)))) give(o);
+    if (level !== 'easy')
+      for (const o of refuge(
+        m,
+        side,
+        army.filter(u => !away(u)),
+        foes,
+        housed,
+      ))
+        give(o);
     const soldiers = army.filter(u => !spec(u).heals); // medics don't lead a charge
     // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
     for (const u of soldiers) {

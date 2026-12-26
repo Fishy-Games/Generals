@@ -511,7 +511,16 @@ The Abrams has them now (2026-12-26). How is Proposed:
 - **A phone has the same trees as a computer,** because they now change where vehicles go. It only has fewer bushes and weeds, which change nothing but the picture.
 - **A tree that falls out of sight gives nothing away.** It lies there when one of your units next comes by.
 
-**Known gaps:** houses on the map can't be destroyed or entered. Turrets turn, but guns don't tilt in the lighter copies.
+**Houses** ([issue 69](https://github.com/Fishy-Games/Generals/issues/69)), in `core/game/houses.js`:
+
+- **Decided by the owner:** nobody drives through one. Soldiers get in by the front door, a window, or ropes onto the roof. Each of the five has a firing position of his own. Enemy soldiers can storm a house: both sides lose men, and the winner holds it with who is left.
+- **Proposed: how much the walls stop,** 70% of a bullet and half of an explosion. Machine guns can't pin soldiers in a house.
+- **Proposed: the fight inside.** A man falls every 1.3 seconds. The side with more men left loses one less often, and those who were there first count a quarter more. Five against four win a little over half the time.
+- **Proposed: one squad holds a house.** Two of each side can fight for it. Ruins have no rooms left.
+- **A squad in a house is still a unit on the map,** seen and shot at like any other, so nobody is ever safe inside.
+- **The computer player** goes into a house close by when it is fighting there, and storms one with fewer men in it.
+
+**Known gaps:** houses on the map can't be destroyed. Ropes and the way through a window have no movement of their own yet. Turrets turn, but guns don't tilt in the lighter copies.
 
 ## Challenges
 
@@ -638,6 +647,7 @@ In the battle since 2026-12-25. The code is in `core/game/ballistics.js`, and `t
 - **An order to attack means "fire from here".** Only planes fly to their target. **Decided by the owner (2026-12-26):** when something is in the way, or nobody sees the target, the unit moves until it has a clear line. **Proposed:** a unit on hold stays where it is, and one that finds no way after five tries gives up. The code is in `core/game/chase.js`.
 - **Decided by the owner (2026-12-26): a building can only be fired at while somebody on that side sees it,** such as a scout, a watch tower or the spy drone. A building that was found once stays on the map, but that isn't enough. The computer player follows the same rule. **Proposed:** walls are left out, because units have to shoot their way through them. `tools/sight.mjs` tests this.
 - **Decided by the owner (2026-12-26): selling a building takes time** and gives some of the money back. **Proposed:** 10 seconds (`money/selling` in `data.js`), half the price, paid at the end, and nothing if the building falls first. The sale can be stopped.
+- **Decided by the owner (2026-12-26): battle groups.** A player makes groups, each on its own number, and a unit can be in several. In a team each player's groups are their own: they live on that player's screen and the battle never hears of them. **Proposed:** each group has a button with its picture, size and health. Press it to select, again to go there, and hold it to save other units or, with the same ones, to remove it. Shift and a number adds to a group. The code is in `core/game/teams.js`.
 - **Decided by the owner (2026-12-26): orders can wait.** With Shift, or More orders on a touch screen, a unit finishes one order before it starts the next. A patrol can have more than two stops, and a group can move in formation. **Proposed:** at most 20 orders wait and 12 stops make a patrol. A patrol, circle, guard or gathering never finishes, so what comes after it starts at once. The formations are line, column and wedge, and the group goes at the speed of its slowest unit. Free, the way groups moved before, stays the standard. The code is in `core/game/queue.js` and `core/game/formation.js`, and `tools/queue.mjs` tests it.
 - **Moving and fighting at once:** attack-move still travels and stops to fight, and so do patrol, circle and guard. A unit without an order fires only at what is in range.
 - **A shot's velocity is close to the real one, but its drop is far stronger.** The game's ranges are shorter than real ones, so real gravity would show no curve at all. The pull is worked out from each weapon's range and velocity, so a new range in the tuning panel changes the curve by itself.

@@ -118,7 +118,19 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         l = army.look(u);
       if (l.X === undefined) continue;
       // one who lies hidden is low on the ground
-      const top = u.piece ? T.tall : T.house ? 13 : T.men ? (hidden(match, u) ? 1.2 : 2.6) : T.height ? 4.5 : 3.6,
+      const top = u.piece
+          ? T.tall
+          : T.house
+            ? 13
+            : T.men
+              ? u.house
+                ? 7.5
+                : hidden(match, u)
+                  ? 1.2
+                  : 2.6
+              : T.height
+                ? 4.5
+                : 3.6,
         q = screen(C, l.X, l.y + top, l.Z);
       if (!q || q[0] < -40 || q[0] > w + 40 || q[1] < -40 || q[1] > h + 40) continue;
       const m = screen(C, l.X, l.y + 1, l.Z),
@@ -142,6 +154,33 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       };
       spots.push(s);
       list.push(s);
+    }
+    // the house under the mouse that the chosen soldiers can go into
+    if (box?.house) {
+      const h = box.house,
+        c = Math.cos(h.turn),
+        n = Math.sin(h.turn);
+      g.strokeStyle = '#ffe3b0';
+      g.lineWidth = 2;
+      g.beginPath();
+      for (let i = 0; i < 24; i++) {
+        const k = Math.floor(i / 6),
+          t = (i % 6) / 6,
+          [a, b] = [
+            [-1 + 2 * t, 1],
+            [1, 1 - 2 * t],
+            [1 - 2 * t, -1],
+            [-1, -1 + 2 * t],
+          ][k],
+          u = a * (h.long / 2 + 0.8),
+          v = b * (h.wide / 2 + 0.8),
+          x = h.x + u * c + v * n,
+          z = h.z - u * n + v * c,
+          q = screen(C, x, ground(x, z) + 0.3, z);
+        if (q) g[i ? 'lineTo' : 'moveTo'](q[0], q[1]);
+      }
+      g.closePath();
+      g.stroke();
     }
     for (const s of list) if (s.sel) ring(C, s.u, s.l, s.T.radius * 0.82, '#ffe3b0', 1.6);
     // your own, while they are hidden: a broken ring

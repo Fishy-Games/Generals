@@ -49,6 +49,7 @@ const foot = (m, v) => {
 // orders. Returns true when it was one of these
 export function cabin(m, us, o) {
   if (o.kind === 'unload') {
+    const h = m.houses[o.house];
     const vs = us.filter(v => carries(v) && v.riders?.length);
     for (const v of vs)
       if (Number.isFinite(o.x + o.z) && spec(v).move && spec(v).move !== 'air') {
@@ -61,7 +62,8 @@ export function cabin(m, us, o) {
         );
         give(m, v, { kind: 'unload', x, z });
         m.waiting.push(v.id);
-      } else {
+      } else if (h && spec(v).move === 'air') give(m, v, { kind: 'unload', house: h.i, x: h.x, z: h.z });
+      else {
         // a helicopter picks its own ground near the place (lift.js)
         give(m, v, { kind: 'unload', ...(spec(v).move === 'air' && Number.isFinite(o.x + o.z) && { x: o.x, z: o.z }) });
       }

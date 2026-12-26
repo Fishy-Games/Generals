@@ -7,7 +7,21 @@ import { WATCH } from './duty.js';
 export const MOST = 20; // orders one unit can have waiting
 // what can wait
 export const QUEUES = [
-  ...['move', 'advance', 'attack', 'capture', 'gather', 'work', 'load', 'home', 'mend', 'treat', 'rearm', 'crew'],
+  ...[
+    'move',
+    'advance',
+    'attack',
+    'capture',
+    'gather',
+    'work',
+    'load',
+    'home',
+    'mend',
+    'treat',
+    'rearm',
+    'crew',
+    'enter',
+  ],
   ...WATCH,
 ];
 // these never finish, so what comes after one of them starts at once
@@ -18,7 +32,13 @@ const KEEPS = ['equip', 'unload']; // these don't tell a unit to go anywhere, so
 export function where(m, o) {
   if (o.pts || o.route) return (o.route || o.pts)[0];
   if (Number.isFinite(o.x)) return [o.x, o.z];
-  const t = o.target ? m.byId.get(o.target) : o.site !== undefined ? m.sites[o.site] : null;
+  const t = o.target
+    ? m.byId.get(o.target)
+    : o.site !== undefined
+      ? m.sites[o.site]
+      : o.house !== undefined
+        ? m.houses[o.house]
+        : null;
   return t && (t.health === undefined || alive(t)) ? [t.x, t.z] : null;
 }
 const end = (m, u) => {
