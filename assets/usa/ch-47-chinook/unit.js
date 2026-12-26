@@ -9,6 +9,7 @@ import {panel,seam,sheet,steps} from '../../../core/jet.js';
 export const meta={
   id:'ch-47-chinook',name:'CH-47 Chinook',faction:'usa',kind:'aircraft',
   what:'Heavy transport helicopter',place:80,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres: fuselage length and width over the fuel tanks, height, length with rotors turning
   size:{hull:15.60,width:3.78,height:5.685,overall:30.14},
   contact:[6.6,1.5],shelter:[0,0],dust:.08,gunLimits:[-35,25],
@@ -256,3 +257,5 @@ export function build(){
   // where a load hangs from the middle hook, and the clear space inside
   const sling=new THREE.Object3D(),hold=new THREE.Object3D(),eye=new THREE.Object3D();sling.name='sling';sling.position.set(HOOKX[1],.27,0);hold.name='hold';hold.position.set(.1,FLOOR+.05,0);eye.position.set(6.02,2.34,.52);root.add(sling,hold,eye);
   return{root,skin:true,body,glazing:glass,moving,wheels,rotors,sling,hold:{node:hold,size:meta.hold},eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

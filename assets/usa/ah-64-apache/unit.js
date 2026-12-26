@@ -8,6 +8,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 export const meta={
   id:'ah-64-apache',name:'AH-64E Apache',faction:'usa',kind:'aircraft',
   what:'Attack helicopter',place:60,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres: hull is the length without rotors, height is to the top of the radar dome (4.72 is to the tail fin),
   // overall is with both rotors turning, span is over the stub wings
   size:{hull:14.68,height:4.95,overall:17.73,span:5.23},
@@ -249,3 +250,5 @@ export function build(){
   // anchors: the gunner's eye in the front seat, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(2.92,2.46,0);craft.add(eye);muzzle.position.set(1.57,0,0);G.add(muzzle);
   return{root,skin:true,body:hull,glazing:glass,rotors:[{node:R,name:'main_rotor',axis:'y',diameter:14.63,speed:30,rest:.62},{node:Q,name:'tail_rotor',axis:'z',diameter:2.79,speed:-147,rest:.35}],turret:T,gun:G,stabilator:stab,eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

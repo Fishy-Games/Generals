@@ -9,6 +9,7 @@ import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 export const meta={
   id:'orion',name:'Orion',faction:'russia',kind:'aircraft',
   twin:'mq-9-reaper',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres. The propeller sits inside the length, so hull and overall are the same
   size:{hull:8,height:3.1,overall:8,span:16.2},
   contact:[2.6,.7],shelter:[0,0],dust:.10,view:{close:10.5,look:1.35,soft:2.0},
@@ -240,3 +241,5 @@ export function build(){
   // anchors: the view over the nose, and a point just ahead of it
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(2.30),1.76,0);muzzle.position.set(X(.9),1.76,0);root.add(eye,muzzle);
   setMoving(moving,{});return{root,skin:true,body:hullMesh,glazing:glass,rotors:[],radars:[{node:P,name:'propeller',axis:'x',speed:-14}],moving,eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

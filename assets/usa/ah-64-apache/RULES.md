@@ -84,6 +84,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | Hellfire missiles | A real rocket launch. Its page doesn't say which |
 | 30 mm chain gun | One shot of a real chain gun, probably the 25 mm M242, repeated as a burst |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and fires. The right engine is on fire, there is a hole in the tail boom, and two missiles are gone | Proposed |
+| Destroyed | It falls burning, and where it hits the ground the tail boom breaks off, the wheels fold and the blades hang down. The skin has melted off its ribs | Proposed |
+
 ## Still to do
 
 - A nose sensor that turns with the gunner's head

@@ -9,6 +9,7 @@ import {steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 export const meta={
   id:'mq-9-reaper',name:'MQ-9 Reaper',faction:'usa',kind:'aircraft',
   what:'Spy drone',place:110,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres. The propeller sits inside the length, so hull and overall are the same
   size:{hull:10.97,height:3.8,overall:10.97,span:20.1},
   contact:[3.6,.9],shelter:[0,0],dust:.08,view:{close:13.5,look:1.75,soft:2.4},
@@ -223,3 +224,5 @@ export function build(){
   // anchors: the view over the nose dome, and a point just ahead of it
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(2.98),2.52,0);muzzle.position.set(X(1.6),2.52,0);root.add(eye,muzzle);
   setMoving(moving,{});return{root,skin:true,body:hullMesh,glazing:glass,rotors:[],radars:[{node:P,name:'propeller',axis:'x',speed:-14}],moving,eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

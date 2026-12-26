@@ -123,6 +123,15 @@ Shared rules apply: the camera returns to the command view, and the player selec
 
 Show the rotors slower than their real speed, or they flicker on a screen. The viewer does.
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and carries soldiers. The right engine is on fire, and there are holes in the tail boom and the cabin | Proposed |
+| Destroyed | It falls burning, and where it hits the ground the tail boom breaks off, the wheels fold and the blades hang down. The skin has melted off the cabin, so its seats show | Proposed |
+
 ## Still to do
 
 - Rappel ropes, and a movement for soldiers on them

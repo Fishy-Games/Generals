@@ -8,6 +8,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 export const meta={
   id:'ka-52',name:'Ka-52 Alligator',faction:'russia',kind:'aircraft',
   twin:'ah-64-apache',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published size in metres: hull is the length without rotors, height is to the top of the upper rotor head,
   // overall is with both rotors turning, span is over the pods on the wing tips
   size:{hull:13.53,height:4.95,overall:16,span:7.34},
@@ -260,3 +261,5 @@ export function build(){
   // anchors: the pilot's eye in the left seat, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(2.18,2.41,-.36);craft.add(eye);muzzle.position.set(2.28,0,0);G.add(muzzle);
   return{root,skin:true,body:hull,glazing:glass,rotors:[{node:lower,name:'lower_rotor',axis:'y',diameter:14.5,speed:29,rest:.35},{node:upper,name:'upper_rotor',axis:'y',diameter:14.5,speed:-29,rest:.96}],turret:T,gun:G,eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

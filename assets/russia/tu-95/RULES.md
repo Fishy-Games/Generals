@@ -106,6 +106,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | 500 kg bombs | A falling bomb made on a computer |
 | Tail guns | The 30 mm gun of a BMP-3 |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and drops its bombs. One engine is on fire, and there are holes in the body and the wing | Proposed |
+| Destroyed | It falls burning and breaks up where it hits the ground. The nose, the tail and the left wing with its engine lie apart, and the middle is burnt down to its ribs | Proposed |
+
 ## Still to do
 
 - Flight, take-off and landing, bombs that fall

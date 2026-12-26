@@ -8,6 +8,7 @@ import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 export const meta={
   id:'mi-26',name:'Mi-26',faction:'russia',kind:'aircraft',
   twin:'ch-47-chinook',
+  versions:['Damaged','Destroyed'], // made in wreck.js
   // published metres: hull is the fuselage, height is over the turning tail rotor, head is the top of the main rotor head,
   // overall is with rotors turning, span is over the main wheels
   size:{hull:33.73,height:11.6,head:8.145,overall:40.025,span:8.2},
@@ -261,3 +262,5 @@ export function build(){
   const sg=new THREE.PlaneGeometry(.80,.80);for(const s of[1,-1]){root.add(drape(decal(text('26','#b9a24a'),.72,.62,256,3+s),S,11.6,3.42-.62,.72,.62,s));const d=decal(star,.80,.80,256,8+s),[x,c,t]=finAt(5.6);d.geometry=sg;d.name='marking';d.position.set(x-c*.40,5.6,s*(t*.5+.012));if(s<0)d.rotation.y=PI;root.add(d)}
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o},eye=node('eye',12.36,4.06,-.72),muzzle=node('muzzle',15.4,3.9,-.72),sling=node('sling',HUB[0],.74,0),space=node('hold',(XH+HF)/2,FLOOR,0);
   return{root,skin:true,body,glazing:glass,moving,sling,hold:{node:space,size:[12.0,3.1,2.5]},rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:7.61,speed:-57.6,rest:-1.45},{node:main,name:'main_rotor',axis:'y',diameter:32,speed:-13.8,rest:.20}],eye,muzzle}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);

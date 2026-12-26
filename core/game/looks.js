@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { vehicleMat, infantryMat } from '../world.js';
 import { surfaceMat } from '../surface.js';
 import { coatMat } from '../coat.js';
+import { skinMat } from '../skin.js';
 
 // what the material of soldiers is recognised by
 const CLOTH = String(infantryMat({ faction: 'usa' }).onBeforeCompile);
@@ -48,6 +49,7 @@ export function pack(about, shapes) {
         mats: mats.map(m => ({
           sheets: !!m.userData.sheets,
           cloth: String(m.onBeforeCompile) === CLOTH || undefined, // the crew of a buggy
+          skin: m.userData.skin?.paints, // the skin of an aircraft
           both: m.side === THREE.DoubleSide,
           dust: m.userData.dust,
         })),
@@ -71,8 +73,20 @@ const about = buffer =>
 // what is in the file: the same as was given to pack
 export function unpack(buffer, meta) {
   const head = about(buffer),
-    mats = head.mats.map(({ sheets, cloth, both, dust }) => {
-      const paint = cloth ? infantryMat : !sheets ? vehicleMat : meta.kind === 'building' ? surfaceMat : coatMat,
+    mats = head.mats.map(({ sheets, cloth, skin, both, dust }) => {
+      const paint = cloth
+          ? infantryMat
+          : skin
+            ? () =>
+                skinMat(
+                  { ...meta, ...(dust !== undefined && { dust }) },
+                  skin.map(([r, m, p]) => ({ r, m, p })),
+                )
+            : !sheets
+              ? vehicleMat
+              : meta.kind === 'building'
+                ? surfaceMat
+                : coatMat,
         m = paint(dust === undefined ? meta : { ...meta, dust });
       if (both) m.side = THREE.DoubleSide;
       if (m.userData.edge) m.userData.edge.value = 0; // a lighter copy: coat.js

@@ -113,6 +113,15 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 | 30 mm cannon | A 25 mm GAU-12, a real aircraft gun with turning barrels |
 | Small bombs | A falling bomb made on a computer |
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still flies and fires. One engine is on fire, and there are holes in the body and the wing | Proposed |
+| Destroyed | It falls burning and breaks up where it hits the ground. The nose, the tail and the right wing with its engine lie apart, and the middle is burnt out | Proposed |
+
 ## Still to do
 
 - Flight, take-off, landing and the circle itself
