@@ -8,7 +8,8 @@ import { at, done } from './base.js';
 import { skin } from './zones.js';
 import { has, spent, stock, full } from './ammo.js';
 import { RUNWAY, HALL, FIGHTER, HELI, hangarZ } from '../base-airfield.js';
-const { PI, hypot, cos, sin, abs, min, max, sign } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { PI, abs, min, max, sign } = Math;
 // how each kind flies. fast: speed when the wheels leave the ground, slow: when they touch it. rise: metres a second
 // up. arc: half the bend from the hangar to the runway. taxi: m/s on the ground
 const HOW = {

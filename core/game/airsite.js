@@ -6,7 +6,8 @@ import { stock, loaded } from './ammo.js';
 import { coming } from './planes.js';
 import { done } from './base.js';
 import { skin } from './zones.js';
-const { hypot, abs, sign, ceil, PI } = Math;
+import { hypot } from '../exact.js';
+const { abs, sign, ceil, PI } = Math;
 const SLEW = 1.6, // radians a second the launcher and the engagement radar turn. Only for show
   STOP = 110; // degrees to each side the drawn launcher turns at most
 // how far it reaches now. Badly damaged, its radar reaches less far

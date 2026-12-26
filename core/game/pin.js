@@ -5,8 +5,8 @@
 import { spec, PIN, DT } from './rules.js';
 import { alive, out } from './match.js';
 import { done } from './base.js';
-const { hypot } = Math,
-  slack = DT / 2; // the clock is made of steps, so it is never an exact number
+import { hypot } from '../exact.js';
+const slack = DT / 2; // the clock is made of steps, so it is never an exact number
 
 // soldiers on foot. Not inside a vehicle or getting into one, and not on the way home
 const open = u => spec(u).move === 'soldier' && out(u) && !u.boarding && u.order.kind !== 'retreat';

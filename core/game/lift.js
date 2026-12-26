@@ -9,7 +9,8 @@ import { edge } from './base.js';
 import { doors, riders, doorTime } from './cabin.js';
 import { CLIMB } from './ammo.js';
 import { LOW } from './zones.js';
-const { hypot, max, min, cos, sin, ceil, PI } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { max, min, ceil, PI } = Math;
 // all Proposed
 const RISE = 1.2; // metres the ground may rise and fall under it
 const NEAR = 60; // how far from the place it looks for ground, in metres
