@@ -120,5 +120,6 @@ dl{display:grid;grid-template-columns:auto auto;gap:4px 28px;justify-content:sta
 #teams u{position:absolute;left:0;right:0;bottom:0;height:4px;background:#17130e}#teams i{display:block;height:100%;background:#9ccb6b}#teams [aria-pressed=true]{box-shadow:0 0 0 2px var(--sand)}
 @media(max-width:1000px){#teams{bottom:calc(var(--b) + 168px);width:156px}#teams button{width:48px;height:44px}}
 @media(max-width:700px),(max-height:480px){#teams{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px;pointer-events:auto}#teams::-webkit-scrollbar{display:none}#teams button{flex:none}}
+@media(max-height:480px){#teams{bottom:calc(var(--b) + 134px);width:128px}#teams button{width:39px;height:42px}#teams b,#teams span{padding:0 4px 1px;font-size:14px}}
 @media(max-width:700px){#teams{left:calc(var(--l) + 130px);right:var(--r);width:auto;bottom:calc(var(--b) + 76px)}}
 body[data-watch] #teams{display:none}

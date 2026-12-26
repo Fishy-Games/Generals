@@ -80,6 +80,15 @@ await visit('battle, keys','play.html?low&still&only=ground,sites',DESK,async p=
   key('3','Digit3');run(6);T.x=me.x+200;key('3','Digit3');ok(Math.abs(T.x-us[0].x)<1,'the camera does not go to a group with a squad that rides');
   key('1','Digit1');run(6);T.x=me.x+200;key('1','Digit1',{repeat:true});ok(T.x===me.x+200,'a held number moves the camera');T.x=me.x+60;
   g.select([men.id]);key('4','Digit4',{ctrlKey:true});g.select([me.id]);key('4','Digit4');run(6);ok(chosen()===String(me.id),'a group that rides clears the selection');
+  // the buttons of the groups: overlapping, adding, holding, and only while somebody is left
+  const row=()=>[...document.querySelectorAll('#teams button')],tag=n=>row().find(b=>b.dataset.n===String(n)),make=()=>[...document.querySelectorAll('#acts button')].find(b=>b.textContent==='New group');
+  g.select([]);run(6);ok(tag(1)&&!tag(2),'the buttons are not the groups that still have units: '+row().map(b=>b.dataset.n));
+  g.select([car.id,ids[0]]);run(6);ok(make(),'no button for a new group');make()?.click();run(6);ok(tag(2),'the new group did not take the first free number');ok(!make(),'the same units can be made a group twice');
+  tag(1).click();run(6);ok(chosen()===ids.slice(0,2).join()&&tag(1).getAttribute('aria-pressed')==='true','the button of a group selects '+chosen());tag(2).click();run(6);ok(chosen().split(',').sort().join()===[car.id,ids[0]].map(String).sort().join(),'a unit cannot be in two groups');
+  T.x=me.x+200;tag(2).click();ok(Math.abs(T.x-me.x)<199,'the button pressed again does not go there');T.x=me.x+60;
+  g.select([ids[1]]);key('@','Digit2',{shiftKey:true});g.select([]);run(6);ok(tag(2).textContent==='23','Shift and a number do not add to a group: '+tag(2).textContent);
+  const hold=async b=>{b.dispatchEvent(new PointerEvent('pointerdown'));await new Promise(r=>setTimeout(r,600));b.dispatchEvent(new PointerEvent('pointerup'));b.click();run(6)};
+  g.select([car.id]);await hold(tag(2));ok(tag(2)?.textContent==='21','holding a button does not save the units: '+tag(2)?.textContent);await hold(tag(2));ok(!tag(2),'holding a button with the same units does not remove the group');
   // held keys, and two quick presses
   const[a,b]=us;g.select([a.id]);run(6);const was=stanceOf(a),all=['chase','guard','hold','quiet'],next=n=>all[(all.indexOf(was)+n)%4];key('n','KeyN');key('n','KeyN');run(2);ok(stanceOf(a)===next(2),`two quick presses of N go from ${was} to ${stanceOf(a)}`);
   g.select([b.id]);run(6);key('n','KeyN',{held:true});for(let i=0;i<2;i++){run(1);key('n','KeyN',{held:true,repeat:true})}run(1);key('n','KeyN');run(2);ok(stanceOf(b)===next(2),`N held down and then pressed goes from ${was} to ${stanceOf(b)}`);
