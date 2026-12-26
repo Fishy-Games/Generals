@@ -113,3 +113,4 @@ dl{display:grid;grid-template-columns:auto auto;gap:4px 28px;justify-content:sta
 /* beside the heading where the height is short, so that the choice of side still fits */
 @media(max-height:840px) and (min-width:701px){#setup{position:relative}#setup h2{font-size:34px}#fresh{position:absolute;right:0;top:-8px;margin:0!important;white-space:nowrap;font-size:0;max-width:none}#fresh button{font-size:18px}}
 .two{display:flex;flex-wrap:wrap;column-gap:32px}
+#sights{position:absolute;right:var(--r);top:38%;display:none;flex-direction:column;align-items:flex-end;gap:8px}body[data-night] #sights{display:flex}#sights button{min-height:44px;padding:0 14px;background:var(--panel);border-radius:4px;color:var(--sand);font-weight:600}#sights button[aria-pressed=true]{background:var(--sand);color:#1c1710}#sights kbd{margin-left:8px;opacity:.7}

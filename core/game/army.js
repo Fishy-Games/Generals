@@ -2,6 +2,7 @@
 // Each kind of unit is drawn as many copies of a few shapes: hull, turret and rotors for vehicles, and a set of frozen
 // running poses for soldiers.
 // Close to the camera, the real unit stands in for the nearest vehicle of each kind. A building going up rises inside its scaffolding.
+import { WARM } from '../map/river/vision.js';
 import * as THREE from 'three';
 import { UNITS } from '../../assets/index.js';
 import { gearMeshes, gearParts } from './gear.js';
@@ -1950,6 +1951,23 @@ export function makeArmy({ scene, low, ground: bare, say = () => {} }) {
     muzzle,
     middle,
     look: lookOf,
+    // puts everything on the layer that says how warm thermal sights see it (../map/river/vision.js)
+    warm() {
+      for (const K of kinds.values()) {
+        if (!K.ready) continue;
+        const layer = SPECS[K.side][K.type].house ? WARM.building : WARM.body,
+          on = m => m.layers.enable(layer);
+        K.pieces?.forEach(p => {
+          p.levels.forEach(l => l.forEach(on));
+          p.wreck?.forEach(l => l.forEach(on));
+          if (p.blur) on(p.blur);
+        });
+        for (const n in K.looks) K.looks[n].forEach(p => p.levels.forEach(l => l.forEach(on)));
+        K.men.forEach(k => k.poses.forEach(ls => ls.forEach(l => l.forEach(on))));
+        K.tube?.poses?.forEach(ls => ls.forEach(l => l.forEach(on)));
+        K.full?.root.traverse(on);
+      }
+    },
     kinds,
     ghost: null,
     weld: null,

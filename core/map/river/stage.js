@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {daylight,fineShadows} from '../light.js'; // before anything that reads where the sun is
 import {makeNight} from './night.js';
+import {makeVision} from './vision.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
@@ -24,7 +25,7 @@ export async function makeStage({cv,LOW,only,say=()=>{},step=()=>{}}){
   W.initNoise(512);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.12,9000);S.fog=new THREE.FogExp2(0xffffff,.0004);if(!LOW)fineShadows();const day=await daylight(S,r,{low:LOW,base:new URL('../../../assets/map/',import.meta.url).href,floor:9}),{sky,sun}=day,sc=sun.shadow.camera;sc.near=10;sc.far=5200;
   const night=makeNight(S,r,day,LOW);
   const map=await addMap(S,{low:LOW,renderer:r,uT:W.U.uT,only},step);
-  const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,...(LOW?{}:{depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)})})),first=new RenderPass(S,C),draw=first.render.bind(first);let deep=null;first.render=(r,w,read,...a)=>{deep=read.depthTexture;draw(r,w,read,...a)};comp.addPass(first);
+  const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)})),first=new RenderPass(S,C),draw=first.render.bind(first);let deep=null;first.render=(r,w,read,...a)=>{deep=read.depthTexture;draw(r,w,read,...a)};comp.addPass(first);
   // the same repair as core/viewer.js: one invalid pixel would turn the whole frame black in the bloom
   comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`uniform sampler2D tDiffuse;bool good(vec4 c){return all(notEqual(floatBitsToUint(c)&0x7f800000u,uvec4(0x7f800000u)));}
     void main(){ivec2 p=ivec2(gl_FragCoord.xy),m=textureSize(tDiffuse,0)-1;vec4 c=texelFetch(tDiffuse,p,0);if(!good(c)){vec4 s=vec4(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec4 k=texelFetch(tDiffuse,clamp(p+ivec2(x,y),ivec2(0),m),0);if(good(k))s+=vec4(k.rgb,1.);}c=vec4(s.rgb/max(s.a,1.),1.);}gl_FragColor=c;}`}));
@@ -39,6 +40,8 @@ export async function makeStage({cv,LOW,only,say=()=>{},step=()=>{}}){
     r.setClearAlpha(c);lay.material.uniforms.a.value=read.texture;r.setRenderTarget(write);lay.render(r)};comp.addPass(over)}
   // the scene these belong in, or null when they go in the main one. Its userData.bend is the scene of the hot air
   const overlay=()=>{if(!over)return null;over.enabled=true;puffs=new THREE.Scene();puffs.userData.bend=new THREE.Scene();puffs.userData.bend.visible=false;return puffs};
+  // night vision and thermal sights (vision.js)
+  const vision=makeVision(S,C,()=>deep);comp.addPass(vision.pass);
   comp.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.12,.6,1.4));comp.addPass(new OutputPass());
   let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(devicePixelRatio||1,LOW?1.35:1.5);r.setPixelRatio(dpr);r.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()};addEventListener('resize',size);size();
   // the point looked at, which way, and the zoom: 0 is the whole map, 1 stands in the street. v is now, t is where it is heading
@@ -61,4 +64,4 @@ export async function makeStage({cv,LOW,only,say=()=>{},step=()=>{}}){
   const info=()=>{r.info.autoReset=false;r.info.reset();comp.render();const i={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures};r.info.autoReset=true;return i};
   // draws with fewer pixels when the device can't keep up
   let last=0,acc=0,c=0,q=1;const run=each=>{last=performance.now();r.setAnimationLoop(now=>{const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;each(dt);acc+=dt;if(++c===45){if(!document.hidden&&acc/c>.030&&q>.55){q*=.82;comp.setPixelRatio(dpr*q);r.setPixelRatio(dpr*q);r.setSize(innerWidth,innerHeight,false)}acc=c=0}})};
-  return{night:{set:yes=>night.set(yes),get on(){return night.on},from:f=>lamps=f},r,scene:S,camera:C,map,v,t,frame,view,overlay,run,pan,zoom,turn,redraw,prepare,info,LOW}}
+  return{vision,night:{set:yes=>{night.set(yes);if(!yes)vision.set('')},get on(){return night.on},from:f=>lamps=f},r,scene:S,camera:C,map,v,t,frame,view,overlay,run,pan,zoom,turn,redraw,prepare,info,LOW}}

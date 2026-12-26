@@ -1,5 +1,6 @@
 // The game: the main menu over the live map, then a battle on it. It joins the match (numbers), the army and effects
 // (drawing) and the player's hands.
+import { makeHeatMarks, thermal } from './heat-marks.js';
 import * as THREE from 'three';
 import { makeStage, reach, mix } from '../map/river/stage.js';
 import { shining } from './lamps.js';
@@ -1481,6 +1482,7 @@ function hear() {
           e,
           army.muzzle(u, A, e.shot === 'rocket' ? e.man : -1, e.weapon),
           match.flying.find(f => f.id === e.id),
+          u.side,
         );
     } else if (e.kind === 'shell') fx.explode(A.set(e.x, e.y + 0.5, e.z).clone(), 1.2);
     else if (e.kind === 'incoming' && e.side === side) {
@@ -2371,6 +2373,8 @@ function hands(cv) {
     else if (is('stance')) command.stance();
     else if (is('wiki')) sheet('wiki', about());
     else if (is('tuning')) sheet('tune', about());
+    else if (is('nightVision')) sights('night');
+    else if (is('thermal')) sights('thermal');
     else if (at('zoomIn') || (KEY('zoomIn') === '+' && k === '=')) T().zoom = Math.min(0.8, T().zoom + 0.05);
     else if (at('zoomOut')) T().zoom = Math.max(0.12, T().zoom - 0.05);
     else keys.add(k);
@@ -2461,6 +2465,21 @@ function frame(dt) {
     );
   army.ghost = laying && !laying.line && live ? { ...laying, side } : null;
   if (laying && count % 6 === 0) check();
+  {
+    const night = stage.night.on,
+      v = stage.vision;
+    fx.night(night);
+    document.body.toggleAttribute('data-night', night);
+    // the thermal sight belongs to a unit: without one selected it is gone
+    const hot = night && mine().some(i => thermal(match.byId.get(i)));
+    if (v.mode === 'thermal' && !hot) v.set('');
+    $('thermal').hidden = !hot;
+    for (const id of ['night', 'thermal'])
+      $(id === 'night' ? 'nvg' : id).setAttribute('aria-pressed', String(v.mode === id));
+    const spots = marks(match, army);
+    if (v.mode) army.warm();
+    v.spots(v.mode === 'thermal' ? spots : []);
+  }
   stage.frame(dt, () => {
     {
       // on a phone held upright the menu covers the lower part, so the picture moves up
@@ -2574,6 +2593,19 @@ const saves = makeSaves({
   },
   begin: back => begin(undefined, null, null, back),
 });
+
+// night vision and thermal sights: only what this player sees, never the battle itself. Press again to look normally
+const marks = makeHeatMarks();
+function sights(mode) {
+  const v = stage?.vision;
+  if (!v || !running()) return;
+  if (!stage.night.on) return tell('Night vision is for night battles', true);
+  if (mode === 'thermal' && !mine().some(i => thermal(match.byId.get(i))))
+    return tell('Select a tank or an attack helicopter for its thermal sight', true);
+  v.set(v.mode === mode ? '' : mode);
+}
+$('nvg').onclick = () => sights('night');
+$('thermal').onclick = () => sights('thermal');
 
 async function boot() {
   const far = loading(LOW);

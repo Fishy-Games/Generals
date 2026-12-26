@@ -44,6 +44,8 @@ const ACT = {
   turnRight: 'Turn right',
   shape: 'Change the formation',
   stance: 'Change the stance',
+  nightVision: 'Night vision, in a night battle',
+  thermal: 'Thermal sight, in a night battle',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   army: 'Select the army',

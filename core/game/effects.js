@@ -138,7 +138,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
     C2 = new V(),
     seat = new V(); // where the camera is
   // e: a shot from the match. from: the muzzle. live: the missile itself, which is followed as it steers
-  function shot(e, from, live) {
+  let dark = false; // a night battle: tracers in the colour of their side, and brighter flashes
+  function shot(e, from, live, side) {
     const n = e.shot === 'burst' ? 4 : e.shot === 'bullet' ? 3 : 1,
       to = B.set(...e.end),
       wide = n > 1 ? 1 : 0.2;
@@ -183,6 +184,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
     }
     for (let i = 0; i < n; i++)
       shots.push({
+        side,
         kind: e.shot,
         t: -i * (e.shot === 'burst' ? 0.11 : 0.14) - (e.shot === 'bullet' ? R(0.1) : 0),
         time: Math.max(0.05, e.time),
@@ -456,7 +458,15 @@ export function makeEffects({ scene, low, ground, overlay }) {
       if (!s.lit) {
         s.lit = true;
         if (s.kind === 'burst' || s.kind === 'bullet' || s.kind === 'grenade')
-          flash(s.from.x, s.from.y, s.from.z, s.kind === 'burst' ? 1.7 : s.kind === 'bullet' ? 0.6 : 1, { life: 0.05 });
+          flash(
+            s.from.x,
+            s.from.y,
+            s.from.z,
+            (dark ? 2 : 1) * (s.kind === 'burst' ? 1.7 : s.kind === 'bullet' ? 0.6 : 1),
+            {
+              life: 0.05,
+            },
+          );
       }
       const k = s.t / s.time;
       if (k >= 1 && !s.live) {
@@ -502,6 +512,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
         S.set(s.kind === 'burst' ? 5 : 3.2, 0.05 * far, 0.05 * far);
         C.setRGB(3.4, 2, 0.8);
       }
+      // red for one side and green for the other. Missiles and rockets burn the same colour on both
+      if (dark && s.kind !== 'missile' && s.kind !== 'rocket') C.setRGB(...TRACER[s.side ?? 0]);
       bars.setMatrixAt(n, M.compose(A, Q, S));
       bars.setColorAt(n++, C);
     }
@@ -556,6 +568,7 @@ export function makeEffects({ scene, low, ground, overlay }) {
   return {
     group: G,
     shot,
+    night: on => (dark = on),
     landed,
     explode,
     burn,
@@ -592,3 +605,8 @@ export function makeEffects({ scene, low, ground, overlay }) {
     },
   };
 }
+// the light of tracers at night, side by side: the Americans red, the Russians green
+const TRACER = [
+  [5, 0.45, 0.2],
+  [0.35, 4.5, 0.7],
+];
