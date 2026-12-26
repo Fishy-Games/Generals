@@ -180,6 +180,7 @@ const BANGS = {
 const TICK = ['build', 'wall', 'train', 'drop', 'equip', 'rebuild', 'discharge', 'sell', 'stance', 'rally'];
 const ORDERS = {
   attack: 'ui-order-attack',
+  strike: 'ui-order-attack',
   advance: 'ui-order-attack',
   ...Object.fromEntries(TICK.map(k => [k, 'ui-build-queue'])),
 };
@@ -249,6 +250,11 @@ export function makeEar(m, side) {
       }
       case 'no':
         return mine ? [ear(/^Not enough/.test(e.why) ? 'insufficient-funds' : 'ui-error', EAR.news, 0.5)] : [];
+      case 'strike':
+        return mine ? [ear('artillery-distant', EAR.news)] : [];
+      case 'shell':
+        return [{ file: 'explosion-large', ...CARRY.large, x: e.x, y: e.y, z: e.z, who: '' }];
+      case 'incoming':
       case 'warn':
       case 'taking':
         return mine ? [ear('base-under-attack', EAR.alarm, 5)] : [];
@@ -335,7 +341,7 @@ export const files = () => [
     ...(
       `ui-order-move ui-select ui-click ui-error insufficient-funds impact-metal impact-dirt ricochet lose-sting ` +
       `infantry-death-fall building-destroyed vehicle-explosion base-under-attack unit-lost low-power win-sting ` +
-      `flag-raise oil-income-tick supplies-received research-complete building-complete barracks-complete ` +
+      `artillery-distant flag-raise oil-income-tick supplies-received research-complete building-complete barracks-complete ` +
       `infantry-climb-in-vehicle engineer-repair-wrench medic-heal-zipper javelin-clu-lock construction-loop ` +
       `power-plant-hum-loop oil-pump-loop`
     ).split(' '),

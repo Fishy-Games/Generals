@@ -38,6 +38,22 @@ Both command centres have the same health, prices and times, so neither side sta
 | Rally point | The player picks a spot and new teams walk there by themselves | Proposed |
 | Something in the way | Keep 8 m in front of the door clear. Nothing can be built there, and units standing there step aside | Proposed |
 
+## Artillery strike
+
+The idea is an answer to the owner's request for features that players of strategy games enjoy (2026-12-26). All of it is proposed.
+
+| Rule | Value | State |
+|---|---|---|
+| What it needs | A command centre and a research centre | Proposed |
+| Price | 1,000 supplies and 300 oil each time | Proposed |
+| Where | Any place that one of your units, buildings or your drone sees at that moment | Proposed |
+| Shells | 16, within 35 m of the place. The first lands after 10 seconds, the last 8 seconds later | Proposed |
+| Damage | Everything on the ground within 14 m of a shell, half as much at its edge. Your own units too | Proposed |
+| Warning | The other side hears it and sees a red circle as soon as something of theirs is there | Proposed |
+| Wait | 2 minutes for the first one and 4 for the next. The research centre has to stand | Proposed |
+| Trenches | Protect against shells that land outside them | Proposed |
+| Computer player | Normal and Hard use it by the same rules, Easy doesn't | Proposed |
+
 ## Damage
 
 | Rule | Value | State |

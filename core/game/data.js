@@ -410,6 +410,7 @@ game:{
   reach:220,
   unpack:30,
   drone:{over:60,circle:70},
+  strike:{cost:1000,oil:300,first:120,time:240,delay:10,over:8,shells:16,spread:35,blast:14,damage:{heavy:300,light:400,foot:150,air:0,house:300}},
   pin:{after:2,free:1,near:12,setup:1.5},
   veterans:{bonus:0.01,ranks:[1,2.5,4.5,7,10,14]},
   crew:{rank:1,chance:0.5,more:0.05,health:100,speed:4,sight:250,range:60,reload:1.5,damage:15},
@@ -419,8 +420,8 @@ game:{
   hangars:4,
   levels:{
     easy:{name:"Easy",think:8,trucks:2,wells:0,snipers:0,centres:1,roam:0,docks:1,factories:1,army:12,first:480,gap:200,wait:1.5,send:[5,1],spare:800,scouts:0,note:"Builds slowly, stays small and attacks late"},
-    normal:{name:"Normal",think:4,trucks:3,wells:2,snipers:0,centres:2,roam:1,docks:2,factories:1,army:36,first:360,gap:150,wait:1.5,send:[8,3],spare:300,scouts:1,note:"Builds steadily and goes for the oil"},
-    hard:{name:"Hard",think:1,trucks:4,wells:3,snipers:1,centres:3,roam:3,docks:4,factories:3,army:90,first:300,gap:90,wait:6,send:[16,4],spare:0,scouts:2,note:"Builds fast, spreads over the map and sends big attacks"}}},
+    normal:{name:"Normal",think:4,trucks:3,wells:2,snipers:0,centres:2,roam:1,docks:2,factories:1,army:36,first:360,gap:150,wait:1.5,send:[8,3],spare:300,scouts:1,strikes:true,note:"Builds steadily and goes for the oil"},
+    hard:{name:"Hard",think:1,trucks:4,wells:3,snipers:1,centres:3,roam:3,docks:4,factories:3,army:90,first:300,gap:90,wait:6,send:[16,4],spare:0,scouts:2,strikes:true,note:"Builds fast, spreads over the map and sends big attacks"}}},
 // Mouse buttons are MouseLeft and so on. battle works today. The others are for first person, and are used once that is in the battle. units: where one unit differs from its kind
 keys:{
   battle:{up:"w",down:"s",left:"a",right:"d",turnLeft:"q",turnRight:"e",zoomIn:"+",zoomOut:"-",army:" ",build:"b",turn:"r",attack:"f",hold:"h",stop:"x",rearm:"g",patrol:"p",circle:"c",guard:"v",load:"l",unload:"u",home:"j",retreat:"t",shape:"z",stance:"n",wiki:"i",tuning:"F2"},

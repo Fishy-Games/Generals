@@ -340,6 +340,13 @@
       "prompt": "Picture for a button in a realistic military strategy game: a short stretch of thick concrete military barrier wall with coils of razor wire along the top and a low row of sandbags in front, seen in three-quarter view, filling the frame. Low warm evening sun from the left, soft dark brown dusty haze behind. Photorealistic, no people, no lettering, no numbers, no logos, no flags, no border."
     },
     {
+      "file": "artillery-strike.webp",
+      "generator": "Seedream 5.5 through Higgsfield",
+      "job": "bdd1dc57-e925-498a-a2da-7d877e6220fd",
+      "from": "Words only",
+      "prompt": "Photorealistic wide shot of an artillery barrage hitting a dusty dry-grass plain at golden hour: three tall fountains of brown earth and dark smoke with small orange flashes at their base, seen from a hill far away, low sun, muted desert colours, no people, no vehicles, no buildings, no text, no logos. Simple bold composition that still reads as a tiny thumbnail."
+    },
+    {
       "file": "icons.webp",
       "generator": "Nano Banana 3 through Higgsfield",
       "job": "92e4bc43-015c-44eb-bbfb-5d03071567e1 and, for the hammer, 17386601-218f-48bb-9bdc-c60af81ab3d8, and, for the headquarters and the wall (2026-12-26), 3236bc06-4976-4307-90b9-bd1e9c367c63",

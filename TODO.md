@@ -140,6 +140,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `repair.js` | The repair bay |
 | `aid.js` | Supply trucks that follow the army, rearm it and repair vehicles |
 | `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
+| `barrage.js` | The artillery strike of the command centre |
 | `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
 | `challenges.js`, `challenge-view.js` | The challenges of the menu: their goals and attack groups, and how they look |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |

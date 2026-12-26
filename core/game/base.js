@@ -1,7 +1,7 @@
 // Money and bases: supply caches, oil wells, trucks, putting up buildings, power, and making units in them. Only numbers, no drawing.
 // match.js runs it. Orders come in through match.js too.
 import { empty, staff } from './works.js';
-import { TYPES, SPECS, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK, DT } from './rules.js';
+import { TYPES, SPECS, STRIKE, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK, DT } from './rules.js';
 import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
 import { padBusy, fit } from './ammo.js';
@@ -63,7 +63,9 @@ export function lay(m, sites, money, oil) {
     home: [0, 0],
     drone: 0,
     wait: 0,
+    guns: STRIKE.first, // seconds until an artillery strike can be called: barrage.js
   }));
+  m.strikes = [];
   m.sites = (sites || []).map((s, i) => ({
     i,
     id: s.id,

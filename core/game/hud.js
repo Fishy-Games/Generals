@@ -7,6 +7,7 @@ import { where } from './queue.js';
 import { hidden, unnoticed } from './sniper.js';
 import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
+import { danger } from './barrage.js';
 import { least, has } from './ammo.js';
 import { locked } from './kit.js';
 import { riders } from './cabin.js';
@@ -56,7 +57,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
   };
   // where every unit is on the screen now, for drawing and for picking: [{u, x, y, r}]
   let spots = [];
-  function draw(C, dt, { match, side, chosen, eyed, box, far, laying, spying, plan, toward }) {
+  function draw(C, dt, { match, side, chosen, eyed, box, far, laying, spying, aiming, plan, toward }) {
     const w = innerWidth,
       h = innerHeight,
       r = Math.min(2, devicePixelRatio || 1);
@@ -69,7 +70,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     spots = [];
     places = [];
     if (!match) return;
-    grounds(C, match, side, chosen, laying, spying);
+    grounds(C, match, side, chosen, laying, spying, aiming);
     // the cache or well whose panel is open
     const o = match.sites[eyed?.site];
     if (o) wide(C, o.x, o.z, 13, '#ffe3b0', 2);
@@ -631,7 +632,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     return [text, q[0], q[1] + 34, 16, far.length ? '#ffb3a3' : '#ffe3b0'];
   }
   // what lies on the ground: caches, wells, meeting points, and the plan of a building about to go up
-  function grounds(C, match, side, chosen, laying, spying) {
+  function grounds(C, match, side, chosen, laying, spying, aiming) {
     const R = ranges(match, side, laying);
     R.forEach((c, i) =>
       wide(
@@ -649,6 +650,10 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     const see = SPECS[side].drone.sight,
       up = busy(match, side);
     if (up) wide(C, up.order.x, up.order.z, see, '#9fd0f2', 2, [10, 7]);
+    // where shells come down: your own, and the enemy's once you were warned
+    if (aiming) wide(C, ...aiming, danger(), '#ff5c1c', 2.2, [10, 7]);
+    for (const s of match.strikes)
+      if (s.side === side || s.told) wide(C, s.x, s.z, danger(), s.side === side ? '#ff8a3c' : '#ff3b2f', 3);
     if (spying) wide(C, ...spying, see, '#ffe3b0', 2.2, [10, 7]);
     const e = C.matrixWorld.elements,
       k = Math.min(1.15, Math.max(0.95, innerWidth / 1200));
@@ -898,6 +903,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         up = busy(match, side);
       for (const c of ranges(match, side, laying)) circle(...c, '#ffe3b0', []);
       for (const c of reaches(match, side, chosen, laying)) circle(...c, '#9fd0f2', [4, 3]);
+      for (const s of match.strikes)
+        if (s.side === side || s.told) circle(s.x, s.z, danger(), s.side === side ? '#ff8a3c' : '#ff3b2f', []);
       if (up) circle(up.order.x, up.order.z, SPECS[side].drone.sight, '#9fd0f2', [4, 3]);
       for (const a of arcs(match, side, chosen, laying)) {
         mg.beginPath();

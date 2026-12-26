@@ -14,6 +14,7 @@ import {
   LEVELS,
   REACH,
   SPY,
+  STRIKE,
   UNPACK,
   HOSPITAL,
   VETERANS,
@@ -339,6 +340,12 @@ ${table(
     )}`,
   },
   {
+    id: 'strike',
+    title: 'Artillery strike',
+    about: 'Shells on a place you pick, and how to get away from them',
+    body: `<p>${now}Once you have a research centre, your command centre can call down shells. Select it, press <b>Artillery strike</b> and pick a place, on the ground or on the small map.</p><ul><li>Costs ${price(STRIKE)} each time.</li><li>One of your units, a building or your drone has to see the place.</li><li>${STRIKE.shells} shells land within ${STRIKE.spread} m of it. The first comes after ${STRIKE.delay} seconds.</li><li>They hurt everything on the ground, <b>your own units too</b>.</li><li>The other side is warned when it has something there. If you see a red circle round your units, drive out of it at once.</li><li>The first strike is ready after ${mins(STRIKE.first)}, the next ${mins(STRIKE.time)} after the last.</li></ul>`,
+  },
+  {
     id: 'winning',
     title: 'Winning, and playing a match',
     about: 'The aim, and how a match usually goes',
@@ -377,6 +384,7 @@ export const GLOSSARY = [
     'Which of five kinds of target a unit is: tank, vehicle, soldier, helicopter or building. It decides how much each weapon hurts it',
     'combat',
   ],
+  ['Artillery strike', 'Shells on a place you pick, called from the command centre', 'strike'],
   ['Autoloader', 'A machine that loads a gun. The T-90M has one under its turret', 'unit:t-90m'],
   ['Belt', 'Rounds linked in a strip for a machine gun. Decided: 200 rounds for machine gun teams', 'suppression'],
   ['Big hall', 'The last airfield upgrade, for an AC-130 or Tu-95', 'aircraft'],
