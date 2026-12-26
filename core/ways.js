@@ -15,7 +15,7 @@
 const L=Math.PI/2,R=-L;
 // who gets in, when nothing else is said
 export const SQUAD={usa:'army-ranger',russia:'motor-rifleman'};
-const PILOT={name:'pilot',late:4,lateOut:5,from:[5,-3.6],start:{at:[5.45,-2.45],yaw:-1.571},route:[
+const PILOT={name:'pilot',late:4,lateOut:6,from:[5,-3.6],start:{at:[5.45,-2.45],yaw:-1.571},route:[
   {d:.45,at:[5.47,.8,-2.28],bend:.67,over:.15,knee:[-.64,.63],elbow:[-.41,.19],tilt:.1,turn:.09,L:[5.62,.46,-1.95,-1.571],r:[5.23,1.06,-1.507],l:[5.67,.7,-1.708],look:[0,.3]},
   {d:.45,at:[5.53,1.08,-1.99],bend:.19,over:.42,knee:[.62,-.18],elbow:[-.14,.59],tilt:-.01,turn:-.18,R:[5.33,.67,-1.8,-1.571],l:[5.67,1.58,-1.216]},
   {d:.45,at:[5.45,1.49,-1.76],bend:.21,over:1.01,knee:[-.02,-.55],elbow:[.5,-.07],tilt:.08,turn:0,L:[5.61,.95,-1.57,-1.571],r:[5.23,1.83,-1.076]},
