@@ -8,6 +8,15 @@ import {shape,ball,mesh,sheet,unmarked,strewn,hot,round,pocks,unglazed,onRims,ty
 const {max,min,hypot,abs,sin,cos,PI}=Math,GRN=on(PAINT.russia.main,ARMOUR);
 const part=(u,n)=>u.root.getObjectByName(n);
 
+// cab and frame of this truck when they have burnt. The mobile command post is the same truck
+export function burntFront(u){
+  let g=finer(part(u,'cab').geometry,(x,y,z)=>y>2.3&&x>2?.32:9);
+  g=carve(g,(x,y,z)=>y>3.35&&x>2.2?-1:9);
+  g=bend(g,(x,y,z)=>{const[p,q,r]=buckle(.18,.6,1.9,2.9)(x,y,z);return[p,q-(x>2.4?.22*step(2.7,3.0,y)*step(1.1,.2,abs(z))*step(1.0,.2,abs(x-3.5)):0),r]});
+  part(u,'cab').geometry=joined([burn(g,(x,y,z)=>min(1,.70+.75*(rough(x,y,z,1.0)-.3))),shape(b=>{for(const z of[-.63,.63]){b.box(3.45,1.75,z,.48,.10,.46,.03,CHAR);for(let i=0;i<4;i++)b.bar([3.22,1.78,z-.18+i*.12],[3.12,2.45,z-.18+i*.12],.012,BURNT,5)}b.tube(Array.from({length:17},(_,i)=>[4.12+.10*cos(i/8*PI),2.10+.17*cos(i/8*PI),-.63+.21*sin(i/8*PI)]),.014,BURNT,6,32)})]);
+  let m=part(u,'door_cab_mesh');if(m){m.geometry=burn(m.geometry,hot(.74,.6));part(u,'door_cab').rotation.y=-1.0}
+  m=part(u,'chassis');m.geometry=burn(m.geometry,hot(.76,.6));}
+
 export const VERSIONS={
   'Damaged'(){const u=build(),K=part(u,'cab'),V=part(u,'cover'),G=part(u,'load_mesh'),C=part(u,'chassis');
     // the canvas caught fire on the right: it has burnt back to the bows, with glowing-black edges, and hangs in rags
@@ -25,12 +34,7 @@ export const VERSIONS={
     return u},
 
   'Destroyed'(){const u=build(),mat=sheet(meta,.35),tyre=u.running.wheels[0].node.children[0].geometry;unmarked(u.root);unglazed(u);
-    let g=finer(part(u,'cab').geometry,(x,y,z)=>y>2.3&&x>2?.32:9);
-    g=carve(g,(x,y,z)=>y>3.35&&x>2.2?-1:9);
-    g=bend(g,(x,y,z)=>{const[p,q,r]=buckle(.18,.6,1.9,2.9)(x,y,z);return[p,q-(x>2.4?.22*step(2.7,3.0,y)*step(1.1,.2,abs(z))*step(1.0,.2,abs(x-3.5)):0),r]});
-    part(u,'cab').geometry=joined([burn(g,(x,y,z)=>min(1,.70+.75*(rough(x,y,z,1.0)-.3))),shape(b=>{for(const z of[-.63,.63]){b.box(3.45,1.75,z,.48,.10,.46,.03,CHAR);for(let i=0;i<4;i++)b.bar([3.22,1.78,z-.18+i*.12],[3.12,2.45,z-.18+i*.12],.012,BURNT,5)}b.tube(Array.from({length:17},(_,i)=>[4.12+.10*cos(i/8*PI),2.10+.17*cos(i/8*PI),-.63+.21*sin(i/8*PI)]),.014,BURNT,6,32)})]);
-    let m=part(u,'door_cab_mesh');m.geometry=burn(m.geometry,hot(.74,.6));part(u,'door_cab').rotation.y=-1.0;
-    m=part(u,'chassis');m.geometry=burn(m.geometry,hot(.76,.6));
+    burntFront(u);let m,g;
     // the canvas: nothing but rags on the front bow
     m=part(u,'cover');m.geometry=burn(carve(m.geometry,(x,y,z)=>x>.95&&y<2.95?.10+torn(x,y,z,.6)*1.2-(1.0-abs(z))*.25-(y-2.2)*.3:-1,.09),()=>1);
     // the bed: planks burnt out between the cross beams, bows sagging

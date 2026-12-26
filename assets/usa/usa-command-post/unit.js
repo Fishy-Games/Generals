@@ -10,6 +10,7 @@ import {truck as T} from '../hemtt/unit.js';
 export const meta={
   id:'usa-command-post',name:'Mobile Command Post',faction:'usa',kind:'vehicle',
   what:'Mobile command post. Unpacks once into a command centre',place:55,
+  versions:['Damaged','Destroyed'], // made in wreck.js
   size:{hull:10.389,width:2.438,overall:10.389},   // the truck's published size, in metres
   contact:[4.7,1.15],shelter:[1.14,1.36],
   view:{close:9.4,look:1.85,soft:1.6,doors:[
@@ -96,3 +97,5 @@ export function build(){
   for(const s of[-1,1]){const d=decal(num,.34,.12,256,2+s);d.rotation.y=s<0?PI:0;d.position.set(4.42,1.60,s*(T.door+.0125));root.add(d)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(3.73,2.385,T.seat);muzzle.position.set(5.35,1.60,0);root.add(eye,muzzle);
   return{root,sheets:surfacesReady(),eye,muzzle,running,glazing:pane}}
+// what it looks like after a battle. Loaded only when it is needed
+export const versions=()=>import('./wreck.js').then(m=>m.VERSIONS);
