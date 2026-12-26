@@ -438,7 +438,7 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
 - **Strengths and speeds** are first guesses, all in `core/game/data.js`. For ranges see [Shots in the air](#shots-in-the-air).
-- **Ready for multiplayer:** the battle runs in steps of a tenth of a second from numbers alone, and the same orders always give the same result on one machine. Different browsers may still round some sums differently: test that before networking.
+- **Ready for multiplayer:** the battle runs in steps of a tenth of a second from numbers alone, and the same orders always give the same result in every browser: the rules do their sums with `core/exact.js`, and `npm run same` tests it.
 - **The small map** is drawn from the real map data, not a generated picture, so it is always right.
 
 **How it is split:** `data.js` (every number), `numbers.js` (their limits), `rules.js`, `nav.js`, `match.js`, `base.js` (money, buildings and making units), `enemy.js` and `river.js` in `core/game/` never use three.js, so they can move to another engine. `army.js`, `effects.js`, `hud.js` and `main.js` draw it and read the player's hands.
