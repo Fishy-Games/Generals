@@ -748,7 +748,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       const px =
         innerHeight / (2 * Math.tan((C.fov * Math.PI) / 360) * Math.hypot(s.x - e[12], y - e[13], s.z - e[14]));
       places.push({ s, x: q[0], y: q[1], mx: m ? m[0] : q[0], my: m ? m[1] : q[1], r: Math.max(16, 8.5 * px) });
-      spotSign(g, s.kind, q[0], q[1], k, s.flag[side], 1);
+      spotSign(g, s.kind, q[0], q[1], k, match.unveiled ? s.side : s.flag[side], 1);
       const t = s.taking;
       if (t && (t.side === side || s.side === side)) {
         g.beginPath();
@@ -960,7 +960,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     // ground nobody on your side can see is darker
     fg.globalCompositeOperation = 'source-over';
     fg.clearRect(0, 0, M, M);
-    fg.fillStyle = '#120e0a8c';
+    fg.fillStyle = match.unveiled ? '#0000' : '#120e0a8c';
     fg.fillRect(0, 0, M, M);
     fg.globalCompositeOperation = 'destination-out';
     for (const u of match.units)
@@ -1011,7 +1011,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       mg.save();
       mg.translate(on(s.x), on(s.z));
       if (side) mg.rotate(Math.PI);
-      spotSign(mg, s.kind, 0, 0, 0.52, s.flag[side], 1);
+      spotSign(mg, s.kind, 0, 0, 0.52, match.unveiled ? s.side : s.flag[side], 1);
       mg.restore();
     }
     for (const p of match.walls) {
