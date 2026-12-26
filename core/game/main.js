@@ -2,6 +2,7 @@
 // (drawing) and the player's hands.
 import * as THREE from 'three';
 import { makeStage, reach, mix } from '../map/river/stage.js';
+import { shining } from './lamps.js';
 import { stand, spot, height, SIZE } from '../map/river/land.js';
 import { skin } from '../map/skin.js';
 import {
@@ -84,6 +85,7 @@ const kept = (() => {
     sound: 'normal',
     speed: '1',
     edge: 'on',
+    light: 'day',
     side: 0,
     level: 'normal',
     length: 'normal',
@@ -388,6 +390,7 @@ for (const p of all('[data-set]'))
       set[k] = b.dataset.v;
       keep();
       paint();
+      if (k === 'light') stage?.night.set(set.light === 'night');
       if (k === 'graphics' && was !== set[k]) {
         if (from === 'pause') $('gnote').textContent = 'The new setting starts next time you open the game.';
         else location.reload();
@@ -2565,6 +2568,8 @@ async function boot() {
   hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
   wallView = makeWallView({ scene: s.scene, low: LOW, ground });
   stage = s;
+  s.night.from(() => shining({ match, army, fx, low: LOW, eye: s.camera.position }));
+  s.night.set(set.light === 'night');
   hands($('c'));
   parade();
   Object.assign(s.v, pose());
