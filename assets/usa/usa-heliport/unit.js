@@ -218,4 +218,6 @@ export function build(){
   const put=(t,w,h,x,y,z,r,seed)=>{const d=decal(text(t),w,h,256,seed);d.position.set(x,y,z);d.rotation.y=r;root.add(d)};
   put('H-1',1.2,.66,FX+.0015,6.15,SZ+2.05,PI/2,3);
   const spawn=new THREE.Object3D();spawn.name='spawn';spawn.position.set(PAD[0],0,PAD[1]);root.add(spawn);
-  return{root,sheets:surfacesReady(),spawn,moving,radars:[{node:spin,name:'wind_gauge',axis:'y',speed:2.6}]}}
+  // the ground crew: core/crew-heliport.js
+  const crew={...H.CREW,floor:S,pad:{y:PT,box:[...P0,...P1]},wait:[-14.5,12.85],out:[[-15.1,11.5],[-11.5,11.5],[-8.4,11.2],[-4.4,7.6],[-1.4,3.6]],pump:{out:[[-12.9,12.42],[-10.5,12.7],[-4,13.9],[3.4,13.8],[4.5,14.9]],stand:[5.6,16.6],face:-PI/2,hose:[5.9,S+.10,17.35]}};
+  return{root,sheets:surfacesReady(),crew,spawn,moving,radars:[{node:spin,name:'wind_gauge',axis:'y',speed:2.6}]}}

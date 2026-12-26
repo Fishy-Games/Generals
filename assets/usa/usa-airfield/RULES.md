@@ -78,6 +78,24 @@ The owner asked for a runway long enough to take off and land on (**Decided**). 
 | Repair | During the same 5 minutes, back to full health, for a quarter of the plane's price at most | Proposed |
 | Home hangar lost | The plane goes to another free hangar of the same player. See "Nowhere to land" | Proposed |
 
+## Ground crew
+
+Only for show: they cost nothing, change no time, and can't be ordered, selected, hit or counted. In the viewer, choose "Rearming a jet" or "Rearming the AC-130".
+
+| Rule | Value | State |
+|---|---|---|
+| Who | Four for each hangar that has a plane: one with two wands, one with the fuel hose, two with a trolley | Proposed |
+| The AC-130 | Has loading work of its own, true to its weapons | Decided |
+| Rolling in | The one with the wands stands beside the way, clear of the wings, and waves the plane in. The other three hurry out of an empty hangar with the trolley before the plane comes. In the big hall they wait along the wall | Proposed |
+| Loading a F-22 | Four short-range missiles on a light trolley. One man turns a crank, the other guides the missile with both hands until it slides into the side bay | Proposed |
+| Loading the AC-130 | Howitzer shells, one at a time in both arms, and cans of 30 mm rounds, one in each hand, from a trolley to the crew door, and up into it | Proposed |
+| Fuel | The nozzle locks on to the plane. The man lets go of it, steps back for a while and comes back to look | Proposed |
+| Pace | They work in rounds with pauses, because rearming takes 5 minutes, and are out of the way about 10 seconds before the plane is ready | Proposed |
+| Rolling out | The one with the wands calls the plane forward and shows it the runway | Proposed |
+| When the airfield or the plane is hit | Whoever has empty hands and is not at the crank runs to the side, and comes back when it has been quiet for 8 seconds | Proposed |
+| Helicopter on the spot beside hangar 1 | Whoever waits outside that hangar runs back beside the shelter until it has gone | Proposed |
+| Running | Where time is short | Decided |
+
 ## Helicopters
 
 | Rule | Value | State |
