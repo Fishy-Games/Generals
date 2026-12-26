@@ -155,14 +155,20 @@ export const CLIPS={aim:{loop:1},idle:{loop:1},
   // people who work in a building, such as the mechanics of a repair bay. Only for soldiers that name them in dress(): see core/mechanics.js.
   // walking with a tool in both hands and with empty hands, running with empty hands, standing with empty hands, a power wrench low on a wheel, a torch and a fuel nozzle at a vehicle's side
   stroll:{loop:1,speed:1.6},walk_free:{loop:1,speed:1.6},run_free:{loop:1,speed:3.6},rest:{loop:1},wrench:{loop:1},weld:{loop:1},refuel:{loop:1},
+  // the ground crew of an airfield: two wands that say come, stop and off you go. A heavy trolley, a shell in both arms, a can in each hand,
+  // both hands on a load that goes up, and a crank: see core/crew-airfield.js
+  beckon:{loop:1},halt:{loop:1},send:{loop:1},push:{loop:1,speed:1.2},pull:{loop:1,speed:.9},hug:{loop:1,speed:1.1},cans:{loop:1,speed:1.1},guide:{loop:0},crank:{loop:1},pick:{loop:0},give:{loop:0},stoop:{loop:0},heave:{loop:0},
   // people who load an aircraft (core/crew-heliport.js): pushing a heavy trolley, ducked under a rotor with empty hands or a tool, a rocket held upright.
   // Then the rocket off the trolley, down in front of its tube, walked in, and pushed home with the palm
   cart_push:{loop:1,speed:1.3},duck:{loop:1,speed:1.6},duck_tool:{loop:1,speed:1.6},carry:{loop:1,speed:1.4},lift:{loop:0},lower:{loop:0},feed:{loop:1,speed:.8},shove:{loop:0}};
-export const TRADES=['stroll','walk_free','run_free','rest','wrench','weld','refuel','cart_push','duck','duck_tool','carry','lift','lower','feed','shove'];
+export const FIELD=['beckon','halt','send','push','pull','hug','cans','guide','crank','pick','give','stoop','heave'];
+export const TRADES=['stroll','walk_free','run_free','rest','wrench','weld','refuel','cart_push','duck','duck_tool','carry','lift','lower','feed','shove',...FIELD];
 // a rocket in the hands: it lies along the line of a rifle, its tail in front. Metres from the right hand to the tip of its nose
 export const NOSE=.17,PUSH=.38,RACK=1.02,LEVEL=[.30,1.2,.06]; // and how far it is pushed at the end, how high it lies before it is lifted, and where the right hand is when it lies in front of its tube
 // the movements a soldier has: the rocket ones need a launcher, work needs a tool, suppress needs a bipod
 export const clipNames=u=>Object.keys(CLIPS).filter(n=>(u.launcher||!n.startsWith('rocket'))&&(u.tool||n!=='work')&&(u.bipod||n!=='suppress')&&!TRADES.includes(n));
+// where the hands of a man who guides or cranks are: heights of a load, and the middle of the crank from between his feet
+export const GUIDE=[.80,1.80],CRANK=[.42,1.04,.17];
 const DIR={forward:[1,0],back:[-1,0],left:[0,-1],right:[0,1]};
 export function soldierClips(P){
   const j=P.j,fy=P.J.footYaw,foot=(i,y=0,p=0)=>turn(p,y).multiply(turn(0,-fy[i])),stand=(i,dy=0)=>({at:[j[S[i]+'Foot'].x,j[S[i]+'Foot'].y+dy,j[S[i]+'Foot'].z],q:turn(0,0),pole:P.lim[S[i]+'UpperLeg'].pole.toArray()}),S=['Left','Right'];
@@ -312,7 +318,42 @@ export function soldierClips(P){
     add('weld',8,t=>{const back=ss(.80,.86,t)*(1-ss(.94,1,t)),x=t<.80?t/.8:1-ss(.84,.98,t),a=aim(0),s=sin(t*TAU*7);
       return{...a,hips:[H[0]+.02,H[1]-.035,H[2]],hipsQ:turn(-.05),spineQ:turn(-.12),chestQ:turn(-.17+.03*back,.04-.10*x),neckQ:turn(-.12),headQ:turn(-.20+.06*back,.02,.05*back),aimQ:turn(-.12,.02),butt:[-.11-.08*back,-.13+.006*s,-.09+.14*x],elbows:[[-.1,-1,-.5],[-.45,-1,.7]],curl:{trigger:1-back}}});
     // the coupling is on and the fuel runs: he holds it still, shifts his weight and looks round
-    add('refuel',7,t=>{const b=breathe(t*2),l=breathe(t),a=aim(0);return{...a,hips:[H[0],H[1]-.012,H[2]+.018*l],hipsQ:turn(-.02,0,.014*l),spineQ:turn(-.03),chestQ:turn(-.04+.005*b,.02*l),neckQ:turn(-.04,.10*l),headQ:turn(-.12+.05*breathe(t+.3),.34*breathe(t+.1)),aimQ:turn(-.03),butt:[-.06,-.245,-.03],elbows:[[-.1,-1,-.45],[-.6,-1,.6]],curl:{trigger:1}}})
+    add('refuel',7,t=>{const b=breathe(t*2),l=breathe(t),a=aim(0);return{...a,hips:[H[0],H[1]-.012,H[2]+.018*l],hipsQ:turn(-.02,0,.014*l),spineQ:turn(-.03),chestQ:turn(-.04+.005*b,.02*l),neckQ:turn(-.04,.10*l),headQ:turn(-.12+.05*breathe(t+.3),.34*breathe(t+.1)),aimQ:turn(-.03),butt:[-.06,-.245,-.03],elbows:[[-.1,-1,-.45],[-.6,-1,.6]],curl:{trigger:1}}});
+    // ---------- the ground crew of an airfield. A hand closes round a point `at`, turned by tq: both in the man's own directions
+    if(only.some(n=>FIELD.includes(n))){const iq=Rq.clone().invert(),gR=j.RightHand.clone().sub(R0).applyQuaternion(iq),gL=j.LeftHand.clone().sub(R0).applyQuaternion(iq),
+      hand=(S,at,tq,curl)=>({at:(S==='Left'?gL.clone().sub(C0):gR.clone().sub(C1)).applyQuaternion(tq).add(v(at)),q:tq.clone().multiply(iq),curl}),
+      // palms up with the fingers forward, palms down on a bar, and a handle carried at the side
+      UPR=turn(0,0,PI/2),UPL=turn(0,PI/2),OVR=turn(0,0,-PI/2),OVL=turn(0,-PI/2).multiply(turn(0,0,PI)),SIR=turn(-PI/2),SIL=turn(0,0,PI/2),OPEN={fingers:.25,tips:.25,thumb:.4},
+      meet=(S,w,a,b,k,pole)=>({...P.reach(S,w[S+'UpperArm'].p,a.at,a.q,b.at,pole||[-.55,-1,S==='Left'?-.35:.35],k,b.q),curl:k>.5?b.curl:a.curl}),
+      both=(p,R,L,el=[[-.55,-1,-.35],[-.55,-1,.35]])=>({...p,aimQ:LOW,right:w=>R(w),left:(on,w)=>L(w),elbows:el}),
+      // knees and hips share the work and the back stays straight. k: 0 upright, 1 right down
+      bow=(k,a=1)=>({hips:[H[0]-.02-.16*k*a,H[1]-.004-.17*k,H[2]],hipsQ:turn(-.30*k*a),spineQ:turn(-.44*k*a),chestQ:turn(-.52*k*a),neckQ:turn(-.38*k*a),headQ:turn(-.20*k),feet:[stand(0),stand(1)]}),
+      armsUp=(x,y,z)=>[w=>hand('Right',[x,y,z],UPR,OPEN),w=>hand('Left',[x,y,-z],UPL,OPEN)],hangs=[w=>hang1('Right',.02,.10)(w),w=>hang1('Left',.02,.10)(w)],
+      grips2=(sw=0)=>{const g=(S,z)=>w=>{const p=w[S+'UpperArm'].p;return hand(S,[p.x+.02+sw*z,p.y-.565,p.z+z*.045],S==='Left'?SIL:SIR)};return[g('Right',1),g('Left',-1)]};
+    // wands: the forearm swings up and back, the upper arm stays out to the side. a: angle of the forearm, 0 forward, up from there
+    const wand=(S,a,out=.24,up=.02)=>w=>{const z=S==='Left'?-1:1,p=w[S+'UpperArm'].p,e=V(p.x+.03,p.y+up,p.z+z*out),d=V(cos(a),sin(a),z*.10).normalize();return hand(S,e.addScaledVector(d,.30).toArray(),S==='Left'?turn(a-.35).multiply(turn(-.1,-PI/2)).multiply(turn(PI/2)):turn(a-PI/2+.30))},
+      wide=[[-.05,-.12,-1],[-.05,-.12,1]],upright2=t=>({hips:[H[0]-.01,H[1]-.003+.003*breathe(t),H[2]],spineQ:turn(.03),chestQ:turn(.04+.01*breathe(t)),neckQ:turn(.02),headQ:turn(-.01,.05*sin(t*TAU)),feet:[stand(0),stand(1)]});
+    add('beckon',1.5,t=>{const a=1.0-.75*cos(t*TAU);return both(upright2(t),wand('Right',a),wand('Left',a),wide)});
+    add('halt',2.4,t=>{const k=.5-.5*cos(t*TAU),X=(S,z)=>w=>{const p=w[S+'UpperArm'].p;return hand(S,[p.x+.10,p.y+.40,p.z+z*mix(.16,-.02,k)],S==='Left'?turn(.0,0,mix(.1,.62,k)).multiply(turn(0,-PI/2)).multiply(turn(PI/2)):turn(.0,0,mix(-.1,-.62,k)))};return both(upright2(t),X('Right',1),X('Left',-1),[[.1,-.3,-1],[.1,-.3,1]])});
+    add('send',1.8,t=>{const a=1.05-.6*cos(t*TAU);return both({...upright2(t),headQ:turn(-.01,-.30)},w=>{const p=w.RightUpperArm.p;return hand('Right',[p.x+.10,p.y+.02+.02*breathe(t),p.z+.50],turn(0,-PI/2).multiply(turn(-1.1)))},wand('Left',a),[[-.05,-.12,-1],[-.3,-1,.2]])});
+    // leaning on a bar at hip height, short steps, pushing from the back foot
+    {const q={L:.90,duty:.64,max:.60,hip:.825,lean:.20,low:1},go2=gait([1,0],1.2,q);add('push',q.L/1.2,t=>{const p=go2(t);return both({...p,hips:[p.hips[0]-.10,p.hips[1],p.hips[2]],neckQ:turn(-.05),headQ:turn(.05)},w=>hand('Right',[.47,1.0,.20],OVR),w=>hand('Left',[.47,1.0,-.20],OVL),[[-.5,-1,-.55],[-.5,-1,.55]])})}
+    // the same bar, walking backwards: he hangs back and draws it after him
+    {const q={L:.72,duty:.66,max:.50,hip:.835,lean:.045,low:1},go2=gait([-1,0],.9,q);add('pull',q.L/.9,t=>{const p=go2(t);return both({...p,hips:[p.hips[0]-.02,p.hips[1],p.hips[2]],neckQ:turn(-.02),headQ:turn(-.04)},w=>hand('Right',[.47,1.0,.20],OVR),w=>hand('Left',[.47,1.0,-.20],OVL),[[-.5,-1,-.55],[-.5,-1,.55]])})}
+    const HUG=[.33,1.085,.16],hug=armsUp(...HUG);
+    {const q={L:.86,duty:.64,max:.56,hip:.855,lean:-.03,low:1},go2=gait([1,0],1.1,q);add('hug',q.L/1.1,t=>{const p=go2(t),y=.010*cos(t*TAU*2);return both({...p,neckQ:turn(.02),headQ:turn(-.02)},...armsUp(HUG[0],HUG[1]-y,HUG[2]))});
+      add('cans',q.L/1.1,t=>{const p=go2(t),s=.03*cos(t*TAU);return both({...p,chestQ:turn(-.03),neckQ:turn(.0),headQ:turn(-.02)},...grips2(s),[[-1,-.1,-.25],[-1,-.1,.25]])})}
+    // bend, take the load off the trolley, stand up with it against the body
+    add('pick',2.8,t=>{const d=ss(.02,.36,t)*(1-ss(.52,.95,t)),k=ss(.04,.36,t),u=ss(.50,.92,t),low=armsUp(mix(.55,HUG[0],u),mix(.92,HUG[1],u),HUG[2]);return both(bow(d),w=>meet('Right',w,hangs[0](w),low[0](w),k),w=>meet('Left',w,hangs[1](w),low[1](w),k))});
+    // hand it up into a doorway, then the arms come down empty
+    add('give',2.6,t=>{const u=ss(.04,.42,t),k=ss(.62,.94,t),up=armsUp(mix(HUG[0],.52,u),mix(HUG[1],1.50,u),HUG[2]),p=upright2(0);return both({...p,hips:[H[0]+.03*u*(1-k),H[1]-.02*sin(min(1,t/.4)*PI),H[2]],spineQ:turn(.04*u*(1-k)),neckQ:turn(.12*u*(1-k))},w=>meet('Right',w,up[0](w),hangs[0](w),k),w=>meet('Left',w,up[1](w),hangs[1](w),k))});
+    // a can in each hand: down to the handles, up with straight arms. And up again to a sill
+    add('stoop',2.6,t=>{const d=ss(.02,.38,t)*(1-ss(.50,.94,t)),k=ss(.06,.38,t),u=ss(.50,.90,t),e=grips2(),lo=(S,z)=>hand(S,[.40,.88,z*.27],S==='Left'?SIL:SIR);return both(bow(d),w=>k<1?meet('Right',w,hangs[0](w),lo('Right',1),k):meet('Right',w,lo('Right',1),e[0](w),u),w=>k<1?meet('Left',w,hangs[1](w),lo('Left',-1),k):meet('Left',w,lo('Left',-1),e[1](w),u),[[-1,-.4,-.3],[-1,-.4,.3]])});
+    add('heave',2.8,t=>{const u=ss(.05,.45,t),k=ss(.62,.94,t),e=grips2(),hi=(S,z)=>hand(S,[.50,1.46,z*.20],S==='Left'?turn(.35).multiply(SIL):turn(.35).multiply(SIR)),dip=sin(min(1,t/.3)*PI),p=bow(.18*dip);return both(p,w=>u<1?meet('Right',w,e[0](w),hi('Right',1),u):meet('Right',w,hi('Right',1),hangs[0](w),k),w=>u<1?meet('Left',w,e[1](w),hi('Left',-1),u):meet('Left',w,hi('Left',-1),hangs[1](w),k),[[-.7,-1,-.4],[-.7,-1,.4]])});
+    // both hands on a load while it goes up. The drawing sets the time by the height of the load: the palms are at GUIDE[0] to GUIDE[1] metres
+    add('guide',3,t=>{const y=mix(...GUIDE,t),up=ss(1.25,1.75,y),tip=.9*up,R2=turn(tip).multiply(UPR),L2=turn(tip).multiply(UPL);return both({...bow(.92*(1-ss(.80,1.26,y))),headQ:turn(-.16+.42*up)},()=>hand('Right',[mix(.47,.30,up),y,.21],R2,OPEN),()=>hand('Left',[mix(.47,.30,up),y,-.21],L2,OPEN),[[-.35,-1,-.5],[-.35,-1,.5]])});
+    // a crank at hip height, one hand on it and one on its post
+    add('crank',1.5,t=>{const a=-t*TAU,x=cos(a)*.11,y=sin(a)*.11,p=upright2(0);return both({...p,hips:[H[0]-.05+.02*x,H[1]-.03+.05*y,H[2]],hipsQ:turn(-.05),spineQ:turn(-.10,.12*x),chestQ:turn(-.15+.25*y,.3*x),neckQ:turn(-.06),headQ:turn(.10)},()=>hand('Right',[CRANK[0]+x,CRANK[1]+y,CRANK[2]],OVR),()=>hand('Left',[CRANK[0]-.06,CRANK[1]-.03,-.13],OVL),[[-.4,-1,-.6],[-.4,-.8,.7]])})}
     // ---------- loading an aircraft. Everything in the hands has its place measured from between the feet: o is where the right hand holds it, D how it lies
     const Ri=Rq.clone().invert(),SPOT={Left:[C0,V(1,0,0)],Right:[C1,V(.308,.951,0).normalize()]},base3=(a,b)=>{const x=a.clone().normalize(),z=x.clone().cross(b).normalize();return new THREE.Matrix4().makeBasis(x,z.clone().cross(x),z)};
     // a closed hand round a bar at p. thumb: the way its thumb side points along the bar. elbow: the way from the hand to the elbow

@@ -11,13 +11,14 @@ import { roll } from '../running.js';
 import { setMoving, angleOf } from '../jet.js';
 import { crane } from '../crane.js';
 import { outfit, lighten, Crew, feel } from '../mechanics.js';
+import { FieldCrew, prepare, hatch, HATCH } from '../crew-airfield.js';
 import { PadCrew, LEAD, CRAFT, kit as padKit } from '../crew-heliport.js';
 import { landing } from './ammo.js';
 import { ready as readyIn, soon, guest } from './repair.js';
-import { STATES, TOP } from '../base-airfield.js';
+import { STATES, TOP, HALL, hangarZ } from '../base-airfield.js';
 import { EACH, WALK } from './cabin.js';
 import { at } from './base.js';
-import { on as onField } from './planes.js';
+import { on as onField, based } from './planes.js';
 import { TYPES, SPECS, REARM, spec } from './rules.js';
 import { hidden } from './sniper.js';
 import { alive, men, wrap, facing } from './match.js';
@@ -687,6 +688,12 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         }
         K.crew = u.crew;
       }
+      // the same for the people of an airfield, and the way into an AC-130
+      if (type === 'airfield') {
+        await new Promise(r => setTimeout(r));
+        prepare(side ? 'russia' : 'usa', low ? [1900, 600] : undefined);
+      }
+      if (unit.meta.id === 'ac-130') K.hatch = hatch(u);
       K.pieces = ps.map((p, k) => {
         let parts = p.parts;
         const share =
@@ -899,6 +906,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
     dead = [],
     time = 0;
   const bind = m => {
+    for (const l of looks.values()) if (l.crews) sendHome(l);
     match = m;
     looks = new Map();
     dead = [];
@@ -942,7 +950,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         : u.type === 'carrier'
           ? { doors: u.door || 0 }
           : TYPES[u.type].plane
-            ? { gear: l.gear || 0, bays: l.bays || 0 }
+            ? { gear: l.gear || 0, bays: Math.max(l.bays || 0, l.loading || 0), doors: l.loading || 0 }
             : u.type === 'sam'
               ? l.job || {}
               : l.job || NONE;
@@ -964,6 +972,8 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         !down &&
         T.weapons.some((w, i) => w.kind !== 'burst' && w.kind !== 'shell' && u.cool[i] > Math.max(0, w.reload - 2.2));
       ease(l, 'bays', fires ? 1 : 0, dt, 0.7);
+      if (u.phase === 'rearm') ease(l, 'loading', rearms(u) > HATCH ? 1 : 0, dt, 2.5);
+      else l.loading = 0;
     }
     const soft = 1 - Math.exp(-dt * 3.5),
       yaw = u.phase === 'air' || u.phase === 'base' || u.phase === 'final' ? u.yaw || 0 : 0,
@@ -1115,6 +1125,66 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
       here: left > 0,
       doors: l.job.doors,
     });
+  }
+  const sendHome = l => {
+    G.remove(l.crews.group);
+    l.crews.free();
+    l.crews = null;
+  };
+  // seconds until a plane in its hangar is ready
+  const rearms = u => (1 - u.t) * REARM.plane * (match.sides[u.side].low ? 2 : 1);
+  // the ground crews of an airfield, beside each hangar with a plane that the camera is near. They are not in the match
+  function groundCrew(h, l, dt) {
+    const list = [];
+    if (alive(h) && l.shown && !(h.built < 1))
+      for (const u of based(match, h)) {
+        const q = lookOf(u),
+          mid = u.slot === 5 ? HALL.z : hangarZ(u.slot),
+          [x, z] = onField(h, 0, mid),
+          d = Math.hypot(x - eye.x, l.gy - eye.y, z - eye.z);
+        if (d > MID) continue;
+        // where it is on the airfield's own plan
+        pos.setFromMatrixPosition(q.m).applyMatrix4(B.copy(l.m).invert());
+        // the airfield, its own hangar and the plane
+        const hp = h.health + u.health + (match.byId.get(h.sheds?.[u.slot])?.health || 0);
+        if (hp < (q.hp ?? hp) - 0.5) q.hit = match.t;
+        q.hp = hp;
+        const left = u.phase === 'rearm' ? rearms(u) : 0,
+          K = kinds.get(u.type + u.side);
+        list.push({
+          slot: u.slot,
+          type: spec(u).ids[u.side],
+          d,
+          hatch: K?.hatch,
+          whole: K?.close === u,
+          since: left ? (u.t / (1 - u.t)) * left : 0,
+          now: {
+            phase: u.phase,
+            door: h.doors?.[u.slot - 1] || 0,
+            left,
+            x: pos.x,
+            z: pos.z - mid,
+            parked: u.phase === 'rearm',
+            alarm: match.t - (q.hit ?? -99) < 8,
+            visitor: u.slot === 1 && !!h.visitor,
+          },
+        });
+      }
+    // nobody near, or the camera was away for a while: then they are put where they would be by now
+    if (l.crews && (!list.length || match.t - l.crewsAt > 3)) sendHome(l);
+    if (!list.length) return false;
+    l.crewsAt = match.t;
+    if (!l.crews) {
+      l.crews = new FieldCrew(h.side ? 'russia' : 'usa', { light: true });
+      l.crews.group.matrixAutoUpdate = false;
+      G.add(l.crews.group);
+    }
+    l.crews.group.visible = true;
+    l.crews.group.matrix.copy(l.m);
+    l.crews.group.updateMatrixWorld(true);
+    // only the nearest hangar gets the finer bodies
+    list.sort((a, b) => a.d - b.d).forEach((e, i) => (e.level = i || e.d > 60 ? 1 : 0));
+    return l.crews.update(dt, list);
   }
   // the ground crew of a heliport: three people, drawn while a helicopter lands or stands there and the camera is near. Not in the match
   function padCrew(h, l, K, dt) {
@@ -1300,6 +1370,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
             : (match.t - Math.min(l.end ?? Infinity, u.died + (T.house ? (T.rubble ?? RUIN) : LIE))) / FADE,
         gone = !on && (u.sold ? match.t - u.died > 4 : fade >= 1);
       if ((l.fade = fade) > 0 && !gone) moving = true;
+      if (l.crews) l.crews.group.visible = false;
       if (u.px === undefined) {
         u.px = u.x;
         u.pz = u.z;
@@ -1623,6 +1694,7 @@ export function makeArmy({ scene, low, ground, say = () => {} }) {
         if (u.type === 'airfield') {
           l.m.multiply(shiftField);
           if (u.doors.some(v => v > 0 && v < 1)) moving = true;
+          if (dt && groundCrew(u, l, dt)) moving = true;
         }
         if (on && u.built < 1 && !look) scaffold(u, l, K);
         if (u.open > 0 !== l.open) {

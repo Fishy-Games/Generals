@@ -378,6 +378,13 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
   - All three work on the workshop side of the vehicle. The other side would lead them under the crane's load.
   - They touch the vehicle where its side really is: the drawing measures it when the vehicle stops.
   - **Decided by the owner (2026-12-26): somebody always comes out, however short the repair.** All three do now (Proposed). For anything under about 24 seconds they walk out while the vehicle is still driving in, wait beside the lane, and step up when it stops. `soon()` tells the drawing about it. Nobody beside the lane is ever in the way, so they may work until the vehicle leaves.
+- **Ground crews work on the airfields (the owner's idea, 2026-12-25).** In `core/crew-airfield.js`, with the people of the repair bay. **Decided by the owner (2026-12-26):** the AC-130 and Tu-95 have loading work of their own, true to what they carry, people may run, and bodies move only as bodies can. The rest is Proposed:
+  - Each person follows a short script: walk here, turn, bend and lift, wait. The clock can be run ahead without drawing, so when the camera comes to a plane that has stood there for two minutes, everybody is where he would be by then.
+  - What somebody carries is drawn where his two palms are, so hands and load can't come apart.
+  - A fighter's shelter is as wide as its plane, so nobody can be inside while it rolls. They come out first and wait between two hangars, 1.1 m or more from any wing. The hall is wide enough to wait in.
+  - They stay outside when the doors shut, because the plane would trap them inside at the next take-off. They are gone when the camera has been away.
+  - Bays, and the AC-130's crew door, stand open while a plane is loaded. In the battle the AC-130 is drawn in one piece, so its open door is drawn by the crew, over the shut one.
+  - `tools/crew-airfield.mjs` flies all four planes in a real match and follows every person ten times a second.
 - **A ground crew at the heliports (the owner's idea, 2026-12-25).** In `core/crew-heliport.js`, with the people of the repair bay. Proposed:
   - Two load rockets from a trolley and one brings the fuel hose. Rockets and not missiles, because one person can carry a rocket (10 to 15 kg). A missile weighs about 50 kg.
   - They load the right pod only. A minute isn't long enough to go round the nose as well.
