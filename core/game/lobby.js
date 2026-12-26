@@ -257,7 +257,8 @@ export function makeLobby({ ready, show, choice, begin, match, finish, leave }) 
     history.replaceState(null, '', location.pathname + location.search);
     open(code);
   }
-  addEventListener('hashchange', () => !started && arrive());
+  // a link opened in this tab: start the page again, so that no end screen or old battle stays over the lobby
+  addEventListener('hashchange', () => !started && asked() && location.reload());
   arrive();
 
   return { drop, over, paused, quit };
