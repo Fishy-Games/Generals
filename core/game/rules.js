@@ -347,7 +347,7 @@ export const TYPES = {
     ...house('Research Centre', 'research-centre', 'lab', [22, 18]),
     role: 'Better armour and fences',
     needs: ['factory'],
-    makes: ['vehicles', 'infantry', 'aircraft', 'fences'].flatMap(l => [1, 2, 3].map(n => l + n)),
+    makes: ['artillery', ...['vehicles', 'infantry', 'aircraft', 'fences'].flatMap(l => [1, 2, 3].map(n => l + n))],
     one: true,
   },
   // only shoots at aircraft: airsite.js. most: how many a side can have
