@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {curve,steps,sheet,slab,panel,seam,teeth,setMoving} from '../../../core/jet.js';
 
 export const meta={
@@ -15,7 +15,7 @@ export const meta={
   sources:['https://www.jble.af.mil/Portals/46/F-22%20Fact%20Sheet.pdf','https://aerospaceweb.org/aircraft/fighter/f22','https://archive.aoe.vt.edu/mason/Mason_f/F22S05.pdf','https://www.dvidshub.net/image/9081649/f-22-raptor-top-orthographic-view','https://en.wikipedia.org/wiki/F-22'],
   known:['Sources disagree on the height (5.00 to 5.08 m); 5.08 is used','Only the overall sizes, sweep angles and tail span are published. Fuselage sections, panels, bays, gear and cockpit layout are judged from drawings',
     'The grey patches follow the style of the real pattern, not its exact outline','The canopy is dark glass from outside, so the cockpit shows in first person or with the canopy open','Each side weapon bay has one door; the real one has two','The gun port is always open and the refuelling door is fixed shut',
-    'Tyres and shock struts do not squash, and the main wheels fold straight out','The intake ducts end in darkness instead of reaching the engines','The head-up display has a frame but no glass or symbols, and the screens are blank','No engine flame, vapour or heat haze yet']
+    'Tyres and shock struts do not squash, and the main wheels fold straight out','The intake ducts end in darkness instead of reaching the engines','The head-up display has a frame but no glass or symbols, and the screens are blank','No engine flame, vapour or heat haze yet','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:GRY,dark:GRY2,panel:PAN,light:PALER}=PAINT.usaJet,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs,sqrt,min,max}=Math,H=PI/2,X=d=>9.46-d,mix=(a,b,t)=>a+(b-a)*t,EDGE=PALER,HOT={...GUNM,r:.62,m:.45},LINE={...PAN,p:.6},MISS={...STEEL,r:.62,m:.15};
@@ -291,7 +291,7 @@ const coat=b=>{const g=GRY.c,k=GRY2.c;for(let i=0;i<b.p.length/3;i++){if(b.a[i*4
   for(const[pd,pw,rd,rw]of fin?FINS:PATCH){const r=sqrt(((d-pd)/rd)**2+((w-pw)/rw)**2)+q,e=max(0,min(1,(1.12-r)/.24));t=max(t,e*e*(3-2*e))}
   for(let j=0;j<3;j++)b.c[i*3+j]=mix(g[j],k[j],t)}return b};
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();return coat(f(b)||b).geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
+  const mat=skinMat(meta,Object.values(PAINT.usaJet)),root=new THREE.Group(),geo=f=>{const b=new Builder();return coat(f(b)||b).geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
   const hull=mesh((()=>{const b=body();intakes(b);wings(b);tail(b);nozzles(b);details(b);bays(b);return coat(b).geometry()})(),'fuselage'),pit=mesh(geo(cockpit),'cockpit');root.add(hull,pit);
   // hinge(shape, name, pivot, axis, limits, moves): a right-hand part and its mirror image share one shape. Its vertices stay at their true height.
   // On the left the axis is turned over as well, so the same angle does the same job on both sides; moves can differ through a function of the side
@@ -330,4 +330,4 @@ export function build(){
   {const[p,n]=face(WING,5.05,12.95,-1);mark(star,1.05,.50,p,n,V(-.67,0,-.74),31,512)}
   // anchors: the pilot's eye, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(3.98),2.99,0);muzzle.position.set(X(8.42),GUN[1]-.012,GUN[2]);root.add(eye,muzzle);
-  setMoving(moving,{});return{root,body:hull,glazing:glass,rotors:[],moving,eye,muzzle}}
+  setMoving(moving,{});return{root,skin:true,body:hull,glazing:glass,rotors:[],moving,eye,muzzle}}

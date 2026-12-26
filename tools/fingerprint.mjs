@@ -16,6 +16,8 @@ export function fingerprint(us,still=false){const h=crypto.createHash('sha256'),
   for(const u of[us].flat()){u.root.updateMatrixWorld(true);u.root.traverse(o=>{h.update(o.name);add(o.matrix.elements);if(!o.isMesh)return;for(const k of['position','normal','color','aP','uv','skinIndex','skinWeight']){const a=o.geometry.attributes[k]?.array;if(a){h.update(k+a.length);add(a)}}});
   for(const c of u.clips||[])if(!still||STILL.includes(c.name))for(const t of c.tracks){h.update(t.name+t.values.length);add(t.values)}}
   if([us].flat().some(u=>u.sheets))for(const f of SHEETS())h.update(f.endsWith('.js')?fs.readFileSync(f,'utf8').replace(/\r/g,''):fs.readFileSync(f));
+  // an aircraft with the smooth skin
+  if([us].flat().some(u=>u.skin))h.update(fs.readFileSync('core/skin.js','utf8').replace(/\r/g,''));
   return h.digest('hex').slice(0,12)+' '+[...sum].map(v=>+v.toFixed(3)).join(' ')}
 export const ROOM=.004;
 // do two codes show the same unit?
