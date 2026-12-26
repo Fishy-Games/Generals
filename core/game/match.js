@@ -580,7 +580,8 @@ function drive(m, u) {
     walk = T.move === 'soldier',
     t = u.target && m.byId.get(u.target);
   let want = null,
-    go = 0;
+    go = 0,
+    most = 0; // as fast as it may go, whichever way the nose points
   if (u.bay && !u.legs?.length) {
     u.speed = 0;
     return;
@@ -660,23 +661,28 @@ function drive(m, u) {
             ? 0
             : max(0.15, cos(off)));
       if (u.order.pace) go = min(go, u.order.pace); // a formation keeps together
-      if (last()) go = min(go, max(0.8, sqrt(2 * T.accel * 0.6 * d)));
+      const stop = last() ? max(0.8, sqrt(2 * T.accel * 0.6 * d)) : Infinity;
+      go = min(go, stop);
+      most = min(T.speed, u.order.pace || Infinity, stop);
       // to and through its own gate it slows down and turns on the spot, or its bend takes the hull into the post.
       // And it waits while another is in the gate
       if (w.door && !walk) go = off > 0.15 || waits(m, u, w) ? 0 : min(go, 2 + d * 1.2);
       u.settle = undefined;
     }
   }
-  // soldiers and helicopters turn their whole body to shoot
-  if (!T.turret && t && alive(t) && (want === null || (T.move === 'air' && gapTo(u, t) < 420))) {
-    const f = facing(t.x - u.x, t.z - u.z);
-    if (want === null) want = f;
-    else if (T.move === 'air') {
-      u.turn = ease(u.turn, f, T.turn * DT);
-      slide(m, u, want, go);
+  // a helicopter keeps its nose on what it is fighting and flies wherever it is told, also backwards. Out of the fight it
+  // turns round on the way, and flies on until the nose has caught up
+  if (T.move === 'air') {
+    const foe = t && alive(t) && gapTo(u, t) < 420,
+      way = u.way ?? u.turn;
+    if ((foe && want !== null) || (u.speed > 0.5 && abs(wrap(way - u.turn)) > 0.1)) {
+      u.turn = wrap(ease(u.turn, foe ? facing(t.x - u.x, t.z - u.z) : (want ?? way), T.turn * DT));
+      slide(m, u, want ?? way, most * (foe ? 0.6 : 1));
       return;
     }
   }
+  // soldiers and helicopters turn their whole body to shoot
+  if (!T.turret && t && alive(t) && want === null) want = facing(t.x - u.x, t.z - u.z);
   // standing still, a vehicle turns its front to what it is fighting: that is where its armour is
   if (want === null && T.turret && !T.buggy && t && alive(t) && u.settle === undefined)
     want = facing(t.x - u.x, t.z - u.z);
@@ -736,12 +742,21 @@ function drive(m, u) {
     m.waiting.push(u.id);
   }
 }
+// flies one way while the nose points another. What it already does wears off first, so it brakes before it goes back
 function slide(m, u, way, go) {
-  const T = spec(u);
-  u.speed += max(-T.accel * DT, min(T.accel * DT, go * 0.6 - u.speed));
-  u.way = way;
-  u.x = max(-990, min(990, u.x + cos(way) * u.speed * DT));
-  u.z = max(-990, min(990, u.z - sin(way) * u.speed * DT));
+  const old = u.way ?? u.turn,
+    most = spec(u).accel * (cos(way - old) * go > u.speed ? 1 : 2) * DT; // it brakes harder than it speeds up
+  let x = cos(old) * u.speed,
+    z = -sin(old) * u.speed;
+  const dx = cos(way) * go - x,
+    dz = -sin(way) * go - z,
+    k = min(1, most / max(hypot(dx, dz), 1e-9));
+  x += dx * k;
+  z += dz * k;
+  u.speed = hypot(x, z);
+  u.way = u.speed > 0.02 ? facing(x, z) : way;
+  u.x = max(-990, min(990, u.x + x * DT));
+  u.z = max(-990, min(990, u.z + z * DT));
 }
 // moves a unit if the ground is open and no wall is in the way. One that was pushed somewhere tight, or walled in by a
 // new building, may always move out
