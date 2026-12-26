@@ -726,3 +726,14 @@ In the unit viewer since 2026-12-25. The owner asked for shooting, reloading and
 - **A match between two people must ignore test numbers.** Nothing enforces that yet, because there is no such match.
 - **Test fights** in the panel use the battle's own rules on an open field, so they leave out hills, roads and sight.
 - **Where a unit's `RULES.md` and `data.js` differ,** the battle uses `data.js`. The wiki shows both.
+
+## IR lasers, strobes and chem lites
+
+Stage 2 of night ops (#229). The owner decided that soldiers have IR lasers and chem lites, that there are IR strobes to tell your own side from the enemy, and that only night vision shows them. Places, sizes and timing are Proposed.
+
+- **`core/game/ir-marks.js` makes the list, `core/map/river/vision.js` draws it** in the night vision pass. By eye and in thermal there is nothing to see. Both files load with the first night battle.
+- **Only what the player can see is marked,** so a mark never gives away a hidden enemy.
+- **Lasers:** one from each soldier's rifle to the unit his squad has as target, while he stands or lies still.
+- **Strobes:** your own side only. One to a squad, on the leader's helmet, and one on each vehicle and aircraft. 0.25 seconds every 1.2.
+- **Chem lites:** every soldier of both sides, high on the back of the left shoulder.
+- **Not yet:** none on the models themselves, and none on soldiers who ride on or board a vehicle.

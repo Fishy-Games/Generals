@@ -2589,6 +2589,7 @@ function frame(dt) {
     const spots = marks?.(match, army) || [];
     if (v.mode) army.warm();
     v.spots(v.mode === 'thermal' ? spots : []);
+    if (v.mode === 'night' && glints) v.marks(glints(match, army, side));
   }
   stage.frame(dt, () => {
     {
@@ -2720,11 +2721,13 @@ const saves = makeSaves({
 // what is warm, and who has a thermal sight (heat-marks.js). Fetched with the first night battle
 let marks = null,
   thermal = () => false,
+  glints = null, // lasers, strobes and chem lites (ir-marks.js)
   fetching = null;
 const fetchHeat = () =>
   (fetching ||= import('./heat-marks.js').then(m => {
     thermal = m.thermal;
     marks = m.makeHeatMarks();
+    return import('./ir-marks.js').then(m => (glints = m.makeIrMarks()));
   }));
 function sights(mode) {
   const v = stage?.vision;
