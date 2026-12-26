@@ -188,6 +188,11 @@ export const give = (m, u, ord) => {
 // a saved or watched battle listens in here: replay.js
 export const order = (m, side, o) => (m.tape ? m.tape(side, o) : m.inbox.push({ ...o, side }));
 function obey(m, o) {
+  // a side that gives up has lost, if nobody has won yet. In a battle between people the server puts this in
+  if (o.kind === 'resign') {
+    m.over ||= { winner: 1 - o.side, t: m.t, left: true };
+    return;
+  }
   if (o.ids) o = { ...o, ids: listening(m, o.ids) };
   if (
     hearWall(m, o) ||
