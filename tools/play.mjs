@@ -2,7 +2,7 @@
 //   npm run play              all pages
 //   npm run play -- wiki      only pages whose name has this in it
 // PICTURES=folder keeps a picture of each. CHROME=/path uses that browser. SKIP=name leaves that one page out, SKIP=name,name more
-import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';import {friends} from './friends.mjs';
+import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';import {friends} from './friends.mjs';import {preview} from './preview.mjs';
 const only=process.argv[2]||'',out=process.env.PICTURES,TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg'};
 const srv=http.createServer((q,s)=>{const f='.'+path.posix.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/,'/index.html');if(f.includes('..')||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});s.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),home=`http://127.0.0.1:${srv.address().port}/`;let bad=0,visited=0;if(out)fs.mkdirSync(out,{recursive:true});
@@ -82,6 +82,8 @@ for(const[n,s]of[['phone',PHONE],['desk',DESK]]){
     return document.querySelectorAll('#posts article').length!==posts.length?'not every post is shown':/undefined|NaN|Invalid Date|\[object/.test(document.querySelector('#page').innerText)?'a word is missing on the page':document.documentElement.scrollWidth>innerWidth?'the page is too wide':''})});
   await visit(`news in the menu, ${n}`,'play.html?low&still&only=ground,sites',s,async p=>{await p.waitForFunction(()=>document.querySelector('#version').textContent,null,{timeout:30000});return p.evaluate(async()=>{const[newest]=await fetch('news/news.json').then(r=>r.json()),menu=document.querySelector('#menu main');
     return document.querySelector('#version').innerText!==`Version ${newest.version}`?'the menu does not show the version':menu.scrollHeight>menu.clientHeight?'the menu does not fit':''})})}
+// a pull request shown by preview/, with a made-up GitHub
+await visit('preview',null,PHONE,p=>preview(p,home));
 // 100 units against 100: the count of triangles and draw calls must not get worse
 // a server on this computer, and two to four players: it has a job of its own on GitHub
 await visit('play with friends',null,DESK,(p,more)=>friends(p,more,home));
