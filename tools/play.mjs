@@ -2,7 +2,7 @@
 //   npm run play              all pages
 //   npm run play -- wiki      only pages whose name has this in it
 // PICTURES=folder keeps a picture of each. CHROME=/path uses that browser. SKIP=name leaves that one page out, SKIP=name,name more
-import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';import {friends} from './friends.mjs';import {preview} from './preview.mjs';
+import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {speed,noDrawing,last} from './speed.mjs';import {friends} from './friends.mjs';import {first} from './first.mjs';import {preview} from './preview.mjs';
 const only=process.argv[2]||'',out=process.env.PICTURES,TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg'};
 const srv=http.createServer((q,s)=>{const f='.'+path.posix.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/,'/index.html');if(f.includes('..')||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});s.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),home=`http://127.0.0.1:${srv.address().port}/`;let bad=0,visited=0;if(out)fs.mkdirSync(out,{recursive:true});
@@ -146,6 +146,8 @@ await visit('preview',null,PHONE,p=>preview(p,home));
 // a server on this computer, and two to four players: it has a job of its own on GitHub
 await visit('play with friends',null,DESK,(p,more)=>friends(p,more,home));
 await visit('speed limit','play.html?high&still',{width:1440,height:900},speed,noDrawing);
+// what a first visit downloads: see the top of tools/first.mjs
+await visit('first download',null,DESK,p=>first(p.context().browser()));
 await visit('viewer','?still=1&unit=m1a2-abrams',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(()=>{const n=document.querySelectorAll('#pick option').length;return n>30?'':`only ${n} units in the list`})});
 await visit('viewer, a building','?still=1&unit=usa-repair-bay',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(()=>{const o=[...document.querySelectorAll('#pick option')].map(o=>o.value);return document.querySelector('#tab-buildings').getAttribute('aria-pressed')==='true'&&o.includes('russia-barracks')&&!o.includes('t-90m')?'':'the list of buildings is wrong'})});
 await b.close();srv.close();if(!visited){bad++;console.log(`FAIL no page has "${only}" in its name`)}last.forEach(l=>console.log(l));process.exit(bad?1:0);

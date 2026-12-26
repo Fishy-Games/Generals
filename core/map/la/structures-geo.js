@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {Pile as Base,add,cross,dot,sub,unit,noise} from '../buildings-geo.js';
 export {add,cross,dot,sub,unit,noise};
 // ---------- surfaces: file and the metres one picture covers. A look's colour is the average colour you get, so parts can be matched to each other
-const FILES=[['concrete',3.4],['section',2.4],['debris',2.2],['rust',2.2],['planks',2],['corrugated',1.8],['paintwood',1.7],['plaster',2.4]];
+export const FILES=[['concrete',3.4],['section',2.4],['debris',2.2],['rust',2.2],['planks',2],['corrugated',1.8],['paintwood',1.7],['plaster',2.4]];
 export const CONCRETE=0,ROUGH=1,DEBRIS=2,RUST=3,PLANKS=4,SHEET=5,BOARDS=6,PAINTED=7;
 const STONE=0,METAL=.5,PAINT=1;                          // what the wear shows: dust, rust, or the road under old paint
 const look=(l,c,wear=.25,mode=STONE,ao=1,more)=>({l,c,wear,gloss:mode,ao,dust:1,...more});
@@ -57,9 +57,10 @@ export async function textures(base,low){const C=low?512:1024,S=low?256:512,K=FI
     for(let i=0;i<d.length;i+=404){for(let j=0;j<3;j++)a[j]+=lin(d[i+j]/255);q++}mean[k]=new THREE.Vector3(...a.map(v=>v/q));
     for(let y=0;y<C;y++)col.set(d.subarray(y*C*4,(y+1)*C*4),k*C*C*4+(C-1-y)*C*4); // turned over: pictures start at the top
     for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(k*S*S+(S-1-y)*S+x)*4,j=(y*S+x)*4;srf[i]=s[j];srf[i+1]=s[j+S*S*4];srf[i+2]=s[j+S*S*8];srf[i+3]=255}}));
-  const N=256,d=new Uint8Array(N*N*4),tile=(x,y,p,s)=>{const f=(a,b)=>noise(a*p,b*p,s),u=x/N,v=y/N;return f(u,v)*(1-u)*(1-v)+f(u-1,v)*u*(1-v)+f(u,v-1)*(1-u)*v+f(u-1,v-1)*u*v},st=v=>Math.max(0,Math.min(255,((v-.5)*1.9+.5)*255));
+  const colour=new THREE.DataArrayTexture(col,C,C,K);colour.colorSpace=THREE.SRGBColorSpace;return{colour:ready(colour),surf:ready(new THREE.DataArrayTexture(srf,S,S,K)),grain:softNoise(),mean,mb:((C*C+S*S)*K+256*256)*4*4/3/1048576}}
+export function softNoise(){const N=256,d=new Uint8Array(N*N*4),tile=(x,y,p,s)=>{const f=(a,b)=>noise(a*p,b*p,s),u=x/N,v=y/N;return f(u,v)*(1-u)*(1-v)+f(u-1,v)*u*(1-v)+f(u,v-1)*(1-u)*v+f(u-1,v-1)*u*v},st=v=>Math.max(0,Math.min(255,((v-.5)*1.9+.5)*255));
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;d[i]=st(tile(x,y,5,1)*.55+tile(x,y,11,2)*.3+tile(x,y,25,3)*.15);d[i+1]=st(tile(x,y,14,4)*.6+tile(x,y,37,5)*.4);d[i+2]=st(tile(x,y,60,6)*.5+tile(x,y,120,7)*.5);d[i+3]=255}
-  const colour=new THREE.DataArrayTexture(col,C,C,K);colour.colorSpace=THREE.SRGBColorSpace;return{colour:ready(colour),surf:ready(new THREE.DataArrayTexture(srf,S,S,K)),grain:ready(new THREE.DataTexture(d,N,N)),mean,mb:((C*C+S*S)*K+N*N)*4*4/3/1048576}}
+  return ready(new THREE.DataTexture(d,N,N))}
 
 export function material(tex){
   const uniforms={tCol:{value:tex.colour},tSurf:{value:tex.surf},tGrain:{value:tex.grain},uSize:{value:FILES.map(f=>1/f[1])},uMean:{value:tex.mean}},K=FILES.length;

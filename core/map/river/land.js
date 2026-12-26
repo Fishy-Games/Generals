@@ -109,7 +109,8 @@ function flat(x,z){let h=raw(x,z),sum=0,all=0;const id=(Math.floor(x/64)+99)*100
   for(const p of l){const o=hypot(x-p.x,z-p.z)-p.r;if(o<p.soft){const w=1-ss(0,p.soft,o),k=w/(1.00001-w);sum+=k*p.y;all+=k}}return(h+sum)/(1+all)}
 // water that is left in the bed: shallow enough to drive through. y is the water's face
 export const POOLS=[[-255,60],[425,46],[-770,85]].flatMap(([s,r])=>[1,-1].map(g=>{const[x,z]=spot(s*g,riverAt(s*g));return{x,z,r}}));
-export const pool=(x,z)=>{let d=0;for(const p of POOLS){const u=(along(x,z)-along(p.x,p.z))/p.r,v=(ahead(x,z)-riverAt(along(x,z)))/17;d=Math.max(d,1-ss(.45,1,hypot(u,v)+(noise(x*.09,z*.09)+noise(-x*.09,-z*.09)-1)*.35))}return d};
+// more than 1.5 out there is never any, whatever the noise says: a quick way out, because making the map asks this millions of times
+export const pool=(x,z)=>{const s=along(x,z),v=(ahead(x,z)-riverAt(s))/17;let d=0;if(Math.abs(v)>1.5)return d;for(const p of POOLS){const u=(s-along(p.x,p.z))/p.r;if(Math.abs(u)>1.5)continue;d=Math.max(d,1-ss(.45,1,hypot(u,v)+(noise(x*.09,z*.09)+noise(-x*.09,-z*.09)-1)*.35))}return d};
 export const height=(x,z)=>{const b=bank(along(x,z),ahead(x,z));return flat(x,z)-RIVER.depth*b-1.1*pool(x,z)};
 for(const p of POOLS)p.y=flat(p.x,p.z)-RIVER.depth-.38;
 // the bridge's road, and the height something stands at: on the bridge when it is on it, on the ground everywhere else

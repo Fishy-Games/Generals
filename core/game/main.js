@@ -2,7 +2,6 @@
 // (drawing) and the player's hands.
 import * as THREE from 'three';
 import { makeStage, reach, mix } from '../map/river/stage.js';
-import { COUNT } from '../map/river/index.js';
 import { stand, spot, height, SIZE } from '../map/river/land.js';
 import { skin } from '../map/skin.js';
 import {
@@ -60,6 +59,7 @@ import { clock } from './history.js';
 import { plan } from './walls.js';
 import { makeWallView } from './wallview.js';
 import { makeLobby } from './lobby.js';
+import { loading } from './loading.js';
 import { CHALLENGES, take, progress } from './challenges.js';
 import { makeChallenges, ending } from './challenge-view.js';
 import { makeSaves } from './save.js';
@@ -110,6 +110,7 @@ let floor = stand,
   chosen = new Set(),
   eyed = null, // whose panel is open: {unit: an enemy's id} or {site: the number of a cache or well}
   waiting = false,
+  asked = false, // the map is on its way
   ended = 0,
   tape = null, // saves this battle, or plays a saved one: replay.js
   shown = null, // the saved battle that is being watched
@@ -119,7 +120,10 @@ const sound = makeSound({ level: () => set.sound, low: LOW, mute: () => ($('noso
   // the player's own orders, with their sound
   order = (m, by, o) => (sound.order(o), obey(m, by, o));
 const pic = T => T.ids[side] + (T.part ? '-' + T.part : '');
-const setMode = m => (document.body.dataset.mode = mode = m);
+const setMode = m => {
+  if (m === 'load') fetchMap();
+  document.body.dataset.mode = mode = m;
+};
 
 // ---------- the menu. Keys come from data.js, where the tuning panel changes them
 const KEY = a => DATA.keys.battle[a],
@@ -322,6 +326,8 @@ function show(p) {
   panel = p;
   document.body.dataset.panel = p;
   $('refused').textContent = '';
+  // the map is large, so it comes once it is clear that somebody wants to play
+  if (['setup', 'friends', 'lobby'].includes(p)) fetchMap();
   if (p === 'credits') showCredits($('credited'));
   for (const s of all('#menu section')) s.hidden = s.id !== p;
   const first = $(p).querySelector('button,a');
@@ -453,6 +459,8 @@ let seeds = 0,
 // file: a saved battle to watch instead of playing one. net: a battle between people, {line, side, quick}
 // back: the battle that was kept when the page was closed: save.js
 function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, net = null, back = null) {
+  set.played = true; // next time the map comes at once, because the browser has most of it
+  keep();
   const old = file || back?.file;
   waiting = false;
   if (line && !net) offline();
@@ -2459,16 +2467,13 @@ const saves = makeSaves({
 });
 
 async function boot() {
-  let n = 0;
-  const bar = $('load').querySelector('b'),
-    up = x => (bar.style.width = x * 100 + '%');
+  const far = loading(LOW);
   stage = null;
   const s = await makeStage({
     cv: $('c'),
     LOW,
     only: (Q.get('only') || 'ground,plants,buildings,props,bridge,dressing,smoke,sites').split(','),
     say: t => ($('note').textContent = t),
-    step: () => up((++n / COUNT) * 0.6),
   });
   const net = s.scene.getObjectByName('ground')?.geometry,
     drawn = net ? skin(net, SIZE, height) : height;
@@ -2486,8 +2491,8 @@ async function boot() {
   Object.assign(s.v, pose());
   Object.assign(s.t, s.v);
   if (s.map.failed.length) $('note').textContent = 'Some of the map did not load: ' + s.map.failed.join(', ');
-  if (!still) s.run(frame);
-  const every = setInterval(() => up(0.6 + (0.4 * [...army.kinds.values()].filter(k => k.ready).length) / 4), 200);
+  if (!still) s.prepare().then(() => s.run(frame));
+  const every = setInterval(() => far.units([...army.kinds.values()].filter(k => k.ready).length / 4), 200);
   // the picture gives way to the live map once the first tanks stand there
   const first = setInterval(() => {
     if (army.kinds.get('tank1')?.ready) {
@@ -2497,10 +2502,11 @@ async function boot() {
   }, 100);
   army.ready.then(() => {
     clearInterval(every);
-    up(1);
+    far.done();
     if (waiting) begin(undefined, waiting === true ? null : waiting);
     loaded();
     window.ready = 1;
+    window.game.came = far.came();
   });
   // for tests, and for the tuning panel while it lies over a battle. who: 0 is the player's side, 1 the enemy
   // between people the testing tools do nothing, and the page hands out neither the match nor orders: the fog is only
@@ -2555,6 +2561,7 @@ async function boot() {
       return laying;
     },
     stage: s,
+    came: far.came(),
     army,
     fx,
     hud,
@@ -2581,9 +2588,17 @@ async function boot() {
     },
   };
 }
-boot().catch(e => {
+function fetchMap() {
+  if (asked) return;
+  asked = true;
+  boot().catch(cannot);
+}
+function cannot(e) {
   console.error(e);
   $('note').textContent = 'This browser could not start the 3D view. Try a current version of Chrome, Edge or Safari.';
   setMode('menu');
   $('start').disabled = true;
-});
+  $('soon').textContent = '';
+}
+// tests look at a still picture. Whoever has played before has most of the map in the browser already
+if (still || set.played) fetchMap();

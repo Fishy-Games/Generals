@@ -3,187 +3,204 @@
   "name": "concrete_wall_003",
   "files": [
    "stained_c.webp",
-   "stained_n.webp"
+   "stained_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/concrete_wall_003",
   "author": "Dimitrios Savva, Rico Cilliers",
   "licence": "CC0",
-  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "damaged_plaster",
   "files": [
    "damaged_c.webp",
-   "damaged_n.webp"
+   "damaged_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/damaged_plaster",
   "author": "Amal Kumar",
   "licence": "CC0",
-  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1.12, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1.12, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "dirty_concrete",
   "files": [
    "concrete_c.webp",
-   "concrete_n.webp"
+   "concrete_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/dirty_concrete",
   "author": "Rob Tuytel",
   "licence": "CC0",
-  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1.08, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1.08, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "painted_plaster_wall",
   "files": [
    "plaster_c.webp",
-   "plaster_n.webp"
+   "plaster_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/painted_plaster_wall",
   "author": "Amal Kumar",
   "licence": "CC0",
-  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1.12, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x1.12, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "brick_wall_006",
   "files": [
    "brick_c.webp",
-   "brick_n.webp"
+   "brick_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/brick_wall_006",
   "author": "Jan Burghardt",
   "licence": "CC0",
-  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x0.98, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x0.98, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "concrete_block_wall",
   "files": [
    "block_c.webp",
-   "block_n.webp"
+   "block_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/concrete_block_wall",
   "author": "Charlotte Baglioni",
   "licence": "CC0",
-  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x2.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 2048 (colour) and 1024 (surface), brightness x2.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "floor_tiles_08",
   "files": [
    "tiles_c.webp",
-   "tiles_n.webp"
+   "tiles_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/floor_tiles_08",
   "author": "Rob Tuytel",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.25, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.25, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "gravel_concrete",
   "files": [
    "section_c.webp",
-   "section_n.webp"
+   "section_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/gravel_concrete",
   "author": "Dario Barresi, Charlotte Baglioni",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.05, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.05, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "concrete_debris",
   "files": [
    "debris_c.webp",
-   "debris_n.webp"
+   "debris_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/concrete_debris",
   "author": "Amal Kumar",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.08, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.08, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "clay_roof_tiles_02",
   "files": [
    "rooftiles_c.webp",
-   "rooftiles_n.webp"
+   "rooftiles_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/clay_roof_tiles_02",
   "author": "Amal Kumar",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.08, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.08, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "worn_corrugated_iron",
   "files": [
    "corrugated_c.webp",
-   "corrugated_n.webp"
+   "corrugated_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/worn_corrugated_iron",
   "author": "Jenelle van Heerden, Dimitrios Savva",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.12, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.12, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "rusty_metal_04",
   "files": [
    "rust_c.webp",
-   "rust_n.webp"
+   "rust_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/rusty_metal_04",
   "author": "Amal Kumar",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "rusty_metal_shutter",
   "files": [
    "shutter_c.webp",
-   "shutter_n.webp"
+   "shutter_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/rusty_metal_shutter",
   "author": "Charlotte Baglioni",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "weathered_planks",
   "files": [
    "planks_c.webp",
-   "planks_n.webp"
+   "planks_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/weathered_planks",
   "author": "Dario Barresi, Dimitrios Savva",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.5, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.5, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "distressed_painted_planks",
   "files": [
    "paintwood_c.webp",
-   "paintwood_n.webp"
+   "paintwood_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/distressed_painted_planks",
   "author": "Rob Tuytel",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.15, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "concrete_floor_damaged_01",
   "files": [
    "roof_c.webp",
-   "roof_n.webp"
+   "roof_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/concrete_floor_damaged_01",
   "author": "Rob Tuytel",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.95, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.95, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  },
  {
   "name": "old_stone_wall",
   "files": [
    "stone_c.webp",
-   "stone_n.webp"
+   "stone_n.webp",
+   "far.webp"
   ],
   "source": "https://polyhaven.com/a/old_stone_wall",
   "author": "Charlotte Baglioni",
   "licence": "CC0",
-  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.1, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP"
+  "changed": "Resized to 1024 (colour) and 1024 (surface), brightness x1.1, ambient occlusion multiplied into the colour, normal x, normal y and roughness stacked in one grey image, saved as WebP. A small copy for far away is in far.webp"
  }
 ]
