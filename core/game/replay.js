@@ -16,7 +16,7 @@ const hash = s => {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0).toString(16);
 };
-const mark = m =>
+export const mark = m =>
   hash(
     [...m.units, ...m.walls].map(u => [u.x, u.z, u.turn, u.aim, u.health].join()).join(';') +
       m.sides.map(s => [s.money, s.oil]).join(';'),
@@ -143,7 +143,7 @@ const whole = (v, most = 1e9) => Number.isInteger(v) && v >= 0 && v <= most,
   other = v => plain(v) || (list(v) && v.every(x => Number.isFinite(x) || numberList(x)));
 FORM.site = whole;
 FORM.index = v => v === -1 || whole(v); // -1: "Cancel one" on a queue that has just run out
-const isOrder = o =>
+export const isOrder = o =>
   !!o &&
   typeof o === 'object' &&
   !Array.isArray(o) &&
