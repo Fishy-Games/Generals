@@ -97,9 +97,17 @@ async function boot(){
   if(tk.running){for(const n of[...Object.keys(DRIVE),...hinged?Object.keys(movesOf(tk)):[]])clipBox.add(new Option(n||'Parked',n));clipBox.hidden=false;clipBox.onchange=()=>{choice=clipBox.value;if(/^Doors/.test(choice)&&tk.exit&&zt<=.9){yt=3.75;pt=.12;zt=Math.max(zt,.72)}clipBox.blur()}} // troop doors are at the back, so swing round to see them
   // nobody climbs into a building, so the zoom stops outside it
   const most=house?.82:1;if(house)$('b2').hidden=true;
+  // a command centre can show its gun battery firing (core/viewer-battery.js)
+  const STRIKE='Artillery strike';let guns=null;
   const shift=tk.crew?.play||'Repairing'; // what the choice that brings the people of this building is called
-  if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));if(tk.crew?.play)clipBox.add(new Option(shift));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
+  if(jet){for(const n in movesOf(tk))clipBox.add(new Option(n));if(tk.crew?.play)clipBox.add(new Option(shift));if(/-command-centre$/.test(meta.id))clipBox.add(new Option(STRIKE));clipBox.hidden=false;clipBox.onchange=()=>clipBox.blur()}
   if(tk.states){const box=tk.running||tk.rotors||hinged?kit:clipBox;box.setAttribute('aria-label','Choose how it looks');for(const n in tk.states)box.add(new Option(n));box.hidden=false;box.onchange=()=>{showState(tk,box.value);settle(box.value);r.shadowMap.needsUpdate=true;shown=T;box.blur()}} // a truck has its movements in the other menu
+  if(/-command-centre$/.test(meta.id)&&!still)clipBox.addEventListener('change',async()=>{const on=clipBox.value===STRIKE;
+    if(on&&!guns){const{showBattery}=await import('./viewer-battery.js');guns??=showBattery(S,tk.root,meta,W.H)}
+    if(clipBox.value!==STRIKE){if(!on&&guns){guns.step(0,false);goal=far;sun.position.copy(W.SUN).multiplyScalar(90).add(mid.copy(far.mid));sun.target.position.copy(far.mid);sun.target.updateMatrixWorld();r.shadowMap.needsUpdate=true;shown=T}return}
+    const[x,z]=guns.middle,to=new THREE.Vector3(x,far.mid.y,z),a=meta.contact;clearGround([[-a[0],a[0],-a[1],a[1]],[-26,26,32,52]]);
+    goal={close:wide()<1?52:34,look:2,mid:to};yt=.28; // all three guns in the picture, also on a phone
+    sun.position.copy(W.SUN).multiplyScalar(90).add(to);sun.target.position.copy(to);sun.target.updateMatrixWorld();zt=.6});
   // damaged, destroyed and half-built versions: made when first chosen, and shown in place of the unit
   let instead=null;const made={},version=async name=>{const V=await unit.versions();if(name&&!made[name]){const v=made[name]=V[name]();await v.sheets;S.add(v.root)}for(const n in made)made[n].root.visible=n===name;tk.root.visible=!name;instead=name?made[name]:null;r.shadowMap.needsUpdate=true;shown=T;sT=0};
   if(unit.versions){const box=$('version');box.add(new Option('As new',''));for(const n of meta.versions)box.add(new Option(n));box.hidden=false;box.onchange=()=>{version(box.value);box.blur()};const n=q.get('version');if(meta.versions.includes(n)){box.value=n;await version(n)}}
@@ -168,6 +176,7 @@ async function boot(){
     if(tk.radars?.length&&!still&&!(levers.travel>.01)&&choice!=='Packed for travel'){for(const a of tk.radars)a.node.rotation[a.axis]+=a.speed*dt;r.shadowMap.needsUpdate=true;shown=T}else if(tk.radars)for(const a of tk.radars)a.node.rotation[a.axis]=0;
     if(tk.pump&&!still){runPump(tk.pump,nod+=tk.pump.speed*dt);r.shadowMap.needsUpdate=true;shown=T}
     // rotors run up to a watchable speed and down again; real speed would flicker on a screen
+    if(guns&&clipBox.value===STRIKE){guns.step(dt,true);r.shadowMap.needsUpdate=true;shown=T}
     // a repair bay: its mechanics and a tank come when they are first asked for (core/mechanics.js)
     if(tk.crew&&!still){if(clipBox.value===shift)bay??=import(tk.crew.from||'./mechanics.js').then(m=>m.visit(tk,meta)).then(v=>bay=v);if(bay?.step?.(dt,clipBox.value===shift,levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
     if(field){const n=clipBox.value;if(n in VISITS&&(!bay||bay.name&&bay.name!==n&&!bay.out))(bay?.free?.(),bay=field.visit(tk,meta,n).then(v=>bay=v));if(bay?.step?.(dt,bay.name===n,levers.doors||0)){r.shadowMap.needsUpdate=true;shown=T}}
