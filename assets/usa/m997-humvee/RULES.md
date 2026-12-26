@@ -63,6 +63,17 @@ Light. Rifle fire hurts it slowly. **Proposed**
 
 Anything with a gun or a rocket. It cannot fire back. **Proposed**
 
+## Getting in and out
+
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Driver gets in". The battle doesn't show it.
+
+| What | How |
+|---|---|
+| Who | The driver |
+| Way in | His door swings open. He holds the door post and the wheel, takes the step, ducks in and sits |
+| Way out | The same, backwards |
+| Time | About 7 seconds |
+
 ## When it is destroyed
 
 It burns and stays as a wreck. The camera returns to the command view. **Proposed**
