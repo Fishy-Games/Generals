@@ -54,6 +54,15 @@ Built, and playable from the movement menu in the viewer.
 
 The exported `.json` lists every wheel, which ones steer, and the hinge of every door.
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and heals. A rocket tore a hole in the engine cover at the back on the right, and there are bullet holes | Proposed |
+| Destroyed | Burnt out where it stood. The fire was worst at the back, where the engine and fuel are, so the deck there is gone. The roof has split, the doors are open and the tyres have burnt off | Proposed |
+
 ## Still to do
 
 - Healing and carrying wounded in the battle
