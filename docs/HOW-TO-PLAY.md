@@ -21,6 +21,10 @@ Test battles between two computer players of the same strength mostly last betwe
 
 **Challenges:** press **Play**, then **Challenges**, for a battle with a goal of its own: hold out for 10 minutes, take every oil well, or win without tanks. The goal and how far you are stand at the top of the screen.
 
+**Stop and go on later:** a battle against the computer is kept by itself, in this browser only. Close the page, and next time press **Continue** at the top of the menu. A new battle takes its place after a minute.
+
+**No battle has a time limit.** Sound can be turned down or off in the settings.
+
 | | Computer | Phone |
 |---|---|---|
 | Put up a building | B, pick one, click the ground. R turns it | **Build**, pick one, tap the ground, **Build here** |
@@ -35,6 +39,7 @@ Test battles between two computer players of the same strength mostly last betwe
 | Save a group | Ctrl and 1 to 9. Press the number to get it back | Needs a keyboard |
 | Move in formation | Z changes it: free, line, column or wedge | **Formation** |
 | Move, but stop to fight | F, then click the ground or an enemy | **Attack**, then tap |
+| Repair a vehicle with engineers | Right click it | Tap it |
 | Get more ammunition | G, or **Rearm** | **Rearm** |
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |
 | Send a supply truck with the army | Right click one of your units with the truck, or V | **Follow**, then tap a unit |
@@ -55,7 +60,7 @@ The heliport also makes **transport helicopters**, which fly one squad, and the 
 
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 18 kinds of unit for each side, with planes, transport and insertion helicopters, scout buggies, carriers that take soldiers, medics and snipers, 15 buildings with bunkers and watch towers, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** ambulances and the other buildings. Also still to come: first-person control. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 18 kinds of unit for each side, with planes, transport and insertion helicopters, scout buggies, carriers that take soldiers, medics and snipers, 16 kinds of building with bunkers, watch towers and anti-tank posts, walls and tank traps, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** ambulances. Also still to come: first-person control. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## Soldiers ride, planes fly
 
