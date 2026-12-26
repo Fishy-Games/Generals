@@ -26,7 +26,7 @@ export const meta={
     'Which side the spare wheel, exhaust and tanks are on, and how the crane folds, are simplified and not checked against a drawing',
     'The crane is folded and does not move',
     'The bed has three drop sides on each side. The real number and size of the panels were not found',
-    'The cab has seats, dashboard and steering wheel, but no crew. The doors do not open and the steering wheel does not turn',
+    'The cab has seats, dashboard and steering wheel, but no crew. Only the driver\'s door opens, and the steering wheel does not turn',
     'Windows look dark from outside. The game hides the glass in the first-person view',
     'The load comes and goes all at once',
     'Wheels and suspension do not rise and fall over bumps yet']
@@ -109,11 +109,17 @@ const FT=quad([xf(BELT),BELT,cz(BELT)],[xf(BELT),BELT,-cz(BELT)],[xf(TOP),TOP,-c
   FB=quad([xf(BOT),BOT,CC],[xf(BOT),BOT,-CC],[xf(BELT),BELT,-CC],[xf(BELT),BELT,CC],[1,0,0]),
   DT=quad([DX,BELT,CW],[xs(BELT),BELT,CW],[xs(TOP),TOP,RW],[DX,TOP,RW],[0,0,1]),DB=quad([DX,BOT,CW],[xs(BOT),BOT,CW],[xs(BELT),BELT,CW],[DX,BELT,CW],[0,0,1]);
 const PANE=[[.045,.488,.10,.865],[.512,.955,.10,.865]],SIDE=[.10,.875,.055,.80],T=.045; // window openings
-function cab(){const b=new Builder();
-  const ring=(P,[u0,u1,v0,v1],w,h,e,o0,o1,m)=>{patch(b,P,u0-w,u1+w,v0-h,v0,o0,o1,e,m);patch(b,P,u0-w,u1+w,v1,v1+h,o0,o1,e,m);patch(b,P,u0-w,u0,v0,v1,o0,o1,e,m);patch(b,P,u1,u1+w,v0,v1,o0,o1,e,m)};
+const ring=(b,P,[u0,u1,v0,v1],w,h,e,o0,o1,m)=>{patch(b,P,u0-w,u1+w,v0-h,v0,o0,o1,e,m);patch(b,P,u0-w,u1+w,v1,v1+h,o0,o1,e,m);patch(b,P,u0-w,u0,v0,v1,o0,o1,e,m);patch(b,P,u1,u1+w,v0,v1,o0,o1,e,m)};
+// what is on a door: its raised skin, hinges and latch. They swing with the driver's door
+function skin(b){
+  patch(b,DB,.058,.942,.048,.972,0,.012,.006,TAN);patch(b,DB,.16,.84,.12,.42,.012,.020,.005,TAN);
+  for(const v of[.16,.80]){const p=DB(.965,v,.012);b.box(p[0],p[1],p[2],.085,.11,.018,.005,TAN2);b.post(p[0]+.008,p[1]-.06,p[2]+.012,.012,.12,STEEL,8,.003)}
+  {const p=DB(.13,.80,.014);b.box(...p,.15,.055,.010,.004,DARK);b.box(p[0]+.01,p[1],p[2]+.018,.11,.022,.014,.004,STEEL)}}
+// open: the driver's door is left out, for door() to hang there
+function cab(open){const b=new Builder();
   // front
   const[a,c]=PANE;patch(b,FT,0,1,0,a[2],-T,0,.004,TAN);patch(b,FT,0,1,a[3],1,-T,0,.004,TAN);for(const[u0,u1]of[[0,a[0]],[a[1],c[0]],[c[1],1]])patch(b,FT,u0,u1,a[2],a[3],-T,0,.003,TAN);
-  for(const p of PANE){ring(FT,p,.010,.022,.004,0,.012,BLACK);}
+  for(const p of PANE){ring(b,FT,p,.010,.022,.004,0,.012,BLACK);}
   patch(b,FB,0,1,0,1,-T,0,.012,TAN);patch(b,FB,.02,.98,.945,.985,0,.018,.006,TAN2);
   // the plate under the windscreen: access panels, grab bars, small grille, badge-free
   patch(b,FB,.27,.73,.44,.86,0,.016,.006,TAN);for(const u of[.30,.5,.70])for(const v of[.49,.81]){const p=FB(u,v,.016);bolts(b,[[...p,0,-PI/2]],TAN2,.015,.009)}
@@ -129,10 +135,10 @@ function cab(){const b=new Builder();
     // corner posts
     for(const[y0,y1]of[[BOT,BELT],[BELT,TOP]]){const P=quad([xs(y0),y0,wz(y0)],[xf(y0),y0,cz(y0)],[xf(y1),y1,cz(y1)],[xs(y1),y1,wz(y1)],[1,0,1]);patch(b,P,0,1,0,1,-T,0,.003,TAN)}
     // door: raised skin with a gap round it, hinges, handle, window
-    const[u0,u1,v0,v1]=SIDE;patch(b,DT,0,1,0,v0,-T,0,.003,TAN);patch(b,DT,0,1,v1,1,-T,0,.003,TAN);patch(b,DT,0,u0,v0,v1,-T,0,.003,TAN);patch(b,DT,u1,1,v0,v1,-T,0,.003,TAN);ring(DT,SIDE,.014,.018,.003,0,.010,BLACK);
-    patch(b,DB,0,1,0,1,-T,0,.003,TAN);patch(b,DB,.045,.955,.035,.985,-.004,.004,.002,HOLE);patch(b,DB,.058,.942,.048,.972,0,.012,.006,TAN);patch(b,DB,.16,.84,.12,.42,.012,.020,.005,TAN);
-    for(const v of[.16,.80]){const p=DB(.965,v,.012);b.box(p[0],p[1],p[2],.085,.11,.018,.005,TAN2);b.post(p[0]+.008,p[1]-.06,p[2]+.012,.012,.12,STEEL,8,.003)}
-    {const p=DB(.13,.80,.014);b.box(...p,.15,.055,.010,.004,DARK);b.box(p[0]+.01,p[1],p[2]+.018,.11,.022,.014,.004,STEEL)}handle(b,DT(.045,.05,0),DT(.045,.75,0),[0,0,.045],.011);
+    if(!(open&&s<0)){const[u0,u1,v0,v1]=SIDE;patch(b,DT,0,1,0,v0,-T,0,.003,TAN);patch(b,DT,0,1,v1,1,-T,0,.003,TAN);patch(b,DT,0,u0,v0,v1,-T,0,.003,TAN);patch(b,DT,u1,1,v0,v1,-T,0,.003,TAN);ring(b,DT,SIDE,.014,.018,.003,0,.010,BLACK);
+      patch(b,DB,0,1,0,1,-T,0,.003,TAN);patch(b,DB,.045,.955,.035,.985,-.004,.004,.002,HOLE);skin(b)}
+    else{patch(b,DT,0,1,.90,1,-T,0,.003,TAN);patch(b,DB,.045,.955,0,.035,-T,0,.003,TAN);for(const[u0,u1]of[[0,.045],[.955,1]]){patch(b,DT,u0,u1,0,.90,-T,0,.003,TAN);patch(b,DB,u0,u1,0,1,-T,0,.003,TAN)}}   // what the door shuts into
+    handle(b,DT(.045,.05,0),DT(.045,.75,0),[0,0,.045],.011);
     // wall behind the door, over the wheel, with the arch below
     const R=quad([BACK,ARCH,CW],[DX,ARCH,CW],[DX,BELT,CW],[BACK,BELT,CW],[0,0,1]),U=quad([BACK,BELT,CW],[DX,BELT,CW],[DX,TOP,RW],[BACK,TOP,RW],[0,0,1]);patch(b,R,0,1,0,1,-T,0,.003,TAN);patch(b,U,0,1,0,1,-T,0,.003,TAN);
     patch(b,U,.12,.88,.10,.86,0,.014,.007,TAN);bolts(b,[.18,.82].flatMap(u=>[.16,.48,.80].map(v=>[...U(u,v,.014),PI/2])),TAN2,.015,.009);
@@ -152,9 +158,17 @@ function cab(){const b=new Builder();
   mirror(b,()=>handle(b,[3.45,R,.98],[4.45,R,.98],[0,.032,0],.012));
   for(const[z,h]of[[-.98,1.55],[.98,1.15]]){b.box(BACK-.05,TOP-.16,z,.07,.10,.10,.01,DARK);b.post(BACK-.06,TOP-.12,z,.024,.16,RUB,10);b.tube([[BACK-.06,TOP+.03,z],[BACK-.09,TOP+h*.5,z],[BACK-.17,TOP+h,z]],.006,DARK,5,10)}
   return b.geometry()}
-function glass(){const b=new Builder();for(const p of PANE)patch(b,FT,p[0]-.004,p[1]+.004,p[2]-.004,p[3]+.004,-.026,-.018,.002,GLASS);mirror(b,()=>patch(b,DT,SIDE[0]-.004,SIDE[1]+.004,SIDE[2]-.004,SIDE[3]+.004,-.026,-.018,.002,GLASS));return b.geometry()}
+const sidePane=b=>patch(b,DT,SIDE[0]-.004,SIDE[1]+.004,SIDE[2]-.004,SIDE[3]+.004,-.026,-.018,.002,GLASS);
+function glass(open){const b=new Builder();for(const p of PANE)patch(b,FT,p[0]-.004,p[1]+.004,p[2]-.004,p[3]+.004,-.026,-.018,.002,GLASS);mirror(b,s=>{if(!(open&&s<0))sidePane(b)});return b.geometry()}
+// ---------- the driver's door, on the left, and its window. It hangs on hinges at its front edge
+const HINGE=[4.80,-1.19];
+function door(){const b=new Builder(),[u0,u1,v0,v1]=SIDE;b.push(new THREE.Matrix4().makeScale(1,1,-1));
+  patch(b,DT,.045,.955,0,v0,-T,0,.003,TAN);patch(b,DT,.045,.955,v1,.90,-T,0,.003,TAN);patch(b,DT,.045,u0,v0,v1,-T,0,.003,TAN);patch(b,DT,u1,.955,v0,v1,-T,0,.003,TAN);ring(b,DT,SIDE,.014,.018,.003,0,.010,BLACK);
+  patch(b,DB,.045,.955,.035,1,-T,0,.003,TAN);skin(b);patch(b,DB,.06,.94,.55,.98,-T-.018,-T+.002,.006,INSIDE);patch(b,DT,.06,.94,.86,.89,-T-.016,-T+.002,.005,INSIDE);
+  b.pop();return b.geometry()}
+function doorGlass(){const b=new Builder();b.push(new THREE.Matrix4().makeScale(1,1,-1));sidePane(b);b.pop();return b.geometry()}
 const SEAT=-.56;
-function inside(){const b=new Builder(),D=BLACK;
+function inside(open){const b=new Builder(),D=BLACK;
   span(b,DX,4.70,BOT-.01,BOT+.03,-1.12,1.12,.004,D);span(b,4.69,4.85,BOT-.01,BOT+.03,-.95,.95,.004,D);span(b,BACK+.03,DX+.02,ARCH-.0,ARCH+.03,-1.12,1.12,.004,D);span(b,DX-.01,DX+.02,BOT,ARCH+.03,-1.12,1.12,.004,D);
   span(b,3.42,4.66,1.10,1.72,-.20,.20,.05,DARK);                                                         // tunnel between the seats
   // dashboard with a hood over the dials
@@ -168,7 +182,7 @@ function inside(){const b=new Builder(),D=BLACK;
   b.bar([4.41,1.97,SEAT+.05],[4.37,2.02,SEAT+.24],.008,STEEL,5);
   for(const z of[SEAT,.56]){span(b,3.62,4.12,1.52,1.70,z-.25,z+.25,.05,CAN2);b.at(3.60,1.68,z,0,0,.14).box(0,.33,0,.13,.70,.50,.05,CAN2).pop();span(b,3.70,4.05,1.11,1.54,z-.17,z+.17,.02,D)}
   // lining so that the driver doesn't look at bare paint
-  mirror(b,()=>{patch(b,DB,.02,.98,.55,.98,-T-.018,-T+.002,.006,INSIDE);patch(b,DT,.02,.98,.86,.98,-T-.016,-T+.002,.005,INSIDE);for(const[y0,y1]of[[1.50,BELT],[BELT,TOP]])patch(b,quad([xs(y0),y0,wz(y0)],[xf(y0),y0,cz(y0)],[xf(y1),y1,cz(y1)],[xs(y1),y1,wz(y1)],[1,0,1]),.12,.88,.01,.99,-T-.014,-T+.002,.004,INSIDE)});b.box(3.98,TOP-.022,0,1.30,.03,2.2,.006,INSIDE);patch(b,FT,.02,.98,.90,.985,-T-.02,-T+.002,.006,INSIDE);
+  mirror(b,s=>{if(!(open&&s<0)){patch(b,DB,.02,.98,.55,.98,-T-.018,-T+.002,.006,INSIDE);patch(b,DT,.02,.98,.86,.98,-T-.016,-T+.002,.005,INSIDE)}for(const[y0,y1]of[[1.50,BELT],[BELT,TOP]])patch(b,quad([xs(y0),y0,wz(y0)],[xf(y0),y0,cz(y0)],[xf(y1),y1,cz(y1)],[xs(y1),y1,wz(y1)],[1,0,1]),.12,.88,.01,.99,-T-.014,-T+.002,.004,INSIDE)});b.box(3.98,TOP-.022,0,1.30,.03,2.2,.006,INSIDE);patch(b,FT,.02,.98,.90,.985,-T-.02,-T+.002,.006,INSIDE);
   for(const z of[SEAT,.56])b.box(4.555,TOP-.14,z,.012,.13,.42,.005,D);
   return b.geometry()}
 
@@ -268,12 +282,16 @@ function straps(){const b=new Builder(),band=(pts,x)=>{for(let i=1;i<pts.length;
 export const truck={wheel,chassis,cab,glass,inside,engine,WX,WR,ZC,STEER,spare:[SX,SY,SZ],door:CW,seat:SEAT};
 export function build(){
   const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},shape=f=>{const b=new Builder();f(b);return b.geometry()};
-  const pane=mk(glass(),'glazing');root.add(mk(chassis(),'chassis'),mk(cab(),'cab'),mk(inside(),'cab_inside'),pane,mk(engine(),'engine'),mk(bed(),'bed'),mk(crane(),'crane'));
+  const pane=mk(glass(true),'glazing');root.add(mk(chassis(),'chassis'),mk(cab(true),'cab'),mk(inside(true),'cab_inside'),pane,mk(engine(),'engine'),mk(bed(),'bed'),mk(crane(),'crane'));
   // wheels: all one shape, the spare as well
   const running=new RunningGear(root,mat,ZC),wg=wheel();WX.forEach((x,i)=>running.wheel(wg,'wheel_'+(i+1),x,WR,WR,i<2?{steer:STEER[i]}:{}));
   const spare=mk(wg,'spare_wheel');spare.position.set(SX,SY-WR,SZ-ZC);root.add(spare);
   // drop sides on their hinges along the edge of the bed
   const side=dropSide(),moving=[];for(const s of[1,-1])PX.forEach((x,i)=>{const n=new THREE.Group(),m=mk(side,`side_${s>0?'right':'left'}_${i+1}_mesh`);n.name=`side_${s>0?'right':'left'}_${i+1}`;n.position.set(x,HY,s*HZ);if(s<0)m.rotation.y=PI;m.position.set(0,-HY,-s*HZ);n.add(m);root.add(n);moving.push({node:n,name:n.name,axis:[s,0,0],limits:[0,178],moves:{doors:[[0,0],[1,178]]}})});
+  // the driver's door swings out. Its window goes with it, and is hidden with the other glass in the driver's view
+  const cabDoor=new THREE.Group(),dm=mk(door(),'door_cab_mesh'),dw=mk(doorGlass(),'glazing_door');cabDoor.name='door_cab';cabDoor.position.set(HINGE[0],0,HINGE[1]);for(const m of[dm,dw])m.position.set(-HINGE[0],0,-HINGE[1]);cabDoor.add(dm,dw);root.add(cabDoor);
+  moving.push({node:cabDoor,name:'door_cab',axis:[0,-1,0],limits:[0,75],moves:{cab:[[0,0],[1,75]]}});
+  let shown=true;Object.defineProperty(pane,'visible',{get:()=>shown,set:v=>{shown=v;dw.visible=v}});
   // goods, the same kinds as at the supply points
   const load=new THREE.Group();load.name='load';root.add(load);const WOOD=shade(CANV,1.08),CARTON=shade(mix(CANV,BRASS,.35),1.12,{r:.97,m:0}),BLUE=mix(shade(GLASS,7.5),WHT,.05,{r:.82,m:0,p:.45}),RUST=mix(RED,CANV,.30,{r:.92,m:0,p:.45});
   const put=(geo,name,l)=>l.forEach(([x,y,z,r=0],i)=>{const m=mk(geo,name+'_'+(i+1));m.position.set(x,y,z);m.rotation.y=r;load.add(m)}),pal=(k,o)=>shape(b=>K.palletLoad(b,k,o)),pair=(r,k=PI)=>[[ROWS[r],FL,.525,0],[ROWS[r],FL,-.525,k]];
@@ -282,7 +300,7 @@ export function build(){
   const hold=new THREE.Object3D();hold.name='hold';hold.position.set((BX0+BX1)/2,FL,0);root.add(hold);
   // markings
   const ink='#1c1b18',num=t=>(g,w,h)=>{g.fillStyle=ink;g.font=`700 ${h*.8}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)},chev=(g,w,h)=>{g.fillStyle=ink;g.beginPath();for(const[x,y]of[[.06,.9],[.5,.1],[.94,.9],[.74,.9],[.5,.46],[.26,.9]])g.lineTo(w*x,h*y);g.fill()};
-  for(const s of[-1,1]){const d=decal(num('S-22'),.34,.12,256,2+s);d.rotation.y=s<0?PI:0;d.position.set(4.42,1.60,s*(CW+.0125));root.add(d)}
+  for(const s of[-1,1]){const d=decal(num('S-22'),.34,.12,256,2+s);d.rotation.y=s<0?PI:0;d.position.set(4.42,1.60,s*(CW+.0125));if(s<0){d.position.x-=HINGE[0];d.position.z-=HINGE[1];cabDoor.add(d)}else root.add(d)}
   const f=decal(num('S-22'),.30,.105,256,11);f.rotation.y=PI/2;f.position.set(5.187,.955,-.0-.62);f.position.y=.975;root.add(f);
   {const p=FB(.5,.65,.0165),c=decal(chev,.20,.20,256,5);c.rotation.set(-0,PI/2,0,'YXZ');c.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(.10,1,0).normalize(),V(1,-.10,0).normalize()));c.position.set(...p);root.add(c)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(3.73,2.385,SEAT);muzzle.position.set(5.35,1.60,0);root.add(eye,muzzle);

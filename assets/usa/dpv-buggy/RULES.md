@@ -89,6 +89,17 @@ The battle's map is small, so the reaches are shorter than in first person. `cor
 | Computer player | Normal buys one and Hard buys two, in the first 10 minutes. They are not replaced. Easy buys none. Each goes round one side, and drives off from an armed vehicle or anti-tank team within 300 m | Proposed |
 | Front gun | It takes no orders. It picks soldiers by itself | Proposed |
 
+## Getting in and out
+
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Crew get in". The battle doesn't show it.
+
+| What | How |
+|---|---|
+| Who | The driver and the front gunner. The rear gunner stays where he is |
+| Way in | They back up to the side, sit on it, put one leg in, then the other, and drop into the seat |
+| Way out | The same, backwards |
+| Time | About 7 seconds, both sides at once |
+
 ## When it is destroyed
 
 Shared rules apply: the camera returns to the command view, and the player selects another unit. The crew are lost with it.

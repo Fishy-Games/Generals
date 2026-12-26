@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import {turn} from './soldier.js';
 import {sideOf,seatsFor} from './ways.js';
+import {boardingLadder} from './boarding-ladder.js';
 const {sin,cos,PI,min,max,abs,hypot,ceil,atan2,sqrt}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,near=(a,b)=>a+atan2(sin(b-a),cos(b-a));
 const HIP=.87,ANKLE=.10,LEG=.832,HALF=.105; // standing hip height, ankle over the sole, longest leg, half the width between the feet
 const ahead=(y,d)=>[cos(y)*d,-sin(y)*d],aside=(y,d)=>[sin(y)*d,cos(y)*d]; // yaw turns from forward to the left; aside: to his right
@@ -62,8 +63,71 @@ function plan(way,seat,out){
     walk(X,gz+s*.25,X+(way.drift||0),far+s*.8,0,.62/Math.sqrt(pace),.33,{stoop:0,hold:0})}
   return S}
 
+// ---------- a way that is written out, move by move (way.routes in core/ways.js): over the side of a buggy, up into a cab,
+// down a hatch, up a ladder. Getting out is the same moves backwards. A move names only what changes:
+//   L, R   a foot: [x, height of the sole, z, way the toes point, how far they tip up]
+//   at     the pelvis [x, y, z]. y null: as high as he stands     yaw: the way he faces
+//   bend   how far his chest tips forward, in radians     tilt: to his right     turn: his shoulders, to the left
+//   look   the way he looks from there: [left, up]     sit: 0 to 1     over: the highest a moving foot goes     d: seconds
+//   l, r   what a hand holds, [x, y, z]. 0: he lets go     knee, elbow: [left, right] how much further out than usual they point
+function moves(way,n,out){
+  const R=way.routes[n],A=[],foot=f=>({x:f[0],y:f[1],z:f[2],yaw:f[3],tip:f[4]||0}),copy=s=>({...s,feet:s.feet.map(f=>({...f})),hands:[...s.hands],g:[...s.g]});
+  const beside=(x,y,z,yaw)=>[-1,1].map(i=>{const[a,b]=aside(yaw,i*HALF);return{x:x+a,y,z:z+b,yaw,tip:0}});
+  const[sx,sz]=R.start.at,y0=R.start.y||0,yaw=R.start.yaw,now={feet:beside(sx,y0,sz,yaw),x:sx,z:sz,hip:null,yaw,bend:0,tilt:0,turn:0,look:[0,0],knee:[0,0],elbow:[0,0],sit:0,hands:[null,null],g:[0,0],dt:0,over:null};
+  A.push(copy(now));
+  for(const m of R.route){
+    if(m.yaw!==undefined)now.yaw=near(now.yaw,m.yaw);
+    ['L','R'].forEach((k,i)=>{if(m[k])now.feet[i]=foot([...m[k].slice(0,3),m[k][3]??now.yaw,m[k][4]])});
+    if(m.at){now.x=m.at[0];now.hip=m.at[1];now.z=m.at[2]}
+    for(const k of['bend','tilt','turn','look','sit','knee','elbow'])if(m[k]!==undefined)now[k]=m[k];
+    ['l','r'].forEach((k,i)=>{if(m[k]!==undefined){if(m[k])now.hands[i]=m[k];now.g[i]=m[k]?1:0}});
+    now.dt=m.d;now.over=m.over??null;A.push(copy(now))}
+  // the walk between where he waits and where he starts to climb
+  const walk=[],stand=(x,z,a,f)=>({...copy(A[0]),feet:beside(x,y0,z,a),x,z,yaw:a,dt:0,over:null,...f}),[fx,fz]=R.from,D=hypot(sx-fx,sz-fz),go=out?atan2(sz-fz,fx-sx):atan2(fz-sz,sx-fx),steps=max(1,ceil(D/.62-.25));
+  const stride=(x0,z0,x1,z1,a,d)=>{const at=k=>({x:mix(x0,x1,k),z:mix(z0,z1,k)});let f=1,prev=beside(x0,y0,z0,a);
+    for(let i=1;i<=steps+1;i++){const k=min(1,i/steps),{x,z}=at(k),feet=prev.map(p=>({...p}));feet[f]=beside(x,y0,z,a)[f];walk.push(stand(x,z,a,{feet,x:(feet[0].x+feet[1].x)/2,z:(feet[0].z+feet[1].z)/2,dt:d}));prev=feet;f=1-f}};
+  // turning on the spot, a little at a time
+  const spin=(list,x,z,from,to)=>{const t=near(from,to),k=max(1,ceil(abs(t-from)/.8));let feet=beside(x,y0,z,from);for(let i=1;i<=k+1;i++){const a=mix(from,t,min(1,i/k)),f=(i+(t>from?0:1))%2;feet=feet.map(p=>({...p}));feet[f]=beside(x,y0,z,a)[f];list.push(stand(x,z,a,{feet,dt:.3}))}};
+  let S;
+  if(!out){walk.push(stand(fx,fz,go));stride(fx,fz,sx,sz,go,.36);if(abs(near(go,yaw)-go)>.2)spin(walk,sx,sz,go,yaw);S=[...walk,...A.slice(1)]}
+  else{S=A.map((s,i)=>{const k=A.length-1-i,q=copy(A[k]);q.dt=i?A[k+1].dt:0;q.over=i?A[k+1].over:null;return q});
+    const after=[];spin(after,sx,sz,yaw,go);S.push(...after);stride(sx,sz,fx,fz,near(yaw,go),.34);S.push(...walk)}
+  let t=0;for(const s of S){t+=s.dt;s.t=t}
+  return S}
+
+function written(man,way,n,out){
+  const P=man.poser,S=moves(way,n,out),D=S[S.length-1].t,fy=P.J.footYaw;
+  const over=(f,x,z)=>{const d=hypot(f.x-x,f.z-z);return f.y+ANKLE+.07+sqrt(max(.05,LEG*LEG-d*d))};
+  const H=S.map(s=>s.hip??min(max(s.feet[0].y,s.feet[1].y)+HIP-.02,over(s.feet[0],s.x,s.z),over(s.feet[1],s.x,s.z)));
+  const swing=(a,b,k,top)=>{const up=b.y-a.y,h=hypot(b.x-a.x,b.z-a.z);if(h<.01&&abs(up)<.01&&abs(b.yaw-a.yaw)<.05&&abs(b.tip-a.tip)<.05)return{...b,air:0};
+    const e=max(0,min(1,(k-.04)/.92)),arc=sin(e*PI);let u,v,y;
+    if(top!==null){u=ss(.12,.88,e);y=mix(a.y,b.y,ss(0,1,e))+max(0,top-(a.y+b.y)/2)*Math.pow(max(0,arc),.55)}
+    else{u=up>.05?ss(.18,1,e):up<-.05?ss(0,.72,e):ss(0,1,e)*.85+e*.15;v=up>.05?ss(0,.80,e):up<-.05?ss(.15,1,e):e;y=mix(a.y,b.y,v)+(up>.05?.05:up<-.05?.07:.06)*arc}
+    return{x:mix(a.x,b.x,u),z:mix(a.z,b.z,u),y,yaw:mix(a.yaw,near(a.yaw,b.yaw),ss(0,1,e)),tip:mix(a.tip,b.tip,e),air:arc,up}};
+  const state=t=>{let i=0;while(i<S.length-2&&t>S[i+1].t)i++;const a=S[i],b=S[i+1]||a,k=b===a?1:max(0,min(1,(t-a.t)/(b.t-a.t||1))),e=ss(0,1,k),feet=[0,1].map(q=>swing(a.feet[q],b.feet[q],k,b.over));
+    const even=!a.sit&&!b.sit&&a.hip===null&&b.hip===null&&abs(H[i+1]-H[i])<.04,u=even?k:mix(k,e,.6),x=mix(a.x,b.x,u),z=mix(a.z,b.z,u),m=n=>mix(a[n],b[n],e);let hip=mix(H[i],H[i+1],e);
+    if(a.hip===null&&b.hip===null)for(const f of feet)if(!f.air)hip=min(hip,over(f,x,z));
+    const hands=[0,1].map(q=>{const g=mix(a.g[q],b.g[q],ss(.05,.95,k)),from=a.g[q]?a.hands[q]:b.hands[q],to=b.g[q]?b.hands[q]:from;if(!from)return{g:0};const moved=Math.hypot(...to.map((v,j)=>v-from[j]));return{g,at:from.map((v,j)=>mix(v,to[j],e)),lift:moved>.05?.06*sin(k*PI):0}});
+    return{x,z,hip,feet,hands,yaw:mix(a.yaw,near(a.yaw,b.yaw),e),bend:m('bend'),tilt:m('tilt'),turn:m('turn'),sit:m('sit'),look:[0,1].map(j=>mix(a.look[j],b.look[j],e)),knee:[0,1].map(j=>mix(a.knee[j],b.knee[j],e)),elbow:[0,1].map(j=>mix(a.elbow[j],b.elbow[j],e))}};
+  const place=t=>{const s=state(t),y=min(s.feet[0].y,s.feet[1].y);return{x:s.x,y:s.sit>0?mix(y,s.hip-.50,s.sit):y,z:s.z,yaw:s.yaw}};
+  const pose=u=>{const t=u*D,s=state(t),p=place(t),c=cos(p.yaw),q=sin(p.yaw),loc=(x,y,z)=>{const X=x-p.x,Z=z-p.z;return V(X*c-Z*q,y-p.y,X*q+Z*c)};
+    const B=s.bend,T=s.tilt,W=s.turn,sit=s.sit,br=sin(t*2.1),hipY=s.hip-p.y,hx=-.01-.04*max(0,B)*(1-sit);
+    const feet=[0,1].map(i=>{const f=s.feet[i],a=loc(f.x,f.y+ANKLE,f.z),hipAt=V(hx,hipY,i?.092:-.092),d=hipAt.distanceTo(a),e=f.air?0:max(0,min(1,(d-LEG+.012)/.07))*(a.x<hipAt.x?1:0);
+      let tip=f.tip-.55*e;a.y+=.075*e;if(f.air)tip+=(f.up>.05?.12:f.up<-.05?-.3:-.15)*f.air;
+      const ry=near(0,f.yaw-p.yaw)*.5,L=(d=>[-d.y+.9*abs(d.z),d.x+.3*abs(d.z),(i?1:-1)*((i?.20:.14)+.45*ss(-.6,0,d.y)*(1-sit)+s.knee[i])])(a.clone().sub(hipAt).normalize()),pole=[L[0]*cos(ry)+L[2]*sin(ry),L[1],L[2]*cos(ry)-L[0]*sin(ry)];
+      return{at:a.toArray(),q:turn(tip,f.yaw-p.yaw+(i?-.12:.08)).multiply(turn(0,-fy[i])),pole}});
+    const o={hips:[hx-.05*sit,hipY,0],hipsQ:turn(-.03-.34*B+.13*sit,.15*W,.25*T),spineQ:turn(-.04-.66*B+.06*sit,.5*W,.6*T),chestQ:turn(-.06-B-.04*sit+.006*br,W,T),neckQ:turn(-.03-.55*B-.09*sit,W+.5*s.look[0],.7*T),
+      headQ:turn(.02-.15*B-.10*sit+s.look[1],W+s.look[0],.3*T),feet,elbows:[-1,1].map((sd,i)=>[-.35,-1,sd*(.55-.75*sit+s.elbow[i])])};
+    // a hand hangs by the side until it takes hold of something
+    const hand=(S,i,w)=>{const sd=i?1:-1,a=w[S+'UpperArm'].p,h=s.hands[i],pole=o.elbows[i],rest=a.clone().add(V(.05,-.515,sd*.075).applyQuaternion(w.Chest.q.clone().slerp(new THREE.Quaternion(),.6)));
+      if(h.at&&h.g>.001){const to=loc(...h.at);to.y+=h.lift;rest.lerp(P.hold(S,a,to,pole).at,ss(0,1,h.g))}
+      return{at:rest,q:P.relaxed(S,a,rest,V(...pole).normalize()),curl:i?{trigger:.45*h.g}:{fingers:.15*h.g,tips:.35*h.g}}};
+    o.left=(on,w)=>hand('Left',0,w);o.right=w=>hand('Right',1,w);
+    return o};
+  const clip=P.bake(out?'climb_out':'climb_in',D,false,pose);clip.userData.place=place;clip.userData.steps=S;return clip}
+
 // ---------- the body above the feet
-export function climb(man,all,n,{out=false}={}){const way=all.side===0?{...all,side:sideOf(all,n),hold:sideOf(all,n)<0?all.holdLeft:all.hold}:all;
+export function climb(man,all,n,{out=false}={}){if(all.routes)return written(man,all,n,out);const way=all.side===0?{...all,side:sideOf(all,n),hold:sideOf(all,n)<0?all.holdLeft:all.hold}:all;
   const P=man.poser,j=P.j,Rq=P.Rq,Ri=Rq.clone().invert(),R0=V(...P.J.rifleAt),S=plan(way,way.seats[n],out),D=S[S.length-1].t,fy=P.J.footYaw,hold=way.hold&&V(way.hold[0],way.hold[1],way.side*way.hold[2]);
   const swing=(a,b,k,low=0)=>{const up=b.y-a.y,h=hypot(b.x-a.x,b.z-a.z),still=h<.01&&abs(up)<.01&&abs(b.yaw-a.yaw)<.05;if(still)return{...b,air:0};
     const e=max(0,min(1,(k-.06)/.86)),u=up>.05?ss(.18,1,e):up<-.05?ss(0,.72,e):ss(0,1,e)*.85+e*.15,v=up>.05?ss(0,.80,e):up<-.05?ss(.15,1,e):e;
@@ -96,13 +160,19 @@ export function climb(man,all,n,{out=false}={}){const way=all.side===0?{...all,s
 
 // ---------- a whole squad, one after the other. root: the vehicle they climb into. men: what build() of a soldier returns
 export class Boarding{
-  constructor(root,way,men){this.way=way;const seats=seatsFor(way,men.length);this.men=men.map((u,i)=>{root.add(u.root);return{u,i,seat:seats[i],mx:new THREE.AnimationMixer(u.root),clips:{}}});this.t=0;this.out=false;this.show(false)}
-  show(on){for(const m of this.men)m.u.root.visible=on}
+  constructor(root,way,men){this.way=way;const seats=seatsFor(way,men.length);this.men=men.slice(0,seats.length).map((u,i)=>{root.add(u.root);
+    // a crew climbing by a written way has both hands free: their weapons stay behind
+    if(way.routes)for(const o of[u.weapon,u.launcher])if(o)o.visible=false;return{u,i,seat:seats[i],mx:new THREE.AnimationMixer(u.root),clips:{}}});
+    // the ladder comes with the crew and goes when they do
+    if(way.ladder){let paint;root.traverse(o=>{if(o.isMesh)paint||=o.material});root.add(this.ladder=boardingLadder(way.ladder,paint))}
+    this.t=0;this.out=false;this.show(false)}
+  show(on){for(const m of this.men)m.u.root.visible=on;if(this.ladder)this.ladder.visible=on}
   // from the start, getting in or out
   start(out){this.out=out;this.t=0;this.show(true);const W=this.way,gate=W.kind==='door',far=gate?.85:0,gap=W.apart||(gate?1.4:.22),line=m=>gate&&W.side===0?this.men.filter(o=>sideOf(W,o.seat)===sideOf(W,m.seat)):this.men;
     const passes=m=>{const p=m.clip.userData.place,D=m.clip.duration;let t=0;while(t<D&&(Math.abs(p(t).z)>W.edge)!==out)t+=.02;return t},make=(m,k,drift=0)=>climb(m.u,{...W,wait:W.wait+far*k,drift},m.seat,{out});
     for(const m of this.men)m.name='';
-    if(!gate)for(const m of this.men){m.clip=m.clips[out]||=make(m,0);m.late=(out?this.men.length-1-m.i:m.i)*gap}
+    if(W.routes){for(const m of this.men){m.clip=m.clips[out]||=climb(m.u,W,m.seat,{out});m.late=W.routes[m.seat][out?'lateOut':'late']||0}}
+    else if(!gate)for(const m of this.men){m.clip=m.clips[out]||=make(m,0);m.late=(out?this.men.length-1-m.i:m.i)*gap}
     else for(const ids of new Set(this.men.map(m=>line(m).map(o=>o.i).join()))){const row=ids.split(',').map(i=>this.men[i]);
       // out: whoever sits nearest the door goes first, walks furthest and a little to one side, so they end up spread out
       if(out){for(const m of row){m.clip=m.clips[out]||make(m,0);m.pass=passes(m)}row.sort((a,b)=>a.pass-b.pass||b.i-a.i)}
@@ -113,6 +183,7 @@ export class Boarding{
   // returns true while anyone is still on his way
   update(dt){this.t+=dt;const own=(m,n)=>m.u.clips.find(c=>c.name===n);
     for(const m of this.men){const k=this.t-m.late,D=m.clip.duration,p=m.clip.userData.place(Math.max(0,Math.min(D,k)));
+      if(this.way.routes){this.play(m,'climb',m.clip,0);m.cur.time=Math.max(0,Math.min(D-1e-4,k));m.mx.update(0);m.u.root.position.set(p.x,p.y,p.z);m.u.root.rotation.y=p.yaw;continue}
       if(k<0)this.play(m,this.out?'sit':'idle',own(m,this.out?'sit':'idle'),.2);else if(k<D)this.play(m,'climb',m.clip,.25);else this.play(m,this.out?'idle':'sit',own(m,this.out?'idle':'sit'),.4);
       m.mx.update(dt);if(m.name==='climb'){m.cur.time=Math.min(D,k);m.mx.update(0)}m.u.root.position.set(p.x,p.y,p.z);m.u.root.rotation.y=p.yaw}
     return this.t<this.end}

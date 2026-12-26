@@ -58,17 +58,17 @@ export const angleOf=(m,set)=>max(m.limits[0],min(m.limits[1],Object.entries(m.m
 export function setMoving(moving,set){for(const m of moving)if(m.slide)m.node.position.copy(m.rest??=m.node.position.clone()).addScaledVector(V(...m.axis),angleOf(m,set));else m.node.quaternion.setFromAxisAngle(V(...m.axis),angleOf(m,set)*PI/180)}
 // what the viewer's menu shows. to: where each lever ends up. sweep: levers that swing to and fro
 export const JET_MOVES={'Parked':{},'Control check':{sweep:true},'Weapon bays open':{to:{bays:1}},'Canopy open':{to:{canopy:1}},'Gear up':{to:{gear:1}}};
-// ground vehicles and buildings. travel: folds a radar or mast down for the road. jacks: legs that steady the vehicle. doors: every ramp, door and hatch the troops use. missiles: a launcher that swings out to fire
+// cab: the one door a driver climbs in by (core/ways.js). ground vehicles and buildings. travel: folds a radar or mast down for the road. jacks: legs that steady the vehicle. doors: every ramp, door and hatch the troops use. missiles: a launcher that swings out to fire
 export const CARRIER_MOVES={'Standing by':{to:{}},'Doors open':{to:{doors:1}},'Missiles ready':{to:{missiles:1}},'Packed for travel':{to:{travel:1}},'Jacks down':{to:{jacks:1}},'Repairing':{job:true,to:{doors:1,along:1,across:1,hook:1}}};
 const MOVES={...JET_MOVES,...CARRIER_MOVES};
 // the movements this unit's own hinges can make
 // a plane with propellers has a jet's levers and a carrier's doors
 export const propPlane=u=>!!u.rotors?.length&&u.rotors.every(r=>r.axis==='x');
 export const movesOf=u=>propPlane(u)?Object.fromEntries(Object.entries({'Control check':JET_MOVES['Control check'],'Weapon bays open':JET_MOVES['Weapon bays open'],'Doors open':CARRIER_MOVES['Doors open'],'Gear up':JET_MOVES['Gear up']}).filter(([,m])=>!m.to||Object.keys(m.to).some(c=>u.moving?.some(p=>c in p.moves)))):u.running||u.spawn||u.rotors?.length?Object.fromEntries(Object.entries(CARRIER_MOVES).filter(([,m])=>(!m.job||u.job)&&(u.spawn&&!Object.keys(m.to).length||Object.keys(m.to).some(c=>u.moving.some(p=>c in p.moves))))):Object.fromEntries(Object.entries(JET_MOVES).filter(([,m])=>!m.to||Object.keys(m.to).some(c=>u.moving?.some(p=>c in p.moves))));
-const TIME={travel:4,jacks:3,doors:3,missiles:2,gear:6,bays:2.5,canopy:6,pitch:.5,roll:.5,yaw:.5}; // seconds from one end to the other
+const TIME={travel:4,jacks:3,doors:3,cab:1,missiles:2,gear:6,bays:2.5,canopy:6,pitch:.5,roll:.5,yaw:.5}; // seconds from one end to the other
 // moves the levers towards the chosen movement for dt seconds. True while anything is still turning
-// job: the round of a crane, for a building that has one (core/crane.js)
-export function runMoves(moving,state,name,dt,job){const m=MOVES[name]||{},to={...m.to},s=state.t=m.sweep?(state.t||0)+dt:0;
+// name: a movement of the menu, or {to:{lever:setting}}. job: the round of a crane, for a building that has one (core/crane.js)
+export function runMoves(moving,state,name,dt,job){const m=typeof name==='object'?name:MOVES[name]||{},to={...m.to},s=state.t=m.sweep?(state.t||0)+dt:0;
   if(m.sweep){const k=Math.floor(s/3)%3,w=Math.sin(s%3/3*2*PI);to[['pitch','roll','yaw'][k]]=w}
   let busy=!!m.sweep;for(const c in TIME){const a=state[c]||0,b=to[c]||0,q=dt/TIME[c]*(c in{pitch:1,roll:1,yaw:1}?2:1);state[c]=a+max(-q,min(q,b-a));if(Math.abs(b-a)>1e-4)busy=true}
   if(job&&crane(state,dt,job,!!m.job))busy=true;

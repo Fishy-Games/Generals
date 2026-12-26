@@ -20,7 +20,7 @@ export const meta={
     'The folding benches for soldiers are left out. This truck only carries supplies',
     'The canvas stays half rolled back and does not move in the wind',
     'The load is one piece. It comes and goes all at once',
-    'Cab doors and the roof hatch do not open, and nobody sits at the wheel. The steering wheel does not turn',
+    'Only the driver\'s door opens. The other cab door and the roof hatch stay shut, and the steering wheel does not turn',
     'Wheels do not rise and fall over bumps, and both steered axles turn left and right wheels by the same angle']
 };
 const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
@@ -108,17 +108,24 @@ const CX=[4.855,4.575],CY=[1.40,2.13,2.70],CW=[1.235,1.165],BK=3.015,RAKE=Math.a
 const TRIM=K.shade(DARK,1.25,{r:.85,m:0}),SEAT=K.shade(CAN2,.62),INSIDE=K.shade(GRN2,1.05,{p:.3});
 const onSide=(b,f)=>{b.at(0,CY[1],CW[0],-LEAN,0,0);f(b);b.pop()},onScreen=(b,f)=>{b.at(CX[0],CY[1],0,0,0,RAKE);f(b);b.pop()};
 const DOORWIN=[[3.710,.035],[4.620,.035],[4.462,H-.075],[3.710,H-.075]],BACKWIN=rect(3.150,3.430,.07,H-.10);
-function cab(){
+const R4=(b,pts,r=.012)=>{for(let i=0;i<4;i++){const p=pts[i],q=pts[(i+1)%4];b.bar([...p,.002],[...q,.002],r,RUB,6)}};
+// the lower rail of the door's window, its rubber and the post that divides it (on the leaning upper wall)
+const windowFrame=b=>{plate(b,[[3.68,-.01],[4.70,-.01],[4.69,.035],[3.68,.035]],-.040,0,.006,GRN);R4(b,DOORWIN);b.bar([4.03,.04,.004],[4.03,H-.08,.004],.013,DARK,6)};
+// the door's skin, handle and hinges, and the lower wall it sits on
+function skin(b,zz){plate(b,[[3.66,1.46],[4.12,1.52],[4.40,1.44],[4.69,1.44],[4.69,2.115],[3.66,2.115]],zz-.01,zz+.010,.006,GRN);b.box(4.17,2.055,zz+.012,.94,.022,.012,.004,GRN2);b.box(3.79,1.93,zz+.020,.16,.045,.026,.010,DARK);b.box(3.90,1.80,zz+.014,.05,.05,.014,.006,DARK);for(const y of[1.60,2.02])b.box(4.70,y,zz+.014,.09,.050,.028,.008,GRN2)}
+// open: the driver's door is left out, for door() to hang there
+function cab(open){
   const b=new Builder(),ring=(y,x,w,c=.15,bk=BK)=>[[bk,y,-w],[x-c,y,-w],[x,y,-w+c],[x,y,w-c],[x-c,y,w],[bk,y,w]],T=.045;
   // floor, back wall, front panel, corners
   b.box((BK+4.80)/2,1.425,0,4.80-BK,.05,2.40,.008,GRN2);b.box(BK+.022,2.06,0,.044,1.32,2.32,.010,GRN);b.loft(ring(CY[0]-.002,4.862,CW[0]-.004,.15,4.78).map(p=>p),ring(CY[0]+.05,4.862,CW[0]-.004,.15,4.78),.006,GRN);
   b.box(4.838,1.765,0,T,.73,2.175,.010,GRN);
   for(const s of[-1,1]){mirror(b,s);const q=(y,x,w)=>[[x-.155,y,w],[x,y,w-.155],[x-.045,y,w-.175],[x-.175,y,w-.045]];b.loft([[4.60,2.62,.93],[4.66,2.62,.93],[4.60,2.62,1.14],[4.52,2.62,1.14]],[[4.50,2.72,.93],[4.60,2.72,.93],[4.54,2.72,1.14],[4.46,2.72,1.14]],.004,GRN);b.tube([[4.60,2.18,1.09],[4.56,2.22,1.06],[4.47,2.46,1.03],[4.48,2.50,1.06]],.011,DARK,6,12);b.loft(q(CY[0],CX[0]+.005,CW[0]),q(CY[1],CX[0],CW[0]),.008,GRN);b.loft(q(CY[1]-.004,CX[0],CW[0]),q(CY[2]+.01,CX[1],CW[1]),.008,GRN);
     // side below the windows, then posts and rails round them
-    b.box((BK+4.71)/2,1.765,CW[0]-T/2,4.71-BK,.73,T,.008,GRN);
-    onSide(b,b=>{const P=(pts,m=GRN)=>plate(b,pts,-.040,0,.006,m);P(rect(BK,3.145,-.01,H));P(rect(3.435,3.690,-.01,H));P(rect(3.14,3.44,-.01,.068));P(rect(3.14,3.44,H-.10,H));P([[3.68,-.01],[4.70,-.01],[4.69,.035],[3.68,.035]]);P([[3.68,H-.075],[4.47,H-.075],[4.435,H],[3.68,H]]);P([[4.62,.03],[4.71,-.005],[4.432,H],[4.455,H-.08]]);
+    const shut=!(open&&s<0);
+    if(shut)b.box((BK+4.71)/2,1.765,CW[0]-T/2,4.71-BK,.73,T,.008,GRN);else{for(const[x0,x1]of[[BK,3.66],[4.69,4.71]])b.box((x0+x1)/2,1.765,CW[0]-T/2,x1-x0,.73,T,.006,GRN);b.box((3.66+4.69)/2,1.42,CW[0]-T/2,1.03,.04,T,.006,GRN)}
+    onSide(b,b=>{const P=(pts,m=GRN)=>plate(b,pts,-.040,0,.006,m);P(rect(BK,3.145,-.01,H));P(rect(3.435,3.690,-.01,H));P(rect(3.14,3.44,-.01,.068));P(rect(3.14,3.44,H-.10,H));if(shut)P([[3.68,-.01],[4.70,-.01],[4.69,.035],[3.68,.035]]);P([[3.68,H-.075],[4.47,H-.075],[4.435,H],[3.68,H]]);P([[4.62,.03],[4.71,-.005],[4.432,H],[4.455,H-.08]]);
       // rubber round the glass
-      const R=(pts,r=.012)=>{for(let i=0;i<4;i++){const p=pts[i],q=pts[(i+1)%4];b.bar([...p,.002],[...q,.002],r,RUB,6)}};R(DOORWIN);R(BACKWIN);b.bar([4.03,.04,.004],[4.03,H-.08,.004],.013,DARK,6)});
+      if(shut)R4(b,DOORWIN);R4(b,BACKWIN);if(shut)b.bar([4.03,.04,.004],[4.03,H-.08,.004],.013,DARK,6)});
     b.pop()}
   // windscreen frame
   onScreen(b,b=>{b.box(-.022,.018,0,.044,.05,2.06,.008,GRN);b.box(-.022,HF-.022,0,.044,.055,1.96,.008,GRN);for(const y of[.045,HF-.05])b.bar([.004,y,-1.03],[.004,y,1.03],.013,RUB,6);for(const z of[-1.015,1.015])b.bar([.004,.045,z],[.004,HF-.05,z*.965],.013,RUB,6);b.box(-.006,HF/2,0,.030,HF-.06,.040,.006,RUB);
@@ -133,7 +140,7 @@ function cab(){
   b.box(4.862,1.425,0,.020,.055,2.12,.006,GRN2);bolts(b,[-.98,-.5,0,.5,.98].map(z=>[4.874,1.425,z,0,-PI/2]));
   for(const s of[-1,1]){mirror(b,s);const zz=CW[0];
     // door skin, hinges, handle, step hatch, grab rails, marker lamp
-    plate(b,[[3.66,1.46],[4.12,1.52],[4.40,1.44],[4.69,1.44],[4.69,2.115],[3.66,2.115]],zz-.01,zz+.010,.006,GRN);b.box(4.17,2.055,zz+.012,.94,.022,.012,.004,GRN2);b.box(3.79,1.93,zz+.020,.16,.045,.026,.010,DARK);b.box(3.90,1.80,zz+.014,.05,.05,.014,.006,DARK);for(const y of[1.60,2.02])b.box(4.70,y,zz+.014,.09,.050,.028,.008,GRN2);
+    if(!(open&&s<0))skin(b,zz);
     plate(b,rect(3.12,3.45,1.60,1.92),zz-.01,zz+.012,.010,GRN2);b.box(3.21,1.76,zz+.018,.05,.09,.016,.004,STEEL);grab(b,3.57,1.66,2.44,zz-.03,DARK);b.box(4.80,1.98,zz-.075,.055,.06,.12,.010,OPT);
     // mirrors
     b.tube([[4.615,2.62,1.135],[4.835,2.66,1.25],[4.875,2.58,1.275],[4.875,2.02,1.275],[4.815,1.98,1.195]],.012,DARK,6);b.box(4.84,2.42,1.258,.050,.36,.075,.016,DARK);b.box(4.813,2.42,1.258,.008,.31,.060,.003,GLASS);b.box(4.84,2.12,1.258,.050,.16,.075,.014,DARK);b.box(4.813,2.12,1.258,.008,.12,.060,.003,GLASS);
@@ -160,7 +167,15 @@ function cab(){
   for(const z of[.02,.78])b.box(1.90,2.02,z,.06,1.26,.06,.010,GRN2);b.box(1.90,2.62,.40,.06,.06,.82,.010,GRN2);b.box(1.90,2.02,.40,.05,.10,.76,.010,GRN2);b.at(1.60,2.045,.40).cyl(0,.30,.07,DARK,16).pop();b.at(1.36,2.045,.40).lathe([[-.02,0],[-.02,.05],[.24,.05]],14,STEEL).pop();for(const z of[.02,.78])b.bar([1.90,2.5,z],[2.45,1.42,z],.018,GRN2,8);
   b.box(1.66,1.72,-.62,.46,.60,.82,.016,GRN);b.box(1.66,2.035,-.62,.50,.035,.86,.008,GRN2);for(const z of[-.86,-.38])b.box(1.90,1.94,z,.018,.10,.05,.005,STEEL);b.at(1.66,2.17,-.62,0,PI/2,0).bag(0,0,0,.72,.24,.36,OLV,4,20).pop();for(const z of[-.82,-.42])b.at(1.66,2.17,z).geo(new THREE.TorusGeometry(.150,.010,5,18).rotateX(0),STRAP).pop();
   return b.geometry()}
-function glass(){const b=new Builder();for(const s of[-1,1]){mirror(b,s);onSide(b,b=>{plate(b,DOORWIN,-.024,-.012,.003,GLASS);plate(b,BACKWIN,-.024,-.012,.003,GLASS)});onScreen(b,b=>b.loft([[-.020,.04,.012],[-.020,.04,1.02],[-.020,HF-.045,.985],[-.020,HF-.045,.012]],[[-.008,.04,.012],[-.008,.04,1.02],[-.008,HF-.045,.985],[-.008,HF-.045,.012]],.003,GLASS));b.pop()}return b.geometry()}
+// ---------- the driver's door, on the left, and its window. It hangs on hinges at its front edge
+const HINGE=[4.70,-(CW[0]+.02)];
+function door(){const b=new Builder(),zz=CW[0];b.push(new THREE.Matrix4().makeScale(1,1,-1));
+  b.box((3.665+4.685)/2,1.79,zz-.025,1.02,.67,.040,.008,GRN);skin(b,zz);onSide(b,windowFrame);
+  // inside: a trim panel, arm rest and pull handle
+  b.box(4.17,1.80,zz-.052,.86,.55,.014,.006,TRIM);b.box(4.05,1.86,zz-.075,.34,.06,.04,.014,DARK);b.tube([[4.30,1.99,zz-.055],[4.30,1.99,zz-.095],[4.48,1.99,zz-.095],[4.48,1.99,zz-.055]],.011,STEEL,6);
+  b.pop();return b.geometry()}
+function doorGlass(){const b=new Builder();b.push(new THREE.Matrix4().makeScale(1,1,-1));onSide(b,b=>plate(b,DOORWIN,-.024,-.012,.003,GLASS));b.pop();return b.geometry()}
+function glass(open){const b=new Builder();for(const s of[-1,1]){mirror(b,s);onSide(b,b=>{if(!(open&&s<0))plate(b,DOORWIN,-.024,-.012,.003,GLASS);plate(b,BACKWIN,-.024,-.012,.003,GLASS)});onScreen(b,b=>b.loft([[-.020,.04,.012],[-.020,.04,1.02],[-.020,HF-.045,.985],[-.020,HF-.045,.012]],[[-.008,.04,.012],[-.008,.04,1.02],[-.008,HF-.045,.985],[-.008,HF-.045,.012]],.003,GLASS));b.pop()}return b.geometry()}
 
 // ---------- cargo body: floor, headboard, posts and bows. Published floor 6.1 by 2.42 m
 const X0=-4.86,X1=1.24,PX=span(1.205,-4.825,5),PITCH=(PX[0]-PX[4])/4,SIDE=.56,HZ=1.262,HY=1.475,PLANK=K.shade(CANV,.62,{p:.3});
@@ -223,16 +238,20 @@ function load(){
 export const truck={wheel,chassis,cab,glass,AX,WR,ZC,STEER,spare:[1.60,2.045,.40],door:CW[0]};
 export function build(){
   const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[],shape=f=>{const b=new Builder();f(b);return b.geometry()};
-  const glazing=mk(glass(),'glazing');root.add(mk(chassis(),'chassis'),mk(cab(),'cab'),glazing,mk(bed(),'bed'),mk(cover(),'cover'));
+  const glazing=mk(glass(true),'glazing');root.add(mk(chassis(),'chassis'),mk(cab(true),'cab'),glazing,mk(bed(),'bed'),mk(cover(),'cover'));
   const goods=new THREE.Group();goods.name='load';goods.add(mk(load(),'load_mesh'));root.add(goods);
   // drop sides and tailgate, each on the hinge along its bottom edge
   const S=side();for(let i=0;i<4;i++)for(const s of[1,-1]){const n=new THREE.Group(),name=`side_${s>0?'right':'left'}_${i+1}`,m=mk(S,name+'_mesh');n.name=name;n.position.set((PX[i]+PX[i+1])/2,HY,s*HZ);if(s<0)m.rotation.y=PI;m.position.set(0,-HY,-s*HZ);n.add(m);root.add(n);moving.push({node:n,name,axis:[1,0,0],limits:s>0?[0,176]:[-176,0],moves:{doors:[[0,0],[1,s*176]]}})}
   const tail=new THREE.Group(),tm=mk(tailgate(),'tailgate_mesh'),TX=-4.892;tail.name='tailgate';tail.position.set(TX,HY,0);tm.position.set(-TX,-HY,0);tail.add(tm);root.add(tail);moving.push({node:tail,name:'tailgate',axis:[0,0,1],limits:[0,176],moves:{doors:[[0,0],[1,176]]}});
+  // the driver's door swings out. Its window goes with it, and is hidden with the other glass in the driver's view
+  const cabDoor=new THREE.Group(),dm=mk(door(),'door_cab_mesh'),dw=mk(doorGlass(),'glazing_door');cabDoor.name='door_cab';cabDoor.position.set(HINGE[0],0,HINGE[1]);for(const m of[dm,dw])m.position.set(-HINGE[0],0,-HINGE[1]);cabDoor.add(dm,dw);root.add(cabDoor);
+  moving.push({node:cabDoor,name:'door_cab',axis:[0,-1,0],limits:[0,75],moves:{cab:[[0,0],[1,75]]}});
+  let shown=true;Object.defineProperty(glazing,'visible',{get:()=>shown,set:v=>{shown=v;dw.visible=v}});
   const running=new RunningGear(root,mat,ZC),tyre=shape(wheel);AX.forEach((x,i)=>running.wheel(tyre,'wheel_'+(i+1),x,WR,WR,{steer:STEER[i]||0}));
   const spare=mk(tyre,'spare_wheel');spare.rotation.y=PI/2;spare.position.set(1.60-ZC,2.045-WR,.40);root.add(spare);
   // white army number on the doors and the tailgate
   const num=(g,w,h)=>{g.fillStyle='#c4c1ae';g.font=`700 ${h*.9}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('274',w/2,h/2)};
-  for(const s of[-1,1]){const n=decal(num,.40,.20,256,5+s);n.position.set(4.28,1.79,s*(CW[0]+.0125));if(s<0)n.rotation.y=PI;root.add(n)}
+  for(const s of[-1,1]){const n=decal(num,.40,.20,256,5+s);n.position.set(4.28,1.79,s*(CW[0]+.0125));if(s<0){n.rotation.y=PI;n.position.x-=HINGE[0];n.position.z-=HINGE[1];cabDoor.add(n)}else root.add(n)}
   const t=decal(num,.46,.23,256,9);t.rotation.y=-PI/2;t.position.set(-4.888-TX,FLOOR+.27-HY,-.89);tail.add(t);
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o};
   return{root,eye:node('eye',3.70,2.50,-.63),muzzle:node('muzzle',4.98,2.0,0),running,moving,glazing,states:{Loaded:[],Empty:['load']},hold:{node:node('hold',(X0+X1)/2,FLOOR,0),size:[6.03,2.42,1.6]}}}

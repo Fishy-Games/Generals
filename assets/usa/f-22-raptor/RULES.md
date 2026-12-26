@@ -59,6 +59,18 @@ The bay doors open before a missile leaves and shut straight after, about 2.5 se
 
 The battle uses one speed, 160 m/s, and slows down to turn and to land. Price and every other number are in `core/game/data.js`.
 
+## Getting in and out
+
+The owner asked for the animations. The ladder, the way in and the times are Proposed. It works in the unit viewer: choose "Pilot gets in". The airfield in the battle doesn't show it.
+
+| What | How |
+|---|---|
+| Who | The pilot. A soldier of the side is drawn for him, as there is no pilot figure yet |
+| Way in | The canopy lifts. He climbs a crew ladder on the left, steps over the sill onto the seat and sits down |
+| Way out | The same, backwards, once the canopy is up |
+| Ladder | Hooked over the sill. It comes with the pilot and is not part of the aircraft's model |
+| Time | About 12 seconds, 4 of them waiting for the canopy |
+
 ## When it is destroyed
 
 The shared rules apply (Decided): the camera returns to the command view, and the player selects another unit. Proposed: in the air it breaks up and falls rather than vanishing.

@@ -74,6 +74,18 @@ It beats nothing. Everything that shoots is a danger, and fast scouts and helico
 
 **Against the USA truck:** same price, speed, strength, load and times. Only the looks differ.
 
+## Getting in and out
+
+The owner asked for the animations. Which way in, and the times, are Proposed. It works in the unit viewer: choose "Driver gets in". The battle doesn't show it.
+
+| What | How |
+|---|---|
+| Who | The driver |
+| Way in | His door swings open. He climbs the three footholds in the side under it, ducks in and sits |
+| Way out | The same, backwards |
+| Moving part | `door_cab`: the driver's door, hinged at its front edge, opens 75 degrees |
+| Time | About 7 seconds |
+
 ## When it is destroyed
 
 The load is lost with it. Nobody can pick it up (Proposed). Shared rules apply to the player: the camera returns to the command view.
@@ -98,6 +110,6 @@ In the battle. We have no free recording of these, so the nearest one we have pl
 ## Still to do
 
 - Wheels and springs that move over bumps
-- A driver, a steering wheel that turns, wipers
+- A driver at the wheel once he has climbed in, a steering wheel that turns, wipers
 - Dust, exhaust smoke, a burnt-out version
 - Goods that come and go one pallet at a time
