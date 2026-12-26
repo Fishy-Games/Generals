@@ -127,7 +127,7 @@ async function visit(browser, address, name) {
         mode: g.mode,
         side: own?.side,
         level: JSON.parse(localStorage.getItem('generals')).level,
-        quick: !!g.match.limit,
+        quick: g.match.quick,
       };
     });
     if (chosen.mode !== 'play' || chosen.side !== 1 || chosen.level !== 'hard' || !chosen.quick)
