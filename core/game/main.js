@@ -24,7 +24,7 @@ import {
 } from './rules.js';
 import { rankName, rankMark, scaled } from './veterans.js';
 import { DATA } from './data.js';
-import { PLACE, draft, latin, price } from './numbers.js';
+import { PLACE, draft, price } from './numbers.js';
 import { fits, lacks, done, item, GROWN } from './base.js';
 import { ruins, rebuildPrice } from './hangars.js';
 import { siteWords } from './airsite.js';
@@ -1903,10 +1903,7 @@ function aimAt(x, y) {
 }
 // the key that was pressed, as the list of keys names it
 function keyOf(e) {
-  // on a French keyboard the row of numbers gives signs. A sign the player chose for something himself stays that sign
-  const n = !e.shiftKey && /^Digit(\d)$/.exec(e.code)?.[1];
-  if (n && e.key.length === 1 && (e.ctrlKey || !Object.values(keysOnly()).includes(e.key))) return n;
-  return latin(e);
+  return e.key.length === 1 ? e.key.toLowerCase() : e.key;
 }
 function hands(cv) {
   const P = new Map();
