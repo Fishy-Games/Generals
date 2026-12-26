@@ -37,7 +37,7 @@ import { SHAPES } from './formation.js';
 import { QUEUES } from './queue.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
-import { step, order, alive, visible, men, spawn, facing } from './match.js';
+import { step, order as obey, alive, visible, men, spawn, facing } from './match.js';
 import { stance } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { foeFacts } from './foe.js';
@@ -60,6 +60,7 @@ import { clock } from './history.js';
 import { plan } from './walls.js';
 import { makeWallView } from './wallview.js';
 import { makeLobby } from './lobby.js';
+import { makeSound, showCredits } from './sound.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
   Q = new URLSearchParams(location.search),
@@ -72,7 +73,16 @@ const kept = (() => {
       return {};
     }
   })(),
-  set = { graphics: 'auto', speed: '1', edge: 'on', side: 0, level: 'normal', length: 'normal', ...kept },
+  set = {
+    graphics: 'auto',
+    sound: 'normal',
+    speed: '1',
+    edge: 'on',
+    side: 0,
+    level: 'normal',
+    length: 'normal',
+    ...kept,
+  },
   keep = () => {
     try {
       localStorage.setItem('generals', JSON.stringify(set));
@@ -101,6 +111,9 @@ let floor = stand,
   tape = null, // saves this battle, or plays a saved one: replay.js
   shown = null; // the saved battle that is being watched
 // a gate and sandbags are parts of the model of the walls, so they have pictures of their own
+const sound = makeSound({ level: () => set.sound, low: LOW, mute: () => ($('nosound').hidden = false) }),
+  // the player's own orders, with their sound
+  order = (m, by, o) => (sound.order(o), obey(m, by, o));
 const pic = T => T.ids[side] + (T.part ? '-' + T.part : '');
 const setMode = m => (document.body.dataset.mode = mode = m);
 
@@ -305,6 +318,7 @@ function show(p) {
   panel = p;
   document.body.dataset.panel = p;
   $('refused').textContent = '';
+  if (p === 'credits') showCredits($('credited'));
   for (const s of all('#menu section')) s.hidden = s.id !== p;
   const first = $(p).querySelector('button,a');
   if (p !== 'home' || document.activeElement !== document.body) first?.focus({ preventScroll: true });
@@ -336,8 +350,7 @@ const paint = () => {
   radio($('levels'), b => b.dataset.level === set.level);
   $('lnote').textContent = LEVELS[set.level].note + '.';
   $('qnote').hidden = set.length !== 'quick';
-  $('qnote').textContent =
-    `Quick: more money, faster. After ${DATA.game.quick.limit / 60} minutes the army and base worth more win.`;
+  $('qnote').textContent = 'Quick: more money, faster building and weaker buildings.';
   for (const p of all('[data-set]')) radio(p, b => b.dataset.v === set[p.dataset.set]);
 };
 paint();
@@ -481,6 +494,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   setMode('play');
   document.activeElement?.blur();
   chosen = new Set(match.units.filter(u => u.side === side && u.type === 'centre').map(u => u.id));
+  sound.bind(match, side, chosen);
   tell(file ? 'Watching a saved battle' : 'Build your base, then destroy theirs');
 }
 // stop: why a battle ends before anyone has won, and head: the large word over it
@@ -507,13 +521,11 @@ function finish(stop = '', head = '') {
       ? won
         ? 'The enemy left.'
         : 'You left.'
-      : match.over.time
-        ? `Time is up. ${won ? 'You have more left standing.' : lost ? 'The enemy has more left standing.' : 'Both sides have the same left standing.'}`
-        : won
-          ? 'Every enemy building is destroyed.'
-          : lost
-            ? 'You have no buildings left.'
-            : 'Both sides fell at the same moment.';
+      : won
+        ? 'Every enemy building is destroyed.'
+        : lost
+          ? 'You have no buildings left.'
+          : 'Both sides fell at the same moment.';
   $('stats').innerHTML = [
     ['Time', clock(match.over?.t ?? match.t)],
     ['Enemies destroyed', match.lost[1 - side]],
@@ -603,7 +615,7 @@ $('bug').onclick = () =>
     ...set,
     side,
     level: line ? 'none, played with friends' : LEVELS[set.level].name,
-    quick: !!match.limit,
+    quick: match.quick,
     seed: match.seed,
     time: match.t,
     low: LOW,
@@ -1336,6 +1348,7 @@ const A = new THREE.Vector3(),
   B = new THREE.Vector3();
 function hear() {
   for (const e of match.events.splice(0)) {
+    if (fighting) sound.event(e);
     if (e.kind === 'warn' && e.side === side) {
       hud.ping(e.x, e.z);
       tell('Watch tower: enemy in sight', true);
@@ -2341,12 +2354,7 @@ function frame(dt) {
       if (count % 6 === 0) {
         cards();
         showFacts();
-        $('clock').textContent = match.limit ? `${clock(Math.max(0, match.limit - match.t))} left` : clock(match.t);
-        $('clock').classList.toggle('left', !!match.limit);
-        if (match.limit && !match.told && match.limit - match.t <= 120) {
-          match.told = true;
-          tell('2 minutes left. The army and base worth more win');
-        }
+        $('clock').textContent = clock(match.t);
         const n = match.units.filter(u => u.side === side && alive(u) && spec(u).move && !spec(u).spy).length;
         const S = match.sides[side];
         $('money').textContent = '$' + Math.floor(S.money).toLocaleString('en');
@@ -2358,6 +2366,8 @@ function frame(dt) {
       }
     } else hud.draw(stage.camera, dt, {});
   });
+  const open = live && $('paused').hidden && (line || $('sheet').hidden);
+  sound.frame(dt, open, stage.camera.matrixWorld.elements, chosen);
   if (hush && (hush -= dt) <= 0) {
     hush = 0;
     $('say').className = '';
@@ -2479,6 +2489,7 @@ async function boot() {
     army,
     fx,
     hud,
+    sound,
     frame,
     begin,
     get match() {

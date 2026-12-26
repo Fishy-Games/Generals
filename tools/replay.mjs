@@ -303,7 +303,7 @@ export async function test() {
   const text2 = await taken.save();
   retune(undefined, false);
   const opened = await load(new Blob([text2])).catch(e => ok(false, `a Quick battle: ${e.message}`));
-  ok(riverMatch({ seed: 'quick' }).limit === 0, 'opening a Quick battle changes the numbers of the next one');
+  ok(!riverMatch({ seed: 'quick' }).quick, 'opening a Quick battle changes the numbers of the next one');
   if (opened) ok(state(play(opened).m) === state(fast), 'a Quick battle does not play back the same');
   retune(undefined, false);
 
