@@ -35,6 +35,7 @@ import zlib from 'zlib';
 import {UNITS} from '../assets/index.js';
 import {PUMP_HOW} from '../core/pump.js';
 import {SHEETS, FILES} from '../core/surface.js';
+import {SKIN} from '../core/skin.js';
 import {share, sideBySide} from './side.mjs';
 
 // ---------- deterministic random ----------
@@ -458,11 +459,17 @@ try {
 }
 
 const glb = new Glb();
+// the paints an aircraft's smooth skin goes on: read from the material the unit was built with
+let skinPaints = [];
+if (unit.skin) unit.root.traverse(o => { if (o.material?.userData?.skin) skinPaints = o.material.userData.skin.paints; });
+if (unit.skin && !skinPaints.length) throw Error(id + ': says it has a smooth skin, but no mesh has one');
+
 const vehicleMaterial = glb.json.materials.push({
   name: 'vehicle',
   ...(version ? {doubleSided: true} : {}), // torn sheet is seen from both sides
   pbrMetallicRoughness: {baseColorFactor: [1, 1, 1, 1], metallicFactor: 1, roughnessFactor: 1},
-  extras: {generals: 'vertex colour + TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint); see godot/vehicle.gdshader'},
+  extras: {generals: 'vertex colour + TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint); see godot/vehicle.gdshader',
+    ...(unit.skin ? {skin: 'smooth aircraft skin from core/skin.js; see export.skin in the unit JSON'} : {})},
 }) - 1;
 
 const roleName = new Map([
@@ -604,6 +611,7 @@ const metaOut = {
     }} : {}),
     axes: '+x forward, +y up, +z right, unchanged from authoring (right-handed)',
     ...(sheeted ? {sheets: {names: SHEETS.map(([name, metres]) => ({name, metres})), files: FILES.map(f => 'assets/surfaces/' + f), how: 'TEXCOORD_2.x * 255 rounded: 0 is no sheet, 1 the first name, and so on. Lay the sheet on from three sides, one repeat every so many metres. core/surface.js shows how it changes the paint'}} : {}),
+    ...(unit.skin ? {skin: {...SKIN, paints: skinPaints, how: 'Panel lines, fasteners and panel shades, drawn by skinSheet() in core/skin.js; no picture file. It goes only where (roughness, metalness, paint) is one of paints, laid from above, side or front, one repeat every `metres`'}} : {}),
     paintData: 'TEXCOORD_0=(edge,roughness) TEXCOORD_1=(metalness,paint/2), ubyte normalised; COLOR_0 linear vertex colour',
   },
 };
