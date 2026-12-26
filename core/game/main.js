@@ -2002,6 +2002,7 @@ function hands(cv) {
       if (give({ kind: 'move', x: way.a[0], z: way.a[1], face: way.face })) hud.call(...way.a);
       return;
     }
+    if (was === 'face') s[3] = false; // the hand slipped a little: still a plain click
     if (laying && !s[3]) {
       if (s[2] === 2) stopLaying();
       else if (s[2] === 0) {
