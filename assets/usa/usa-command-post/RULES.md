@@ -57,6 +57,15 @@ None. It needs other units to guard it.
 - **Wheels:** turn each wheel by the metres driven divided by its radius, 0.673 m. The first axle steers up to 23 degrees and the second up to 16. The spare doesn't turn.
 - Everything on the cabin is fixed for now.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Standing | A real generator, of another make |
+| Driving | A real large diesel vehicle pulling away, of another make |
+
 ## Still to do
 
 - Unfolding in the battle: today the truck goes and the command centre rises in its place

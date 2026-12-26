@@ -90,6 +90,14 @@ The tripod, table and wall don't move.
 | Repair | An engineer team brings it from half to full health in about 12 seconds | Proposed |
 | When it is destroyed | The gunner is lost. What is left can be walked over at once | Proposed |
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Heavy machine gun | A real AK-47 slowed down. A Kord is much heavier: this one needs a better recording |
+
 ## Still to do
 
 - A gunner with his hands on the gun

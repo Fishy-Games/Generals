@@ -459,7 +459,7 @@ In `core/game/aid.js`, tested by `tools/trucks.mjs`. Engineers that repair vehic
 **Proposed**, everything else here:
 - **One page, `play.html`.** The menu lies over the live map, so a battle starts without a second loading screen. The web address opens it. The unit viewer is at `index.html#<unit-id>`.
 - **What is in:** supplies and oil, power, putting up buildings, making units, capturing oil wells, selling, repairs, a repair bay, medics and a field hospital, machine gun teams that pin soldiers, retreat, a base radar and its drone, an airfield and its planes, a research centre, mobile command posts, supply trucks that follow the army, soldiers in carriers, patrol, circle, guard, select, move, attack, attack-move, hold, stop, groups, sight, fighting, a computer player at three strengths, winning and losing.
-- **What is not:** upgrades for single units except the rockets of the rifle squads, first-person control, sound. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
+- **What is not:** upgrades for single units except the rockets of the rifle squads, first-person control and its sounds. Each is an [issue](https://github.com/Fishy-Games/Generals/issues).
 - **Each side starts with** a command centre, $5,000 of supplies and no oil. **Decided by the owner (2026-12-24):** nobody starts with any units. Players place buildings and make units from them. See [the build order](#build-order-and-the-two-kinds-of-money).
 - **The computer plays by the same rules** as the player, with the same money. Easy and Normal think more slowly and build less.
 - **You lose** when your last building falls.
@@ -597,6 +597,18 @@ In the battle since 2026-12-25. The code is in `core/game/heat.js`, and `tools/h
 - **Names and kinds come from `LABELS` in `assets/index.js`,** which `npm run sources` writes. So the lists never need anybody to edit them.
 - **Choosing "Repairing" moves the camera** to the side where the mechanics work.
 - **A link can start an animation:** `index.html?unit=ka-226t&play=soldiers get in`. `play` is any choice from the menus, or `first person`.
+
+## Sound in the battle
+
+Since 2026-12-26, heard from the command view. **Proposed**, everything here except what "Sound" in `AGENTS.md` decides:
+
+- **`core/game/noises.js` chooses, `core/game/sound.js` plays.** The rules of the battle load neither, so a battle runs the same with sound or without.
+- **What isn't drawn isn't heard.** A shot out of the dark is heard where it lands, never where it came from.
+- **Distance counts from the camera,** so zooming out makes everything quieter. A tank gun carries further than a rifle, and far sounds are duller.
+- **A limit on how many:** 24 sounds and 8 engines at one time, 12 and 5 on a phone. All vehicles of one kind share one engine sound. A louder sound replaces the quietest.
+- **Fetched when first needed,** after the first click. The first shot of each kind can be missed while it loads.
+- **The setting** is Off, Low, Normal or High. **Credits** are behind a button beside it.
+- **Not yet:** music, spoken answers, fires, flares, wind, turrets, and everything heard in first person.
 
 ## Hands in first person
 

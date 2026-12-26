@@ -95,6 +95,15 @@ Machine gun fire doesn't suppress it.
 - **Load:** `load` holds everything on the bed. The game hides it when the truck is empty.
 - **Crane:** folded, and fixed for now.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Standing | A real heavy diesel lorry, of another make |
+| Driving | A real large diesel vehicle pulling away, of another make |
+
 ## Still to do
 
 - Wheels and springs that move over bumps
