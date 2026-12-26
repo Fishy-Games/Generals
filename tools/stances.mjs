@@ -1,5 +1,5 @@
 // Tests what units do without an order: stances, medics who go to the hurt, and engineers who go to damaged vehicles. Also that a
-// group looks the way it was told to, and that vehicles leave the war factory for good.
+// group looks the way it was told to, that a helicopter in a fight goes where it is told, and that vehicles leave the war factory for good.
 // npm run check runs it. Alone: node tools/stances.mjs
 import { pathToFileURL } from 'node:url';
 import { riverMatch } from '../core/game/river.js';
@@ -52,6 +52,35 @@ export function test(say = () => {}) {
       ok(u.fired > 0 === (s !== 'quiet'), `${type}, ${s || 'usual'}: ${u.fired > 0 ? 'fires' : "doesn't fire"} at an enemy in range`);
       ok(far(u, at) < 3, `${type}, ${s || 'usual'}: moved ${far(u, at).toFixed(0)} m with an enemy in range`);
     }
+  // a helicopter that is fighting goes where it is told, in every direction, shoots on the way, and stops when told to
+  for (const [way, dx, dz] of [
+    ['towards the enemy', 90, 0],
+    ['to the left', 0, -200],
+    ['to the right', 0, 200],
+    ['away from the enemy', -200, 0],
+  ]) {
+    const m = fresh(),
+      u = add(m, 0, 'heli', 0, 0),
+      e = target(m, 140, 0, 'tank');
+    u.alt = spec(u).height;
+    e.health = 1e6;
+    run(m, 5);
+    ok(u.target === e.id, 'the helicopter does not fight, so its orders are not tested');
+    const at = { x: u.x, z: u.z },
+      shots = u.fired;
+    order(m, 0, { kind: 'move', ids: [u.id], x: at.x + dx, z: at.z + dz });
+    run(m, 3);
+    ok(far(u, at) > 20, `a fighting helicopter told to go ${way} went ${far(u, at).toFixed(0)} m in 3 s`);
+    const t = 3 + run(m, 30, () => u.order.kind !== 'move'),
+      off = Math.hypot(u.x - at.x - dx, u.z - at.z - dz);
+    ok(off < 8, `a fighting helicopter told to go ${way} is ${off.toFixed(0)} m from there after ${t.toFixed(0)} s`);
+    if (dx < 0) ok(u.fired > shots, 'a helicopter that flies away from the enemy no longer shoots');
+    order(m, 0, { kind: 'move', ids: [u.id], x: at.x, z: at.z });
+    run(m, 2);
+    order(m, 0, { kind: 'stop', ids: [u.id] });
+    run(m, 5);
+    ok(u.speed < 0.1, `a helicopter told to stop still flies at ${u.speed.toFixed(0)} m/s`);
+  }
   // a little out of range: aggressive and defensive go, and defensive comes back and looks the way it did
   for (const [s, goes, back] of [
     ['chase', true, false],
