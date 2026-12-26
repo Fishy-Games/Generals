@@ -95,20 +95,24 @@ export function test(say = () => {}) {
       );
     }
 
-  // too far away with a hill in between: nobody fires, and the player reads why
+  // too far away with a hill in between: it drives on until it has a clear line, and only then fires
   {
     const m = field(),
       u = add(m, 0, 'tank', -300),
       t = dummy(add(m, 1, 'tank', 300)),
       why = [];
-    let n = 0;
+    let n = 0,
+      blind = 0;
     m.tall = x => (Math.abs(x) < 30 ? 60 : 0);
     order(m, 0, { kind: 'attack', ids: [u.id], target: t.id });
-    run(m, 6, e => {
+    run(m, 60, e => {
       if (e.kind === 'no') why.push(e.why);
-      if (e.kind === 'shot') n++;
+      if (e.kind === 'shot') {
+        n++;
+        if (u.x < -31) blind++;
+      }
     });
-    ok(!n && why.join() === 'No clear line of fire from here', `behind a hill: ${n} shots, and the player reads "${why}"`);
+    ok(n && !blind && !why.length, `behind a hill: ${n} shots, ${blind} into it, and the player reads "${why}"`);
   }
 
   // without an order it leaves what is out of range alone, also when it is being hit

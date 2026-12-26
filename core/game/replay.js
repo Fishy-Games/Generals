@@ -152,18 +152,26 @@ const whole = (v, most = 1e9) => Number.isInteger(v) && v >= 0 && v <= most,
   word = v => typeof v === 'string' && v.length <= MOST.word,
   list = v => Array.isArray(v) && v.length <= MOST.list,
   numberList = v => list(v) && v.every(Number.isFinite),
+  // no order holds a larger number than this, either way: places are within 1,000 m and ids in the thousands. The rules
+  // would work on a huge one for ever. NaN is no smaller than anything, so it fails too
+  small = v => (typeof v === 'number' ? Math.abs(v) <= 1e5 : !Array.isArray(v) || v.every(small)),
   plain = v => v === null || typeof v === 'boolean' || Number.isFinite(v) || word(v),
   // what an order holds. A new kind of order may add names: plain values, numbers and lists of numbers are let through
   FORM = { kind: word, type: word, ids: numberList, a: numberList, b: numberList, from: whole, target: whole },
   other = v => plain(v) || (list(v) && v.every(x => Number.isFinite(x) || numberList(x)));
 FORM.site = whole;
 FORM.index = v => v === -1 || whole(v); // -1: "Cancel one" on a queue that has just run out
+FORM.route = v => list(v) && v.every(p => numberList(p) && p.length === 2); // the stops of a patrol
+FORM.queued = v => typeof v === 'boolean'; // it waits for the orders before it
+FORM.shape = word;
+// only the rules put these on an order, when one that waited starts (queue.js). A made-up one could stop the game
+for (const k of ['among', 'next', 'pace', 'face', 'pts']) FORM[k] = () => false;
 export const isOrder = o =>
   !!o &&
   typeof o === 'object' &&
   !Array.isArray(o) &&
   word(o.kind) &&
-  Object.entries(o).every(([k, v]) => k !== '__proto__' && (Object.hasOwn(FORM, k) ? FORM[k] : other)(v));
+  Object.entries(o).every(([k, v]) => k !== '__proto__' && (Object.hasOwn(FORM, k) ? FORM[k] : other)(v) && small(v));
 const isBattle = f =>
   f?.battle === 'generals' &&
   (f.format === 1 || f.format === 2) &&
@@ -171,7 +179,7 @@ const isBattle = f =>
   typeof f.seed === 'string' &&
   f.seed.length <= MOST.seed &&
   (f.side === 0 || f.side === 1) &&
-  (f.format === 2 || Object.hasOwn(LEVELS, f.level)) &&
+  (f.format === 2 ? f.level === undefined : Object.hasOwn(LEVELS, f.level)) &&
   typeof f.quick === 'boolean' &&
   whole(f.ticks, MOST.ticks) &&
   Array.isArray(f.marks) &&

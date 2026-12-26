@@ -3,6 +3,7 @@ import { sign, cross, place as spotSign } from '../map/signs.js';
 import { SIZE, ROADS, PLOTS, RIVER, along, ahead, riverAt, pool } from '../map/river/land.js';
 import { TYPES, SPECS, REACH, spec } from './rules.js';
 import { alive, visible, men } from './match.js';
+import { where } from './queue.js';
 import { hidden, unnoticed } from './sniper.js';
 import { at as onMap, done, hubs } from './base.js';
 import { busy } from './drone.js';
@@ -54,7 +55,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
   };
   // where every unit is on the screen now, for drawing and for picking: [{u, x, y, r}]
   let spots = [];
-  function draw(C, dt, { match, side, chosen, box, far, laying, spying, plan }) {
+  function draw(C, dt, { match, side, chosen, eyed, box, far, laying, spying, plan }) {
     const w = innerWidth,
       h = innerHeight,
       r = Math.min(2, devicePixelRatio || 1);
@@ -68,11 +69,20 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     places = [];
     if (!match) return;
     grounds(C, match, side, chosen, laying, spying);
+    // the cache or well whose panel is open
+    const o = match.sites[eyed?.site];
+    if (o) wide(C, o.x, o.z, 13, '#ffe3b0', 2);
     if (plan) planned(C, plan);
     for (const id of chosen) {
       const u = match.byId.get(id);
       if (u && alive(u) && u.side === side) duties(C, match, u);
     }
+    // of a big group only some are drawn, or the lines hide the ground
+    [...chosen]
+      .map(id => match.byId.get(id))
+      .filter(u => u?.todo?.length && alive(u) && u.side === side)
+      .slice(0, 8)
+      .forEach(u => waiting(C, match, u));
     // where the last orders sent them
     for (let i = calls.length; i--;) {
       const c = calls[i];
@@ -135,11 +145,10 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     for (const s of list)
       if (s.u.side === side && unnoticed(match, s.u)) ring(C, s.u, s.l, s.T.radius * 1.5, '#e8f0d8', 1.6);
     g.setLineDash([]);
+    // the enemy under the mouse, and the one whose panel is open
     const t = match.byId.get(box?.over);
-    if (t && alive(t) && t.side !== side) {
-      const l = army.look(t);
-      ring(C, t, l, spec(t).radius + 1, '#ff8d78', 2);
-    }
+    for (const s of list)
+      if (s.u.side !== side && (s.u === t || s.u.id === eyed?.unit)) ring(C, s.u, s.l, s.T.radius + 1, '#ff8d78', 2);
     const shown = aim(C, match, side, chosen, t);
     list.sort((a, b) => a.y - b.y);
     const k = Math.min(1.15, Math.max(0.95, w / 1200)),
@@ -491,11 +500,35 @@ export function makeHud({ sheet, mini, army, ground, point }) {
         x + Math.cos((i / 24) * Math.PI) * r,
         z + Math.sin((i / 24) * Math.PI) * r,
       ]);
+  const through = pts => pts.slice(1).flatMap((p, i) => span(pts[i], p));
+  // the orders that wait, one stop after the other, with their numbers
+  function waiting(C, match, u) {
+    const c = '#ffe3b0c0',
+      now = u.order.kind !== 'idle' && where(match, u.order),
+      stops = u.todo.map(o => [where(match, o), o.route]).filter(([p]) => p);
+    dash(C, through([[u.x, u.z], ...(now ? [now] : []), ...stops.map(([p]) => p)]), false, c, 1.5);
+    stops.forEach(([p, route], i) => {
+      dot(C, p, c);
+      const q = screen(C, p[0], ground(...p) + 0.3, p[1]);
+      if (!q) return;
+      g.font = '600 18px "Barlow Condensed","Arial Narrow",sans-serif';
+      g.textAlign = 'center';
+      g.lineWidth = 3;
+      g.strokeStyle = '#1c150ccc';
+      g.strokeText(String(i + (now ? 2 : 1)), q[0], q[1] - 9);
+      g.fillStyle = '#ffe3b0';
+      g.fillText(String(i + (now ? 2 : 1)), q[0], q[1] - 9);
+      if (route) dash(C, through([...route, route[0]]), false, c, 1.5);
+    });
+  }
   function planned(C, p) {
     const c = '#ffe3b0';
     if (p.a) dot(C, p.a, c);
     if (!p.to) return;
-    if (p.kind === 'patrol' && p.a) dash(C, span(p.a, p.to), false, c);
+    if (p.kind === 'patrol' && p.a) {
+      for (const q of p.route) dot(C, q, c);
+      dash(C, through([...p.route, p.to]), false, c);
+    }
     if (p.kind === 'circle' && p.a) dash(C, around(...p.a, p.r), true, c);
     else dot(C, p.to, c);
   }
@@ -503,9 +536,8 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     const o = u.order,
       c = '#ffe3b090';
     if (o.kind === 'patrol') {
-      dash(C, span(o.a, o.b), false, c, 1.5);
-      dot(C, o.a, c);
-      dot(C, o.b, c);
+      dash(C, through(o.route.length > 2 ? [...o.route, o.route[0]] : o.route), false, c, 1.5);
+      for (const p of o.route) dot(C, p, c);
     } else if (o.kind === 'circle') dash(C, around(o.cx, o.cz, o.r), true, c, 1.5);
     else if (o.kind === 'guard') {
       dash(C, around(o.cx, o.cz, 14), true, c, 1.5);

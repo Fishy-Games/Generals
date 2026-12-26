@@ -3,7 +3,7 @@
 // ready (in its hangar, doors shut), open (doors opening), out (rolling to the start), roll (take-off), climb, air,
 // base (going to land), final, brake, back (rolling in), rearm
 import { spec, TYPES, REARM, DT } from './rules.js';
-import { alive, visible, wrap, facing, fire, give, sightline, wreck } from './match.js';
+import { alive, visible, spotted, wrap, facing, fire, give, sightline, wreck } from './match.js';
 import { at, done } from './base.js';
 import { skin } from './zones.js';
 import { has, spent, stock, full } from './ammo.js';
@@ -284,7 +284,7 @@ function shoot(m, u, t) {
             alive(e) &&
             !e.in &&
             w.damage[skin(e)] &&
-            visible(m, e, u.side) &&
+            spotted(m, e, u.side) &&
             hypot(e.x - u.x, e.z - u.z) < w.range,
         )
         .sort((a, b) => hypot(a.x - u.x, a.z - u.z) - hypot(b.x - u.x, b.z - u.z))[0];
@@ -314,7 +314,7 @@ function choose(m, u, x, z, far) {
   let top = null,
     s = 0;
   for (const t of m.units) {
-    if (t.side === u.side || t.in || !alive(t) || !visible(m, t, u.side) || !main(u, t)) continue;
+    if (t.side === u.side || t.in || !alive(t) || !spotted(m, t, u.side) || !main(u, t)) continue;
     const d = hypot(t.x - u.x, t.z - u.z),
       e = hypot(t.x - x, t.z - z);
     if (e > far) continue;
@@ -367,7 +367,7 @@ function cruise(m, u) {
       u.order = { kind: 'idle' };
       return;
     }
-    u.target = visible(m, t, u.side) ? t.id : 0;
+    u.target = spotted(m, t, u.side) ? t.id : 0;
     engage(m, u, t);
     return;
   }
@@ -396,7 +396,7 @@ function cruise(m, u) {
   if (o.kind === 'patrol') {
     const p = o.pts[o.i],
       d = hypot(p[0] - u.x, p[1] - u.z);
-    if (d < max(60, r * 0.6)) o.i = 1 - o.i;
+    if (d < max(60, r * 0.6)) o.i = (o.i + 1) % o.pts.length;
     steer(u, facing(o.pts[o.i][0] - u.x, o.pts[o.i][1] - u.z), S * 0.85, T.height);
     return;
   }

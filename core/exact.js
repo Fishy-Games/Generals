@@ -45,6 +45,8 @@ const kc = r => {
 };
 // the sine of x and `q` quarter turns more
 const turned = (x, q) => {
+  // a huge angle would lose itself in the sums below. % is exact in every browser
+  if (x > 1e5 || x < -1e5) x %= 2 * PI;
   const n = floor(x * (2 / PI) + 0.5),
     r = x - n * A - n * B,
     k = (n + q) & 3;
@@ -65,7 +67,7 @@ const small = t => {
 const below = v => v < 0 || (v === 0 && 1 / v < 0);
 export const atan2 = (y, x) => {
   const a = x < 0 ? -x : x,
-    b = y < 0 ? -y : y;
+    b = y < 0 ? -y : y + 0; // -0 + 0 is 0, so that the sign is put on once, below
   if (a === 0 && b === 0) return below(x) ? (below(y) ? -PI : PI) : y;
   let r = b > a ? PI / 2 - small(a / b) : small(b / a);
   if (x < 0) r = PI - r;

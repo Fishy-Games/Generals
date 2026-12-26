@@ -26,6 +26,9 @@ import { earn } from './veterans.js';
 import { sites, hearSite } from './airsite.js';
 import { unseen, holds, hidden } from './sniper.js';
 import { note } from './history.js';
+import { chase, clear } from './chase.js';
+import { places } from './formation.js';
+import { hearLater, carryOn } from './queue.js';
 import { frontGun } from './buggy.js';
 import {
   fortify,
@@ -71,11 +74,13 @@ export function spawn(m, f) {
       health: T.health,
       alt: T.height || 0,
       order: { kind: 'idle' },
+      todo: [], // orders that wait: queue.js
       path: null,
       at: 0,
       cool: T.weapons.map(() => 0),
       target: 0,
       seen: [-99, -99],
+      eyes: [-99, -99], // when a side last saw it with its own eyes. seen says when it was last on that side's map
       hurt: -99,
       shot: -99,
       by: 0,
@@ -194,6 +199,7 @@ function obey(m, o) {
     return;
   }
   if (o.ids) o = { ...o, ids: listening(m, o.ids) };
+  if (hearLater(m, o)) return;
   if (
     hearWall(m, o) ||
     hearRetreat(m, o, give) ||
@@ -240,20 +246,22 @@ function obey(m, o) {
   if (o.kind === 'attack') {
     const t = m.byId.get(o.target);
     if (!t || !alive(t) || t.side === o.side) return;
-    // they fire from where they stand, even when it is too far away. Only planes fly there
+    // with a clear line they fire from where they stand, even when it is too far away. Without one they move: chase.js. Planes fly there
     const no = why => m.events.push({ kind: 'no', side: o.side, why }),
       go = us.filter(u => !spent(u) && best(u, t)),
-      far = go.filter(u => !spec(u).plane && gapTo(u, t) > reach(u, t)).length,
+      far = go.filter(u => !spec(u).plane && gapTo(u, t) > reach(u, t) && clear(m, u, t)).length,
       close = go.filter(u => gapTo(u, t) < (best(u, t).least || 0)).length;
     for (const u of go) {
-      give(m, u, { kind: 'attack', target: t.id });
+      // one on hold fires at it from where it stands, or not at all, and is on hold again afterwards
+      give(m, u, { kind: 'attack', target: t.id, hold: u.order.kind === 'hold' || !!u.order.hold });
       u.target = t.id;
     }
     if (us.every(u => spec(u).spy)) return; // a drone goes there to look
     const dry = u => spent(u) || (spec(u).buggy && !has(u, 0)); // a front gun takes no orders
     if (!go.length) no(us.every(dry) ? 'No ammunition left' : "They can't hurt that");
     else if (close === go.length) no('Too close for grenades: move back');
-    else if (go.every(u => !spec(u).plane && !sightline(m, u, t))) no('No clear line of fire from here');
+    else if (go.every(u => u.order.hold && !clear(m, u, t)))
+      no('On hold, so they stay. Move them to a clear line of fire');
     else if (far) no(far === go.length ? 'Too far: the shots fall short' : `Too far for ${far} of ${go.length}`);
     return;
   }
@@ -261,39 +269,10 @@ function obey(m, o) {
   // a tank with a thrown track keeps the order for later. When none of them can go, say why
   if (us.every(u => u.lamed))
     m.events.push({ kind: 'no', side: o.side, why: 'The track is broken. Send engineers to repair it' });
-  // a group keeps its shape: rows facing the way it is going, each unit taking the nearest place, big ones further apart
-  const cx = us.reduce((s, u) => s + u.x, 0) / us.length,
-    cz = us.reduce((s, u) => s + u.z, 0) / us.length,
-    face = facing(o.x - cx, o.z - cz),
-    c = cos(face),
-    s = sin(face);
-  for (const air of [true, false]) {
-    const g = us.filter(u => (spec(u).move === 'air') === air);
-    if (!g.length) continue;
-    const gap = air ? 26 : g.some(u => spec(u).move === 'vehicle') ? 11 : 9,
-      wide = min(6, ceil(sqrt(g.length * 1.8)));
-    const side = u => -(u.x - cx) * s * -1 + (u.z - cz) * c,
-      front = u => (u.x - cx) * c - (u.z - cz) * s;
-    g.sort((a, b) => front(b) - front(a) || a.id - b.id);
-    for (let r = 0; r * wide < g.length; r++) {
-      const row = g.slice(r * wide, r * wide + wide).sort((a, b) => side(a) - side(b) || a.id - b.id);
-      row.forEach((u, i) => {
-        const a = -r * gap,
-          b = (i - (row.length - 1) / 2) * gap;
-        let x = o.x + a * c + b * s,
-          z = o.z - a * s + b * c;
-        const T = spec(u);
-        x = max(-985, min(985, x));
-        z = max(-985, min(985, z));
-        if (!air) {
-          // not to the near side of an enemy wall: then it would never know that the wall is in its way
-          const near = m.nav.near(T.move, x, z, u.x, u.z, u.side);
-          if (!walledOff(m, u.side, T.move, near, [x, z])) [x, z] = near;
-        }
-        give(m, u, { kind: o.kind, x, z, face });
-        m.waiting.push(u.id);
-      });
-    }
+  // a group keeps its shape: formation.js. An order that waited knows its own place, way to look and pace already
+  for (const { u, x, z, face, pace } of places(m, us, [o.x, o.z], { shape: o.shape })) {
+    give(m, u, { kind: o.kind, x, z, face: o.next ? o.face : face, pace: o.next ? o.pace : pace });
+    m.waiting.push(u.id);
   }
 }
 
@@ -335,6 +314,10 @@ export function sightline(m, from, b) {
   }
   return true;
 }
+export const sees = (m, t, side) => {
+  t.eyes[side] = m.t;
+  t.seen[side] = max(t.seen[side], m.t);
+};
 // who can see whom, twice a second
 function look(m) {
   for (const s of m.sites) {
@@ -343,10 +326,11 @@ function look(m) {
         s.flag[u.side] = s.side;
     if (s.side >= 0)
       for (const t of m.units)
-        if (t.side !== s.side && out(t) && t.seen[s.side] < m.t && hypot(t.x - s.x, t.z - s.z) < 60 && !hidden(m, t))
-          t.seen[s.side] = m.t;
+        if (t.side !== s.side && out(t) && t.eyes[s.side] < m.t && hypot(t.x - s.x, t.z - s.z) < 60 && !hidden(m, t))
+          sees(m, t, s.side);
   }
-  // a building stays on the map once it is found. A side without a command centre can't hide its buildings
+  // a building stays on the map once it is found, but only one that somebody sees now can be fired at: spotted(). A
+  // side without a command centre can't hide its buildings
   for (const h of m.units)
     if (
       spec(h).house &&
@@ -359,7 +343,7 @@ function look(m) {
     const u = (spec(h).garrison && crew(m, h)) || h, // a manned building sees with the eyes of the soldiers inside
       T = spec(u);
     for (const t of m.units) {
-      if (t.side === u.side || !out(t) || t.seen[u.side] >= m.t) continue;
+      if (t.side === u.side || !out(t) || t.eyes[u.side] >= m.t) continue;
       const d = gapTo(u, t);
       // the radar of a building stops without power, and a tower without power sees half as far
       const radar = T.radar && spec(t).move === 'air' && !(T.house && m.sides[u.side].low),
@@ -369,11 +353,16 @@ function look(m) {
         (d < 25 || T.spy || sightline(m, u, t)) &&
         !unseen(m, u, t, d)
       )
-        t.seen[u.side] = m.t;
+        sees(m, t, u.side);
     }
   }
 }
 export const visible = (m, t, side) => t.side === side || (!t.in && m.t - t.seen[side] < REVEAL);
+
+// it can be fired at: it is on the map, and somebody on this side sees a building at this moment. A piece of wall is
+// left out, because units have to shoot their way through one
+export const spotted = (m, t, side) =>
+  visible(m, t, side) && (t.side === side || !spec(t).house || t.piece || m.t - t.eyes[side] < REVEAL);
 
 // may: which targets each weapon is allowed, such as through the slits of a bunker
 export function choose(m, u, may = () => true) {
@@ -383,10 +372,11 @@ export function choose(m, u, may = () => true) {
   if (o.kind === 'attack') {
     const t = m.byId.get(o.target);
     if (t && alive(t)) {
-      u.target = visible(m, t, u.side) ? t.id : 0;
+      const wall = u.breach && o.chase && breaking(m, u, reach); // on its way, an enemy wall is in front of it
+      u.target = wall ? wall.id : spotted(m, t, u.side) ? t.id : 0;
       return;
     }
-    u.order = { kind: 'idle' };
+    u.order = { kind: o.hold ? 'hold' : 'idle' };
     u.path = null;
   }
   let top = null,
@@ -394,7 +384,7 @@ export function choose(m, u, may = () => true) {
   // on a move order soldiers don't stop, so they can't fire rockets
   const ready = !u.path || o.kind === 'advance' || WATCH.includes(o.kind);
   for (const t of m.units) {
-    if (t.side === u.side || !out(t) || !visible(m, t, u.side) || holds(u, t)) continue;
+    if (t.side === u.side || !out(t) || !spotted(m, t, u.side) || holds(u, t)) continue;
     const d = gapTo(u, t);
     let s = 0;
     // a loaded rocket comes first, then the rifles go on until the launchers are loaded again
@@ -425,7 +415,8 @@ export function fire(m, u, t, i, wait = 0) {
     some = use(m, u, i);
   if (another(u, i)) u.cool[i] = w.pause || 0;
   const f = launch(m, u, t, i, some, wait);
-  u.seen[t.side] = u.shot = u.fired = m.t;
+  u.shot = u.fired = m.t;
+  sees(m, u, t.side);
   m.events.push({
     kind: 'shot',
     id: f.id,
@@ -454,7 +445,7 @@ function shoot(m, u) {
   // told to fire at something too far away, it uses only the weapon that reaches furthest
   const d = gapTo(u, t),
     far = reach(u, t),
-    told = d > far && u.order.kind === 'attack' && u.order.target === t.id;
+    told = d > far && u.order.kind === 'attack' && u.order.target === t.id && !u.order.chase;
   let line = null;
   T.weapons.forEach((w, i) => {
     if (w.arc || d < (w.least || 0)) return; // a front gun looks for its own soldiers
@@ -482,6 +473,7 @@ function kill(m, t, by) {
   t.path = null;
   t.order = { kind: 'dead' };
   t.queue = [];
+  t.todo = [];
   // a piece of wall doesn't count as a loss, and earns no rank
   if (!t.piece) {
     m.lost[t.side]++;
@@ -499,13 +491,16 @@ function plan(m, u) {
   if (o.kind === 'attack') {
     const t = m.byId.get(o.target);
     if (!t || !alive(t)) {
-      u.order = { kind: 'idle' };
+      u.order = { kind: o.hold ? 'hold' : 'idle' };
       u.path = null;
       return;
     }
-    // it stays where it is. Without a weapon that hurts its target any more, it stops
-    if (!best(u, t)) u.order = { kind: 'idle' };
-    u.path = null;
+    // without a weapon that hurts its target any more, it stops
+    if (!best(u, t)) {
+      u.order = { kind: o.hold ? 'hold' : 'idle' };
+      u.path = null;
+    } else if (o.hold) u.path = null;
+    else chase(m, u, t);
     return;
   }
   if (o.kind === 'capture') {
@@ -634,6 +629,7 @@ function drive(m, u) {
       const off = abs(wrap(want - u.turn)); // the edge of a road isn't a line: the speed goes over from field to road in about 2 seconds
       if (car) u.firm = max(0, min(1, (u.firm || 0) + (m.nav.onRoad(u.x, u.z) ? DT : -DT) * 0.6));
       go = T.speed * (car ? 1 + (ROAD - 1) * u.firm : 1) * (walk ? 1 : off > 1.1 && !T.buggy ? 0 : max(0.15, cos(off)));
+      if (u.order.pace) go = min(go, u.order.pace); // a formation keeps together
       if (last()) go = min(go, max(0.8, sqrt(2 * T.accel * 0.6 * d)));
       // to and through its own gate it slows down and turns on the spot, or its bend takes the hull into the post.
       // And it waits while another is in the gate
@@ -836,6 +832,7 @@ export function step(m) {
   sheds(m);
   for (const u of m.units) {
     const T = spec(u);
+    if (u.todo.length && alive(u)) carryOn(m, u, obey);
     if (T.plane) {
       if (alive(u)) fly(m, u);
       else if (u.alt > 0 && m.t - u.died < 6) {

@@ -84,7 +84,8 @@ export function riverMatch({ seed = 'dry-river', army = forces(), money, oil } =
     T = new Float32Array(N * N).fill(NaN),
     lot = (i, j) => {
       const k = j * (N + 1) + i;
-      return Number.isNaN(H[k]) ? (H[k] = stand(i * STEP - SIZE / 2, j * STEP - SIZE / 2)) : H[k];
+      if (Number.isNaN(H[k])) H[k] = stand(i * STEP - SIZE / 2, j * STEP - SIZE / 2);
+      return H[k]; // as it is stored, also the first time: a page that looked first must not change a battle
     };
   const height = (x, z) => {
     const a = Math.max(0, Math.min(N - 1e-6, (x + SIZE / 2) / STEP)),
