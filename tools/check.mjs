@@ -220,6 +220,8 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
 async function fights(a,b,seeds){const er=[],ok=(c,m)=>c||er.push(m),one=seed=>new Promise((yes,no)=>execFile(process.execPath,['tools/battle.mjs',a.toLowerCase(),b.toLowerCase(),seed],{maxBuffer:1e8},(e,t)=>e?no(e):yes(JSON.parse(t)))),out=await Promise.all(seeds.map(one)),last=out.slice(-3);
   out.forEach((f,i)=>ok(f.mark===out[seeds.indexOf(seeds[i])].mark,'the same battle came out differently the second time'));for(const f of out){ok(!f.broken,`${f.broken} has a broken position`);ok(!f.inside,`units stood inside a building ${f.inside} times`);ok(f.earned.every(n=>n>20000),`a computer player earned only $${Math.min(...f.earned)}`)}
   ok(last.filter(f=>f.winner===0).length>1,`${a} does not beat ${b} most of the time`);console.log(`${er.length?'FAIL':'ok  '} ${a} against ${b}: battles of ${last.map(f=>f.minutes).join(', ')} minutes`);er.forEach(e=>console.log('     - '+e));bad+=er.length}
+// Only when asked for by name: npm run check -- normal-easy hard-normal. The owner took them out of the checks on 2026-12-26, because they are slow
+const BY_HAND=['normal-easy','hard-normal'];
 TESTS['normal-easy']=()=>fights('Normal','Easy',['a','a','b','c']);
 TESTS['hard-normal']=()=>fights('Hard','Normal',['a','b','c']);
 // every asset from outside has a record of where it came from and its licence
@@ -294,8 +296,8 @@ TESTS.shares=()=>{const er=[],ok=(c,m)=>c||er.push(m),flow=fs.readFileSync('.git
   for(const l of['INDEX: ${{ strategy.job-index }}','TOTAL: ${{ strategy.job-total }}','run: npm run check -- $((INDEX + 1))/$TOTAL','run: npm run export -- all $((INDEX + 1))/$TOTAL','run: npm run same'])ok(flow.includes((l.startsWith('run')?'\n      - ':'\n      ')+l+'\n'),`check.yml no longer has: ${l}`);
   console.log(`${er.length?'FAIL':'ok  '} shares: ${Object.keys(UNITS).length} units and ${Object.keys(TESTS).length} tests`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // one name or more: these, here. Otherwise the whole list or a share of it, each in a process of its own
-const LIST=[...Object.keys(TESTS),...Object.keys(UNITS)],asked=process.argv.slice(2);
+const LIST=[...Object.keys(TESTS).filter(n=>!BY_HAND.includes(n)),...Object.keys(UNITS)],asked=process.argv.slice(2);
 if(!asked.length)bad+=(await sideBySide('tools/check.mjs',LIST)).length;
 else if(asked[0].includes('/'))bad+=(await sideBySide('tools/check.mjs',share(LIST,asked.join(' ')))).length;
-else{const wrong=asked.filter(n=>!LIST.includes(n));if(wrong.length)throw new Error(`no unit or test is called ${wrong}. The tests are ${Object.keys(TESTS)}`);for(const n of asked)await(TESTS[n]?TESTS[n]():checkUnit(n))}
+else{const wrong=asked.filter(n=>!TESTS[n]&&!LIST.includes(n));if(wrong.length)throw new Error(`no unit or test is called ${wrong}. The tests are ${Object.keys(TESTS)}`);for(const n of asked)await(TESTS[n]?TESTS[n]():checkUnit(n))}
 
