@@ -393,6 +393,7 @@ export function makeEnemy(m, side, level = 'normal') {
       poor = caches.length > 0 && up('supply').length > 0 && trucks.length + coming('truck') < 2 && !close,
       fare = SPECS[side].truck.cost;
     if (poor && !trucks.length && !coming('truck') && S.money < fare) {
+      if (mine.some(h => alive(h) && h.selling)) return; // the money is on its way
       const extra =
         up('heliport')[0] ||
         up('factory')[1] ||

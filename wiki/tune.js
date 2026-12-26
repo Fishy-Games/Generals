@@ -42,6 +42,7 @@ const ACT = {
   right: 'Right',
   turnLeft: 'Turn left',
   turnRight: 'Turn right',
+  shape: 'Change the formation',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   army: 'Select the army',
