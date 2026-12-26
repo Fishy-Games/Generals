@@ -67,7 +67,8 @@ export function shining({ match, army, fx, low, eye }) {
       }
     } else if (T.height) out.push(at(a * 0.8, 0, (l.y ?? l.gy) - l.gy + 0.4, [3, 1, [1, 0.2, 0.12]]));
     else {
-      out.push(at(a * 0.85, 0, 1.2, [32, 4.2, WHITE, { way: l.turn, open: 0.8, dot: false }]));
+      // narrow and soft: for the look, until first person shows how far a driver needs to see
+      out.push(at(a * 0.85, 0, 1.2, [20, 1.7, WHITE, { way: l.turn, open: 0.93, dot: false }]));
       for (const k of [-1, 1]) out.push(at(a, b * 0.62 * k, 1.2, [1.6, 1, WHITE]));
     }
   }
