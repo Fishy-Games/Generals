@@ -3002,7 +3002,12 @@
   "sourceId": "Commons file: SVD_Basic_Operation_(FEG_HD-18).webm",
   "accessed": "2026-12-26",
   "credit": "\"SVD Basic Operation (FEG HD-18).webm (Wikimedia Commons)\" by viggenguy4411 / Hokos, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Source: https://commons.wikimedia.org/wiki/File:SVD_Basic_Operation_(FEG_HD-18).webm Changes: Trimmed 65.78-67.05s of source, fades, mono 44.1kHz, compression/limiting, gain to approx -16 LUFS target (measured -22.39 LUFS integrated, TP -2.41dB; sparse transients measure low under loudness gating), OGG Vorbis q5.",
-  "licenceNote": "Credit-required licence approved by the owner on 2026-12-25."
+  "licenceNote": "Credit-required licence approved by the owner on 2026-12-25.",
+  "flag": {
+   "why": [],
+   "note": "Kept for now. Its page also shows a share-alike licence, so confirm the rights or find another before the game is sold",
+   "date": "2026-12-26"
+  }
  },
  {
   "name": "SVD Basic Operation (FEG HD-18).webm (Wikimedia Commons)",
@@ -3026,7 +3031,12 @@
   "sourceId": "Commons file: SVD_Basic_Operation_(FEG_HD-18).webm",
   "accessed": "2026-12-26",
   "credit": "\"SVD Basic Operation (FEG HD-18).webm (Wikimedia Commons)\" by viggenguy4411 / Hokos, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Source: https://commons.wikimedia.org/wiki/File:SVD_Basic_Operation_(FEG_HD-18).webm Changes: Trimmed 15.38-17.05s of source, fades, mono 44.1kHz, compression/limiting, gain to approx -16 LUFS target (measured -25.06 LUFS integrated, TP -2.38dB; sparse transients measure low under loudness gating), OGG Vorbis q5.",
-  "licenceNote": "Credit-required licence approved by the owner on 2026-12-25."
+  "licenceNote": "Credit-required licence approved by the owner on 2026-12-25.",
+  "flag": {
+   "why": [],
+   "note": "Kept for now. Its page also shows a share-alike licence, so confirm the rights or find another before the game is sold",
+   "date": "2026-12-26"
+  }
  },
  {
   "name": "Hammering Nail Into Wall (Freesound)",
@@ -3534,7 +3544,12 @@
   "saleNote": "CC0 from its own maker, so the licence is fine. But it was made for another game, and our rule is never to use a sound from another game. The owner decides, or it is replaced.",
   "sourceSite": "Freesound",
   "sourceId": "Freesound 584179",
-  "accessed": "2026-12-26"
+  "accessed": "2026-12-26",
+  "flag": {
+   "why": [],
+   "note": "Kept for now. It was made for another game, so find another before the game is sold",
+   "date": "2026-12-26"
+  }
  },
  {
   "name": "powerUp7.ogg (digital-audio pack, Kenney)",
@@ -3908,7 +3923,12 @@
   "saleNote": "Freesound says CC0, but the uploader took it from a video by Natochannel on DVIDS (Nov 9, 2025). NATO is not a US government agency, so the uploader may not have been able to give it away. Confirm the terms of that video, or replace.",
   "sourceSite": "Freesound",
   "sourceId": "Freesound 855247",
-  "accessed": "2026-12-26"
+  "accessed": "2026-12-26",
+  "flag": {
+   "why": [],
+   "note": "Kept for now. Cut from a NATO video that may not be free to use, so confirm the rights or find another before the game is sold",
+   "date": "2026-12-26"
+  }
  },
  {
   "name": "merrimack-st-demolition.aif (Freesound)",
