@@ -4,6 +4,7 @@
 // match.js calls press() and verdict() in every step, base.js asks refuses() before anything is made
 import { spec, DT, MOST } from './rules.js';
 import { spawn, alive, facing } from './match.js';
+import { STEPS, stepOf } from './lesson.js';
 import { count } from './base.js';
 import { has } from './ammo.js';
 import { clock } from './history.js';
@@ -28,6 +29,18 @@ const wells = m => m.sites.filter(s => s.kind === 'well'),
 // won(m, side, fallen): why the player has won, or ''. fallen: the enemy has no buildings left.
 // so(m, side): how far along the player is
 export const CHALLENGES = {
+  // the lesson for whoever is new. It has its own button in the menu: lesson.js. calm: the computer player does nothing.
+  // quick: with the numbers of a Quick battle, so nobody waits long
+  first: {
+    name: 'Your first battle',
+    note: 'A lesson, one step at a time',
+    level: 'easy',
+    lesson: true,
+    calm: true,
+    quick: true,
+    won: m => (alive(m.byId.get(m.challenge.camp)) ? '' : 'You took the enemy camp.'),
+    so: (m, side) => `Step ${stepOf(m, side) + 1} of ${STEPS.length}`,
+  },
   hold: {
     name: 'Hold out for 10 minutes',
     note: 'Attack groups keep coming, stronger each time. Keep one building standing',
@@ -57,7 +70,24 @@ const razed = u => !alive(u) && !u.sold && spec(u).house && !spec(u).garrison &&
 
 // makes a new match a challenge for the player on `side`. Before its first step
 export function take(m, id, side) {
-  m.challenge = { id, side, raid: new Set() };
+  m.challenge = { id, side, raid: new Set(), calm: !!CHALLENGES[id].calm };
+  if (CHALLENGES[id].lesson) pitch(m, 1 - side);
+}
+// the camp to attack in the lesson: tents with one squad in front, on the player's side of the river
+export const CAMP = { ahead: 470, aside: 60 };
+function pitch(m, foe) {
+  const [x, z] = m.sides[1 - foe].home,
+    [a, b] = m.sides[foe].home,
+    d = hypot(a - x, b - z),
+    [u, v] = [(a - x) / d, (b - z) / d],
+    on = (f, s) => [x + u * f - v * s, z + v * f + u * s],
+    [X, Z] = on(CAMP.ahead, CAMP.aside),
+    h = spawn(m, { side: foe, type: 'barracks', x: X, z: Z, turn: facing(-u, -v) }),
+    [l, w] = spec(h).house;
+  m.nav.block(X, Z, l + 3, w + 3, h.turn, h.id);
+  m.challenge.camp = h.id;
+  const [p, q] = m.nav.near('soldier', ...on(CAMP.ahead - 45, CAMP.aside));
+  spawn(m, { side: foe, type: 'squad', x: p, z: q, turn: facing(-u, -v) });
 }
 export const progress = m => CHALLENGES[m.challenge.id].so(m, m.challenge.side);
 // why the player can't make this in the challenge, or ''

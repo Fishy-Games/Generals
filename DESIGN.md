@@ -516,6 +516,16 @@ In the menu since 2026-12-26, under Play. The three goals come from the team pla
 - **The attack groups start in front of the enemy base** and drive to your nearest building, without having to find it first. The way takes a little under 2 minutes.
 - **Nobody has played them through yet,** so how hard they are is a guess.
 
+## The first battle
+
+A lesson for whoever is new, in the menu since 2026-12-26 under Play (#90). **All of it is Proposed.** The steps are in `core/game/lesson.js`. `tools/lesson.mjs` plays it for both armies with a pupil who does only what the lesson points at.
+
+- **Ten steps, one at a time:** engineers, supply centre, barracks, the right to take oil, a rifle squad, the oil well, a power plant, a war factory, two tanks, the attack.
+- **It points at what to click:** an arrow over the card or button, or an arrow and a ring on the ground. Out of view, the arrow shows the way.
+- **It looks at the battle, never at a counter.** Whoever loses the engineers is told to buy new ones, and a lesson that is continued later stands where it was.
+- **The enemy does nothing by itself.** It has one small camp in reach: a barracks with one squad. Taking the camp ends the lesson.
+- **The numbers of a Quick battle,** so nobody waits long. The pupil takes 7 minutes.
+
 ## Aircraft and their bases
 
 **Decided by the owner (2026-12-24):**

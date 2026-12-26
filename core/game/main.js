@@ -64,6 +64,7 @@ import { makeLobby } from './lobby.js';
 import { loading } from './loading.js';
 import { CHALLENGES, take, progress } from './challenges.js';
 import { makeChallenges, ending } from './challenge-view.js';
+import { lead } from './lesson.js';
 import { makeSaves } from './save.js';
 import { makeSound, showCredits } from './sound.js';
 const $ = i => document.getElementById(i),
@@ -332,7 +333,7 @@ function show(p) {
   if (['setup', 'friends', 'lobby'].includes(p)) fetchMap();
   if (p === 'credits') showCredits($('credited'));
   for (const s of all('#menu section')) s.hidden = s.id !== p;
-  const first = $(p).querySelector('button,a');
+  const first = $(p).querySelector('button:not(#learn),a');
   if (p !== 'home' || document.activeElement !== document.body) first?.focus({ preventScroll: true });
 }
 for (const b of all('[data-go]')) b.onclick = () => show(b.dataset.go);
@@ -445,6 +446,7 @@ function parade() {
   eyed = null;
 }
 $('start').onclick = () => startAs('');
+$('learn').onclick = () => startAs('first');
 const listChallenges = makeChallenges($('trials'), startAs);
 function startAs(id) {
   trial = id;
@@ -473,10 +475,14 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   side = net ? net.side : old ? old.side : set.side;
   const goal = net ? '' : old ? old.challenge : trial,
     level = old ? old.level : CHALLENGES[goal]?.level || set.level;
-  retune(line ? keysOnly() : undefined, net ? net.quick : old ? old.quick : !goal && set.length === 'quick');
+  retune(
+    line ? keysOnly() : undefined,
+    net ? net.quick : old ? old.quick : goal ? !!CHALLENGES[goal].quick : set.length === 'quick',
+  );
   match = back?.match || riverMatch({ seed });
   if (goal && !match.challenge) take(match, goal, side);
   $('goal').hidden = !goal;
+  document.body.toggleAttribute('data-lesson', !!CHALLENGES[goal]?.lesson);
   match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   unmown.clear();
@@ -525,7 +531,9 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
       ? 'Watching a saved battle'
       : back
         ? 'Your battle goes on'
-        : CHALLENGES[goal]?.name || 'Build your base, then destroy theirs',
+        : CHALLENGES[goal]?.lesson
+          ? ''
+          : CHALLENGES[goal]?.name || 'Build your base, then destroy theirs',
   );
   if (!back) return;
   for (const u of back.placed) mow(u);
@@ -940,7 +948,7 @@ function cards() {
       n = one ? one.queue.filter(q => q === t).length : 0,
       had = up && S.has.has(t);
     if (had || (alone(t) && T.done)) return;
-    add(
+    const card = add(
       'card make' + (why[i] ? ' off' : '') + (short(why[i]) ? ' shut' : ''),
       `<img src="assets/ui/${up ? (lineOf(t) ? 'research-' + lineOf(t) : t === 'flags' ? 'capture' : `${t}-${side ? 'russia' : 'usa'}`) : t === 'grow' ? spec(one).ids[side] : t === 'arm' ? `${spec(one).ids[side]}-${one.tier ? 'rockets' : 'gun'}` : pic(T)}.webp" alt=""><strong>$${T.cost.toLocaleString('en')}${T.oil ? `<b>${T.oil.toLocaleString('en')} oil</b>` : ''}</strong>${n ? `<em>${n}</em>` : ''}<u>${one && one.queue[0] === t ? '<b class="run"></b>' : ''}</u><span>${name}</span>${short(why[i]) ? `<small>${short(why[i])}</small>` : ''}`,
       `${name}. ${role(t) || T.role || T.what}. ${T.piece ? 'Drag to draw a line. Each piece costs' : 'Costs'} ${price(T)}, takes ${T.time} seconds.${T.power ? (T.power > 0 ? ` Makes ${T.power} power.` : ` Uses ${-T.power} power.`) : ''}${why[i] ? ' ' + why[i] + '.' : ''}`,
@@ -951,6 +959,7 @@ function cards() {
         else lay(t);
       },
     );
+    card.dataset.make = t;
   });
   // the artillery strike of the command centre: how nearly the guns are ready
   if (calls)
@@ -1247,6 +1256,45 @@ const left = g =>
         .weapons.map((w, i) => (locked(g[0], w) ? '' : `${w.name} ${Math.floor(g[0].left[i]).toLocaleString('en')}`))
         .filter(Boolean)
         .join(', ');
+// the first battle: what to do now, and what to click for it. mark: the place on the ground that hud.js points at
+let mark = null;
+function guide() {
+  const on = match.challenge?.id === 'first' && !match.over && !shown,
+    now = on
+      ? lead(match, side, {
+          chosen,
+          laying: laying?.type || '',
+          fits: laying && !laying.why ? [laying.x, laying.z] : null,
+          group,
+          mode: mouse.mode,
+          touch,
+        })
+      : {},
+    hit = !on
+      ? null
+      : now.card
+        ? $('cards').querySelector(`[data-make="${now.card}"]`)
+        : now.tab
+          ? all('#cards [role=tab]')[GROUPS.findIndex(g => g.id === now.tab)]
+          : now.order
+            ? document.querySelector(`#orders [data-o="${now.order}"]`)
+            : now.press
+              ? $(now.press)
+              : null;
+  mark = now.at || null;
+  for (const b of all('.lead')) if (b !== hit) b.classList.remove('lead');
+  // an arrow above it. It never takes a click
+  const box = hit?.getBoundingClientRect(),
+    arrow = $('point');
+  arrow.hidden = !box?.width;
+  if (box) arrow.style.transform = `translate(${box.x + box.width / 2}px,${box.y}px)`;
+  if (hit && !hit.classList.contains('lead')) {
+    hit.classList.add('lead');
+    // on a phone the card may be outside the row that can be seen
+    if (now.card || now.tab) hit.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  return now.say || '';
+}
 // what to do next, until the base is running
 function advise() {
   const making = t => match.units.some(u => u.side === side && alive(u) && u.queue?.includes(t)),
@@ -1256,28 +1304,30 @@ function advise() {
       ? ''
       : shown
         ? 'Watching a saved battle'
-        : !own('engineer')
-          ? engineersNext(match, side)
-          : !own('supply')
-            ? 'Next: a supply centre beside your supplies. Its trucks bring them in'
-            : !own('barracks')
-              ? 'Next: a barracks. It makes soldiers, and they take the oil'
-              : !S.has.has('flags') && !making('flags')
-                ? 'Next: buy “Capture oil wells” at the barracks. Tanks and helicopters need oil'
-                : !own('squad') && !making('squad')
-                  ? 'Next: a rifle squad, to take the oil well at your base'
-                  : S.has.has('flags') &&
-                      own('squad') &&
-                      !match.sites.some(s => s.side === side || s.taking?.side === side) &&
-                      !match.units.some(u => u.side === side && alive(u) && u.order.kind === 'capture')
-                    ? 'Next: send your rifle squad to the oil well at your base'
-                    : !own('power')
-                      ? 'Next: a power plant'
-                      : !own('factory')
-                        ? 'Next: a war factory, to make vehicles'
-                        : S.low
-                          ? 'Not enough power. Everything works at half speed'
-                          : '';
+        : match.challenge?.id === 'first'
+          ? guide()
+          : !own('engineer')
+            ? engineersNext(match, side)
+            : !own('supply')
+              ? 'Next: a supply centre beside your supplies. Its trucks bring them in'
+              : !own('barracks')
+                ? 'Next: a barracks. It makes soldiers, and they take the oil'
+                : !S.has.has('flags') && !making('flags')
+                  ? 'Next: buy “Capture oil wells” at the barracks. Tanks and helicopters need oil'
+                  : !own('squad') && !making('squad')
+                    ? 'Next: a rifle squad, to take the oil well at your base'
+                    : S.has.has('flags') &&
+                        own('squad') &&
+                        !match.sites.some(s => s.side === side || s.taking?.side === side) &&
+                        !match.units.some(u => u.side === side && alive(u) && u.order.kind === 'capture')
+                      ? 'Next: send your rifle squad to the oil well at your base'
+                      : !own('power')
+                        ? 'Next: a power plant'
+                        : !own('factory')
+                          ? 'Next: a war factory, to make vehicles'
+                          : S.low
+                            ? 'Not enough power. Everything works at half speed'
+                            : '';
   if (s !== tip) {
     tip = s;
     $('tip').textContent = s;
@@ -2424,6 +2474,7 @@ function frame(dt) {
         laying,
         spying: mouse.mode === 'spy' && mouse.on && under(mouse.x, mouse.y),
         aiming: mouse.mode === 'strike' && mouse.on && under(mouse.x, mouse.y),
+        mark,
         plan: planned(),
         toward,
         box: { ...(mouse.box || {}), over: mouse.over },
@@ -2443,7 +2494,7 @@ function frame(dt) {
         }
         corners = corners.filter(Boolean);
       }
-      hud.small(stage.camera, dt, { match, side, chosen, corners, laying });
+      hud.small(stage.camera, dt, { match, side, chosen, corners, laying, mark });
       if (count % 6 === 0) {
         cards();
         showFacts();
@@ -2456,7 +2507,7 @@ function frame(dt) {
         $('power').textContent = innerWidth < 700 ? `Power ${S.used}/${S.made}` : `Power ${S.used} of ${S.made}`;
         $('power').className = S.low ? 'bad' : '';
         $('count').textContent = `${n} of ${MOST} units`;
-        if (count % 30 === 0) advise();
+        if (count % 30 === 0 || match.challenge?.id === 'first') advise();
       }
     } else hud.draw(stage.camera, dt, {});
   });

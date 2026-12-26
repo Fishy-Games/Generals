@@ -142,6 +142,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
 | `barrage.js` | The artillery strike of the command centre |
 | `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
+| `lesson.js` | The first battle: its steps, and what each one points at |
 | `challenges.js`, `challenge-view.js` | The challenges of the menu: their goals and attack groups, and how they look |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
 | `replay.js`, `save.js` | A battle as its orders: watched again, or continued after closing the page |
