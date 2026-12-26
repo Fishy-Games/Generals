@@ -49,6 +49,7 @@ export function sheds(m) {
       }
       // whoever has found the airfield has found its hangars
       u.seen[1 - h.side] = Math.max(u.seen[1 - h.side], h.seen[1 - h.side]);
+      u.eyes[1 - h.side] = Math.max(u.eyes[1 - h.side], h.eyes[1 - h.side]);
       const ruin = ((h.ruin || 0) >> s) & 1;
       if (!alive(u) && !ruin) {
         h.ruin = (h.ruin || 0) | (1 << s);

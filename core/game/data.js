@@ -375,7 +375,7 @@ export const DATA={units:{
   "russia-base-radar":{battle:true,health:1500,armour:"house",sight:150,cost:1500,time:40,power:-3}},
 game:{
   quick:{money:15000,time:0.5,house:0.3,attack:0.6,limit:1080},
-  money:{start:5000,oil:0,home:22500,out:13500,truck:450,loading:5,unloading:5,again:200,every:20,first:500,capture:60,sell:0.5},
+  money:{start:5000,oil:0,home:22500,out:13500,truck:450,loading:5,unloading:5,again:200,every:20,first:500,capture:60,sell:0.5,selling:10},
   upgrades:{
     flags:{name:"Capture oil wells",role:"Lets rifle squads take oil wells",cost:500,time:20},
     rockets:{name:"Anti-tank rockets",role:"Lets you give a rifle squad two rocket launchers. Every squad pays for its own",cost:400,time:20,each:250,fit:10},
@@ -410,7 +410,7 @@ game:{
     hard:{name:"Hard",think:1,trucks:4,wells:3,snipers:1,centres:3,roam:3,docks:4,factories:3,army:90,first:300,gap:90,wait:6,send:[16,4],spare:0,scouts:2,note:"Builds fast, spreads over the map and sends big attacks"}}},
 // Mouse buttons are MouseLeft and so on. battle works today. The others are for first person, and are used once that is in the battle. units: where one unit differs from its kind
 keys:{
-  battle:{up:"w",down:"s",left:"a",right:"d",turnLeft:"q",turnRight:"e",zoomIn:"+",zoomOut:"-",army:" ",build:"b",turn:"r",attack:"f",hold:"h",stop:"x",rearm:"g",patrol:"p",circle:"c",guard:"v",load:"l",unload:"u",home:"j",retreat:"t",wiki:"i",tuning:"F2"},
+  battle:{up:"w",down:"s",left:"a",right:"d",turnLeft:"q",turnRight:"e",zoomIn:"+",zoomOut:"-",army:" ",build:"b",turn:"r",attack:"f",hold:"h",stop:"x",rearm:"g",patrol:"p",circle:"c",guard:"v",load:"l",unload:"u",home:"j",retreat:"t",shape:"z",wiki:"i",tuning:"F2"},
   infantry:{forward:"w",back:"s",left:"a",right:"d",fire:"MouseLeft",aim:"MouseRight",jump:" ",crouch:"c",prone:"z",reload:"r",weapon1:"1",weapon2:"2",weapon3:"3",use:"e",steady:"Shift"},
   vehicle:{forward:"w",back:"s",left:"a",right:"d",fire:"MouseLeft",aim:"MouseRight",weapon1:"1",weapon2:"2",weapon3:"3",weapon4:"4",unload:"e"},
   helicopter:{forward:"w",back:"s",left:"a",right:"d",fire:"MouseLeft",aim:"MouseRight",climb:" ",descend:"c",weapon1:"1",weapon2:"2",weapon3:"3",weapon4:"4",unload:"e",hook:"f"},
