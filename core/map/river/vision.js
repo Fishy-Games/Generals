@@ -9,9 +9,10 @@ const V='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 // deep: a function that gives the depth of the picture, so that a warm thing behind a wall stays hidden
 export function makeVision(scene,camera,deep){
   const mask=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false}),U={tDeep:{value:null},uPx:{value:new THREE.Vector2(1,1)}};
+  const cold='\n#ifdef USE_COLOR\nif(vColor.r>.995&&vColor.r<.997&&vColor.b>.999)discard;\n#endif\n';
   const hidden='if(gl_FragCoord.z>texture2D(tDeep,gl_FragCoord.xy*uPx).r+1e-4)discard;';
   const white=heat=>{const m=new THREE.MeshBasicMaterial({fog:false,depthTest:false,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.MaxEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor});
-    m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform sampler2D tDeep;uniform vec2 uPx;'+s.fragmentShader.replace('#include <dithering_fragment>',hidden+`gl_FragColor=vec4(vec3(${heat.toFixed(2)}),1.);`)};m.customProgramCacheKey=()=>'warm'+heat;return m};
+    m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform sampler2D tDeep;uniform vec2 uPx;'+s.fragmentShader.replace('#include <dithering_fragment>',cold+hidden+`gl_FragColor=vec4(vec3(${heat.toFixed(2)}),1.);`)};m.customProgramCacheKey=()=>'warm'+heat;return m};
   const mats={[WARM.body]:white(.72),[WARM.building]:white(.28)};
   // hot spots: engines and gun barrels, as soft round blobs
   const g=new THREE.BufferGeometry(),at=new Float32Array(MOST*3),how=new Float32Array(MOST*2);

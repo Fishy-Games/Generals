@@ -320,7 +320,7 @@ export function makeEar(m, side) {
         continue;
       }
       const E = ENGINES[T.ids[u.side]];
-      if (!E || (T.plane && onGround(u) && !(u.speed > 0.3))) continue; // a plane in its hangar is silent
+      if (!E || u.off !== undefined || (T.plane && onGround(u) && !(u.speed > 0.3))) continue; // a plane in its hangar is silent
       const go = u.alt > 0 || u.speed > 0.3;
       add(u, go ? E[1] : E[0], E[2] * (go ? 1 : REST), T.move === 'air' ? FLY : ROLL);
     }
