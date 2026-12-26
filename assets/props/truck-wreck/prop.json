@@ -5,6 +5,7 @@
   "turn": 90,
   "madeByAI": true,
   "picture": {
+    "saved": "As WebP on 2026-12-26 to save space. The AI-origin record was copied over whole. Its signature belongs to the PNG, which is in the history of the repo",
     "generator": "GPT Image 2.6 through Higgsfield",
     "date": "2026-12-23",
     "prompt": "Single burnt-out rusted generic pickup truck wreck, bare metal wheel rims, missing doors and glass, sand in the bed, no logos, no badges, no lettering, photorealistic, whole object in frame, three-quarter view from slightly above, soft even overcast light, no cast shadow, plain light grey background"
@@ -12,7 +13,7 @@
   "model": {
     "generator": "Hyper3D Rodin Gen-2.5 Fast, picture to 3D, through Higgsfield",
     "date": "2026-12-23",
-    "from": "source.png",
+    "from": "source.webp",
     "settings": "Gen-2.5-Low, 20K Triangle, PBR",
     "job": "4a31ba22-4537-4bfd-b887-76ffe01b751e"
   },
@@ -24,7 +25,7 @@
       "https://hyper3d.ai/legal/terms"
     ],
     "termsDate": "Higgsfield: 16 December 2026. Hyper3D: undated",
-    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.png. Outputs may not be unique",
+    "conditions": "Never present it as made by a person. Keep the AI-origin marks inside source.webp. Outputs may not be unique",
     "note": "Our reading of the terms, not legal advice"
   },
   "known": [

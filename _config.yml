@@ -1,9 +1,9 @@
 # What GitHub leaves out of the live website. Everything stays in the project. Without this the site would soon pass GitHub's limit of 1,000 MB.
-# Pages use hero.jpg and thumb.jpg only. The other pictures are for reviewing, and source.png is the record of where a prop came from.
+# Pages use hero.jpg and thumb.jpg only. The other pictures are for reviewing, and source.webp is the record of where a prop came from.
 # npm run check adds up what is left, and fails at 800 MB or when a page needs a picture that is left out
 exclude:
   - "*.md"
-  - assets/props/*/source.png
+  - assets/props/*/source.webp
   - assets/surfaces/source
   - assets/usa/*/side.jpg
   - assets/usa/*/rear.jpg
