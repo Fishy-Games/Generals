@@ -101,6 +101,20 @@ export const WAYS={
         {d:.6,yaw:-.41,at:[4.05,1.81,-.75],bend:-.29,over:1.29,knee:[.63,-.23],elbow:[.26,.28],tilt:.4,turn:.4,L:[4.02,1.17,-.95,0],l:[4.27,2.14,-.75],r:0},
         {d:.6,yaw:-.01,at:[4.03,1.85,-.89],bend:-.19,look:[0,0],knee:[-.44,.66],elbow:[.42,-.15],tilt:.34,turn:-.03,R:[4.3,1.1,-.53,0]},
         {d:.7,sit:1,at:[3.98,1.87,-.56],bend:-.61,knee:[0,0],elbow:[0,0],tilt:0,turn:0,L:[4.52,1.11,-.72,0,.1],R:[4.52,1.11,-.43,0,.1],l:[4.27,2.14,-.75],r:[4.27,2.14,-.37]},
+        {d:.4,tilt:0,turn:0}]}]},
+  // up the footholds cut into the side, over the front wheel, and round into the seat
+  'kamaz-6350':{kind:'cab',names:['Driver gets in','Driver gets out'],open:{cab:1},view:{at:[4.4,-1.4],yaw:2.9,close:6.6,look:2.1},
+    seats:[[3.76,-.63,1.845,0]],
+    routes:[
+      {name:'driver',from:[4.15,-3.05],start:{at:[4.28,-1.85],yaw:-1.571},route:[
+        {d:.6,at:[4.05,.74,-1.81],bend:.55,look:[0,.4],knee:[-.04,-.28],elbow:[.42,-.5],tilt:.19,turn:.05,l:[4.25,1.44,-1.21]},
+        {d:.8,at:[4.28,.98,-1.81],bend:.25,over:.42,knee:[.46,-.8],elbow:[-.07,.33],tilt:-.37,turn:-.11,R:[4.59,.79,-1.26,-1.571]},
+        {d:.65,at:[4.33,1.44,-1.66],bend:.16,over:.67,knee:[-.8,-.66],elbow:[-.12,-.33],tilt:.21,turn:.16,L:[4.36,.97,-1.31,-1.571]},
+        {d:.65,at:[4.36,1.95,-1.42],bend:.28,over:1.23,knee:[-.8,-.62],elbow:[-.8,-.8],tilt:.34,turn:-.35,R:[4.05,1.24,-1.33,-1.571],l:[4.56,2.22,-1.06]},
+        {d:.65,at:[4.28,2.08,-1.18],bend:.78,over:1.38,knee:[-.56,.39],elbow:[.56,-.11],tilt:.4,turn:-.02,L:[4.35,1.37,-1.21,-1.571],l:[4.17,2.07,-.83],r:0},
+        {d:.6,yaw:-1.03,at:[4.07,1.93,-1.09],bend:.73,over:1.45,knee:[.8,.53],elbow:[.8,.75],tilt:.4,turn:-.22,R:[4.44,1.4,-1.18,-.3],l:[4.17,2.07,-.83],r:0},
+        {d:.6,yaw:.58,at:[3.82,2.06,-1.2],bend:.65,look:[0,0],knee:[.26,-.39],elbow:[.36,-.38],tilt:.32,turn:-.4,L:[3.83,1.37,-.97,0]},
+        {d:.7,sit:1,at:[3.78,1.96,-.63],bend:.02,knee:[0,0],elbow:[0,0],tilt:0,turn:0,L:[4.36,1.45,-.76,0,.15],R:[4.36,1.45,-.5,0,.15],l:[4.17,2.07,-.83],r:[4.17,2.07,-.43]},
         {d:.4,tilt:0,turn:0}]}]}};
 
 // the door a man takes for a seat, and the order in which a squad fills the seats
