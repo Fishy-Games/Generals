@@ -130,6 +130,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `heat.js` | Engine flame, hot air, vapour and flares |
 | `duty.js` | Patrol, circle and guard |
 | `cabin.js` | Soldiers getting in and out of vehicles |
+| `crews.js` | Ranked crews that get out of a lost vehicle and take over another |
 | `planes.js` | Planes and their airfields |
 | `repair.js` | The repair bay |
 | `aid.js` | Supply trucks that follow the army, rearm it and repair vehicles |

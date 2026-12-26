@@ -490,6 +490,7 @@ export const MONEY = {},
   SPY = {},
   PIN = {},
   VETERANS = {},
+  CREW = {},
   LEVELS = {},
   SPECS = [{}, {}];
 export let ROAD = 1,
@@ -523,6 +524,7 @@ export function retune(changes = CHANGES, quick = QUICK) {
     [SPY, G.drone],
     [PIN, G.pin],
     [VETERANS, G.veterans],
+    [CREW, G.crew],
     [LEVELS, G.levels],
   ])
     Object.assign(a, b);
@@ -560,6 +562,52 @@ export function retune(changes = CHANGES, quick = QUICK) {
         sight: 0,
         weapons: [],
         makes: [],
+      });
+    }
+  }
+  // The man who gets out of a lost vehicle, and the pilot of an aircraft (crews.js). Nobody makes one, so they are left out
+  // of the lists as well. takes: how what he can take over moves. drawn: the soldier who is drawn for him, until there
+  // are models of a crewman and a pilot
+  const { squad } = TYPES;
+  for (const [k, name, takes, what] of [
+    ['crewman', 'Crewman', 'vehicle', 'vehicle'],
+    ['pilot', 'Pilot', 'air', 'aircraft'],
+  ]) {
+    unlisted(TYPES, k, {
+      ...squad,
+      name: [name, name],
+      role: `He lost his ${what}`,
+      radius: 1.2,
+      good: '',
+      weak: 'Everything that shoots',
+      takes,
+      drawn: 'squad',
+    });
+    for (const side of [0, 1]) {
+      const { upgrades, refill, note, ...man } = D.units[squad.ids[side]];
+      unlisted(SPECS[side], k, {
+        ...TYPES[k],
+        ...man,
+        men: 1,
+        cost: 0,
+        time: 0,
+        health: CREW.health,
+        speed: CREW.speed,
+        sight: CREW.sight,
+        weapons: [
+          {
+            name: 'Pistol',
+            kind: 'bullet',
+            on: true,
+            range: CREW.range,
+            reload: CREW.reload,
+            velocity: 350,
+            damage: { heavy: 0, light: 0, foot: CREW.damage, air: 0, house: 0 },
+            carried: 45,
+            ready: 15,
+            change: 2,
+          },
+        ],
       });
     }
   }

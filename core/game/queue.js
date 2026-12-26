@@ -7,7 +7,7 @@ import { WATCH } from './duty.js';
 export const MOST = 20; // orders one unit can have waiting
 // what can wait
 export const QUEUES = [
-  ...['move', 'advance', 'attack', 'capture', 'gather', 'work', 'load', 'home', 'mend', 'treat', 'rearm'],
+  ...['move', 'advance', 'attack', 'capture', 'gather', 'work', 'load', 'home', 'mend', 'treat', 'rearm', 'crew'],
   ...WATCH,
 ];
 // these never finish, so what comes after one of them starts at once

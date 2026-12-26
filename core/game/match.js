@@ -24,6 +24,7 @@ import { launch, flight, reach, away, harm } from './ballistics.js';
 import { settle, cover, listening, hearRetreat } from './pin.js';
 import { hearStance, idle } from './stance.js';
 import { earn } from './veterans.js';
+import { escape, hearCrew, board as crewUp } from './crews.js';
 import { sites, hearSite } from './airsite.js';
 import { unseen, holds, hidden } from './sniper.js';
 import { note } from './history.js';
@@ -175,6 +176,7 @@ export function makeMatch({
 
 // kinds: move, advance (move, but stop to fight), stop, hold, attack (needs target: fires at it from where it stands,
 // however far that is, but planes fly there), and those in base.js: build, work, gather, capture, train, drop, rally, sell
+// crew (a crewman or a pilot takes over a vehicle) is in crews.js
 // patrol, circle and guard are in duty.js, load and unload in cabin.js, home (a plane flies back) in planes.js, mend
 // (go to a repair bay) in repair.js, treat and discharge (into a field hospital and out again) in heal.js. Guard, given
 // to a supply truck, makes it follow: aid.js
@@ -214,6 +216,7 @@ function obey(m, o) {
     hearEquip(m, o) ||
     hearSite(m, o) ||
     hearRebuild(m, o) ||
+    hearCrew(m, o) ||
     !o.ids
   )
     return;
@@ -491,6 +494,7 @@ function kill(m, t, by) {
     earn(m, by && spec(by).garrison ? crew(m, by) : by, t); // the gun of a nest wins its rank for the soldier who fires it
   }
   m.events.push({ kind: 'death', id: t.id });
+  escape(m, t);
   if (t.type === 'airfield') fieldLost(m, t, q => kill(m, q, by));
 }
 
@@ -875,6 +879,10 @@ export function step(m) {
     if (T.garrison && alive(u) && !(u.built < 1)) garrison(m, u);
     if (!out(u) || !T.move || u.boarding) continue;
     const stay = !u.bay && carries(u) && (T.move === 'air' ? lift : doors)(m, u);
+    if (u.order.kind === 'crew' && !u.pinned) {
+      crewUp(m, u);
+      if (!alive(u)) continue; // he is in, and part of the vehicle now
+    }
     if (u.order.kind === 'board' && !u.pinned) board(m, u);
     else if (WATCH.includes(u.order.kind)) duty(m, u);
     if (spec(u).spy) {

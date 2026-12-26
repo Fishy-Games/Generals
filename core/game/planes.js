@@ -136,9 +136,10 @@ function wayOut(u) {
 // ---------- a hangar is lost. The plane inside it is lost with it. One that is out of it looks for another
 const APRON = 10, // metres along the plan, in front of every fighter hangar, where a jet turns to one of them
   ADRIFT = 300; // seconds a plane with nowhere to come down stays up, long enough to rebuild a hangar. Proposed
+// it stands in its hangar
+export const parked = u => ['ready', 'open', 'shut', 'rearm'].includes(u.phase);
 const inside = u =>
-  ['ready', 'open', 'shut', 'rearm'].includes(u.phase) ||
-  (['out', 'back'].includes(u.phase) && u.pa <= (u.slot === BIG ? HALL.front : FIGHTER.x[1]));
+  parked(u) || (['out', 'back'].includes(u.phase) && u.pa <= (u.slot === BIG ? HALL.front : FIGHTER.x[1]));
 export function evict(m, h, slot, by) {
   for (const u of based(m, h).filter(u => u.slot === slot)) {
     if (inside(u)) {

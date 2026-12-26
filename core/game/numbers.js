@@ -158,6 +158,18 @@ export const GAME = {
     ]),
   ),
 };
+// the man who gets out of a lost vehicle or aircraft: crews.js
+Object.assign(GAME, {
+  'crew/rank': ['Crew, lowest rank that can get out', '', 1, 6, 1],
+  'crew/chance': ['Crew, chance to get out at that rank', '×', 0, 1, 0.05],
+  'crew/more': ['Crew, more chance with each rank above it', '×', 0, 0.5, 0.01],
+  'crew/health': ['Crewman, hitpoints', '', 1, 2000, 10],
+  'crew/speed': ['Crewman, speed', 'm/s', 0.5, 20, 0.1],
+  'crew/sight': ['Crewman, sight', 'm', 10, 2000, 10],
+  'crew/range': ['Pistol, range', 'm', 1, 400, 5],
+  'crew/reload': ['Pistol, reload between shots', 's', 0.05, 60, 0.05],
+  'crew/damage': ['Pistol, damage to soldiers', '', 0, 500, 1],
+});
 // the research centre: three levels in each line. less: how much less damage those units take
 for (const [k, name] of Object.entries({
   vehicles: 'Vehicle armour',
