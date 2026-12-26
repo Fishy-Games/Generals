@@ -67,8 +67,8 @@ export const propPlane=u=>!!u.rotors?.length&&u.rotors.every(r=>r.axis==='x');
 export const movesOf=u=>propPlane(u)?Object.fromEntries(Object.entries({'Control check':JET_MOVES['Control check'],'Weapon bays open':JET_MOVES['Weapon bays open'],'Doors open':CARRIER_MOVES['Doors open'],'Gear up':JET_MOVES['Gear up']}).filter(([,m])=>!m.to||Object.keys(m.to).some(c=>u.moving?.some(p=>c in p.moves)))):u.running||u.spawn||u.rotors?.length?Object.fromEntries(Object.entries(CARRIER_MOVES).filter(([,m])=>(!m.job||u.job)&&(u.spawn&&!Object.keys(m.to).length||Object.keys(m.to).some(c=>u.moving.some(p=>c in p.moves))))):Object.fromEntries(Object.entries(JET_MOVES).filter(([,m])=>!m.to||Object.keys(m.to).some(c=>u.moving?.some(p=>c in p.moves))));
 const TIME={travel:4,jacks:3,doors:3,missiles:2,gear:6,bays:2.5,canopy:6,pitch:.5,roll:.5,yaw:.5}; // seconds from one end to the other
 // moves the levers towards the chosen movement for dt seconds. True while anything is still turning
-// job: the round of a crane, for a building that has one (core/crane.js)
-export function runMoves(moving,state,name,dt,job){const m=MOVES[name]||{},to={...m.to},s=state.t=m.sweep?(state.t||0)+dt:0;
+// name: a movement of the menu, or {to:{lever:setting}}. job: the round of a crane, for a building that has one (core/crane.js)
+export function runMoves(moving,state,name,dt,job){const m=typeof name==='object'?name:MOVES[name]||{},to={...m.to},s=state.t=m.sweep?(state.t||0)+dt:0;
   if(m.sweep){const k=Math.floor(s/3)%3,w=Math.sin(s%3/3*2*PI);to[['pitch','roll','yaw'][k]]=w}
   let busy=!!m.sweep;for(const c in TIME){const a=state[c]||0,b=to[c]||0,q=dt/TIME[c]*(c in{pitch:1,roll:1,yaw:1}?2:1);state[c]=a+max(-q,min(q,b-a));if(Math.abs(b-a)>1e-4)busy=true}
   if(job&&crane(state,dt,job,!!m.job))busy=true;
