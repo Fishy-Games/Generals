@@ -14,7 +14,16 @@ class Wrong extends Error {}
 const must = (ok, what) => {
   if (!ok) throw new Wrong(what);
 };
-const wait = (p, f, arg) => (process.env.TELL && console.log('       wait', String(f).replace(/\s+/g, ' ').slice(0, 90), arg ?? ''), p.waitForFunction(f, arg, { polling: 200, timeout: 150e3 }));
+// waits for the page. If that does not come, the report says what the page shows
+const wait = (p, f, arg) =>
+  p.waitForFunction(f, arg, { polling: 200, timeout: 150e3 }).catch(async () => {
+    const shows = await p.evaluate(() => {
+      const g = window.game,
+        of = id => document.getElementById(id).textContent;
+      return `${innerWidth}px, screen ${g.mode}, menu open ${!document.getElementById('paused').hidden}, step ${g.match?.tick}, "${of('hold')}" "${of('ph')}" "${of('psay')}" "${of('fwhy')}"`;
+    });
+    throw new Wrong(`waited for ${String(f).replace(/\s+/g, ' ').slice(0, 100)}: ${shows}`);
+  });
 const text = (p, id) => p.evaluate(id => document.getElementById(id).textContent, id);
 const tick = p => p.evaluate(() => window.game.match.tick);
 const money = p => p.evaluate(() => window.game.match.sides.map(s => Math.round(s.money)));
@@ -34,11 +43,13 @@ const until = (p, mode) =>
 const ready = async (p, address) => {
   await p.goto(address);
   await wait(p, () => window.ready);
-  // drawn at a quarter of the sharpness, as without a graphics card a picture takes a second or more
-  await p.evaluate(() => {
-    Object.defineProperty(window, 'devicePixelRatio', { value: 0.25, configurable: true });
-    dispatchEvent(new Event('resize'));
-  });
+};
+// drawn at a quarter of the sharpness, also after a reload: without a graphics card a picture takes a second or more.
+// And no button is waited for longer than this
+const quick = async p => {
+  p.setDefaultTimeout(150e3);
+  await p.addInitScript(() => Object.defineProperty(window, 'devicePixelRatio', { value: 0.25 }));
+  return p;
 };
 
 async function make(p, at, side, quick) {
@@ -229,6 +240,7 @@ async function faults(a, b, c, at) {
 
   // one page's battle is made to differ: nobody wins, and the battle can still be saved and watched
   await everyoneOrders([a, b], 1);
+  const spent = String(await money(a));
   await wait(a, () => window.game.match.tick > 20);
   await b.evaluate(() => (window.game.match.sides[0].money += 1));
   for (const p of [a, b]) {
@@ -244,6 +256,12 @@ async function faults(a, b, c, at) {
   await a.evaluate(() => window.game.test.speed(8));
   await until(a, 'over');
   must((await end(a)) === 'Replay over: The saved battle ends here.', `watching it: "${await end(a)}"`);
+  must(String(await money(a)) === spent, `a computer player plays in the watched battle: ${await money(a)}, not ${spent}`);
+  await a.click('#tomenu');
+  const broken = { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{"battle":"generals","format":2}') };
+  await a.setInputFiles('#file', broken);
+  await wait(a, () => document.querySelector('#refused').textContent);
+  must((await text(a, 'refused')) === "That file isn't a saved battle.", `a broken file says "${await text(a, 'refused')}"`);
 
   await c.goto(`${at.replace(/line=.*/, 'line=ws://localhost:1')}#join=ABCDEF`);
   await wait(c, () => document.querySelector('#fwhy').textContent.includes("Can't reach the game server"));
@@ -268,13 +286,14 @@ export async function friends(p, more, home) {
   let step = 'one against one';
   try {
     const at = `${home}${PAGE}&line=ws://localhost:${await listening(server)}`,
-      phone = await more(PHONE);
-    await p.setViewportSize(DESK);
+      open = async size => quick(await more(size)),
+      phone = await open(PHONE);
+    await (await quick(p)).setViewportSize(DESK);
     await two(p, phone, at);
     step = 'two against two';
-    await p.click('[data-go="home"]');
-    const third = await more(DESK),
-      fourth = await more(PHONE);
+    await p.click('#friends [data-go="home"]');
+    const third = await open(DESK),
+      fourth = await open(PHONE);
     await four([p, phone, third, fourth], at);
     step = 'faults';
     await faults(p, phone, fourth, at);

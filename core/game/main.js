@@ -513,7 +513,9 @@ $('file').onchange = async e => {
     waiting = file;
     setMode('load');
   } catch (err) {
-    $('refused').textContent = err.message;
+    // an Error from the reader of the file is in words for the player. Anything else is not
+    if (err.name !== 'Error') console.error(err);
+    $('refused').textContent = err.name === 'Error' ? err.message : "That file is broken, so it can't be watched.";
   }
 };
 $('haste').onclick = e => {
