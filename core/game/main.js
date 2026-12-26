@@ -59,6 +59,7 @@ import { clock } from './history.js';
 import { plan } from './walls.js';
 import { makeWallView } from './wallview.js';
 import { makeLobby } from './lobby.js';
+import { makeSaves } from './save.js';
 import { makeSound, showCredits } from './sound.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
@@ -438,17 +439,19 @@ let seeds = 0,
   haste = 1,
   asleep = false;
 // file: a saved battle to watch instead of playing one. net: a battle between people, {line, side, quick}
-function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, net = null) {
+// back: the battle that was kept when the page was closed: save.js
+function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, net = null, back = null) {
+  const old = file || back?.file;
   waiting = false;
   if (line && !net) offline();
   line = net?.line ?? null;
   shown = file;
   tape = null;
-  if (file) seed = file.seed;
-  side = net ? net.side : file ? file.side : set.side;
-  const level = file ? file.level : set.level;
-  retune(line ? keysOnly() : undefined, net ? net.quick : file ? file.quick : set.length === 'quick');
-  match = riverMatch({ seed });
+  if (old) seed = old.seed;
+  side = net ? net.side : old ? old.side : set.side;
+  const level = old ? old.level : set.level;
+  retune(line ? keysOnly() : undefined, net ? net.quick : old ? old.quick : set.length === 'quick');
+  match = back?.match || riverMatch({ seed });
   match.seed = seed;
   stage.map.parts.plants?.userData.mow?.();
   unmown.clear();
@@ -456,7 +459,7 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   place.hidden = true;
   tip = '';
   // in a battle between people nobody is played by the computer
-  think = net || file?.format === 2 ? null : makeEnemy(match, 1 - side, level);
+  think = net || file?.format === 2 ? null : back?.think || makeEnemy(match, 1 - side, level);
   fighting = true;
   army.bind(match);
   dry = warned = held = praised = lockTold = -99;
@@ -471,7 +474,8 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   haste = 1;
   asleep = false;
   tuned();
-  tape = file ? watch(match, file) : record(match, net ? { seed, side, both: true } : { seed, side, level });
+  tape =
+    back?.tape || (file ? watch(match, file) : record(match, net ? { seed, side, both: true } : { seed, side, level }));
   // turns that arrive while the tab is hidden run the battle themselves
   if (line) line.drive = runTurn;
   document.body.toggleAttribute('data-watch', !!file);
@@ -489,10 +493,19 @@ function begin(seed = Q.get('seed') || `${Date.now()}-${seeds++}`, file = null, 
   document.activeElement?.blur();
   chosen = new Set(match.units.filter(u => u.side === side && u.type === 'centre').map(u => u.id));
   sound.bind(match, side, chosen);
-  tell(file ? 'Watching a saved battle' : 'Build your base, then destroy theirs');
+  tell(file ? 'Watching a saved battle' : back ? 'Your battle goes on' : 'Build your base, then destroy theirs');
+  if (!back) return;
+  for (const u of back.placed) mow(u);
+  Object.assign(t, back.view?.eye);
+  groups.push(...(back.view?.groups || []));
+  // "Play again" and a bug report mean this kind of battle
+  Object.assign(set, { side, level, length: old.quick ? 'quick' : 'normal' });
+  paint();
+  if (document.hidden) pause(true);
 }
 // stop: why a battle ends before anyone has won, and head: the large word over it
 function finish(stop = '', head = '') {
+  saves.save();
   if (line) {
     lobby.over();
     $('paused').hidden = true;
@@ -544,6 +557,7 @@ function offline() {
   tuned();
 }
 const leave = () => {
+  saves.save();
   if (line) offline();
   $('end').hidden = $('paused').hidden = true;
   from = 'menu';
@@ -600,6 +614,7 @@ const pause = on => {
   $('paused').hidden = !on;
   line?.pause(on); // for everybody
   if (on) lobby.paused();
+  if (on) saves.save();
   if (on) $('resume').focus();
 };
 $('pause').onclick = () => pause(true);
@@ -2357,6 +2372,17 @@ const lobby = makeLobby({
   match: () => match,
   finish,
   leave,
+});
+const saves = makeSaves({
+  ready,
+  show,
+  setMode,
+  playing: () => {
+    if (!fighting || line || shown || !tape) return null;
+    const { x, z, yaw, pit, zoom } = stage.t;
+    return { match, tape, view: { eye: { x, z, yaw, pit, zoom }, groups } };
+  },
+  begin: back => begin(undefined, null, null, back),
 });
 
 async function boot() {
