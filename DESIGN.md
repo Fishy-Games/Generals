@@ -682,7 +682,9 @@ In the unit viewer since 2026-12-25. The owner asked for shooting, reloading and
 **Decided by the owner (2026-12-26):** keep and build on the match data, to study the economy, how people play and which units are used, and to balance the game (#208).
 
 - **The rules do the counting** (`core/game/telemetry.js`), so a battle that is carried on or played again gives the same numbers. Counting only reads: the test plays one battle with and without it and compares them.
-- **It stays on the device.** The last 50 battles of a minute or more are kept in the browser, and `stats.html` shows and exports them. Nothing is sent, and no name is kept. Proposed
+- **It comes in by itself** (decided, 2026-12-26: nobody should have to export and upload while the team is testing). The game's website sends each record to the online-play server (`core/game/upload.js`, `server/stats.js`). Every hour GitHub collects them onto the branch `match-data` and writes the issue "Match report". No key is in the repo.
+- **In the browser** the last 50 battles of a minute or more are kept, and `stats.html` shows and exports them. No name is kept. Proposed
+- **Before people outside the team play,** ask them first, and check what can be sent to the server by others.
 - **Reports on many files** come from `node tools/telemetry.mjs`, which also plays saved battles of the same version again to get their numbers.
 - **"Built"** is every unit and building that was paid for or trained, the free truck of a supply centre included.
-- **Not yet:** sending records in by itself, which needs a server and the player's yes, and these numbers in the nightly balance report (#114).
+- **Not yet:** these numbers in the nightly balance report (#114).

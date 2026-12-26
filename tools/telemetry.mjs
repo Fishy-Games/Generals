@@ -12,6 +12,10 @@ import { step } from '../core/game/match.js';
 import { retune } from '../core/game/rules.js';
 import * as replay from '../core/game/replay.js';
 import * as T from '../core/game/telemetry.js';
+import { send, BOX } from '../core/game/upload.js';
+import { makeBox, LIMITS } from '../server/stats.js';
+import { markdown, clean, store as filed, post } from './match-report.mjs';
+import os from 'node:os';
 
 // plays a saved battle without drawing it, and gives its record
 export async function fromReplay(blob) {
@@ -156,6 +160,50 @@ export async function test() {
   ok(R.economy.some(e => e.minute === 10 && e.earned > 0), 'no economy table');
   ok(T.csv([{ a: '=1+1', b: 'x,"y"', c: -5 }]) === 'a,b,c\n\'=1+1,"x,""y""",-5\n', 'the table file is not safe or not right');
   ok(!T.read('[{"battle":"other"}]').length, 'another file was taken as a record');
+  // sent by itself: once, again when it has gone on, and again after a failure
+  {
+    const box = {},
+      store = { getItem: k => box[k] ?? null, setItem: (k, v) => (box[k] = v) },
+      inbox = makeBox(),
+      posted = [];
+    let down = true;
+    const fetcher = async (url, o) => {
+      if (down) throw new Error('no line');
+      posted.push(url);
+      const status = inbox.put(o.body, 'me');
+      return { status, ok: status < 300 };
+    };
+    T.keep(store, r);
+    await send(store, fetcher);
+    down = false;
+    await send(store, fetcher);
+    await send(store, fetcher);
+    ok(posted.length === 1 && posted[0] === BOX && BOX.startsWith('https://'), `sent ${posted.length} times to ${posted[0]}`);
+    T.keep(store, { ...r, seconds: r.seconds + 10 });
+    await send(store, fetcher);
+    ok(posted.length === 2 && JSON.parse(inbox.all()).length === 1, 'a longer battle should take its own place');
+    ok(inbox.put('nonsense', 'x') === 400 && inbox.put('{"battle":"other"}', 'x') === 400, 'the box took nonsense');
+    ok(inbox.put('x'.repeat(LIMITS.body + 1), 'x') === 413, 'the box took something too big');
+    let status;
+    for (let i = 0; i <= LIMITS.puts; i++) status = inbox.put(JSON.stringify(r), 'flood');
+    ok(status === 429, 'one visitor can fill the box');
+  }
+  // collected and written up
+  {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'battles-'));
+    ok(filed([r, r, { battle: 'other' }], folder) === 1 && filed([r], folder) === 0, 'the same battle was stored twice');
+    ok(JSON.stringify(clean(r)) === JSON.stringify(r), 'cleaning a real record changes it');
+    const typed = clean({ a: '<a href="//x.y">@me</a>' + 'z'.repeat(500), 'no key!': 1 });
+    ok(!/[<@"/]/.test(typed.a) && typed.a.length === 80 && Object.keys(typed).length === 1, 'a stranger can type onto the branch');
+    fs.rmSync(folder, { recursive: true });
+    const nasty = { ...r, seed: 'n', level: '@someone #1 [x](y) <b> | `', sides: r.sides.map(S => ({ ...S, person: true, orders: { '__proto__': 1, '@all': 2 } })) },
+      text = markdown([r, JSON.parse(JSON.stringify(nasty))]);
+    ok(/Units and buildings/.test(text) && !/@|<b>|\[x\]|#1/.test(text), 'words from a record reach the issue as they are');
+    ok(({}).battles === undefined, 'a record changed every object');
+    const said = [];
+    post('report.md', (...a) => (said.push(a.join(' ')), a[0] === 'api' ? '[{"number":7,"title":"Match report"}]' : ''));
+    ok(said[1] === 'issue edit 7 --body-file report.md', `posted with: ${said[1]}`);
+  }
   return er;
 }
 

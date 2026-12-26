@@ -7,9 +7,18 @@ If two marks differ, the battle stops and nobody wins.
 
 - `room.js`: the rules of a room. It has no network and no timers, so it can be tested.
 - `index.js`: the network part.
+- `stats.js`: holds the battle records that pages send, until GitHub collects them.
 - The page's side is `core/game/online.js`. The page never loads anything from this folder.
 
 Nothing is stored on disk. There are no names and no accounts. The log has no addresses, codes or keys.
+
+## Battle records
+
+The game's website sends a record of each battle to `POST /stats`, without a name. `GET /stats` gives them all out.
+Every hour GitHub collects them (`.github/workflows/match-report.yml`), keeps them on the branch `match-data` and
+writes the issue "Match report". The server holds them in memory only, so those that came in since the last
+collection are lost when it is put on again. Anybody who reads this page could send a made-up record: that is
+accepted while only the team plays. **Deploy it once, as below, to switch this on.**
 
 ## Run it at home
 

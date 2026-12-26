@@ -819,6 +819,15 @@ async function real(ok) {
     const health = await (await fetch(`http://localhost:${port}/health`)).json();
     ok(health.rooms === 1 && health.people === 2 && Object.keys(health).length === 2, `health: ${JSON.stringify(health)}`);
     ok((await fetch(`http://localhost:${port}/`)).status === 404, 'there is a page at /');
+    // the box for battle records: stats.js
+    const stats = `http://localhost:${port}/stats`,
+      record = JSON.stringify({ battle: 'generals-stats', format: 1, seed: 'real', sides: [{}, {}] }),
+      post = origin => fetch(stats, { method: 'POST', headers: { origin, 'content-type': 'text/plain' }, body: record });
+    const taken = await post('http://localhost:8080');
+    ok(taken.status === 204 && taken.headers.get('access-control-allow-origin') === 'http://localhost:8080', `a record: ${taken.status}`);
+    ok((await post('https://example.com')).status === 403, 'a record from another website was taken');
+    const held = await (await fetch(stats)).json();
+    ok(held.length === 1 && held[0].seed === 'real', `the box holds: ${JSON.stringify(held).slice(0, 200)}`);
     a.line.start();
     let last = performance.now();
     pictures = setInterval(() => {

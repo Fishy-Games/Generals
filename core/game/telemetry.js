@@ -1,7 +1,8 @@
 // The match record: what happened in a battle, in numbers, kept so that the game can be studied and balanced (#208).
 // The rules count as the battle goes. Counting only reads the battle and changes nothing in it, so a battle that is
 // played again gives the same record. Nothing here draws or sends anything, and no name or other personal detail is
-// kept. main.js keeps the record in the browser, wiki/stats.js shows it and tools/telemetry.mjs reports on many
+// kept. main.js keeps the record in the browser, upload.js sends it on, wiki/stats.js shows it and
+// tools/telemetry.mjs reports on many
 import { spec, TYPES, DT } from './rules.js';
 
 export const PLACE = 'generals-stats';
@@ -195,7 +196,8 @@ export function report(records, { tested = false } = {}) {
   const list = [...once.values()],
     decided = list.filter(r => r.winner === 0 || r.winner === 1),
     wins = [0, 1].map(s => decided.filter(r => r.winner === s).length);
-  const levels = {};
+  // no prototype: the names come from files that anybody can write
+  const levels = Object.create(null);
   for (const r of list) {
     const key = r.mode === 'friends' ? 'between people' : String(r.challenge || r.level),
       L = (levels[key] ||= { against: key, battles: 0, usa: 0, russia: 0, unfinished: 0, people: 0, seconds: [] });
@@ -252,7 +254,7 @@ export function report(records, { tested = false } = {}) {
         for (const k of ['earned', 'pumped', 'money', 'army', 'units', 'sites']) (M[k] ||= []).push(num(n[k]));
       }
   // orders given by people, for each minute they played
-  const orders = {};
+  const orders = Object.create(null);
   let played = 0;
   for (const r of list)
     for (const S of r.sides) {

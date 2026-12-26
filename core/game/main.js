@@ -65,6 +65,7 @@ import { CHALLENGES, take, progress } from './challenges.js';
 import { makeChallenges, ending } from './challenge-view.js';
 import { makeSaves } from './save.js';
 import { summary, keep as keepData, SHORT } from './telemetry.js';
+import { send as sendRecords, SITE as HOMESITE } from './upload.js';
 import { makeSound, showCredits } from './sound.js';
 const $ = i => document.getElementById(i),
   all = (q, o = document) => [...o.querySelectorAll(q)],
@@ -458,6 +459,11 @@ function startAs(id) {
 let seeds = 0,
   haste = 1,
   asleep = false;
+// kept records go to the team's box by themselves, from the game's website only: upload.js
+const sendData = () => {
+  if (location.hostname === HOMESITE) sendRecords(localStorage).catch(e => console.warn('Battle data not sent', e));
+};
+sendData(); // whatever could not be sent last time
 // the numbers of the battle are kept in this browser for the "Battle data" page: telemetry.js. Not those of a replay
 function logBattle() {
   if (!tape || shown || !match?.about || match.tick * DT < SHORT) return;
@@ -474,6 +480,7 @@ function logBattle() {
         when: new Date().toISOString(),
       }),
     );
+    sendData();
   } catch (e) {
     console.warn('Battle data not kept', e); // it must never stop the game
   }
