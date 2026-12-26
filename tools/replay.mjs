@@ -180,6 +180,23 @@ export async function test() {
   ])
     await no(what, change === null ? 'null' : change, bad);
 
+  // no order may hold a huge number: the rules would work on it for ever
+  const huge = o => ({ orders: [[1, o]] }),
+    build = { kind: 'build', type: 'barracks', x: -540.7, z: 658.18, turn: 0, ids: [] };
+  for (const [what, o] of [
+    ['a huge turn', { ...build, turn: 1e300 }],
+    ['a place far outside the world', { ...build, x: -100001 }],
+    ['a huge number in a list', { kind: 'patrol', ids: [1], a: [1, 2e5], b: [1, 2] }],
+    ['a huge number in a list of lists', { kind: 'stop', path: [[1, 1e9]] }],
+    ['a huge id', { kind: 'stop', ids: [1e9] }],
+    ['a huge building number', { kind: 'sell', from: 1e9 }],
+  ])
+    await no(what, huge(o), bad);
+  await no('an endless number', JSON.stringify({ ...saved, ...huge(build) }).replace('658.18', '1e999'), bad);
+  for (const v of [NaN, Infinity, -Infinity])
+    ok(!replay.isOrder({ kind: 'move', ids: [1], x: v, z: 0 }), `an order may hold ${v}`);
+  ok(replay.isOrder({ ...build, x: -1e5, turn: 1e5 }), 'an order with large numbers that still end is refused');
+
   // whatever the game sends, the file takes back
   const all = riverMatch({ seed: 'all' }),
     kept = record(all, { seed: 'all', side: 0, level: 'hard' });
@@ -321,6 +338,7 @@ async function between(ok, no, bad) {
   ])
     await no(what, { ...file, orders }, bad);
   await no('a side in the orders of a battle against the computer', { orders: [[1, 0, { kind: 'stop' }]] }, bad);
+  await no('a level in a battle between people', { ...file, level: 'hard' }, bad);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

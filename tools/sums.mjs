@@ -7,6 +7,10 @@ import { seeded } from '../core/map/river/land.js';
 
 // what a rule file may take from Math: all of these are exact. Everything else there may differ between browsers
 const SAFE = 'abs|min|max|floor|ceil|round|trunc|sign|sqrt|imul|fround|PI|SQRT1_2|SQRT2|LN2';
+// the lines that hold something else that may differ: Math, powers, the clock, chance, and words or order by the
+// language of the browser. toLocaleString is let through only with 'en', which the game uses in words for the player
+const OPEN =
+  /.*(\bMath\b|\*\*|\bDate\b|\bperformance\b|\bcrypto\b|\bIntl\b|\blocaleCompare\b|\btoLocale\w*\b(?!\(\s*'en'\s*\))).*/g;
 // what is wrong in one file's words, line by line
 export function unsafe(text) {
   const left = text
@@ -21,9 +25,7 @@ export function unsafe(text) {
         : all,
     )
     .replace(new RegExp(`\\bMath\\.(${SAFE})\\b`, 'g'), '');
-  return [
-    ...left.matchAll(/.*(\bMath\b|\*\*|\bDate\s*[.(]|\bnew\s+Date\b).*/g),
-  ].map(([line]) => line.trim().slice(0, 100));
+  return [...left.matchAll(OPEN)].map(([line]) => line.trim().slice(0, 100));
 }
 
 // every answer of one function for many inputs, to the last figure, as one short word
@@ -54,6 +56,8 @@ const OWN = {
   pow16: [x => x ** 1.6, '8506ddfb', [0, 2]],
 };
 
+const say = v => (Object.is(v, -0) ? '-0' : String(v));
+
 export async function test() {
   const er = [],
     ok = (c, what) => c || er.push('sums: ' + what),
@@ -78,10 +82,36 @@ export async function test() {
     'Date.now()',
     'new Date',
     'Math.pow(x, 2)',
+    'performance.now()',
+    'const { now } = performance;',
+    'const { now } = Date;',
+    "Date['now']()",
+    'a.localeCompare(b)',
+    "new Intl.NumberFormat('de')",
+    'n.toLocaleString()',
+    "n.toLocaleString('de')",
+    'd.toLocaleTimeString()',
+    'crypto.getRandomValues(a)',
   ])
     ok(unsafe(bad).length, `the guard lets through: ${bad}`);
-  for (const good of ['const { PI, min, max: most } = Math;', 'Math.sqrt(2) * Math.floor(x)', '// Math.sin differs'])
+  for (const good of [
+    'const { PI, min, max: most } = Math;',
+    'Math.sqrt(2) * Math.floor(x)',
+    '// Math.sin differs',
+    "cost.toLocaleString('en')",
+  ])
     ok(!unsafe(good).length, `the guard stops: ${good}`);
+
+  // noughts keep their sign, and a huge angle still gives an answer at once
+  for (const nought of [0, -0])
+    for (const other of [0, -0, 1, -1])
+      for (const [y, x] of [
+        [nought, other],
+        [other, nought],
+      ])
+        ok(Object.is(exact.atan2(y, x), Math.atan2(y, x)), `atan2 is not the built-in one for ${[y, x].map(say)}`);
+  for (const a of [1e300, -1e300, 123456789])
+    for (const f of [exact.sin, exact.cos]) ok(Math.abs(f(a)) <= 1, `${f.name} of ${a} is ${f(a)}`);
 
   for (const [name, [builtIn, mark, ...ranges]] of Object.entries(OWN)) {
     const got = answers([exact[name], builtIn], ...ranges);
