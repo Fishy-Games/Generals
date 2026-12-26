@@ -2,7 +2,27 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to the Ka-226T.
 
-**Status:** waiting for the project owner's approval. In the viewer the rotors turn and you can look round from the pilot's seat. A squad climbs in and out. It doesn't fly yet.
+**Status:** waiting for the project owner's approval. In the battle it flies a squad. In the viewer the rotors turn and you can look round from the pilot's seat. A squad climbs in and out.
+
+## In the battle now
+
+The heliport makes it, and it carries soldiers. The numbers are in `core/game/data.js`.
+
+| Rule | Value | State |
+|---|---|---|
+| Price and time | $400 and 400 oil, 20 seconds. A transport costs $600 and 600 oil | Proposed |
+| Health, speed, height | 250, 40 m/s, 30 m. A transport has 500, 33 m/s, 34 m | Proposed |
+| Seats | 6: one rifle squad, or two engineer squads or other teams of 3 | Decided |
+| Getting in and out | It lands, the squad gets on in 5 seconds and off in 3, both sides at once. Two squads go one after the other | Proposed |
+| Ground it lands on | Flat and open for 7 m each way. It looks up to 60 m around the place | Proposed |
+| Soldiers aboard | They sit in the cabin | Proposed |
+| Shot down in the air | Everyone aboard is lost | Proposed |
+| Destroyed on the ground | The soldiers climb off badly hurt, as from a carrier | Proposed |
+| Weapons | None | Proposed |
+| Radar | The enemy's small map, his radar vehicles and his computer player have it 5 seconds after first picking it up | Decided |
+| Seen by eye | Units with a clear line to it, and with it in range, shoot at it straight away | Decided |
+| Air defence on radar only | With a clear line and in missile range it fires at once, though the helicopter is not yet shown | Proposed |
+| Out of sight again | Once the enemy has lost it, the next time takes 5 seconds again | Proposed |
 
 ## Unit
 
@@ -21,7 +41,7 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Weapons | None | Proposed |
 | Speed | 40, the same as the Little Bird. The real one is slower, but both sides have to be equal | Proposed |
 | Health | 250, the same as the Little Bird. The Mi-8 has 500 | Proposed |
-| Price | $700, the same as the Little Bird | Proposed |
+| Price | $400 and 400 oil, the same as the Little Bird | Proposed |
 | First-person view | From the left-hand pilot's seat (works in the viewer) | Proposed |
 | Mouse | Looks round; the helicopter keeps its heading (works in the viewer) | Proposed |
 | W and S | Fly forward and back | Proposed |
@@ -35,7 +55,7 @@ It carries no ammunition, so it never has to land to rearm.
 
 ## Getting in and out
 
-The owner asked for the animations, for loading as fast as the Little Bird, and suggested both doors. The rest is Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle it waits for flying ([#58](https://github.com/Fishy-Games/Generals/issues/58)).
+The owner asked for the animations, for loading as fast as the Little Bird, and suggested both doors. The rest is Proposed. It works in the unit viewer: choose "Soldiers get in". In the battle the squad walks and climbs a shorter way, without these movements yet.
 
 | What | How |
 |---|---|
@@ -61,6 +81,6 @@ Show the rotors slower than their real speed, or they flicker on a screen. The v
 
 ## Still to do
 
-- Soldiers riding along in the battle
+- These climbing movements in the battle
 - Front wheels that swing round when it turns on the ground
 - Blades that lift and flex as the rotor speeds up

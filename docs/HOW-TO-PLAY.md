@@ -31,7 +31,7 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Send a supply truck with the army | Right click one of your units with the truck, or V | **Follow**, then tap a unit |
 | Give a rifle squad rockets, once unlocked | Click the squad, then the rocket card | Tap the squad, then the rocket card |
 | Get a pinned squad out. It runs home | T, or **Retreat** | **Retreat** |
-| Soldiers into a carrier, and out | Right click it, U | **Load**, **Unload** |
+| Soldiers into a carrier or helicopter, and out | Right click it, U | **Load**, **Unload** |
 | Fly a plane | Click the airfield, then the plane, then give an order. J calls it back | Tap the airfield, then the plane. **Return** |
 | Whole army, hold, stop | Space, H, X | **Army**, **Hold**, **Stop** |
 | Camera | W A S D, wheel, right-drag | One finger, pinch, turn two fingers |
@@ -40,9 +40,11 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 
 Ammunition runs out. Soldiers get more at a barracks, vehicles at a supply point, your supply centre or a repair bay, and both beside a supply truck with a load. A truck can follow your army: it hands out ammunition and slowly repairs vehicles until its load is used up. That load then earns you nothing. Helicopters land at the heliport by themselves once everything is fired. The side a hit comes from counts: a tank is strong at the front and weak at the back and roof.
 
+The heliport also makes **transport helicopters**, which fly one squad, and the small **Little Bird** and **Ka-226T**: faster, cheaper, fragile, and slow to show on radar. The enemy's small map has one only 5 seconds after he first picks it up, so set your squad down and get away. Units that can see it shoot at it at once.
+
 You see the enemy only where one of your units can. Each kind of unit is good against some and weak against others: select one to read which. All strengths and speeds are first guesses, in `core/game/data.js`.
 
-**In the battle now:** 17 kinds of unit for each side, with planes, transport helicopters, scout buggies, carriers that take soldiers, medics and snipers, 15 buildings with bunkers and watch towers, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** ambulances and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
+**In the battle now:** 18 kinds of unit for each side, with planes, transport and insertion helicopters, scout buggies, carriers that take soldiers, medics and snipers, 15 buildings with bunkers and watch towers, armour upgrades, supplies, oil wells and a computer player. **Built, but not in the battle yet:** ambulances and the other buildings. Also still to come: sound, first-person control and playing against another person. [How the game should work](https://fishy-games.github.io/Generals/wiki.html) is in the wiki, with what is planned marked as planned.
 
 ## Soldiers ride, planes fly
 

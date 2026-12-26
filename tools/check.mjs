@@ -213,6 +213,7 @@ TESTS.battle=async()=>{const er=[],ok=(c,m)=>c||er.push(m),{riverMatch,forces}=a
   er.push(...(await import('./attacks.mjs')).test()); // when the computer player attacks
   er.push(...(await import('./buggy.mjs')).test()); // the two scout buggies
   er.push(...(await import('./lift.mjs')).test()); // the transport helicopters
+  er.push(...(await import('./light.mjs')).test()); // the fast insertion helicopters, and their radar delay
   er.push(...(await import('./walls.mjs')).test()); // walls, gates, sandbags and tank traps
   console.log(`${er.length?'FAIL':'ok  '} battle: a base built and paid for, an army sent to ${trips} villages`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // whole battles between two computer players, one for each seed. The harder one has to be better, and the same seed twice has to give the same battle

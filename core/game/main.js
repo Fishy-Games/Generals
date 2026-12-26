@@ -35,7 +35,7 @@ import { SHAPES } from './formation.js';
 import { QUEUES } from './queue.js';
 import { says } from './aid.js';
 import { riverMatch, forces } from './river.js';
-import { step, order, alive, visible, men, spawn } from './match.js';
+import { step, order, alive, visible, shows, men, spawn } from './match.js';
 import { stance } from './sniper.js';
 import { makeEnemy } from './enemy.js';
 import { foeFacts } from './foe.js';
@@ -895,7 +895,7 @@ function cards() {
   } else adding = false;
   if (hurt) act('Repair', 'Send the damaged vehicles to a repair bay', 'mend');
   if (sick) act('Heal', 'Send the hurt soldiers to the field hospital', 'treat');
-  if (can.load) act('Load', 'Get into the nearest carrier or transport helicopter', 'load');
+  if (can.load) act('Load', 'Get into the nearest carrier or helicopter', 'load');
   if (can.unload) act('Unload', 'Let the soldiers out', 'unload');
   if (can.home) act('Return', 'Fly home and land', 'home');
   if (one) {
@@ -1327,7 +1327,7 @@ function news(e) {
       (x, z) =>
         Math.abs((x - u.x) * c - (z - u.z) * q) < l / 2 + 3 && Math.abs((x - u.x) * q + (z - u.z) * c) < w / 2 + 3,
     );
-    if (own || visible(match, u, side)) fx.dust(u.x, u.z, 22, l * 0.16);
+    if (own || shows(match, u, side)) fx.dust(u.x, u.z, 22, l * 0.16);
   } else if (e.kind === 'built' && own && !u.piece) {
     tell(`${spec(u).name[side]} ready`);
     cardKey = '';
@@ -1359,7 +1359,7 @@ function news(e) {
     tell(`Airfield: ${GROWN[u.size].toLowerCase()}`);
     cardKey = '';
   } else if (e.kind === 'took-off' || e.kind === 'landed') {
-    if (own || visible(match, u, side)) {
+    if (own || shows(match, u, side)) {
       fx.dust(u.x, u.z, LOW ? 6 : 14, 1.5);
     }
   } else if (e.kind === 'crash') {

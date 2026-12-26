@@ -13,7 +13,8 @@ const { hypot, min, max, abs } = Math;
 export const DOOR = 3; // seconds to open or shut
 export const EACH = 1,
   WALK = 2.8; // a soldier sets off every second, and takes this long from the ground to his seat
-export const passing = (u, v) => spec(v).enter ?? spec(u).men * EACH + WALK;
+export const passing = (u, v, out) => (out && spec(v).leave) || (spec(v).enter ?? spec(u).men * EACH + WALK);
+export const doorTime = v => spec(v).doorTime ?? (spec(v).house ? 1 : DOOR); // seconds
 export const OUT = 6.6; // metres behind the middle of the vehicle where a squad lines up
 const FULL = u => spec(u).men; // a squad needs its full number of seats, also after losses
 export const riders = (m, v) => (v.riders || []).map(i => m.byId.get(i)).filter(alive);
@@ -164,7 +165,7 @@ export function doors(m, v) {
     return true;
   }
   const was = v.door;
-  const slow = spec(v).house ? 1 : DOOR;
+  const slow = doorTime(v);
   v.door = want ? min(1, v.door + DT / slow) : max(0, v.door - DT / slow);
   if (v.door > 0.999) v.door = 1;
   if (!want) return was > 0;
@@ -195,7 +196,7 @@ export function doors(m, v) {
   const b = u.boarding;
   b.t += DT;
   [u.x, u.z] = foot(m, v);
-  if (b.t < passing(u, v) - 1e-6) return true;
+  if (b.t < passing(u, v, b.out) - 1e-6) return true;
   u.boarding = null;
   v.passing = 0;
   if (b.out) {

@@ -2,7 +2,7 @@
 import { sign, cross, place as spotSign } from '../map/signs.js';
 import { SIZE, ROADS, PLOTS, RIVER, along, ahead, riverAt, pool } from '../map/river/land.js';
 import { TYPES, SPECS, REACH, spec } from './rules.js';
-import { alive, visible, men } from './match.js';
+import { alive, visible, mapped, shows, men } from './match.js';
 import { where } from './queue.js';
 import { hidden, unnoticed } from './sniper.js';
 import { at as onMap, done, hubs } from './base.js';
@@ -109,7 +109,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     }
     const list = [];
     for (const u of [...match.units, ...match.walls]) {
-      if (!alive(u) || u.in || !visible(match, u, side)) continue;
+      if (!alive(u) || u.in || !shows(match, u, side)) continue;
       const T = spec(u),
         l = army.look(u);
       if (l.X === undefined) continue;
@@ -566,7 +566,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     function on(u) {
       return match.byId.get(u.order.target);
     }
-    if (!t || !visible(match, t, side) || !alive(t) || t.side === side) return;
+    if (!t || !shows(match, t, side) || !alive(t) || t.side === side) return;
     const can = us.filter(u => range(u, t)),
       far = can.filter(u => away(u, t) > range(u, t));
     if (!can.length) return;
@@ -876,7 +876,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       mg.stroke();
     }
     for (const u of match.units) {
-      if (!alive(u) || u.in || u.field || !visible(match, u, side)) continue;
+      if (!alive(u) || u.in || u.field || !mapped(match, u, side)) continue;
       const x = on(u.x),
         z = on(u.z),
         s = u.type === 'centre' ? 6 : spec(u).house ? 3.8 : 3.2;

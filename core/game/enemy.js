@@ -1,6 +1,6 @@
 // The computer player. It sees only what its own units see, pays for everything, and gives the same kinds of orders as a person.
 import { TYPES, SPECS, spec, LEVELS, UPGRADES, MOST, REACH } from './rules.js';
-import { order, alive, visible, best } from './match.js';
+import { order, alive, mapped, best } from './match.js';
 import { fits, at, done, count, lacks, hubs } from './base.js';
 import { has, full } from './ammo.js';
 import { locked, fittable } from './kit.js';
@@ -78,7 +78,8 @@ export function makeEnemy(m, side, level = 'normal') {
     if (m.over || m.tick % 5) return;
     const mine = m.units.filter(u => u.side === side && alive(u)),
       army = mine.filter(u => spec(u).move && spec(u).weapons.length && !spec(u).plane && !spec(u).buggy && !u.in),
-      seen = m.units.filter(u => u.side !== side && alive(u) && visible(m, u, side)),
+      // what it knows of. One that is slow to show on radar fools it as long as it fools a player
+      seen = m.units.filter(u => u.side !== side && alive(u) && mapped(m, u, side)),
       foes = seen.filter(u => spec(u).weapons.length);
     flown ||= foes.some(f => spec(f).move === 'air');
     if (m.tick % 20 === 0) {
@@ -195,7 +196,7 @@ export function makeEnemy(m, side, level = 'normal') {
     // whoever is shot at from further away than it can shoot back moves up, because units never do that by themselves
     for (const u of soldiers) {
       const by = m.t - u.hurt < 3 && !u.target && ['idle', 'hold'].includes(u.order.kind) && m.byId.get(u.by);
-      if (by && alive(by) && visible(m, by, side) && best(u, by) && !holds(u, by) && far(u, by) < 500) send([u], by);
+      if (by && alive(by) && mapped(m, by, side) && best(u, by) && !holds(u, by) && far(u, by) < 500) send([u], by);
     }
     // someone is at the gates: everyone at home turns out
     if (near.length && m.t > guard) {

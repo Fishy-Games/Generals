@@ -384,6 +384,8 @@ function unitPage(id) {
       'shown',
       'seats',
       'enter',
+      'leave',
+      'radarDelay',
       'cover',
       'further',
       'mend',
