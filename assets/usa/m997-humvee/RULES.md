@@ -89,6 +89,15 @@ It burns and stays as a wreck. The camera returns to the command view. **Propose
 
 The step lies on the floor inside when the doors are shut.
 
+## Damaged and destroyed
+
+Two more versions, made in `wreck.js`. The viewer shows them from the menu that starts with "As new". In the battle it looks damaged below half its health and leaves the destroyed one behind.
+
+| Rule | Value | State |
+|---|---|---|
+| Damaged | It still drives and heals. The right front wing is torn and the bonnet has sprung up, there is a hole low in the right side, and bullet holes | Proposed |
+| Destroyed | Burnt out where it stood. The body is thin aluminium sheet, so it has melted away in patches and the frame shows. The doors are open and the tyres have burnt off | Proposed |
+
 ## Still to do
 
 - Healing in battle (issue #50)
