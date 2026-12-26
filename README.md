@@ -27,12 +27,12 @@ Every unit is built to be seen from high above and from its own seat. [Try it in
 
 ## What you do
 
-- **Build a base.** Ten kinds of building, from the command centre to an airfield with room for giants.
+- **Build a base.** Sixteen kinds of building, from the command centre to an airfield with room for giants.
 - **Fight for the map.** Supplies pay for everything, and oil keeps tanks and aircraft coming. Supplies never run out, but more places bring them in faster.
 - **Get the range right.** Shells and missiles really fly. Fire from too far away and they fall short.
 - **Hit the weak side.** A tank is strong at the front and weak at the back and roof.
 - **Keep them supplied.** Ammunition runs out. Take a supply truck along, or go home to rearm.
-- **Beat the computer,** on Easy, Normal or Hard.
+- **Beat the computer,** on Easy, Normal or Hard, or take on one of three challenges. Close the page and continue later.
 
 ## Pictures
 
