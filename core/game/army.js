@@ -79,7 +79,7 @@ export const KINDS = [
   'tower',
 ];
 // kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js
-export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'wire', 'traps']);
+export const ELSEWHERE = new Set(['wall', 'gate', 'sandbags', 'wire', 'trench', 'traps']);
 export const MOST = {
   tank: [14000, 3600],
   carrier: [12000, 3200],
