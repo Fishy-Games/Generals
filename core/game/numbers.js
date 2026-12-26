@@ -99,7 +99,6 @@ export const GAME = {
   'quick/time': ['Quick battle, building and training time', '×', 0.05, 1, 0.05],
   'quick/house': ['Quick battle, hitpoints of buildings', '×', 0.05, 1, 0.05],
   'quick/attack': ['Quick battle, computer player waits between attacks', '×', 0.05, 1, 0.05],
-  'quick/limit': ['Quick battle, ends at the latest after', 's', 60, 3600, 30],
   'money/start': ['Supplies at the start', '$', 0, 1e6, 500],
   'money/oil': ['Oil at the start', 'oil', 0, 1e6, 100],
   'money/truck': ['One truck load', '$', 1, 1e4, 25],

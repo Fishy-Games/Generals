@@ -237,6 +237,8 @@ TESTS.website=async()=>{const er=[],out=fs.readFileSync('_config.yml','utf8').sp
 TESTS.layout=async()=>{const list=await(await import('./tidy.mjs')).untidy();console.log(`${list.length?'FAIL':'ok  '} code layout`);list.forEach(f=>console.log(`     - ${f} is not tidy (npm run tidy)`));bad+=list.length};
 // a saved battle plays back exactly the same
 TESTS.replay=async()=>{const er=await(await import('./replay.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} replay: a saved battle plays back the same`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// a battle that is kept, opened again and played on ends up as one that was never interrupted
+TESTS.save=async()=>{const er=await(await import('./save.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} save: a battle goes on exactly where it was left`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the nightly balance report: its sums, its words and its posting. No whole battle is played here
 TESTS.balance=async()=>{const er=await(await import('./balance.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} balance report: the limit, the battles, the warnings and the posting`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the test fights of the tuning panel: everything that fights and moves, against a tank of each side
@@ -273,7 +275,7 @@ TESTS['ambulance-m997']=async()=>{const er=[],ok=(c,m)=>c||er.push(m),load=UNITS
 TESTS.veterans=async()=>{const er=(await import('./veterans.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} veterans`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // "Report a bug" in the pause menu: the address it opens, and the errors it keeps
 TESTS.report=async()=>{const er=(await import('./report.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} report a bug`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
-// Quick battle: one whole battle on quick, and the normal numbers come back
+// Quick battle: its own numbers, the normal ones come back, and no battle ends because of the time
 TESTS.quick=async()=>{const er=(await import('./quick.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} quick battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // who can be fired at, how units get a clear line, and that selling takes time
 TESTS.queue=async()=>{const er=(await import('./queue.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} orders that wait, patrol routes and formations`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
@@ -284,6 +286,8 @@ TESTS.airfieldCrew=async()=>{const er=await(await import('./crew-airfield.mjs'))
 TESTS.mechanics=async()=>{const er=await(await import('./mechanics.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} mechanics of the repair bays: out in time, home in time, and the match does not notice`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.paint=async()=>{const er=await(await import('./paint.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} paint: units that share a shader are painted by the same text, each with its own dust and shade`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.history=async()=>{const er=(await import('./history.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} history`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// every gun and engine has a recording, an enemy who isn't seen isn't heard, and the rules know nothing of it
+TESTS.noises=async()=>{const er=await(await import('./noises.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} noises: the sound of the battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the battle's rules give the same sums in every browser: none of the open functions, and our own have not changed
 TESTS.sums=async()=>{const er=await(await import('./sums.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} sums: the same in every browser`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // online play between people: the server's rooms, the page's line and the real server. It needs: npm ci --prefix server

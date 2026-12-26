@@ -72,6 +72,14 @@ Two hinges, one on the other. Both start straight ahead and level.
 
 The fine detail comes from grey pictures in `assets/surfaces/`, made with an AI image tool and recorded in `surfaces.json`. The armour paint and the earth were made for this building.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Kornet missiles | A real rocket launch. Its page doesn't say which |
+
 ## Still to do
 
 - A gunner with his hands on the sight

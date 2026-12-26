@@ -100,6 +100,18 @@ Left and right parts end in `_left` and `_right`.
 
 The exported `.json` lists every hinge with its axis, its limits in degrees, and how far it turns for each control.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Long-range missiles | A real rocket launch from an American HIMARS |
+| Short-range missiles | A real rocket launch from an American HIMARS |
+| 30 mm gun | The 30 mm gun of an American A-10. It fires faster than the real one |
+| Engine | A Su-35S, whose engine is the forerunner of this one |
+| Taking off | A Su-35S taking off |
+
 ## Still to do
 
 - Flight, take-off and landing

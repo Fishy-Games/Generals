@@ -86,6 +86,15 @@ The load is lost with it. Nobody can pick it up (Proposed). Shared rules apply t
 - **Hold:** the clear bed is 6.03 m long, 2.42 m wide and 1.6 m high under the bows. The floor is 1.5 m above the ground.
 - **Windows:** `glazing` is hidden in first person.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Standing | A real diesel van, of another make |
+| Driving | An idling engine played faster. Not a KamAZ |
+
 ## Still to do
 
 - Wheels and springs that move over bumps
