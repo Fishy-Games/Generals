@@ -2,10 +2,10 @@
 // side sees the target now. It drives on until it has a clear line, then stops and fires. One that has a clear line from the
 // start stays where it is, even when the target is too far away, and so does one that was on hold. Planes find their
 // own way: planes.js. Only numbers, no drawing
+import { hypot } from '../exact.js';
 import { spec } from './rules.js';
 import { spotted, visible, sightline } from './match.js';
 import { reach, away } from './ballistics.js';
-const { hypot } = Math;
 const TRIES = 5; // times it looks for a way without getting any further. Then it gives up
 
 // it can fire from here, now

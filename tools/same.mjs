@@ -18,13 +18,14 @@ const ENGINES = ['node', 'chromium', 'firefox', 'webkit'],
 // The battle itself. It runs here in Node, and is sent as it stands into each browser: it may use nothing from outside
 async function fight({ base, seconds }) {
   const get = file => import(new URL(file, base).href);
-  const [{ riverMatch }, { makeEnemy }, M, { mark }, { spec }, land, dress] = await Promise.all(
+  const [{ riverMatch }, { makeEnemy }, M, { mark }, { spec }, { done }, land, dress] = await Promise.all(
     [
       'core/game/river.js',
       'core/game/enemy.js',
       'core/game/match.js',
       'core/game/replay.js',
       'core/game/rules.js',
+      'core/game/base.js',
       'core/map/river/land.js',
       'core/map/river/dress.js',
     ].map(get),
@@ -44,7 +45,7 @@ async function fight({ base, seconds }) {
     ai = [0, 1].map(side => makeEnemy(m, side, 'hard')),
     home = [0, 1].map(side => m.units.find(u => u.side === side && u.type === 'centre')),
     marks = [],
-    seen = { units: 0, jets: 0, helicopters: 0, buggies: 0, walls: 0 };
+    seen = { units: 0, jets: 0, helicopters: 0, buggies: 0, walls: 0, waiting: 0, sold: 0 };
   // the computer player builds no walls, so both sides are told to, a little way out towards the other
   const wall = (side, type, out, across) => {
     const a = home[side],
@@ -56,13 +57,32 @@ async function fight({ base, seconds }) {
     M.order(m, side, { kind: 'wall', type, a: at(across), b: at(across + 36), ids: [] });
   };
   const WALLS = { 120: ['wall', 55, -25], 150: ['sandbags', 55, 10], 180: ['traps', 55, -60], 420: ['wall', 75, 20] };
+  // nor does it give orders that wait, or sell. So both sides do that too, once
+  const mine = side => m.units.filter(u => u.side === side && M.alive(u));
+  const queue = side => {
+    const ids = mine(side)
+        .filter(u => ['soldier', 'vehicle'].includes(spec(u).move) && u.type !== 'truck')
+        .map(u => u.id),
+      to = k => ({ x: home[side].x * k + 40, z: home[side].z * k, shape: 'wedge' });
+    M.order(m, side, { kind: 'move', ids, ...to(0.6) });
+    M.order(m, side, { kind: 'move', ids, ...to(0.3), queued: true });
+  };
+  const sell = side => {
+    const h = mine(side).findLast(
+      u => spec(u).house && !u.field && !u.piece && !['centre', 'airfield'].includes(u.type) && done(u),
+    );
+    if (h) M.order(m, side, { kind: 'sell', from: h.id });
+  };
   const t0 = performance.now();
   while (!m.over && m.t < seconds) {
     if (m.tick % 10 === 0 && WALLS[m.tick / 10]) for (const side of [0, 1]) wall(side, ...WALLS[m.tick / 10]);
+    if (m.tick === 6000) [0, 1].forEach(queue);
+    if (m.tick === 9000) [0, 1].forEach(sell);
     ai[0]();
     ai[1]();
     M.step(m);
     m.events.length = 0;
+    if (m.tick === 6001) seen.waiting = mine(0).concat(mine(1)).filter(u => u.todo.length).length;
     if (m.tick % 50) continue;
     marks.push(mark(m));
     const alive = m.units.filter(M.alive),
@@ -72,6 +92,7 @@ async function fight({ base, seconds }) {
     most('helicopters', alive.filter(u => spec(u).helicopter).length);
     most('buggies', alive.filter(u => spec(u).buggy).length);
     most('walls', m.walls.filter(w => !w.gone).length);
+    most('sold', m.units.filter(u => u.sold && spec(u).house && !u.piece).length);
   }
   marks.push(mark(m));
   return { map, marks, seen, ticks: m.tick, over: m.over, ms: performance.now() - t0 };
@@ -150,14 +171,14 @@ async function main(length) {
     );
   });
   if (!node.failed) {
-    const { units, jets, helicopters, buggies, walls } = node.seen;
+    const { units, jets, helicopters, buggies, walls, waiting, sold } = node.seen;
     console.log(
       `     in it, at most at one time: ${units} units and buildings, ${jets} jets, ${helicopters} helicopters, ` +
-        `${buggies} buggies, ${walls} wall pieces` +
+        `${buggies} buggies, ${walls} wall pieces, ${waiting} units with an order waiting, ${sold} buildings sold` +
         (node.over ? `. Side ${node.over.winner} won` : ''),
     );
     // a short battle asked for by hand has not got everything yet
-    if (seconds >= MINUTES * 60 && !(units >= 100 && jets && helicopters && buggies && walls))
+    if (seconds >= MINUTES * 60 && !(units >= 100 && jets && helicopters && buggies && walls && waiting && sold))
       fail('the battle', 'it no longer has enough in it to be a test. Change its seed or its length');
   }
   console.log(`${bad ? 'FAIL' : 'ok  '} same sums in every browser, ${Math.round((Date.now() - start) / 1000)} s`);
