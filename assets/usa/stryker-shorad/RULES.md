@@ -81,6 +81,14 @@ Built, and playable from the movement menu in the viewer.
 
 The exported `.json` lists every wheel, which ones steer, and the hinge of the hatch.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| 30 mm cannon | The 30 mm XM813 of a Stryker Dragoon, from the same family |
+
 ## Still to do
 
 - Wheels that rise and fall over bumps

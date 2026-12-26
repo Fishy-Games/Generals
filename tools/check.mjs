@@ -286,6 +286,8 @@ TESTS.airfieldCrew=async()=>{const er=await(await import('./crew-airfield.mjs'))
 TESTS.mechanics=async()=>{const er=await(await import('./mechanics.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} mechanics of the repair bays: out in time, home in time, and the match does not notice`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.paint=async()=>{const er=await(await import('./paint.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} paint: units that share a shader are painted by the same text, each with its own dust and shade`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 TESTS.history=async()=>{const er=(await import('./history.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} history`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
+// every gun and engine has a recording, an enemy who isn't seen isn't heard, and the rules know nothing of it
+TESTS.noises=async()=>{const er=await(await import('./noises.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} noises: the sound of the battle`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // the battle's rules give the same sums in every browser: none of the open functions, and our own have not changed
 TESTS.sums=async()=>{const er=await(await import('./sums.mjs')).test();console.log(`${er.length?'FAIL':'ok  '} sums: the same in every browser`);er.forEach(e=>console.log('     - '+e));bad+=er.length};
 // online play between people: the server's rooms, the page's line and the real server. It needs: npm ci --prefix server

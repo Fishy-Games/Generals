@@ -90,7 +90,7 @@ export async function test() {
         m = back.match;
       ok(m.tick === at && m.inbox.length === waits, `${what}: step ${m.tick}, ${m.inbox.length} orders wait`);
       ok(state(m, [side]) === was, `${what}: it opened as another battle`);
-      ok(m.seed === seed && m.limit > 0, `${what}: the starting number or the time limit is gone`);
+      ok(m.seed === seed && m.quick, `${what}: the starting number is gone, or that it is a Quick battle`);
       const give = tick => {
           for (const [t, o] of mine) if (t === tick && (t > at || !waits)) order(m, side, o);
         },

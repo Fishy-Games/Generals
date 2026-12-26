@@ -137,6 +137,7 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
 | `replay.js`, `save.js` | A battle as its orders: watched again, or continued after closing the page |
+| `noises.js`, `sound.js` | Which recording belongs to what, and playing it. A new weapon or vehicle needs a line in `noises.js` |
 | `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
 
 Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs`, `tools/orders.mjs`, `tools/trucks.mjs` and `tools/shots.mjs`.
