@@ -1,8 +1,8 @@
 // M997 Ambulance: the Humvee front with a tall box body for litters. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 import * as K from '../../../core/base.js';
 
@@ -30,7 +30,7 @@ export const meta={
     'Wheels and suspension do not rise and fall over bumps yet. No wheeled unit does this so far',
     'It does not heal anyone in battle yet']
 };
-const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,optic:LENS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,hole:HOLE,glass:GLASS,optic:LENS,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const {shade}=K,AMBER=shade(BRASS,1.5),BLACK=shade(DARK,.6),CREAM={...shade(K.CLEAN,.9),p:0},GREY=shade(K.CLEAN,.55),PAD={...shade(CANV,1.05),p:0};
 const {PI,cos,sin,sqrt}=Math;
 const mirror=(b,f)=>{for(const s of[1,-1]){b.push(new THREE.Matrix4().makeScale(1,1,s));f(s);b.pop()}};
@@ -319,7 +319,7 @@ function litter(){const b=new Builder();K.stretcher(b,shade(OLV,1.1),{h:0,legs:f
 function patientKit(b){const x=(BX0+BX1)/2;
   for(const s of[-1,1])b.box(SP[0],(FL+SP[1])/2,s*.335,.045,SP[1]-FL+.03,.016,.003,DARK);
   for(const z of[-.69,.69]){b.bag(x+.78,1.345,z,.30,.09,.40,shade(CREAM,1.0),3,18);}
-  b.bag(x-.30,1.335,-.69,1.05,.085,.46,shade(OLV,.75),5,22);b.box(x-.30,1.382,-.69,.07,.012,.47,.003,STRAP);
+  b.bag(x-.30,1.335,-.69,1.05,.085,.46,shade(BAG,.75),5,22);b.box(x-.30,1.382,-.69,.07,.012,.47,.003,STRAP);
   b.bag(x-.55,1.335,.69,.42,.09,.40,CAN2,7,16);}
 
 // ---------- the rear doors. Each is modelled for its own side, hinged at the outer edge
@@ -349,7 +349,7 @@ function step(){const b=new Builder(),[x,y]=SP;
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
   const pane=mk(glass(),'glazing');
   root.add(mk(chassis(),'chassis'),mk(cab(),'cab'),pane,mk(body(),'body'),mk(interior(),'box_inside'));
   const lg=litter(),mid=(BX0+BX1)/2;[[1.285,-.69],[1.285,.69],[1.775,.69]].forEach(([y,z],i)=>{const m=mk(lg,'litter_'+(i+1));m.position.set(mid,y,z);root.add(m)});
@@ -381,4 +381,4 @@ export function build(){
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(.12,1.72,-.62);muzzle.position.set(2.80,1.45,0);root.add(eye,muzzle);
   // where the medics step down, behind the rear step; the viewer turns to this end when the doors open
   const exit=new THREE.Object3D();exit.name='exit';exit.position.set(-3.6,0,0);exit.rotation.y=PI;root.add(exit);
-  return{root,eye,muzzle,running,glazing:pane,moving,exit}}
+  return{root,sheets:surfacesReady(),eye,muzzle,running,glazing:pane,moving,exit}}

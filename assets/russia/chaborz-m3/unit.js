@@ -1,8 +1,9 @@
 // Chaborz M-3 desert buggy: a tube frame, three men, a grenade launcher at the back. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat,infantryMat} from '../../../core/world.js';
+import {infantryMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 import {R} from '../../../core/body.js';
 import {pkp,pkpBelt,rifle,magazine} from '../../../core/kit-russia.js';
@@ -29,7 +30,7 @@ export const meta={
     'The spare wheel on the nose, the racks and the stowed kit are generic',
     'Wheels do not rise and fall over bumps, so the arms and springs are fixed']
 };
-const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const PI=Math.PI,V=a=>new THREE.Vector3(...a),bolts=(b,l,m=STEEL,r=.009,h=.007)=>rawBolts(b,l,m,r,h),mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s));
 const span=(a,c,n)=>[...Array(n).keys()].map(i=>a+(c-a)*(n>1?i/(n-1):0)),mid=(a,c,t=.5)=>a.map((v,i)=>v+(c[i]-v)*t);
 
@@ -171,7 +172,7 @@ function engine(b){
 function stowage(b){
   // rolls, packs and boxes on the racks over the rear wheels
   const lash=(x,y0,y1,z0,z1)=>{pipe(b,[[x,y0,z0],[x,y1,z0+.03],[x,y1,z1-.03],[x,y0,z1]],.0065,STRAP,.05,5)};
-  b.at(-1.07,.895,.775).bag(0,0,0,.60,.170,.200,OLV,3,20).pop();b.at(-.88,.985,.775).bag(0,0,0,.24,.120,.17,CAN2,6,16).pop();for(const x of[-1.25,-1.07])lash(x,.80,.990,.665,.885);lash(-.88,.80,1.050,.672,.878);
+  b.at(-1.07,.895,.775).bag(0,0,0,.60,.170,.200,BAG,3,20).pop();b.at(-.88,.985,.775).bag(0,0,0,.24,.120,.17,CAN2,6,16).pop();for(const x of[-1.25,-1.07])lash(x,.80,.990,.665,.885);lash(-.88,.80,1.050,.672,.878);
   b.box(-.915,.895,-.775,.300,.170,.185,.010,OLV);b.box(-.915,.983,-.775,.310,.018,.195,.005,GRN2);for(const x of[-1.0,-.83])b.box(x,.965,-.871,.026,.050,.008,.002,STEEL);b.at(-1.235,.880,-.775).bag(0,0,0,.29,.150,.190,CANV,8,18).pop();lash(-1.235,.80,.965,-.880,-.670);
   // shovel and tow rope along the left side, fire bottle inside
   b.bar([.44,.640,-.585],[-.20,.640,-.622],.012,CANV,8);b.loft([[.44,.590,-.584],[.44,.690,-.584],[.60,.685,-.570],[.63,.640,-.566],[.60,.595,-.570]],[[.44,.590,-.590],[.44,.690,-.590],[.60,.685,-.576],[.63,.640,-.572],[.60,.595,-.576]],.002,DARK);b.box(-.21,.640,-.623,.022,.020,.085,.005,CANV);
@@ -224,7 +225,7 @@ const second=()=>crewman(seated(DZ,{hands:[{at:[FG[0]-.115,FG[1]-.020,FG[2]-.002
 const third=()=>crewman({hip:[-.405,1.150,0],lean:4,ankles:[[.150,.972,-.175],[.150,.972,.175]],splay:.45,hands:[{at:[GR[0],GR[1],-GR[2]],bar:[0,1,0],from:[-1,-.35,-.25]},{at:[...GR],bar:[0,1,0],from:[-1,-.35,.25]}],elbows:[[-.35,-1,-.7],[-.35,-1,.7]],head:[.055,-.002],look:5,shift:6,belts:false});
 
 export function build(){
-  const mat=vehicleMat(meta),cloth=infantryMat(meta),root=new THREE.Group(),mk=(g,n,m=mat)=>{const o=new THREE.Mesh(g,m);o.name=n;o.castShadow=o.receiveShadow=true;return o},shape=(...fs)=>{const b=new Builder();for(const f of fs)f(b);return b.geometry()};
+  const mat=coatMat(meta),cloth=infantryMat(meta),root=new THREE.Group(),mk=(g,n,m=mat)=>{const o=new THREE.Mesh(g,m);o.name=n;o.castShadow=o.receiveShadow=true;return o},shape=(...fs)=>{const b=new Builder();for(const f of fs)f(b);return b.geometry()};
   root.add(mk(frame(),'frame'),mk(body(),'body'));
   const d=driver(),s=second(),g=third();root.add(mk(shape(d.body,d.head),'driver',cloth),mk(shape(s.body,s.head),'front_gunner',cloth));
   // front machine gun, turning on its pintle over the dashboard
@@ -239,4 +240,4 @@ export function build(){
   const num=(c,w,h)=>{c.fillStyle='#c4c1ae';c.font=`700 ${h*.92}px "Arial Narrow",Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('07',w/2,h/2)};
   for(const q of[-1,1]){const n=decal(num,.15,.095,128,4+q);n.position.set(-.03,.492,q*.5256);n.rotation.set(.142,q<0?PI-.035:.035,0,'YXZ');root.add(n)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(...g.eye);Tn.add(eye);muzzle.position.set(MZ+.02,0,0);G.add(muzzle);
-  return{root,turret:Tn,gun:G,eye,muzzle,running,head,frontGun:F}}
+  return{root,sheets:surfacesReady(),turret:Tn,gun:G,eye,muzzle,running,head,frontGun:F}}

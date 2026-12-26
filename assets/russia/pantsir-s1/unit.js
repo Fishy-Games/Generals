@@ -1,8 +1,8 @@
 // Pantsir-S1 gun and missile anti-air vehicle on the eight-wheeled KamAZ-6560 truck. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,ARMOUR,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 
 export const meta={
@@ -25,7 +25,7 @@ export const meta={
     'Doors, hatches and the driver\'s cab do not open, and there is nothing behind the dark windows',
     'Wheels do not rise and fall over bumps, both steered axles turn left and right wheels by the same angle, and the truck does not lift on its jacks']
 };
-const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
+const {dark:GRN2,panel:PANEL}=PAINT.russia,GRN=on(PAINT.russia.main,ARMOUR),CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT}=MAT;
 const PI=Math.PI,bolts=(b,list,mat=GRN2)=>rawBolts(b,list,mat),mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s));
 const span=(a,c,n)=>[...Array(n).keys()].map(i=>a+(c-a)*(n>1?i/(n-1):0));
 const torus=(b,x,y,z,r,t,m,rx=0,ry=0)=>b.at(x,y,z,rx,ry,0).geo(new THREE.TorusGeometry(r,t,7,16),m).pop();
@@ -198,7 +198,7 @@ b.box(1.54,1.545,HW+.030,.40,.030,.070,.006,GRN2);for(const x of[1.38,1.70])b.bo
     for(const[x,z]of[[.32,1.10],[-2.50,1.10],[-2.95,1.10],[-4.05,1.10]])torus(b,x,DECK+.03,z,.042,.014,GRN2);
     b.tube([[-1.95,DECK,1.12],[-1.95,DECK+.10,1.12],[-2.40,DECK+.10,1.12],[-2.40,DECK,1.12]],.012,GRN2,6);b.pop()}
   // kit in the racks: rolled canvas, boxes, tools
-  for(const[s,x,l,m,n]of[[1,-1.42,.40,OLV,2],[1,-1.86,.40,CAN2,5],[-1,-2.30,.40,OLV,7]]){b.at(x,1.86,s*(HW+.012),0,PI/2,0).bag(0,0,0,.080,.25,l,m,n,20).pop();b.at(x,2.12,s*(HW+.012),0,PI/2,0).bag(0,0,0,.080,.23,l*.94,m===OLV?CAN2:OLV,n+2,20).pop()}
+  for(const[s,x,l,m,n]of[[1,-1.42,.40,BAG,2],[1,-1.86,.40,CAN2,5],[-1,-2.30,.40,BAG,7]]){b.at(x,1.86,s*(HW+.012),0,PI/2,0).bag(0,0,0,.080,.25,l,m,n,20).pop();b.at(x,2.12,s*(HW+.012),0,PI/2,0).bag(0,0,0,.080,.23,l*.94,m===BAG?CAN2:BAG,n+2,20).pop()}
   b.box(-1.42,1.95,-HW-.018,.36,.40,.070,.012,OLV);b.box(-1.86,1.95,-HW-.018,.36,.40,.070,.012,GRN2);
   b.at(-2.30,2.06,HW+.028).bar([0,-.30,0],[0,.26,0],.015,CANV,8).box(0,.29,0,.24,.06,.030,.008,STEEL).pop();b.at(-2.18,2.02,HW+.026).bar([0,-.10,0],[0,.36,0],.015,CANV,8).loft([[-.09,-.34,-.004],[.09,-.34,-.004],[.10,-.12,-.006],[-.10,-.12,-.006]],[[-.09,-.34,.004],[.09,-.34,.004],[.10,-.12,.008],[-.10,-.12,.008]],.002,DARK).pop();
   // back wall: ladder, cable drums, power sockets, exhaust
@@ -293,7 +293,7 @@ function gun(){
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[],shape=f=>{const b=new Builder();f(b);return b.geometry()};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[],shape=f=>{const b=new Builder();f(b);return b.geometry()};
   root.add(mk(chassis(),'chassis'),mk(cab(),'cab'),mk(body(),'body'));
   const T=new THREE.Group(),G=new THREE.Group(),gg=gun();T.name='turret';G.name='gun';T.position.set(TX,0,0);T.add(mk(turret(),'turret_mesh'));root.add(T);
   G.position.set(...PIVOT,0);gg.translate(0,PIVOT[1],0);const gm=mk(gg,'gun_mesh');gm.position.y=-PIVOT[1];G.add(gm);T.add(G);
@@ -310,4 +310,4 @@ export function build(){
   const num=(g,w,h)=>{g.fillStyle='#c4c1ae';g.font=`700 ${h*.9}px "Arial Narrow",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('418',w/2,h/2)};
   for(const s of[-1,1]){const n=decal(num,.44,.22,256,9+s);n.position.set(-3.18,2.34,s*(HW+.0235));if(s<0)n.rotation.y=PI;root.add(n)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.16,4.36,0);T.add(eye);muzzle.position.set(GEND+.06,GY,GZ);G.add(muzzle);
-  return{root,turret:T,gun:G,eye,muzzle,running,moving,radars:[{node:R,name:'search_radar',axis:'y',speed:2.1}]}}
+  return{root,sheets:surfacesReady(),turret:T,gun:G,eye,muzzle,running,moving,radars:[{node:R,name:'search_radar',axis:'y',speed:2.1}]}}

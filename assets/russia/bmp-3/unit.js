@@ -1,8 +1,8 @@
 // BMP-3 infantry fighting vehicle. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,ARMOUR,CANVAS,STEEL as STEEL_SHEET} from '../../../core/surface.js';
 import {RunningGear,trackLoop,trackGeometry} from '../../../core/running.js';
 
 export const meta={
@@ -21,7 +21,7 @@ export const meta={
     'Wheels and suspension do not rise and fall over bumps yet, and the hull does not raise or lower itself','The trim vane and snorkel are fixed in their stowed places',
     'Positions of sights, louvres, exhaust and stowage, the shape of the hull and turret between the published sizes, and the wheel and track sizes are judged by eye; only the overall sizes are published']
 };
-const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,track:TRK,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+const {dark:GRN2,panel:PANEL}=PAINT.russia,GRN=on(PAINT.russia.main,ARMOUR),TRK=on(MAT.track,STEEL_SHEET),CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const bolts=(b,list,mat=GRN2)=>rawBolts(b,list,mat),mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s)),PI=Math.PI;
 const span=(a,c,n)=>[...Array(n).keys()].map(i=>a+(c-a)*(n>1?i/(n-1):0));
 // solid with one cross-section [y,z] at x0 and another at x1
@@ -165,7 +165,7 @@ function inside(){
     b.tube([[-1.02,1.60,.985],[-1.6,1.615,.985],[-2.3,1.60,.985],[-3.18,1.61,.985]],.011,DARK,6,16);b.tube([[-1.02,1.57,.985],[-1.8,1.58,.985],[-3.18,1.575,.985]],.008,STRAP,6,12);
     b.at(-1.46,1.632,.84,PI,0,0).post(0,0,0,.055,.030,DARK,16,.005).post(0,.026,0,.042,.012,WHT,16,.005).pop();
     b.box(-2.31,FLOOR+.125,.865,.54,.23,.27,.012,OLV);b.box(-2.31,FLOOR+.246,.865,.56,.020,.29,.006,GRN2);for(const x of[-2.46,-2.16])b.box(x,FLOOR+.19,.725,.04,.07,.014,.004,STEEL);
-    b.box(-2.88,FLOOR+.095,.865,.42,.17,.27,.012,GRN2);b.bag(-2.88,FLOOR+.27,.86,.44,.19,.27,s>0?CAN2:OLV,3+s,18);for(const x of[-2.98,-2.78])b.tube([[x,FLOOR+.10,.722],[x,FLOOR+.27,.715],[x,FLOOR+.375,.86],[x,FLOOR+.27,.995]],.007,STRAP,5,12);
+    b.box(-2.88,FLOOR+.095,.865,.42,.17,.27,.012,GRN2);b.bag(-2.88,FLOOR+.27,.86,.44,.19,.27,s>0?CAN2:BAG,3+s,18);for(const x of[-2.98,-2.78])b.tube([[x,FLOOR+.10,.722],[x,FLOOR+.27,.715],[x,FLOOR+.375,.86],[x,FLOOR+.27,.995]],.007,STRAP,5,12);
     // side seat facing in, firing port and rifle clip above it
     b.at(-1.77,Y,.94,0,PI/2,0);seat(b);b.pop();
     b.at(-1.62,1.33,IN-.02,0,PI/2,0).lathe([[0,.075],[.03,.070],[.045,.045],[.045,0]],18,GRN2).pop();b.box(-1.24,1.50,IN-.03,.16,.10,.05,.008,DARK);
@@ -244,7 +244,7 @@ function turret(){
   // stowage rail round the back with bed rolls, a tarpaulin and an ammunition box
   const ring=(r,y,m=.010)=>b.tube(span(1.95,4.333,13).map(a=>[Math.cos(a)*r,y,Math.sin(a)*r]),m,GRN2,6,30);ring(1.17,1.86);ring(1.17,2.00);ring(1.17,2.13);
   for(const a of span(1.95,4.333,8)){const c=Math.cos(a),q=Math.sin(a);b.bar([c*1.17,1.85,q*1.17],[c*1.17,2.14,q*1.17],.010,GRN2);b.bar([c*1.02,1.87,q*1.02],[c*1.17,1.86,q*1.17],.010,GRN2);b.bar([c*.90,2.13,q*.90],[c*1.17,2.13,q*1.17],.010,GRN2)}
-  for(const[a,l,m,n]of[[2.32,.46,OLV,2],[2.80,.42,CAN2,5],[3.50,.50,CAN2,7],[3.98,.44,OLV,4]]){b.at(Math.cos(a)*1.07,2.03,Math.sin(a)*1.07,0,-a,0).bag(0,0,0,.19,.24,l,m,n,20);for(const z of[-.11,.11])b.tube([[-.10,.05,z],[-.05,.13,z],[.05,.13,z],[.10,.05,z],[.10,-.06,z]],.008,STRAP,5,14);b.pop()}
+  for(const[a,l,m,n]of[[2.32,.46,BAG,2],[2.80,.42,CAN2,5],[3.50,.50,CAN2,7],[3.98,.44,BAG,4]]){b.at(Math.cos(a)*1.07,2.03,Math.sin(a)*1.07,0,-a,0).bag(0,0,0,.19,.24,l,m,n,20);for(const z of[-.11,.11])b.tube([[-.10,.05,z],[-.05,.13,z],[.05,.13,z],[.10,.05,z],[.10,-.06,z]],.008,STRAP,5,14);b.pop()}
   b.at(-1.065,2.01,0).box(0,0,0,.16,.22,.30,.010,GRN2).box(0,.115,0,.17,.016,.31,.004,GRN).box(-.085,.05,0,.012,.05,.06,.003,STEEL).pop();
   return b.geometry()}
 
@@ -269,7 +269,7 @@ function gun(){
   return b.geometry()}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
   // a part on a hinge at p, modelled where it sits when shut
   const hinge=(g,name,p,axis,limits,moves)=>{const n=new THREE.Group(),m=mk(g,name+'_mesh');n.name=name;n.position.set(...p);m.position.set(...p.map(v=>-v));n.add(m);root.add(n);moving.push({node:n,name,axis,limits,moves});return n};
   const T=new THREE.Group(),G=new THREE.Group(),gg=gun();T.name='turret';G.name='gun';T.position.set(.15,0,0);T.add(mk(turret(),'turret_mesh'));
@@ -288,4 +288,4 @@ export function build(){
   for(const s of[-1,1]){const n=decal(num,.46,.23,256,5+s);n.position.set(-1.02,1.56,s*1.4225);n.rotation.order='YXZ';n.rotation.set(-.4636,s>0?0:PI,0);root.add(n)}
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D(),exit=new THREE.Object3D();eye.position.set(-.95,2.86,.10);T.add(eye);muzzle.position.set(MUZZLE+.01,0,0);G.add(muzzle);
   exit.position.set(BACK-1.15,0,0);exit.rotation.y=PI;exit.name='exit';root.add(exit);
-  return{root,turret:T,gun:G,eye,muzzle,running,moving,exit}}
+  return{root,sheets:surfacesReady(),turret:T,gun:G,eye,muzzle,running,moving,exit}}

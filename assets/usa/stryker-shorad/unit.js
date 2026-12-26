@@ -1,8 +1,8 @@
 // Stryker SHORAD (M-SHORAD, "Sgt Stout"): eight-wheeled air defence vehicle. x forward, y up, z right, metres.
 import * as THREE from 'three';
-import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {coatMat} from '../../../core/coat.js';
+import {surfacesReady,Surfaced as Builder,on,ARMOUR,CANVAS} from '../../../core/surface.js';
 import {RunningGear} from '../../../core/running.js';
 
 export const meta={
@@ -26,7 +26,7 @@ export const meta={
     'The crew and the inside are not modelled',
     'Wheels and suspension do not rise and fall over bumps yet']
 };
-const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usa,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
+const {dark:TAN2,panel:PANEL}=PAINT.usa,TAN=on(PAINT.usa.main,ARMOUR),CANV=on(MAT.canvas,CANVAS),CAN2=on(MAT.canvasDark,CANVAS),BAG=on(MAT.olive,CANVAS),{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const shade=(m,k,p=m.p)=>({...m,c:m.c.map(v=>v*k),p}),AMBER=shade(BRASS,1.5),YEL=shade(BRASS,1.7),MISSILE=shade(DARK,.75);
 const {PI,cos,sin}=Math,bolts=(b,list,mat=TAN2,r=.016,h=.012)=>rawBolts(b,list,mat,r,h);
 const mirror=(b,f)=>{for(const s of[1,-1]){b.push(new THREE.Matrix4().makeScale(1,1,s));f(s);b.pop()}};
@@ -102,8 +102,8 @@ function sides(b){
     b.box(xm,y1,zo-.006,L+.02,.024,.034,.006,TAN2);for(let i=0;i<13;i++)if(i!==6)disc(b,X0+.16+i*.215,y1-.105,zo+.0105,.055,HOLE,14);for(let i=0;i<24;i++)if(i!==12&&i!==11)disc(b,X0+.13+i*.115,y0+.095,zo+.0105,.027,HOLE,10);
     // kit in the rack: rolled nets, tarpaulin, packs, held by straps
     const roll=(x0,l,r,mat,y=2.10)=>{b.at(x0,y,1.315).lathe([[0,0],[0,r*.8],[.02,r],[l*.3,r*.96],[l*.34,r*.88],[l*.38,r],[l*.7,r*.97],[l*.74,r*.87],[l*.78,r*.99],[l-.02,r*.95],[l,r*.75],[l,0]],14,mat).pop()};
-    if(s>0){roll(-3.12,1.05,.095,CAN2);b.bag(-1.74,2.09,1.31,.46,.28,.21,OLV,2,18);b.bag(-1.25,2.08,1.31,.40,.25,.21,CANV,5,18);roll(-1.0,.60,.085,OLV)}
-    else{b.bag(-2.90,2.09,1.31,.50,.28,.21,CAN2,4,18);roll(-2.60,1.25,.095,CANV);b.bag(-1.06,2.09,1.31,.44,.27,.21,OLV,7,18);roll(-.80,.40,.085,CAN2)}
+    if(s>0){roll(-3.12,1.05,.095,CAN2);b.bag(-1.74,2.09,1.31,.46,.28,.21,BAG,2,18);b.bag(-1.25,2.08,1.31,.40,.25,.21,CANV,5,18);roll(-1.0,.60,.085,OLV)}
+    else{b.bag(-2.90,2.09,1.31,.50,.28,.21,CAN2,4,18);roll(-2.60,1.25,.095,CANV);b.bag(-1.06,2.09,1.31,.44,.27,.21,BAG,7,18);roll(-.80,.40,.085,CAN2)}
     for(const x of[-2.86,-2.42,-1.92,-1.55,-1.12,-.62])b.box(x,(y0+y1)/2-.02,zo+.013,.036,y1-y0+.08,.006,.002,STRAP),b.box(x,y1+.022,zo-.02,.036,.008,.075,.002,STRAP),b.box(x,y0+.06,zo+.019,.052,.036,.012,.003,DARK);
     // grab handles and a boarding step
     for(const[x,y]of[[1.78,1.60],[-.02,1.98]])onWall(b,x,y,b=>b.tube([[-.10,0,.01],[-.10,0,.055],[.10,0,.055],[.10,0,.01]],.010,TAN2,6));
@@ -213,7 +213,7 @@ function back(b){
     b.prism([[-3.30,2.10],[-3.60,2.10],[-3.60,2.075],[-3.33,1.90],[-3.31,1.90]],.735,.765,.005,TAN2)});
   // shelf over the ramp with packs strapped on
   b.box(-3.465,2.112,0,.33,.020,1.74,.006,TAN);b.box(-3.625,2.145,0,.018,.085,1.74,.005,TAN);b.push(new THREE.Matrix4().makeRotationY(PI));for(let i=0;i<14;i++)b.at(3.6345,2.145,-.78+i*.12).lathe([[0,.022],[0,0]],10,HOLE).pop();b.pop();
-  b.bag(-3.46,2.235,.50,.27,.25,.56,OLV,1,20);b.bag(-3.46,2.23,-.06,.27,.24,.48,CANV,3,20);b.bag(-3.46,2.235,-.56,.27,.25,.50,CAN2,8,20);for(const z of[.62,.38,-.06,-.44,-.68])b.tube([[-3.60,2.12,z],[-3.605,2.24,z],[-3.55,2.355,z],[-3.38,2.36,z],[-3.32,2.22,z]],.009,STRAP,5,12)}
+  b.bag(-3.46,2.235,.50,.27,.25,.56,BAG,1,20);b.bag(-3.46,2.23,-.06,.27,.24,.48,CANV,3,20);b.bag(-3.46,2.235,-.56,.27,.25,.50,CAN2,8,20);for(const z of[.62,.38,-.06,-.44,-.68])b.tube([[-3.60,2.12,z],[-3.605,2.24,z],[-3.55,2.355,z],[-3.38,2.36,z],[-3.32,2.22,z]],.009,STRAP,5,12)}
 
 function under(b){ // axles, wishbones, struts and steering rods
   b.box(0,.505,0,5.2,.03,.62,.008,TAN2);for(const x of[2.3,.9,-.5,-1.9])bolts(b,[-.22,.22].map(z=>[x,.488,z,PI]),STEEL,.02,.012);
@@ -314,7 +314,7 @@ function hellfire(b){ // two missiles on rails, left side
     b.prism([[-.30,y+.115],[-.44,y+.13],[-.50,y+.08],[-.47,y+.03],[-.43,y+.095],[-.30,y+.095]],-1.02,-.90,.004,TAN)}}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
+  const mat=coatMat(meta),root=new THREE.Group(),mk=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m};
   const T=new THREE.Group(),A=new THREE.Group();T.position.set(TX,0,0);T.add(mk(turret(),'turret_mesh'));
   A.position.set(0,TY,0);const gg=guns();gg.translate(0,TY,0);const gm=mk(gg,'gun_mesh');gm.position.y=-TY;A.add(gm);T.add(A);root.add(mk(hull(),'hull_mesh'),T);
   // the driver's hatch: its mesh is moved back by the hinge position, so its points are still measured from the ground
@@ -330,4 +330,4 @@ export function build(){
   const fy=1.44,front=decal(num('D-14'),.36,.12,256,11);front.rotation.set(.0907,PI/2,0,'YXZ');front.position.set(3.46+(fy-1.22)*.0909+.002,fy,-.62);root.add(front);
   // anchors: first-person camera and where shots leave
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.position.set(-.62,3.70,0);T.add(eye);muzzle.position.set(1.95,.015,0);A.add(muzzle);
-  return{root,turret:T,gun:A,eye,muzzle,running,moving,radars:[]}}
+  return{root,sheets:surfacesReady(),turret:T,gun:A,eye,muzzle,running,moving,radars:[]}}
