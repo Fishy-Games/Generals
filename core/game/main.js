@@ -49,6 +49,7 @@ import { wounded, patients } from './heal.js';
 import { drawn as sighted } from './works.js';
 import { unready, busy, share } from './drone.js';
 import { unarmed, loadedShare } from './barrage.js';
+import { makeBattery } from './battery.js';
 import { lineOf, next, role, armourLevel } from './research.js';
 import { locked, fittable, unfit } from './kit.js';
 import { makeArmy } from './army.js';
@@ -103,6 +104,7 @@ let floor = stand,
   stage = null,
   army,
   wallView,
+  battery,
   fx,
   hud,
   match = null,
@@ -2453,6 +2455,8 @@ function frame(dt) {
     const walls = wallView(match, fighting ? side : set.side, laying && live ? laying.pieces : null, dt, stage.camera);
     // a phone redraws shadows on every third frame only, so a move is remembered until then
     stale ||= moved || walls;
+    // the gun battery moves only while a strike is on, but its people breathe all the time
+    stale = battery(match) || stale;
     if (stale && (!LOW || count % 3 === 0)) {
       stage.redraw();
       stale = false;
@@ -2564,6 +2568,7 @@ async function boot() {
   army.turned = fx.turned;
   hud = makeHud({ sheet: $('over'), mini: $('mini'), army, ground, point: new THREE.Vector3() });
   wallView = makeWallView({ scene: s.scene, low: LOW, ground });
+  battery = makeBattery(s.scene, c => visible(match, c, fighting ? side : set.side));
   stage = s;
   hands($('c'));
   parade();
