@@ -5,7 +5,8 @@ import { alive, give, facing } from './match.js';
 import { at, done, seek, clear } from './base.js';
 import { full, least } from './ammo.js';
 import { freed } from './tracks.js';
-const { hypot, min } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { min } = Math;
 const FRONT = 12.5,
   GAP = 11,
   BACK = 7; // metres from the walls to the middle of the first vehicle waiting, between two waiting, and past the back before it turns away
@@ -67,7 +68,7 @@ export function hearMend(m, o) {
 function leave(m, u, h) {
   const [l] = spec(h).house,
     [, b] = lane(h),
-    front = (u.x - h.x) * Math.cos(h.turn) - (u.z - h.z) * Math.sin(h.turn) > l / 2 - 3;
+    front = (u.x - h.x) * cos(h.turn) - (u.z - h.z) * sin(h.turn) > l / 2 - 3;
   u.legs = [front ? [...at(h, l / 2 + FRONT, b), true] : at(h, -l / 2 - BACK, b)];
   u.legs.out = true;
   u.path = null;

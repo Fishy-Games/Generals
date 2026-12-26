@@ -8,7 +8,8 @@ import { doors, riders } from './cabin.js';
 import { supply } from './ammo.js';
 import { harm, away } from './ballistics.js';
 import { through } from './research.js';
-const { PI, abs, min, max, sign, cos, sin } = Math;
+import { sin, cos } from '../exact.js';
+const { PI, abs, min, max, sign } = Math;
 const SLIT = { long: 4.3, wide: 3.8 }; // metres from the middle of a bunker to the outside of its slits
 
 // where a unit inside stands. a: the bearing of what it shoots at, from the way the building faces

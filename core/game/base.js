@@ -10,7 +10,8 @@ import { worn } from './repair.js';
 import { inTheWay } from './walls.js';
 import { berth, freeSlot, slots, based, FOURTH } from './planes.js';
 import { lineOf, barred } from './research.js';
-const { PI, hypot, cos, sin, abs, min, max } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { PI, abs, min, max } = Math;
 // a metres forward and b to the right of a thing, on the map
 export const at = (h, a, b) => [h.x + a * cos(h.turn) + b * sin(h.turn), h.z - a * sin(h.turn) + b * cos(h.turn)];
 const local = (h, x, z) => [

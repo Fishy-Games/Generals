@@ -5,7 +5,8 @@ import { spec, AID, MONEY, DT } from './rules.js';
 import { alive, out, give, visible, facing } from './match.js';
 import { full } from './ammo.js';
 import { worn } from './repair.js';
-const { hypot, cos, sin, min, max, PI } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { min, max, PI } = Math;
 const ROUND = 60, // metres round the unit it follows in which it looks after everyone
   SLACK = 14, // a standing truck stays where it is while its distance is no further off than this
   FIGHT = 20, // so many metres further back while they fight

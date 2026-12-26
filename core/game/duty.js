@@ -4,7 +4,8 @@
 import { spec } from './rules.js';
 import { alive, give, best, visible } from './match.js';
 import { holds } from './sniper.js';
-const { PI, hypot, cos, sin, min, max, round, ceil } = Math;
+import { sin, cos, hypot } from '../exact.js';
+const { PI, min, max, round, ceil } = Math;
 export const WATCH = ['patrol', 'circle', 'guard'];
 export const LEASH = 170; // metres from what it guards that a unit goes after an enemy
 export const SMALL = 15,

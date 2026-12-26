@@ -40,7 +40,8 @@ import {
   going,
   atPost,
 } from './walls.js';
-const { PI, hypot, cos, sin, atan2, min, max, abs, sign, ceil, floor, sqrt } = Math;
+import { sin, cos, atan2, hypot } from '../exact.js';
+const { PI, min, max, abs, sign, ceil, floor, sqrt } = Math;
 export const wrap = a => {
   while (a > PI) a -= 2 * PI;
   while (a < -PI) a += 2 * PI;

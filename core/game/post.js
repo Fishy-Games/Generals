@@ -2,7 +2,7 @@
 // command centre, once. Only numbers, no drawing. match.js runs it.
 import { alive } from './match.js';
 import { fits, erect, seek } from './base.js';
-const { hypot } = Math;
+import { hypot } from '../exact.js';
 // the order: {kind:'unpack', ids, x, z, turn}. Without a place it unpacks where it stands. Returns true when nobody else needs to hear it
 export function hearPost(m, o, give) {
   if (o.kind !== 'unpack') return false;
