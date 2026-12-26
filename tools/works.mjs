@@ -36,7 +36,7 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   // lost with a squad inside: each man has an even chance, and who gets out has half his health
   {const[m]=fresh('rubble'),all=[0,1,2,3,4,5,6,7].map(i=>{const b=put(m,0,'bunker');return[b,man(m,b)]});for(const[b]of all)wreck(m,b,1e6);run(m,()=>0,1);const left=all.map(([,s])=>s.health/spec(s).health);say('out of wrecked bunkers',left.map(v=>v.toFixed(2)).join(' '));ok(all.every(([b,s])=>!alive(b)&&!s.in&&s.health<=spec(s).health*.5+1e-6),'men come out of a wrecked bunker with more than half');const sum=left.reduce((a,v)=>a+v,0)/8;ok(sum>.1&&sum<.4,`squads kept ${(sum*100).toFixed(0)}% of their health`)}
   // selling a manned building lets the squad out, unhurt
-  {const[m]=fresh(),b=put(m,0,'bunker'),s=man(m,b),was=s.health;order(m,0,{kind:'sell',from:b.id});run(m,()=>0,2);ok(!alive(b)&&!s.in&&s.health===was&&far(s,b)<10,'a squad is stuck in a sold bunker')}
+  {const[m]=fresh(),b=put(m,0,'bunker'),s=man(m,b),was=s.health;order(m,0,{kind:'sell',from:b.id});run(m,()=>0,12);ok(!alive(b)&&!s.in&&s.health===was&&far(s,b)<10,'a squad is stuck in a sold bunker')}
   // researched armour helps the squad inside too
   for(const type of['bunker','tower']){const[m]=fresh(),b=put(m,0,type),s=man(m,b),shell={w:{kind:'burst',damage:{foot:40}},load:1,by:{x:b.x+50,z:b.z},from:0},hit=()=>{const was=s.health;spill(m,b,shell);return was-s.health},bare=hit();
     const line=Object.keys(LINES).find(l=>LINES[l].armour.includes(spec(s).armour));for(const n of[1,2,3])m.sides[0].has.add(line+n);const less=hit();ok(bare>0&&Math.abs(less/bare-through(m,s))<.01&&less<bare,`researched armour does not help a squad in a ${type}: ${bare} and ${less}`)}

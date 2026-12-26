@@ -21,7 +21,10 @@ Open **[the game](https://fishy-games.github.io/Generals/play.html)**, press **P
 | Make a unit | Click a building, then a picture | Tap a building, then a picture |
 | Select | Click, or drag a box | Tap, or **Box** then drag |
 | Move | Right click the ground | Tap |
-| Fire at an enemy | Right click it. Units fire from where they stand, and a shot from too far away falls short | Tap it |
+| Fire at an enemy | Right click it. Units fire from where they stand, and move first when something is in the way. A shot from too far away falls short. One of your units has to see a building before anyone can fire at it | Tap it |
+| Sell a building | Click it, then **Sell** twice. It takes 10 seconds. **Keep it** stops the sale | The same, with taps |
+| Several orders in a row | Hold Shift and right click. Each order waits until the one before it is finished | **More orders**, then tap one place after another |
+| Move in formation | Z changes it: free, line, column or wedge | **Formation** |
 | Move, but stop to fight | F, then click the ground or an enemy | **Attack**, then tap |
 | Get more ammunition | G, or **Rearm** | **Rearm** |
 | Patrol, circle, guard | P, C or V, then click | **Patrol**, **Circle** or **Guard**, then tap |

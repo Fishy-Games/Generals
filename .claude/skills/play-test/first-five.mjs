@@ -105,6 +105,8 @@ for (const [name, size] of Object.entries(SIZES)) {
       if (!todo.length) continue;
       const card = await pick(todo[0]);
       await run(1);
+      if (todo[0][0] === 'engineer' && (await p.locator('#cards [role=tab]').count()))
+        await press(`#cards [role=tab][data-has~="${todo[0][1]}"]`, 'the group');
       if (card !== 'done') {
         if (!card || !(await p.locator(card).count())) continue;
         await press(card, todo[0][1]);
