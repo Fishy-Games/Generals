@@ -157,4 +157,5 @@ await visit('speed limit','play.html?high&still',{width:1440,height:900},speed,n
 await visit('first download',null,DESK,p=>first(p.context().browser()));
 await visit('viewer','?still=1&unit=m1a2-abrams',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(()=>{const n=document.querySelectorAll('#pick option').length;return n>30?'':`only ${n} units in the list`})});
 await visit('viewer, a building','?still=1&unit=usa-repair-bay',DESK,async p=>{await p.waitForFunction(()=>window.ready);return p.evaluate(()=>{const o=[...document.querySelectorAll('#pick option')].map(o=>o.value);return document.querySelector('#tab-buildings').getAttribute('aria-pressed')==='true'&&o.includes('russia-barracks')&&!o.includes('t-90m')?'':'the list of buildings is wrong'})});
+await visit('viewer, a destroyed tank','?still=1&unit=m1a2-abrams&version=Destroyed',DESK,async p=>{await p.waitForFunction(()=>window.ready);return''});
 await b.close();srv.close();if(!visited){bad++;console.log(share?`FAIL share ${share[0]} has no pages`:`FAIL no page has "${only}" in its name`)}last.forEach(l=>console.log(l));process.exit(bad?1:0);
