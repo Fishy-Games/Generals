@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import {turn} from './soldier.js';
 import {sideOf,seatsFor} from './ways.js';
+import {boardingLadder} from './boarding-ladder.js';
 const {sin,cos,PI,min,max,abs,hypot,ceil,atan2,sqrt}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,near=(a,b)=>a+atan2(sin(b-a),cos(b-a));
 const HIP=.87,ANKLE=.10,LEG=.832,HALF=.105; // standing hip height, ankle over the sole, longest leg, half the width between the feet
 const ahead=(y,d)=>[cos(y)*d,-sin(y)*d],aside=(y,d)=>[sin(y)*d,cos(y)*d]; // yaw turns from forward to the left; aside: to his right
@@ -161,8 +162,11 @@ export function climb(man,all,n,{out=false}={}){if(all.routes)return written(man
 export class Boarding{
   constructor(root,way,men){this.way=way;const seats=seatsFor(way,men.length);this.men=men.slice(0,seats.length).map((u,i)=>{root.add(u.root);
     // a crew climbing by a written way has both hands free: their weapons stay behind
-    if(way.routes)for(const o of[u.weapon,u.launcher])if(o)o.visible=false;return{u,i,seat:seats[i],mx:new THREE.AnimationMixer(u.root),clips:{}}});this.t=0;this.out=false;this.show(false)}
-  show(on){for(const m of this.men)m.u.root.visible=on}
+    if(way.routes)for(const o of[u.weapon,u.launcher])if(o)o.visible=false;return{u,i,seat:seats[i],mx:new THREE.AnimationMixer(u.root),clips:{}}});
+    // the ladder comes with the crew and goes when they do
+    if(way.ladder){let paint;root.traverse(o=>{if(o.isMesh)paint||=o.material});root.add(this.ladder=boardingLadder(way.ladder,paint))}
+    this.t=0;this.out=false;this.show(false)}
+  show(on){for(const m of this.men)m.u.root.visible=on;if(this.ladder)this.ladder.visible=on}
   // from the start, getting in or out
   start(out){this.out=out;this.t=0;this.show(true);const W=this.way,gate=W.kind==='door',far=gate?.85:0,gap=W.apart||(gate?1.4:.22),line=m=>gate&&W.side===0?this.men.filter(o=>sideOf(W,o.seat)===sideOf(W,m.seat)):this.men;
     const passes=m=>{const p=m.clip.userData.place,D=m.clip.duration;let t=0;while(t<D&&(Math.abs(p(t).z)>W.edge)!==out)t+=.02;return t},make=(m,k,drift=0)=>climb(m.u,{...W,wait:W.wait+far*k,drift},m.seat,{out});

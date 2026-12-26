@@ -15,6 +15,24 @@
 const L=Math.PI/2,R=-L;
 // who gets in, when nothing else is said
 export const SQUAD={usa:'army-ranger',russia:'motor-rifleman'};
+const PILOT={name:'pilot',late:4,lateOut:5,from:[5,-3.6],start:{at:[5.45,-2.45],yaw:-1.571},route:[
+  {d:.45,at:[5.47,.8,-2.28],bend:.67,over:.15,knee:[-.64,.63],elbow:[-.41,.19],tilt:.1,turn:.09,L:[5.62,.46,-1.95,-1.571],r:[5.23,1.06,-1.507],l:[5.67,.7,-1.708],look:[0,.3]},
+  {d:.45,at:[5.53,1.08,-1.99],bend:.19,over:.42,knee:[.62,-.18],elbow:[-.14,.59],tilt:-.01,turn:-.18,R:[5.33,.67,-1.8,-1.571],l:[5.67,1.58,-1.216]},
+  {d:.45,at:[5.45,1.49,-1.76],bend:.21,over:1.01,knee:[-.02,-.55],elbow:[.5,-.07],tilt:.08,turn:0,L:[5.61,.95,-1.57,-1.571],r:[5.23,1.83,-1.076]},
+  {d:.45,at:[5.43,1.8,-1.73],bend:.64,over:1.16,knee:[-.26,.22],elbow:[-.63,.02],tilt:-.01,turn:.02,R:[5.28,1.23,-1.41,-1.571],l:[5.67,1.85,-1.065]},
+  {d:.45,at:[5.54,2.14,-1.37],bend:.87,over:1.5,knee:[.42,-.8],elbow:[.25,.8],tilt:.37,turn:-.15,L:[5.7,1.46,-1.38,-1.571],r:[5.23,2.32,-.801]},
+  {d:.45,at:[5.5,2.25,-1.43],bend:.77,over:1.51,knee:[.29,0],elbow:[-.18,.17],tilt:-.09,turn:-.31,R:[5.17,1.9,-1.17,-1.571],l:[5.67,2.61,-.639]},
+  {d:.45,at:[5.57,2.59,-1.18],bend:-.2,over:1.88,knee:[.18,-.59],elbow:[.17,.59],tilt:-.14,turn:-.4,L:[5.47,2.15,-1,-1.571],r:0},
+  {d:.45,at:[5.29,3.05,-1],bend:.12,over:2.18,knee:[-.45,.75],elbow:[.45,.23],tilt:-.21,turn:-.01,R:[5.16,2.3,-.82,-1.571],l:0},
+  {d:.45,at:[5.16,3.18,-1.18],bend:.18,over:2.26,L:[5.3,2.4,-.69,-1.571],l:0,r:0,knee:[-.01,.1],elbow:[-.8,.12],tilt:.37,turn:.21},
+  {d:.7,at:[5.36,3.17,-.73],yaw:-.5,bend:.32,over:2.68,R:[5.37,2.39,-.25,-.8],l:0,r:0,look:[0,-.3],knee:[.34,-.8],elbow:[.8,-.66],tilt:.33,turn:-.09},
+  {d:.7,at:[5.27,3.27,-.15],yaw:-.93,bend:.69,over:2.64,L:[5.56,2.47,0,0],l:0,knee:[-.06,.71],elbow:[-.74,.26],tilt:.19,turn:-.25},
+  {d:.6,at:[5.48,2.86,.03],yaw:.2,bend:-.02,L:[5.63,2.37,.1,0],R:[5.55,2.23,.27,0],look:[0,0],knee:[.8,-.15],elbow:[-.08,.39],tilt:-.08,turn:-.33},
+  {d:.8,sit:1,at:[5.24,2.34,0],bend:-.28,over:2.3,L:[5.82,1.97,-.14,0,.15],R:[5.82,1.97,.14,0,.15],knee:[0,0],elbow:[0,0]},
+  {d:.4}]};
+// a fighter's cockpit: the canopy lifts, then the pilot climbs the ladder. He waits at the bottom (late) while it opens
+function cockpit(side){return{kind:'cockpit',names:['Pilot gets in','Pilot gets out'],open:{canopy:1},view:{at:[5.3,-1.6],yaw:2.9,close:7.6,look:2.2},
+  seats:[[5.24,0,2.24,0]],ladder:{side,x:5.45,top:[2.68,-.6],foot:-2.1,half:.22,step:.3},routes:[PILOT]}}
 export const WAYS={
   'uh-60-black-hawk':{kind:'door',side:1,x:2.24,wait:2.6,edge:1.10,steps:[],floor:.55,room:1.36,hold:[1.95,1.42,1.12],
     seats:[[1.50,-.72,.99,0],[2.95,-.72,.99,Math.PI],[1.50,-.24,.99,0],[2.95,-.24,.99,Math.PI],[1.50,.24,.99,0],[2.95,.24,.99,Math.PI]]},
@@ -115,7 +133,9 @@ export const WAYS={
         {d:.6,yaw:-1.03,at:[4.07,1.93,-1.09],bend:.73,over:1.45,knee:[.8,.53],elbow:[.8,.75],tilt:.4,turn:-.22,R:[4.44,1.4,-1.18,-.3],l:[4.17,2.07,-.83],r:0},
         {d:.6,yaw:.58,at:[3.82,2.06,-1.2],bend:.65,look:[0,0],knee:[.26,-.39],elbow:[.36,-.38],tilt:.32,turn:-.4,L:[3.83,1.37,-.97,0]},
         {d:.7,sit:1,at:[3.78,1.96,-.63],bend:.02,knee:[0,0],elbow:[0,0],tilt:0,turn:0,L:[4.36,1.45,-.76,0,.15],R:[4.36,1.45,-.5,0,.15],l:[4.17,2.07,-.83],r:[4.17,2.07,-.43]},
-        {d:.4,tilt:0,turn:0}]}]}};
+        {d:.4,tilt:0,turn:0}]}]},
+  // up a ladder hooked over the sill, one leg over, onto the seat and down. Both jets have their cockpit in the same place
+  'f-22-raptor':cockpit('usa'),'su-57':cockpit('russia')};
 
 // the door a man takes for a seat, and the order in which a squad fills the seats
 export const sideOf=(way,n)=>way.side||(way.seats[n][1]<-.1?-1:1);

@@ -31,9 +31,11 @@ export function cost(r,say,most=Infinity){const w={...way,routes:way.routes.map(
 const vars=[];const only=process.env.ONLY?.split(',').map(Number);route.route.forEach((m,i)=>{if(only&&!only.includes(i))return;const last=i>=route.route.length-2,s=start.route[i];const num=(o,k,reach,step,base,most=Infinity)=>vars.push({o,k,lo:base-reach,hi:Math.min(most,base+reach),step});
   if(!last){for(const key of['at','L','R'])if(m[key])for(const j of[0,1,2])if(m[key][j]!==null&&!(key!=='at'&&j===1&&m[key][1]<.05))num(m[key],j,+(process.env.REACH||.3),.05,s[key][j],key==='at'&&j===1&&process.env.HIGH?+process.env.HIGH:Infinity);
     for(const key of['knee','elbow']){m[key]??=[0,0];for(const j of[0,1])num(m[key],j,.8,.2,0)}if(m.over!==undefined)num(m,'over',.3,.06,s.over);for(const key of['tilt','turn']){m[key]??=0;num(m,key,.4,.1,0)}if(m.yaw!==undefined)num(m,'yaw',.8,.15,s.yaw);if(m.bend!==undefined)num(m,'bend',.5,.12,s.bend)}
-  else if(m.bend!==undefined)num(m,'bend',.3,.08,s.bend)});
+  else if(m.bend!==undefined)num(m,'bend',.3,.08,s.bend);
+  // a hand on a ladder rail may slide up or down it
+  const L=way.ladder;if(L)for(const key of['l','r']){const h=m[key];if(h&&Math.abs(Math.abs(h[0]-L.x)-L.half)<.01){num(h,1,.35,.06,s[key][1],L.top[0]);vars[vars.length-1].then=()=>h[2]=Math.round((L.foot+(L.top[1]-L.foot)*h[1]/L.top[0])*1000)/1000}}});
 let seed=+(process.env.SEED||1);const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
 let best=cost(route,true);const t0=Date.now();let tries=0,kept=0;
-while(Date.now()-t0<+secs*1000&&best>0){const undo=[];for(let c=rnd()<.6?1:rnd()<.7?2:3;c>0;c--){const q=vars[Math.floor(rnd()*vars.length)],old=q.o[q.k],to=Math.max(q.lo,Math.min(q.hi,old+(rnd()*2-1)*q.step*(rnd()<.2?3:1)));undo.push([q,old]);q.o[q.k]=Math.round(to*100)/100}
-  const x=cost(route,false,best);tries++;if(x<=best){if(x<best){kept++;if(file)fs.writeFileSync(file,JSON.stringify(route))}best=x}else for(const[q,old]of undo.reverse())q.o[q.k]=old}
+while(Date.now()-t0<+secs*1000&&best>0){const undo=[];for(let c=rnd()<.6?1:rnd()<.7?2:3;c>0;c--){const q=vars[Math.floor(rnd()*vars.length)],old=q.o[q.k],to=Math.max(q.lo,Math.min(q.hi,old+(rnd()*2-1)*q.step*(rnd()<.2?3:1)));undo.push([q,old]);q.o[q.k]=Math.round(to*100)/100;q.then?.()}
+  const x=cost(route,false,best);tries++;if(x<=best){if(x<best){kept++;if(file)fs.writeFileSync(file,JSON.stringify(route))}best=x}else for(const[q,old]of undo.reverse()){q.o[q.k]=old;q.then?.()}}
 if(file)fs.writeFileSync(file,JSON.stringify(route));console.log(`${tries} tries, ${kept} better, ${best.toFixed(1)} left`);cost(route,true);console.log(JSON.stringify(route));

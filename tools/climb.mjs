@@ -1,6 +1,7 @@
 // Checks how soldiers climb into and out of a vehicle (core/ways.js, core/climb.js): for every seat, both ways.
 // Feet that stand don't slide, hands and feet reach, the head stays under the roof, and he ends up on his seat.
 import * as THREE from 'three';import {WAYS,SQUAD} from '../core/ways.js';import {climb} from '../core/climb.js';import {setMoving} from '../core/jet.js';import {UNITS} from '../assets/index.js';
+import {boardingLadder} from '../core/boarding-ladder.js';
 const v=()=>new THREE.Vector3(),cm=x=>(x*100).toFixed(1)+' cm',HELMET=.20;
 export async function climbs(id,faction,seats){const way=WAYS[id];if(!way)return[];if(way.routes)return written(id,faction,way);const er=[],man=(await UNITS[SQUAD[faction]]()).build(),bone=n=>man.root.getObjectByName(n);
   if(seats&&way.seats.length<seats)er.push(`core/ways.js has ${way.seats.length} seats, the game says ${seats}`);
@@ -42,7 +43,9 @@ export function solid(root){const cells=new Map(),C=.2,key=(a,b,c)=>a+','+b+','+
 // is there something under this sole to stand on: a floor, a step, a rail. q: [x, height of the sole, z, the way the toes point]
 export const stands=(through,q)=>[-.08,-.04,0,.04,.08].some(a=>[-.05,-.025,0,.025,.05].some(b=>{const x=q.x+Math.cos(q.yaw)*a+Math.sin(q.yaw)*b,z=q.z-Math.sin(q.yaw)*a+Math.cos(q.yaw)*b;return through(new THREE.Vector3(x,q.y+.09,z),new THREE.Vector3(x,q.y-.09,z))}));
 // the vehicle as it is while somebody climbs: whoever is drawn in it already is gone, and what has to be open is open
-export async function vehicle(id,way){const tk=(await UNITS[id]()).build();for(const n of way.hide||[]){const o=tk.root.getObjectByName(n);if(o)o.visible=false}if(way.open)setMoving(tk.moving,way.open);return tk}
+export async function vehicle(id,way){const tk=(await UNITS[id]()).build();for(const n of way.hide||[]){const o=tk.root.getObjectByName(n);if(o)o.visible=false}if(way.open)setMoving(tk.moving,way.open);
+  // a ladder is part of what he climbs: hands and feet go on it, and nothing goes through it
+  if(way.ladder){let paint;tk.root.traverse(o=>{if(o.isMesh)paint||=o.material});tk.root.add(boardingLadder(way.ladder,paint))}return tk}
 async function written(id,faction,way){const er=[],build=(await UNITS[SQUAD[faction]]()).build,through=solid((await vehicle(id,way)).root);
   for(let n=0;n<way.routes.length;n++)for(const out of[false,true]){const man=build(),bone=x=>man.root.getObjectByName(x),c=climb(man,way,n,{out}),S=c.userData.steps,mx=new THREE.AnimationMixer(man.root),bad=m=>er.push(`${way.routes[n].name}, getting ${out?'out':'in'}: ${m}`);mx.clipAction(c).play();
     const set=t=>{mx.setTime(Math.min(t,c.duration-1e-4));const p=c.userData.place(t);man.root.position.set(p.x,p.y,p.z);man.root.rotation.y=p.yaw;man.root.updateMatrixWorld(true)},at=x=>bone(x).getWorldPosition(v());
