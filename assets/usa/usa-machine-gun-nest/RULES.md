@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the battle a squad can go in, and one man of it fires the gun. The other men go in with him, so they do not stand apart behind the wall. Pinning, and enemy use of an empty nest, are not in the game yet.
+**Status:** the model is waiting for approval. In the battle it comes with a machine gun team inside, and one man of it fires the gun. Any other squad can take over. The other men go in with him, so they do not stand apart behind the wall. Pinning, and enemy use of an empty nest, are not in the game yet.
 
 ## Building
 
@@ -15,7 +15,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Colour | Desert tan | Decided |
 | Shape | A double sandbag wall in a horseshoe, with a net on poles over the way in | Proposed |
 | Size on the map | About 5.6 metres across. The wall is about 1.1 m high | Proposed |
-| Cost and time | 300, and 12 seconds for one engineer team | Proposed |
+| Comes with | A machine gun team, already inside. It is a normal team: it can leave, and another squad can take its place | Decided |
+| Cost and time | 700: 300 for the nest and 400 for the team. 12 seconds for one engineer team | Proposed |
+| With 100 units already | The nest comes without its team | Proposed |
 | How many | Up to 4 for each player | Proposed |
 | First-person view | None for now. Nobody climbs into a building, so the zoom stops outside | Proposed |
 

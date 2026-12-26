@@ -65,6 +65,7 @@ export function record(m, { seed, side, level }) {
     made = numbers();
   let spoilt = '',
     last = null;
+  m.sides[side].person = true; // stance.js
   version().catch(() => {}); // if it couldn't be read before. save() says if it still can't
   m.tape = (by, o) => {
     if (by !== side || m.over) return m.inbox.push({ ...o, side: by });
@@ -106,6 +107,7 @@ export function watch(m, file) {
   let next = 0,
     // "Watch again" comes here too, and the numbers may have changed since the file was opened
     stop = numbers() === file.numbers ? '' : OTHER;
+  m.sides[file.side].person = true;
   // the person's orders come from the file, and nobody else can give any for that side
   m.tape = (by, o) => {
     if (by !== file.side) m.inbox.push({ ...o, side: by });

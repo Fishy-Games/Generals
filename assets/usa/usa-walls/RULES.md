@@ -47,7 +47,7 @@ Both sides have the same health, prices and times.
 
 | Piece | Cost | Time to build | Health | State |
 |---|---|---|---|---|
-| Wall, 4 m | 100 | 5 seconds | 400, 4 tank shots | Proposed |
+| Wall, 4 m | 25 (the owner asked for about 25, 2026-12-26) | 5 seconds | 400, 4 tank shots | Proposed |
 | Corner or end | 50 | 3 seconds | 600 | Proposed |
 | Gate | 300 | 12 seconds | 600, 6 tank shots | Proposed |
 | Sandbags, 4 m | 50 | 4 seconds | 200 | Proposed |

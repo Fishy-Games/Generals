@@ -5,7 +5,7 @@ import { BUILDINGS } from './rules.js';
 export const GROUPS = [
   { id: 'base', name: 'Base', icon: 13, has: ['centre', 'supply', 'power', 'radar', 'lab'] },
   { id: 'army', name: 'Army', icon: 11, has: ['barracks', 'factory', 'heliport', 'airfield', 'repair', 'hospital'] },
-  { id: 'defence', name: 'Defence', icon: 4, has: ['sam', 'bunker', 'nest', 'tower'] },
+  { id: 'defence', name: 'Defence', icon: 4, has: ['sam', 'bunker', 'nest', 'antitank', 'tower'] },
   { id: 'walls', name: 'Walls', icon: 14, has: ['wall', 'gate', 'sandbags', 'traps'] },
 ];
 // a new building that nobody has sorted yet still has to be found

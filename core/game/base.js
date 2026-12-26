@@ -1,6 +1,6 @@
 // Money and bases: supply caches, oil wells, trucks, putting up buildings, power, and making units in them. Only numbers, no drawing.
 // match.js runs it. Orders come in through match.js too.
-import { empty } from './works.js';
+import { empty, staff } from './works.js';
 import { TYPES, SPECS, spec, UPGRADES, MONEY, MOST, QUEUE, CLEAR, REACH, UNPACK, DT } from './rules.js';
 import { price } from './numbers.js';
 import { alive, spawn, give, wrap, facing } from './match.js';
@@ -692,6 +692,7 @@ function rise(m, h, share) {
     h.built = 1;
     m.events.push({ kind: 'built', id: h.id });
     if (h.type === 'supply') come(m, h, 'truck');
+    if (T.crew) staff(m, h);
   }
 }
 // ---------- engineers. A second team works half as fast again, and so does each one after

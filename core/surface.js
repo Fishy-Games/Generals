@@ -1,14 +1,14 @@
 // Surface sheets for a building: real pitting, weave, grain and chips on top of the shared vehicle paint, which stays the original.
-// Six grey sheets serve both armies. The game's own colours tint them, so desert tan stays desert tan and olive green stays olive green.
+// Eight grey sheets serve both armies. The game's own colours tint them, so desert tan stays desert tan and olive green stays olive green.
 // The sheets are laid on from three sides in metres, so nothing needs unwrapping. tools/surfaces.py makes them, assets/surfaces/surfaces.json says where they came from.
 import * as THREE from 'three';
 import {Builder} from './builder.js';
 import {vehicleMat} from './world.js';
 
 // one repeat of each sheet in metres. The order is the number stored in the paint
-export const SHEETS=[['paint',1],['steel',1.6],['concrete',3],['canvas',.3],['clay',1],['felt',1.2]];
+export const SHEETS=[['paint',1],['steel',1.6],['concrete',3],['canvas',.3],['clay',1],['felt',1.2],['armour',.8],['soil',1.5]];
 export const FILES=SHEETS.flatMap(([n])=>['color','data','color-low','data-low'].map(k=>`${n}-${k}.webp`));
-export const [PAINTED,STEEL,CONCRETE,CANVAS,CLAY,FELT]=[1,2,3,4,5,6];
+export const [PAINTED,STEEL,CONCRETE,CANVAS,CLAY,FELT,ARMOUR,SOIL]=[1,2,3,4,5,6,7,8];
 // marks a colour with its sheet. 0 means none. Colours mixed or shaded from it keep the mark
 export const on=(m,sheet)=>({...m,sheet});
 // a colour without a mark gets its sheet from what it is made of. Rubber, glass, lamps, timber and cables stay plain. Cloth has to be marked, because boxes share its colours

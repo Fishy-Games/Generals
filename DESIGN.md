@@ -350,6 +350,17 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **The range is 220 m.** The supplies and the oil well at home, about 140 m away, are inside it. The next supplies, 490 m away, are not, so a second base there needs a mobile command post.
+- **Decided by the owner (2026-12-26): buildings can stand on roads.** Vehicles drive round them. The river, houses, walls and wrecks still stop a building.
+- **Asked for by the owner (2026-12-26), numbers Proposed:**
+  - **A machine gun nest comes with its team.** The price covers both, so building and selling one is no cheap way to a team. The new anti-tank post works the same way. Neither fires when it is empty.
+  - **Units without an order act by themselves.** Each has a stance: aggressive, defensive (the usual one), hold ground or hold fire. A defensive unit goes at most about 60 m further than its weapons reach, then back. Mobile air defence, snipers, scouts and machine gun teams stay where they are unless told otherwise. The computer player moves its own units, so stances are only for a person's (`core/game/stance.js`).
+  - **Medics and engineers help by themselves** within 60 m, then medics go back to their place. Engineers come from the barracks too, and leave the last $100 alone.
+  - **Holding the right button down says which way units look.** With units selected the camera then turns with Q and E, or with Alt and the right button.
+  - **Holding the left button down turns a building,** in steps of 15 degrees, and Shift places several. A gate takes the place of two whole wall pieces. A wall piece costs $25.
+  - **Units set off at once.** A vehicle that stands still swings round 1.8 times as fast, and rolls while it still turns. A person's units get their route before the computer's.
+  - **An orange area on the ground shows how far and how wide a building can shoot,** while it is placed and while it is selected (`core/game/arcs.js`). An empty bunker or tower shows a rifle squad's range. Hills and houses can still be in the way.
+  - **Soldiers shoot out of a bunker on every side,** on the door side out of the door. The slits point the way the player drags.
+- **Vehicles went back into the war factory (fixed 2026-12-26).** Their route was worked out while they were still inside, so it led back through the building. It now starts where they come out. The repair bay and the hospital had the same fault.
 - **The ring shows only while placing a building,** on the ground and on the small map.
 - **The post costs what a command centre did, plus 500 oil,** and moves slowly enough that it needs an escort.
 - **The drone shows 250 m round a place for 60 seconds.** 120 m, the first idea, is less than a tank sees by itself. The radar and one flight cost $1,800.
@@ -367,7 +378,7 @@ shorter than real life. The ones on the LA map are only proposals. The decision 
 
 **Proposed**, everything else here:
 - **The model stays in code.** Its size, clear lane and doors already worked, and a generated model would have lost them.
-- **Six grey sheets for both sides:** paint, steel, concrete, canvas, clay and roofing felt. The game's own colours tint them, so desert tan and olive green can't drift apart. They are laid on from three sides in metres, in `core/surface.js`.
+- **Eight grey sheets for both sides:** paint, steel, concrete, canvas, clay, roofing felt, armour paint and earth. The game's own colours tint them, so desert tan and olive green can't drift apart. They are laid on from three sides in metres, in `core/surface.js`.
 - **The colour picture came first,** and its height and roughness were made from it, so all three line up.
 - **Large soft stains** come from the same pictures, because grain finer than a pixel is lost from the command view.
 - **The bay moves while it works (the owner asked for it, 2026-12-25).** Doors open, the crane goes round and there are welding sparks. Parts can now slide as well as turn: `slide: true` in `moving`. The round of a crane is a list of stops, `job`, in the building's own file. `core/crane.js` plays it in the viewer and in the battle.

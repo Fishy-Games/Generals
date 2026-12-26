@@ -71,6 +71,7 @@ export const KINDS = [
   'giant',
   'bunker',
   'nest',
+  'antitank',
   'tower',
 ];
 // kinds that have no model here, because something else draws them: walls and the like (#55), drawn by wallview.js

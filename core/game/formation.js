@@ -15,13 +15,14 @@ const wide = {
 };
 const middle = us => [us.reduce((s, u) => s + u.x, 0) / us.length, us.reduce((s, u) => s + u.z, 0) / us.length];
 
-// us: the group. to: [x, z]. from: where each one comes from, when that isn't where it is now
+// us: the group. to: [x, z]. face: the way they look there, when the player chose it. from: where each one comes from,
+// when that isn't where it is now
 // Returns [{u, x, z, face, pace}]. face: which way it looks when it is there. pace: how fast it may go, or undefined
-export function places(m, us, to, { shape = 'free', from = us } = {}) {
+export function places(m, us, to, { shape = 'free', from = us, face: look } = {}) {
   if (!Object.hasOwn(SHAPES, shape)) shape = 'free';
   const at = new Map(us.map((u, i) => [u, from[i]])),
     [cx, cz] = middle(from),
-    face = facing(to[0] - cx, to[1] - cz),
+    face = Number.isFinite(look) ? look : facing(to[0] - cx, to[1] - cz),
     c = cos(face),
     s = sin(face),
     out = [];

@@ -14,6 +14,7 @@ import { patients } from './heal.js';
 import { loaded } from './aid.js';
 import { crew } from './works.js';
 import { reach as range, away } from './ballistics.js';
+import { arcs } from './arcs.js';
 import { reaches } from './airsite.js';
 import { CLEAR, MONEY } from './rules.js';
 const ss = (a, b, x) => {
@@ -55,7 +56,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
   };
   // where every unit is on the screen now, for drawing and for picking: [{u, x, y, r}]
   let spots = [];
-  function draw(C, dt, { match, side, chosen, eyed, box, far, laying, spying, plan }) {
+  function draw(C, dt, { match, side, chosen, eyed, box, far, laying, spying, plan, toward }) {
     const w = innerWidth,
       h = innerHeight,
       r = Math.min(2, devicePixelRatio || 1);
@@ -73,6 +74,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     const o = match.sites[eyed?.site];
     if (o) wide(C, o.x, o.z, 13, '#ffe3b0', 2);
     if (plan) planned(C, plan);
+    if (toward) arrow(C, toward);
     for (const id of chosen) {
       const u = match.byId.get(id);
       if (u && alive(u) && u.side === side) duties(C, match, u);
@@ -465,6 +467,44 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     g.stroke();
     g.setLineDash([]);
   }
+  // the ground a building can shoot at. Drawn in small pieces that follow the hills, so none is torn when the camera is in the middle of it
+  function sector(C, { x, z, turn, half, r }) {
+    const round = half >= Math.PI,
+      n = Math.max(6, Math.ceil(half * 16)),
+      at = (i, k) => {
+        const a = turn - half + (2 * half * i) / n,
+          X = x + Math.cos(a) * r * k,
+          Z = z - Math.sin(a) * r * k;
+        return screen(C, X, ground(X, Z) + 0.4, Z);
+      },
+      steps = [0, 0.02, 0.04, 0.07, 0.11, 0.16, 0.25, 0.4, 0.6, 0.8, 1],
+      rows = steps.map(k => Array.from({ length: n + 1 }, (_, i) => at(i, k)));
+    // strongest close to the building
+    for (let j = 1; j < rows.length; j++) {
+      g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const q = [rows[j - 1][i], rows[j - 1][i + 1], rows[j][i + 1], rows[j][i]];
+        if (q.some(p => !p)) continue;
+        q.forEach((p, k) => g[k ? 'lineTo' : 'moveTo'](...p));
+        g.closePath();
+      }
+      g.fillStyle = `rgba(255, 92, 28, ${0.3 - steps[j] * 0.16})`;
+      g.fill();
+    }
+    const edge = Array.from({ length: n + 1 }, (_, i) => {
+      const a = turn - half + (2 * half * i) / n;
+      return [x + Math.cos(a) * r, z - Math.sin(a) * r];
+    });
+    // the sides in short steps, so that the near part stays when the far end is out of view
+    const side = e => Array.from({ length: 21 }, (_, i) => [x + ((e[0] - x) * i) / 20, z + ((e[1] - z) * i) / 20]);
+    path(C, round ? edge : [...side(edge[0]), ...edge, ...side(edge[n]).reverse()], false);
+    g.lineWidth = 4.6;
+    g.strokeStyle = '#14110d90';
+    g.stroke();
+    g.lineWidth = 2.6;
+    g.strokeStyle = '#ff8a3c';
+    g.stroke();
+  }
   // where a side can build: round every command centre it has. A command centre itself is not tied to it, and shows the range it will bring
   const ranges = (match, side, laying) =>
     laying && !laying.line
@@ -532,6 +572,15 @@ export function makeHud({ sheet, mini, army, ground, point }) {
     if (p.kind === 'circle' && p.a) dash(C, around(...p.a, p.r), true, c);
     else dot(C, p.to, c);
   }
+  // from where a group goes to the way it will look there. At least 12 m long, so it can be read from far up
+  function arrow(C, { a, b, face }) {
+    const long = Math.max(12, Math.hypot(b[0] - a[0], b[1] - a[1])),
+      at = (d, w) => [a[0] + Math.cos(face) * d - Math.sin(face) * w, a[1] - Math.sin(face) * d - Math.cos(face) * w],
+      c = '#ffe3b0';
+    dot(C, a, c);
+    dash(C, span(a, at(long, 0)), false, c, 3);
+    for (const s of [-1, 1]) dash(C, span(at(long, 0), at(long * 0.8, s * long * 0.14)), false, c, 3);
+  }
   function duties(C, match, u) {
     const o = u.order,
       c = '#ffe3b090';
@@ -595,6 +644,7 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       ),
     );
     for (const c of reaches(match, side, chosen, laying)) wide(C, ...c, '#9fd0f2', 2.2, [10, 7]);
+    for (const a of arcs(match, side, chosen, laying)) sector(C, a);
     // what the drone sees from its circle
     const see = SPECS[side].drone.sight,
       up = busy(match, side);
@@ -849,6 +899,17 @@ export function makeHud({ sheet, mini, army, ground, point }) {
       for (const c of ranges(match, side, laying)) circle(...c, '#ffe3b0', []);
       for (const c of reaches(match, side, chosen, laying)) circle(...c, '#9fd0f2', [4, 3]);
       if (up) circle(up.order.x, up.order.z, SPECS[side].drone.sight, '#9fd0f2', [4, 3]);
+      for (const a of arcs(match, side, chosen, laying)) {
+        mg.beginPath();
+        if (a.half < Math.PI) mg.moveTo(on(a.x), on(a.z));
+        mg.arc(on(a.x), on(a.z), (a.r / SIZE) * M, -a.turn - a.half, -a.turn + a.half);
+        mg.closePath();
+        mg.fillStyle = '#ff5c1c50';
+        mg.fill();
+        mg.lineWidth = 1.6;
+        mg.strokeStyle = '#ff8a3c';
+        mg.stroke();
+      }
     }
     if (corners.length === 4) {
       mg.beginPath();

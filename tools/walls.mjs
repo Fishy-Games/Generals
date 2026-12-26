@@ -47,6 +47,22 @@ export function test(say = () => {}) {
       }),
     goesThrough = (path, from, list) => path.some((p, i) => through(i ? path[i - 1] : from, p, list));
 
+  // a gate put anywhere on a wall takes the place of two whole pieces, and leaves no gap and nothing twice
+  {
+    const m = game(),
+      row = [...Array(8).keys()].map(i => stand(m, 0, 'wall', -120 + i * 3.8, -760, E, 3.8));
+    for (let x = -121; x < -92; x += 1.3)
+      for (const off of [-4, 0, 4]) {
+        const P = plan(m, 0, 'gate', [x, -760 + off]),
+          g = P.pieces[0],
+          from = (g.x - g.len / 2 + 121.9) / 3.8;
+        ok(
+          P.replaced.length === 2 && Math.abs(g.z + 760) < 0.01 && Math.abs(from - Math.round(from)) < 0.01,
+          `a gate at ${x.toFixed(1)}, ${off} m beside a wall, takes ${P.replaced.length} pieces, from piece ${from.toFixed(2)}`,
+        );
+      }
+    ok(row.length === m.walls.length, 'looking where a gate goes changes the wall');
+  }
   // tank traps: route-finding takes vehicles round them and soldiers straight through
   for (const side of [0, 1]) {
     const m = game(),
