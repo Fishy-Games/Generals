@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,CLOTH_RUSSIA,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
@@ -17,7 +17,7 @@ export const meta={
   known:['The published height, 8.145 m, is to the top of the main rotor head, and the model matches it. The checker measures over the turning tail rotor, so 11.6 m is used there: that figure is not in the listed sources',
     'Fuselage length is published as 33.5 to 35.9 m; 33.73 is used','It lands on the heliport pad. The rotors are too wide for the supply centre square','Shapes between the published sizes are judged by eye',
     'The round windows, the crew doors and the cargo hook hatch do not open or show through','Windows are dark from outside and clear from the pilot\'s seat','No hydraulic rams on the ramp and rear doors','Rotor blades hang as if parked; they do not lift, flex or change pitch yet',
-    'The legs do not squat for loading, and the nose wheels do not steer yet','The hold seats are built folded up only']
+    'The legs do not squat for loading, and the nose wheels do not steer yet','The hold seats are built folded up only','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:GRN,dark:GRN2,panel:PANEL}=PAINT.russia,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT}=MAT,{black:BLK,hard:HARD}=CLOTH_RUSSIA;
 const {PI,sin,cos,abs,sign,min,max}=Math,H=PI/2,TAU=PI*2,V=(...a)=>new THREE.Vector3(...a),lerp=(a,b,t)=>a+(b-a)*t;
@@ -244,7 +244,7 @@ const text=(t,c)=>(g,w,h)=>{g.fillStyle=c;g.font=`700 ${h*.92}px "Arial Narrow",
 const star=(g,w,h)=>{const p=(R,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=i*PI/5-H,r=i%2?R*.382:R;g[i?'lineTo':'moveTo'](w/2+cos(a)*r,h*.53+sin(a)*r)}g.fill()};p(w*.48,'#8f918a');p(w*.39,'#5c1f1a')};
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
+  const mat=skinMat(meta,Object.values(PAINT.russia)),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
   const body=mesh(geo(outer),'body'),glass=mesh(geo(glazing),'glazing');root.add(body,glass,mesh(geo(inside),'interior'),mesh(geo(gear),'landing_gear'));
   // hang a shape drawn in place from a pivot
   const hang=(g,n,p,parent=root,from=[0,0,0])=>{const G=group(n,...p.map((v,i)=>v-from[i])),m=mesh(g,n+'_mesh');m.position.set(...p.map(v=>-v));G.add(m);parent.add(G);return G};
@@ -260,4 +260,4 @@ export function build(){
   // markings
   const sg=new THREE.PlaneGeometry(.80,.80);for(const s of[1,-1]){root.add(drape(decal(text('26','#b9a24a'),.72,.62,256,3+s),S,11.6,3.42-.62,.72,.62,s));const d=decal(star,.80,.80,256,8+s),[x,c,t]=finAt(5.6);d.geometry=sg;d.name='marking';d.position.set(x-c*.40,5.6,s*(t*.5+.012));if(s<0)d.rotation.y=PI;root.add(d)}
   const node=(n,...p)=>{const o=new THREE.Object3D();o.name=n;o.position.set(...p);root.add(o);return o},eye=node('eye',12.36,4.06,-.72),muzzle=node('muzzle',15.4,3.9,-.72),sling=node('sling',HUB[0],.74,0),space=node('hold',(XH+HF)/2,FLOOR,0);
-  return{root,body,glazing:glass,moving,sling,hold:{node:space,size:[12.0,3.1,2.5]},rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:7.61,speed:-57.6,rest:-1.45},{node:main,name:'main_rotor',axis:'y',diameter:32,speed:-13.8,rest:.20}],eye,muzzle}}
+  return{root,skin:true,body,glazing:glass,moving,sling,hold:{node:space,size:[12.0,3.1,2.5]},rotors:[{node:tr,name:'tail_rotor',axis:'z',diameter:7.61,speed:-57.6,rest:-1.45},{node:main,name:'main_rotor',axis:'y',diameter:32,speed:-13.8,rest:.20}],eye,muzzle}}

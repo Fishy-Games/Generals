@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,CLOTH,bolts as rawBolts,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {skin,fuselage,plate,wing} from '../../../core/airframe.js';
 
 export const meta={
@@ -13,7 +13,7 @@ export const meta={
   contact:[4.6,1.1],shelter:[0,0],dust:.08,gunLimits:[-35,25],
   view:{close:11.5,look:2.0,soft:1.8},
   sources:['https://www.globalsecurity.org/military/systems/aircraft/uh-60a-specs.htm','https://man.fas.org/dod-101/sys/ac/uh-60.htm','https://www.armyrecognition.com/military-products/air/helicopters/transport-helicopters/uh-60m-black-hawk'],
-  known:['Painted black so it stands out on the desert map; the real aircraft is dark olive','Windows are dark from outside and clear from the pilot\'s seat','Rotor blades hang as if parked; they do not flex or change pitch yet','Door guns do not turn separately yet','Shapes between the published sizes are judged by eye']
+  known:['Painted black so it stands out on the desert map; the real aircraft is dark olive','Windows are dark from outside and clear from the pilot\'s seat','Rotor blades hang as if parked; they do not flex or change pitch yet','Door guns do not turn separately yet','Shapes between the published sizes are judged by eye','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main:TAN,dark:TAN2,panel:PANEL}=PAINT.usaAir,{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,olive:OLV,canvas:CANV,canvasDark:CAN2,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT,{black:BLK}=CLOTH;
 const {PI,sin,cos,abs,sign}=Math,mirror=(b,s)=>b.push(new THREE.Matrix4().makeScale(1,1,s)),bolts=(b,l,m=TAN2)=>rawBolts(b,l,m);
@@ -221,7 +221,7 @@ function marking(text,xc,yc,w,h,side,seed){
   for(let i=0;i<p.count;i++){const x=xc+side*p.getX(i),a=side*ang(S,x,yc+p.getY(i)),q=S(x,a,.0065),m=S.normal(x,a);p.setXYZ(i,q.x,q.y,q.z);n.setXYZ(i,m.x,m.y,m.z)}d.geometry=g;return d}
 
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),shape=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
+  const mat=skinMat(meta,Object.values(PAINT.usaAir)),root=new THREE.Group(),shape=f=>{const b=new Builder();f(b);return b.geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},group=(n,...p)=>{const g=new THREE.Group();g.name=n;g.position.set(...p);return g};
   const body=mesh(shape(b=>{outer(b)}),'body'),cabin=mesh(shape(inside),'interior'),glass=mesh(shape(glazing),'glazing'),legs=mesh(shape(gear),'landing_gear');root.add(body,cabin,glass,legs);
   // doors stand open, slid aft along their rails. Moving them back by the same amount shuts them
   const dg=shape(door),doors=[1,-1].map(s=>{const g=group(s>0?'door_right':'door_left',-1.80,0,s*.045),m=mesh(dg,g.name+'_mesh');if(s<0)m.scale.z=-1;g.add(m);root.add(g);return g});
@@ -239,4 +239,4 @@ export function build(){
   // stencils
   for(const s of[1,-1]){root.add(marking('UNITED STATES ARMY',-3.0,1.68,2.5,.20,s,s+2),marking('21043',-4.75,1.72,.50,.13,s,s+5),marking('RESCUE',5.02,1.55,.26,.055,s,s+8))}
   const eye=new THREE.Object3D();eye.position.set(5.24,1.70,.50);root.add(eye);
-  return{root,body,glazing:glass,doors,stabilator:st,wheels,rotors:[{node:main,name:'main_rotor',axis:'y',diameter:16.36,speed:27,rest:.42},{node:tr,name:'tail_rotor',axis:'z',diameter:3.35,speed:-124,rest:.5}],eye,muzzle}}
+  return{root,skin:true,body,glazing:glass,doors,stabilator:st,wheels,rotors:[{node:main,name:'main_rotor',axis:'y',diameter:16.36,speed:27,rest:.42},{node:tr,name:'tail_rotor',axis:'z',diameter:3.35,speed:-124,rest:.5}],eye,muzzle}}

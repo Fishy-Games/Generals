@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Builder} from '../../../core/builder.js';
 import {PAINT,MAT,decal} from '../../../core/parts.js';
-import {vehicleMat} from '../../../core/world.js';
+import {skinMat} from '../../../core/skin.js';
 import {curve,steps,sheet,slab,panel,seam,setMoving} from '../../../core/jet.js';
 
 export const meta={
@@ -15,7 +15,7 @@ export const meta={
   sources:['https://en.wikipedia.org/wiki/Su_57','https://migflug.com/afterburner/aircraft/su-57-felon/'],
   known:['Sources disagree on the length (19.7, 19.8 and 20.1 m) and the span (13.95 and 14.1 m); 20.1 and 14.1 are used','Only the overall sizes, the wing area and the length and width of the main weapon bays are published. Sections, sweep angles, tail span, gear and cockpit layout are judged by eye',
     'Olive green to match the Russian army. The real jet is grey and blue','The canopy tips up on a hinge at its back edge. The real one slides','Each weapon bay door is one piece, and the side bay has one door','The missiles in the side bays have shortened fins, to stand for folded ones',
-    'The infrared ball does not turn and the gun port is always open','Tyres and shock struts do not squash','The intake ducts end in darkness instead of reaching the engines','The nozzles tip as one piece: their petals do not open and close','The head-up display has no symbols, and the screens are blank','No engine flame, vapour or heat haze yet']
+    'The infrared ball does not turn and the gun port is always open','Tyres and shock struts do not squash','The intake ducts end in darkness instead of reaching the engines','The nozzles tip as one piece: their petals do not open and close','The head-up display has no symbols, and the screens are blank','No engine flame, vapour or heat haze yet','The panel lines and rivets of the skin are made up, not the real aircraft\'s panels, and they can jump where the surface turns sharply']
 };
 const {main,dark,panel:pan}=PAINT.russia,GRY={...main,p:.32,r:.66},GRY2={...dark,p:.32,r:.70},PAN={...pan,p:.4},{fitting:DARK,steel:STEEL,rubber:RUB,gunmetal:GUNM,hole:HOLE,glass:GLASS,optic:OPT,olive:OLV,strap:STRAP,tailLight:RED,headLight:WHT,brass:BRASS}=MAT;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs,sqrt,min,max,sign}=Math,H=PI/2,X=d=>10.05-d,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{const t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)},EDGE={...GRY,r:.58},LINE={...PAN,p:.6},HOT={...GUNM,r:.62,m:.45},MISS={...STEEL,r:.62,m:.15},PALE={...WHT,r:.62};
@@ -269,7 +269,7 @@ const coat=b=>{const g=GRY.c,k=GRY2.c;for(let i=0;i<b.p.length/3;i++){if(b.a[i*4
   for(const[pd,pw,rd,rw]of f?FINS:PATCH){const r=sqrt(((d-pd)/rd)**2+((w-pw)/rw)**2)+q,e=max(0,min(1,(1.12-r)/.24));t=max(t,e*e*(3-2*e))}
   for(let j=0;j<3;j++)b.c[i*3+j]=mix(g[j],k[j],t)}return b};
 export function build(){
-  const mat=vehicleMat(meta),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return coat(b).geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
+  const mat=skinMat(meta,[GRY,GRY2,PAN]),root=new THREE.Group(),geo=f=>{const b=new Builder();f(b);return coat(b).geometry()},mesh=(g,n)=>{const m=new THREE.Mesh(g,mat);m.name=n;m.castShadow=m.receiveShadow=true;return m},moving=[];
   const hull=mesh(geo(b=>{body(b);intakes(b);wings(b);tail(b);ducts(b);details(b);wells(b);screen(b)}),'fuselage'),pit=mesh(geo(cockpit),'cockpit');root.add(hull,pit);
   // hinge(shape, name, pivot, axis, limits, moves): a right-hand part and its mirror image share one shape. Its vertices stay at their true height.
   // On the left the axis is turned over as well, so the same angle does the same job on both sides; moves can differ through a function of the side
@@ -307,4 +307,4 @@ export function build(){
   for(const m of moving.filter(m=>m.name.startsWith('fin_'))){const s=m.name.endsWith('right')?1:-1,[p,k]=on(onFoil(FIN,1),1.12,16.95,s,FIN.place(1.12,16.95,0));const d=mark(star,.62,.62,p,k,V(s,0,0),41+s);d.position.sub(m.node.position);m.node.add(d)}
   // anchors: the pilot's eye, and where shells leave the gun
   const eye=new THREE.Object3D(),muzzle=new THREE.Object3D();eye.name='eye';muzzle.name='muzzle';eye.position.set(X(4.62),2.955,0);muzzle.position.set(X(6.31),GUN[1]-.01,GUN[2]-.015);root.add(eye,muzzle);
-  setMoving(moving,{});return{root,body:hull,glazing,rotors:[],moving,eye,muzzle}}
+  setMoving(moving,{});return{root,skin:true,body:hull,glazing,rotors:[],moving,eye,muzzle}}
