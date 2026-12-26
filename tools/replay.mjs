@@ -16,7 +16,7 @@ const { record, watch, load, parts } = replay;
 // the whole battle as words: two battles with the same words are the same battle. Left out: the notes that the computer
 // player writes on its own units. One that stands in for a person here leaves them too, and a person doesn't. hands: the
 // sides where one stands in
-const state = (m, hands = [0]) =>
+export const state = (m, hands = [0]) =>
   JSON.stringify([m.t, m.units, m.sides, m.sites, m.flying, m.over], function (k, v) {
     if (hands.includes(this.side) && (k === 'goTo' || k === 'taxi' || k === 'fled')) return undefined;
     return v instanceof Set ? [...v] : v;
