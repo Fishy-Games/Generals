@@ -23,7 +23,7 @@ Test battles between two computer players of the same strength mostly last betwe
 
 **Stop and go on later:** a battle against the computer is kept by itself, in this browser only. Close the page, and next time press **Continue** at the top of the menu. A new battle takes its place after a minute.
 
-**Battle data:** every battle of a minute or more that you play is noted in your browser: what you built and lost, how the money came in, who won. Press **Battle data** in the menu to read it, export it or add files from other players. Battles played on the game's website are also sent to the team by themselves, without a name, so the game can be balanced.
+**Battle data:** every battle of a minute or more that you play is noted in your browser: what you built and lost, how the money came in, who won. Press **Settings**, then **Battle data**, to read it, export it or add files from other players. Battles played on the game's website are also sent to the team by themselves, without a name, so the game can be balanced.
 
 **No battle has a time limit.** Sound can be turned down or off in the settings.
 

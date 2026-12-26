@@ -341,7 +341,7 @@ ${table(
       .join(
         '',
       )}</ul><p>No battle has a time limit. It goes on until one side has no buildings left, or gives up.</p><p>More: [[base]], [[money]], [[combat]].</p>
-<h2>Battle data</h2><p>Every battle of a minute or more is noted in your browser: what was built and lost, how the money came in, who won. The <a href="stats.html">Battle data</a> page shows it and exports it, for balancing the game. Battles played on the game’s website are also sent to the team by themselves, without a name.</p>`,
+<h2>Battle data</h2><p>Every battle of a minute or more is noted in your browser: what was built and lost, how the money came in, who won. The <a href="stats.html">Battle data</a> page shows it and exports it, for balancing the game. It is under Settings in the menu. Battles played on the game’s website are also sent to the team by themselves, without a name.</p>`,
   },
   {
     id: 'first-person',
