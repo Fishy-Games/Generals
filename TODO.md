@@ -13,6 +13,7 @@
 3. **Build it** on your own branch, `unit/<id>`. No write access to the repo? Fork it and open the pull request from your fork.
 4. **Check it** with the list under "Finished means".
 5. **Open one pull request** with the pictures in it and `Closes #<issue>` in its text. The owner approves the look and merges, or says who may. Grasshopper may merge his own (owner, 2026-12-24).
+   A comment with a **preview link** appears on it: it opens the game with your change, on a phone too. A request from a fork gets no comment. Its link is `https://fishy-games.github.io/Generals/preview/?pr=<number>`, and it works after somebody in the team has approved the newest commit.
 
 ### Paste this into your AI to start
 
@@ -57,10 +58,11 @@ Both sides get every building, as two different designs: the USA modern, prefabr
 | 14 | Tank traps | Stop vehicles, let soldiers through | Steel hedgehogs and concrete teeth. Gaps of about 1.2 m | Decided | **Done** |
 | 15 | Base radar | Lets the player send up a spy drone. That is all it does | Big turning aerial on a mast or trailer, control cabin, drone aerials, cables | Decided | **Done** |
 | 16 | Research centre | Better armour for vehicles, soldiers and aircraft, in three levels each. Fence levels wait until engineers can build fences | USA: a gas gun and a target tank. Russia: a steel sphere for test blasts (Proposed) | Decided | **Done** |
+| 17 | Anti-tank post | Two missiles behind a wall. Stops tanks | USA: TOW. Russia: Kornet (Proposed). Mount turns and tips, spare missiles, space for the gunner. Comes with a missile team | Decided | **Waiting for approval** |
 
 All buildings are built. The next job for them is the battle: see [the issues](https://github.com/Fishy-Games/Generals/issues?q=is%3Aopen+label%3Abattle).
 
-**No gun turrets for now (Decided).** Nothing fixed in a base stops a tank: players defend with tanks and anti-tank teams. Matches should not last for hours, so bases must stay possible to break (Decided).
+**No guns that work by themselves (Decided).** The owner asked for an anti-tank building on 2026-12-26. It only fires with soldiers inside, and comes with a missile team. Matches should not last for hours, so bases must stay possible to break (Decided).
 
 A squad in a bunker can't be pinned down (Proposed).
 
@@ -128,12 +130,16 @@ The battle is in `core/game/`, started by Grasshopper. Several people work on it
 | `heat.js` | Engine flame, hot air, vapour and flares |
 | `duty.js` | Patrol, circle and guard |
 | `cabin.js` | Soldiers getting in and out of vehicles |
+| `crews.js` | Ranked crews that get out of a lost vehicle and take over another |
 | `planes.js` | Planes and their airfields |
 | `repair.js` | The repair bay |
 | `aid.js` | Supply trucks that follow the army, rearm it and repair vehicles |
 | `drone.js`, `post.js` | The radar's spy drone, the mobile command post |
 | `steer.js`, `ride.js` | Driving round wrecks, and how a vehicle sits on the ground |
+| `challenges.js`, `challenge-view.js` | The challenges of the menu: their goals and attack groups, and how they look |
 | `base.js`, `enemy.js` | Money and buildings, the computer player |
+| `replay.js`, `save.js` | A battle as its orders: watched again, or continued after closing the page |
+| `noises.js`, `sound.js` | Which recording belongs to what, and playing it. A new weapon or vehicle needs a line in `noises.js` |
 | `army.js`, `effects.js`, `hud.js`, `main.js` | Drawing, and the player's hands |
 
 Put a new rule in its own file where you can, and add a test for it beside `tools/ammo.mjs`, `tools/orders.mjs`, `tools/trucks.mjs` and `tools/shots.mjs`.
@@ -141,6 +147,8 @@ Put a new rule in its own file where you can, and add a test for it beside `tool
 **Changing a number** needs no code: use the [tuning panel](https://fishy-games.github.io/Generals/tune.html). Every unit and building must have its line in `core/game/data.js`, and `npm run check` fails without it.
 
 **The speed limit for big battles.** `npm run play` counts what the game has to draw (`tools/speed.mjs`). If it fails, the message names the kinds of unit over their limit, and says what to do. For a heavier distant copy that is `MOST` in `core/game/army.js`. The limit goes up only in a pull request that says why and by how much, and only when the reviewer agrees. It goes down whenever the game gets lighter.
+
+**The limit for the first visit.** `npm run play -- "first download"` counts what a new visitor downloads (`tools/first.mjs`). The map only comes once somebody wants to play, and close-up pictures when the camera gets near. If it fails, load the new files later or make them smaller. The limit goes up only in a pull request that says why and by how much, and only when the reviewer agrees. A wall texture that changes also needs `python3 tools/far-walls.py`.
 
 ## On the map, not in a base
 

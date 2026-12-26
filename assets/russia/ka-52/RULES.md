@@ -87,6 +87,14 @@ Shared rules apply: the camera returns to the command view, and the player selec
 
 There is no tail rotor. The exported `.json` lists the rotors, and the minus sign on the upper one's speed means it turns the other way.
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| 30 mm cannon | One shot of a real chain gun, probably the 25 mm M242, made deeper and repeated as a burst |
+
 ## Still to do
 
 - A sensor ball that turns with the pilot's head

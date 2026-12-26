@@ -53,7 +53,9 @@ export async function makeStage({cv,LOW,only,say=()=>{},step=()=>{}}){
   const redraw=()=>r.shadowMap.needsUpdate=true;
   function frame(dt,before){if(plainGround){plainGround=false;map.parts.ground?.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d7658',roughness:.95})})}T+=dt;W.U.uT.value=T;day.tick(T);
     const k=1-Math.exp(-dt*7);for(const i in v)v[i]+=(t[i]-v[i])*k;view();before?.();if(map.update(C))redraw();comp.render()}
+  // has the graphics card get ready to draw the map, in the background where the browser can: otherwise the first picture stops the page for seconds
+  const prepare=async()=>{try{r.setRenderTarget(comp.readBuffer);const done=r.compileAsync(S,C);r.setRenderTarget(null);await done}catch(e){r.setRenderTarget(null);console.warn('not made ready:',e)}};
   const info=()=>{r.info.autoReset=false;r.info.reset();comp.render();const i={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures};r.info.autoReset=true;return i};
   // draws with fewer pixels when the device can't keep up
   let last=0,acc=0,c=0,q=1;const run=each=>{last=performance.now();r.setAnimationLoop(now=>{const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;each(dt);acc+=dt;if(++c===45){if(!document.hidden&&acc/c>.030&&q>.55){q*=.82;comp.setPixelRatio(dpr*q);r.setPixelRatio(dpr*q);r.setSize(innerWidth,innerHeight,false)}acc=c=0}})};
-  return{r,scene:S,camera:C,map,v,t,frame,view,overlay,run,pan,zoom,turn,redraw,info,LOW}}
+  return{r,scene:S,camera:C,map,v,t,frame,view,overlay,run,pan,zoom,turn,redraw,prepare,info,LOW}}

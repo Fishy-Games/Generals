@@ -1,6 +1,6 @@
 // Tests the bunker, the machine gun nest and the watch tower: building them, getting in and out, fighting from inside and losing them.
 // npm run check runs it. Alone: node tools/works.mjs
-import {riverMatch} from '../core/game/river.js';import {step,order,alive,spawn,wreck,visible} from '../core/game/match.js';import {spec,SPECS} from '../core/game/rules.js';import {fits,done} from '../core/game/base.js';import {boarders} from '../core/game/cabin.js';import {drawn,spill} from '../core/game/works.js';import {LINES,through} from '../core/game/research.js';import {pathToFileURL} from 'node:url';
+import {riverMatch} from '../core/game/river.js';import {step,order,alive,spawn,wreck,visible} from '../core/game/match.js';import {spec,SPECS,MOST,MONEY} from '../core/game/rules.js';import {fits,done,count} from '../core/game/base.js';import {boarders} from '../core/game/cabin.js';import {drawn,spill} from '../core/game/works.js';import {LINES,through} from '../core/game/research.js';import {arcs} from '../core/game/arcs.js';import {pathToFileURL} from 'node:url';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   fresh=(seed='works')=>{const m=riverMatch({seed,money:50000});return[m,m.units[0]]},
@@ -15,6 +15,11 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   // flat open ground with no houses, so sight and shots depend on the rules alone
   const flat=m=>{m.height=()=>0;m.tall=()=>0};
 
+  // ---------- the area a player sees is the area it shoots at: just inside its edges it fires, just outside it doesn't
+  for(const[type,inside,enemy]of[['nest','mg','squad'],['antitank','rocket','tank'],['bunker','squad','squad'],['tower','sniper','squad']]){const[m]=fresh(),h=put(m,0,type);flat(m);const plan=arcs(m,0,new Set,{type,x:h.x,z:h.z,turn:h.turn})[0];ok(plan,`no area is shown while a ${type} is placed`);const s=man(m,h,inside);ok(s.in===h.id,`a team did not get into a ${type}`);
+    const A=arcs(m,0,new Set([h.id]))[0],B=arcs(m,0,new Set([s.id]))[0],gun=spec(h).gun?h:s;ok(A&&A.r===B?.r&&A.turn===h.turn,`no area is shown for a ${type}`);if(!A)continue;if(spec(h).crew)ok(plan.r===A.r&&plan.half===A.half,`the area of a ${type} changes when it is finished`);
+    const tries=[[A.r-4,0,true],[A.r+6,0,false]];if(A.half<Math.PI)for(const k of[-1,1])tries.push([100,k*(A.half-.06),true],[100,k*(A.half+.06),false]);else tries.push([90,Math.PI,true],[90,1.6,true]);
+    for(const[d,a,can]of tries){const e=foe(m,h,enemy,d,a),t=m.t;add(m,0,'scout',e.x+12,e.z+12).left.fill(0);e.health=1e5;run(m,()=>shots(m,gun,t)>0,14);ok(!!shots(m,gun,t)===can,`a ${type} ${can?'does not shoot':'shoots'} at ${d.toFixed(0)} m and ${Math.round(a*180/Math.PI)} degrees, but its area says ${can?'it does':'it does not'}`);for(const u of m.units)if(u.type==='scout'||u===e){u.health=0;u.died=m.t-99}run(m,()=>0,1)}}
   // ---------- bunker
   // engineers build it, and a side has four at most
   {const[m,c]=fresh(),e=add(m,0,'engineer',c.x+30,c.z);let spot;for(let r=60;r<200&&!spot;r+=10)for(let a=0;a<24&&!spot;a++){const x=c.x+Math.cos(a*Math.PI/12)*r,z=c.z+Math.sin(a*Math.PI/12)*r;if(!fits(m,0,'bunker',x,z,c.turn))spot=[x,z]}
@@ -24,9 +29,9 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   {const[m]=fresh(),b=put(m,0,'bunker'),s=man(m,b),t=add(m,0,'rocket',b.x+Math.cos(b.turn)*14,b.z-Math.sin(b.turn)*14);ok(s.in===b.id,'a squad did not get into a bunker');ok(m.seen.some(e=>e.kind==='aboard'&&e.id===s.id),'nothing tells that it is in');
     order(m,0,{kind:'load',ids:[t.id],target:b.id});run(m,()=>0,1);ok(!t.in&&m.seen.some(e=>e.kind==='no'),'a manned bunker takes a second squad');
     order(m,0,{kind:'unload',ids:[b.id]});const took=run(m,()=>!s.in&&!s.boarding,30);say('out of a bunker',took.toFixed(1),'s');ok(!s.in&&took>3&&took<8,`leaving a bunker took ${took.toFixed(1)} s`);const d=far(s,b);ok(d>4&&d<14&&(s.x-b.x)*Math.cos(b.turn)-(s.z-b.z)*Math.sin(b.turn)>3,'the squad does not come out at the door')}
-  // the squad inside shoots out of the slits: behind and to the sides, never past the door
+  // the squad inside shoots on every side: out of the slits, and out of the door
   {const[m]=fresh(),b=put(m,0,'bunker');flat(m);const s=man(m,b);
-    for(const[a,can]of[[Math.PI,true],[Math.PI/2,true],[-Math.PI/2,true],[0,false],[.6,false],[-.6,false]]){const e=foe(m,b,'squad',100,a),t=m.t;let off=0;run(m,()=>0,6,()=>{for(const f of m.flying)if(f.from===s.id&&f.born===m.t)off=Math.max(off,Math.abs(Math.hypot(f.by.x-b.x,f.by.z-b.z)-4.2))});ok(!!shots(m,s,t)===can,`a squad in a bunker ${can?'does not shoot':'shoots'} at ${Math.round(a*180/Math.PI)} degrees from the door`);if(can)ok(off<1.5,'shots do not start at a slit');e.health=0;e.died=m.t-99;run(m,()=>0,1)}}
+    for(const[a,can]of[[Math.PI,true],[Math.PI/2,true],[-Math.PI/2,true],[0,true],[.6,true],[-.6,true]]){const e=foe(m,b,'squad',100,a),t=m.t;let off=0;run(m,()=>0,6,()=>{for(const f of m.flying)if(f.from===s.id&&f.born===m.t)off=Math.max(off,Math.abs(Math.hypot(f.by.x-b.x,f.by.z-b.z)-4.2))});ok(!!shots(m,s,t)===can,`a squad in a bunker ${can?'does not shoot':'shoots'} at ${Math.round(a*180/Math.PI)} degrees from the door`);if(can)ok(off<1.5,'shots do not start at a slit');e.health=0;e.died=m.t-99;run(m,()=>0,1)}}
   // it sees as far as the squad in it, and an empty one is blind and harmless
   {const[m]=fresh(),b=put(m,0,'bunker');flat(m);const e=foe(m,b,'squad',200,Math.PI);run(m,()=>0,3);ok(!visible(m,e,0),'an empty bunker sees 200 m');const t=m.t;run(m,()=>0,5);ok(!m.seen.some(x=>x.kind==='shot'&&x.from===b.id&&x.t>t),'an empty bunker shoots');man(m,b);run(m,()=>0,2);ok(visible(m,e,0),'a manned bunker sees less than its squad')}
   // no missiles from inside
@@ -43,6 +48,14 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   // a side with only a bunker left has lost
   {const[m,c]=fresh();put(m,0,'bunker');wreck(m,c,1e9);run(m,()=>m.over,2);ok(m.over?.winner===1,'a bunker keeps a beaten side alive')}
   // ---------- machine gun nest
+  // engineers build it with a machine gun team inside, ready to fire. The team can leave. A side with 100 units gets it empty
+  for(const side of[0,1])for(const full of[false,true]){const[m]=fresh('crew'),c=m.units[side],e=add(m,side,'engineer',c.x+30,c.z);let spot;for(let r=60;r<200&&!spot;r+=10)for(let a=0;a<24&&!spot;a++){const x=c.x+Math.cos(a*Math.PI/12)*r,z=c.z+Math.sin(a*Math.PI/12)*r;if(!fits(m,side,'nest',x,z,c.turn))spot=[x,z]}
+    order(m,side,{kind:'build',type:'nest',x:spot[0],z:spot[1],turn:c.turn,ids:[e.id]});if(full)while(count(m,side)<MOST)add(m,side,'squad',c.x-60,c.z).order={kind:'hold'};run(m,()=>m.units.some(u=>u.type==='nest'&&done(u)),90);const n=m.units.find(u=>u.type==='nest'),t=m.units.find(u=>u.type==='mg');ok(n&&done(n),'engineers did not build a nest');
+    if(full){ok(!t&&m.seen.concat(m.events).some(x=>x.kind==='no'&&/without its team/.test(x.why)),'a nest brings a team past 100 units');continue}
+    ok(t&&t.side===side&&t.in===n.id&&n.riders[0]===t.id,'a nest does not come with a machine gun team');flat(m);const f=foe(m,n,'squad',150,0),t0=m.t;run(m,()=>0,6);ok(shots(m,n,t0)>0,'the team of a new nest does not fire');f.health=0;f.died=m.t-99;
+    order(m,side,{kind:'unload',ids:[n.id]});run(m,()=>!t.in&&!t.boarding,15);ok(!t.in&&alive(t),'the team of a nest can not leave');const s=man(m,n);ok(s.in===n.id,'another squad can not take over a nest')}
+  // built and sold again, a nest is no cheap way to get its team: what is lost is near the price of a team
+  for(const side of[0,1]){const lost=spec({type:'nest',side}).cost*(1-MONEY.sell),team=spec({type:'mg',side}).cost;ok(lost>=team*.8,`a team costs ${lost} through a nest and ${team} at a barracks`)}
   // a gunner from a squad fires it, forwards only. An empty one does nothing
   {const[m]=fresh('nest'),n=put(m,0,'nest');flat(m);const e=foe(m,n,'squad',150,0),t0=m.t;run(m,()=>0,5);ok(!shots(m,n,t0),'an empty nest fires');const s=man(m,n);ok(s.in===n.id,'a squad did not get into a nest');let t=m.t;run(m,()=>0,6);ok(shots(m,n,t)>2,'a manned nest does not fire at soldiers');ok(!shots(m,s,t),'the squad in a nest fires its own weapons too');
     e.health=0;e.died=m.t-99;run(m,()=>0,2);for(const[a,type,can,why]of[[.8,'squad',true,'does not turn to 46 degrees'],[1.5,'squad',false,'turns to 86 degrees'],[Math.PI,'squad',false,'fires backwards'],[0,'tank',false,'fires at a tank']]){const f=foe(m,n,type,150,a);t=m.t;run(m,()=>0,6);ok(!!shots(m,n,t)===can,'a nest '+why);f.health=0;f.died=m.t-99;run(m,()=>0,2)}
@@ -94,5 +107,13 @@ export function test(say=()=>{}){const er=[],ok=(c,m)=>c||er.push(m),
   {const[m]=fresh(),b=put(m,0,'bunker'),s=man(m,b),x=add(m,0,'barracks',b.x-Math.cos(b.turn)*18,b.z+Math.sin(b.turn)*18);s.left.fill(0);s.clip.fill(0);run(m,()=>0,40);ok(s.in===b.id&&s.left[0]>0,'a squad in a bunker beside a barracks gets no ammunition')}
   // ---------- the refusal for a nest with no way in speaks of soldiers
   {const[m,c]=fresh(),why=new Set();for(let r=30;r<200;r+=4)for(let a=0;a<48;a++){const x=c.x+Math.cos(a*Math.PI/24)*r,z=c.z+Math.sin(a*Math.PI/24)*r;for(const turn of[0,Math.PI/2,Math.PI,-Math.PI/2]){const w=fits(m,0,'nest',x,z,turn);if(/room to/.test(w))why.add(w)}}ok(why.size&&[...why].every(w=>/^Soldiers/.test(w)),'a nest is refused for '+[...why].join())}
+  // ---------- the anti-tank post: it comes with a missile team, stops tanks in front of it, and does nothing to soldiers or behind itself. Both sides hit as hard
+  {const hits=[0,1].map(side=>{const m=riverMatch({seed:'post',money:50000}),c=m.units[side],e=add(m,side,'engineer',c.x+30,c.z);let spot;for(let r=60;r<200&&!spot;r+=10)for(let a=0;a<24&&!spot;a++){const x=c.x+Math.cos(a*Math.PI/12)*r,z=c.z+Math.sin(a*Math.PI/12)*r;if(!fits(m,side,'antitank',x,z,c.turn))spot=[x,z]}
+    order(m,side,{kind:'build',type:'antitank',x:spot[0],z:spot[1],turn:c.turn,ids:[e.id]});run(m,()=>m.units.some(u=>u.type==='antitank'&&done(u)),90);const n=m.units.find(u=>u.type==='antitank'),t=m.units.find(u=>u.type==='rocket');ok(n&&done(n)&&t?.in===n.id,'an anti-tank post does not come with its team');if(!t)return 0;
+    flat(m);const s=foe(m,n,'squad',150,0),b=foe(m,n,'tank',150,Math.PI);let t0=m.t;run(m,()=>0,12);ok(!shots(m,n,t0),'an anti-tank post fires at soldiers, or behind itself');s.health=b.health=0;s.died=b.died=m.t-99;
+    const v=foe(m,n,'tank',300,.5);t0=m.t;const took=run(m,()=>!alive(v),60);say('a tank in front of an anti-tank post lasts',took.toFixed(0),'s, for',shots(m,n,t0),'missiles');ok(!alive(v)&&took>4&&took<40,`an anti-tank post needs ${took.toFixed(0)} s for a tank`);
+    order(m,side,{kind:'unload',ids:[n.id]});run(m,()=>!t.in&&!t.boarding,15);const w=foe(m,n,'tank',200,0);t0=m.t;run(m,()=>0,12);ok(!t.in&&!shots(m,n,t0),'an empty anti-tank post fires');
+    return spec(n).weapons[0].damage.heavy/spec(n).weapons[0].reload});ok(hits[0]===hits[1],'the two anti-tank posts are not as strong')}
+  {const[m]=fresh('sale'),T=SPECS[0].antitank;ok(T.cost*(1-MONEY.sell)>=SPECS[0].rocket.cost*.9,'an anti-tank post that is sold again is a cheap way to get its team')}
   return er}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const er=test((...a)=>console.log(...a));er.forEach(e=>console.log('- '+e));console.log(er.length?'FAIL':'ok');process.exit(er.length?1:0)}

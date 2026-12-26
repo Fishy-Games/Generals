@@ -71,6 +71,14 @@ Built, and playable from the movement menu in the viewer. The menu says **"Doors
 
 The exported `.json` lists every hinge, the radar, and the point at the gate where units would appear. Nothing is made here, so no unit uses that point (Proposed).
 
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Long-range missiles | A real rocket launch, made deeper. Its page doesn't say which |
+
 ## Still to do
 
 - Hold fire: a switch, so the site stays hidden

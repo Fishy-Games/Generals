@@ -30,11 +30,15 @@ const taken = (m, v) =>
 export const room = (m, v) => (spec(v).house && taken(m, v) ? 0 : spec(v).seats - taken(m, v));
 const behind = v => at(v, ...(spec(v).stand?.[v.side] || [-OUT, 0])); // where soldiers line up
 // who goes in when the player clicks v with these selected
+// A crewman or a pilot on his own (crews.js) rides in a carrier, but doesn't man a building.
 // Engineers don't go into what needs work: they do the work. Load still puts them into a damaged carrier
 export const boarders = (us, v) => {
   if (!v || !carries(v)) return [];
-  const work = spec(v).house ? !done(v) || v.health < spec(v).health : worn(v) || v.lamed;
-  return us.filter(u => spec(u).move === 'soldier' && u !== v && !(work && u.type === 'engineer'));
+  const { house } = spec(v),
+    work = house ? !done(v) || v.health < spec(v).health : worn(v) || v.lamed;
+  return us.filter(
+    u => spec(u).move === 'soldier' && u !== v && !(work && u.type === 'engineer') && !(house && spec(u).takes),
+  );
 };
 // where they step out. A vehicle that has its back to a house puts them beside it, not inside. A building keeps the
 // ground at its own door open
@@ -71,7 +75,14 @@ export function cabin(m, us, o) {
   for (const u of men) if (u.order.kind === 'board') give(m, u, { kind: 'idle' });
   let left = 0;
   for (const u of men) {
-    const fits = v => v && alive(v) && done(v) && v.side === u.side && carries(v) && room(m, v) >= FULL(u),
+    const fits = v =>
+        v &&
+        alive(v) &&
+        done(v) &&
+        v.side === u.side &&
+        carries(v) &&
+        room(m, v) >= FULL(u) &&
+        !(spec(v).house && spec(u).takes),
       list = to
         ? [to]
         : own.length

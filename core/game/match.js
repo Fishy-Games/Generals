@@ -3,8 +3,7 @@
 // makeMatch() sets it up. step(m) moves it on by DT. order(m, side, {...}) is the only way in, for a player and the computer alike.
 // The same start and the same orders always give the same battle: chance comes from one seeded list of numbers.
 import { round } from './steer.js';
-import { spec, DT, ROAD, REVEAL, MONEY, LIMIT } from './rules.js';
-import { timeUp } from './quick.js';
+import { spec, DT, ROAD, REVEAL, MONEY, QUICK } from './rules.js';
 import { lay, hear, run, done } from './base.js';
 import { stock, has, spent, use, loaded, supply, fetch, full, pad, grounded } from './ammo.js';
 import { skin } from './zones.js';
@@ -22,10 +21,13 @@ import { hearPost, post } from './post.js';
 import { turnOf, another, primed, hearEquip, fitOut } from './kit.js';
 import { launch, flight, reach, away, harm } from './ballistics.js';
 import { settle, cover, listening, hearRetreat } from './pin.js';
+import { hearStance, idle } from './stance.js';
 import { earn } from './veterans.js';
+import { escape, hearCrew, board as crewUp } from './crews.js';
 import { sites, hearSite } from './airsite.js';
 import { unseen, holds, hidden } from './sniper.js';
 import { note } from './history.js';
+import { press, verdict } from './challenges.js';
 import { chase, clear } from './chase.js';
 import { places } from './formation.js';
 import { hearLater, carryOn } from './queue.js';
@@ -75,6 +77,7 @@ export function spawn(m, f) {
       alt: T.height || 0,
       order: { kind: 'idle' },
       todo: [], // orders that wait: queue.js
+      stance: '', // stance.js
       path: null,
       at: 0,
       cool: T.weapons.map(() => 0),
@@ -153,7 +156,8 @@ export function makeMatch({
     inbox: [],
     waiting: [],
     over: null,
-    limit: LIMIT,
+    quick: !!QUICK,
+    challenge: null, // challenges.js
     obstacles: new Map(),
     lost: [0, 0],
     kills: [0, 0],
@@ -177,6 +181,7 @@ export function makeMatch({
 
 // kinds: move, advance (move, but stop to fight), stop, hold, attack (needs target: fires at it from where it stands,
 // however far that is, but planes fly there), and those in base.js: build, work, gather, capture, train, drop, rally, sell
+// crew (a crewman or a pilot takes over a vehicle) is in crews.js
 // patrol, circle and guard are in duty.js, load and unload in cabin.js, home (a plane flies back) in planes.js, mend
 // (go to a repair bay) in repair.js, treat and discharge (into a field hospital and out again) in heal.js. Guard, given
 // to a supply truck, makes it follow: aid.js
@@ -207,6 +212,7 @@ function obey(m, o) {
   if (
     hearWall(m, o) ||
     hearRetreat(m, o, give) ||
+    hearStance(m, o) ||
     hear(m, o) ||
     hearMend(m, o) ||
     hearHeal(m, o) ||
@@ -215,6 +221,7 @@ function obey(m, o) {
     hearEquip(m, o) ||
     hearSite(m, o) ||
     hearRebuild(m, o) ||
+    hearCrew(m, o) ||
     !o.ids
   )
     return;
@@ -274,7 +281,10 @@ function obey(m, o) {
   if (us.every(u => u.lamed))
     m.events.push({ kind: 'no', side: o.side, why: 'The track is broken. Send engineers to repair it' });
   // a group keeps its shape: formation.js. An order that waited knows its own place, way to look and pace already
-  for (const { u, x, z, face, pace } of places(m, us, [o.x, o.z], { shape: o.shape })) {
+  for (const { u, x, z, face, pace } of places(m, us, [o.x, o.z], {
+    shape: o.shape,
+    face: o.next ? undefined : o.face,
+  })) {
     give(m, u, { kind: o.kind, x, z, face: o.next ? o.face : face, pace: o.next ? o.pace : pace });
     m.waiting.push(u.id);
   }
@@ -394,6 +404,10 @@ export function choose(m, u, may = () => true) {
     u.order = { kind: o.hold ? 'hold' : 'idle' };
     u.path = null;
   }
+  if (u.stance === 'quiet') {
+    u.target = 0;
+    return;
+  }
   let top = null,
     score = 0;
   // on a move order soldiers don't stop, so they can't fire rockets
@@ -452,7 +466,7 @@ function shoot(m, u) {
   const want = t && alive(t) ? facing(t.x - u.x, t.z - u.z) : u.turn;
   if (T.turret) u.aim = ease(u.aim, want, T.turret * DT);
   else u.aim = u.turn;
-  if (T.buggy) frontGun(m, u);
+  if (T.buggy && u.stance !== 'quiet') frontGun(m, u);
   // whoever is healing somebody can't shoot
   if (!t || !alive(t) || u.healing || u.pinned || u.order.kind === 'retreat') return;
   const off = abs(wrap(want - (T.turret ? u.aim : u.turn)));
@@ -496,6 +510,7 @@ function kill(m, t, by) {
     earn(m, by && spec(by).garrison ? crew(m, by) : by, t); // the gun of a nest wins its rank for the soldier who fires it
   }
   m.events.push({ kind: 'death', id: t.id });
+  escape(m, t);
   if (t.type === 'airfield') fieldLost(m, t, q => kill(m, q, by));
 }
 
@@ -540,8 +555,13 @@ function plan(m, u) {
 // a few routes each step, fewer when they are long, so the game never stops to think
 function route(m) {
   let work = 0;
-  for (let n = 0; n < 4 && m.waiting.length && work < 9000; n++) {
-    const u = m.byId.get(m.waiting.shift());
+  for (let n = 0; n < 10 && m.waiting.length && work < 9000; n++) {
+    // a person's units first: they are the ones somebody waits for
+    const i = max(
+        0,
+        m.waiting.findIndex(id => m.sides[m.byId.get(id)?.side]?.person),
+      ),
+      u = m.byId.get(m.waiting.splice(i, 1)[0]);
     if (!u || !alive(u)) continue;
     const o = u.order,
       T = spec(u);
@@ -550,7 +570,9 @@ function route(m) {
     if (!Number.isFinite(x)) continue;
     u.asked = m.t;
     u.at = 0;
-    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, u.x, u.z, x, z, u.side);
+    // one that is still on its way out of a building starts from where it comes out, or its route leads back through it
+    const [sx, sz] = (u.legs?.out && u.legs.at(-1)) || [u.x, u.z];
+    u.path = T.move === 'air' ? [[x, z]] : m.nav.find(T.move, sx, sz, x, z, u.side);
     work += m.nav.stats();
     breach(m, u);
     if (!u.path && !u.breach && ['move', 'advance', 'retreat'].includes(o.kind)) u.order = { kind: 'idle' };
@@ -567,6 +589,7 @@ function arrive(u) {
     if (o.face !== undefined) u.settle = o.face;
   }
 }
+const SWING = 1.8; // proposed
 function drive(m, u) {
   const T = spec(u),
     walk = T.move === 'soldier',
@@ -643,7 +666,14 @@ function drive(m, u) {
       if (car && !w.door) want = round(m, u, want, hypot(to[0] - u.x, to[1] - u.z));
       const off = abs(wrap(want - u.turn)); // the edge of a road isn't a line: the speed goes over from field to road in about 2 seconds
       if (car) u.firm = max(0, min(1, (u.firm || 0) + (m.nav.onRoad(u.x, u.z) ? DT : -DT) * 0.6));
-      go = T.speed * (car ? 1 + (ROAD - 1) * u.firm : 1) * (walk ? 1 : off > 1.1 && !T.buggy ? 0 : max(0.15, cos(off)));
+      go =
+        T.speed *
+        (car ? 1 + (ROAD - 1) * u.firm : 1) *
+        (walk
+          ? 1
+          : off > (u.speed < 3 && !WATCH.includes(u.order.kind) ? 1.75 : 1.1) && !T.buggy
+            ? 0
+            : max(0.15, cos(off)));
       if (u.order.pace) go = min(go, u.order.pace); // a formation keeps together
       if (last()) go = min(go, max(0.8, sqrt(2 * T.accel * 0.6 * d)));
       // to and through its own gate it slows down and turns on the spot, or its bend takes the hull into the post.
@@ -669,7 +699,8 @@ function drive(m, u) {
     want = u.settle;
     if (abs(wrap(want - u.turn)) < 0.02) u.settle = undefined;
   }
-  if (want !== null) u.turn = wrap(ease(u.turn, want, T.turn * DT));
+  // from a stand it swings round faster, so it sets off as soon as it is told to
+  if (want !== null) u.turn = wrap(ease(u.turn, want, T.turn * (u.path && !walk && u.speed < 3 ? SWING : 1) * DT));
   u.speed += max(-T.accel * 2 * DT, min(T.accel * DT, go - u.speed));
   if (u.speed < 0.02) u.speed = 0;
   if (!u.speed) return;
@@ -829,12 +860,13 @@ function judge(m) {
   if (m.over) return;
   // bunkers, nests and towers alone don't keep a side in the battle
   const out = [0, 1].map(s => !m.units.some(u => u.side === s && alive(u) && spec(u).house && !spec(u).garrison));
-  if (out[0] || out[1]) m.over = { winner: out[0] && out[1] ? null : out[0] ? 1 : 0, t: m.t };
-  else timeUp(m, u => (alive(u) && done(u) && spec(u).cost) || 0); // a building site is worth nothing yet
+  if (m.challenge) m.over = verdict(m, out);
+  else if (out[0] || out[1]) m.over = { winner: out[0] && out[1] ? null : out[0] ? 1 : 0, t: m.t };
 }
 export function step(m) {
   m.tick++;
   m.t = m.tick * DT;
+  if (m.challenge) press(m);
   for (const o of m.inbox.splice(0)) obey(m, o);
   if (m.tick % 5 === 0) look(m);
   route(m);
@@ -864,6 +896,10 @@ export function step(m) {
     if (T.garrison && alive(u) && !(u.built < 1)) garrison(m, u);
     if (!out(u) || !T.move || u.boarding) continue;
     const stay = !u.bay && carries(u) && (T.move === 'air' ? lift : doors)(m, u);
+    if (u.order.kind === 'crew' && !u.pinned) {
+      crewUp(m, u);
+      if (!alive(u)) continue; // he is in, and part of the vehicle now
+    }
     if (u.order.kind === 'board' && !u.pinned) board(m, u);
     else if (WATCH.includes(u.order.kind)) duty(m, u);
     if (spec(u).spy) {
@@ -891,6 +927,7 @@ export function step(m) {
     }
     if ((m.tick + u.id) % 4 === 0 && spec(u).weapons.length) choose(m, u);
     if (!stay && !u.pinned) {
+      idle(m, u, v => give(m, u, { kind: 'work', target: v.id }));
       plan(m, u);
       drive(m, u);
     }

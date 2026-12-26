@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { vehicleMat } from '../world.js';
 import { surfaceMat } from '../surface.js';
+import { coatMat } from '../coat.js';
 
 export const fileOf = name => name.toLowerCase() + '.bin';
 // the copies in each file: close by, close by on a phone, and far away
@@ -68,8 +69,10 @@ const about = buffer =>
 export function unpack(buffer, meta) {
   const head = about(buffer),
     mats = head.mats.map(({ sheets, both, dust }) => {
-      const m = (sheets ? surfaceMat : vehicleMat)(dust === undefined ? meta : { ...meta, dust });
+      const paint = !sheets ? vehicleMat : meta.kind === 'building' ? surfaceMat : coatMat,
+        m = paint(dust === undefined ? meta : { ...meta, dust });
       if (both) m.side = THREE.DoubleSide;
+      if (m.userData.edge) m.userData.edge.value = 0; // a lighter copy: coat.js
       // paints that differ only in dust or shelter must not share one shader
       const key = `${m.customProgramCacheKey()} ${dust} ${meta.shelter}`;
       m.customProgramCacheKey = () => key;

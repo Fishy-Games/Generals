@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to this building.
 
-**Status:** the model is waiting for approval. In the battle a squad can go in, and one man of it fires the gun. The other men go in with him, so they do not stand apart behind the wall. Pinning, and enemy use of an empty nest, are not in the game yet.
+**Status:** the model is waiting for approval. In the battle it comes with a machine gun team inside, and one man of it fires the gun. Any other squad can take over. The other men go in with him, so they do not stand apart behind the wall. Pinning, and enemy use of an empty nest, are not in the game yet.
 
 ## Building
 
@@ -15,7 +15,9 @@ Read [AGENTS.md](../../../AGENTS.md) first. This file covers what is specific to
 | Colour | Olive green | Decided |
 | Shape | A sandbag wall with earth heaped against it, and a roof of logs and earth over the way in | Proposed |
 | Size on the map | About 5.8 metres across. The wall is about 1.1 m high | Proposed |
-| Cost and time | 300, and 12 seconds for one engineer team | Proposed |
+| Comes with | A machine gun team, already inside. It is a normal team: it can leave, and another squad can take its place | Decided |
+| Cost and time | 700: 300 for the nest and 400 for the team. 12 seconds for one engineer team | Proposed |
+| With 100 units already | The nest comes without its team | Proposed |
 | How many | Up to 4 for each player | Proposed |
 | First-person view | None for now. Nobody climbs into a building, so the zoom stops outside | Proposed |
 
@@ -87,6 +89,14 @@ The tripod, table and wall don't move.
 | Demolition charge | Destroys it | Proposed |
 | Repair | An engineer team brings it from half to full health in about 12 seconds | Proposed |
 | When it is destroyed | The gunner is lost. What is left can be walked over at once | Proposed |
+
+## Sound
+
+In the battle. We have no free recording of these, so the nearest one we have plays. All Proposed.
+
+| Sound | What you hear |
+|---|---|
+| Heavy machine gun | A real AK-47 slowed down. A Kord is much heavier: this one needs a better recording |
 
 ## Still to do
 

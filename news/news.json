@@ -1,5 +1,36 @@
 [
   {
+    "version": 3,
+    "date": "2026-12-26",
+    "title": "Play with friends, and defend your base",
+    "items": [
+      {
+        "head": "Play with friends",
+        "text": "Make a game, send your friends the link, and fight over the internet. One or two people play in each army."
+      },
+      {
+        "head": "Defend your base",
+        "text": "Put up walls, gates, bunkers, watch towers, machine gun nests and anti-tank posts. Air defence sites shoot down planes and helicopters. An orange area shows where a building with soldiers in it can shoot."
+      },
+      {
+        "head": "New units for your army",
+        "text": "Snipers hide while they stand still. Machine gun teams pin soldiers down, and medics heal them. Scout buggies look ahead, and transport helicopters carry a squad. Units that destroy enemies earn ranks."
+      },
+      {
+        "head": "Give better orders",
+        "text": "Hold Shift to give several orders in a row. Hold the right button and drag to choose which way units face. Pick a formation, and tell units to attack, defend or hold their ground."
+      },
+      {
+        "head": "More ways to play",
+        "text": "Try a quick battle, or one of three challenges, such as winning without tanks. You can hear the battle now. A battle against the computer is saved by itself: close the page, and press Continue next time."
+      }
+    ],
+    "missing": "An update to the game can end a battle you saved. You then have to start a new one.",
+    "next": "Small, fast helicopters that fly a squad into battle.",
+    "picture": "news/version-3.jpg",
+    "alt": "A tall watch tower on a dry plain. Beside it two soldiers stand at a machine gun behind a ring of sandbags, under a camouflage net."
+  },
+  {
     "version": 2,
     "date": "2026-12-25",
     "title": "Shots that fall short, and trucks that follow",

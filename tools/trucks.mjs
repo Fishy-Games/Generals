@@ -159,6 +159,30 @@ export function test() {
     run(m, () => 0, 3);
     ok(t.order.kind === 'idle', 'the truck follows nobody for ever');
   }
+  // a supply place never runs out, and the command centre takes a load, but only when no supply centre is closer
+  for (const side of [0, 1]) {
+    const m = fresh(),
+      c = m.units[side],
+      s = m.sites.filter(s => s.kind === 'cache').sort((a, b) => far(a, c) - far(b, c))[0],
+      t = add(m, side, 'truck', ...m.nav.near('vehicle', c.x + (side ? -60 : 60), c.z)),
+      paid = () => {
+        const before = m.sides[side].earned;
+        run(m, () => m.sides[side].earned > before, 400);
+        return m.sides[side].earned - before;
+      };
+    order(m, side, { kind: 'gather', ids: [t.id], site: s.i });
+    for (let i = 0; i < 3; i++) ok(paid() === MONEY.truck && far(t, c) < 26, `side ${side}: load ${i + 1} does not reach the command centre`);
+    // a supply centre between the two: the next loads go there
+    const h = add(m, side, 'supply', s.x + (c.x - s.x) * 0.4, s.z + (c.z - s.z) * 0.4, c.turn);
+    m.nav.block(h.x, h.z, spec(h).house[0] + 3, spec(h).house[1] + 3, h.turn, h.id);
+    paid();
+    ok(paid() === MONEY.truck && far(t, h) < 24, `side ${side}: a truck passes a closer supply centre`);
+    // one far behind the command centre is not used
+    h.x = c.x + (c.x - s.x) * 3;
+    h.z = c.z + (c.z - s.z) * 3;
+    paid();
+    ok(paid() === MONEY.truck && far(t, c) < 26, `side ${side}: a truck drives past the command centre to a supply centre`);
+  }
   // an empty truck gets a load first. Buildings, places, trucks and aircraft can't be followed
   {
     const m = fresh(),
@@ -166,12 +190,11 @@ export function test() {
       s = m.sites.filter(s => s.kind === 'cache').sort((a, b) => far(a, c) - far(b, c))[0],
       a = add(m, 0, 'squad', ...m.nav.near('soldier', c.x + 40, c.z)),
       t = add(m, 0, 'truck', ...m.nav.near('vehicle', c.x + 60, c.z + 20)),
-      was = s.left,
       cash = m.sides[0].money;
     t.load = 0;
     order(m, 0, { kind: 'guard', ids: [t.id], target: a.id });
     run(m, () => t.order.kind === 'follow', 120);
-    ok(t.order.kind === 'follow' && t.load === MONEY.truck && s.left === was - MONEY.truck, 'an empty truck does not fetch a load before it follows');
+    ok(t.order.kind === 'follow' && t.load === MONEY.truck, 'an empty truck does not fetch a load before it follows');
     empty(a);
     run(m, () => full(a), 120);
     ok(full(a) && m.sides[0].money === cash, 'the truck does not rearm the soldiers it follows');

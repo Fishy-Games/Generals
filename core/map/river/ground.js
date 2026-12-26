@@ -61,7 +61,7 @@ const far=s=>s.includes('uSoil,uTrack')?'uniform sampler2D uZone,uWorn,uStony;'+
 // kept as plain numbers, not colours: half grey changes nothing
 const aerial=async(base,low)=>{const L=new THREE.TextureLoader(),get=async n=>{const t=await L.loadAsync(`${base}ground/${n}-${low?'low-':''}aerial.webp`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=low?4:8;return{value:t}};const[uWorn,uStony]=await Promise.all(['worn','stony'].map(get));return{uWorn,uStony}};
 export async function add(ctx){const low=!!ctx.low;if(!U.uN.value)initNoise(512);
-  const above=aerial(ctx.base,low),loading=low?plain(ctx.base,GROUND):pictures(ctx.base,GROUND);loading.catch(()=>{});above.catch(()=>{});await wait();const k=low?1.8:1,g=shape(low?110000:250000,k,{height,want:want(k),ease:0});await wait();const n=low?1024:2048,cov=await mask(n),zone=await zones(1024),pic=await loading,air=await above;
+  const above=aerial(ctx.base,low),loading=low?plain(ctx.base,GROUND):pictures(ctx.base,GROUND);loading.catch(()=>{});above.catch(()=>{});await wait();const k=low?1.8:1,g=await shape(low?110000:250000,k,{height,want:want(k),ease:0});await wait();const n=low?1024:2048,cov=await mask(n),zone=await zones(1024),pic=await loading,air=await above;
   const o=new THREE.Mesh(g,low?paintLow({...pic,uMask:{value:cov},uZone:{value:zone},...air},far,'-river'):paint({uCol:{value:pic.col},uDat:{value:pic.dat},uMask:{value:cov},uZone:{value:zone},...air},near,'-river'));o.receiveShadow=true;o.name='ground';
   if(!low&&ctx.renderer)for(const t of[pic.col,pic.dat]){ctx.renderer.initTexture(t);t.source.data.data=null}
   const G=new THREE.Group();G.add(o,water());G.userData.stats={triangles:g.index.count/3,drawCalls:1};return G}

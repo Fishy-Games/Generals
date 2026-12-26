@@ -4,21 +4,24 @@ import * as THREE from 'three';
 import {PLOTS} from './land.js';
 import {make} from './buildings-types.js';
 import {noise} from './buildings-geo.js';
+import {farWalls,whenNear,FULL} from './far-walls.js';
 // file, metres one tile covers. The first six are 2048 pixels
 const WALLS=[['stained',3],['damaged',1.85],['concrete',3],['plaster',2],['brick',3],['block',2],['tiles',1.5],['section',2.12],['debris',2],['rooftiles',2.5],['corrugated',1.8],['rust',2],['shutter',1.9],['planks',2],['paintwood',1.6],['roof',5],['stone',2]],BIG=6;
 const NEAR=44,FAR=50; // metres from a building's walls: closer than NEAR shows the detailed one, past FAR the light one
 const picture=url=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Missing building texture '+url));i.src=url});
 const pixels=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);const d=g.getImageData(0,0,w,h).data;c.width=0;return d};
 function stack(size,count,colour){const t=new THREE.DataArrayTexture(new Uint8Array(size*size*4*count),size,size,count);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(colour)t.colorSpace=THREE.SRGBColorSpace;return t}
+async function farOff(base){const{col,srf,size,stack}=await farWalls(base,WALLS.map(w=>w[0]));return{big:stack(col.slice(0,size*BIG),BIG,1),small:stack(col.slice(size*BIG),WALLS.length-BIG,1),surf:stack(srf,WALLS.length),grain:grains(),mb:0}}
 async function textures(base,low){const S=low?512:1024,B=low?1024:2048,big=stack(B,BIG,1),small=stack(S,WALLS.length-BIG,1),surf=stack(S,WALLS.length);
   // rows are turned over because pictures start at the top and textures at the bottom
   await Promise.all(WALLS.map(async([n],k)=>{const[c,m]=await Promise.all([picture(base+'buildings/'+n+'_c.webp'),picture(base+'buildings/'+n+'_n.webp')]),z=k<BIG?B:S,t=k<BIG?big:small,at=(k<BIG?k:k-BIG)*z*z*4,d=pixels(c,z,z);for(let y=0;y<z;y++)t.image.data.set(d.subarray(y*z*4,(y+1)*z*4),at+(z-1-y)*z*4);
     const s=pixels(m,S,S*3),o=surf.image.data,a=k*S*S*4;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=a+((S-1-y)*S+x)*4,j=(y*S+x)*4;o[i]=s[j];o[i+1]=s[j+S*S*4];o[i+2]=s[j+S*S*8];o[i+3]=255}}));
-  const N=256,d=new Uint8Array(N*N*4),tile=(x,y,p,s)=>{const f=(a,b)=>noise(a*p,b*p,s),u=x/N,v=y/N;return f(u,v)*(1-u)*(1-v)+f(u-1+8,v)*0+f(u-1,v)*u*(1-v)+f(u,v-1)*(1-u)*v+f(u-1,v-1)*u*v}; // repeats without a seam
+  const grain=grains();for(const t of[big,small,surf])t.needsUpdate=true;
+  return{big,small,surf,grain,mb:(B*B*BIG+S*S*(WALLS.length-BIG)+S*S*WALLS.length+256*256)*4*4/3/1048576}}
+function grains(){const N=256,d=new Uint8Array(N*N*4),tile=(x,y,p,s)=>{const f=(a,b)=>noise(a*p,b*p,s),u=x/N,v=y/N;return f(u,v)*(1-u)*(1-v)+f(u-1+8,v)*0+f(u-1,v)*u*(1-v)+f(u,v-1)*(1-u)*v+f(u-1,v-1)*u*v}; // repeats without a seam
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4,st=v=>Math.max(0,Math.min(255,((v-.5)*1.9+.5)*255));d[i]=st(tile(x,y,5,1)*.55+tile(x,y,11,2)*.3+tile(x,y,25,3)*.15);d[i+1]=st(tile(x,y,14,4)*.6+tile(x,y,37,5)*.4);d[i+2]=st(tile(x,y,60,6)*.5+tile(x,y,120,7)*.5);d[i+3]=255}
   const grain=new THREE.DataTexture(d,N,N);grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.magFilter=THREE.LinearFilter;grain.minFilter=THREE.LinearMipmapLinearFilter;grain.generateMipmaps=true;grain.anisotropy=8;
-  for(const t of[big,small,surf,grain]){t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null}}
-  return{big,small,surf,grain,mb:(B*B*BIG+S*S*(WALLS.length-BIG)+S*S*WALLS.length+N*N)*4*4/3/1048576}}
+  grain.needsUpdate=true;return grain}
 
 const HEAD=`uniform highp sampler2DArray tBig,tSmall,tSurf;uniform sampler2D tGrain;uniform float uSize[${WALLS.length}];
 varying vec2 vM;varying vec3 vL;varying float vAO;varying vec4 vQ;
@@ -57,13 +60,13 @@ function materials(tex){
     else{vec2 c=q+(n.rg-.5)*.38+(texture2D(tGrain,vM*.9+sd).rg-.5)*.07;float f=vQ.w-floor(vQ.w),line=abs(c.x*cos(f*6.28)+c.y*sin(f*6.28)+.035*(e.r-.5)),w=.016*(1.-length(q))+.001;float line2=abs(c.x*cos(f*6.28+1.2)+c.y*sin(f*6.28+1.2)-.1+.035*(e.g-.5))+step(c.x*.8,0.)*9.;al=(1.-smoothstep(w*.5,w*1.6,min(line,line2)))*.85*force*step(length(q),1.);col=vec3(.045,.036,.028);}
     diffuseColor=vec4(col*vTint,clamp(al,0.,1.));if(diffuseColor.a<.012)discard;`,
     `normal=bNormal(normal,tilt,vViewPosition);`,`float roughnessFactor=ruf;`);
-  return{solid,marks}}
+  return{solid,marks,uniforms}}
 
 function geometry(P,isMark){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P.p),3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(P.n),4,true));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.uv),2));g.setAttribute('tint',new THREE.BufferAttribute(new Uint8ClampedArray(P.c),4,true));
   g.setAttribute('info',isMark?new THREE.BufferAttribute(new Float32Array(P.q),4):new THREE.BufferAttribute(new Uint8ClampedArray(P.q),4,true));g.setIndex(P.count>65535?new THREE.BufferAttribute(new Uint32Array(P.i),1):new THREE.BufferAttribute(new Uint16Array(P.i),1));g.computeBoundingSphere();g.computeBoundingBox();return g}
 
 export async function add(ctx){
-  const{low=false,base='assets/map/',plots=PLOTS}=ctx,tex=await textures(base,low),{solid,marks}=materials(tex),group=new THREE.Group(),all=[];group.name='buildings';
+  const{low=false,base='assets/map/',plots=PLOTS,later=false}=ctx,tex=await(later?farOff(base):textures(base,low)),{solid,marks,uniforms}=materials(tex),group=new THREE.Group(),all=[];group.name='buildings';
   const stats={triangles:0,trianglesFar:0,drawCalls:0,textureMB:Math.round(tex.mb),each:{}};
   const shapes=new Map(); // plots with the same id, kind and size are the same building: build it once
   for(const p of plots){const b=new THREE.Group();b.name='building:'+(p.name||p.id);b.position.set(p.x,p.y,p.z);b.rotation.y=p.turn+(p.face<0?Math.PI:0);
@@ -72,5 +75,7 @@ export async function add(ctx){
     b.updateMatrixWorld(true);const box=new THREE.Box3().copy((close||light).children[0].geometry.boundingBox).applyMatrix4(b.matrixWorld);b.userData={kind:p.kind,state:p.state,box};
     stats.trianglesFar+=light.userData.triangles;stats.triangles+=(close||light).userData.triangles;stats.each[p.id]=[(close||light).userData.triangles,light.userData.triangles];stats.drawCalls+=2;group.add(b);all.push({box,light,close});await new Promise(r=>setTimeout(r))}
   const eye=new THREE.Vector3();
-  group.userData.stats=stats;group.userData.update=camera=>{eye.setFromMatrixPosition(camera.matrixWorld);let changed=false;for(const b of all){if(!b.close)continue;const d=b.box.distanceToPoint(eye),near=b.close.visible?d<FAR:d<NEAR;if(near!==b.close.visible){b.close.visible=near;b.light.visible=!near;changed=true}}return changed};
+  // later: the full pictures are asked for when the camera comes near a building
+  const full=later?whenNear('walls',async()=>{const t=await textures(base,low);t.grain.dispose();for(const[u,k]of[['tBig','big'],['tSmall','small'],['tSurf','surf']]){uniforms[u].value.dispose();uniforms[u].value=t[k]}stats.textureMB=Math.round(t.mb)}):()=>{};
+  group.userData.stats=stats;group.userData.update=camera=>{eye.setFromMatrixPosition(camera.matrixWorld);let changed=false;full(()=>all.some(b=>b.box.distanceToPoint(eye)<FULL));for(const b of all){if(!b.close)continue;const d=b.box.distanceToPoint(eye),near=b.close.visible?d<FAR:d<NEAR;if(near!==b.close.visible){b.close.visible=near;b.light.visible=!near;changed=true}}return changed};
   return group}

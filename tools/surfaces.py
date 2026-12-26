@@ -20,6 +20,8 @@ SHEETS = {
   'canvas':   dict(slope=.30, rough=.3, flat=.95),
   'clay':     dict(slope=.14, rough=.4, flat=.85),
   'felt':     dict(slope=.28, rough=.2, flat=.85, contrast=.6),
+  'armour':   dict(slope=.12, rough=.6, flat=.9),
+  'soil':     dict(slope=.30, rough=.3, flat=.8),
 }
 lin = lambda v: np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4)
 
