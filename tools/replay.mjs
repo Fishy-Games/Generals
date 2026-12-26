@@ -69,6 +69,10 @@ const SENT = [
   { kind: 'circle', ids: [2], x: 1, z: 2, r: 60 },
   { kind: 'spy', x: 1, z: 2 },
   { kind: 'wall', type: 'gate', a: [1.5, 2], b: [3, -4], turn: 1.57, ids: [2] },
+  // a piece of wall has a number from a million up: walls.js
+  { kind: 'sell', from: 1000001 },
+  { kind: 'attack', ids: [2], target: 1000002 },
+  { kind: 'work', ids: [2], target: 1000001 },
   { kind: 'resign' },
 ];
 // the kinds of order named in main.js, so that a new one can't be left out of the list above
@@ -205,6 +209,8 @@ export async function test() {
     ['a huge number in a list of lists', { kind: 'stop', path: [[1, 1e9]] }],
     ['a huge id', { kind: 'stop', ids: [1e9] }],
     ['a huge building number', { kind: 'sell', from: 1e9 }],
+    ['a target past every id', { kind: 'attack', ids: [1], target: 2000001 }],
+    ['an id that is not whole', { kind: 'stop', ids: [1.5] }],
   ])
     await no(what, huge(o), bad);
   await no('an endless number', JSON.stringify({ ...saved, ...huge(build) }).replace('658.18', '1e999'), bad);
@@ -219,7 +225,10 @@ export async function test() {
     order(all, 0, o);
     all.tick++;
   }
-  await load(new Blob([await kept.save()])).catch(e => ok(false, `an order that the game sends: ${e.message}`));
+  await kept
+    .save()
+    .then(text => load(new Blob([text])))
+    .catch(e => ok(false, `an order that the game sends: ${e.message}`));
   const kinds = named();
   ok(kinds.length > 20, `only ${kinds.length} kinds of order found in main.js`);
   for (const k of kinds) ok(SENT.some(o => o.kind === k), `main.js can send "${k}", and no test sends it`);
@@ -320,7 +329,13 @@ async function between(ok, no, bad) {
   ok(m.tape === send, 'keeping the orders of both sides takes over the way they are sent');
   delete m.tape;
   const hands = [makeEnemy(m, 0, 'hard'), makeEnemy(m, 1, 'hard')],
+    refused = new Set(),
     turn = () => {
+      // whatever a computer player or a test orders, the file and the server have to take as it is sent
+      for (const o of m.inbox) {
+        const sent = JSON.stringify(o);
+        if (!replay.isOrder(JSON.parse(sent))) refused.add(sent.slice(0, 100));
+      }
       tape.step();
       step(m);
       m.events.length = 0;
@@ -353,6 +368,32 @@ async function between(ok, no, bad) {
     turn();
   }
   for (const { h } of sold) ok(h.sold, 'a building was not sold');
+  // orders on a wall: its number is far higher than a unit's
+  const centre = side => m.units.find(u => u.side === side && u.type === 'centre'),
+    engineers = side => m.units.filter(u => u.side === side && alive(u) && u.type === 'engineer').map(u => u.id);
+  for (const side of [0, 1]) {
+    const { x, z } = centre(side),
+      out = z < 0 ? 60 : -60;
+    for (const across of [-40, 20])
+      order(m, side, {
+        kind: 'wall',
+        type: 'sandbags',
+        a: [x + across, z + out],
+        b: [x + across + 16, z + out],
+        ids: [],
+      });
+  }
+  turn();
+  for (const side of [0, 1]) {
+    const own = m.walls.filter(p => p.side === side && !p.gone),
+      theirs = m.walls.find(p => p.side !== side && !p.gone);
+    ok(own.length >= 2 && theirs, `side ${side} has no walls to test with`);
+    order(m, side, { kind: 'work', ids: engineers(side), target: own[0].id });
+    order(m, side, { kind: 'attack', ids: sold[side].ids, target: theirs.id });
+    order(m, side, { kind: 'sell', from: own[1].id });
+  }
+  turn();
+  ok(!refused.size, `orders that the file would refuse: ${[...refused].slice(0, 3).join(' ')}`);
   // then one of them gives up, and the battle runs on for a moment
   order(m, 0, { kind: 'resign' });
   turn();
